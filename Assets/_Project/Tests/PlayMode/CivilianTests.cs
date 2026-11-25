@@ -410,6 +410,8 @@ namespace DryRun.Tests
         [UnityTest]
         public IEnumerator Without_A_Recon_Civilians_Walk_And_Watch_Nobody()
         {
+            // By day the mission state creates a Recon; a night or planning scene has none. Take it away to get that case.
+            if (Recon.Instance != null) UnityEngine.Object.DestroyImmediate(Recon.Instance);
             Assert.IsNull(Recon.Instance, "This test needs a scene without a Recon");
             Civilian staff = Make("Staff", Civilian.Role.Staff, CorridorNorth,
                 At(CorridorNorth, 180f, 3f), At(StaffRoom, 0f, 1f));

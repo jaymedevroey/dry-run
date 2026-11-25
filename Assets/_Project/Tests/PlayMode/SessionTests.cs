@@ -365,6 +365,7 @@ namespace DryRun.Tests
             }
 
             hud = Player().GetComponent<Hud>();
+            Player().GetComponent<Observer>().enabled = false;   // or the street he stands in is learned mid-test
             Assert.AreSame(second, hud.ListeningTo);
             Assert.IsNull(hud.LearnedLine);
             second.Learn(new IntelRecord { id = "test/other", kind = IntelKind.Loot, label = "Test loot" });
