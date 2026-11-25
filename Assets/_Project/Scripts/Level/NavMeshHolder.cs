@@ -3,6 +3,7 @@ using UnityEngine.AI;
 
 namespace DryRun.Level
 {
+    [DefaultExecutionOrder(-200)]
     public sealed class NavMeshHolder : MonoBehaviour
     {
         public NavMeshData data;

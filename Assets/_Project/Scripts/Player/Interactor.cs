@@ -20,7 +20,7 @@ namespace DryRun.Player
         {
             Current = null;
             Prompt = null;
-            if (controller.IsTraversing) return;
+            if (controller.IsTraversing || controller.Frozen) return;
 
             Transform eye = controller.cameraPivot;
             if (!Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, range, mask, QueryTriggerInteraction.Collide)) return;

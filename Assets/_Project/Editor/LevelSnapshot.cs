@@ -57,7 +57,7 @@ namespace DryRun.EditorTools
             camera.nearClipPlane = 0.05f;
             camera.farClipPlane = 200f;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.62f, 0.68f, 0.74f);
+            camera.backgroundColor = JewellerBuilder.NightSky;
             if (orthographicSize > 0f)
             {
                 camera.orthographic = true;

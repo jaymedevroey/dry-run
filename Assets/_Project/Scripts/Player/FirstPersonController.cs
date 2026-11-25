@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using DryRun.Heist;
 using UnityEngine;
 
 namespace DryRun.Player
@@ -22,6 +23,7 @@ namespace DryRun.Player
         public InputFrame LastInput { get; private set; }
         public bool IsCrouching { get; private set; }
         public bool IsTraversing { get; private set; }
+        public bool Frozen { get; set; }
         public bool IsGrounded => controller.enabled && controller.isGrounded;
         public float Yaw { get; private set; }
         public float Pitch { get; private set; }
@@ -33,6 +35,7 @@ namespace DryRun.Player
         float eyeHeight;
         float eyeOverride = -1f;
         bool wasGrounded;
+        float stride;
 
         void Awake()
         {
@@ -54,6 +57,7 @@ namespace DryRun.Player
         {
             var input = InputSource.Read();
             LastInput = input;
+            if (Frozen) return;
             SetLook(Yaw + input.look.x * lookSensitivity, Pitch - input.look.y * lookSensitivity);
 
             if (!IsTraversing)
@@ -147,6 +151,19 @@ namespace DryRun.Player
 
             wasGrounded = controller.isGrounded;
             controller.Move((wish * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
+            Footsteps(speed);
+        }
+
+        // Crouching is silent. Walking is heard nearby, sprinting through most of a building.
+        void Footsteps(float speed)
+        {
+            if (IsCrouching || !controller.isGrounded) return;
+            Vector3 velocity = controller.velocity;
+            velocity.y = 0f;
+            stride += velocity.magnitude * Time.deltaTime;
+            if (stride < 1.6f) return;
+            stride = 0f;
+            Noise.Emit(transform.position, speed > walkSpeed ? 9f : 3.5f);
         }
 
         void UpdateEye()
