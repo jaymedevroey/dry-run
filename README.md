@@ -92,9 +92,10 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 
 <a name="m3"></a>
 <details>
-<summary><b>M3 Recon and Planning</b> · Planned · 5.75 d · 9 features</summary>
+<summary><b>M3 Recon and Planning</b> · In progress · 5.75 d · 9 features</summary>
 
 **Exit:** Day intel matches night state; plan parameters drive the mission  
+**Note:** Contract and recon ruleset (M3.01) on feature/M3-recon. Work packages in flight: session, civilians, intel, planboard, level.  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M3+Recon+and+Planning%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M3+Recon+and+Planning%22) · gate [#4](https://github.com/jaymedevroey/dry-run/issues/4)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
