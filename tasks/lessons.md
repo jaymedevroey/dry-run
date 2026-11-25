@@ -26,8 +26,8 @@ Rules learned from corrections. Read these at the start of every session.
    roadmap test gate, where there is a goal, opposition and a way to win or lose. "Does walking feel
    right" is not a gate; fold it into the first gate that has a game around it.
 10. **Plan the whole game before building further (25-11-2026).** Jayme stopped the build to get a
-    full visual roadmap first. Rule: work from `ROADMAP.md`, one phase at a time, and let Jayme steer
-    by phase id.
+    full visual roadmap first. Rule: work from the roadmap in `README.md`, one phase at a time, and
+    let Jayme steer by phase id. The plan lives on the repo front page, not in a separate file.
 
 8. **English only (25-11-2026).** Jayme corrected that the previous project was built in Dutch.
    Rule: all code, comments, UI text, docs, task files and commit messages are English. Only the

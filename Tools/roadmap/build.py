@@ -1,4 +1,4 @@
-"""Generates docs/roadmap/*.svg and ROADMAP.md from phases.py. Run from the repo root:
+"""Generates docs/roadmap/*.svg and the roadmap section of README.md from phases.py. Run from the repo root:
     python Tools/roadmap/build.py
 """
 import html
@@ -199,7 +199,7 @@ def systems():
 def markdown():
     icon = {"done": "Done", "next": "Next", "planned": "Planned"}
     total = sum(p["days"] for p in PHASES)
-    out = ["# Dry Run roadmap", "",
+    out = ["## Roadmap", "",
            "The whole game in one place. Every phase ends in a **test gate**: something you can play and judge.",
            "",
            "**How to use it:** tell Claude a phase id. `build P2` starts a phase, `I tested P1: ...` reports a gate,",
@@ -241,14 +241,15 @@ def markdown():
             "- **Crew adds scope.** Crew members are paid abilities, not characters who walk around, to keep it buildable.",
             "- **Fun is not testable by a bot.** Automated tests prove the rules work. Only your test gates prove it is a game.",
             "",
-            "## Changing this file", "",
-            "Edit `Tools/roadmap/phases.py`, then run `python Tools/roadmap/build.py`. Do not edit the SVGs or this file by hand.",
+            "## Changing the roadmap", "",
+            "Edit `Tools/roadmap/phases.py`, then run `python Tools/roadmap/build.py`. Do not edit the figures or the",
+            "text between the roadmap markers in this file by hand.",
             ""]
     return "\n".join(out)
 
 
 def issue_body(p):
-    link = f"https://github.com/jaymedevroey/dry-run/blob/main/ROADMAP.md#{p['id'].lower()}-{slug(p['title'])}"
+    link = f"https://github.com/jaymedevroey/dry-run#{p['id'].lower()}-{slug(p['title'])}"
     box = "x" if p["status"] == "done" else " "
     out = [f"Phase {p['id']} of the [roadmap]({link}).", "", "## Build", ""]
     out += [f"- [{box}] {line}" for line in p["build"]]
@@ -276,13 +277,17 @@ def main():
     for name, content in (("roadmap.svg", roadmap()), ("loop.svg", loop()), ("systems.svg", systems())):
         with open(os.path.join(OUT, name), "w", encoding="utf-8", newline="\n") as f:
             f.write(content)
-    with open("ROADMAP.md", "w", encoding="utf-8", newline="\n") as f:
-        f.write(markdown())
+    start, end = "<!-- roadmap:start -->", "<!-- roadmap:end -->"
+    readme = open("README.md", encoding="utf-8").read()
+    head, rest = readme.split(start, 1)
+    tail = rest.split(end, 1)[1]
+    with open("README.md", "w", encoding="utf-8", newline="\n") as f:
+        f.write(head + start + "\n" + markdown() + end + tail)
     os.makedirs("Builds/roadmap-issues", exist_ok=True)
     for p in PHASES:
         with open(f"Builds/roadmap-issues/{p['id']}.md", "w", encoding="utf-8", newline="\n") as f:
             f.write(issue_body(p))
-    print("wrote 3 figures and ROADMAP.md")
+    print("wrote 3 figures and the README roadmap")
 
 
 if __name__ == "__main__":

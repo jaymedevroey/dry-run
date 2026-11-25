@@ -35,9 +35,10 @@ docs and task files. No Dutch anywhere, even though conversations with Jayme are
 
 ## Plan
 
-`ROADMAP.md` is the plan for the whole game: phases P0 to P11, each ending in a test gate that Jayme
-plays. Build one phase at a time, and do not start the next until Jayme has passed the gate.
-The roadmap is generated: edit `Tools/roadmap/phases.py`, run `python Tools/roadmap/build.py`.
+The roadmap in `README.md` is the plan for the whole game: phases P0 to P11, each ending in a test
+gate that Jayme plays. Build one phase at a time, and do not start the next until Jayme has passed
+the gate. The roadmap section is generated: edit `Tools/roadmap/phases.py`, run
+`python Tools/roadmap/build.py`. Jayme wants the whole plan visible on the repository front page.
 
 ## Rules
 

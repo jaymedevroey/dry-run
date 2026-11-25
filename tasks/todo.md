@@ -28,7 +28,7 @@
 
 ## What comes next
 
-The plan for everything after step 1 lives in `ROADMAP.md` (phases P1 to P11). Step 1 here is phase P0.
+The plan for everything after step 1 lives in the roadmap in `README.md` (phases P1 to P11). Step 1 here is phase P0.
 A first draft of P1 (guard, cameras, loot, fuse box, getaway) sits on the local branch
 `wip/first-heist`. It has never been compiled or run.
 
