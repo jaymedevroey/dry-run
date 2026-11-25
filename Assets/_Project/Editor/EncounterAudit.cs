@@ -34,6 +34,50 @@ namespace DryRun.EditorTools
             public string name, from, to;
         }
 
+        // One stop of a day person's routine, with the room the level data says it is in.
+        public sealed class Post
+        {
+            public string person, room;
+            public Civilian.Role role;
+            public Vector3 position;
+            public float facing, seconds;
+        }
+
+        // How a scouting player can come to see something by day.
+        public enum Access { Legitimate, LegitimateOpenDoor, TrespassStaff, TrespassSecure, None }
+
+        // A point the observability audit checks: what has to be seen (focus, within range), and for locks the point
+        // whose facts are read from 2.5 m. The intel package's IntelSubjects are checked against this list at integration.
+        public sealed class AuditPoint
+        {
+            public string name, kind;
+            public Vector3 focus;
+            public float range;
+            public Collider own;
+            public bool mustBeLegitimate;
+            public bool hasRead;
+            public Vector3 readFocus;
+            public Collider readOwn;
+        }
+
+        public sealed class Observed
+        {
+            public AuditPoint point;
+            public Access seen = Access.None, read = Access.None;
+            public Vector3 seenFrom, readFrom;
+            public string seenRoom, readRoom, seenThrough;
+            public float seenDistance, readDistance;
+            public int publicStands;
+        }
+
+        // The result of the last observability audit (filled by Run).
+        public static readonly List<Observed> Observability = new List<Observed>();
+
+        public const float SubjectRange = 12f;     // IntelSubject.range default
+        public const float CloseRange = 2.5f;      // IntelSubject closeOnly
+        public const float StaffWalkSpeed = 1.4f;  // assumed for routine timings (Guard.patrolSpeed); civilians own the real value
+        const float PeopleEye = 1.6f;
+
         const int PlayerLayer = DryRun.Player.PlayerFactory.PlayerLayer;
         const float Reach = 2.5f;
         const float EyeHeight = 1.65f;
@@ -48,7 +92,7 @@ namespace DryRun.EditorTools
         const string Showroom = "Showroom";
 
         public static void Run(NavMeshData data, Transform level, List<Doorway> doorways, List<Link> links,
-            Func<Vector3, string> roomOf, Vector3 spawn, Vector3[] route, List<string> problems)
+            Func<Vector3, string> roomOf, Vector3 spawn, Vector3[] route, List<Post> posts, List<string> problems)
         {
             System.Threading.Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
             Physics.SyncTransforms();
@@ -72,6 +116,14 @@ namespace DryRun.EditorTools
                 var permanent = AuditCameras(cameras, doorways, report, problems);
                 AuditAccess(doorways, links, permanent, lootRooms, report, problems);
                 AuditCover(level.Find("Ground/Props"), cameras, roomOf, start.position, report, problems);
+
+                RoomVolume[] volumes = level.Find("Rooms").GetComponentsInChildren<RoomVolume>();
+                HashSet<string> crossed = AuditPeople(posts, doorways, roomOf, report, problems);
+                HashSet<string> openable = DayOpenable(level, crossed);
+                AuditSightlines(posts, cameras, report);
+                List<Stand> stands = Stands(volumes);
+                AuditObservability(SecurityPoints(level), stands, level, openable, report, problems);
+                AuditVantage(SecurityPoints(level), level, openable, report);
             }
             finally
             {
@@ -419,6 +471,485 @@ namespace DryRun.EditorTools
             foreach (RaycastHit hit in Physics.RaycastAll(eye, d.normalized, d.magnitude, Sight.Mask, QueryTriggerInteraction.Ignore))
                 if (hit.collider != ignore && hit.collider.GetComponentInParent<Door>() == null) return false;
             return true;
+        }
+
+
+        // ---------------------------------------------------------------------------------------------------------
+        // Day pass (M3.08)
+
+        static string RoomOfVolumes(RoomVolume[] volumes, Vector3 feet, out ZoneAccess access)
+        {
+            Vector3 point = feet + Vector3.up * 0.5f;
+            foreach (RoomVolume v in volumes)
+                if (v.bounds.Contains(point))
+                {
+                    access = v.access;
+                    return v.roomName;
+                }
+
+            access = ZoneAccess.Public;
+            return null;
+        }
+
+        // Every routine stop on the NavMesh, in its room, clear of props and doorways and of other people's stops;
+        // every leg walkable. Timings at StaffWalkSpeed.
+        static HashSet<string> AuditPeople(List<Post> posts, List<Doorway> doorways, Func<Vector3, string> roomOf,
+            List<string> report, List<string> problems)
+        {
+            var doorsCrossed = new HashSet<string>();
+            report.Add($"DAY PEOPLE (routine stops; legs at {StaffWalkSpeed} m/s, an assumption until the civilians package walks them)");
+            var path = new NavMeshPath();
+            var persons = new List<string>();
+            foreach (Post p in posts) if (!persons.Contains(p.person)) persons.Add(p.person);
+
+            foreach (string person in persons)
+            {
+                List<Post> stops = posts.FindAll(p => p.person == person);
+                report.Add($"  {person} ({stops[0].role})");
+                float clock = 0f;
+                for (int i = 0; i < stops.Count; i++)
+                {
+                    Post stop = stops[i];
+                    bool onMesh = NavMesh.SamplePosition(stop.position, out NavMeshHit hit, 0.3f, NavMesh.AllAreas) &&
+                        new Vector2(hit.position.x - stop.position.x, hit.position.z - stop.position.z).magnitude < 0.1f;
+                    if (!onMesh) problems.Add($"{person} stop {i} at {Fmt(stop.position)} is not on the NavMesh");
+                    string room = roomOf(stop.position);
+                    if (room != stop.room) problems.Add($"{person} stop {i} at {Fmt(stop.position)} is in {room}, the table says {stop.room}");
+
+                    foreach (Collider c in Physics.OverlapCapsule(stop.position + Vector3.up * 0.4f, stop.position + Vector3.up * 1.5f,
+                                 0.3f, Sight.Mask, QueryTriggerInteraction.Ignore))
+                        if (c.GetComponentInParent<Door>() == null)
+                            problems.Add($"{person} stop {i} at {Fmt(stop.position)} stands within 0.3 m of {c.name}");
+
+                    foreach (Doorway d in doorways)
+                    {
+                        float gap = new Vector2(d.center.x - stop.position.x, d.center.z - stop.position.z).magnitude;
+                        if (Mathf.Abs(d.center.y - stop.position.y) < 1f && gap < 0.9f)
+                            problems.Add($"{person} stop {i} stands {gap:0.00} m from the {d.name}: people must not block a doorway");
+                    }
+
+                    foreach (Post other in posts)
+                        if (other.person != person && Vector3.Distance(other.position, stop.position) < 0.8f)
+                            problems.Add($"{person} stop {i} is {Vector3.Distance(other.position, stop.position):0.00} m from a stop of {other.person}");
+
+                    Post next = stops[(i + 1) % stops.Count];
+                    float leg = 0f;
+                    var crossed = new List<string>();
+                    if (Vector3.Distance(stop.position, next.position) > 0.01f)
+                    {
+                        if (NavMesh.CalculatePath(stop.position, next.position, NavMesh.AllAreas, path) &&
+                            path.status == NavMeshPathStatus.PathComplete)
+                        {
+                            for (int c = 1; c < path.corners.Length; c++)
+                            {
+                                Vector3 a = path.corners[c - 1], b = path.corners[c];
+                                foreach (Doorway d in doorways)
+                                {
+                                    float along = leg + AlongTo(a, b, d.center, out float off);
+                                    if (off < 0.45f && !crossed.Exists(x => x.StartsWith(d.name + " ")))
+                                    {
+                                        crossed.Add($"{d.name} at t+{(clock + stop.seconds + along / StaffWalkSpeed):0} s");
+                                        doorsCrossed.Add(d.name);
+                                    }
+                                }
+
+                                leg += Vector3.Distance(a, b);
+                            }
+                        }
+                        else problems.Add($"{person} leg {i} to {(i + 1) % stops.Count} has no complete path");
+                    }
+
+                    report.Add($"    stop {i} {stop.room} {Fmt(stop.position)} facing {stop.facing:0} for {stop.seconds:0} s (t {clock:0}-{clock + stop.seconds:0}), onMesh={onMesh}; " +
+                        $"leg to {(i + 1) % stops.Count}: {leg:0.0} m, {leg / StaffWalkSpeed:0.0} s" + (crossed.Count > 0 ? "; crosses " + string.Join(", ", crossed) : ""));
+                    clock += stop.seconds + leg / StaffWalkSpeed;
+                }
+
+                report.Add($"    cycle {clock:0} s");
+            }
+
+            report.Add("");
+            return doorsCrossed;
+        }
+
+        // Doors that can stand open by day: no lock, unlocked by day, or walked through by a day routine.
+        static HashSet<string> DayOpenable(Transform level, HashSet<string> crossed)
+        {
+            var open = new HashSet<string>(crossed);
+            foreach (Door door in level.Find("Doors").GetComponentsInChildren<Door>())
+            {
+                Lock padlock = door.GetComponent<Lock>();
+                if (padlock == null || padlock.openByDay) open.Add(door.name);
+            }
+
+            return open;
+        }
+
+        // Distance along segment ab to the point nearest p, and how far p lies from the segment (horizontal).
+        static float AlongTo(Vector3 a, Vector3 b, Vector3 p, out float off)
+        {
+            Vector2 a2 = new Vector2(a.x, a.z), b2 = new Vector2(b.x, b.z), p2 = new Vector2(p.x, p.z);
+            Vector2 ab = b2 - a2;
+            float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p2 - a2, ab) / ab.sqrMagnitude) : 0f;
+            off = Mathf.Abs(a.y - p.y) > 1f ? float.MaxValue : Vector2.Distance(a2 + ab * t, p2);
+            return ab.magnitude * t;
+        }
+
+        // The tailgate: the stretch from the staff door to the rota, and who can see it. Doors count as open.
+        static readonly (string name, Vector3 at)[] TailgatePoints =
+        {
+            ("staff door, showroom side (public)", V(4.4f, 0f, 6.4f)),
+            ("T1 corridor, inside the staff door", V(4.4f, 0f, 7.5f)),
+            ("T2 corridor, at the workshop door", V(4.4f, 0f, 8.6f)),
+            ("T3 corridor, past the office door", V(4.4f, 0f, 11.5f)),
+            ("T4 staff room, at the rota", V(2.2f, 0f, 13.4f)),
+        };
+
+        static void AuditSightlines(List<Post> posts, SecurityCamera[] cameras, List<string> report)
+        {
+            report.Add("DAY SIGHTLINES (standing chest 0.95 m or eye 1.65 m; people: fov 100, range 9, eye 1.6 m; door leaves open)");
+            foreach (var t in TailgatePoints)
+            {
+                var seers = new List<string>();
+                foreach (Post p in posts)
+                {
+                    if (p.role == Civilian.Role.Customer) continue;
+                    if (SeesFromPost(p, t.at)) seers.Add($"{p.person} facing {p.facing:0}");
+                }
+
+                foreach (SecurityCamera cam in cameras)
+                {
+                    int covered = 0, longest = 0, run = 0;
+                    for (int k = 0; k < 2 * Phases; k++)
+                    {
+                        int ph = k % Phases;
+                        Vector3 forward = Quaternion.Euler(cam.pitch, cam.baseYaw + Mathf.Sin(ph * 2f * Mathf.PI / Phases) * cam.sweep, 0f) * Vector3.forward;
+                        bool sees = Sees(cam.head.position, forward, cam.fov, cam.range, t.at + Vector3.up * Standing, t.at + Vector3.up * EyeHeight, null);
+                        if (k < Phases && sees) covered++;
+                        run = sees ? 0 : run + 1;
+                        longest = Mathf.Max(longest, Mathf.Min(run, Phases));
+                    }
+
+                    if (covered > 0)
+                        seers.Add($"{cam.name} {100 * covered / Phases}% of its {cam.period:0} s sweep (longest blind {longest * cam.period / Phases:0.0} s)");
+                }
+
+                report.Add($"  {t.name} {Fmt(t.at)}: {(seers.Count > 0 ? string.Join("; ", seers) : "nobody")}");
+            }
+
+            // Who watches T1 (the first step into the staff zone) at the moment the manager walks back through the staff
+            // door, as a share of each watcher's own cycle (stops only; walking legs left out). Phases are independent.
+            report.Add("  tailgate window at T1 when the manager walks back in (independent phases):");
+            float free = 1f;
+            var persons = new List<string>();
+            foreach (Post p in posts) if (!persons.Contains(p.person) && p.person != "Manager" && p.role != Civilian.Role.Customer) persons.Add(p.person);
+            foreach (string person in persons)
+            {
+                float total = 0f, seeing = 0f;
+                foreach (Post p in posts.FindAll(x => x.person == person))
+                {
+                    total += p.seconds;
+                    if (SeesFromPost(p, TailgatePoints[1].at)) seeing += p.seconds;
+                }
+
+                if (seeing > 0f) report.Add($"    {person} sees T1 {100f * seeing / total:0}% of his stop time");
+                free *= 1f - seeing / total;
+            }
+
+            foreach (SecurityCamera cam in cameras)
+            {
+                int covered = 0;
+                for (int ph = 0; ph < Phases; ph++)
+                {
+                    Vector3 forward = Quaternion.Euler(cam.pitch, cam.baseYaw + Mathf.Sin(ph * 2f * Mathf.PI / Phases) * cam.sweep, 0f) * Vector3.forward;
+                    if (Sees(cam.head.position, forward, cam.fov, cam.range, TailgatePoints[1].at + Vector3.up * Standing, TailgatePoints[1].at + Vector3.up * EyeHeight, null)) covered++;
+                }
+
+                if (covered == 0) continue;
+                report.Add($"    {cam.name} sees T1 {100 * covered / Phases}% of its sweep; it repeats every {cam.period:0} s, so the player can wait it out");
+            }
+
+            report.Add($"    share of manager trips with no person watching T1: {100f * free:0}%");
+            report.Add("");
+        }
+
+        static bool SeesFromPost(Post p, Vector3 feet)
+        {
+            Vector3 forward = Quaternion.Euler(0f, p.facing, 0f) * Vector3.forward;
+            Vector3 eye = p.position + Vector3.up * PeopleEye + forward * 0.3f;
+            return Sees(eye, forward, 100f, 9f, feet + Vector3.up * Standing, feet + Vector3.up * EyeHeight, null);
+        }
+
+        public struct Stand
+        {
+            public Vector3 feet;
+            public string room;
+            public ZoneAccess access;
+        }
+
+        // Every standing point on the NavMesh on a 0.25 m grid: street, ground floor, basement, roof, light well.
+        public static List<Stand> Stands(RoomVolume[] volumes)
+        {
+            var stands = new List<Stand>();
+            var seen = new HashSet<Vector3Int>();
+            foreach (float y in new[] { 0f, -2.6f, 3.2f, -1.4f })
+                for (float x = -8f; x <= 18f; x += Cell)
+                for (float z = -8f; z <= 18.3f; z += Cell)
+                {
+                    if (!NavMesh.SamplePosition(V(x, y, z), out NavMeshHit hit, 0.3f, NavMesh.AllAreas)) continue;
+                    if (new Vector2(hit.position.x - x, hit.position.z - z).magnitude > 0.05f || Mathf.Abs(hit.position.y - y) > 0.35f) continue;
+                    var key = new Vector3Int(Mathf.RoundToInt(hit.position.x * 8f), Mathf.RoundToInt(hit.position.y * 4f), Mathf.RoundToInt(hit.position.z * 8f));
+                    if (!seen.Add(key)) continue;
+                    string room = RoomOfVolumes(volumes, hit.position, out ZoneAccess access);
+                    if (room == null || InClosedDoor(hit.position)) continue;
+                    stands.Add(new Stand { feet = hit.position, room = room, access = access });
+                }
+
+            return stands;
+        }
+
+        // A body standing here would be inside a shut door leaf: the doorway itself, not a place to stand by day.
+        static bool InClosedDoor(Vector3 feet)
+        {
+            foreach (Collider c in Physics.OverlapCapsule(feet + Vector3.up * 0.35f, feet + Vector3.up * 1.5f, 0.3f, Sight.Mask, QueryTriggerInteraction.Ignore))
+                if (c.GetComponentInParent<Door>() != null) return true;
+            return false;
+        }
+
+        // The security assets of a built level and the points that have to be seen to learn them.
+        public static List<AuditPoint> SecurityPoints(Transform level)
+        {
+            var points = new List<AuditPoint>();
+            foreach (SecurityCamera cam in level.Find("Security").GetComponentsInChildren<SecurityCamera>(true))
+                points.Add(new AuditPoint { name = cam.name, kind = "camera", focus = cam.head.position, range = SubjectRange });
+
+            foreach (Lock padlock in level.GetComponentsInChildren<Lock>(true))
+            {
+                if (padlock.GetComponent<Safe>() != null) continue;
+                Door door = padlock.GetComponent<Door>();
+                TraversalLink link = padlock.GetComponent<TraversalLink>();
+                Collider seenLeaf = null, readLeaf = null;
+                if (door != null) seenLeaf = readLeaf = door.leaf;
+                else if (link != null && link.opens != null && link.opens.Length > 0)
+                {
+                    seenLeaf = link.opens[0].leaf;
+                    readLeaf = link.opens[link.opens.Length - 1].leaf;
+                }
+
+                if (seenLeaf == null) continue;
+                points.Add(new AuditPoint
+                {
+                    name = padlock.name, kind = padlock.GetComponent<EntryPoint>() != null ? "entry" : "locked door",
+                    focus = seenLeaf.bounds.center, own = seenLeaf, range = SubjectRange,
+                    hasRead = true, readFocus = readLeaf.bounds.center, readOwn = readLeaf,
+                });
+            }
+
+            foreach (Safe safe in level.GetComponentsInChildren<Safe>(true))
+            {
+                Collider body = safe.GetComponent<Collider>();
+                Vector3 front = FrontFace(body, level);
+                points.Add(new AuditPoint { name = safe.name, kind = "safe", focus = front + Vector3.up * 0.4f, own = body, range = SubjectRange,
+                    hasRead = true, readFocus = front + Vector3.up * 0.4f, readOwn = body });
+            }
+
+            foreach (FuseBox box in level.GetComponentsInChildren<FuseBox>(true))
+            {
+                Collider body = box.GetComponent<Collider>();
+                points.Add(new AuditPoint { name = box.name, kind = "fuse box", focus = FrontFace(body, level), own = body, range = SubjectRange });
+            }
+
+            foreach (KeyCard card in level.GetComponentsInChildren<KeyCard>(true))
+            {
+                Collider body = card.GetComponent<Collider>();
+                points.Add(new AuditPoint { name = card.name, kind = "key card", focus = body.bounds.center + Vector3.up * body.bounds.extents.y, own = body, range = SubjectRange });
+            }
+
+            foreach (IntelSubject note in level.GetComponentsInChildren<IntelSubject>(true))
+                if (note.kind == IntelKind.Note && note.name == "Rota")
+                    points.Add(new AuditPoint { name = "Rota (night guard, his route and belt card)", kind = "rota", focus = note.Focus + V(0f, 0f, -0.01f), range = note.Range });
+
+            foreach (GetawaySpot spot in level.GetComponentsInChildren<GetawaySpot>(true))
+                points.Add(new AuditPoint { name = "Getaway " + spot.name, kind = "getaway", focus = spot.vanPosition + Vector3.up * 0.05f, range = SubjectRange, mustBeLegitimate = true });
+
+            return points;
+        }
+
+        // The middle of the side face that looks into the room it stands in, at mid height.
+        static Vector3 FrontFace(Collider body, Transform level)
+        {
+            Bounds b = body.bounds;
+            RoomVolume[] volumes = level.Find("Rooms").GetComponentsInChildren<RoomVolume>();
+            Vector3 middle = b.center;
+            foreach (RoomVolume v in volumes)
+                if (v.bounds.Contains(V(b.center.x, b.min.y + 0.5f, b.center.z))) { middle = v.bounds.center; break; }
+
+            var faces = new[]
+            {
+                V(b.min.x, b.center.y, b.center.z), V(b.max.x, b.center.y, b.center.z),
+                V(b.center.x, b.center.y, b.min.z), V(b.center.x, b.center.y, b.max.z),
+            };
+            Vector3 best = faces[0];
+            foreach (Vector3 f in faces)
+                if (new Vector2(f.x - middle.x, f.z - middle.z).sqrMagnitude < new Vector2(best.x - middle.x, best.z - middle.z).sqrMagnitude) best = f;
+            return best;
+        }
+
+        // Same line rule as Sight.CanSeePoint: within range and nothing solid in between. The player turns his head, so
+        // the 60 degree cone is always satisfiable from a stand point. `openDoors`: leaves under Level/Doors do not block.
+        static bool LineClear(Vector3 eye, Vector3 focus, float range, Collider own, Transform doors, HashSet<string> openDoors, List<string> through)
+        {
+            Vector3 d = focus - eye;
+            if (d.magnitude > range) return false;
+
+            // A shut door fills its opening: the 2 cm gaps between leaf and jamb are not a view.
+            var ray = new Ray(eye, d.normalized);
+            foreach (Transform child in doors)
+            {
+                Door shut = child.GetComponent<Door>();
+                if (shut == null || shut.leaf == own || (openDoors != null && openDoors.Contains(shut.name))) continue;
+                Bounds opening = shut.leaf.bounds;
+                opening.Expand(0.1f);
+                if (opening.IntersectRay(ray, out float enter) && enter <= d.magnitude) return false;
+            }
+
+            foreach (RaycastHit hit in Physics.RaycastAll(eye, d.normalized, d.magnitude, Sight.Mask, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.collider == own) continue;
+                Door door = hit.collider.GetComponentInParent<Door>();
+                if (openDoors != null && door != null && door.transform.parent == doors && openDoors.Contains(door.name))
+                {
+                    if (through != null && !through.Contains(door.name)) through.Add(door.name);
+                    continue;
+                }
+
+                return false;
+            }
+
+            return true;
+        }
+
+        static void AuditObservability(List<AuditPoint> points, List<Stand> stands, Transform level, HashSet<string> openable,
+            List<string> report, List<string> problems)
+        {
+            Observability.Clear();
+            Transform doors = level.Find("Doors");
+            int publicCount = stands.FindAll(st => st.access == ZoneAccess.Public).Count;
+            report.Add($"OBSERVABILITY (stand points on the NavMesh every {Cell} m, eye {EyeHeight} m: {stands.Count}, {publicCount} public)");
+            report.Add("  seen: within range with a clear line from a stand point. Legitimate = a public zone with every door shut;");
+            report.Add("  open door = a public zone through a door that stands open by day (" + string.Join(", ", openable) + ");");
+            report.Add("  trespass = only from a staff or secure zone, the same doors open. Stand points inside a shut door leaf do not count.");
+            report.Add("  read: lock facts from 2.5 m, same classes.");
+            foreach (AuditPoint point in points)
+            {
+                var result = new Observed { point = point };
+                float best = float.MaxValue, bestRead = float.MaxValue;
+                foreach (Stand st in stands)
+                {
+                    Vector3 eye = st.feet + Vector3.up * EyeHeight;
+                    float distance = Vector3.Distance(eye, point.focus);
+                    if (distance <= point.range)
+                    {
+                        Access cls = Classify(st, eye, point.focus, point.range, point.own, doors, openable, out List<string> through);
+                        if (cls == Access.Legitimate) result.publicStands++;
+                        if (cls < result.seen || (cls == result.seen && cls != Access.None && distance < best))
+                        {
+                            result.seen = cls;
+                            result.seenFrom = st.feet;
+                            result.seenRoom = st.room;
+                            result.seenDistance = best = distance;
+                            result.seenThrough = through != null && through.Count > 0 ? string.Join(", ", through) : null;
+                        }
+                    }
+
+                    if (!point.hasRead) continue;
+                    float readDistance = Vector3.Distance(eye, point.readFocus);
+                    if (readDistance > CloseRange) continue;
+                    Access readCls = Classify(st, eye, point.readFocus, CloseRange, point.readOwn, doors, openable, out _);
+                    if (readCls < result.read || (readCls == result.read && readCls != Access.None && readDistance < bestRead))
+                    {
+                        result.read = readCls;
+                        result.readFrom = st.feet;
+                        result.readRoom = st.room;
+                        result.readDistance = bestRead = readDistance;
+                    }
+                }
+
+                Observability.Add(result);
+                string seen = result.seen == Access.None ? "NOT SEEN FROM ANYWHERE"
+                    : $"{Name(result.seen)} from {result.seenRoom} {Fmt(result.seenFrom)} at {result.seenDistance:0.0} m" +
+                      (result.seen == Access.LegitimateOpenDoor ? $" through the {result.seenThrough}" : "");
+                string read = !point.hasRead ? "" : result.read == Access.None ? "; read: nowhere"
+                    : $"; read: {Name(result.read)} from {result.readRoom} {Fmt(result.readFrom)}";
+                report.Add($"  {point.kind} {point.name} {Fmt(point.focus)} range {point.range:0.0}: {seen}; legitimate stand points {result.publicStands}{read}");
+
+                if (result.seen == Access.None) problems.Add($"Observability: {point.kind} {point.name} cannot be seen from any stand point, legitimately or by trespass");
+                if (point.mustBeLegitimate && result.seen != Access.Legitimate)
+                    problems.Add($"Observability: {point.kind} {point.name} must be visible from a public zone, best is {Name(result.seen)}");
+            }
+
+            report.Add("");
+        }
+
+        static Access Classify(Stand st, Vector3 eye, Vector3 focus, float range, Collider own, Transform doors,
+            HashSet<string> openable, out List<string> through)
+        {
+            through = null;
+            if (st.access == ZoneAccess.Public)
+            {
+                if (LineClear(eye, focus, range, own, doors, null, null)) return Access.Legitimate;
+                through = new List<string>();
+                return LineClear(eye, focus, range, own, doors, openable, through) ? Access.LegitimateOpenDoor : Access.None;
+            }
+
+            if (!LineClear(eye, focus, range, own, doors, openable, null)) return Access.None;
+            return st.access == ZoneAccess.Staff ? Access.TrespassStaff : Access.TrespassSecure;
+        }
+
+        public static string Name(Access a)
+        {
+            switch (a)
+            {
+                case Access.Legitimate: return "legitimate";
+                case Access.LegitimateOpenDoor: return "legitimate, door open";
+                case Access.TrespassStaff: return "trespass (staff zone)";
+                case Access.TrespassSecure: return "trespass (secure zone)";
+                default: return "none";
+            }
+        }
+
+        // What a customer sees from a few places he can stand without raising an eyebrow.
+        static readonly (string name, Vector3 at)[] Vantages =
+        {
+            ("street, opposite the front door", V(5f, 0f, -4f)),
+            ("showroom, inside the front door", V(5f, 0f, 1.3f)),
+            ("showroom, in front of the till", V(6.5f, 0f, 4.9f)),
+            ("showroom, by the staff door", V(3.4f, 0f, 6.3f)),
+            ("consultation chair", V(0.7f, 0f, 8.6f)),
+            ("alley, opposite the back door", V(4.4f, 0f, 17f)),
+        };
+
+        static void AuditVantage(List<AuditPoint> points, Transform level, HashSet<string> openable, List<string> report)
+        {
+            Transform doors = level.Find("Doors");
+            report.Add("CUSTOMER VANTAGE POINTS (what can be seen from each; [door open] needs that door opened by someone)");
+            foreach (var v in Vantages)
+            {
+                Vector3 eye = v.at + Vector3.up * EyeHeight;
+                var seen = new List<string>();
+                foreach (AuditPoint p in points)
+                {
+                    if (LineClear(eye, p.focus, p.range, p.own, doors, null, null)) seen.Add(p.name);
+                    else
+                    {
+                        var through = new List<string>();
+                        if (LineClear(eye, p.focus, p.range, p.own, doors, openable, through)) seen.Add($"{p.name} [{string.Join(", ", through)} open]");
+                    }
+                }
+
+                report.Add($"  {v.name} {Fmt(v.at)}: {(seen.Count > 0 ? string.Join("; ", seen) : "nothing")}");
+            }
+
+            report.Add("");
         }
 
         static string Fmt(Vector3 v) => $"({v.x:0.00}, {v.y:0.00}, {v.z:0.00})";
