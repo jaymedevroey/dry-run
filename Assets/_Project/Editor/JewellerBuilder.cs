@@ -180,6 +180,7 @@ namespace DryRun.EditorTools
             Transform pickups = Group("Pickups", level);
             Vector3[] route = BuildHeist(level, loot, security, pickups, storeys[1].parent, storeys[0].parent,
                 gold, guardMaterial, safe, van, card1, card2, paper);
+            IntelPass.Apply(level, problems);
 
             FirstPersonController player = PlayerFactory.Create(Spawn, 0f);
             player.GetComponentInChildren<Camera>().backgroundColor = NightSky;

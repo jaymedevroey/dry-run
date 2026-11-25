@@ -3,9 +3,13 @@ using UnityEngine;
 
 namespace DryRun.Level
 {
+    // Who may be here while the shop is open. At night everyone is a trespasser everywhere.
+    public enum ZoneAccess { Public, Staff, Secure }
+
     public sealed class RoomVolume : MonoBehaviour
     {
         public string roomName;
+        public ZoneAccess access;
         public Bounds bounds;
         public Vector3 anchor;
 

@@ -11,6 +11,7 @@ namespace DryRun.Heist
         public int keyLevel;              // 0: no card opens it; N: a card of level >= N opens it at once
         public bool glazing;              // glass: cut or smashed, never picked
         public bool startsLocked = true;
+        public bool openByDay;            // unlocked while the shop is open (the front door)
 
         // Mechanical locks are one-sided: keyed outside, a thumb turn inside. Card and code locks hold both ways.
         public bool oneSided;
@@ -22,7 +23,7 @@ namespace DryRun.Heist
 
         public string LockedLabel => glazing ? "Locked (glazing)" : $"Locked (tier {tier})";
 
-        void Awake() => IsLocked = startsLocked;
+        void Awake() => IsLocked = startsLocked && !(openByDay && Session.Phase == LevelPhase.Day);
 
         public float SecondsWith(ToolDef tool)
         {

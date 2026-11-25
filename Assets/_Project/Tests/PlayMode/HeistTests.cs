@@ -29,6 +29,7 @@ namespace DryRun.Tests
         public IEnumerator SetUp()
         {
             Time.captureFramerate = 50;
+            Session.Begin(LevelPhase.Night);
             SceneManager.LoadScene("Jeweller");
             yield return null;
             yield return null;
@@ -45,6 +46,7 @@ namespace DryRun.Tests
         [UnityTest]
         public IEnumerator Loadout_Screen_Holds_The_Keyboard_Player_And_Yields_To_Scripted_Input()
         {
+            Session.Begin(LevelPhase.Night);
             SceneManager.LoadScene("Jeweller");
             yield return null;
             yield return null;
