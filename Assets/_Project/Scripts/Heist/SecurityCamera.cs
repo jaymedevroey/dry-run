@@ -3,6 +3,8 @@ using UnityEngine;
 namespace DryRun.Heist
 {
     // Sweeps left and right. The beam is the view cone, so what is lit is what it sees.
+    // Night: making the player out raises the alarm. Day: it reports to the Recon, which decides by the zone he is in.
+    // Planning: it does not run.
     public sealed class SecurityCamera : MonoBehaviour, IWatcher
     {
         public Transform head;
@@ -35,7 +37,14 @@ namespace DryRun.Heist
 
         void Update()
         {
-            beam.enabled = heist.PowerOn;
+            if (Session.Phase == LevelPhase.Planning)
+            {
+                Meter = 0f;
+                return;
+            }
+
+            // The beam is a night read of the view cone; with the shop lights on it would only wash the room out.
+            beam.enabled = heist.PowerOn && Session.Phase == LevelPhase.Night;
             if (!heist.PowerOn || heist.Current == HeistState.Phase.Ended)
             {
                 Meter = 0f;
@@ -48,7 +57,10 @@ namespace DryRun.Heist
             bool visible = Sight.CanSee(head.position, head.forward, fov, range, heist.Player, out float distance);
             Meter = Sight.Advance(Meter, visible, distance, range, heist.Player.IsCrouching);
             beam.color = visible ? Seeing : Idle;
-            if (Meter >= 1f) heist.RaiseAlarm("A camera saw you.");
+            if (Meter < 1f) return;
+
+            if (Session.Phase == LevelPhase.Night) heist.RaiseAlarm("A camera saw you.");
+            else if (visible && Recon.Instance != null) Recon.Instance.ReportSeen(Recon.ZoneOf(heist.Player.transform.position), name);
         }
     }
 }

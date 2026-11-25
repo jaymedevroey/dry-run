@@ -13,6 +13,7 @@ namespace DryRun.Tests
         // so no wall, guard or mission state from the level is standing in its test.
         public static IEnumerator Empty()
         {
+            Session.Begin(LevelPhase.Night);
             Scene empty = SceneManager.GetSceneByName("Empty Test World");
             if (!empty.IsValid()) empty = SceneManager.CreateScene("Empty Test World");
             SceneManager.SetActiveScene(empty);

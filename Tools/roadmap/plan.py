@@ -55,8 +55,8 @@ MILESTONES = [
              ("QA", "Route solver: enumerates entry x tool sets against lock graph", 0.5, "CI fails on single-solution target"),
              ("OPS", "CI: GameCI build and PlayMode tests on pull request", 0.5, "Red PR cannot merge"),
          ]),
-    dict(id="M3", name="Recon and Planning", stage="PRE", status="wip", gate="",
-         note="All five work packages merged on feature/M3-recon: civilians (#132), session (#133), intel (#134), planboard (#135), level (#136); 178 of 178 PlayMode. Integration in progress: day preparations (M3.10), end-to-end loop test, gate build.",
+    dict(id="M3", name="Recon and Planning", stage="PRE", status="gate", gate="",
+         note="Gate build v0.3.0: 181 of 181 PlayMode; one test plays day scouting, the plan board and the night start from the plan end to end. Not verified: the plan board under a real mouse, balance by play. Gate review pending.",
          exit="Day intel matches night state; plan parameters drive the mission",
          features=[
              ("DES", "Recon ruleset: civilian cover, restricted zones, suspicion", 0.25, "Spec in GDD"),
@@ -68,7 +68,7 @@ MILESTONES = [
              ("DES", "Planning budget (pre-economy stub)", 0.25, "Cap enforced"),
              ("LD", "L1 day pass: staff posts, customer flow, recon sightlines", 0.5, "Every security asset observable legitimately or by trespass"),
              ("QA", "Intel consistency: day observation equals night state", 0.25, "Zero mismatches"),
-             ("ENG", "Day preparations carry into the night: unlatched locks, taken cards, read codes", 0.5, "A lock unlatched by day is open at night"),
+             ("ENG", "Day preparations carry into the night: unlatched hatch and window, read code", 0.5, "A lock unlatched by day is open at night unless checked at closing"),
          ]),
     dict(id="M4", name="Escalation and Failure", stage="PRE", status="planned", gate="",
          exit="Alarm at any of 5 probe points is still escapable with a partial take; no blind run takes over 25%",
@@ -86,6 +86,8 @@ MILESTONES = [
              ("LD", "L1 security pass: armed entries, panel, smash-and-grab loot, sensor intel by day", 0.25, "No silent entry without a scouted fact"),
              ("QA", "Blind-run suite: naive runs without intel on every affordable loadout", 0.5, "Best blind run under 25% of the take; prepared routes take it all"),
              ("QA", "Route solver: approach classes (force, finesse, access, preparation, bypass)", 0.5, "3+ classes per target; no quiet full take without scouted knowledge"),
+             ("DES", "Day theft: key cards taken by day, noticed at closing, heat", 0.25, "A missing card raises heat and changes the night"),
+             ("AI", "Guards and cameras see through glass", 0.25, "Seen through the shop window from the street"),
          ]),
     dict(id="M5", name="Meta Loop", stage="PRE", status="planned", gate="",
          exit="20-run economy sim shows no dominant purchase; save and load round-trip",
@@ -173,7 +175,7 @@ MILESTONES = [
          ]),
 ]
 
-LATEST_BUILD = ("v0.2.0", "M2 Infiltration Toolkit gate build")
+LATEST_BUILD = ("v0.3.0", "M3 Recon and Planning gate build")
 
 PILLARS = [
     ("Your plan, not ours", "No scripted solutions. A plan is valid if the simulation allows it."),

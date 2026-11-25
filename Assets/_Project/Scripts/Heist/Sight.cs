@@ -8,6 +8,11 @@ namespace DryRun.Heist
     {
         public const int Mask = ~(1 << PlayerFactory.PlayerLayer);
 
+        // Glass panes sit on their own layer. The player scouting looks through them; guards and cameras do not yet
+        // (TDD section 10), so Mask still treats glass as a wall.
+        public const int GlassLayer = 8;
+        public const int ThroughGlassMask = Mask & ~(1 << GlassLayer);
+
         public static bool CanSee(Vector3 eye, Vector3 forward, float fov, float range,
             FirstPersonController target, out float distance)
         {

@@ -90,7 +90,8 @@ any lock with keyLevel <= N at once. Tier 3 opens with the drill (45 s) or the s
 | Stair, Staff Room, Consultation, Utility doors | none | | | Always open |
 
 The four entries are mechanical locks: locked from outside, opened by hand from inside, so any of them is a free
-way out. Card locks hold from both sides.
+way out. Card locks hold from both sides. Staff lock the front and back door when the shop closes; nobody checks the
+roof hatch or the basement window, so either one unlatched from inside by day is an open entry at night.
 
 | Key | Where | Level |
 | --- | --- | --- |
@@ -139,7 +140,173 @@ visible damage on every lock it touches; whether that is price enough is a playt
 Night: dim flat ambient plus a moon; camera beams and the guard torch are shadowed spot lights whose angle and
 range equal the `Sight` cone, so the lit area is the seen area.
 
+## Day pass (M3.08)
+
+The shop open for business. Built by `JewellerBuilder` from four tables (zones in the room table, `PeopleTable`,
+`EntryTable`, `GetawayTable`, plus `openByDay` in the lock table); checked by `EncounterAudit` (sections DAY PEOPLE,
+DAY SIGHTLINES, OBSERVABILITY, CUSTOMER VANTAGE POINTS in `Builds/encounter.txt`); tested by `DayPassTests`.
+
+### Zones (GDD section 12)
+
+| Zone | Rooms |
+| --- | --- |
+| Public | Street, Side Passage, Alley, Showroom, Consultation |
+| Staff | Corridor, Staff Room, Office, Workshop, Stairwell, Basement Stairs, Storage, Utility, Roof, Light Well |
+| Secure | Stockroom, Strong Room |
+
+The light well is not in the GDD table. It is the shop's own, under its grate: Staff (level choice, for sign-off).
+
+### Phase content
+
+| Object | Day | Planning | Night |
+| --- | --- | --- | --- |
+| `Level/Day` (PhaseGroup Day): six people | yes | no | no |
+| `Level/Security/Guard` (PhaseGroup Night, path and name unchanged) | no | no | yes |
+| Front door lock (`openByDay`) | unlocked | locked | locked |
+| Cameras, every other lock, loot, key card, code note, fuse box, safe | same objects | same | same |
+| Getaway bays (paint), notice board and rota | yes | yes | yes |
+| Default van on the street bay | yes | yes | yes |
+
+### Posts and routines
+
+Stops are walked in order and then from the start. Leg times at 1.4 m/s (the night guard's patrol speed): an assumption
+until the civilians package walks them. t is seconds into the person's own cycle.
+
+| Person | Role | Stop | Room | Position | Facing | Hold | t | Leg to next |
+| --- | --- | --- | --- | --- | ---: | ---: | --- | --- |
+| Shop Assistant | Staff | till | Showroom | 7.3, 6.5 | 180 | 50 s | 0-50 | 7.6 m, 5.4 s, Consultation Door |
+| | | consultation | Consultation | 2.8, 8.6 | 270 | 60 s | 55-115 | 7.6 m, 5.4 s; cycle 121 s |
+| Jeweller | Staff | bench | Workshop | 8.75, 8.25 | 90 | 90 s | 0-90 | 2.4 m, 1.7 s, Stockroom Door |
+| | | stock shelves | Stockroom | 8.0, 10.5 | 270 | 20 s | 92-112 | 2.8 m, 2.0 s, Stockroom Door |
+| | | parts cabinet | Workshop | 7.1, 8.1 | 180 | 15 s | 114-129 | 1.7 m, 1.2 s; cycle 130 s |
+| Manager | Staff | desk | Office | 1.7, 10.8 | 270 | 120 s | 0-120 | 7.5 m, 5.3 s: Office Door t 121, Staff Door t 124 |
+| | | floor | Showroom | 3.0, 5.8 | 135 | 45 s | 125-170 | 7.5 m, 5.3 s: Staff Door t 172, Office Door t 174; cycle 176 s |
+| Day Guard | Guard | post, door | Showroom | 6.3, 0.7 | 180 | 25 s | 0-25 | same spot |
+| | | post, floor | Showroom | 6.3, 0.7 | 330 | 25 s | 25-50 | cycle 50 s |
+| Customer A | Customer | display island S | Showroom | 5.0, 2.3 | 0 | 25 s | 0-25 | 3.5 m |
+| | | west counter | Showroom | 1.8, 3.5 | 270 | 20 s | 27-47 | 5.7 m |
+| | | display tower N | Showroom | 7.3, 4.6 | 180 | 15 s | 52-67 | 2.5 m |
+| | | east counter | Showroom | 8.2, 2.5 | 90 | 20 s | 68-88 | 3.2 m; cycle 91 s |
+| Customer B | Customer | consultation chair | Consultation | 0.7, 8.6 | 90 | 90 s | 0-90 | 3.9 m, Consultation Door |
+| | | west counter N | Showroom | 1.8, 5.0 | 270 | 25 s | 93-118 | 3.2 m |
+| | | display island N | Showroom | 5.0, 4.5 | 180 | 20 s | 120-140 | 6.0 m; cycle 144 s |
+
+Audit rules (build fails otherwise): every stop on the NavMesh (within 0.1 m), in the room its row names, 0.3 m clear of
+anything solid, at least 0.9 m from every doorway centre and 0.8 m from every other person's stops; every leg a complete
+path. People sit on the player layer and under `Level/Day`, which the NavMesh bake ignores, like the night guard.
+
+### Sightlines
+
+People: fov 100, range 9 (`Civilian` defaults), eye 1.6 m. Target: a standing player (chest 0.95 m or eye 1.65 m).
+Door leaves count as open. Cameras: share of their 9 s sweep, and the longest stretch they look away.
+
+| Point | Zone | Seen by |
+| --- | --- | --- |
+| Staff door, showroom side (4.4, 6.4) | Public | Day guard facing 330; showroom camera 34% (blind 5.9 s); corridor camera 52% (blind 2.1 s) |
+| T1 corridor, inside the staff door (4.4, 7.5) | Staff | Day guard facing 330; corridor camera 52% (blind 2.1 s) |
+| T2 corridor, at the workshop door (4.4, 8.6) | Staff | Day guard facing 330; corridor camera 58% (blind 1.9 s) |
+| T3 corridor, past the office door (4.4, 11.5) | Staff | Corridor camera 52% (blind 2.1 s) |
+| T4 staff room, at the rota (2.2, 13.4) | Staff | Nobody |
+
+Not watching the staff door or the corridor: the assistant (at the till she faces the floor; the staff door is 100 deg
+off her facing), the manager (back to his office door at the desk; on the floor he faces south-east, the door 86 deg off),
+the jeweller (back to the workshop door). Customers never report.
+
+### The tailgate window
+
+| Step | Time in the manager's cycle | Condition |
+| --- | --- | --- |
+| Manager leaves the office, crosses the staff door into the showroom | t 121-124 | Door opens towards the player: he is seen, do not go |
+| Manager on the floor by the staff door | t 125-170 | Player browses the west counter or island, 2-3 m from the door |
+| Manager walks back through the staff door | t 172 | The window: follow within a step, behind his back |
+| Blind moment | at t 172 | Day guard on his door facing (180), 50% of his 50 s cycle; corridor camera at a sweep end (about 2 s blind of every 9 s) |
+| Manager turns into the office | t 174 | Player carries on north to the staff room (T4, unwatched) and reads the rota |
+
+The day guard faces the floor on half of the manager's trips, so on average every other trip (about 6 min) is usable:
+it has to be waited for. The corridor camera cannot be avoided by timing the manager alone: the player waits at T1 for
+its sweep end or takes the warning (GDD: first sighting in a staff zone is a warning and 10 s).
+
+### Customer vantage points
+
+| Stand | Sees (doors shut) | Sees with a door open |
+| --- | --- | --- |
+| Street, opposite the front door (5, -4) | Front door, side street bay | |
+| Showroom, inside the front door (5, 1.3) | Showroom camera, front door, staff door | |
+| Showroom, in front of the till (6.5, 4.9) | Showroom camera, front door, staff door | |
+| Showroom, by the staff door (3.4, 6.3) | Showroom camera, front door, staff door | Workshop door (staff door open) |
+| Consultation chair (0.7, 8.6) | | Front door (consultation door open) |
+| Alley, opposite the back door (4.4, 17) | Back door, basement window grate, alley bay | |
+
+### Observability (acceptance: every security asset is observable legitimately or by trespass)
+
+Rule: the focus point within the subject's range (12 m, 2.5 m for close-only) with a clear line from a 1.65 m eye on a
+NavMesh stand point (`Sight.CanSeePoint`'s line rule; the player turns, so the cone is always met). Legitimate: a public
+stand with every door shut. Door open: a public stand through a door that stands open by day (no lock, `openByDay`, or
+crossed by a day routine: front, consultation, staff, office, stockroom, staff room, stair and utility doors).
+Trespass: only from a staff or secure stand, same doors. Stand points inside a shut leaf do not count, and a shut door
+fills its whole opening. Read: lock facts from 2.5 m. The build fails if an asset is seen from nowhere, or if a getaway
+spot is not seen legitimately. `EncounterAudit.SecurityPoints(level)` is the list for checking IntelSubjects against.
+
+| Asset | Seen | Best stand | Lock facts read |
+| --- | --- | --- | --- |
+| Camera Showroom | Legitimate | Showroom 9.5, 6.5 (1.0 m) | |
+| Camera Corridor | Legitimate, staff door open | Showroom 4.5, 6.5 (7.1 m) | |
+| Camera Strong Room | Trespass, secure | Strong Room 9.5, 12.45 (1.5 m) | |
+| Front Door (entry) | Legitimate | Street 5.0, -0.5 | Legitimate |
+| Back Door (entry) | Legitimate | Alley 4.5, 14.5 | Legitimate |
+| Roof Hatch (entry) | Trespass, staff | Staff Room 0.75, 13.0 | Trespass, staff |
+| Basement Window (entry) | Legitimate (the grate) | Alley 8.25, 15.5 | Trespass, staff (the pane, from the utility) |
+| Staff Door | Legitimate | Showroom 4.5, 6.5 | Legitimate |
+| Workshop Door | Legitimate, staff door open | Showroom 4.75, 6.5 | Legitimate, staff door open |
+| Office Door | Legitimate, staff door open | Showroom 4.5, 6.5 | Trespass, staff (office) |
+| Stockroom Door | Trespass, staff | Workshop 8.25, 9.0 | Trespass, staff |
+| Strong Room Door | Trespass, staff (stockroom door open) | Workshop 8.25, 9.0 | Trespass, secure |
+| Safe | Trespass, secure | Strong Room 8.25, 13.25 | Trespass, secure |
+| Fuse Box | Trespass, staff | Utility 9.25, 11.25 | |
+| Key Card L1 | Trespass, staff | Staff Room 2.0, 13.25 | |
+| Rota (night guard, his route and belt card) | Trespass, staff | Staff Room 2.0, 13.5 | |
+| Getaway Street / Side Street / Alley | Legitimate | on each bay | |
+
+Nobody opens the strong room door by day, so the strong room camera and the safe are seen only from inside the secure
+wing: in practice not on a day visit. Open for the M3 gate: whether a day routine should open the strong room (stock
+goes back in at closing time), or whether these two are meant to be night-only knowledge.
+
+### Entries and getaway spots
+
+| Entry | `EntryPoint` on | Night spawn | Yaw | Faces |
+| --- | --- | --- | ---: | --- |
+| Front Door | `Level/Doors/Front Door` | 5.0, -1.2 (street) | 0 | The front door, 1.2 m |
+| Back Door | `Level/Doors/Back Door` | 4.4, 15.2 (alley) | 180 | The back door, 1.2 m |
+| Roof Hatch | `Level/Traversals/Roof Hatch` | 1.8, 15.4 (alley) | 180 | Foot of the roof ladder, 0.7 m |
+| Basement Window | `Level/Traversals/Basement Window` | 6.4, 14.6 (alley) | 90 | The light well grate, 0.6 m to the link start |
+
+| Spot | Cost | Van centre, yaw | Why there |
+| --- | ---: | --- | --- |
+| Street | 0 | 13.5, -4.5, 0 | Where the default van stands; 9.6 m from the front door, in full view of the street |
+| Side Street | 800 | 10.8, -2.6, 0 | The level has no side street: the mouth of the side passage, nose to it. 6.3 m from the front door, past the east shop window, and the side passage leads straight to the alley exits |
+| Alley | 1,500 | 5.0, 16.9, 90 | The alley is 4 m wide, so the van fits against its north wall (x 3-7, z 15.9-17.9), opposite the back door, between the roof ladder and the light well; 1.9 m walkway left |
+
+Each spot is `Level/Getaway Spots/<name>` with a `GetawaySpot` and a painted bay 0.3 m larger than the 2 x 4 m van.
+With no plan the van stays on the street bay.
+
+### Lighting
+
+`Level/Lighting` holds `PhaseLighting`. The scene is saved in its night state, so the night look is the M2 look: the
+night snapshots render pixel-identical to the M2 build (only the new bays and notice board appear).
+
+| Value | Day | Night |
+| --- | --- | --- |
+| Sun (`Level/Lighting/Sun`, directional, 1.0/0.96/0.88, pitch 48 yaw 160, soft shadows) | 1.1, on | 0, off |
+| Moon (scene root, unchanged) | off (`nightOnly`) | 0.35, on |
+| Ambient (flat) | 0.58, 0.58, 0.56 | 0.30, 0.32, 0.40 |
+| Sky (camera background) | 0.62, 0.68, 0.74 | 0.04, 0.05, 0.09 |
+
+Interior lights on by day (`dayOnly`, point lights 0.25 m under the ceiling, no shadows): showroom west and east
+(2.2, range 7), till (1.4, 4), consultation (1.4, 4), corridor south and north (1.2, 4.5), office (1.4, 4), staff room
+(1.2, 4), workshop (1.6, 5). Basement, stockroom and strong room stay dark: staff switch those on when they go in.
+
 ## Not built yet
 
-Mantrap entry, roller shutters, day cycle. Locks are in (see above) but a door only honours its lock once the locks package is integrated. Everything is grey boxes colour-coded by function:
+Mantrap entry, roller shutters. Day people stand at their first stop until the civilians package walks them;
+day lighting is applied by the session package (snapshots apply it themselves). Locks are in (see above) but a door only honours its lock once the locks package is integrated. Everything is grey boxes colour-coded by function:
 blue floor = public, tan = staff, red = secure, dark = basement, orange = doors, yellow = climbable.

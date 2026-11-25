@@ -148,3 +148,60 @@ L1 take: 3 x 12,000 (in the strong-room safe), 1 x 8,000 (strong room), 2 x 4,00
 | 5 | Fence rate, prices, cuts | M5 |
 | 6 | Does a power cut affect guard perception (dark rooms, torch only)? | M2 |
 | 7 | Strong-room loot sits in its camera arc: timing only, or power cut required? | M1 gate |
+
+## 12. Recon and planning (M3)
+
+Loop: day visit, plan board, night run. Retry returns to the night with the same plan; the board can send you back to scout.
+
+| Phase | Building | Player | Ends when |
+| --- | --- | --- | --- |
+| Day | Open: front door unlocked, lights on, staff at their posts, customers, cameras live, day guard at the door | Customer: no tools, nothing to carry out | He leaves by the street, or is thrown out |
+| Planning | Not simulated | Plan board | He starts the heist or goes back to scout |
+| Night | Closed: M2 lock table, night guard on patrol | Spawns at the planned entry with the planned loadout | Heist outcome |
+
+| Zone | Rooms (L1) | Seen there by staff, the day guard or a camera |
+| --- | --- | --- |
+| Public | Street, side passage, alley, showroom, consultation | Nothing |
+| Staff | Corridor, staff room, office, workshop, stairwell, basement, roof | First time: a warning and 10 s to get back to a public zone. Too slow, or seen again later: thrown out |
+| Secure | Stockroom, strong room | Thrown out at once |
+
+Thrown out: the visit ends, intel gathered so far is kept, heat +1 (its night cost is set in M4). Customers never report.
+Doors keep their locks by day except the front door, so staff zones are reached by tailgating staff through a door or
+by an unlocked side (the back door and roof hatch open by hand from inside only).
+
+| Intel | Learned by | What the board then shows |
+| --- | --- | --- |
+| Room | Standing in it, or seeing its centre | Its outline |
+| Door, entry | Seeing it; lock tier and card level from 2.5 m | Position; lock facts once read |
+| Camera | Seeing it | Position and the two ends of its sweep |
+| Night guard | Reading the rota on the staff room board | His patrol route |
+| Loot, safe, key card, fuse box | Seeing it | Position; value for loot |
+| Getaway spot | Seeing it | Position and price |
+| Safe code note | Reading it from 2.5 m (the office is a staff zone) | The code is known at night: the safe opens without the note |
+
+A subject counts as seen after 0.6 s unbroken in view (60 degree cone, clear line, within its range). Nothing unobserved
+is drawn or selectable. What the day shows is what the night has: same cameras, locks, loot and route (M3.09).
+
+The player scouting sees through glass (shop windows, the basement pane). Guards and cameras do not yet (M4).
+
+| Day preparation | Rule |
+| --- | --- |
+| Unlatch | A mechanical lock opened by hand from inside by day stays open at night, unless staff check it at closing |
+| Checked at closing | Doors (front, back). Not checked: the roof hatch, the basement window |
+| Safe code | Read by day, known at night |
+| Taking things | Not by day: loot, key cards and tools stay untouched until the consequence model exists (M4) |
+
+| Timing and reach | Value |
+| --- | --- |
+| Customer stroll, staff and day guard walk | 1.0 m/s, 1.4 m/s |
+| Staff and day guard sight | 100 degree cone, 9 m |
+| Intel range | Room 15, door and entry 12, camera 12, guard 15, loot 8, safe 10, key card 6, fuse box 8, getaway spot 30 m; lock facts and notes 2.5 m |
+| Visit outcome on screen, "Learned" line | 4 s, 3 s |
+
+| Plan | Rule |
+| --- | --- |
+| Entry | One known entry; the night run starts outside it |
+| Getaway | One known spot; the van waits there. Closer or better hidden costs more |
+| Loadout | 4 slots (section 8) |
+| Route | Free drawing on the board; a note to self, not enforced |
+| Budget | 4,000: lock pick 400, crowbar 300, glass cutter 600, drill 2,200, plus the getaway spot (L1: street 0, side street 800, alley 1,500) |

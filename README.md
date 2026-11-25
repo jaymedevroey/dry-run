@@ -5,7 +5,7 @@ Systemic first-person stealth heist. Recon the target, author the plan, execute 
 <!-- plan:start -->
 ![Status](docs/roadmap/status.svg)
 
-**Latest build:** [v0.2.0](https://github.com/jaymedevroey/dry-run/releases/tag/v0.2.0) M2 Infiltration Toolkit gate build · [all releases](https://github.com/jaymedevroey/dry-run/releases)
+**Latest build:** [v0.3.0](https://github.com/jaymedevroey/dry-run/releases/tag/v0.3.0) M3 Recon and Planning gate build · [all releases](https://github.com/jaymedevroey/dry-run/releases)
 
 **[Roadmap](#roadmap)** · **[Milestones](#milestones)** · **[Tickets](#tickets)** · **[Reference](#reference)** · **[GDD](docs/GDD.md)** · **[TDD](docs/TDD.md)**
 
@@ -92,10 +92,10 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 
 <a name="m3"></a>
 <details>
-<summary><b>M3 Recon and Planning</b> · In progress · 6.25 d · 10 features</summary>
+<summary><b>M3 Recon and Planning</b> · At gate · 6.25 d · 10 features</summary>
 
 **Exit:** Day intel matches night state; plan parameters drive the mission  
-**Note:** All five work packages merged on feature/M3-recon: civilians (#132), session (#133), intel (#134), planboard (#135), level (#136); 178 of 178 PlayMode. Integration in progress: day preparations (M3.10), end-to-end loop test, gate build.  
+**Note:** Gate build v0.3.0: 181 of 181 PlayMode; one test plays day scouting, the plan board and the night start from the plan end to end. Not verified: the plan board under a real mouse, balance by play. Gate review pending.  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M3+Recon+and+Planning%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M3+Recon+and+Planning%22) · gate [#4](https://github.com/jaymedevroey/dry-run/issues/4)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
@@ -109,13 +109,13 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | M3.07 | DES | Planning budget (pre-economy stub) | 0.25 | Cap enforced | [#50](https://github.com/jaymedevroey/dry-run/issues/50) |
 | M3.08 | LD | L1 day pass: staff posts, customer flow, recon sightlines | 0.5 | Every security asset observable legitimately or by trespass | [#51](https://github.com/jaymedevroey/dry-run/issues/51) |
 | M3.09 | QA | Intel consistency: day observation equals night state | 0.25 | Zero mismatches | [#52](https://github.com/jaymedevroey/dry-run/issues/52) |
-| M3.10 | ENG | Day preparations carry into the night: unlatched locks, taken cards, read codes | 0.5 | A lock unlatched by day is open at night | [#127](https://github.com/jaymedevroey/dry-run/issues/127) |
+| M3.10 | ENG | Day preparations carry into the night: unlatched hatch and window, read code | 0.5 | A lock unlatched by day is open at night unless checked at closing | [#127](https://github.com/jaymedevroey/dry-run/issues/127) |
 
 </details>
 
 <a name="m4"></a>
 <details>
-<summary><b>M4 Escalation and Failure</b> · Planned · 6.5 d · 13 features</summary>
+<summary><b>M4 Escalation and Failure</b> · Planned · 7 d · 15 features</summary>
 
 **Exit:** Alarm at any of 5 probe points is still escapable with a partial take; no blind run takes over 25%  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M4+Escalation+and+Failure%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M4+Escalation+and+Failure%22) · gate [#5](https://github.com/jaymedevroey/dry-run/issues/5)
@@ -135,6 +135,8 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | M4.11 | LD | L1 security pass: armed entries, panel, smash-and-grab loot, sensor intel by day | 0.25 | No silent entry without a scouted fact | [#129](https://github.com/jaymedevroey/dry-run/issues/129) |
 | M4.12 | QA | Blind-run suite: naive runs without intel on every affordable loadout | 0.5 | Best blind run under 25% of the take; prepared routes take it all | [#130](https://github.com/jaymedevroey/dry-run/issues/130) |
 | M4.13 | QA | Route solver: approach classes (force, finesse, access, preparation, bypass) | 0.5 | 3+ classes per target; no quiet full take without scouted knowledge | [#131](https://github.com/jaymedevroey/dry-run/issues/131) |
+| M4.14 | DES | Day theft: key cards taken by day, noticed at closing, heat | 0.25 | A missing card raises heat and changes the night | [#137](https://github.com/jaymedevroey/dry-run/issues/137) |
+| M4.15 | AI | Guards and cameras see through glass | 0.25 | Seen through the shop window from the street | [#138](https://github.com/jaymedevroey/dry-run/issues/138) |
 
 </details>
 

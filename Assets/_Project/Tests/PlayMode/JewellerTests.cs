@@ -33,6 +33,7 @@ namespace DryRun.Tests
         public IEnumerator SetUp()
         {
             Time.captureFramerate = 50;
+            Session.Begin(LevelPhase.Night);
             SceneManager.LoadScene("Jeweller");
             yield return null;
             yield return null;

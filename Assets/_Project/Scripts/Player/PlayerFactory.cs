@@ -39,8 +39,10 @@ namespace DryRun.Player
             controller.cameraPivot = pivot.transform;
             root.AddComponent<Inventory>();
             root.AddComponent<Interactor>();
+            root.AddComponent<Observer>();
             root.AddComponent<Hud>();
             root.AddComponent<LoadoutScreen>();
+            root.AddComponent<PlanBoard>();
             root.SetActive(true);
             return controller;
         }

@@ -11,6 +11,8 @@ namespace DryRun.Heist
         public int keyLevel;              // 0: no card opens it; N: a card of level >= N opens it at once
         public bool glazing;              // glass: cut or smashed, never picked
         public bool startsLocked = true;
+        public bool openByDay;            // unlocked while the shop is open (the front door)
+        public bool checkedAtClosing;     // staff lock it again when the shop closes: unlatching it by day gains nothing
 
         // Mechanical locks are one-sided: keyed outside, a thumb turn inside. Card and code locks hold both ways.
         public bool oneSided;
@@ -22,7 +24,26 @@ namespace DryRun.Heist
 
         public string LockedLabel => glazing ? "Locked (glazing)" : $"Locked (tier {tier})";
 
-        void Awake() => IsLocked = startsLocked;
+        // Stable across phases and scene loads: the path of the object under the level root.
+        public string Id
+        {
+            get
+            {
+                if (id != null) return id;
+                id = name;
+                for (Transform t = transform.parent; t != null && t.parent != null; t = t.parent) id = t.name + "/" + id;
+                return id;
+            }
+        }
+
+        string id;
+
+        void Awake()
+        {
+            bool openShop = openByDay && Session.Phase == LevelPhase.Day;
+            bool leftOpen = Session.Phase == LevelPhase.Night && Session.Unlatched.Contains(Id);
+            IsLocked = startsLocked && !openShop && !leftOpen;
+        }
 
         public float SecondsWith(ToolDef tool)
         {
@@ -62,7 +83,8 @@ namespace DryRun.Heist
 
         public static bool CanHold(Lock target, FirstPersonController by, out float seconds, out string prompt)
         {
-            ToolDef tool = Inventory.Of(by).Equipped;
+            // By day the player is a customer: no tool use.
+            ToolDef tool = Session.Phase != LevelPhase.Day ? Inventory.Of(by).Equipped : null;
             seconds = target != null ? target.SecondsWith(tool) : 0f;
             prompt = seconds > 0f ? $"Hold E: {tool.name} ({seconds.ToString("0.#", CultureInfo.InvariantCulture)} s)" : null;
             return seconds > 0f;
