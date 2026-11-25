@@ -38,6 +38,7 @@ Living spec. Values tagged `draft` exist only on `wip/first-heist` and are untes
 | Storey height | 3.0 m clear | Wall thickness | 0.2 m |
 | Stair pitch | 40 deg (ramp collider) | Full cover, crouched | >= 1.2 m |
 | NavMesh agent | r 0.35, h 1.8 | Door leaf | Trigger when open |
+| Cover check | Crouched chest 0.55 / eye 0.95 m | Cover per room | >= 2 pieces hiding >= 6 cells (0.4 m2) |
 
 ## 4. Perception (draft, M1)
 
@@ -120,7 +121,7 @@ Loadout budget: 4 slots. Encumbrance: speed x (1 - 0.12 per bag), stride noise +
 
 | ID | Target | Size | Security | Status |
 | --- | --- | --- | --- | --- |
-| L1 | Jeweller | 140 m2 + part basement, 12 rooms, 4 entries | 1 guard, 3 cameras, fuse box | Blockout done |
+| L1 | Jeweller | 140 m2 + part basement, 12 rooms, 4 entries | 1 guard, 3 cameras, fuse box | Blockout done, encounter audited (`docs/LEVEL_JEWELLER.md`) |
 | L2 | Private bank | 2 storeys | 2-3 guards, operator, sensors, time lock | Proposal |
 | L3 | Auction house | Largest | Event schedule, multi-stage objective | Proposal |
 

@@ -31,16 +31,21 @@ namespace DryRun.UI
                 title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 44, fontStyle = FontStyle.Bold };
             }
 
-            float x = Screen.width * 0.5f;
-            float y = Screen.height * 0.5f;
+            // Laid out for 1280x720 and scaled to the real height, so 1080p and 720p look the same.
+            float scale = Screen.height / 720f;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+            float width = Screen.width / scale;
+            float height = Screen.height / scale;
+            float x = width * 0.5f;
+            float y = height * 0.5f;
             HeistState heist = HeistState.Instance;
 
             if (heist != null && heist.Current == HeistState.Phase.Ended)
             {
-                Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0f, 0f, 0f, 0.75f));
-                GUI.Label(new Rect(0f, y - 110f, Screen.width, 60f), heist.Won ? "HEIST COMPLETE" : "HEIST FAILED", title);
-                GUI.Label(new Rect(0f, y - 30f, Screen.width, 32f), heist.Outcome, centered);
-                GUI.Label(new Rect(0f, y + 30f, Screen.width, 32f), "Press R to try again", centered);
+                Fill(new Rect(0f, 0f, width, height), new Color(0f, 0f, 0f, 0.75f));
+                GUI.Label(new Rect(0f, y - 110f, width, 60f), heist.Won ? "HEIST COMPLETE" : "HEIST FAILED", title);
+                GUI.Label(new Rect(x - 400f, y - 30f, 800f, 64f), heist.Outcome, centered);
+                GUI.Label(new Rect(0f, y + 50f, width, 32f), "Press R to try again", centered);
                 return;
             }
 
@@ -49,12 +54,12 @@ namespace DryRun.UI
                 GUI.Label(new Rect(x - 300f, y + 40f, 600f, 32f), "[E] " + interactor.Prompt, centered);
 
             RoomVolume room = RoomVolume.At(controller.transform.position);
-            if (room != null) GUI.Label(new Rect(16f, 12f, 500f, 30f), room.roomName, corner);
+            if (room != null) GUI.Label(new Rect(16f, 12f, 300f, 30f), room.roomName, corner);
             if (heist == null) return;
 
             string status = "Loot " + HeistState.Money(heist.Loot) + " / " + HeistState.Money(heist.lootTotal);
             if (!heist.PowerOn) status += "\nPOWER OUT";
-            GUI.Label(new Rect(Screen.width - 416f, 12f, 400f, 60f), status, right);
+            GUI.Label(new Rect(width - 316f, 12f, 300f, 60f), status, right);
 
             float awareness = heist.Awareness;
             if (awareness > 0.01f && heist.Current == HeistState.Phase.Stealth)
