@@ -31,6 +31,7 @@ namespace DryRun.Tests
             SceneManager.LoadScene("Jeweller");
             yield return null;
             yield return null;
+            TestWorld.UnlockAll();
             bot = new Bot(GameObject.Find("Player").GetComponent<FirstPersonController>());
             heist = HeistState.Instance;
             yield return null;
@@ -44,8 +45,8 @@ namespace DryRun.Tests
         {
             Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
             Assert.AreEqual(45f, heist.policeSeconds, "GDD section 7: police timer is 45 s");
-            Assert.AreEqual(45500, heist.lootTotal, "GDD section 11: L1 take is 45,500");
-            Assert.AreEqual(6, LootItems().Count);
+            Assert.AreEqual(53500, heist.lootTotal, "GDD section 11: L1 take is 53,500");
+            Assert.AreEqual(7, LootItems().Count);
             int sum = 0;
             foreach (Loot loot in LootItems()) sum += loot.value;
             Assert.AreEqual(heist.lootTotal, sum);
@@ -200,7 +201,7 @@ namespace DryRun.Tests
             }
 
             Assert.AreEqual(heist.lootTotal, heist.Loot);
-            Assert.AreEqual(45500, heist.Loot);
+            Assert.AreEqual(53500, heist.Loot);
             foreach (Loot item in items) Assert.IsFalse(item.gameObject.activeSelf);
             Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
         }
@@ -234,7 +235,7 @@ namespace DryRun.Tests
             Assert.AreEqual(HeistState.Phase.Ended, heist.Current);
             Assert.IsTrue(heist.Won);
             StringAssert.Contains("€12,000", heist.Outcome);
-            StringAssert.Contains("€45,500", heist.Outcome);
+            StringAssert.Contains("€53,500", heist.Outcome);
             Assert.IsTrue(bot.Player.Frozen);
         }
 
@@ -384,7 +385,8 @@ namespace DryRun.Tests
             Assert.AreEqual(0, heist.Loot);
             Assert.IsFalse(heist.Won);
             Assert.IsTrue(heist.PowerOn);
-            Assert.AreEqual(6, LootItems().Count);
+            Assert.AreEqual(7, LootItems().Count);
+            TestWorld.UnlockAll();
             foreach (Loot item in LootItems()) Assert.IsTrue(item.gameObject.activeInHierarchy, item.label + " did not come back");
 
             FirstPersonController player = GameObject.Find("Player").GetComponent<FirstPersonController>();

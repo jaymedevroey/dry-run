@@ -95,6 +95,8 @@ Doors: agent opens on approach, waits for the leaf, closes after 1.6 m. Doors ar
 | Glass cutter | 1 | 8 s (glazing) | n/a | n/a | 2 m |
 | Safe code | 0 | n/a | n/a | instant | 0 |
 
+Key cards: level 1 opens keyLevel 1 locks, level 2 opens keyLevel 1 and 2. A lock with keyLevel 0 never opens with a card. Safe: tier 3, drill or code; contents appear when it opens. L1 lock table: `docs/LEVEL_JEWELLER.md`.
+
 Loadout budget: 4 slots. Encumbrance: speed x (1 - 0.12 per bag), stride noise + 1.5 m per bag.
 
 ## 9. Alert ladder (proposal, M4)
@@ -121,11 +123,11 @@ Loadout budget: 4 slots. Encumbrance: speed x (1 - 0.12 per bag), stride noise +
 
 | ID | Target | Size | Security | Status |
 | --- | --- | --- | --- | --- |
-| L1 | Jeweller | 140 m2 + part basement, 12 rooms, 4 entries | 1 guard, 3 cameras, fuse box | Blockout done, encounter audited (`docs/LEVEL_JEWELLER.md`) |
+| L1 | Jeweller | 140 m2 + part basement, 12 rooms, 4 entries | 1 guard, 3 cameras, fuse box, locks, safe | Blockout done, encounter audited, lock pass and route solver (`docs/LEVEL_JEWELLER.md`) |
 | L2 | Private bank | 2 storeys | 2-3 guards, operator, sensors, time lock | Proposal |
 | L3 | Auction house | Largest | Event schedule, multi-stage objective | Proposal |
 
-L1 take: 3 x 12,000 (strong room), 2 x 4,000 (stockroom), 1 x 1,500 (office). Total 45,500.
+L1 take: 3 x 12,000 (in the strong-room safe), 1 x 8,000 (strong room), 2 x 4,000 (stockroom), 1 x 1,500 (office). Total 53,500.
 
 ## 12. Open questions
 

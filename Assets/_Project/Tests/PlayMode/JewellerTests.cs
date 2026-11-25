@@ -36,6 +36,7 @@ namespace DryRun.Tests
             SceneManager.LoadScene("Jeweller");
             yield return null;
             yield return null;
+            TestWorld.UnlockAll();
             bot = new Bot(GameObject.Find("Player").GetComponent<FirstPersonController>());
             GameObject.Find("Level/Security").SetActive(false);
             yield return null;
