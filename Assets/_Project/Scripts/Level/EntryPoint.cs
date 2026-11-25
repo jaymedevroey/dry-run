@@ -8,12 +8,4 @@ namespace DryRun.Level
         public Vector3 spawn;
         public float yaw;
     }
-
-    // A place the getaway van can wait. Sits next to an IntelSubject of kind Getaway; a plan names it by that id.
-    public sealed class GetawaySpot : MonoBehaviour
-    {
-        public int cost;
-        public Vector3 vanPosition;
-        public float vanYaw;
-    }
 }

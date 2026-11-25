@@ -51,6 +51,7 @@ namespace DryRun.EditorTools
             public Material floor;
             public Rect? ceilingHole;
             public Vector3? anchor;
+            public ZoneAccess access;
         }
 
         sealed class Opening
@@ -106,21 +107,22 @@ namespace DryRun.EditorTools
                 new Storey { name = "Ground", floorY = 0f, wallTop = CeilingY, volumeHeight = 2.95f, parent = Group("Ground", level) },
             };
 
+            // Zones per GDD section 12: who may be here while the shop is open.
             var rooms = new List<Room>
             {
-                new Room { name = "Showroom", storey = 1, x0 = 0f, z0 = 0f, x1 = 10f, z1 = 7f, floor = floorPublic, anchor = V(5f, 0f, 1.5f) },
-                new Room { name = "Consultation", storey = 1, x0 = 0f, z0 = 7f, x1 = 3.5f, z1 = 9.5f, floor = floorPublic, anchor = V(1.75f, 0f, 7.6f) },
-                new Room { name = "Office", storey = 1, x0 = 0f, z0 = 9.5f, x1 = 3.5f, z1 = 12f, floor = floorStaff },
-                new Room { name = "Staff Room", storey = 1, x0 = 0f, z0 = 12f, x1 = 3.5f, z1 = 14f, floor = floorStaff,
+                new Room { name = "Showroom", access = ZoneAccess.Public, storey = 1, x0 = 0f, z0 = 0f, x1 = 10f, z1 = 7f, floor = floorPublic, anchor = V(5f, 0f, 1.5f) },
+                new Room { name = "Consultation", access = ZoneAccess.Public, storey = 1, x0 = 0f, z0 = 7f, x1 = 3.5f, z1 = 9.5f, floor = floorPublic, anchor = V(1.75f, 0f, 7.6f) },
+                new Room { name = "Office", access = ZoneAccess.Staff, storey = 1, x0 = 0f, z0 = 9.5f, x1 = 3.5f, z1 = 12f, floor = floorStaff },
+                new Room { name = "Staff Room", access = ZoneAccess.Staff, storey = 1, x0 = 0f, z0 = 12f, x1 = 3.5f, z1 = 14f, floor = floorStaff,
                     ceilingHole = new Rect(0.3f, 12.6f, 0.9f, 0.9f), anchor = V(2.4f, 0f, 13.3f) },
-                new Room { name = "Corridor", storey = 1, x0 = 3.5f, z0 = 7f, x1 = 5.3f, z1 = 14f, floor = floorStaff },
-                new Room { name = "Workshop", storey = 1, x0 = 5.3f, z0 = 7f, x1 = 10f, z1 = 9.5f, floor = floorStaff },
-                new Room { name = "Stairwell", storey = 1, x0 = 5.3f, z0 = 9.5f, x1 = 6.7f, z1 = 14f, anchor = V(6f, 0f, 13.3f) },
-                new Room { name = "Stockroom", storey = 1, x0 = 6.7f, z0 = 9.5f, x1 = 10f, z1 = 11.5f, floor = floorSecure },
-                new Room { name = "Strong Room", storey = 1, x0 = 6.7f, z0 = 11.5f, x1 = 10f, z1 = 14f, floor = floorSecure },
-                new Room { name = "Basement Stairs", storey = 0, x0 = 5.3f, z0 = 9.5f, x1 = 6.7f, z1 = 14f, floor = floorBasement, anchor = V(6f, -2.1f, 10.2f) },
-                new Room { name = "Storage", storey = 0, x0 = 3.5f, z0 = 5f, x1 = 10f, z1 = 9.5f, floor = floorBasement },
-                new Room { name = "Utility", storey = 0, x0 = 6.7f, z0 = 9.5f, x1 = 10f, z1 = 14f, floor = floorBasement },
+                new Room { name = "Corridor", access = ZoneAccess.Staff, storey = 1, x0 = 3.5f, z0 = 7f, x1 = 5.3f, z1 = 14f, floor = floorStaff },
+                new Room { name = "Workshop", access = ZoneAccess.Staff, storey = 1, x0 = 5.3f, z0 = 7f, x1 = 10f, z1 = 9.5f, floor = floorStaff },
+                new Room { name = "Stairwell", access = ZoneAccess.Staff, storey = 1, x0 = 5.3f, z0 = 9.5f, x1 = 6.7f, z1 = 14f, anchor = V(6f, 0f, 13.3f) },
+                new Room { name = "Stockroom", access = ZoneAccess.Secure, storey = 1, x0 = 6.7f, z0 = 9.5f, x1 = 10f, z1 = 11.5f, floor = floorSecure },
+                new Room { name = "Strong Room", access = ZoneAccess.Secure, storey = 1, x0 = 6.7f, z0 = 11.5f, x1 = 10f, z1 = 14f, floor = floorSecure },
+                new Room { name = "Basement Stairs", access = ZoneAccess.Staff, storey = 0, x0 = 5.3f, z0 = 9.5f, x1 = 6.7f, z1 = 14f, floor = floorBasement, anchor = V(6f, -2.1f, 10.2f) },
+                new Room { name = "Storage", access = ZoneAccess.Staff, storey = 0, x0 = 3.5f, z0 = 5f, x1 = 10f, z1 = 9.5f, floor = floorBasement },
+                new Room { name = "Utility", access = ZoneAccess.Staff, storey = 0, x0 = 6.7f, z0 = 9.5f, x1 = 10f, z1 = 14f, floor = floorBasement },
             };
 
             var openings = new List<Opening>
@@ -153,9 +155,11 @@ namespace DryRun.EditorTools
                         CeilingY, RoofY, room.ceilingHole, ceiling);
 
                 Vector3 anchor = room.anchor ?? V((room.x0 + room.x1) * 0.5f, storey.floorY, (room.z0 + room.z1) * 0.5f);
-                roomVolumes.Add(Volume(room.name, volumes,
+                RoomVolume volume = Volume(room.name, volumes,
                     V(room.x0, storey.floorY - 0.05f, room.z0),
-                    V(room.x1, storey.floorY + storey.volumeHeight, room.z1), anchor));
+                    V(room.x1, storey.floorY + storey.volumeHeight, room.z1), anchor);
+                volume.access = room.access;
+                roomVolumes.Add(volume);
             }
 
             for (int i = 0; i < storeys.Length; i++)
@@ -173,23 +177,28 @@ namespace DryRun.EditorTools
             BuildProps(Group("Props", storeys[1].parent), Group("Props", storeys[0].parent), prop, safe);
             BuildTraversals(traversals, storeys[0].parent, traversal, glass, prop);
             AddLocks(doors, traversals, rooms, problems);
-            BuildLighting();
+            AddEntryPoints(doors, traversals, problems);
+            BuildLighting(level);
 
             Transform loot = Group("Loot", level);
             Transform security = Group("Security", level);
             Transform pickups = Group("Pickups", level);
             Vector3[] route = BuildHeist(level, loot, security, pickups, storeys[1].parent, storeys[0].parent,
                 gold, guardMaterial, safe, van, card1, card2, paper);
+            IntelSubject rota = BuildRota(Group("Notice Board", storeys[1].parent.Find("Props")), paper);
+            BuildGetawaySpots(level);
+            Transform day = BuildDay(level, guardMaterial);
             IntelPass.Apply(level, problems);
+            WireRota(rota, security);
 
             FirstPersonController player = PlayerFactory.Create(Spawn, 0f);
             player.GetComponentInChildren<Camera>().backgroundColor = NightSky;
 
-            NavMeshData navMesh = BakeNavMesh(level, doors, traversals, loot, security, pickups, player.transform);
+            NavMeshData navMesh = BakeNavMesh(level, doors, traversals, loot, security, pickups, day, player.transform);
             CheckReachability(navMesh, roomVolumes, route, problems);
             List<EncounterAudit.Doorway> doorways = Doorways(rooms, openings, storeys);
             EncounterAudit.Run(navMesh, level, doorways, TraversalLinks, p => RoomName(rooms, p.y < -0.5f ? 0 : 1, p.x, p.z),
-                Spawn, route, problems);
+                Spawn, route, Posts(), problems);
             RouteSolver.Run(RouteLayout(doorways, rooms, route, level), problems);
 
             Directory.CreateDirectory("Builds");
@@ -208,17 +217,18 @@ namespace DryRun.EditorTools
         // Tier 1 opens with a pick or crowbar, tier 2 with a pick (slow) or crowbar, tier 3 only with the drill or the code.
         // keyLevel N: a key card of level N or higher opens it at once.
         // inside: the room a mechanical lock opens from by hand (thumb turn, window handle). Card locks hold both ways.
-        static readonly (string name, int tier, int keyLevel, bool glazing, string inside)[] LockTable =
+        // openByDay: unlocked while the shop is open (GDD section 12: only the front door).
+        static readonly (string name, int tier, int keyLevel, bool glazing, string inside, bool openByDay)[] LockTable =
         {
-            ("Front Door", 2, 0, false, "Showroom"),
-            ("Back Door", 2, 0, false, "Corridor"),
-            ("Roof Hatch", 1, 0, false, "Staff Room"),
-            ("Basement Window", 1, 0, true, "Utility"),
-            ("Staff Door", 1, 1, false, null),
-            ("Office Door", 1, 2, false, null),
-            ("Workshop Door", 1, 1, false, null),
-            ("Stockroom Door", 2, 2, false, null),
-            ("Strong Room Door", 2, 2, false, null),
+            ("Front Door", 2, 0, false, "Showroom", true),
+            ("Back Door", 2, 0, false, "Corridor", false),
+            ("Roof Hatch", 1, 0, false, "Staff Room", false),
+            ("Basement Window", 1, 0, true, "Utility", false),
+            ("Staff Door", 1, 1, false, null, false),
+            ("Office Door", 1, 2, false, null, false),
+            ("Workshop Door", 1, 1, false, null, false),
+            ("Stockroom Door", 2, 2, false, null, false),
+            ("Strong Room Door", 2, 2, false, null, false),
         };
 
         static readonly string[] EntryGates = { "Front Door", "Back Door", "Roof Hatch", "Basement Window" };
@@ -239,6 +249,7 @@ namespace DryRun.EditorTools
                 Transform holder = doors.Find(row.name) ?? traversals.Find(row.name);
                 if (holder == null) { problems.Add($"Lock table: no door or link named {row.name}"); continue; }
                 Lock padlock = AddLock(holder.gameObject, row.tier, row.keyLevel, row.glazing);
+                padlock.openByDay = row.openByDay;
                 if (row.inside == null) continue;
                 if (row.keyLevel > 0) problems.Add($"Lock table: {row.name} is a card lock, so it cannot be one-sided");
 
@@ -582,12 +593,24 @@ namespace DryRun.EditorTools
             Bound("Bound East", outside, V(18f, 0f, -8.3f), V(18.3f, 10f, 18.3f));
             Bound("Bound South", outside, V(-8f, 0f, -8.3f), V(18f, 10f, -8f));
 
-            Volume("Light Well", volumes, V(7.6f, -1.5f, 14.1f), V(9.1f, -0.05f, 15f), V(8.35f, -1.4f, 14.55f));
-            Volume("Roof", volumes, V(0f, RoofY - 0.1f, 0f), V(10f, 9f, 14f), V(5f, RoofY, 7f));
-            roomVolumes.Add(Volume("Street", volumes, V(-8f, -0.05f, -8f), V(18f, 9f, 0f), V(5f, 0f, -3f)));
-            roomVolumes.Add(Volume("Side Passage", volumes, V(10f, -0.05f, 0f), V(11.6f, 9f, 14f), V(10.85f, 0f, 7f)));
-            roomVolumes.Add(Volume("Alley", volumes, V(-8f, -0.05f, 14f), V(18f, 9f, 18.3f), V(4.4f, 0f, 16f)));
+            foreach (var area in OutsideAreas)
+            {
+                RoomVolume volume = Volume(area.name, volumes, area.min, area.max, area.anchor);
+                volume.access = area.access;
+                if (area.walkCheck) roomVolumes.Add(volume);
+            }
         }
+
+        // Areas around the building. walkCheck: part of the reachability check from the street.
+        // The light well is the shop's own, behind a grate: a staff zone (not in the GDD table; level choice).
+        static readonly (string name, Vector3 min, Vector3 max, Vector3 anchor, ZoneAccess access, bool walkCheck)[] OutsideAreas =
+        {
+            ("Light Well", V(7.6f, -1.5f, 14.1f), V(9.1f, -0.05f, 15f), V(8.35f, -1.4f, 14.55f), ZoneAccess.Staff, false),
+            ("Roof", V(0f, RoofY - 0.1f, 0f), V(10f, 9f, 14f), V(5f, RoofY, 7f), ZoneAccess.Staff, false),
+            ("Street", V(-8f, -0.05f, -8f), V(18f, 9f, 0f), V(5f, 0f, -3f), ZoneAccess.Public, true),
+            ("Side Passage", V(10f, -0.05f, 0f), V(11.6f, 9f, 14f), V(10.85f, 0f, 7f), ZoneAccess.Public, true),
+            ("Alley", V(-8f, -0.05f, 14f), V(18f, 9f, 18.3f), V(4.4f, 0f, 16f), ZoneAccess.Public, true),
+        };
 
         static void Bound(string name, Transform parent, Vector3 min, Vector3 max)
         {
@@ -665,10 +688,11 @@ namespace DryRun.EditorTools
         }
 
         // Night: dim flat ambient so rooms stay readable, with the torch and camera beams standing out.
-        static void BuildLighting()
+        // The scene is saved in its night state; PhaseLighting holds both sets and the day-only lights start disabled.
+        static void BuildLighting(Transform level)
         {
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.3f, 0.32f, 0.4f);
+            RenderSettings.ambientLight = NightAmbient;
             RenderSettings.fog = false;
 
             var moon = new GameObject("Moon").AddComponent<Light>();
@@ -677,9 +701,63 @@ namespace DryRun.EditorTools
             moon.intensity = 0.35f;
             moon.shadows = LightShadows.Soft;
             moon.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
+
+            Transform group = Group("Lighting", level);
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.transform.SetParent(group, false);
+            sun.type = LightType.Directional;
+            sun.color = new Color(1f, 0.96f, 0.88f);
+            sun.intensity = 0f;
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(48f, 160f, 0f);
+            sun.enabled = false;
+
+            var dayOnly = new List<Light> { sun };
+            foreach (var row in DayLights)
+            {
+                var light = new GameObject("Day Light " + row.room).AddComponent<Light>();
+                light.transform.SetParent(group, false);
+                light.transform.position = row.at;
+                light.type = LightType.Point;
+                light.color = new Color(1f, 0.95f, 0.86f);
+                light.intensity = row.intensity;
+                light.range = row.range;
+                light.shadows = LightShadows.None;
+                light.enabled = false;
+                dayOnly.Add(light);
+            }
+
+            var phase = group.gameObject.AddComponent<PhaseLighting>();
+            phase.sun = sun;
+            phase.daySunIntensity = 1.1f;
+            phase.nightSunIntensity = 0f;
+            phase.dayAmbient = DayAmbient;
+            phase.nightAmbient = NightAmbient;
+            phase.daySky = DaySky;
+            phase.nightSky = NightSky;
+            phase.dayOnly = dayOnly.ToArray();
+            phase.nightOnly = new[] { moon };
         }
 
         public static readonly Color NightSky = new Color(0.04f, 0.05f, 0.09f);
+        public static readonly Color NightAmbient = new Color(0.3f, 0.32f, 0.4f);
+        public static readonly Color DaySky = new Color(0.62f, 0.68f, 0.74f);
+        public static readonly Color DayAmbient = new Color(0.58f, 0.58f, 0.56f);
+
+        // Interior lights that are on while the shop is open, 0.25 m under the 3 m ceiling. The basement, stockroom
+        // and strong room stay dark by day: staff switch those on when they go in.
+        static readonly (string room, Vector3 at, float intensity, float range)[] DayLights =
+        {
+            ("Showroom West", V(2.5f, 2.75f, 3.5f), 2.2f, 7f),
+            ("Showroom East", V(7.5f, 2.75f, 3.5f), 2.2f, 7f),
+            ("Showroom Till", V(7.3f, 2.75f, 6.2f), 1.4f, 4f),
+            ("Consultation", V(1.75f, 2.75f, 8.25f), 1.4f, 4f),
+            ("Corridor South", V(4.4f, 2.75f, 8.8f), 1.2f, 4.5f),
+            ("Corridor North", V(4.4f, 2.75f, 12.2f), 1.2f, 4.5f),
+            ("Office", V(1.75f, 2.75f, 10.75f), 1.4f, 4f),
+            ("Staff Room", V(2.4f, 2.75f, 13f), 1.2f, 4f),
+            ("Workshop", V(7.65f, 2.75f, 8.25f), 1.6f, 5f),
+        };
 
         // Everything that makes the building a heist: loot, the guard, cameras, the fuse box and the van.
         static Vector3[] BuildHeist(Transform level, Transform loot, Transform security, Transform pickups,
@@ -789,6 +867,7 @@ namespace DryRun.EditorTools
             root.transform.SetParent(parent, false);
             root.transform.position = route[0];
             root.AddComponent<Rigidbody>().isKinematic = true;
+            root.AddComponent<PhaseGroup>().phase = LevelPhase.Night;
 
             var agent = root.AddComponent<NavMeshAgent>();
             agent.radius = 0.35f;
@@ -861,6 +940,182 @@ namespace DryRun.EditorTools
 
             guard.route = route;
             guard.eye = eye;
+        }
+
+        // Where the night run starts when the plan names this entry: outside it, facing it. On the entry object itself,
+        // so it sits next to the entry's IntelSubject.
+        static readonly (string gate, Vector3 spawn, float yaw)[] EntryTable =
+        {
+            ("Front Door", V(5f, 0.02f, -1.2f), 0f),
+            ("Back Door", V(4.4f, 0.02f, 15.2f), 180f),
+            ("Roof Hatch", V(1.8f, 0.02f, 15.4f), 180f),        // alley, at the foot of the roof ladder
+            ("Basement Window", V(6.4f, 0.02f, 14.6f), 90f),    // alley, beside the light well grate
+        };
+
+        static void AddEntryPoints(Transform doors, Transform traversals, List<string> problems)
+        {
+            foreach (var row in EntryTable)
+            {
+                Transform holder = doors.Find(row.gate) ?? traversals.Find(row.gate);
+                if (holder == null) { problems.Add($"Entry table: no door or link named {row.gate}"); continue; }
+                if (Array.IndexOf(EntryGates, row.gate) < 0) problems.Add($"Entry table: {row.gate} is not an entry gate");
+                var entry = holder.gameObject.AddComponent<EntryPoint>();
+                entry.spawn = row.spawn;
+                entry.yaw = row.yaw;
+            }
+        }
+
+        // Where the van can wait. vanPosition is the centre of its footprint at ground level; yaw 0 points it north.
+        // The street spot is where the default van stands. The side street is the mouth of the side passage (the
+        // level has no side street of its own). The alley is 4 m wide: the van fits against its north wall,
+        // opposite the back door, between the roof ladder and the light well.
+        static readonly (string name, int cost, Vector3 van, float yaw)[] GetawayTable =
+        {
+            ("Street", 0, V(13.5f, 0f, -4.5f), 0f),
+            ("Side Street", 800, V(10.8f, 0f, -2.6f), 0f),
+            ("Alley", 1500, V(5f, 0f, 16.9f), 90f),
+        };
+
+        public static readonly Vector2 VanFootprint = new Vector2(2f, 4f);
+
+        static void BuildGetawaySpots(Transform level)
+        {
+            Material paint = Mat("BayPaint", new Color(0.86f, 0.8f, 0.42f));
+            Transform group = Group("Getaway Spots", level);
+            foreach (var row in GetawayTable)
+            {
+                Transform spot = Group(row.name, group);
+                spot.SetPositionAndRotation(row.van, Quaternion.Euler(0f, row.yaw, 0f));
+                var data = spot.gameObject.AddComponent<GetawaySpot>();
+                data.cost = row.cost;
+                data.vanPosition = row.van;
+                data.vanYaw = row.yaw;
+
+                // A painted bay 0.3 m wider and longer than the van, lines 0.1 m wide, 1 cm proud of the pavement.
+                float hx = VanFootprint.x * 0.5f + 0.3f, hz = VanFootprint.y * 0.5f + 0.3f;
+                const float w = 0.05f, y0 = 0.002f, y1 = 0.012f;
+                foreach (var (min, max) in new[]
+                {
+                    (V(-hx - w, y0, -hz - w), V(-hx + w, y1, hz + w)),
+                    (V(hx - w, y0, -hz - w), V(hx + w, y1, hz + w)),
+                    (V(-hx + w, y0, -hz - w), V(hx - w, y1, -hz + w)),
+                    (V(-hx + w, y0, hz - w), V(hx - w, y1, hz + w)),
+                })
+                {
+                    GameObject line = Box("Bay Line", spot, min, max, paint, false);
+                    line.transform.localPosition = (min + max) * 0.5f;
+                    line.transform.localRotation = Quaternion.identity;
+                    Unlit(line);
+                }
+            }
+        }
+
+        // The night guard's rota, pinned to a notice board on the staff room's north wall. Reading it (close up)
+        // teaches the night guard's route: `reveals` holds the guard's IntelSubject once IntelPass has placed it.
+        static IntelSubject BuildRota(Transform board, Material paper)
+        {
+            Material cork = Mat("Cork", new Color(0.56f, 0.42f, 0.27f));
+            Box("Board", board, V(1.6f, 1.2f, 13.87f), V(2.6f, 1.8f, 13.9f), cork, false);
+            GameObject sheet = Box("Rota", board, V(1.95f, 1.33f, 13.855f), V(2.16f, 1.63f, 13.865f), paper, false, false);
+            Unlit(sheet);
+            var subject = sheet.AddComponent<IntelSubject>();
+            subject.id = "Ground/Props/Notice Board/Rota";
+            subject.kind = IntelKind.Note;
+            subject.label = "Night guard rota";
+            subject.closeOnly = true;
+            subject.reveals = new IntelSubject[0];
+            return subject;
+        }
+
+        public static readonly Vector3 RotaFocus = V(2.055f, 1.48f, 13.85f);
+
+        // The night guard's subject comes from IntelPass (M3.04). Until that lands there is none and reveals stays empty.
+        static void WireRota(IntelSubject rota, Transform security)
+        {
+            Transform guard = security.Find("Guard");
+            IntelSubject subject = guard != null ? guard.GetComponent<IntelSubject>() : null;
+            rota.reveals = subject != null ? new[] { subject } : new IntelSubject[0];
+            Debug.Log(subject != null
+                ? "[DryRun] Rota reveals the night guard's IntelSubject."
+                : "[DryRun] Rota: the night guard has no IntelSubject yet (IntelPass is empty); reveals left empty.");
+        }
+
+        // Day people, walked in order and then from the start. Stops are (room, position, facing yaw, seconds).
+        // Reasoning, timings and sightlines: docs/LEVEL_JEWELLER.md, Day pass. Checked by EncounterAudit (DAY PEOPLE).
+        public static readonly (string name, Civilian.Role role, (string room, Vector3 at, float facing, float seconds)[] routine)[] PeopleTable =
+        {
+            ("Shop Assistant", Civilian.Role.Staff, new[]
+            {
+                ("Showroom", V(7.3f, 0f, 6.5f), 180f, 50f),          // behind the till, facing the floor
+                ("Consultation", V(2.8f, 0f, 8.6f), 270f, 60f),      // across the table from the consultation chair
+            }),
+            ("Jeweller", Civilian.Role.Staff, new[]
+            {
+                ("Workshop", V(8.75f, 0f, 8.25f), 90f, 90f),         // at the bench, back to the workshop door
+                ("Stockroom", V(8f, 0f, 10.5f), 270f, 20f),          // fetching stock from the shelves: opens the stockroom door
+                ("Workshop", V(7.1f, 0f, 8.1f), 180f, 15f),          // at the parts cabinet
+            }),
+            ("Manager", Civilian.Role.Staff, new[]
+            {
+                ("Office", V(1.7f, 0f, 10.8f), 270f, 120f),          // at the desk, back to the office door
+                ("Showroom", V(3f, 0f, 5.8f), 135f, 45f),            // on the floor by the staff door, watching the sales floor
+            }),
+            ("Day Guard", Civilian.Role.Guard, new[]
+            {
+                ("Showroom", V(6.3f, 0f, 0.7f), 180f, 25f),          // beside the front door, watching who comes in
+                ("Showroom", V(6.3f, 0f, 0.7f), 330f, 25f),          // same post, watching the floor and the staff door
+            }),
+            ("Customer A", Civilian.Role.Customer, new[]
+            {
+                ("Showroom", V(5f, 0f, 2.3f), 0f, 25f),              // display island, south face
+                ("Showroom", V(1.8f, 0f, 3.5f), 270f, 20f),          // west counter
+                ("Showroom", V(7.3f, 0f, 4.6f), 180f, 15f),          // display tower, north face
+                ("Showroom", V(8.2f, 0f, 2.5f), 90f, 20f),           // east counter
+            }),
+            ("Customer B", Civilian.Role.Customer, new[]
+            {
+                ("Consultation", V(0.7f, 0f, 8.6f), 90f, 90f),       // consultation chair
+                ("Showroom", V(1.8f, 0f, 5f), 270f, 25f),            // west counter, north end
+                ("Showroom", V(5f, 0f, 4.5f), 180f, 20f),            // display island, north face
+            }),
+        };
+
+        public static List<EncounterAudit.Post> Posts()
+        {
+            var posts = new List<EncounterAudit.Post>();
+            foreach (var person in PeopleTable)
+                foreach (var stop in person.routine)
+                    posts.Add(new EncounterAudit.Post
+                    {
+                        person = person.name, role = person.role, room = stop.room,
+                        position = stop.at, facing = stop.facing, seconds = stop.seconds,
+                    });
+            return posts;
+        }
+
+        // Everything that exists only while the shop is open.
+        static Transform BuildDay(Transform level, Material guardMaterial)
+        {
+            Transform day = Group("Day", level);
+            day.gameObject.AddComponent<PhaseGroup>().phase = LevelPhase.Day;
+            Transform people = Group("People", day);
+            Material staff = Mat("Staff", new Color(0.26f, 0.46f, 0.36f));
+            Material customer = Mat("Customer", new Color(0.66f, 0.55f, 0.44f));
+
+            foreach (var person in PeopleTable)
+            {
+                Material material = person.role == Civilian.Role.Customer ? customer
+                    : person.role == Civilian.Role.Guard ? guardMaterial : staff;
+                var first = person.routine[0];
+                Civilian civilian = CivilianFactory.Create(person.name, people, first.at, person.role, material);
+                civilian.transform.rotation = Quaternion.Euler(0f, first.facing, 0f);
+                var stops = new Civilian.Stop[person.routine.Length];
+                for (int i = 0; i < stops.Length; i++)
+                    stops[i] = new Civilian.Stop { position = person.routine[i].at, facing = person.routine[i].facing, seconds = person.routine[i].seconds };
+                civilian.routine = stops;
+            }
+
+            return day;
         }
 
         static NavMeshData BakeNavMesh(Transform level, params Transform[] ignored)

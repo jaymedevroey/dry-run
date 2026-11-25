@@ -1,5 +1,6 @@
 using System.IO;
 using DryRun.Heist;
+using DryRun.Level;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace DryRun.EditorTools
     public static class LevelSnapshot
     {
         const string Folder = "Builds/Snapshots";
+        static Color sky = JewellerBuilder.NightSky;
 
         [MenuItem("Dry Run/Capture Snapshots")]
         public static void Capture()
@@ -17,6 +19,7 @@ namespace DryRun.EditorTools
             EditorSceneManager.OpenScene(JewellerBuilder.ScenePath);
             Directory.CreateDirectory(Folder);
             Transform level = GameObject.Find("Level").transform;
+            ApplyPhase(level, LevelPhase.Night);
 
             // The first render after opening a scene comes out washed out, so one frame is thrown away.
             Shot("warmup", new Vector3(5f, 40f, 5f), new Vector3(90f, 0f, 0f), 11f);
@@ -43,7 +46,47 @@ namespace DryRun.EditorTools
             Shot("alley_ladder", new Vector3(3.5f, 1.65f, 17f), new Vector3(-12f, -150f, 0f));
             Shot("roof", new Vector3(8.5f, 4.85f, 2f), new Vector3(15f, -35f, 0f));
             Night(level);
+            Day(level);
+            ApplyPhase(level, LevelPhase.Night);
             Debug.Log("[DryRun] Snapshots written to " + Folder);
+        }
+
+        // What Session.Phase does at load, done by hand for an edit-mode scene: PhaseGroups switch their objects and
+        // PhaseLighting's set is applied (the session package does the runtime side).
+        static void ApplyPhase(Transform level, LevelPhase phase)
+        {
+            foreach (PhaseGroup group in level.GetComponentsInChildren<PhaseGroup>(true))
+                group.gameObject.SetActive(group.phase == phase);
+
+            PhaseLighting lighting = level.GetComponentInChildren<PhaseLighting>(true);
+            bool day = phase == LevelPhase.Day;
+            lighting.sun.intensity = day ? lighting.daySunIntensity : lighting.nightSunIntensity;
+            RenderSettings.ambientLight = day ? lighting.dayAmbient : lighting.nightAmbient;
+            foreach (Light light in lighting.dayOnly) light.enabled = day;
+            foreach (Light light in lighting.nightOnly) light.enabled = !day;
+            sky = day ? lighting.daySky : lighting.nightSky;
+        }
+
+        // The shop open: the customer's view of the showroom, the staff door shut and held open (the tailgate),
+        // the rota on the staff room board, each getaway bay, and a plan with the day people at their first stop.
+        static void Day(Transform level)
+        {
+            ApplyPhase(level, LevelPhase.Day);
+            Plan("day_plan_ground", level, new Vector3(5f, 40f, 5f), 11f, "Ceilings", "Roof");
+            Shot("day_showroom_customer", new Vector3(5f, 1.65f, 0.9f), new Vector3(6f, 0f, 0f));
+            Shot("day_showroom_till", new Vector3(3.2f, 1.65f, 2.2f), new Vector3(6f, 45f, 0f));
+            Shot("day_staff_door", new Vector3(5.6f, 1.65f, 4.4f), new Vector3(6f, -25f, 0f));
+
+            Transform pivot = level.Find("Doors/Staff Door").GetComponent<Door>().pivot;
+            Quaternion shut = pivot.localRotation;
+            pivot.localRotation = shut * Quaternion.AngleAxis(-90f, Vector3.up);
+            Shot("day_staff_door_open", new Vector3(4.6f, 1.65f, 5.6f), new Vector3(4f, -4f, 0f));
+            pivot.localRotation = shut;
+
+            Shot("day_staff_room_rota", new Vector3(2.4f, 1.65f, 12.7f), new Vector3(10f, -5f, 0f));
+            Shot("day_getaway_street", new Vector3(5.5f, 1.65f, -7f), new Vector3(14f, 62f, 0f));
+            Shot("day_getaway_side_street", new Vector3(10.8f, 1.65f, -7.6f), new Vector3(14f, 0f, 0f));
+            Shot("day_getaway_alley", new Vector3(-2f, 1.65f, 15.2f), new Vector3(12f, 80f, 0f));
         }
 
         // Beams and torch at night. Plans drop the moon so only the lights show; the head and eye views use the
@@ -117,7 +160,7 @@ namespace DryRun.EditorTools
             camera.nearClipPlane = 0.05f;
             camera.farClipPlane = 200f;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = JewellerBuilder.NightSky;
+            camera.backgroundColor = sky;
             if (orthographicSize > 0f)
             {
                 camera.orthographic = true;
