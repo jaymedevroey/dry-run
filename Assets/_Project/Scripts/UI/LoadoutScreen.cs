@@ -5,7 +5,8 @@ using UnityEngine;
 
 namespace DryRun.UI
 {
-    // Pre-heist loadout picker. Freezes the player until "Start". Yields to scripted input at any time; skips itself without a HeistState.
+    // Pre-heist loadout picker for a night without a plan. Freezes the player until "Start". Yields to scripted input at
+    // any time; skips itself without a HeistState, outside the night, and when the plan gave the loadout.
     [DefaultExecutionOrder(20)]
     public sealed class LoadoutScreen : MonoBehaviour
     {
@@ -30,7 +31,9 @@ namespace DryRun.UI
         {
             controller = GetComponent<FirstPersonController>();
             inventory = GetComponent<Inventory>();
-            if (!(controller.InputSource is KeyboardMouseInput) || HeistState.Instance == null || inventory == null)
+            // Night only, and only when no plan set the loadout (Session.Plan: the plan board picked it).
+            if (!(controller.InputSource is KeyboardMouseInput) || HeistState.Instance == null || inventory == null
+                || Session.Phase != LevelPhase.Night || HeistState.Instance.LoadoutFromPlan)
             {
                 enabled = false;
                 return;

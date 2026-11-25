@@ -23,11 +23,11 @@ namespace DryRun.Heist
         }
 
         public string Prompt(FirstPersonController by) =>
-            Taken ? null : FromBehind(by) ? $"Lift key card (level {level})" : "Key card on the belt (get behind)";
+            Taken || Session.Phase == LevelPhase.Day ? null : FromBehind(by) ? $"Lift key card (level {level})" : "Key card on the belt (get behind)";
 
         public void Interact(FirstPersonController by)
         {
-            if (Taken || !FromBehind(by)) return;
+            if (Taken || Session.Phase == LevelPhase.Day || !FromBehind(by)) return;
             Taken = true;
             Inventory.Of(by).AddKeyCard(level);
         }

@@ -13,6 +13,7 @@ namespace DryRun.Player
         public bool interactHeld;  // held down
         public int equip;          // 0: no change; 1..4: loadout slot
         public bool restart;
+        public bool plan;          // end screen: back to the plan board
     }
 
     public interface IInputSource
@@ -42,6 +43,7 @@ namespace DryRun.Player
                 frame.equip = keyboard.digit1Key.wasPressedThisFrame ? 1 : keyboard.digit2Key.wasPressedThisFrame ? 2
                     : keyboard.digit3Key.wasPressedThisFrame ? 3 : keyboard.digit4Key.wasPressedThisFrame ? 4 : 0;
                 frame.restart = keyboard.rKey.wasPressedThisFrame;
+                frame.plan = keyboard.pKey.wasPressedThisFrame;
             }
 
             if (mouse != null)

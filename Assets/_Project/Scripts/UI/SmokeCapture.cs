@@ -2,13 +2,20 @@ using System;
 using System.Collections;
 using System.IO;
 using DryRun.Heist;
+using DryRun.Level;
 using DryRun.Player;
 using UnityEngine;
 
 namespace DryRun.UI
 {
-    // Automated smoke run of a built player: `DryRun.exe -smoke <folder>` saves one frame of the loadout screen and
-    // one of the HUD at a locked door, then quits. It is how the IMGUI screens get looked at without a person playing.
+    // Automated smoke run of a built player: `DryRun.exe -smoke <folder>` drives the phases itself and saves one frame
+    // of each IMGUI screen, then quits. It is how the screens get looked at without a person playing.
+    //   day.png          the day HUD at the level's spawn (room, zone)
+    //   day-warning.png  the day HUD in the first staff zone after a sighting (warning, countdown, witness);
+    //                    skipped with a log line while the level has no staff zone
+    //   planboard.png    the Planning phase (the plan board, or whatever it draws while it is a stub)
+    //   loadout.png      the night loadout screen (night without a plan)
+    //   hud.png          the night HUD at a locked door
     public sealed class SmokeCapture : MonoBehaviour
     {
         string folder;
@@ -27,11 +34,31 @@ namespace DryRun.UI
         IEnumerator Start()
         {
             Directory.CreateDirectory(folder);
-            yield return Frames(30);
+            Session.Begin(LevelPhase.Day);
+            yield return Load(LevelPhase.Day);
+            yield return Shot("day.png");
+
+            var player = FindAnyObjectByType<FirstPersonController>();
+            RoomVolume staff = FirstRoom(ZoneAccess.Staff);
+            if (staff != null && player != null && Recon.Instance != null)
+            {
+                player.Teleport(staff.anchor + Vector3.up * 0.02f, player.Yaw);
+                yield return Frames(5);
+                Recon.Instance.ReportSeen(ZoneAccess.Staff, "Smoke Capture");
+                yield return Frames(10);
+                yield return Shot("day-warning.png");
+            }
+            else Debug.Log("[DryRun] Smoke capture: no staff zone in the level, day-warning.png skipped.");
+
+            yield return Load(LevelPhase.Planning);
+            yield return Shot("planboard.png");
+
+            Session.Plan = null;
+            yield return Load(LevelPhase.Night);
             yield return Shot("loadout.png");
 
             var screen = FindAnyObjectByType<LoadoutScreen>();
-            var player = FindAnyObjectByType<FirstPersonController>();
+            player = FindAnyObjectByType<FirstPersonController>();
             if (screen != null && screen.IsOpen) screen.Confirm();
             if (player != null)
             {
@@ -45,12 +72,28 @@ namespace DryRun.UI
             Application.Quit();
         }
 
+        // Loads the level in a phase and waits until it has settled.
+        static IEnumerator Load(LevelPhase phase)
+        {
+            HeistState before = HeistState.Instance;
+            Session.Load(phase);
+            for (int i = 0; i < 600 && (HeistState.Instance == null || HeistState.Instance == before); i++) yield return null;
+            yield return Frames(30);
+        }
+
+        static RoomVolume FirstRoom(ZoneAccess access)
+        {
+            foreach (RoomVolume room in RoomVolume.All)
+                if (room.access == access) return room;
+            return null;
+        }
+
         // Stands the player outside the first mechanical door, looking at it, so the lock prompt is on screen.
         static void FaceFirstOneSidedLock(FirstPersonController player)
         {
             foreach (Lock padlock in FindObjectsByType<Lock>(FindObjectsInactive.Exclude))
             {
-                if (!padlock.oneSided || padlock.glazing || padlock.GetComponent<Level.Door>() == null) continue;
+                if (!padlock.oneSided || padlock.glazing || padlock.GetComponent<Door>() == null) continue;
                 Vector3 stand = padlock.outsidePoint;
                 stand.y = padlock.transform.position.y + 0.02f;
                 Vector3 to = padlock.insidePoint - padlock.outsidePoint;

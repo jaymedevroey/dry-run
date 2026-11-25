@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Globalization;
+using DryRun.Level;
 using DryRun.Player;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace DryRun.Heist
 {
@@ -11,6 +11,11 @@ namespace DryRun.Heist
         float Meter { get; }
     }
 
+    // The mission state of the loaded scene, by Session.Phase (GDD sections 7 and 12):
+    // Day: the shop is open. A Recon runs the visit; nothing raises an alarm. When the visit is over the outcome is
+    //      shown for reconOutcomeSeconds, then the plan board loads.
+    // Planning: nothing in the mission runs; the player is frozen behind the plan board.
+    // Night: the heist. Set up from Session.Plan when there is one: entry, loadout, van; otherwise the level defaults.
     [DefaultExecutionOrder(-100)]
     public sealed class HeistState : MonoBehaviour
     {
@@ -19,6 +24,7 @@ namespace DryRun.Heist
         public static HeistState Instance { get; private set; }
 
         public float policeSeconds = 45f;
+        public float reconOutcomeSeconds = 4f;
         public int lootTotal;
         public Vector3 fuseBoxStand;
 
@@ -30,16 +36,28 @@ namespace DryRun.Heist
         public bool PowerOn { get; private set; } = true;
         public float PoliceTimer { get; private set; }
 
+        // Night only: true when the loadout came from Session.Plan, so the loadout screen stays shut.
+        public bool LoadoutFromPlan { get; private set; }
+
+        // Day only: seconds left on the outcome screen before the plan board loads; negative while the visit runs.
+        public float ReconOutcomeTimer { get; private set; } = -1f;
+
         public readonly List<IWatcher> Watchers = new List<IWatcher>();
         public readonly List<Guard> Guards = new List<Guard>();
 
         FirstPersonController player;
+        Recon recon;
 
         public FirstPersonController Player
         {
             get
             {
-                if (player == null) player = GameObject.Find("Player").GetComponent<FirstPersonController>();
+                if (player == null)
+                {
+                    GameObject found = GameObject.Find("Player");
+                    if (found != null) player = found.GetComponent<FirstPersonController>();
+                }
+
                 return player;
             }
         }
@@ -54,24 +72,93 @@ namespace DryRun.Heist
             }
         }
 
-        void Awake() => Instance = this;
+        void Awake()
+        {
+            Instance = this;
+            if (Session.Phase != LevelPhase.Day) return;
+
+            // The level does not place a Recon; the day visit always has one.
+            recon = FindAnyObjectByType<Recon>(FindObjectsInactive.Include);
+            if (recon == null) recon = new GameObject("Recon").AddComponent<Recon>();
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        void Start()
+        {
+            FirstPersonController body = Player;
+            if (body == null) return;
+
+            if (Session.Phase == LevelPhase.Planning)
+            {
+                body.Frozen = true;
+                var observer = body.GetComponent<Observer>();
+                if (observer != null) observer.enabled = false;
+                return;
+            }
+
+            if (Session.Phase != LevelPhase.Night) return;
+            KnowSafeCodeFromIntel(body);
+            if (Session.Plan != null) ApplyPlan(Session.Plan, body);
+        }
 
         void Update()
+        {
+            switch (Session.Phase)
+            {
+                case LevelPhase.Day:
+                    UpdateDay();
+                    break;
+                case LevelPhase.Night:
+                    UpdateNight();
+                    break;
+            }
+        }
+
+        void UpdateDay()
+        {
+            if (recon == null || !recon.Over) return;
+            if (ReconOutcomeTimer < 0f)
+            {
+                ReconOutcomeTimer = reconOutcomeSeconds;
+                if (Player != null) Player.Frozen = true;
+            }
+
+            ReconOutcomeTimer -= Time.deltaTime;
+            if (ReconOutcomeTimer > 0f) return;
+            ReconOutcomeTimer = 0f;
+            enabled = false;
+            Session.Load(LevelPhase.Planning);
+        }
+
+        void UpdateNight()
         {
             if (Current == Phase.Alarm)
             {
                 PoliceTimer -= Time.deltaTime;
                 if (PoliceTimer <= 0f) End(false, "The police arrived before you got out.");
+                return;
             }
-            else if (Current == Phase.Ended && Player.LastInput.restart)
-            {
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-            }
+
+            if (Current != Phase.Ended || Player == null) return;
+            InputFrame input = Player.LastInput;
+            if (input.restart) Reload(LevelPhase.Night);
+            else if (input.plan) Reload(LevelPhase.Planning);
         }
 
+        void Reload(LevelPhase phase)
+        {
+            enabled = false;
+            Session.Load(phase);
+        }
+
+        // Only the night has an alarm. By day whoever makes the player out reports to the Recon instead.
         public void RaiseAlarm(string reason)
         {
-            if (Current != Phase.Stealth) return;
+            if (Session.Phase != LevelPhase.Night || Current != Phase.Stealth) return;
             Current = Phase.Alarm;
             AlarmReason = reason;
             PoliceTimer = policeSeconds;
@@ -103,7 +190,73 @@ namespace DryRun.Heist
             Current = Phase.Ended;
             Won = won;
             Outcome = outcome;
-            Player.Frozen = true;
+            if (Player != null) Player.Frozen = true;
+        }
+
+        // GDD section 12: a safe code note read by day means the code is known at night.
+        static void KnowSafeCodeFromIntel(FirstPersonController body)
+        {
+            Inventory inventory = Inventory.Of(body);
+            if (inventory == null) return;
+            foreach (SafeCodeNote note in FindObjectsByType<SafeCodeNote>(FindObjectsInactive.Include))
+            {
+                var subject = note.GetComponent<IntelSubject>();
+                if (subject != null && Session.Intel.Knows(subject.id)) inventory.KnowsSafeCode = true;
+            }
+        }
+
+        // M3.06. Every id the plan names must exist in the scene. One that does not is a hard error and that part of
+        // the night falls back to the level default; it never silently starts somewhere else.
+        void ApplyPlan(Plan plan, FirstPersonController body)
+        {
+            EntryPoint entry = FindBySubject<EntryPoint>(plan.entryId, "entry");
+            if (entry != null) body.Teleport(entry.spawn, entry.yaw);
+
+            Inventory inventory = Inventory.Of(body);
+            if (inventory != null)
+            {
+                if (inventory.SetLoadout(plan.loadout)) LoadoutFromPlan = true;
+                else Debug.LogError($"[DryRun] The plan's loadout ({string.Join(", ", plan.loadout)}) is over the slot budget; the loadout screen opens instead.");
+            }
+
+            GetawaySpot spot = FindBySubject<GetawaySpot>(plan.getawayId, "getaway spot");
+            if (spot != null) PlaceVan(spot);
+        }
+
+        static T FindBySubject<T>(string id, string what) where T : Component
+        {
+            if (!string.IsNullOrEmpty(id))
+            {
+                foreach (T candidate in FindObjectsByType<T>(FindObjectsInactive.Include))
+                {
+                    var subject = candidate.GetComponent<IntelSubject>();
+                    if (subject != null && subject.id == id) return candidate;
+                }
+            }
+
+            Debug.LogError($"[DryRun] The plan names {what} '{id}', which is not in the scene; using the level default.");
+            return null;
+        }
+
+        // The van's footprint centre goes to vanPosition (ground level), turned to vanYaw.
+        static void PlaceVan(GetawaySpot spot)
+        {
+            Getaway van = FindAnyObjectByType<Getaway>(FindObjectsInactive.Include);
+            if (van == null)
+            {
+                Debug.LogError("[DryRun] The plan names a getaway spot but the scene has no getaway van.");
+                return;
+            }
+
+            Transform root = van.transform;
+            var body = van.GetComponent<Collider>();
+            float lift = body != null ? root.position.y - body.bounds.min.y : 0f;
+            root.SetPositionAndRotation(spot.vanPosition + Vector3.up * lift, Quaternion.Euler(0f, spot.vanYaw, 0f));
+            Physics.SyncTransforms();
+
+            var renderer = van.GetComponent<Renderer>();
+            if (renderer != null && renderer.isPartOfStaticBatch)
+                Debug.LogWarning("[DryRun] The getaway van is statically batched: its collider moved to the planned spot but its mesh cannot. Build it non-static.");
         }
     }
 }

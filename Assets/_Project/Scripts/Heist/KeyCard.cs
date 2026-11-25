@@ -7,10 +7,11 @@ namespace DryRun.Heist
     {
         public int level = 1;
 
-        public string Prompt(FirstPersonController by) => $"Take key card (level {level})";
+        public string Prompt(FirstPersonController by) => Session.Phase != LevelPhase.Day ? $"Take key card (level {level})" : null;
 
         public void Interact(FirstPersonController by)
         {
+            if (Session.Phase == LevelPhase.Day) return;
             Inventory.Of(by).AddKeyCard(level);
             gameObject.SetActive(false);
         }
