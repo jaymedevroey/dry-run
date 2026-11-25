@@ -1,3 +1,4 @@
+using DryRun.Heist;
 using DryRun.Player;
 using UnityEngine;
 
@@ -16,6 +17,7 @@ namespace DryRun.Level
 
         public bool IsOpen { get; private set; }
         public bool IsMoving { get; private set; }
+        public Vector3 DoorwayCenter => transform.TransformPoint(closedLocalPosition);
 
         readonly Collider[] overlaps = new Collider[8];
         Vector3 closedLocalPosition;
@@ -37,6 +39,7 @@ namespace DryRun.Level
         {
             if (IsOpen) Close();
             else Open(by.transform.position);
+            Noise.Emit(DoorwayCenter, 3f);
         }
 
         public void Open(Vector3 from)
@@ -45,6 +48,7 @@ namespace DryRun.Level
             bool flip = swingAway && transform.InverseTransformPoint(from).z < 0f;
             target = flip ? -openAngle : openAngle;
             IsOpen = true;
+            IsMoving = true;
             leaf.isTrigger = true;
         }
 
@@ -54,6 +58,7 @@ namespace DryRun.Level
             if (DoorwayOccupied()) return false;
             target = 0f;
             IsOpen = false;
+            IsMoving = true;
             return true;
         }
 
@@ -67,7 +72,6 @@ namespace DryRun.Level
                 return;
             }
 
-            IsMoving = true;
             angle = Mathf.MoveTowards(angle, target, openAngle / duration * Time.deltaTime);
             pivot.localRotation = Quaternion.AngleAxis(angle, axis);
         }

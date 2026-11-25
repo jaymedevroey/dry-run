@@ -119,7 +119,7 @@ namespace DryRun.Tests
             yield return null;
         }
 
-        public IEnumerator Use(Collider handle)
+        public IEnumerator Interact(Collider handle)
         {
             Input.frame.move = Vector2.zero;
             yield return null;
@@ -131,6 +131,11 @@ namespace DryRun.Tests
             Input.frame.interact = true;
             yield return null;
             yield return null;
+        }
+
+        public IEnumerator Use(Collider handle)
+        {
+            yield return Interact(handle);
             Assert.IsTrue(Player.IsTraversing, $"Using {handle.name} did not start a traversal");
 
             float elapsed = 0f;

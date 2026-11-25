@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using DryRun.Heist;
 using DryRun.Level;
 using DryRun.Player;
 using UnityEditor;
@@ -83,6 +84,9 @@ namespace DryRun.EditorTools
             Material safe = Mat("Safe", new Color(0.24f, 0.25f, 0.3f));
             Material stairs = Mat("Stairs", new Color(0.6f, 0.6f, 0.63f));
             Material glass = Mat("Glass", new Color(0.6f, 0.82f, 0.9f, 0.3f));
+            Material gold = Mat("Loot", new Color(0.95f, 0.75f, 0.2f));
+            Material guardMaterial = Mat("Guard", new Color(0.16f, 0.22f, 0.42f));
+            Material van = Mat("Van", new Color(0.2f, 0.2f, 0.22f));
 
             Transform level = Group("Level", null);
             Transform outside = Group("Outside", level);
@@ -166,10 +170,15 @@ namespace DryRun.EditorTools
             BuildTraversals(traversals, storeys[0].parent, traversal, glass, prop);
             BuildLighting();
 
-            FirstPersonController player = PlayerFactory.Create(Spawn, 0f);
+            Transform loot = Group("Loot", level);
+            Transform security = Group("Security", level);
+            Vector3[] route = BuildHeist(level, loot, security, storeys[0].parent, gold, guardMaterial, safe, van);
 
-            NavMeshData navMesh = BakeNavMesh(level, doors, traversals, player.transform);
-            CheckReachability(navMesh, roomVolumes, problems);
+            FirstPersonController player = PlayerFactory.Create(Spawn, 0f);
+            player.GetComponentInChildren<Camera>().backgroundColor = NightSky;
+
+            NavMeshData navMesh = BakeNavMesh(level, doors, traversals, loot, security, player.transform);
+            CheckReachability(navMesh, roomVolumes, route, problems);
 
             Directory.CreateDirectory("Builds");
             File.WriteAllLines("Builds/audit.txt", problems);
@@ -435,18 +444,132 @@ namespace DryRun.EditorTools
             window.opens = new[] { grate, pane };
         }
 
-        // Flat ambient keeps every greybox room readable without placing lights yet.
+        // Night: dim flat ambient so rooms stay readable, with the torch and camera beams standing out.
         static void BuildLighting()
         {
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.58f, 0.6f, 0.63f);
+            RenderSettings.ambientLight = new Color(0.24f, 0.26f, 0.32f);
             RenderSettings.fog = false;
 
-            var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.intensity = 1.1f;
-            sun.shadows = LightShadows.Soft;
-            sun.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
+            var moon = new GameObject("Moon").AddComponent<Light>();
+            moon.type = LightType.Directional;
+            moon.color = new Color(0.62f, 0.72f, 1f);
+            moon.intensity = 0.35f;
+            moon.shadows = LightShadows.Soft;
+            moon.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
+        }
+
+        public static readonly Color NightSky = new Color(0.04f, 0.05f, 0.09f);
+
+        // Everything that makes the building a heist: loot, the guard, cameras, the fuse box and the van.
+        static Vector3[] BuildHeist(Transform level, Transform loot, Transform security, Transform basement,
+            Material gold, Material guardMaterial, Material device, Material van)
+        {
+            Transform heist = Group("Heist", level);
+            var state = new GameObject("Heist State").AddComponent<HeistState>();
+            state.transform.SetParent(heist, false);
+            state.fuseBoxStand = V(9.2f, BasementY, 11.3f);
+
+            state.lootTotal += AddLoot(loot, "jewellery tray", 12000, V(7.3f, 0.9f, 12.2f), V(7.5f, 1.02f, 12.6f), gold);
+            state.lootTotal += AddLoot(loot, "jewellery tray", 12000, V(7.3f, 0.9f, 12.7f), V(7.5f, 1.02f, 13.1f), gold);
+            state.lootTotal += AddLoot(loot, "jewellery tray", 12000, V(7.3f, 0.9f, 13.15f), V(7.5f, 1.02f, 13.5f), gold);
+            state.lootTotal += AddLoot(loot, "watch box", 4000, V(7.3f, 0.9f, 10f), V(7.5f, 1.05f, 10.4f), gold);
+            state.lootTotal += AddLoot(loot, "watch box", 4000, V(7.3f, 0.9f, 10.6f), V(7.5f, 1.05f, 11f), gold);
+            state.lootTotal += AddLoot(loot, "cash box", 1500, V(0.65f, 0.75f, 10.65f), V(0.95f, 0.9f, 10.95f), gold);
+
+            basement.Find("Props/Fuse Box").gameObject.AddComponent<FuseBox>();
+            Box("Getaway Van", heist, V(12.5f, 0f, -6.5f), V(14.5f, 1.9f, -2.5f), van).AddComponent<Getaway>();
+
+            AddCamera(security, "Camera Showroom", V(9.5f, 2.7f, 6.5f), 225f, 22f, 32f, device);
+            AddCamera(security, "Camera Corridor", V(4.4f, 2.7f, 13.5f), 180f, 20f, 10f, device);
+            AddCamera(security, "Camera Strong Room", V(9.5f, 2.7f, 13.5f), 225f, 30f, 18f, device);
+
+            var route = new[]
+            {
+                V(5f, 0f, 1.4f), V(2.6f, 0f, 5.9f), V(4.4f, 0f, 10.5f), V(7.6f, 0f, 8.25f), V(4.4f, 0f, 13f), V(1.9f, 0f, 10.75f),
+            };
+            AddGuard(security, route, guardMaterial);
+            return route;
+        }
+
+        static int AddLoot(Transform parent, string label, int value, Vector3 min, Vector3 max, Material material)
+        {
+            var loot = Box(label, parent, min, max, material, true, false).AddComponent<Loot>();
+            loot.label = label;
+            loot.value = value;
+            return value;
+        }
+
+        static void AddCamera(Transform parent, string name, Vector3 position, float yaw, float pitch, float sweep, Material material)
+        {
+            var camera = new GameObject(name).AddComponent<SecurityCamera>();
+            camera.transform.SetParent(parent, false);
+            camera.transform.position = position;
+
+            GameObject body = Box("Body", camera.transform, position + V(-0.12f, 0.08f, -0.12f), position + V(0.12f, 0.3f, 0.12f), material, false, false);
+            body.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+
+            var head = new GameObject("Head").transform;
+            head.SetParent(camera.transform, false);
+            head.rotation = Quaternion.Euler(pitch, yaw, 0f);
+
+            var beam = head.gameObject.AddComponent<Light>();
+            beam.type = LightType.Spot;
+            beam.spotAngle = camera.fov;
+            beam.innerSpotAngle = camera.fov * 0.8f;
+            beam.range = camera.range;
+            beam.intensity = 30f;
+            beam.shadows = LightShadows.Hard;
+
+            camera.head = head;
+            camera.beam = beam;
+            camera.baseYaw = yaw;
+            camera.pitch = pitch;
+            camera.sweep = sweep;
+        }
+
+        static void AddGuard(Transform parent, Vector3[] route, Material material)
+        {
+            var root = new GameObject("Guard") { layer = PlayerFactory.PlayerLayer };
+            root.transform.SetParent(parent, false);
+            root.transform.position = route[0];
+            root.AddComponent<Rigidbody>().isKinematic = true;
+
+            var agent = root.AddComponent<NavMeshAgent>();
+            agent.radius = 0.35f;
+            agent.height = 1.8f;
+            agent.angularSpeed = 360f;
+            agent.acceleration = 20f;
+            agent.stoppingDistance = 0.05f;
+            agent.obstacleAvoidanceType = ObstacleAvoidanceType.NoObstacleAvoidance;
+            agent.enabled = false;
+
+            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            body.name = "Body";
+            body.layer = PlayerFactory.PlayerLayer;
+            body.transform.SetParent(root.transform, false);
+            body.transform.localPosition = V(0f, 0.9f, 0f);
+            body.transform.localScale = V(0.7f, 0.9f, 0.7f);
+            var renderer = body.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+
+            var eye = new GameObject("Eye").transform;
+            eye.SetParent(root.transform, false);
+            eye.localPosition = V(0f, 1.6f, 0.3f);
+
+            var torch = eye.gameObject.AddComponent<Light>();
+            torch.type = LightType.Spot;
+            torch.spotAngle = 80f;
+            torch.innerSpotAngle = 60f;
+            torch.range = 11f;
+            torch.intensity = 30f;
+            torch.color = new Color(1f, 0.93f, 0.75f);
+            torch.shadows = LightShadows.Hard;
+
+            var guard = root.AddComponent<Guard>();
+            guard.route = route;
+            guard.eye = eye;
         }
 
         static NavMeshData BakeNavMesh(Transform level, params Transform[] ignored)
@@ -482,7 +605,7 @@ namespace DryRun.EditorTools
         }
 
         // Doors are left out of the bake, so every room must connect to the spawn on the NavMesh.
-        static void CheckReachability(NavMeshData data, List<RoomVolume> rooms, List<string> problems)
+        static void CheckReachability(NavMeshData data, List<RoomVolume> rooms, Vector3[] route, List<string> problems)
         {
             NavMeshDataInstance instance = NavMesh.AddNavMeshData(data);
             try
@@ -505,6 +628,19 @@ namespace DryRun.EditorTools
                     NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path);
                     if (path.status != NavMeshPathStatus.PathComplete)
                         problems.Add($"{room.roomName}: no walkable path from the street ({path.status})");
+                }
+
+                for (int i = 0; i < route.Length; i++)
+                {
+                    if (!NavMesh.SamplePosition(route[i], out NavMeshHit point, 0.3f, NavMesh.AllAreas))
+                    {
+                        problems.Add($"Guard waypoint {i} at {route[i]} is not on the NavMesh");
+                        continue;
+                    }
+
+                    NavMesh.CalculatePath(start.position, point.position, NavMesh.AllAreas, path);
+                    if (path.status != NavMeshPathStatus.PathComplete)
+                        problems.Add($"Guard waypoint {i} at {route[i]} cannot be reached");
                 }
             }
             finally
