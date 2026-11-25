@@ -22,28 +22,29 @@ Load with ToolSearch: `select:mcp__remote-devices__device_bash,mcp__remote-devic
 - `device_bash`: Linux shell, repos mounted at `$HOME/mnt/repos/`; your worktree is `$HOME/mnt/repos/dry-run-wt/<wt>`.
   Read and edit files here (python read-modify-write, heredocs with a quoted `'EOF'`). No `rm`, no git (lock files).
 - `Windows-MCP__PowerShell` with `timeout: 130`: git, gh, compile check, Unity. A call must return within about
-  130 s, so start long jobs with `Start-Process -PassThru` and poll.
+  130 s, so long jobs are started and polled (the `Unity` helper below waits up to 100 s, then returns).
 - To look at an image: `device_stage_files` with its Windows path, then `Read` the returned `stagedPath`.
   Build a contact sheet with PIL first when there are several.
 
 ## Commands (PowerShell)
 
 ```powershell
-$wt='C:\Users\jayme\source\repos\dry-run-wt\<wt>'; $u='C:\Program Files\Unity\Hub\Editor\6000.4.8f1\Editor\Unity.exe'
+$wt='C:\Users\jayme\source\repos\dry-run-wt\<wt>'
+# Unity only through Tools\ci\unity.ps1 (hidden desktop). Never start Unity.exe directly: the batch-mode editor takes
+# the foreground when it enters play mode and throws the user out of whatever he is doing.
+function Unity($arguments, $wait = 100) { powershell -NoProfile -ExecutionPolicy Bypass -File "$wt\Tools\ci\unity.ps1" -Project $wt -Wait $wait -Arguments $arguments }
 
 # Compile check without Unity, seconds. Run after every edit round.
 powershell -NoProfile -ExecutionPolicy Bypass -File "$wt\Tools\ci\compile-check.ps1"
 
 # Rebuild the level (audits throw; exit code non-zero and Builds\audit.txt lists the problems)
-$p = Start-Process -FilePath $u -ArgumentList '-batchmode','-quit','-projectPath',$wt,'-executeMethod','DryRun.EditorTools.JewellerBuilder.Build','-logFile',"$wt\build.log" -PassThru
-$d=(Get-Date).AddSeconds(110); while((Get-Date) -lt $d -and -not $p.HasExited){Start-Sleep 4}; "exited: $($p.HasExited) code: $($p.ExitCode) pid: $($p.Id)"
+Unity "-quit -executeMethod DryRun.EditorTools.JewellerBuilder.Build -logFile $wt\build.log"
 Select-String -Path "$wt\build.log" -Pattern 'error CS|\[DryRun\]|Exception|layout problems' | Select-Object -Last 8 | % { $_.Line }
 
 # PlayMode tests. One Unity instance per project folder: never start a second on your worktree while one runs.
 Remove-Item "$wt\results.xml" -ErrorAction SilentlyContinue
-$p = Start-Process -FilePath $u -ArgumentList '-batchmode','-projectPath',$wt,'-runTests','-testPlatform','PlayMode','-testResults',"$wt\results.xml",'-logFile',"$wt\test.log" -PassThru
-$d=(Get-Date).AddSeconds(110); while((Get-Date) -lt $d -and -not $p.HasExited){Start-Sleep 4}; "exited: $($p.HasExited) code: $($p.ExitCode) pid: $($p.Id)"
-# not exited yet: poll in a new call with Get-Process -Id <pid>
+Unity "-runTests -testPlatform PlayMode -testResults $wt\results.xml -logFile $wt\test.log"
+# prints "pid: <n> exited: <bool> code: <n>"; not exited yet: poll in a new call with Get-Process -Id <pid>
 
 # Results
 [xml]$x = Get-Content "$wt\results.xml"; $r=$x.'test-run'; "total=$($r.total) passed=$($r.passed) failed=$($r.failed)"
@@ -51,7 +52,7 @@ $x.SelectNodes('//test-case[@result="Failed"]') | % { "--- " + $_.name; $_.failu
 # no results.xml: look for 'error CS' in test.log
 ```
 
-Snapshots: `-executeMethod DryRun.EditorTools.LevelSnapshot.Capture`, output in `Builds\Snapshots`.
+Snapshots: `Unity "-quit -executeMethod DryRun.EditorTools.LevelSnapshot.Capture -logFile $wt\snap.log"`, output in `Builds\Snapshots`.
 A level change needs a rebuild before tests see it. Runtime-only changes do not.
 
 ## Finishing

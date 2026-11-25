@@ -69,13 +69,15 @@ run `python Tools/roadmap/build.py`. Design lives in `docs/GDD.md`, technology i
 ## Commands (Windows, Unity editor closed)
 
 ```powershell
-$u = "C:\Program Files\Unity\Hub\Editor\6000.4.8f1\Editor\Unity.exe"
-# Rebuild the level from layout data (also bakes the NavMesh and writes Builds/audit.txt)
-& $u -batchmode -quit -projectPath . -executeMethod DryRun.EditorTools.JewellerBuilder.Build -logFile build.log
+# Always through Tools\ci\unity.ps1: it runs the batch-mode editor on a hidden desktop. Started directly, the editor
+# takes the foreground when it enters play mode and throws Jayme out of whatever he is doing (measured 25-11-2026).
+$unity = "powershell -NoProfile -ExecutionPolicy Bypass -File Tools\ci\unity.ps1 -Arguments"
+# Rebuild the level from layout data (also bakes the NavMesh and writes Builds/audit.txt, encounter.txt, routes.txt)
+iex "$unity '-quit -executeMethod DryRun.EditorTools.JewellerBuilder.Build -logFile build.log'"
 # Floor plans and eye-level views to Builds/Snapshots
-& $u -batchmode -quit -projectPath . -executeMethod DryRun.EditorTools.LevelSnapshot.Capture -logFile snap.log
+iex "$unity '-quit -executeMethod DryRun.EditorTools.LevelSnapshot.Capture -logFile snap.log'"
 # PlayMode tests
-& $u -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults results.xml -logFile test.log
+iex "$unity '-runTests -testPlatform PlayMode -testResults results.xml -logFile test.log'"
 ```
 
 Unity cannot open a project twice, so close the editor before running batch mode.
