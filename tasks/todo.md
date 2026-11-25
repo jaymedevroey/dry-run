@@ -26,32 +26,11 @@
 - [x] Visual check of floor plans and one view per area
   Check: 3 plans and 12 eye-level snapshots looked at
 
-## Step 2: guards and cameras
+## What comes next
 
-- [ ] Guards with sight, hearing and patrols that investigate
-- [ ] Cameras with a view cone, tied to a security room
-  Check: detection is predictable; you can always tell why you were seen
-
-## Step 3: locks, tools, power
-
-- [ ] Lock picking (slow, quiet), key cards (steal first), forcing (fast, loud)
-- [ ] Fuse box: cameras off, a guard comes to look
-  Check: every door has at least two ways through
-
-## Step 4: casing and planning
-
-- [ ] Daytime casing visit, floor plan with your own markers, loadout within a budget
-  Check: what you note during the day is true at night
-
-## Step 5: alarm, police, escape
-
-- [ ] Alarm starts a clock until the police arrive; loot slows you down
-  Check: a failed plan can still be salvaged
-
-## Done when
-
-The jeweller can be cracked in at least three substantially different ways, none of them
-pre-programmed, and when a plan fails you can point at your own mistake afterwards.
+The plan for everything after step 1 lives in `ROADMAP.md` (phases P1 to P11). Step 1 here is phase P0.
+A first draft of P1 (guard, cameras, loot, fuse box, getaway) sits on the local branch
+`wip/first-heist`. It has never been compiled or run.
 
 ## Review 1 (25-11-2026): step 1
 

@@ -21,6 +21,14 @@ Rules learned from corrections. Read these at the start of every session.
 
 ## Dry Run
 
+9. **Never ask for a test when there is nothing to do (25-11-2026).** Jayme was asked to walk around
+   an empty greybox and rightly asked what there was to test. Rule: only hand something over at a
+   roadmap test gate, where there is a goal, opposition and a way to win or lose. "Does walking feel
+   right" is not a gate; fold it into the first gate that has a game around it.
+10. **Plan the whole game before building further (25-11-2026).** Jayme stopped the build to get a
+    full visual roadmap first. Rule: work from `ROADMAP.md`, one phase at a time, and let Jayme steer
+    by phase id.
+
 8. **English only (25-11-2026).** Jayme corrected that the previous project was built in Dutch.
    Rule: all code, comments, UI text, docs, task files and commit messages are English. Only the
    conversation with Jayme is Dutch.

@@ -33,6 +33,12 @@ docs and task files. No Dutch anywhere, even though conversations with Jayme are
 - `Assets/_Project/Tests/PlayMode/` tests, including `Bot`, which plays through real input
 - `tasks/todo.md` plan, progress and reviews. `tasks/lessons.md` rules learned from corrections.
 
+## Plan
+
+`ROADMAP.md` is the plan for the whole game: phases P0 to P11, each ending in a test gate that Jayme
+plays. Build one phase at a time, and do not start the next until Jayme has passed the gate.
+The roadmap is generated: edit `Tools/roadmap/phases.py`, run `python Tools/roadmap/build.py`.
+
 ## Rules
 
 1. **Scenes are generated.** `Jeweller.unity` is written by `Dry Run > Rebuild Jeweller`. Change the
