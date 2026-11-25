@@ -96,7 +96,7 @@ Shared types land on the integration branch before the work packages start.
 | Type | File | Contract |
 | --- | --- | --- |
 | `ToolId`, `ToolDef`, `ToolCatalog` | `Heist/Tools.cs` | Tool data from GDD 8; `SlotBudget` 4 |
-| `Lock` | `Heist/Lock.cs` | `tier`, `keyLevel`, `glazing`, `IsLocked`, `WasForced`, `SecondsWith(tool)`, `OpensWithCard`, `Unlock(forced)` |
+| `Lock` | `Heist/Lock.cs` | `tier`, `keyLevel`, `glazing`, `oneSided` + `insidePoint`/`outsidePoint`, `IsLocked`, `WasForced`, `SecondsWith(tool)`, `OpensWithCard`, `OpensFromInside(position)`, `Unlock(forced)` |
 | `IHoldInteractable` | `Core/IHoldInteractable.cs` | `CanHold`, `HoldTick(progress)`, `HoldComplete` |
 | `Inventory` | `Player/Inventory.cs` | `SetLoadout`, `Equip(slot)`, `Equipped`, `KeyLevel`, `KnowsSafeCode`, `Load`, `SpeedMultiplier`, `StrideNoiseBonus` |
 | `InputFrame` | `Player/InputFrame.cs` | `interactHeld`, `equip` (1..4) |

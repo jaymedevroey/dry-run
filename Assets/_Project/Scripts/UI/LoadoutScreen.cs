@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace DryRun.UI
 {
-    // Pre-heist loadout picker. Freezes the player until "Start". Skips itself for scripted input and without a HeistState.
+    // Pre-heist loadout picker. Freezes the player until "Start". Yields to scripted input at any time; skips itself without a HeistState.
     [DefaultExecutionOrder(20)]
     public sealed class LoadoutScreen : MonoBehaviour
     {
@@ -44,8 +44,17 @@ namespace DryRun.UI
 
         void Update()
         {
+            if (!IsOpen) return;
+
+            // A scripted source can take over after Start (tests, replays). It has no use for the panel.
+            if (!(controller.InputSource is KeyboardMouseInput))
+            {
+                Close();
+                return;
+            }
+
             // The keyboard source re-locks the cursor on a click; the panel needs it free.
-            if (IsOpen) FreeCursor();
+            FreeCursor();
         }
 
         static void FreeCursor() => KeyboardMouseInput.SetCursorLocked(false);
@@ -96,8 +105,13 @@ namespace DryRun.UI
         void Begin()
         {
             if (!inventory.SetLoadout(picked)) return;
-            IsOpen = false;
             KeyboardMouseInput.SetCursorLocked(true);
+            Close();
+        }
+
+        void Close()
+        {
+            IsOpen = false;
             controller.Frozen = false;
             enabled = false;
         }

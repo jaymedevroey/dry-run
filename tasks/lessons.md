@@ -44,3 +44,15 @@ Rules learned from corrections. Read these at the start of every session.
 14. **The README is the status board (25-11-2026).** Jayme asked to keep the repo README current every
     time. Rule: regenerate and push it on `main` at every state change, including when work starts,
     not only when a milestone ends.
+15. **A scene-borne screen is part of every test's start state (25-11-2026).** The loadout screen froze
+    the player before the tests swapped their input in: 30 of 78 failed on the integration branch
+    while every package was green. Rule: anything that gates input at scene start gets a test of its
+    own and yields to scripted input at any time, not only in `Start`.
+16. **Background tooling must not touch the user's desktop (25-11-2026).** Each batch-mode test run
+    took the foreground from Jayme's game; measured with a foreground-window log. Rule: Unity runs
+    only through `Tools/ci/unity.ps1` (hidden desktop); verify a new background tool against a
+    foreground log before using it in a loop.
+17. **Design defaults follow the fiction (25-11-2026).** Jayme overruled three of my lock defaults in
+    one message: a cut pane is visible damage, a mechanical lock opens from inside, the office takes
+    a card. Rule: when a rule is undecided, pick what a real building and a real guard would do, not
+    what is cheapest to implement, and list the choice for sign-off before building on it.

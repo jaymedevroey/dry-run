@@ -12,6 +12,11 @@ namespace DryRun.Heist
         public bool glazing;              // glass: cut or smashed, never picked
         public bool startsLocked = true;
 
+        // Mechanical locks are one-sided: keyed outside, a thumb turn inside. Card and code locks hold both ways.
+        public bool oneSided;
+        public Vector3 insidePoint;       // world space, mirrored across the lock from outsidePoint
+        public Vector3 outsidePoint;
+
         public bool IsLocked { get; private set; }
         public bool WasForced { get; private set; }
 
@@ -26,6 +31,10 @@ namespace DryRun.Heist
         }
 
         public bool OpensWithCard(int cardLevel) => keyLevel > 0 && cardLevel >= keyLevel;
+
+        // From its inside a one-sided lock opens by hand: no tool, no time, no damage.
+        public bool OpensFromInside(Vector3 position) =>
+            oneSided && (position - insidePoint).sqrMagnitude < (position - outsidePoint).sqrMagnitude;
 
         // Forced means it leaves visible damage that security can notice.
         public void Unlock(bool forced)

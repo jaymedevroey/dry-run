@@ -172,7 +172,7 @@ namespace DryRun.EditorTools
             BuildOutside(outside, volumes, roomVolumes, pavement, neighbour);
             BuildProps(Group("Props", storeys[1].parent), Group("Props", storeys[0].parent), prop, safe);
             BuildTraversals(traversals, storeys[0].parent, traversal, glass, prop);
-            AddLocks(doors, traversals, problems);
+            AddLocks(doors, traversals, rooms, problems);
             BuildLighting();
 
             Transform loot = Group("Loot", level);
@@ -206,17 +206,18 @@ namespace DryRun.EditorTools
         // The lock pass: one row per lockable door or traversal link. Anything not listed is unlocked.
         // Tier 1 opens with a pick or crowbar, tier 2 with a pick (slow) or crowbar, tier 3 only with the drill or the code.
         // keyLevel N: a key card of level N or higher opens it at once.
-        static readonly (string name, int tier, int keyLevel, bool glazing)[] LockTable =
+        // inside: the room a mechanical lock opens from by hand (thumb turn, window handle). Card locks hold both ways.
+        static readonly (string name, int tier, int keyLevel, bool glazing, string inside)[] LockTable =
         {
-            ("Front Door", 2, 0, false),
-            ("Back Door", 2, 0, false),
-            ("Roof Hatch", 1, 0, false),
-            ("Basement Window", 1, 0, true),
-            ("Staff Door", 1, 1, false),
-            ("Office Door", 1, 0, false),
-            ("Workshop Door", 1, 1, false),
-            ("Stockroom Door", 2, 2, false),
-            ("Strong Room Door", 2, 2, false),
+            ("Front Door", 2, 0, false, "Showroom"),
+            ("Back Door", 2, 0, false, "Corridor"),
+            ("Roof Hatch", 1, 0, false, "Staff Room"),
+            ("Basement Window", 1, 0, true, "Utility"),
+            ("Staff Door", 1, 1, false, null),
+            ("Office Door", 1, 2, false, null),
+            ("Workshop Door", 1, 1, false, null),
+            ("Stockroom Door", 2, 2, false, null),
+            ("Strong Room Door", 2, 2, false, null),
         };
 
         static readonly string[] EntryGates = { "Front Door", "Back Door", "Roof Hatch", "Basement Window" };
@@ -230,14 +231,56 @@ namespace DryRun.EditorTools
             return padlock;
         }
 
-        static void AddLocks(Transform doors, Transform traversals, List<string> problems)
+        static void AddLocks(Transform doors, Transform traversals, List<Room> rooms, List<string> problems)
         {
             foreach (var row in LockTable)
             {
                 Transform holder = doors.Find(row.name) ?? traversals.Find(row.name);
                 if (holder == null) { problems.Add($"Lock table: no door or link named {row.name}"); continue; }
-                AddLock(holder.gameObject, row.tier, row.keyLevel, row.glazing);
+                Lock padlock = AddLock(holder.gameObject, row.tier, row.keyLevel, row.glazing);
+                if (row.inside == null) continue;
+                if (row.keyLevel > 0) problems.Add($"Lock table: {row.name} is a card lock, so it cannot be one-sided");
+
+                // The two sides of the lock: either side of a door leaf, or the two ends of a link.
+                Vector3 a, b;
+                string roomA, roomB;
+                Door door = holder.GetComponent<Door>();
+                if (door != null)
+                {
+                    Vector3 centre = door.leaf.transform.position;
+                    a = centre + holder.forward;
+                    b = centre - holder.forward;
+                    roomA = RoomName(rooms, a.y < -0.5f ? 0 : 1, a.x, a.z);
+                    roomB = RoomName(rooms, b.y < -0.5f ? 0 : 1, b.x, b.z);
+                }
+                else
+                {
+                    TraversalLink link = holder.GetComponent<TraversalLink>();
+                    EncounterAudit.Link ends = TraversalLinks.Find(l => l.name == row.name);
+                    if (link == null || ends == null) { problems.Add($"Lock table: {row.name} has no sides to be one-sided about"); continue; }
+                    a = link.StartPoint;
+                    b = link.EndPoint;
+                    roomA = ends.from;
+                    roomB = ends.to;
+                }
+
+                if (roomA == roomB || (roomA != row.inside && roomB != row.inside))
+                {
+                    problems.Add($"Lock table: {row.name} is between {roomA} and {roomB}, not inside {row.inside}");
+                    continue;
+                }
+
+                padlock.oneSided = true;
+                padlock.insidePoint = roomA == row.inside ? a : b;
+                padlock.outsidePoint = roomA == row.inside ? b : a;
             }
+        }
+
+        static string InsideOf(string gate)
+        {
+            foreach (var row in LockTable)
+                if (row.name == gate) return row.inside;
+            return null;
         }
 
         // The route solver reads what was actually built: locks from the components, pickups and loot from the scene.
@@ -248,7 +291,12 @@ namespace DryRun.EditorTools
             RouteSolver.LockSpec SpecOf(Transform holder)
             {
                 Lock found = holder != null ? holder.GetComponent<Lock>() : null;
-                return found == null ? null : new RouteSolver.LockSpec { tier = found.tier, keyLevel = found.keyLevel, glazing = found.glazing };
+                if (found == null) return null;
+                return new RouteSolver.LockSpec
+                {
+                    tier = found.tier, keyLevel = found.keyLevel, glazing = found.glazing,
+                    freeFrom = found.oneSided ? InsideOf(holder.name) : null,
+                };
             }
 
             string RoomOf(Vector3 p) => RoomName(rooms, 1, p.x, p.z);

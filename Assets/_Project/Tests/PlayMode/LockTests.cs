@@ -367,6 +367,7 @@ namespace DryRun.Tests
             TraversalLink window = GameObject.Find("Level/Traversals/Basement Window").GetComponent<TraversalLink>();
             Lock glass = AddLock(window.gameObject, 1, glazing: true);
             TraversalEnd end = GameObject.Find(GrateHandle).GetComponent<TraversalEnd>();
+            yield return Place(WellStand, 180f);
 
             inventory.SetLoadout(new[] { ToolId.LockPick, ToolId.Drill });
             Assert.IsFalse(end.CanHold(bot.Player, out _, out _), "A pick cannot pick glass");
@@ -391,7 +392,7 @@ namespace DryRun.Tests
             Assert.GreaterOrEqual(noises.Count, 15);
             foreach (NoiseEvent noise in noises) Assert.AreEqual(2f, noise.radius);
             Assert.IsFalse(glass.IsLocked);
-            Assert.IsFalse(glass.WasForced, "A cut pane is not a forced lock");
+            Assert.IsTrue(glass.WasForced, "A hole cut in a pane is damage security can see");
         }
 
         [UnityTest]

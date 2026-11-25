@@ -12,9 +12,10 @@ namespace DryRun.Tests
         GameObject beam;
         Bot bot;
 
-        [SetUp]
-        public void SetUp()
+        [UnitySetUp]
+        public IEnumerator SetUp()
         {
+            yield return TestWorld.Empty();
             Time.captureFramerate = 50;
             floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
             floor.transform.position = new Vector3(0f, -0.5f, 0f);

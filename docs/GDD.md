@@ -86,14 +86,22 @@ Doors: agent opens on approach, waits for the leaf, closes after 1.6 m. Doors ar
 
 ## 8. Locks and tools (proposal, M2)
 
-| Tool | Slots | Tier 1 | Tier 2 | Tier 3 | Noise |
-| --- | ---: | --- | --- | --- | --- |
-| Lock pick | 1 | 6 s | 14 s | n/a | 1 m |
-| Crowbar | 2 | 2 s | 5 s | n/a | 12 m burst |
-| Key card | 0 | instant | instant | level-gated | 0 |
-| Drill | 3 | n/a | n/a | 45 s (safe) | 10 m continuous |
-| Glass cutter | 1 | 8 s (glazing) | n/a | n/a | 2 m |
-| Safe code | 0 | n/a | n/a | instant | 0 |
+| Tool | Slots | Tier 1 | Tier 2 | Tier 3 | Noise | Visible damage |
+| --- | ---: | --- | --- | --- | --- | --- |
+| Lock pick | 1 | 6 s | 14 s | n/a | 1 m | no |
+| Crowbar | 2 | 2 s | 5 s | n/a | 12 m burst | yes |
+| Key card | 0 | instant | instant | level-gated | 0 | no |
+| Drill | 3 | n/a | n/a | 45 s (safe) | 10 m continuous | yes |
+| Glass cutter | 1 | 8 s (glazing) | n/a | n/a | 2 m | yes: a hole in the pane |
+| Safe code | 0 | n/a | n/a | instant | 0 | no |
+
+Visible damage is an anomaly security notices on sight (section 6), whatever made it.
+
+| Lock type | Opens with | Blocks |
+| --- | --- | --- |
+| Mechanical (keyLevel 0) | Tool from outside; by hand from inside (thumb turn, window handle), no time, no damage | Outside only |
+| Card (keyLevel 1 or 2) | Card of that level or higher, or a tool | Both sides |
+| Code (safe) | Code or drill | n/a |
 
 Key cards: level 1 opens keyLevel 1 locks, level 2 opens keyLevel 1 and 2. A lock with keyLevel 0 never opens with a card. Safe: tier 3, drill or code; contents appear when it opens. L1 lock table: `docs/LEVEL_JEWELLER.md`.
 

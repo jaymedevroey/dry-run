@@ -4,7 +4,6 @@ using DryRun.Heist;
 using DryRun.Player;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace DryRun.Tests
@@ -56,17 +55,7 @@ namespace DryRun.Tests
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            // Level tests leave the Jeweller scene loaded; these tests need an empty world.
-            Scene empty = SceneManager.GetSceneByName("InventoryTests");
-            if (!empty.IsValid()) empty = SceneManager.CreateScene("InventoryTests");
-            SceneManager.SetActiveScene(empty);
-            for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
-            {
-                Scene scene = SceneManager.GetSceneAt(i);
-                if (scene.name == "Jeweller") yield return SceneManager.UnloadSceneAsync(scene);
-            }
-
-            yield return null;
+            yield return TestWorld.Empty();
             Time.captureFramerate = 50;
             floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
             floor.transform.position = new Vector3(0f, -0.5f, 0f);

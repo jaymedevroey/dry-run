@@ -19,6 +19,7 @@ namespace DryRun.EditorTools
             public int keyLevel;
             public bool glazing;
             public bool codeOpens;
+            public string freeFrom;   // one-sided lock: the node it opens from by hand; null holds both ways
         }
 
         public sealed class Gate
@@ -95,7 +96,7 @@ namespace DryRun.EditorTools
             public string[] nodes;
             public Dictionary<string, int> index = new Dictionary<string, int>();
             public Gate[] gates;
-            public int[] ga, gb, gateBit;
+            public int[] ga, gb, gateBit, gateFree;
             public LockSpec[] gateLock;
             public int start;
             public int[] entries;
@@ -243,6 +244,7 @@ namespace DryRun.EditorTools
             g.ga = new int[g.gates.Length];
             g.gb = new int[g.gates.Length];
             g.gateBit = new int[g.gates.Length];
+            g.gateFree = new int[g.gates.Length];
             g.gateLock = new LockSpec[g.gates.Length];
             var entries = new List<int>();
             int bit = 0;
@@ -252,6 +254,12 @@ namespace DryRun.EditorTools
                 g.gb[i] = g.index[g.gates[i].b];
                 g.gateLock[i] = g.gates[i].lockSpec;
                 g.gateBit[i] = g.gates[i].lockSpec != null ? bit++ : -1;
+                g.gateFree[i] = -1;
+                string free = g.gates[i].lockSpec?.freeFrom;
+                if (free == g.gates[i].a) g.gateFree[i] = g.ga[i];
+                else if (free == g.gates[i].b) g.gateFree[i] = g.gb[i];
+                else if (free != null)
+                    throw new InvalidOperationException($"Route solver: {g.gates[i].name} is free from {free}, which is not one of its sides");
                 if (g.gates[i].entry) entries.Add(i);
             }
 
@@ -344,7 +352,8 @@ namespace DryRun.EditorTools
                 for (int i = 0; i < g.gates.Length; i++)
                 {
                     if (Disabled(g, i, entry) || reached[g.ga[i]] == reached[g.gb[i]]) continue;
-                    if (g.gateLock[i] != null && OpenCost(g.gateLock[i], tools, card, code) >= Never) continue;
+                    bool byHand = g.gateFree[i] >= 0 && reached[g.gateFree[i]];
+                    if (g.gateLock[i] != null && !byHand && OpenCost(g.gateLock[i], tools, card, code) >= Never) continue;
                     reached[g.ga[i]] = reached[g.gb[i]] = true;
                     changed = true;
                 }
@@ -423,7 +432,7 @@ namespace DryRun.EditorTools
                     long next = opened;
                     if (g.gateBit[i] >= 0 && (opened & (1L << g.gateBit[i])) == 0)
                     {
-                        cost = OpenCost(g.gateLock[i], tools, card, code);
+                        cost = g.gateFree[i] == node ? 0f : OpenCost(g.gateLock[i], tools, card, code);
                         if (cost >= Never) continue;
                         next |= 1L << g.gateBit[i];
                     }
@@ -465,6 +474,7 @@ namespace DryRun.EditorTools
             string text = l.glazing ? "glazing" : "tier " + l.tier;
             if (l.keyLevel > 0) text += ", key " + l.keyLevel;
             if (l.codeOpens) text += ", code";
+            if (l.freeFrom != null) text += ", opens by hand from " + l.freeFrom;
             return text;
         }
 
@@ -550,6 +560,41 @@ namespace DryRun.EditorTools
             foreach (Solution s in a.targets[0].solutions) times.Add(s.seconds);
             times.Sort();
             Expect(times[0] == 0f && Math.Abs(times[1] - 45f) < 0.01f, "self test card: times must be 0 s (card) and 45 s (drill)");
+            SelfTestOneSided();
+        }
+
+        // One-sided locks: free from the named side, a normal lock from the other.
+        static void SelfTestOneSided()
+        {
+            var outward = new Layout { start = "Out" };
+            outward.gates.Add(new Gate { name = "Door", a = "Out", b = "In", entry = true, lockSpec = new LockSpec { tier = 3, freeFrom = "Out" } });
+            outward.targets.Add(new Target { name = "Loot", room = "In", value = 1 });
+            Analysis a = Analyse(outward);
+            Expect(a.targets[0].solutions.Count == 1 && a.targets[0].solutions[0].tools == 0 && a.targets[0].solutions[0].seconds == 0f,
+                "self test one-sided: a lock approached from its free side must need no tool and no time");
+
+            var inward = new Layout { start = "Out" };
+            inward.gates.Add(new Gate { name = "Door", a = "Out", b = "In", entry = true, lockSpec = new LockSpec { tier = 3, freeFrom = "In" } });
+            inward.targets.Add(new Target { name = "Loot", room = "In", value = 1 });
+            a = Analyse(inward);
+            Expect(a.targets[0].solutions.Count == 1 && a.targets[0].solutions[0].tools == 1 << (int)ToolId.Drill &&
+                   Math.Abs(a.targets[0].solutions[0].seconds - 45f) < 0.01f,
+                "self test one-sided: from its locked side the lock must still cost the drill's 45 s");
+
+            // An interior one-sided door behind a card door: the cage opens by hand from the vault, so the card alone
+            // must reach the loot at 0 s and the drill must pay for one lock only, not two.
+            var loop = new Layout { start = "Out" };
+            loop.gates.Add(new Gate { name = "Front", a = "Out", b = "Hall", entry = true });
+            loop.gates.Add(new Gate { name = "Service Door", a = "Hall", b = "Vault", lockSpec = new LockSpec { tier = 3, keyLevel = 1 } });
+            loop.gates.Add(new Gate { name = "Cage Door", a = "Vault", b = "Cage", lockSpec = new LockSpec { tier = 3, freeFrom = "Vault" } });
+            loop.pickups.Add(new Pickup { name = "Card", room = "Hall", cardLevel = 1 });
+            loop.targets.Add(new Target { name = "Loot", room = "Cage", value = 1 });
+            a = Analyse(loop);
+            var times = new List<float>();
+            foreach (Solution s in a.targets[0].solutions) times.Add(s.seconds);
+            times.Sort();
+            Expect(times.Count == 2 && times[0] == 0f && Math.Abs(times[1] - 45f) < 0.01f,
+                "self test one-sided: expected the card route at 0 s and the drill route at 45 s, got " + string.Join(", ", times));
         }
 
         static void Expect(bool ok, string message)

@@ -43,15 +43,16 @@ namespace DryRun.Level
         {
             if (IsOpen) return "Close " + label;
             if (!IsLocked) return "Open " + label;
+            if (Lock.OpensFromInside(by.transform.position)) return "Unlock " + label;
             return Lock.OpensWithCard(Inventory.Of(by).KeyLevel) ? "Unlock " + label + " with key card" : Lock.LockedLabel;
         }
 
-        // A locked door stays shut for the player; a card of high enough level unlocks it first.
+        // A locked door stays shut for the player. Its inside, or a card of high enough level, unlocks it first.
         public void Interact(FirstPersonController by)
         {
             if (!IsOpen && IsLocked)
             {
-                if (!Lock.OpensWithCard(Inventory.Of(by).KeyLevel)) return;
+                if (!Lock.OpensFromInside(by.transform.position) && !Lock.OpensWithCard(Inventory.Of(by).KeyLevel)) return;
                 Lock.Unlock(false);
             }
 
@@ -62,7 +63,7 @@ namespace DryRun.Level
 
         public bool CanHold(FirstPersonController by, out float seconds, out string prompt)
         {
-            if (IsOpen)
+            if (IsOpen || (IsLocked && Lock.OpensFromInside(by.transform.position)))
             {
                 seconds = 0f;
                 prompt = null;

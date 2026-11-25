@@ -75,19 +75,22 @@ of a 1.65 m eye with a clear line, and rests on something solid; the audit fails
 Defined in `JewellerBuilder.LockTable`; tools and times from `ToolCatalog` (GDD section 8). A card of level N opens
 any lock with keyLevel <= N at once. Tier 3 opens with the drill (45 s) or the safe code.
 
-| Lock | Tier | keyLevel | Why |
-| --- | --- | --- | --- |
-| Front Door | 2 | 0 | Street entry, in camera view: slow with a pick, loud with a crowbar |
-| Back Door | 2 | 0 | Alley entry, out of sight |
-| Roof Hatch (link) | 1 | 0 | Padlock; the ladder and roof are free |
-| Basement Window (link) | glazing | 0 | Cutter (8 s) or crowbar (1.5 s); never picked |
-| Staff Door | 1 | 1 | Showroom to staff area |
-| Office Door | 1 | 0 | No card: the note and cash box need a tool |
-| Workshop Door | 1 | 1 | Gate to the secure wing |
-| Stockroom Door | 2 | 2 | Secure wing |
-| Strong Room Door | 2 | 2 | Secure wing |
-| Safe | 3 | 0 | Drill or code |
-| Stair, Staff Room, Consultation, Utility doors | none | | Always open |
+| Lock | Tier | keyLevel | Opens by hand from | Why |
+| --- | --- | --- | --- | --- |
+| Front Door | 2 | 0 | Showroom | Street entry, in camera view: slow with a pick, loud with a crowbar |
+| Back Door | 2 | 0 | Corridor | Alley entry, out of sight |
+| Roof Hatch (link) | 1 | 0 | Staff Room | Padlock; the ladder and roof are free |
+| Basement Window (link) | glazing | 0 | Utility | Cutter (8 s) or crowbar (1.5 s); never picked; either leaves visible damage |
+| Staff Door | 1 | 1 | | Showroom to staff area |
+| Office Door | 1 | 2 | | Manager's office: the guard's card, or a tool |
+| Workshop Door | 1 | 1 | | Gate to the secure wing |
+| Stockroom Door | 2 | 2 | | Secure wing |
+| Strong Room Door | 2 | 2 | | Secure wing |
+| Safe | 3 | 0 | | Drill or code |
+| Stair, Staff Room, Consultation, Utility doors | none | | | Always open |
+
+The four entries are mechanical locks: locked from outside, opened by hand from inside, so any of them is a free
+way out. Card locks hold from both sides.
 
 | Key | Where | Level |
 | --- | --- | --- |
@@ -95,8 +98,8 @@ any lock with keyLevel <= N at once. Tier 3 opens with the drill (45 s) or the s
 | Key card | On the guard's belt, at his back (`Pickpocket`, trigger sphere r 0.15 m at 1.0 m, Default layer, owned by the guard); lifted only from behind; he passes Showroom, Corridor, Workshop, Office | 2 |
 | Safe code note | Office desk, next to the cash box | opens the safe |
 
-The guard's card makes a quiet route: cutter through the basement window, kitchen card for the workshop, guard's card
-for the stockroom and strong room. The office is the one room no card opens, so the note (and the cash box) always cost a pick or crowbar.
+The guard's card makes the quiet route: cutter through the basement window, then his card for the office (safe code,
+cash box), stockroom and strong room. Its price is the pickpocket, and the cut pane stays behind as visible damage.
 
 ## Route solver (M2.11)
 
@@ -109,20 +112,23 @@ than 2 solutions differing in entry or tool set, or if one tool is in every solu
 
 | Target | Value | Solutions | Entries | Tool sets |
 | --- | ---: | ---: | ---: | ---: |
-| Cash box (office) | 1,500 | 8 | 4 | 3 |
+| Cash box (office) | 1,500 | 9 | 4 | 4 |
 | Watch boxes (stockroom) | 8,000 | 9 | 4 | 4 |
 | Gold bar case (strong room) | 8,000 | 9 | 4 | 4 |
-| Jewellery trays (safe) | 36,000 | 12 | 4 | 5 |
+| Jewellery trays (safe) | 36,000 | 13 | 4 | 6 |
 
 | Loadout | Take (of 53,500) |
 | --- | ---: |
 | none, drill | 0 |
-| glass cutter | 16,000 (stockroom, gold bars; needs the guard's card) |
-| drill + cutter | 52,000 (no cash box) |
+| glass cutter | 53,500 (needs the guard's card for everything past the window) |
 | pick, crowbar, or any combination with either | 53,500 |
 
-Known imbalance: the crowbar alone takes everything in 3.5 s of lock time (window, 1.5 s). Its cost is noise (12 m burst) and
-visible damage, which only exist from the locks and awareness packages on; tune after integration.
+One-sided locks are directed edges in the graph: free from their inside node, a normal lock from the other.
+`RouteTests` plays three of these solutions from the street through real input and checks the solver's seconds
+(46.0 s pick via the roof, 15.5 s crowbar via the window) against the locks as built.
+
+Open balance question for the M2 gate: the crowbar alone takes everything in 15.5 s of lock time. Its price is a 12 m burst and
+visible damage on every lock it touches; whether that is price enough is a playtest call, not a solver result.
 
 | Cover (>= 1.2 m) | Pieces |
 | --- | --- |

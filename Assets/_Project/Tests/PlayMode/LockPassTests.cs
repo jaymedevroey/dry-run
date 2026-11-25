@@ -13,18 +13,19 @@ namespace DryRun.Tests
     // M2.09: the L1 lock pass as built, and the pickups that go with it, played through real input.
     public class LockPassTests
     {
-        static readonly (string path, int tier, int keyLevel, bool glazing)[] Locked =
+        // oneSided: a mechanical lock, keyed outside and opened by hand inside. Card and code locks hold both ways.
+        static readonly (string path, int tier, int keyLevel, bool glazing, bool oneSided)[] Locked =
         {
-            ("Level/Doors/Front Door", 2, 0, false),
-            ("Level/Doors/Back Door", 2, 0, false),
-            ("Level/Traversals/Roof Hatch", 1, 0, false),
-            ("Level/Traversals/Basement Window", 1, 0, true),
-            ("Level/Doors/Staff Door", 1, 1, false),
-            ("Level/Doors/Office Door", 1, 0, false),
-            ("Level/Doors/Workshop Door", 1, 1, false),
-            ("Level/Doors/Stockroom Door", 2, 2, false),
-            ("Level/Doors/Strong Room Door", 2, 2, false),
-            ("Level/Ground/Props/Safe", 3, 0, false),
+            ("Level/Doors/Front Door", 2, 0, false, true),
+            ("Level/Doors/Back Door", 2, 0, false, true),
+            ("Level/Traversals/Roof Hatch", 1, 0, false, true),
+            ("Level/Traversals/Basement Window", 1, 0, true, true),
+            ("Level/Doors/Staff Door", 1, 1, false, false),
+            ("Level/Doors/Office Door", 1, 2, false, false),
+            ("Level/Doors/Workshop Door", 1, 1, false, false),
+            ("Level/Doors/Stockroom Door", 2, 2, false, false),
+            ("Level/Doors/Strong Room Door", 2, 2, false, false),
+            ("Level/Ground/Props/Safe", 3, 0, false, false),
         };
 
         static readonly string[] Open =
@@ -67,6 +68,7 @@ namespace DryRun.Tests
                 Assert.AreEqual(row.tier, padlock.tier, row.path + " tier");
                 Assert.AreEqual(row.keyLevel, padlock.keyLevel, row.path + " keyLevel");
                 Assert.AreEqual(row.glazing, padlock.glazing, row.path + " glazing");
+                Assert.AreEqual(row.oneSided, padlock.oneSided, row.path + " oneSided");
             }
 
             foreach (string path in Open)
@@ -77,6 +79,113 @@ namespace DryRun.Tests
             }
 
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Mechanical_Door_Opens_By_Hand_From_Inside_And_Stays_Locked_From_Outside()
+        {
+            Door door = GameObject.Find("Level/Doors/Front Door").GetComponent<Door>();
+            Lock padlock = door.GetComponent<Lock>();
+            Interactor interactor = bot.Player.GetComponent<Interactor>();
+            Inventory inventory = Inventory.Of(bot.Player);
+            inventory.SetLoadout(new[] { ToolId.LockPick });
+            inventory.Equip(1);
+            padlock.Relock();
+
+            bot.Player.Teleport(new Vector3(5f, 0.02f, -1f), 0f);
+            yield return bot.Wait(0.2f);
+            yield return bot.Interact(door.leaf);
+            Assert.IsFalse(door.IsOpen, "From the street the front door must stay locked");
+            Assert.AreEqual("Locked (tier 2)", interactor.Prompt);
+            Assert.AreEqual("Hold E: Lock pick (14 s)", interactor.HoldPrompt, "Outside, the lock is work for a tool");
+
+            bot.Player.Teleport(new Vector3(5f, 0.02f, 1f), 180f);
+            yield return bot.Wait(0.2f);
+            bot.LookAt(door.leaf.bounds.center);
+            yield return null;
+            yield return null;
+            Assert.AreEqual("Unlock door", interactor.Prompt);
+            Assert.IsNull(interactor.HoldPrompt, "Inside there is a thumb turn, so no tool is offered");
+            yield return bot.Interact(door.leaf);
+            Assert.IsTrue(door.IsOpen, "From the showroom the front door opens by hand");
+            Assert.IsFalse(padlock.IsLocked);
+            Assert.IsFalse(padlock.WasForced, "Turning the thumb turn leaves no damage");
+        }
+
+        [UnityTest]
+        public IEnumerator Card_Door_Stays_Locked_From_Both_Sides()
+        {
+            Door door = GameObject.Find("Level/Doors/Office Door").GetComponent<Door>();
+            Lock padlock = door.GetComponent<Lock>();
+            padlock.Relock();
+            Vector3 normal = door.transform.forward;
+
+            foreach (float side in new[] { 1f, -1f })
+            {
+                Vector3 stand = door.DoorwayCenter + normal * side;
+                stand.y = 0.02f;
+                bot.Player.Teleport(stand, 0f);
+                yield return bot.Wait(0.2f);
+                yield return bot.Interact(door.leaf);
+                Assert.IsFalse(door.IsOpen, $"The office door must stay locked from {bot.Room}");
+                Assert.IsTrue(padlock.IsLocked);
+            }
+
+            Inventory.Of(bot.Player).AddKeyCard(1);
+            yield return bot.Interact(door.leaf);
+            Assert.IsFalse(door.IsOpen, "The kitchen card (level 1) must not open the office");
+
+            Inventory.Of(bot.Player).AddKeyCard(2);
+            yield return bot.Interact(door.leaf);
+            Assert.IsTrue(door.IsOpen, "The guard's card (level 2) opens the office");
+        }
+
+        [UnityTest]
+        public IEnumerator Hatch_And_Window_Open_By_Hand_From_Inside_Only()
+        {
+            var hatch = GameObject.Find("Level/Traversals/Roof Hatch").GetComponent<Lock>();
+            var window = GameObject.Find("Level/Traversals/Basement Window").GetComponent<Lock>();
+            hatch.Relock();
+            window.Relock();
+
+            // Outside: the well in the alley, then the roof.
+            bot.Player.Teleport(new Vector3(7f, 0.02f, 14.6f), 180f);
+            yield return bot.Wait(0.2f);
+            yield return bot.Interact(Handle("Level/Traversals/Basement Window/Well Grate/Pivot/Leaf"));
+            Assert.IsFalse(bot.Player.IsTraversing, "The window must stay locked from the alley");
+            Assert.AreEqual("Alley", bot.Room);
+
+            bot.Player.Teleport(new Vector3(2f, 3.22f, 13.05f), 180f);
+            yield return bot.Wait(0.2f);
+            yield return bot.Interact(Handle("Level/Traversals/Roof Hatch/Hatch Lid/Pivot/Leaf"));
+            Assert.IsFalse(bot.Player.IsTraversing, "The hatch must stay locked from the roof");
+            Assert.AreEqual("Roof", bot.Room);
+
+            // Inside: the crate under the window, then the ladder under the hatch.
+            bot.Player.Teleport(new Vector3(8.35f, -2.58f, 12.6f), 0f);
+            yield return bot.Wait(0.2f);
+            yield return bot.Use(Handle("Level/Basement/Window Crate"));
+            Assert.AreEqual("Alley", bot.Room, "From the utility room the window opens by hand");
+            Assert.IsFalse(window.IsLocked);
+            Assert.IsFalse(window.WasForced);
+
+            hatch.Unlock(false);
+            bot.Player.Teleport(new Vector3(2f, 3.22f, 13.05f), 180f);
+            yield return bot.Wait(0.2f);
+            yield return bot.Use(Handle("Level/Traversals/Roof Hatch/Hatch Lid/Pivot/Leaf"));
+            Assert.AreEqual("Staff Room", bot.Room);
+            hatch.Relock();
+            yield return bot.Use(Handle("Level/Traversals/Roof Hatch/Hatch Ladder"));
+            Assert.AreEqual("Roof", bot.Room, "From the staff room the hatch opens by hand");
+            Assert.IsFalse(hatch.IsLocked);
+            Assert.IsFalse(hatch.WasForced);
+        }
+
+        static Collider Handle(string path)
+        {
+            GameObject handle = GameObject.Find(path);
+            Assert.IsNotNull(handle, "Missing " + path);
+            return handle.GetComponent<Collider>();
         }
 
         [UnityTest]
