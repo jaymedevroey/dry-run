@@ -68,9 +68,10 @@ MILESTONES = [
              ("DES", "Planning budget (pre-economy stub)", 0.25, "Cap enforced"),
              ("LD", "L1 day pass: staff posts, customer flow, recon sightlines", 0.5, "Every security asset observable legitimately or by trespass"),
              ("QA", "Intel consistency: day observation equals night state", 0.25, "Zero mismatches"),
+             ("ENG", "Day preparations carry into the night: unlatched locks, taken cards, read codes", 0.5, "A lock unlatched by day is open at night"),
          ]),
     dict(id="M4", name="Escalation and Failure", stage="PRE", status="planned", gate="",
-         exit="Alarm raised at any of 5 probe points is still escapable with a partial take",
+         exit="Alarm at any of 5 probe points is still escapable with a partial take; no blind run takes over 25%",
          features=[
              ("DES", "Alert ladder: Unaware, Suspicious, Search, Alarm, Lockdown, Police 1-3", 0.25, "State chart in GDD"),
              ("AI", "Search: last known position, room sweep, give-up timer", 0.75, "Returns to patrol; no omniscience"),
@@ -81,6 +82,10 @@ MILESTONES = [
              ("DES", "Outcome model: partial payout, heat", 0.25, "Table in GDD"),
              ("LD", "L1 escape pass: exits valid under lockdown", 0.25, "2+ exits per lockdown state"),
              ("QA", "Recovery suite: bot escapes from 5 alarm probe points", 0.5, "All escapable"),
+             ("ENG", "Perimeter alarm: door contacts and glass-break sensors on a panel; code or power cut disarms", 0.75, "Forcing an armed entry raises the alarm; a disarmed one does not"),
+             ("LD", "L1 security pass: armed entries, panel, smash-and-grab loot, sensor intel by day", 0.25, "No silent entry without a scouted fact"),
+             ("QA", "Blind-run suite: naive runs without intel on every affordable loadout", 0.5, "Best blind run under 25% of the take; prepared routes take it all"),
+             ("QA", "Route solver: approach classes (force, finesse, access, preparation, bypass)", 0.5, "3+ classes per target; no quiet full take without scouted knowledge"),
          ]),
     dict(id="M5", name="Meta Loop", stage="PRE", status="planned", gate="",
          exit="20-run economy sim shows no dominant purchase; save and load round-trip",
@@ -174,6 +179,8 @@ PILLARS = [
     ("Your plan, not ours", "No scripted solutions. A plan is valid if the simulation allows it."),
     ("Information is the resource", "You only know what you observed or paid for."),
     ("Failure is a state, not a screen", "A blown plan escalates; it does not reset."),
+    ("Many ways in, like the real thing", "Every obstacle yields to several kinds of approach: force, finesse, access, timing, preparation."),
+    ("Unprepared means outmatched", "Without scouting and a plan the building wins; a blind run gets a fraction of the take at best."),
 ]
 
 FACTS = [
