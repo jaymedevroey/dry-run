@@ -1,0 +1,105 @@
+# Technical Design Document
+
+## 1. Stack
+
+| | |
+| --- | --- |
+| Engine | Unity 6000.4.8f1, URP 17.4, Forward+ |
+| Language | C# 9, .NET Standard 2.1 |
+| Input | Input System 1.19, polled by physical key |
+| Navigation | Runtime-built NavMeshData (agent r 0.35, voxel 0.05) |
+| Tests | Unity Test Framework 1.6, PlayMode |
+| VCS | Git, Git LFS, GitHub |
+| Platform | Windows x64, DX11 |
+
+## 2. Assemblies
+
+| Assembly | Path | References |
+| --- | --- | --- |
+| `DryRun` | `Assets/_Project/Scripts` | Unity.InputSystem |
+| `DryRun.Editor` | `Assets/_Project/Editor` | DryRun, URP runtime |
+| `DryRun.Tests.PlayMode` | `Assets/_Project/Tests/PlayMode` | DryRun, TestRunner, NUnit |
+
+Namespaces: `DryRun` (core), `.Player`, `.Level`, `.Heist`, `.UI`, `.EditorTools`, `.Tests`.
+
+## 3. Architecture rules
+
+| Rule | Reason |
+| --- | --- |
+| All player input passes through `IInputSource` / `InputFrame` | Tests drive the real game loop |
+| Levels are data in a builder; scenes are build artefacts | Diffable layout, auditable, regenerable |
+| One perception function (`Sight`) for every watcher | Consistent, explainable detection |
+| Stimuli are events (`Noise.Emit`), not direct calls | Emitters and listeners stay decoupled |
+| Mission state is a single state machine (`HeistState`) | One authority for phase and outcome |
+| No scripted solutions; only rules | Pillar 1 |
+
+## 4. Level pipeline
+
+`JewellerBuilder` data -> geometry (walls from room edges, corner posts) -> doors, links, volumes -> NavMesh bake (doors excluded) -> audit (`Builds/audit.txt`) -> scene asset -> `LevelSnapshot` (plans, eye-level) -> PlayMode suites.
+
+| Check | Tool | Fails on |
+| --- | --- | --- |
+| Opening on post or overlap | Builder audit | Any |
+| Room or waypoint off mesh | Builder audit | Any |
+| Reachability by input | `JewellerTests` | Any room unreachable per entrance |
+| Solvability (M2+) | Route solver | Target with < required routes |
+
+## 5. AI
+
+| Topic | Decision |
+| --- | --- |
+| Model | Hand-written FSM per archetype; revisit behaviour trees at M4 if states exceed 6 |
+| Movement | `NavMeshAgent`, no local avoidance, agent enabled after NavMesh load |
+| Doors | Raycast on steering direction; open, wait, close |
+| Perception | Polled per frame; cone test then linecasts to chest and head |
+| Determinism | No randomness until M9 seeds; tests run at `captureFramerate = 50` |
+
+## 6. Test strategy
+
+| Layer | What | Count now |
+| --- | --- | ---: |
+| Controller | Speed, crouch clearance, look clamp | 4 |
+| Level | Reachability per entrance, traversal both ways, stairs, door safety | 8 |
+| AI and heist (M1) | Perception, hearing, power, win, lose | planned |
+| Solver (M2) | Route enumeration against lock graph | planned |
+| Sim (M5) | Scripted economy progressions | planned |
+
+Every feature ships with a PlayMode test played by `Bot` through `ScriptedInput`. A reachability test also asserts door state, so a pass cannot come from teleporting.
+
+## 7. Budgets (targets from M6)
+
+| Budget | Target |
+| --- | --- |
+| Frame | 16.6 ms at 1080p on min spec |
+| Main thread, render thread | <= 8 ms, <= 6 ms |
+| Draw calls, triangles | <= 1500 (SRP batcher), <= 1.5 M |
+| Shadow-casting lights in view | <= 6 |
+| Memory | <= 4 GB |
+| Level load | <= 10 s |
+| Min spec (proposal) | GTX 1060 6 GB, i5-8400, 8 GB RAM |
+
+## 8. Branching and release
+
+| | |
+| --- | --- |
+| Model | Trunk-based; `main` always green |
+| Branch | `feature/M1.03-guard-fsm`, one ticket each |
+| Merge | Pull request, squash, CI green (GameCI from M2.12; local batch until then) |
+| Version | `v0.<milestone>.<patch>`; gate builds tagged and published as GitHub releases |
+| Tickets | One issue per feature, GitHub milestone per production milestone, gate issue per milestone |
+
+## 9. Tooling
+
+Unity Profiler, Frame Debugger, Memory Profiler, Rendering Debugger, Test Runner, GameCI, `gh`, Git LFS, `Tools/roadmap` (plan generator), `Builds/compile-check.ps1` (Roslyn compile without editor licence).
+
+## 10. Technical debt
+
+| Item | Since | Pay down |
+| --- | --- | --- |
+| IMGUI HUD | M0 | M6 UI |
+| Traversal is a scripted path, not locomotion | M0 | M6 animation |
+| Open door leaf is a trigger (walk-through) | M0 | Revisit with character animation |
+| Lids and grates cannot be closed | M0 | M2 world-state |
+| Ground slab underside shows room floor colour | M0 | M6 art |
+| Guard logic in one class | M1 draft | Split when a second archetype lands (M3) |
+| `wip/first-heist` unbuilt, untested | M1 draft | Rebase into M1 tickets |

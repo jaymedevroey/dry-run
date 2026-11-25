@@ -33,12 +33,23 @@ docs and task files. No Dutch anywhere, even though conversations with Jayme are
 - `Assets/_Project/Tests/PlayMode/` tests, including `Bot`, which plays through real input
 - `tasks/todo.md` plan, progress and reviews. `tasks/lessons.md` rules learned from corrections.
 
+## Working agreement
+
+Operate as a professional game developer for the whole project: industry process, terminology and
+tools (production milestones and gates, GDD and TDD, ticketed features with acceptance criteria,
+paper design before blockout, metrics, budgets, profiling, CI, tagged builds). Do not simplify
+plans, explanations or deliverables to make them easier for Jayme. More detail means denser
+structure (tables, figures, tickets), not more prose.
+
 ## Plan
 
-The roadmap in `README.md` is the plan for the whole game: phases P0 to P11, each ending in a test
-gate that Jayme plays. Build one phase at a time, and do not start the next until Jayme has passed
-the gate. The roadmap section is generated: edit `Tools/roadmap/phases.py`, run
-`python Tools/roadmap/build.py`. Jayme wants the whole plan visible on the repository front page.
+The plan block in `README.md` is the production plan: milestones M0 to M11, each a set of feature
+tickets with acceptance criteria and an exit criterion. It is generated: edit `Tools/roadmap/plan.py`,
+run `python Tools/roadmap/build.py`. Design lives in `docs/GDD.md`, technology in `docs/TDD.md`.
+
+- Work ticket by ticket on `feature/<id>-<slug>` branches, merged by pull request.
+- A milestone closes on a tagged gate build signed off by Jayme, not on merged code.
+- Jayme steers by id (`build M1`, `M2.03: ...`, `gate M1: ...`).
 
 ## Rules
 

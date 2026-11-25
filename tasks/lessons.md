@@ -32,3 +32,6 @@ Rules learned from corrections. Read these at the start of every session.
 8. **English only (25-11-2026).** Jayme corrected that the previous project was built in Dutch.
    Rule: all code, comments, UI text, docs, task files and commit messages are English. Only the
    conversation with Jayme is Dutch.
+11. **Work as a professional game developer (25-11-2026).** Jayme rejected a plan written to be easy
+    to read. Rule: use real production practice and vocabulary throughout; never simplify for his
+    sake; add detail as structure (tables, figures, tickets), not as text.
