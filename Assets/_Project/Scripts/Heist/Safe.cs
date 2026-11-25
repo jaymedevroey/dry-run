@@ -23,18 +23,18 @@ namespace DryRun.Heist
 
         public string Prompt(FirstPersonController by)
         {
-            if (IsOpen) return null;
+            if (IsOpen || Session.Phase == LevelPhase.Day) return null;
             return Inventory.Of(by).KnowsSafeCode ? "Enter the safe code" : "Safe (needs the code or a drill)";
         }
 
         public void Interact(FirstPersonController by)
         {
-            if (!IsOpen && Inventory.Of(by).KnowsSafeCode) Open(false);
+            if (!IsOpen && Session.Phase != LevelPhase.Day && Inventory.Of(by).KnowsSafeCode) Open(false);
         }
 
         public bool CanHold(FirstPersonController by, out float seconds, out string prompt)
         {
-            if (IsOpen || Inventory.Of(by).KnowsSafeCode)
+            if (IsOpen || Session.Phase == LevelPhase.Day || Inventory.Of(by).KnowsSafeCode)
             {
                 seconds = 0f;
                 prompt = null;
@@ -49,7 +49,7 @@ namespace DryRun.Heist
 
         public void HoldComplete(FirstPersonController by)
         {
-            if (IsOpen || !hold.Complete(safeLock, transform.position, by)) return;
+            if (IsOpen || Session.Phase == LevelPhase.Day || !hold.Complete(safeLock, transform.position, by)) return;
             Open(safeLock.WasForced);
         }
 

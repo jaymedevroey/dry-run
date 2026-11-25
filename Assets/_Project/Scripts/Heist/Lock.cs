@@ -63,7 +63,8 @@ namespace DryRun.Heist
 
         public static bool CanHold(Lock target, FirstPersonController by, out float seconds, out string prompt)
         {
-            ToolDef tool = Inventory.Of(by).Equipped;
+            // By day the player is a customer: no tool use.
+            ToolDef tool = Session.Phase != LevelPhase.Day ? Inventory.Of(by).Equipped : null;
             seconds = target != null ? target.SecondsWith(tool) : 0f;
             prompt = seconds > 0f ? $"Hold E: {tool.name} ({seconds.ToString("0.#", CultureInfo.InvariantCulture)} s)" : null;
             return seconds > 0f;

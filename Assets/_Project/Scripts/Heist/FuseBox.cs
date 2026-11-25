@@ -5,9 +5,15 @@ namespace DryRun.Heist
 {
     public sealed class FuseBox : MonoBehaviour, IInteractable
     {
-        public string Prompt(FirstPersonController by) =>
-            HeistState.Instance.PowerOn ? "Cut the power" : "The power is out";
+        public string Prompt(FirstPersonController by)
+        {
+            if (Session.Phase == LevelPhase.Day) return null;
+            return HeistState.Instance.PowerOn ? "Cut the power" : "The power is out";
+        }
 
-        public void Interact(FirstPersonController by) => HeistState.Instance.SetPower(false);
+        public void Interact(FirstPersonController by)
+        {
+            if (Session.Phase != LevelPhase.Day) HeistState.Instance.SetPower(false);
+        }
     }
 }
