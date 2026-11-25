@@ -12,11 +12,14 @@ namespace DryRun.Heist
 
         public bool Taken { get; private set; }
 
+        Transform Owner => owner != null ? owner : transform.parent;
+
         public bool FromBehind(FirstPersonController by)
         {
-            Vector3 toPlayer = by.transform.position - owner.position;
+            if (Owner == null) return false;
+            Vector3 toPlayer = by.transform.position - Owner.position;
             toPlayer.y = 0f;
-            return Vector3.Dot(owner.forward, toPlayer.normalized) < -0.3f;
+            return Vector3.Dot(Owner.forward, toPlayer.normalized) < -0.3f;
         }
 
         public string Prompt(FirstPersonController by) =>

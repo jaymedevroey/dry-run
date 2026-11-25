@@ -12,13 +12,13 @@ namespace DryRun.Heist
 
         public bool IsOpen { get; private set; }
 
+        readonly LockHold hold = new LockHold();
         Lock safeLock;
-        float nextNoise;
 
         void Awake()
         {
             safeLock = GetComponent<Lock>();
-            foreach (GameObject item in contents) item.SetActive(false);
+            SetContents(false);
         }
 
         public string Prompt(FirstPersonController by)
@@ -34,27 +34,37 @@ namespace DryRun.Heist
 
         public bool CanHold(FirstPersonController by, out float seconds, out string prompt)
         {
-            ToolDef tool = Inventory.Of(by).Equipped;
-            seconds = IsOpen || Inventory.Of(by).KnowsSafeCode ? 0f : safeLock.SecondsWith(tool);
-            prompt = seconds > 0f ? $"Hold E: {tool.name} ({seconds:0} s)" : null;
-            return seconds > 0f;
+            if (IsOpen || Inventory.Of(by).KnowsSafeCode)
+            {
+                seconds = 0f;
+                prompt = null;
+                return false;
+            }
+
+            return LockHold.CanHold(safeLock, by, out seconds, out prompt);
         }
 
-        public void HoldTick(FirstPersonController by, float progress)
+        public void HoldTick(FirstPersonController by, float progress) =>
+            hold.Tick(safeLock, transform.position, by, progress, Time.deltaTime);
+
+        public void HoldComplete(FirstPersonController by)
         {
-            ToolDef tool = Inventory.Of(by).Equipped;
-            if (tool == null || !tool.continuousNoise || Time.time < nextNoise) return;
-            nextNoise = Time.time + 0.5f;
-            Noise.Emit(transform.position, tool.noiseRadius);
+            if (IsOpen || !hold.Complete(safeLock, transform.position, by)) return;
+            Open(safeLock.WasForced);
         }
-
-        public void HoldComplete(FirstPersonController by) => Open(true);
 
         void Open(bool forced)
         {
             IsOpen = true;
             safeLock.Unlock(forced);
-            foreach (GameObject item in contents) item.SetActive(true);
+            SetContents(true);
+        }
+
+        void SetContents(bool active)
+        {
+            if (contents == null) return;
+            foreach (GameObject item in contents)
+                if (item != null) item.SetActive(active);
         }
     }
 }
