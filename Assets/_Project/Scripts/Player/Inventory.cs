@@ -41,6 +41,13 @@ namespace DryRun.Player
         // Slot numbers start at 1; 0 or an empty slot puts the tool away.
         public void Equip(int slot) => Equipped = slot >= 1 && slot <= loadout.Count ? loadout[slot - 1] : null;
 
+        // Pressing the slot of the equipped tool puts it away.
+        public void ToggleEquip(int slot)
+        {
+            if (slot >= 1 && slot <= loadout.Count && Equipped == loadout[slot - 1]) Equipped = null;
+            else Equip(slot);
+        }
+
         public void AddKeyCard(int level) => KeyLevel = Mathf.Max(KeyLevel, level);
 
         public void AddLoad(float amount) => Load += amount;

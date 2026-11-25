@@ -30,6 +30,7 @@ namespace DryRun.Player
         public Vector3 EyePosition => cameraPivot.position;
 
         CharacterController controller;
+        Inventory inventory;
         readonly Collider[] overlaps = new Collider[8];
         float verticalVelocity;
         float eyeHeight;
@@ -40,6 +41,7 @@ namespace DryRun.Player
         void Awake()
         {
             controller = GetComponent<CharacterController>();
+            inventory = GetComponent<Inventory>();
             Yaw = transform.eulerAngles.y;
             eyeHeight = standEye;
             ApplyHeight(standHeight);
@@ -142,7 +144,9 @@ namespace DryRun.Player
         void Move(Vector2 move, bool sprint)
         {
             Vector3 wish = Vector3.ClampMagnitude(transform.right * move.x + transform.forward * move.y, 1f);
-            float speed = IsCrouching ? crouchSpeed : sprint && move.y > 0f ? sprintSpeed : walkSpeed;
+            bool sprinting = !IsCrouching && sprint && move.y > 0f;
+            float speed = IsCrouching ? crouchSpeed : sprinting ? sprintSpeed : walkSpeed;
+            if (inventory != null) speed *= inventory.SpeedMultiplier;
 
             // Constant downward push while grounded keeps the capsule glued to ramps and stairs.
             if (controller.isGrounded) verticalVelocity = -sprintSpeed * 1.2f;
@@ -151,19 +155,22 @@ namespace DryRun.Player
 
             wasGrounded = controller.isGrounded;
             controller.Move((wish * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
-            Footsteps(speed);
+            Footsteps(sprinting);
         }
 
-        // Crouching is silent. Walking is heard nearby, sprinting through most of a building.
-        void Footsteps(float speed)
+        // Crouching is silent unless loaded. Walking is heard nearby, sprinting through most of a building.
+        // Every unit of load adds to the stride radius (GDD 8).
+        void Footsteps(bool sprinting)
         {
-            if (IsCrouching || !controller.isGrounded) return;
+            float bonus = inventory != null ? inventory.StrideNoiseBonus : 0f;
+            if (!controller.isGrounded || (IsCrouching && bonus <= 0f)) return;
             Vector3 velocity = controller.velocity;
             velocity.y = 0f;
             stride += velocity.magnitude * Time.deltaTime;
             if (stride < 1.6f) return;
             stride = 0f;
-            Noise.Emit(transform.position, speed > walkSpeed ? 9f : 3.5f);
+            float baseRadius = IsCrouching ? 0f : sprinting ? 9f : 3.5f;
+            Noise.Emit(transform.position, baseRadius + bonus);
         }
 
         void UpdateEye()

@@ -40,6 +40,7 @@ namespace DryRun.Player
             root.AddComponent<Inventory>();
             root.AddComponent<Interactor>();
             root.AddComponent<Hud>();
+            root.AddComponent<LoadoutScreen>();
             root.SetActive(true);
             return controller;
         }
