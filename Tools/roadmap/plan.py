@@ -39,7 +39,7 @@ MILESTONES = [
              ("OPS", "Gate build: tagged Windows player as a GitHub release", 0.25, "v0.1.0 runs on a clean machine"),
          ]),
     dict(id="M2", name="Infiltration Toolkit", stage="PRE", status="wip", gate="",
-         note="Work packages on feature/M2-toolkit: player (#122), awareness (#123) and locks (#124) merged; level in flight.",
+         note="All four work packages merged on feature/M2-toolkit: player (#122), awareness (#123), locks (#124), level (#125). Integration pass and gate build in progress.",
          exit="Every locked target solvable 2+ ways; no dominant tool",
          features=[
              ("DES", "Lock tiers and tool matrix: time, noise, slot cost per tool per tier", 0.25, "Table in GDD; no strictly dominated row"),
