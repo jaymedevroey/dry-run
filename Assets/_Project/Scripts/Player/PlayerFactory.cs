@@ -37,6 +37,7 @@ namespace DryRun.Player
 
             var controller = root.AddComponent<FirstPersonController>();
             controller.cameraPivot = pivot.transform;
+            root.AddComponent<Inventory>();
             root.AddComponent<Interactor>();
             root.AddComponent<Hud>();
             root.SetActive(true);

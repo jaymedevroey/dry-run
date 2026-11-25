@@ -9,7 +9,9 @@ namespace DryRun.Player
         public Vector2 look;
         public bool sprint;
         public bool crouch;
-        public bool interact;
+        public bool interact;      // pressed this frame
+        public bool interactHeld;  // held down
+        public int equip;          // 0: no change; 1..4: loadout slot
         public bool restart;
     }
 
@@ -36,6 +38,9 @@ namespace DryRun.Player
                 frame.sprint = keyboard.leftShiftKey.isPressed;
                 frame.crouch = keyboard.leftCtrlKey.isPressed || keyboard.cKey.isPressed;
                 frame.interact = keyboard.eKey.wasPressedThisFrame;
+                frame.interactHeld = keyboard.eKey.isPressed;
+                frame.equip = keyboard.digit1Key.wasPressedThisFrame ? 1 : keyboard.digit2Key.wasPressedThisFrame ? 2
+                    : keyboard.digit3Key.wasPressedThisFrame ? 3 : keyboard.digit4Key.wasPressedThisFrame ? 4 : 0;
                 frame.restart = keyboard.rKey.wasPressedThisFrame;
             }
 

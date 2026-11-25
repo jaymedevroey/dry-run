@@ -16,6 +16,7 @@ namespace DryRun.Tests
             InputFrame result = frame;
             frame.interact = false;
             frame.restart = false;
+            frame.equip = 0;
             return result;
         }
     }
