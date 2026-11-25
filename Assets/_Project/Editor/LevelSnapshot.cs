@@ -17,9 +17,13 @@ namespace DryRun.EditorTools
             Directory.CreateDirectory(Folder);
             Transform level = GameObject.Find("Level").transform;
 
-            Plan("plan_ground", level, 11f, "Ceilings", "Roof");
-            Plan("plan_basement", level, 7f, "Ceilings", "Roof", "Ground", "Outside", "Doors");
-            Plan("plan_roof", level, 11f);
+            // The first render after opening a scene comes out washed out, so one frame is thrown away.
+            Shot("warmup", new Vector3(5f, 40f, 5f), new Vector3(90f, 0f, 0f), 11f);
+            File.Delete(Folder + "/warmup.jpg");
+
+            Plan("plan_ground", level, new Vector3(5f, 40f, 5f), 11f, "Ceilings", "Roof");
+            Plan("plan_basement", level, new Vector3(6.75f, 40f, 9.5f), 5.5f, "Ceilings", "Roof", "Ground", "Outside", "Doors");
+            Plan("plan_roof", level, new Vector3(5f, 40f, 5f), 11f);
 
             Shot("street", new Vector3(5f, 1.65f, -6.5f), new Vector3(0f, 0f, 0f));
             Shot("showroom", new Vector3(5f, 1.65f, 0.5f), new Vector3(8f, 0f, 0f));
@@ -36,10 +40,10 @@ namespace DryRun.EditorTools
             Debug.Log("[DryRun] Snapshots written to " + Folder);
         }
 
-        static void Plan(string name, Transform level, float size, params string[] hidden)
+        static void Plan(string name, Transform level, Vector3 position, float size, params string[] hidden)
         {
             foreach (string group in hidden) level.Find(group).gameObject.SetActive(false);
-            Shot(name, new Vector3(5f, 40f, 5f), new Vector3(90f, 0f, 0f), size);
+            Shot(name, position, new Vector3(90f, 0f, 0f), size);
             foreach (string group in hidden) level.Find(group).gameObject.SetActive(true);
         }
 

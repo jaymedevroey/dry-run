@@ -8,7 +8,7 @@ respects them works.
 
 ## Status
 
-Early greybox. One level (a small jeweller) with four ways in. No guards, cameras or loot yet.
+Early greybox. One level (a small jeweller) with four ways in, walkable and covered by tests. No guards, cameras or loot yet.
 See `tasks/todo.md` for the plan and what is done.
 
 ## Play it

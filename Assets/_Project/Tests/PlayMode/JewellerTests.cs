@@ -59,6 +59,7 @@ namespace DryRun.Tests
             yield return bot.WalkTo(new Vector3(5f, 0f, 1.2f));
             Assert.AreEqual("Showroom", bot.Room);
             yield return Tour();
+            AssertDoorsOpenedExcept("Back Door");
         }
 
         [UnityTest]
@@ -69,6 +70,7 @@ namespace DryRun.Tests
             yield return bot.WalkTo(new Vector3(4.4f, 0f, 13f));
             Assert.AreEqual("Corridor", bot.Room);
             yield return Tour();
+            AssertDoorsOpenedExcept("Front Door");
         }
 
         [UnityTest]
@@ -82,6 +84,7 @@ namespace DryRun.Tests
             yield return bot.Use(Handle(HatchLid));
             Assert.AreEqual("Staff Room", bot.Room);
             yield return Tour();
+            AssertDoorsOpenedExcept("Front Door", "Back Door");
         }
 
         [UnityTest]
@@ -92,6 +95,7 @@ namespace DryRun.Tests
             yield return bot.Use(Handle(Grate));
             Assert.AreEqual("Utility", bot.Room);
             yield return Tour();
+            AssertDoorsOpenedExcept("Front Door", "Back Door");
         }
 
         [UnityTest]
@@ -158,6 +162,17 @@ namespace DryRun.Tests
             {
                 yield return bot.WalkTo(RoomVolume.Find(name).anchor);
                 Assert.AreEqual(name, bot.Room, $"Walked to the {name} anchor but ended up elsewhere");
+            }
+        }
+
+        // The bot can only have toured the building by opening each door it met along the way.
+        static void AssertDoorsOpenedExcept(params string[] untouched)
+        {
+            foreach (Transform child in GameObject.Find("Level/Doors").transform)
+            {
+                bool expected = System.Array.IndexOf(untouched, child.name) < 0;
+                Assert.AreEqual(expected, child.GetComponent<Door>().IsOpen,
+                    child.name + (expected ? " was never opened" : " was opened but is not on any route"));
             }
         }
 

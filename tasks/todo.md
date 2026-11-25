@@ -8,27 +8,23 @@
 - Separate project from Tandem Heist, Unity 6000.4.8f1 + URP
 - Greybox until planning a heist is fun; the look comes after that
 
-## Step 1: greybox level, first-person controller, interaction
-
-Code is written and compiles. Nothing below has run in the editor yet: the Unity licence on this
-machine has expired and Unity Hub is signed out, so batch mode exits with code 198.
+## Step 1: greybox level, first-person controller, interaction (done 25-11-2026)
 
 - [x] Project scaffold: Unity 6 URP project, assemblies, English docs, git
-  Check: all three assemblies compile with Unity's Roslyn, zero errors and warnings (Builds/compile-check.ps1)
-- [ ] Batch mode opens the project and imports cleanly
-  Check: build.log without errors (blocked on the licence)
-- [ ] First-person controller (walk, sprint, crouch, look) behind an input abstraction
+  Check: batch mode opens and imports with zero compile errors or warnings
+- [x] First-person controller (walk, sprint, crouch, look) behind an input abstraction
   Check: ControllerTests pass (speed, crouch under a low ceiling, look clamp)
-- [ ] Interaction: doors that open away from you, ladder, roof hatch, basement window
+- [x] Interaction: doors that open away from you, ladder, roof hatch, basement window
   Check: Traversals_Work_In_Both_Directions and Door_Refuses_To_Close_On_The_Player pass
-- [ ] Greybox jeweller generated from layout data: 12 rooms, 4 entrances
+- [x] Greybox jeweller generated from layout data: 12 rooms, 4 entrances
   Check: Builds/audit.txt is empty (no opening on a wall post, every room on the NavMesh)
-- [ ] Every room reachable through every entrance, played through real input
-  Check: Front_Door / Back_Door / Roof_Hatch / Basement_Window _Reaches_Every_Room pass
-- [ ] Stairs feel smooth
+- [x] Every room reachable through every entrance, played through real input
+  Check: Front_Door / Back_Door / Roof_Hatch / Basement_Window _Reaches_Every_Room pass,
+  and each asserts that exactly the doors on its routes ended up open
+- [x] Stairs feel smooth
   Check: Stairs_Are_Smooth_Both_Ways passes (under 5% airborne frames)
-- [ ] Visual check of floor plans and one view per area
-  Check: snapshots in Builds/Snapshots looked at, problems fixed or listed in the review
+- [x] Visual check of floor plans and one view per area
+  Check: 3 plans and 12 eye-level snapshots looked at
 
 ## Step 2: guards and cameras
 
@@ -57,7 +53,7 @@ machine has expired and Unity Hub is signed out, so batch mode exits with code 1
 The jeweller can be cracked in at least three substantially different ways, none of them
 pre-programmed, and when a plan fails you can point at your own mistake afterwards.
 
-## Review 1 (25-11-2026): written, not yet run
+## Review 1 (25-11-2026): step 1
 
 **Changed:** new project. Runtime: first-person controller behind `IInputSource`, interactor, doors,
 traversal links (ladder, hatch, window), room volumes, placeholder HUD. Editor: data-driven
@@ -65,18 +61,24 @@ traversal links (ladder, hatch, window), room volumes, placeholder HUD. Editor: 
 and `LevelSnapshot`. Tests: 4 controller tests and 8 level tests driven by a bot through real input.
 
 **Tested:**
-- Compiles: runtime, editor and test assemblies, zero errors and warnings, using Unity's own compiler.
-- Layout data checked outside Unity (Builds/layout_check.py, parses the builder): rooms do not overlap,
-  every opening sits in a wall and clear of posts, every room connects to the outside through doors,
-  room anchors are clear of walls and props. It caught one real problem (kitchen counter in front of
-  the staff room door), now fixed.
+- Level generates in batch mode with an empty audit.
+- 12 of 12 PlayMode tests pass. The four entrance tests walk the bot into the building through that
+  entrance and on to all 12 rooms, then assert that exactly the doors on those routes are open.
+- Snapshots checked: plans match the layout data, every area renders, no missing walls or floors.
+- Layout data checked outside Unity (Builds/layout_check.py). It caught a counter blocking the staff
+  room door before the first build.
 
-**Not tested:** everything that needs the editor. The level has never been generated, the NavMesh
-never baked, and no PlayMode test has run. Treat the controller feel, the traversals and the bot
-as unproven until the tests pass.
+**Found and fixed:** the first snapshot after opening a scene rendered washed out; one warm-up
+frame is now thrown away.
 
-**Risks to look at first once the editor runs:**
-- The test bot is the most complex untested piece; a failing reachability test may be the bot, not the level.
+**Placeholder, not finished:**
+- Everything visual is grey boxes with flat ambient light. No art, sound or animation.
+- Ladder, hatch and window are scripted moves along a path, not physical climbing.
+- HUD is IMGUI text.
+- Basement ceilings show the floor colour of the room above.
+
+**Risks and open points:**
+- How movement feels (speed, crouch, look sensitivity) is only verified as numbers, not by a person.
+- Open door leaves are triggers, so you can walk through an open leaf. Deliberate; revisit if it looks wrong.
+- Lids and grates stay open after use and cannot be closed yet. That matters once guards notice things.
 - Stair ramp is 40 degrees against a 45 degree limit.
-- NavMesh agent radius 0.35 leaves a 0.4 m strip in a 1.1 m doorway.
-- Open door leaves are triggers, so you can walk through an open leaf. Deliberate, but check how it looks.
