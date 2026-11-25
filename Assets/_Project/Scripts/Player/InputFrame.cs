@@ -10,6 +10,7 @@ namespace DryRun.Player
         public bool sprint;
         public bool crouch;
         public bool interact;
+        public bool restart;
     }
 
     public interface IInputSource
@@ -35,6 +36,7 @@ namespace DryRun.Player
                 frame.sprint = keyboard.leftShiftKey.isPressed;
                 frame.crouch = keyboard.leftCtrlKey.isPressed || keyboard.cKey.isPressed;
                 frame.interact = keyboard.eKey.wasPressedThisFrame;
+                frame.restart = keyboard.rKey.wasPressedThisFrame;
             }
 
             if (mouse != null)

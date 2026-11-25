@@ -1,0 +1,487 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using DryRun.Heist;
+using DryRun.Level;
+using DryRun.Player;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace DryRun.Tests
+{
+    public class HeistTests
+    {
+        static readonly string[] Cameras = { "Camera Showroom", "Camera Corridor", "Camera Strong Room" };
+
+        // Four metres down the middle of the showroom camera's sweep, and the same for the strong room camera.
+        static readonly Vector3 ShowroomCone = new Vector3(6.67f, 0.02f, 3.67f);
+        static readonly Vector3 StrongRoomCone = new Vector3(8.3f, 0.02f, 12.4f);
+        static readonly Vector3 VanStand = new Vector3(11.2f, 0.02f, -4.5f);
+        static readonly Vector3 UtilityStand = new Vector3(9f, -2.58f, 11.3f);
+
+        Bot bot;
+        HeistState heist;
+
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            Time.captureFramerate = 50;
+            SceneManager.LoadScene("Jeweller");
+            yield return null;
+            yield return null;
+            bot = new Bot(GameObject.Find("Player").GetComponent<FirstPersonController>());
+            heist = HeistState.Instance;
+            yield return null;
+        }
+
+        [TearDown]
+        public void TearDown() => Time.captureFramerate = 0;
+
+        [UnityTest]
+        public IEnumerator Scene_Is_Wired_For_The_Heist()
+        {
+            Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
+            Assert.AreEqual(45f, heist.policeSeconds, "GDD section 7: police timer is 45 s");
+            Assert.AreEqual(45500, heist.lootTotal, "GDD section 11: L1 take is 45,500");
+            Assert.AreEqual(6, LootItems().Count);
+            int sum = 0;
+            foreach (Loot loot in LootItems()) sum += loot.value;
+            Assert.AreEqual(heist.lootTotal, sum);
+            Assert.AreEqual(3, Cameras.Length);
+            foreach (string name in Cameras) Assert.IsNotNull(Camera(name), name);
+            Assert.IsNotNull(GameObject.Find("Level/Security/Guard"));
+            Assert.IsNotNull(GameObject.Find("Level/Heist/Getaway Van").GetComponent<Getaway>());
+            Assert.IsNotNull(GameObject.Find("Level/Basement/Props/Fuse Box").GetComponent<FuseBox>());
+            Assert.IsTrue(heist.PowerOn);
+            yield return null;
+        }
+
+        // M1.04 cameras
+
+        [UnityTest]
+        public IEnumerator Camera_Detects_Player_In_Its_Sweep_And_Raises_The_Alarm()
+        {
+            DisableGuard();
+            SecurityCamera camera = Camera("Camera Showroom");
+            yield return Place(new Vector3(5f, 0.02f, -3f), 0f);
+            Assert.AreEqual(0f, camera.Meter);
+            Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
+
+            yield return Place(ShowroomCone, 0f);
+            yield return WaitUntil(() => heist.Current != HeistState.Phase.Stealth, camera.period, "the alarm");
+
+            Assert.AreEqual(HeistState.Phase.Alarm, heist.Current);
+            Assert.AreEqual("A camera saw you.", heist.AlarmReason);
+            Assert.GreaterOrEqual(camera.Meter, 0.99f);
+            foreach (string name in new[] { "Camera Corridor", "Camera Strong Room" })
+                Assert.AreEqual(0f, Camera(name).Meter, name + " saw a player it has no line to");
+        }
+
+        [UnityTest]
+        public IEnumerator Camera_Does_Not_See_Beyond_Its_Range()
+        {
+            DisableGuard();
+            SecurityCamera camera = Camera("Camera Showroom");
+            Vector3 far = new Vector3(0.6f, 0.02f, 0.6f);
+
+            float closest = 0f;
+            yield return AssertUnseen(camera, far, 45f, a => closest = a);
+            Assert.Greater(Vector3.Distance(camera.head.position, far + Vector3.up * 0.95f), camera.range,
+                "Test position must be out of range");
+            Assert.Less(closest, camera.fov * 0.5f, "The sweep must point at the position, so range is the only thing hiding it");
+
+            yield return AssertSeenAt(camera, ShowroomCone);
+        }
+
+        [UnityTest]
+        public IEnumerator Camera_Does_Not_See_Behind_Itself()
+        {
+            DisableGuard();
+            SecurityCamera camera = Camera("Camera Showroom");
+            Vector3 behind = new Vector3(9.6f, 0.02f, 6.6f);
+
+            float closest = 0f;
+            yield return AssertUnseen(camera, behind, 45f, a => closest = a);
+            Assert.Greater(closest, camera.fov * 0.5f, "Position must stay outside the cone for the whole sweep");
+
+            yield return AssertSeenAt(camera, ShowroomCone);
+        }
+
+        [UnityTest]
+        public IEnumerator Camera_Does_Not_See_Through_Walls()
+        {
+            DisableGuard();
+            SecurityCamera camera = Camera("Camera Corridor");
+            Vector3 hidden = new Vector3(5.6f, 0.02f, 9.2f);
+
+            float closest = 0f;
+            yield return AssertUnseen(camera, hidden, 0f, a => closest = a);
+            Assert.Less(closest, camera.fov * 0.5f, "The sweep must point at the position, so the wall is the only thing hiding it");
+
+            // Take the wall away and the same position is seen.
+            Vector3 chest = hidden + Vector3.up * 0.95f;
+            int removed = 0;
+            while (Physics.Linecast(camera.head.position, chest, out RaycastHit hit, Sight.Mask, QueryTriggerInteraction.Ignore))
+            {
+                Assert.Less(removed, 4, "Too many obstacles in the way");
+                hit.collider.enabled = false;
+                removed++;
+            }
+
+            Assert.Greater(removed, 0, "There must have been a wall in the way");
+            yield return WaitUntil(() => heist.Current != HeistState.Phase.Stealth, camera.period * 2f, "the alarm without the wall");
+            Assert.AreEqual("A camera saw you.", heist.AlarmReason);
+        }
+
+        // M1.05 heist state
+
+        [UnityTest]
+        public IEnumerator Alarm_Starts_The_Police_Timer_And_Expiry_Fails_The_Run()
+        {
+            DisableGuard();
+            heist.policeSeconds = 4f;
+            yield return Place(ShowroomCone, 0f);
+            yield return WaitUntil(() => heist.Current == HeistState.Phase.Alarm, 12f, "the alarm");
+
+            Assert.LessOrEqual(heist.PoliceTimer, 4f);
+            Assert.Greater(heist.PoliceTimer, 3f);
+            float started = heist.PoliceTimer;
+            yield return bot.Wait(1f);
+            Assert.Less(heist.PoliceTimer, started - 0.9f, "The police timer must count down");
+            Assert.AreEqual(HeistState.Phase.Alarm, heist.Current);
+
+            yield return WaitUntil(() => heist.Current == HeistState.Phase.Ended, 5f, "the police");
+            Assert.IsFalse(heist.Won);
+            StringAssert.Contains("police", heist.Outcome);
+            Assert.IsTrue(bot.Player.Frozen);
+        }
+
+        [UnityTest]
+        public IEnumerator Extraction_During_The_Alarm_Still_Wins()
+        {
+            DisableGuard();
+            yield return Place(StrongRoomCone, 90f);
+            Loot tray = LootItems()[0];
+            yield return bot.Interact(tray.GetComponent<Collider>());
+            Assert.AreEqual(12000, heist.Loot);
+
+            yield return WaitUntil(() => heist.Current == HeistState.Phase.Alarm, 12f, "the alarm");
+            yield return Place(VanStand, 0f);
+            yield return bot.Interact(Van());
+
+            Assert.AreEqual(HeistState.Phase.Ended, heist.Current);
+            Assert.IsTrue(heist.Won);
+        }
+
+        // M1.06 objectives
+
+        [UnityTest]
+        public IEnumerator Taking_Every_Item_Sums_To_The_Loot_Total()
+        {
+            DisableSecurity();
+            List<Loot> items = LootItems();
+            int expected = 0;
+
+            foreach (Loot item in items)
+            {
+                Collider collider = item.GetComponent<Collider>();
+                Vector3 stand = Stand(collider);
+                yield return bot.WalkTo(stand);
+
+                Assert.AreEqual(expected, heist.Loot);
+                yield return CloseDoorInTheWay(collider);
+                yield return bot.Interact(collider);
+                expected += item.value;
+
+                Assert.AreEqual(expected, heist.Loot, $"Taking {item.label} did not add {item.value}; player at {bot.Player.transform.position} in {bot.Room}, aiming at '{bot.Player.GetComponent<Interactor>().Prompt}'");
+                Assert.IsFalse(item.gameObject.activeInHierarchy, item.label + " is still there after being taken");
+            }
+
+            Assert.AreEqual(heist.lootTotal, heist.Loot);
+            Assert.AreEqual(45500, heist.Loot);
+            foreach (Loot item in items) Assert.IsFalse(item.gameObject.activeSelf);
+            Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator Taken_Item_Cannot_Be_Taken_Twice()
+        {
+            DisableSecurity();
+            yield return Place(StrongRoomCone, 90f);
+            Loot tray = LootItems()[0];
+            Collider collider = tray.GetComponent<Collider>();
+            yield return bot.Interact(collider);
+            Assert.AreEqual(12000, heist.Loot);
+
+            bot.Input.frame.interact = true;
+            yield return bot.Wait(0.2f);
+            Assert.AreEqual(12000, heist.Loot, "Interacting with the empty spot must not pay out again");
+        }
+
+        [UnityTest]
+        public IEnumerator Van_With_Loot_Wins()
+        {
+            DisableSecurity();
+            yield return Place(StrongRoomCone, 90f);
+            yield return bot.Interact(LootItems()[0].GetComponent<Collider>());
+            yield return Place(VanStand, 0f);
+            Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
+
+            yield return bot.Interact(Van());
+
+            Assert.AreEqual(HeistState.Phase.Ended, heist.Current);
+            Assert.IsTrue(heist.Won);
+            StringAssert.Contains("€12,000", heist.Outcome);
+            StringAssert.Contains("€45,500", heist.Outcome);
+            Assert.IsTrue(bot.Player.Frozen);
+        }
+
+        [UnityTest]
+        public IEnumerator Van_Without_Loot_Fails()
+        {
+            DisableSecurity();
+            yield return Place(VanStand, 0f);
+
+            yield return bot.Interact(Van());
+
+            Assert.AreEqual(HeistState.Phase.Ended, heist.Current);
+            Assert.IsFalse(heist.Won);
+            StringAssert.Contains("empty-handed", heist.Outcome);
+        }
+
+        // M1.07 power grid
+
+        [UnityTest]
+        public IEnumerator Cutting_The_Power_Blinds_The_Cameras()
+        {
+            DisableGuard();
+            foreach (string name in Cameras) Assert.IsTrue(Camera(name).beam.enabled, name + " beam must be on while powered");
+
+            yield return CutPower();
+
+            Assert.IsFalse(heist.PowerOn);
+            foreach (string name in Cameras) Assert.IsFalse(Camera(name).beam.enabled, name + " beam must be off without power");
+
+            // A dead camera stops wherever its sweep was, which depends on the global clock.
+            // Aim it at the spot so the missing power is the only reason it sees nothing.
+            SecurityCamera camera = Camera("Camera Showroom");
+            camera.head.LookAt(ShowroomCone + Vector3.up * 0.95f);
+            float closest = 0f;
+            yield return AssertUnseen(camera, ShowroomCone, 0f, a => closest = a);
+            Assert.Less(closest, camera.fov * 0.5f, "The dead camera must be aimed at the player");
+
+            heist.SetPower(true);
+            yield return null;
+            Assert.IsTrue(camera.beam.enabled);
+            yield return WaitUntil(() => heist.Current == HeistState.Phase.Alarm, camera.period, "the alarm once the power is back");
+            Assert.AreEqual("A camera saw you.", heist.AlarmReason);
+        }
+
+        [UnityTest]
+        public IEnumerator Guard_Restores_The_Power_And_The_Cameras_Work_Again()
+        {
+            Guard guard = GameObject.Find("Level/Security/Guard").GetComponent<Guard>();
+            yield return bot.Wait(0.5f);
+            Assert.AreEqual(Guard.State.Patrol, guard.Current);
+
+            yield return CutPower();
+            Assert.IsFalse(heist.PowerOn);
+            Assert.AreEqual(Guard.State.RestorePower, guard.Current, "The guard must react to the power cut");
+
+            // Out of the guard's way, but standing in a camera cone.
+            yield return Place(StrongRoomCone, 270f);
+
+            float elapsed = 0f;
+            while (!heist.PowerOn)
+            {
+                Assert.Less(elapsed, 120f, $"The guard never restored the power; state {guard.Current} at {guard.transform.position}");
+                Assert.AreEqual(HeistState.Phase.Stealth, heist.Current, "Nobody should have seen the player during the outage: " + heist.AlarmReason);
+                foreach (string name in Cameras)
+                {
+                    Assert.AreEqual(0f, Camera(name).Meter, name);
+                    Assert.IsFalse(Camera(name).beam.enabled, name);
+                }
+
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+
+            Vector3 at = guard.transform.position;
+            Vector3 stand = heist.fuseBoxStand;
+            Assert.Less(Vector3.Distance(new Vector3(at.x, 0f, at.z), new Vector3(stand.x, 0f, stand.z)), 2.5f,
+                "Power came back but the guard was not at the fuse box: " + at);
+            Assert.Less(Mathf.Abs(at.y - stand.y), 1f, "Guard repaired from the wrong floor: " + at);
+            Assert.GreaterOrEqual(elapsed, guard.repairTime, "The repair must take time");
+            Assert.AreEqual(Guard.State.Patrol, guard.Current, "The guard goes back to patrol after the repair");
+
+            yield return null;
+            foreach (string name in Cameras) Assert.IsTrue(Camera(name).beam.enabled, name);
+            yield return WaitUntil(() => heist.Current == HeistState.Phase.Alarm, 20f, "a camera to see the player again");
+            Assert.AreEqual("A camera saw you.", heist.AlarmReason);
+        }
+
+        // Run end and restart
+
+        [UnityTest]
+        public IEnumerator Player_Is_Frozen_After_The_Run_Ends()
+        {
+            DisableSecurity();
+            FirstPersonController player = bot.Player;
+
+            yield return Place(VanStand, 270f);
+            Vector3 before = player.transform.position;
+            bot.Input.frame.move = Vector2.up;
+            yield return bot.Wait(0.5f);
+            bot.Input.frame.move = Vector2.zero;
+            Assert.Greater(Vector3.Distance(before, player.transform.position), 0.5f, "Control: the player must move before the run ends");
+
+            yield return Place(VanStand, 0f);
+            yield return bot.Interact(Van());
+            Assert.AreEqual(HeistState.Phase.Ended, heist.Current);
+
+            player.SetLook(270f, 0f);
+            Vector3 frozenAt = player.transform.position;
+            float yaw = player.Yaw;
+            bot.Input.frame.move = Vector2.up;
+            bot.Input.frame.look = new Vector2(40f, 0f);
+            bot.Input.frame.crouch = true;
+            yield return bot.Wait(1f);
+
+            Assert.IsTrue(player.Frozen);
+            Assert.Less(Vector3.Distance(frozenAt, player.transform.position), 0.01f, "A finished run must not let the player move");
+            Assert.AreEqual(yaw, player.Yaw, 0.001f, "A finished run must not let the player look around");
+            Assert.IsFalse(player.IsCrouching);
+            Assert.IsNull(player.GetComponent<Interactor>().Current);
+        }
+
+        [UnityTest]
+        public IEnumerator Restart_Reloads_The_Level_Into_Stealth_With_The_Loot_Back()
+        {
+            DisableSecurity();
+            yield return Place(StrongRoomCone, 90f);
+            yield return bot.Interact(LootItems()[0].GetComponent<Collider>());
+            yield return bot.Interact(LootItems()[1].GetComponent<Collider>());
+            Assert.AreEqual(24000, heist.Loot);
+            heist.SetPower(false);
+            yield return Place(VanStand, 0f);
+            yield return bot.Interact(Van());
+            Assert.AreEqual(HeistState.Phase.Ended, heist.Current);
+
+            HeistState old = heist;
+            yield return bot.Wait(0.5f);
+            Assert.AreSame(old, HeistState.Instance, "The run must not restart on its own");
+
+            bot.Input.frame.restart = true;
+            yield return WaitUntil(() => old == null, 3f, "the scene to reload");
+            yield return null;
+            yield return null;
+
+            heist = HeistState.Instance;
+            Assert.AreNotSame(old, heist);
+            Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
+            Assert.AreEqual(0, heist.Loot);
+            Assert.IsFalse(heist.Won);
+            Assert.IsTrue(heist.PowerOn);
+            Assert.AreEqual(6, LootItems().Count);
+            foreach (Loot item in LootItems()) Assert.IsTrue(item.gameObject.activeInHierarchy, item.label + " did not come back");
+
+            FirstPersonController player = GameObject.Find("Player").GetComponent<FirstPersonController>();
+            Assert.IsFalse(player.Frozen);
+            Assert.Less(Vector3.Distance(player.transform.position, JewellerSpawn), 0.5f);
+        }
+
+        static readonly Vector3 JewellerSpawn = new Vector3(5f, 0.02f, -3f);
+
+        // Helpers
+
+        static SecurityCamera Camera(string name)
+        {
+            GameObject camera = GameObject.Find("Level/Security/" + name);
+            Assert.IsNotNull(camera, "Missing " + name);
+            return camera.GetComponent<SecurityCamera>();
+        }
+
+        static List<Loot> LootItems()
+        {
+            var items = new List<Loot>();
+            foreach (Transform child in GameObject.Find("Level/Loot").transform) items.Add(child.GetComponent<Loot>());
+            return items;
+        }
+
+        static Collider Van() => GameObject.Find("Level/Heist/Getaway Van").GetComponent<Collider>();
+
+        static Vector3 Stand(Collider loot)
+        {
+            Vector3 centre = loot.bounds.center;
+            return centre.x < 2f ? new Vector3(1.9f, 0f, centre.z) : new Vector3(8.4f, 0f, centre.z);
+        }
+
+        // An open door leaf can hang between the player and a shelf; a player would shut it, so the bot does too.
+        IEnumerator CloseDoorInTheWay(Collider target)
+        {
+            if (!Physics.Linecast(bot.Player.EyePosition, target.bounds.center, out RaycastHit hit, Sight.Mask,
+                    QueryTriggerInteraction.Collide)) yield break;
+            Door door = hit.collider.GetComponentInParent<Door>();
+            if (door == null || !door.IsOpen) yield break;
+            Assert.IsTrue(door.Close(), "Could not close " + door.name);
+            yield return bot.Wait(1f);
+        }
+
+        static void DisableGuard() => GameObject.Find("Level/Security/Guard").SetActive(false);
+
+        static void DisableSecurity() => GameObject.Find("Level/Security").SetActive(false);
+
+        IEnumerator Place(Vector3 position, float yaw)
+        {
+            bot.Player.Teleport(position, yaw);
+            yield return bot.Wait(0.2f);
+        }
+
+        IEnumerator CutPower()
+        {
+            Collider box = GameObject.Find("Level/Basement/Props/Fuse Box").GetComponent<Collider>();
+            yield return Place(UtilityStand, 90f);
+            yield return bot.Interact(box);
+        }
+
+        static IEnumerator WaitUntil(Func<bool> done, float timeout, string what)
+        {
+            float elapsed = 0f;
+            while (!done())
+            {
+                Assert.Less(elapsed, timeout, "Timed out waiting for " + what);
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+        }
+
+        // Stands at a spot for one full sweep and checks nothing noticed; reports the smallest angle between
+        // the view axis and the player, so the caller can tell which rule kept the player hidden.
+        IEnumerator AssertUnseen(SecurityCamera camera, Vector3 position, float yaw, Action<float> closest)
+        {
+            bot.Player.Teleport(position, yaw);
+            float angle = 180f;
+            float peak = 0f;
+            for (float t = 0f; t < camera.period + 1f; t += Time.deltaTime)
+            {
+                yield return null;
+                peak = Mathf.Max(peak, camera.Meter, heist.Awareness);
+                Vector3 chest = bot.Player.transform.position + Vector3.up * 0.95f;
+                angle = Mathf.Min(angle, Vector3.Angle(camera.head.forward, chest - camera.head.position));
+                Assert.AreEqual(HeistState.Phase.Stealth, heist.Current, "Alarm raised: " + heist.AlarmReason);
+            }
+
+            Assert.AreEqual(0f, peak, $"{camera.name} noticed a player at {position}");
+            closest(angle);
+        }
+
+        IEnumerator AssertSeenAt(SecurityCamera camera, Vector3 position)
+        {
+            yield return Place(position, 0f);
+            yield return WaitUntil(() => heist.Current == HeistState.Phase.Alarm, camera.period * 2f, "a camera to see the player");
+            Assert.AreEqual("A camera saw you.", heist.AlarmReason);
+        }
+    }
+}

@@ -40,7 +40,7 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 
 <a name="m1"></a>
 <details open>
-<summary><b>M1 First Playable</b> · Next · 4.25 d · 12 features · gate: First Playable</summary>
+<summary><b>M1 First Playable</b> · At gate · 4.25 d · 12 features · gate: First Playable</summary>
 
 **Exit:** Core loop completable 2+ ways on L1; every failure attributable to player error  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M1+First+Playable%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M1+First+Playable%22) · gate [#2](https://github.com/jaymedevroey/dry-run/issues/2)
@@ -64,7 +64,7 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 
 <a name="m2"></a>
 <details>
-<summary><b>M2 Infiltration Toolkit</b> · Planned · 5.5 d · 12 features</summary>
+<summary><b>M2 Infiltration Toolkit</b> · Next · 5.5 d · 12 features</summary>
 
 **Exit:** Every locked target solvable 2+ ways; no dominant tool  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M2+Infiltration+Toolkit%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M2+Infiltration+Toolkit%22) · gate [#3](https://github.com/jaymedevroey/dry-run/issues/3)

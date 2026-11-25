@@ -17,9 +17,13 @@ OUT = "docs/roadmap"
 BG, PANEL, LINE = "#0d1117", "#161b22", "#30363d"
 TEXT, MUTED, DIM = "#e6edf3", "#9aa4b0", "#6e7681"
 AMBER, GREEN, BLUE = "#e3a008", "#3fb950", "#58a6ff"
-STATUS = {"done": (GREEN, "Done"), "next": (AMBER, "Next"), "planned": ("#3d4654", "Planned")}
+STATUS = {"done": (GREEN, "Done"), "gate": (BLUE, "At gate"), "next": (AMBER, "Next"), "planned": ("#3d4654", "Planned")}
 BY_ID = {m["id"]: m for m in MILESTONES}
 ISSUES = {}
+
+
+def built(m):
+    return m["status"] in ("done", "gate")
 
 
 def days(m):
@@ -66,7 +70,7 @@ def tile(m):
     W, H = 300, 172
     color, label = STATUS[m["status"]]
     dark = m["status"] != "planned"
-    b = [rect(6, 6, W - 12, H - 12, PANEL, color if dark else LINE, 14, 3 if m["status"] == "next" else 1.5),
+    b = [rect(6, 6, W - 12, H - 12, PANEL, color if dark else LINE, 14, 3 if m["status"] in ("next", "gate") else 1.5),
          rect(22, 22, 62, 32, color, rx=8),
          text(53, 45, m["id"], 18, "#0d1117" if dark else TEXT, 800, "middle"),
          text(96, 44, label.upper(), 12, color if dark else MUTED, 700, spacing=1.2),
@@ -75,20 +79,20 @@ def tile(m):
     b.append(text(W - 22, 122, m["stage"], 11, DIM, 700, "end", 1.2))
     if m["gate"]:
         b.append(text(W - 22, 44, "◆ " + m["gate"], 11.5, BLUE, 700, "end", 0.8))
-    done = len(m["features"]) if m["status"] == "done" else 0
+    done = len(m["features"]) if built(m) else 0
     b.append(rect(22, 140, W - 44, 6, LINE, rx=3))
     if done:
-        b.append(rect(22, 140, (W - 44) * done / len(m["features"]), 6, GREEN, rx=3))
+        b.append(rect(22, 140, (W - 44) * done / len(m["features"]), 6, color, rx=3))
     return svg(W, H, b).replace(f'<rect width="{W}" height="{H}" fill="{BG}"/>', "")
 
 
 def status():
     W, H = 920, 76
     count = sum(len(m["features"]) for m in MILESTONES)
-    done = sum(len(m["features"]) for m in MILESTONES if m["status"] == "done")
+    done = sum(len(m["features"]) for m in MILESTONES if built(m))
     total = sum(days(m) for m in MILESTONES)
-    spent = sum(days(m) for m in MILESTONES if m["status"] == "done")
-    nxt = next(m for m in MILESTONES if m["status"] == "next")
+    spent = sum(days(m) for m in MILESTONES if built(m))
+    nxt = next(m for m in MILESTONES if m["status"] != "done")
     b = [rect(0, 0, W, H, PANEL, LINE, 12)]
     cells = [("STAGE", "Pre-production"), ("NEXT GATE", f"{nxt['id']} {nxt['name']}"),
              ("FEATURES", f"{done} / {count}"), ("IDEAL DAYS", f"{fmt(spent)} / {fmt(total)}")]
@@ -129,7 +133,7 @@ def effort():
                 continue
             row += d
             x = M + left + c * cw + cw / 2
-            color = GREEN if m["status"] == "done" else AMBER if m["status"] == "next" else "#4b5a70"
+            color = "#4b5a70" if m["status"] == "planned" else STATUS[m["status"]][0]
             b.append(f'<circle cx="{x:.1f}" cy="{y + ch / 2:.1f}" r="{8.5 + 4.2 * math.sqrt(d):.1f}" fill="{color}" fill-opacity="0.9"/>')
             b.append(text(x, y + ch / 2 + 4, fmt(d).lstrip("0") or "0", 10.5, "#0d1117" if m["status"] != "planned" else TEXT, 700, "middle"))
         grand += row
@@ -195,7 +199,7 @@ def markdown():
             "", "## Milestones", ""]
     for m in MILESTONES:
         name = f"{m['id']} {m['name']}"
-        opened = " open" if m["status"] == "next" else ""
+        opened = " open" if m is next(x for x in MILESTONES if x["status"] != "done") else ""
         gate = f" · gate: {m['gate'].title()}" if m["gate"] else ""
         quoted = 'milestone:"' + name + '"'
         open_link, all_link = query("is:issue is:open " + quoted), query("is:issue " + quoted)
@@ -250,9 +254,9 @@ def tickets():
             body = (f"| Milestone | Discipline | Estimate |\n| --- | --- | --- |\n| {milestone} | {disc} | {fmt(d)} d |\n\n"
                     f"**Acceptance:** {accept}\n")
             items.append(dict(key=fid, title=f"{fid} {title}", body=body, labels=[disc], milestone=milestone,
-                              closed=m["status"] == "done"))
+                              closed=built(m)))
         gate = [f"Gate review for {milestone}.", "", f"**Exit criterion:** {m['exit']}", "", "## Features", ""]
-        gate += [f"- [{'x' if m['status'] == 'done' else ' '}] {fid} {title}" for fid, _, title, _, _ in features(m)]
+        gate += [f"- [{'x' if built(m) else ' '}] {fid} {title}" for fid, _, title, _, _ in features(m)]
         gate += ["", "## Sign-off", "", "- [ ] Tagged build released", "- [ ] Played by Jayme", "- [ ] Findings triaged", ""]
         items.append(dict(key=m["id"] + ".gate", title=f"{m['id']} gate: {m['name']}", body="\n".join(gate),
                           labels=["gate"], milestone=milestone, closed=m["status"] == "done"))
@@ -281,7 +285,7 @@ def main():
     os.makedirs("Builds/roadmap-issues", exist_ok=True)
     with open("Builds/roadmap-issues/tickets.json", "w", encoding="utf-8") as f:
         json.dump(tickets(), f, indent=1)
-    total = sum(days(m) for m in MILESTONES if m["status"] != "done")
+    total = sum(days(m) for m in MILESTONES if not built(m))
     print(f"wrote {len(figures)} figures, README plan, {len(tickets())} tickets; {fmt(total)} d remaining")
 
 

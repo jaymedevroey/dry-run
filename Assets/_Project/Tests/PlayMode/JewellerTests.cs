@@ -37,6 +37,7 @@ namespace DryRun.Tests
             yield return null;
             yield return null;
             bot = new Bot(GameObject.Find("Player").GetComponent<FirstPersonController>());
+            GameObject.Find("Level/Security").SetActive(false);
             yield return null;
         }
 
