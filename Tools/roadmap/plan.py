@@ -1,6 +1,6 @@
 """Production plan for Dry Run. Single source of truth: edit here, then run build.py.
 
-Milestone status: done (gate signed off), gate (built, awaiting sign-off), next, planned.
+Milestone status: done (gate signed off), gate (built, awaiting sign-off), wip (in progress), next, planned.
 
 Feature tuple: (discipline, title, ideal days, acceptance criterion)
 Disciplines: DES design, ENG gameplay/engine code, AI, LD level design, ART, AUD audio, UI, QA, OPS build/release
@@ -22,6 +22,7 @@ MILESTONES = [
              ("OPS", "Batch commands: build level, run tests, capture snapshots", 0.25, "Headless, exit code 0"),
          ]),
     dict(id="M1", name="First Playable", stage="PRE", status="gate", gate="FIRST PLAYABLE",
+         note="Gate deferred by Jayme on 25-11-2026; reviewed together with the M2 gate.",
          exit="Core loop completable 2+ ways on L1; every failure attributable to player error",
          features=[
              ("AI", "Perception: view cone, LOS raycasts, suspicion accumulator", 0.5, "Detect in cone; blocked by occluders"),
@@ -37,7 +38,8 @@ MILESTONES = [
              ("QA", "AI and heist PlayMode suite", 0.5, "Perception, hearing, power, win, lose"),
              ("OPS", "Gate build: tagged Windows player as a GitHub release", 0.25, "v0.1.0 runs on a clean machine"),
          ]),
-    dict(id="M2", name="Infiltration Toolkit", stage="PRE", status="next", gate="",
+    dict(id="M2", name="Infiltration Toolkit", stage="PRE", status="wip", gate="",
+         note="Four work packages in flight on feature/M2-toolkit: locks, player, awareness, level.",
          exit="Every locked target solvable 2+ ways; no dominant tool",
          features=[
              ("DES", "Lock tiers and tool matrix: time, noise, slot cost per tool per tier", 0.25, "Table in GDD; no strictly dominated row"),
@@ -164,6 +166,8 @@ MILESTONES = [
              ("OPS", "Launch, feedback channel, day-one patch window", 0.25, "Patch pipeline rehearsed"),
          ]),
 ]
+
+LATEST_BUILD = ("v0.1.0", "M1 First Playable gate build")
 
 PILLARS = [
     ("Your plan, not ours", "No scripted solutions. A plan is valid if the simulation allows it."),

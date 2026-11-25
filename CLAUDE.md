@@ -50,6 +50,8 @@ run `python Tools/roadmap/build.py`. Design lives in `docs/GDD.md`, technology i
 - Work ticket by ticket on `feature/<id>-<slug>` branches, merged by pull request.
 - A milestone closes on a tagged gate build signed off by Jayme, not on merged code.
 - Jayme steers by id (`build M1`, `M2.03: ...`, `gate M1: ...`).
+- The README on `main` is the live status board. Regenerate and push it at every state change: a milestone
+  starting, a work package merging, a gate build, a gate result, a plan change. Never leave it stale.
 
 ## Rules
 

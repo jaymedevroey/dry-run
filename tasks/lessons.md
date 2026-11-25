@@ -41,3 +41,6 @@ Rules learned from corrections. Read these at the start of every session.
 13. **Integration invalidates per-branch green (25-11-2026).** Three branches were green in isolation;
     the merged build failed one test. Rule: a work package is done only after the full suite passes
     on the integration branch.
+14. **The README is the status board (25-11-2026).** Jayme asked to keep the repo README current every
+    time. Rule: regenerate and push it on `main` at every state change, including when work starts,
+    not only when a milestone ends.

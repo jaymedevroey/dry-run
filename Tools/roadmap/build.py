@@ -9,7 +9,7 @@ import sys
 import textwrap
 
 sys.path.insert(0, os.path.dirname(__file__))
-from plan import (DEFINITION_OF_DONE, DEPENDENCIES, DISCIPLINES, FACTS, LOOP, MILESTONES, PILLARS,  # noqa: E402
+from plan import (DEFINITION_OF_DONE, DEPENDENCIES, DISCIPLINES, FACTS, LATEST_BUILD, LOOP, MILESTONES, PILLARS,  # noqa: E402
                   RISKS, SCOPE, STAGES, SYSTEMS)
 
 REPO = "https://github.com/jaymedevroey/dry-run"
@@ -17,7 +17,8 @@ OUT = "docs/roadmap"
 BG, PANEL, LINE = "#0d1117", "#161b22", "#30363d"
 TEXT, MUTED, DIM = "#e6edf3", "#9aa4b0", "#6e7681"
 AMBER, GREEN, BLUE = "#e3a008", "#3fb950", "#58a6ff"
-STATUS = {"done": (GREEN, "Done"), "gate": (BLUE, "At gate"), "next": (AMBER, "Next"), "planned": ("#3d4654", "Planned")}
+STATUS = {"done": (GREEN, "Done"), "gate": (BLUE, "At gate"), "wip": (AMBER, "In progress"), "next": (AMBER, "Next"),
+          "planned": ("#3d4654", "Planned")}
 BY_ID = {m["id"]: m for m in MILESTONES}
 ISSUES = {}
 
@@ -70,7 +71,7 @@ def tile(m):
     W, H = 300, 172
     color, label = STATUS[m["status"]]
     dark = m["status"] != "planned"
-    b = [rect(6, 6, W - 12, H - 12, PANEL, color if dark else LINE, 14, 3 if m["status"] in ("next", "gate") else 1.5),
+    b = [rect(6, 6, W - 12, H - 12, PANEL, color if dark else LINE, 14, 3 if m["status"] in ("next", "gate", "wip") else 1.5),
          rect(22, 22, 62, 32, color, rx=8),
          text(53, 45, m["id"], 18, "#0d1117" if dark else TEXT, 800, "middle"),
          text(96, 44, label.upper(), 12, color if dark else MUTED, 700, spacing=1.2),
@@ -191,6 +192,8 @@ def markdown():
            "**[Roadmap](#roadmap)** · **[Milestones](#milestones)** · **[Tickets](#tickets)** · "
            "**[Reference](#reference)** · **[GDD](docs/GDD.md)** · **[TDD](docs/TDD.md)**", "",
            "## Roadmap", "", "Click a milestone.", ""]
+    out[2:2] = [f"**Latest build:** [{LATEST_BUILD[0]}]({REPO}/releases/tag/{LATEST_BUILD[0]}) {LATEST_BUILD[1]} \u00B7 "
+                f"[all releases]({REPO}/releases)", ""]
     for r in range(0, len(MILESTONES), 4):
         row = "".join(f'<a href="#{m["id"].lower()}"><img src="docs/roadmap/tile-{m["id"]}.svg" width="25%" alt="{m["id"]} {m["name"]}"></a>'
                       for m in MILESTONES[r:r + 4])
@@ -205,7 +208,7 @@ def markdown():
         open_link, all_link = query("is:issue is:open " + quoted), query("is:issue " + quoted)
         out += [f'<a name="{m["id"].lower()}"></a>', f"<details{opened}>",
                 f"<summary><b>{name}</b> · {STATUS[m['status']][1]} · {fmt(days(m))} d · {len(m['features'])} features{gate}</summary>", "",
-                f"**Exit:** {m['exit']}  ", f"**Tickets:** [open]({open_link}) · [all]({all_link}) · gate {ref(m['id'] + '.gate')}", "",
+                f"**Exit:** {m['exit']}  ", *([f"**Note:** {m['note']}  "] if m.get("note") else []), f"**Tickets:** [open]({open_link}) · [all]({all_link}) · gate {ref(m['id'] + '.gate')}", "",
                 "| ID | Disc | Feature | Days | Acceptance | Ticket |", "| --- | --- | --- | ---: | --- | --- |"]
         for fid, disc, title, d, accept in features(m):
             out.append(f"| {fid} | {disc} | {title} | {fmt(d)} | {accept} | {ref(fid)} |")
