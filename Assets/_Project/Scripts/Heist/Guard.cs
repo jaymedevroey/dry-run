@@ -183,6 +183,7 @@ namespace DryRun.Heist
                 {
                     if (!door.IsOpen)
                     {
+                        if (opened != null && opened != door) opened.Close();
                         door.Open(transform.position);
                         opened = door;
                     }
@@ -194,8 +195,7 @@ namespace DryRun.Heist
             if (opened != null && !opened.IsMoving && Current != State.Chase &&
                 Vector3.Distance(transform.position, opened.DoorwayCenter) > 1.6f)
             {
-                opened.Close();
-                opened = null;
+                if (opened.Close()) opened = null;
             }
 
             agent.isStopped = waiting;
