@@ -1,0 +1,26 @@
+# Lessons
+
+Rules learned from corrections. Read these at the start of every session.
+
+## Carried over from Tandem Heist
+
+1. **Test moments.** Only ask Jayme to playtest after a big, visible step. Cover small parts with
+   automated tests and bundle them into one delivery.
+2. **Be honest about the level of quality.** Say explicitly what is placeholder and what is release
+   quality. Never present grey boxes as a playable game.
+3. **Design from the real world.** Research real buildings and floor plans before laying out a level:
+   real dimensions, public versus staff zones, circulation, stairs, services.
+4. **Playable is not the same as structurally correct.** Test every transition (stairs, ladders,
+   hatches, windows) with simulated player input and measure that it is smooth.
+5. **Check it yourself before delivering.** After a big build step: look at a snapshot of every room,
+   run the audit, and run the input-driven tests. Only then hand it over.
+6. **A still image hides what a player sees at once.** Never put two faces in the same plane facing
+   the same way (flicker). Things stand against a wall or hang from a ceiling, never loose in space.
+7. **An audit that fails everything is measuring something else.** When a check rejects nearly all
+   cases, suspect the check (target point, agent radius, reused component) before the level.
+
+## Dry Run
+
+8. **English only (25-11-2026).** Jayme corrected that the previous project was built in Dutch.
+   Rule: all code, comments, UI text, docs, task files and commit messages are English. Only the
+   conversation with Jayme is Dutch.

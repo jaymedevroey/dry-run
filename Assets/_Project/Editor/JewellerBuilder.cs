@@ -1,0 +1,516 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using DryRun.Level;
+using DryRun.Player;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Rendering;
+using static DryRun.EditorTools.LevelKit;
+
+namespace DryRun.EditorTools
+{
+    // Generates the greybox jeweller from layout data. Edit the data here, never the scene.
+    // Axes: x = east, z = north. The street is south of the shop, the alley north of it.
+    public static class JewellerBuilder
+    {
+        public const string ScenePath = Root + "/Scenes/Jeweller.unity";
+        const string NavMeshPath = Root + "/Scenes/Jeweller_NavMesh.asset";
+
+        const float Half = 0.1f;
+        const float Eps = 0.0005f;
+        const float SlabThickness = 0.2f;
+        const float DoorWidth = 1.1f;
+        const float DoorHead = 2.1f;
+        const float BasementY = -2.6f;
+        const float CeilingY = 3f;
+        const float RoofY = 3.2f;
+        const float ParapetTop = 3.7f;
+
+        public static readonly Vector3 Spawn = new Vector3(5f, 0.02f, -3f);
+
+        enum Kind { Door, Portal, Glass, Gap }
+
+        sealed class Storey
+        {
+            public string name;
+            public float floorY;
+            public float wallTop;
+            public float volumeHeight;
+            public Transform parent;
+        }
+
+        sealed class Room
+        {
+            public string name;
+            public int storey;
+            public float x0, z0, x1, z1;
+            public Material floor;
+            public Rect? ceilingHole;
+            public Vector3? anchor;
+        }
+
+        sealed class Opening
+        {
+            public string name;
+            public int storey;
+            public bool alongX;
+            public float line, a, b, sill, head;
+            public Kind kind;
+            public bool placed;
+        }
+
+        [MenuItem("Dry Run/Rebuild Jeweller")]
+        public static void Build()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var problems = new List<string>();
+            var roomVolumes = new List<RoomVolume>();
+
+            Material wall = Mat("Wall", new Color(0.78f, 0.78f, 0.76f));
+            Material ceiling = Mat("Ceiling", new Color(0.86f, 0.86f, 0.86f));
+            Material floorPublic = Mat("FloorPublic", new Color(0.52f, 0.61f, 0.72f));
+            Material floorStaff = Mat("FloorStaff", new Color(0.68f, 0.62f, 0.52f));
+            Material floorSecure = Mat("FloorSecure", new Color(0.72f, 0.48f, 0.46f));
+            Material floorBasement = Mat("FloorBasement", new Color(0.42f, 0.43f, 0.46f));
+            Material pavement = Mat("Pavement", new Color(0.36f, 0.37f, 0.39f));
+            Material neighbour = Mat("Neighbour", new Color(0.55f, 0.53f, 0.52f));
+            Material doorMaterial = Mat("Door", new Color(0.85f, 0.52f, 0.2f));
+            Material traversal = Mat("Traversal", new Color(0.92f, 0.8f, 0.18f));
+            Material prop = Mat("Prop", new Color(0.44f, 0.5f, 0.46f));
+            Material safe = Mat("Safe", new Color(0.24f, 0.25f, 0.3f));
+            Material stairs = Mat("Stairs", new Color(0.6f, 0.6f, 0.63f));
+            Material glass = Mat("Glass", new Color(0.6f, 0.82f, 0.9f, 0.3f));
+
+            Transform level = Group("Level", null);
+            Transform outside = Group("Outside", level);
+            Transform ceilings = Group("Ceilings", level);
+            Transform roof = Group("Roof", level);
+            Transform doors = Group("Doors", level);
+            Transform traversals = Group("Traversals", level);
+            Transform volumes = Group("Rooms", level);
+
+            var storeys = new[]
+            {
+                new Storey { name = "Basement", floorY = BasementY, wallTop = -0.02f, volumeHeight = 2.55f, parent = Group("Basement", level) },
+                new Storey { name = "Ground", floorY = 0f, wallTop = CeilingY, volumeHeight = 2.95f, parent = Group("Ground", level) },
+            };
+
+            var rooms = new List<Room>
+            {
+                new Room { name = "Showroom", storey = 1, x0 = 0f, z0 = 0f, x1 = 10f, z1 = 7f, floor = floorPublic, anchor = V(5f, 0f, 1.5f) },
+                new Room { name = "Consultation", storey = 1, x0 = 0f, z0 = 7f, x1 = 3.5f, z1 = 9.5f, floor = floorPublic, anchor = V(1.75f, 0f, 7.6f) },
+                new Room { name = "Office", storey = 1, x0 = 0f, z0 = 9.5f, x1 = 3.5f, z1 = 12f, floor = floorStaff },
+                new Room { name = "Staff Room", storey = 1, x0 = 0f, z0 = 12f, x1 = 3.5f, z1 = 14f, floor = floorStaff,
+                    ceilingHole = new Rect(0.3f, 12.6f, 0.9f, 0.9f), anchor = V(2.4f, 0f, 13.3f) },
+                new Room { name = "Corridor", storey = 1, x0 = 3.5f, z0 = 7f, x1 = 5.3f, z1 = 14f, floor = floorStaff },
+                new Room { name = "Workshop", storey = 1, x0 = 5.3f, z0 = 7f, x1 = 10f, z1 = 9.5f, floor = floorStaff },
+                new Room { name = "Stairwell", storey = 1, x0 = 5.3f, z0 = 9.5f, x1 = 6.7f, z1 = 14f, anchor = V(6f, 0f, 13.3f) },
+                new Room { name = "Stockroom", storey = 1, x0 = 6.7f, z0 = 9.5f, x1 = 10f, z1 = 11.5f, floor = floorSecure },
+                new Room { name = "Strong Room", storey = 1, x0 = 6.7f, z0 = 11.5f, x1 = 10f, z1 = 14f, floor = floorSecure },
+                new Room { name = "Basement Stairs", storey = 0, x0 = 5.3f, z0 = 9.5f, x1 = 6.7f, z1 = 14f, floor = floorBasement, anchor = V(6f, -2.1f, 10.2f) },
+                new Room { name = "Storage", storey = 0, x0 = 3.5f, z0 = 5f, x1 = 10f, z1 = 9.5f, floor = floorBasement },
+                new Room { name = "Utility", storey = 0, x0 = 6.7f, z0 = 9.5f, x1 = 10f, z1 = 14f, floor = floorBasement },
+            };
+
+            var openings = new List<Opening>
+            {
+                DoorAt("Front Door", 1, true, 0f, 5f),
+                new Opening { name = "Shop Window West", storey = 1, alongX = true, line = 0f, a = 0.8f, b = 3.8f, sill = 0.6f, head = 2.5f, kind = Kind.Glass },
+                new Opening { name = "Shop Window East", storey = 1, alongX = true, line = 0f, a = 6.2f, b = 9.2f, sill = 0.6f, head = 2.5f, kind = Kind.Glass },
+                DoorAt("Staff Door", 1, true, 7f, 4.4f),
+                DoorAt("Consultation Door", 1, true, 7f, 1.75f),
+                DoorAt("Workshop Door", 1, false, 5.3f, 8.25f),
+                DoorAt("Office Door", 1, false, 3.5f, 10.75f),
+                DoorAt("Staff Room Door", 1, false, 3.5f, 13f),
+                DoorAt("Stair Door", 1, false, 5.3f, 13.3f),
+                DoorAt("Back Door", 1, true, 14f, 4.4f),
+                DoorAt("Stockroom Door", 1, true, 9.5f, 8.35f),
+                DoorAt("Strong Room Door", 1, true, 11.5f, 8.35f),
+                new Opening { name = "Stair Foot", storey = 0, alongX = true, line = 9.5f, a = 5.4f, b = 6.6f, head = 99f, kind = Kind.Portal },
+                DoorAt("Utility Door", 0, true, 9.5f, 8.35f),
+                new Opening { name = "Basement Window", storey = 0, alongX = true, line = 14f, a = 7.85f, b = 8.85f, sill = 1.5f, head = 2.3f, kind = Kind.Gap },
+            };
+
+            foreach (Room room in rooms)
+            {
+                Storey storey = storeys[room.storey];
+                if (room.floor != null)
+                    Slab("Floor " + room.name, storey.parent, room.x0, room.z0, room.x1, room.z1,
+                        storey.floorY - SlabThickness, storey.floorY, null, room.floor);
+                if (room.storey == 1)
+                    Slab("Ceiling " + room.name, ceilings, room.x0, room.z0, room.x1, room.z1,
+                        CeilingY, RoofY, room.ceilingHole, ceiling);
+
+                Vector3 anchor = room.anchor ?? V((room.x0 + room.x1) * 0.5f, storey.floorY, (room.z0 + room.z1) * 0.5f);
+                roomVolumes.Add(Volume(room.name, volumes,
+                    V(room.x0, storey.floorY - 0.05f, room.z0),
+                    V(room.x1, storey.floorY + storey.volumeHeight, room.z1), anchor));
+            }
+
+            for (int i = 0; i < storeys.Length; i++)
+                BuildWalls(i, storeys[i], rooms, openings, wall, glass, problems);
+
+            foreach (Opening opening in openings)
+            {
+                if (!opening.placed) problems.Add($"{opening.name}: no wall found on its line");
+                if (opening.kind == Kind.Door) BuildDoor(opening, storeys[opening.storey], doors, doorMaterial);
+            }
+
+            BuildStairs(storeys[0].parent, storeys[1].parent, floorStaff, stairs);
+            BuildRoof(roof, wall);
+            BuildOutside(outside, volumes, roomVolumes, pavement, neighbour);
+            BuildProps(Group("Props", storeys[1].parent), Group("Props", storeys[0].parent), prop, safe);
+            BuildTraversals(traversals, storeys[0].parent, traversal, glass, prop);
+            BuildLighting();
+
+            FirstPersonController player = PlayerFactory.Create(Spawn, 0f);
+
+            NavMeshData navMesh = BakeNavMesh(level, doors, traversals, player.transform);
+            CheckReachability(navMesh, roomVolumes, problems);
+
+            Directory.CreateDirectory("Builds");
+            File.WriteAllLines("Builds/audit.txt", problems);
+            if (problems.Count > 0)
+                throw new InvalidOperationException("Jeweller layout problems:\n" + string.Join("\n", problems));
+
+            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[DryRun] Jeweller built: {rooms.Count} rooms, {openings.Count} openings, audit clean.");
+        }
+
+        static Opening DoorAt(string name, int storey, bool alongX, float line, float center) => new Opening
+        {
+            name = name, storey = storey, alongX = alongX, line = line,
+            a = center - DoorWidth * 0.5f, b = center + DoorWidth * 0.5f, head = DoorHead, kind = Kind.Door,
+        };
+
+        // Walls are the union of all room edges. Where two walls meet a square post takes the corner,
+        // so no two wall faces ever overlap in the same plane.
+        static void BuildWalls(int index, Storey storey, List<Room> rooms, List<Opening> openings,
+            Material wall, Material glass, List<string> problems)
+        {
+            var xLines = new SortedDictionary<float, List<Vector2>>();
+            var zLines = new SortedDictionary<float, List<Vector2>>();
+            foreach (Room room in rooms)
+            {
+                if (room.storey != index) continue;
+                AddInterval(xLines, room.z0, room.x0, room.x1);
+                AddInterval(xLines, room.z1, room.x0, room.x1);
+                AddInterval(zLines, room.x0, room.z0, room.z1);
+                AddInterval(zLines, room.x1, room.z0, room.z1);
+            }
+
+            foreach (float key in new List<float>(xLines.Keys)) xLines[key] = Merge(xLines[key]);
+            foreach (float key in new List<float>(zLines.Keys)) zLines[key] = Merge(zLines[key]);
+
+            var posts = new List<Vector2>();
+            foreach (var xLine in xLines)
+            foreach (Vector2 xi in xLine.Value)
+            foreach (var zLine in zLines)
+            foreach (Vector2 zi in zLine.Value)
+            {
+                if (zLine.Key < xi.x - Eps || zLine.Key > xi.y + Eps) continue;
+                if (xLine.Key < zi.x - Eps || xLine.Key > zi.y + Eps) continue;
+                var post = new Vector2(zLine.Key, xLine.Key);
+                if (!posts.Contains(post)) posts.Add(post);
+            }
+
+            foreach (Vector2 post in posts)
+                Box("Post", storey.parent, V(post.x - Half, storey.floorY, post.y - Half),
+                    V(post.x + Half, storey.wallTop, post.y + Half), wall);
+
+            foreach (var line in xLines)
+            foreach (Vector2 interval in line.Value)
+                BuildWallLine(true, line.Key, interval, index, storey, posts, openings, wall, glass, problems);
+
+            foreach (var line in zLines)
+            foreach (Vector2 interval in line.Value)
+                BuildWallLine(false, line.Key, interval, index, storey, posts, openings, wall, glass, problems);
+        }
+
+        static void BuildWallLine(bool alongX, float line, Vector2 interval, int index, Storey storey,
+            List<Vector2> posts, List<Opening> openings, Material wall, Material glass, List<string> problems)
+        {
+            var cuts = new List<Vector2>();
+            foreach (Vector2 post in posts)
+            {
+                float along = alongX ? post.x : post.y;
+                float across = alongX ? post.y : post.x;
+                if (Mathf.Abs(across - line) > Eps || along < interval.x - Eps || along > interval.y + Eps) continue;
+                cuts.Add(new Vector2(along - Half, along + Half));
+            }
+
+            float height = storey.wallTop - storey.floorY;
+            foreach (Opening o in openings)
+            {
+                if (o.storey != index || o.alongX != alongX || Mathf.Abs(o.line - line) > Eps) continue;
+                if (o.b <= interval.x || o.a >= interval.y) continue;
+
+                foreach (Vector2 cut in cuts)
+                    if (o.a < cut.y - Eps && o.b > cut.x + Eps)
+                        problems.Add($"{o.name}: overlaps a wall post or another opening");
+
+                o.placed = true;
+                if (o.sill > 0f)
+                    WallBox("Sill " + o.name, storey.parent, alongX, line, o.a, o.b, storey.floorY, storey.floorY + o.sill, Half, wall);
+                if (o.head < height - Eps)
+                    WallBox("Lintel " + o.name, storey.parent, alongX, line, o.a, o.b, storey.floorY + o.head, storey.wallTop, Half, wall);
+                if (o.kind == Kind.Glass)
+                    WallBox(o.name, storey.parent, alongX, line, o.a, o.b, storey.floorY + o.sill, storey.floorY + o.head, 0.02f, glass);
+                cuts.Add(new Vector2(o.a, o.b));
+            }
+
+            cuts.Sort((p, q) => p.x.CompareTo(q.x));
+            float cursor = interval.x;
+            foreach (Vector2 cut in cuts)
+            {
+                if (cut.x > cursor + Eps)
+                    WallBox("Wall", storey.parent, alongX, line, cursor, cut.x, storey.floorY, storey.wallTop, Half, wall);
+                cursor = Mathf.Max(cursor, cut.y);
+            }
+
+            if (interval.y > cursor + Eps)
+                WallBox("Wall", storey.parent, alongX, line, cursor, interval.y, storey.floorY, storey.wallTop, Half, wall);
+        }
+
+        static void WallBox(string name, Transform parent, bool alongX, float line, float from, float to,
+            float y0, float y1, float half, Material material)
+        {
+            if (alongX) Box(name, parent, V(from, y0, line - half), V(to, y1, line + half), material);
+            else Box(name, parent, V(line - half, y0, from), V(line + half, y1, to), material);
+        }
+
+        static void AddInterval(SortedDictionary<float, List<Vector2>> lines, float key, float from, float to)
+        {
+            if (!lines.TryGetValue(key, out List<Vector2> list)) lines[key] = list = new List<Vector2>();
+            list.Add(new Vector2(from, to));
+        }
+
+        static List<Vector2> Merge(List<Vector2> intervals)
+        {
+            intervals.Sort((p, q) => p.x.CompareTo(q.x));
+            var merged = new List<Vector2>();
+            foreach (Vector2 interval in intervals)
+            {
+                if (merged.Count > 0 && interval.x <= merged[merged.Count - 1].y + Eps)
+                {
+                    Vector2 last = merged[merged.Count - 1];
+                    merged[merged.Count - 1] = new Vector2(last.x, Mathf.Max(last.y, interval.y));
+                }
+                else merged.Add(interval);
+            }
+
+            return merged;
+        }
+
+        static void BuildDoor(Opening o, Storey storey, Transform parent, Material material)
+        {
+            float width = o.b - o.a - 0.04f;
+            float height = o.head - 0.04f;
+            Vector3 hinge = o.alongX ? V(o.a + 0.02f, storey.floorY, o.line) : V(o.line, storey.floorY, o.a + 0.02f);
+            Quaternion rotation = o.alongX ? Quaternion.identity : Quaternion.Euler(0f, -90f, 0f);
+            Door door = Flap(o.name, parent, hinge, rotation, V(width * 0.5f, 0.01f + height * 0.5f, 0f),
+                V(width, height, 0.05f), Vector3.up, 90f, true, material);
+            door.label = "door";
+        }
+
+        // The stairs are a smooth ramp collider with visual steps on top, so walking them never bumps.
+        static void BuildStairs(Transform basement, Transform ground, Material landing, Material stairs)
+        {
+            const float top = 12.6f, bottom = 9.5f, west = 5.4f, east = 6.6f;
+            const int count = 14;
+            float going = (top - bottom) / count;
+            float rise = -BasementY / count;
+
+            Box("Stair Landing", ground, V(5.3f, -SlabThickness, top), V(6.7f, 0f, 14f), landing);
+            for (int i = 0; i < count - 1; i++)
+                Box("Step", basement, V(west, BasementY, top - (i + 1) * going), V(east, -(i + 1) * rise, top - i * going), stairs, false);
+
+            Vector3 high = V((west + east) * 0.5f, -rise * 0.5f, top);
+            Vector3 low = V((west + east) * 0.5f, BasementY - rise * 0.5f, bottom);
+            Quaternion rotation = Quaternion.LookRotation((low - high).normalized, Vector3.up);
+            var ramp = new GameObject("Stair Ramp") { isStatic = true };
+            ramp.transform.SetParent(basement, false);
+            ramp.transform.SetPositionAndRotation((high + low) * 0.5f - rotation * Vector3.up * 0.1f, rotation);
+            ramp.AddComponent<BoxCollider>().size = V(east - west, 0.2f, (low - high).magnitude);
+        }
+
+        static void BuildRoof(Transform roof, Material wall)
+        {
+            Box("Parapet South", roof, V(-Half, CeilingY, -Half), V(10f + Half, ParapetTop, Half), wall);
+            Box("Parapet North", roof, V(-Half, CeilingY, 14f - Half), V(10f + Half, ParapetTop, 14f + Half), wall);
+            Box("Parapet West", roof, V(-Half, CeilingY, Half), V(Half, ParapetTop, 14f - Half), wall);
+            Box("Parapet East", roof, V(10f - Half, CeilingY, Half), V(10f + Half, ParapetTop, 14f - Half), wall);
+        }
+
+        static void BuildOutside(Transform outside, Transform volumes, List<RoomVolume> roomVolumes, Material pavement, Material neighbour)
+        {
+            Slab("Street", outside, -8f, -8f, 18f, 0f, -SlabThickness, 0f, null, pavement);
+            Slab("Ground West", outside, -8f, 0f, 0f, 14f, -SlabThickness, 0f, null, pavement);
+            Slab("Ground East", outside, 10f, 0f, 18f, 14f, -SlabThickness, 0f, null, pavement);
+            Slab("Alley", outside, -8f, 14f, 18f, 18.3f, -SlabThickness, 0f, new Rect(7.6f, 14.1f, 1.5f, 0.9f), pavement);
+
+            Box("Neighbour West", outside, V(-8f, 0f, 0f), V(-Half, 7f, 14f), neighbour);
+            Box("Neighbour East", outside, V(11.6f, 0f, 0f), V(18f, 7f, 14f), neighbour);
+            Box("Alley Wall", outside, V(-8f, 0f, 18f), V(18f, 3f, 18.3f), neighbour);
+
+            Box("Well Floor", outside, V(7.6f, -1.6f, 14.1f), V(9.1f, -1.4f, 15f), pavement);
+            Box("Well North", outside, V(7.6f, -1.4f, 15f), V(9.1f, -SlabThickness, 15.1f), pavement);
+            Box("Well West", outside, V(7.5f, -1.6f, 14.1f), V(7.6f, -SlabThickness, 15.1f), pavement);
+            Box("Well East", outside, V(9.1f, -1.6f, 14.1f), V(9.2f, -SlabThickness, 15.1f), pavement);
+
+            Bound("Bound West", outside, V(-8.3f, 0f, -8.3f), V(-8f, 10f, 18.3f));
+            Bound("Bound East", outside, V(18f, 0f, -8.3f), V(18.3f, 10f, 18.3f));
+            Bound("Bound South", outside, V(-8f, 0f, -8.3f), V(18f, 10f, -8f));
+
+            Volume("Light Well", volumes, V(7.6f, -1.5f, 14.1f), V(9.1f, -0.05f, 15f), V(8.35f, -1.4f, 14.55f));
+            Volume("Roof", volumes, V(0f, RoofY - 0.1f, 0f), V(10f, 9f, 14f), V(5f, RoofY, 7f));
+            roomVolumes.Add(Volume("Street", volumes, V(-8f, -0.05f, -8f), V(18f, 9f, 0f), V(5f, 0f, -3f)));
+            roomVolumes.Add(Volume("Side Passage", volumes, V(10f, -0.05f, 0f), V(11.6f, 9f, 14f), V(10.85f, 0f, 7f)));
+            roomVolumes.Add(Volume("Alley", volumes, V(-8f, -0.05f, 14f), V(18f, 9f, 18.3f), V(4.4f, 0f, 16f)));
+        }
+
+        static void Bound(string name, Transform parent, Vector3 min, Vector3 max)
+        {
+            var bound = new GameObject(name) { isStatic = true };
+            bound.transform.SetParent(parent, false);
+            bound.transform.position = (min + max) * 0.5f;
+            bound.AddComponent<BoxCollider>().size = max - min;
+        }
+
+        static void BuildProps(Transform ground, Transform basement, Material prop, Material safe)
+        {
+            Box("Counter West", ground, V(0.6f, 0f, 1.5f), V(1.3f, 0.95f, 5.5f), prop);
+            Box("Counter East", ground, V(8.7f, 0f, 1.5f), V(9.4f, 0.95f, 5.5f), prop);
+            Box("Counter Till", ground, V(5.6f, 0f, 5.4f), V(9f, 0.95f, 6.1f), prop);
+            Box("Display Island", ground, V(4f, 0f, 2.8f), V(6f, 0.95f, 4f), prop);
+            Box("Consultation Table", ground, V(1.2f, 0f, 8.2f), V(2.3f, 0.75f, 9f), prop);
+            Box("Office Desk", ground, V(0.4f, 0f, 10f), V(1.2f, 0.75f, 11.6f), prop);
+            Box("Kitchen Counter", ground, V(1.5f, 0f, 12.1f), V(2.5f, 0.9f, 12.7f), prop);
+            Box("Workbench", ground, V(9.2f, 0f, 7.3f), V(9.9f, 0.9f, 9.2f), prop);
+            Box("Stock Shelves", ground, V(6.8f, 0f, 9.9f), V(7.3f, 2f, 11.1f), prop);
+            Box("Strong Room Shelves", ground, V(6.8f, 0f, 12f), V(7.3f, 2f, 13.6f), prop);
+            Box("Safe", ground, V(9f, 0f, 12.8f), V(9.8f, 1.6f, 13.8f), safe);
+
+            Box("Storage Shelves", basement, V(3.7f, BasementY, 5.4f), V(4.2f, BasementY + 2f, 9f), prop);
+            Box("Storage Crates", basement, V(8.5f, BasementY, 5.3f), V(9.5f, BasementY + 1f, 6.3f), prop);
+            Box("Fuse Box", basement, V(9.75f, BasementY + 1.1f, 11f), V(9.9f, BasementY + 1.9f, 11.6f), safe);
+        }
+
+        static void BuildTraversals(Transform parent, Transform basement, Material traversal, Material glass, Material prop)
+        {
+            TraversalLink ladder = Link("Roof Ladder", parent, -1f,
+                V(1.8f, 0f, 14.7f), V(1.8f, 0f, 14.5f), V(1.8f, ParapetTop + 0.05f, 14.5f),
+                V(1.8f, ParapetTop + 0.05f, 13.6f), V(1.8f, RoofY, 13.4f));
+            End(Box("Ladder", ladder.transform, V(1.55f, 0.2f, 14.1f), V(2.05f, 3.9f, 14.16f), traversal, true, false),
+                ladder, TraversalEnd.Side.Start, "Climb ladder to roof");
+            End(Box("Ladder Top", ladder.transform, V(1.5f, ParapetTop, 13.97f), V(2.1f, ParapetTop + 0.12f, 14.03f), traversal, true, false),
+                ladder, TraversalEnd.Side.End, "Climb down ladder");
+
+            TraversalLink hatch = Link("Roof Hatch", parent, -1f,
+                V(2f, RoofY, 13.05f), V(0.75f, RoofY, 13.05f), V(0.75f, 0f, 13.05f));
+            Door lid = Flap("Hatch Lid", hatch.transform, V(0.25f, RoofY, 13.05f), Quaternion.identity,
+                V(0.5f, 0.03f, 0f), V(1f, 0.06f, 1f), Vector3.forward, 90f, false, traversal);
+            End(lid.leaf.gameObject, hatch, TraversalEnd.Side.Start, "Open hatch and climb down");
+            End(Box("Hatch Ladder", hatch.transform, V(0.1f, 0f, 12.8f), V(0.16f, CeilingY, 13.3f), traversal, true, false),
+                hatch, TraversalEnd.Side.End, "Climb ladder to roof");
+            hatch.opens = new[] { lid };
+
+            TraversalLink window = Link("Basement Window", parent, 0.45f,
+                V(7f, 0f, 14.6f), V(8f, 0f, 14.6f), V(8f, -1.4f, 14.6f), V(8.35f, -1.1f, 14.05f),
+                V(8.35f, -1.1f, 13.6f), V(8.35f, BasementY, 12.6f));
+            Door grate = Flap("Well Grate", window.transform, V(8.35f, 0f, 15.05f), Quaternion.identity,
+                V(0f, 0.02f, -0.475f), V(1.6f, 0.04f, 0.95f), Vector3.right, 90f, false, traversal);
+            End(grate.leaf.gameObject, window, TraversalEnd.Side.Start, "Lift grate and climb through window");
+            Door pane = Flap("Window Pane", window.transform, V(8.35f, -1.08f, 14f), Quaternion.identity,
+                V(0f, 0.38f, 0f), V(0.96f, 0.76f, 0.04f), Vector3.left, 90f, false, glass);
+            End(pane.leaf.gameObject, window, TraversalEnd.Side.ByNormal, "Climb through window");
+            End(Box("Window Crate", basement, V(7.95f, BasementY, 13.3f), V(8.75f, BasementY + 0.8f, 13.9f), prop),
+                window, TraversalEnd.Side.End, "Climb out through window");
+            window.opens = new[] { grate, pane };
+        }
+
+        // Flat ambient keeps every greybox room readable without placing lights yet.
+        static void BuildLighting()
+        {
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.58f, 0.6f, 0.63f);
+            RenderSettings.fog = false;
+
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.1f;
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
+        }
+
+        static NavMeshData BakeNavMesh(Transform level, params Transform[] ignored)
+        {
+            Physics.SyncTransforms();
+            var markups = new List<NavMeshBuildMarkup>();
+            foreach (Transform root in ignored)
+                markups.Add(new NavMeshBuildMarkup { root = root, ignoreFromBuild = true });
+
+            var bounds = new Bounds(V(5f, 1f, 5f), V(32f, 14f, 32f));
+            var sources = new List<NavMeshBuildSource>();
+            UnityEngine.AI.NavMeshBuilder.CollectSources(bounds, ~(1 << PlayerFactory.PlayerLayer),
+                NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
+
+            NavMeshBuildSettings settings = NavMesh.GetSettingsByID(0);
+            settings.agentRadius = 0.35f;
+            settings.agentHeight = 1.8f;
+            settings.agentClimb = 0.3f;
+            settings.agentSlope = 45f;
+            settings.overrideVoxelSize = true;
+            settings.voxelSize = 0.05f;
+            settings.minRegionArea = 0.5f;
+
+            NavMeshData data = UnityEngine.AI.NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity);
+            AssetDatabase.DeleteAsset(NavMeshPath);
+            Directory.CreateDirectory(Path.GetDirectoryName(NavMeshPath));
+            AssetDatabase.CreateAsset(data, NavMeshPath);
+
+            var holder = new GameObject("NavMesh").AddComponent<NavMeshHolder>();
+            holder.transform.SetParent(level, false);
+            holder.data = data;
+            return data;
+        }
+
+        // Doors are left out of the bake, so every room must connect to the spawn on the NavMesh.
+        static void CheckReachability(NavMeshData data, List<RoomVolume> rooms, List<string> problems)
+        {
+            NavMeshDataInstance instance = NavMesh.AddNavMeshData(data);
+            try
+            {
+                if (!NavMesh.SamplePosition(Spawn, out NavMeshHit start, 1f, NavMesh.AllAreas))
+                {
+                    problems.Add("Spawn is not on the NavMesh");
+                    return;
+                }
+
+                var path = new NavMeshPath();
+                foreach (RoomVolume room in rooms)
+                {
+                    if (!NavMesh.SamplePosition(room.anchor, out NavMeshHit end, 1f, NavMesh.AllAreas))
+                    {
+                        problems.Add($"{room.roomName}: anchor {room.anchor} is not on the NavMesh");
+                        continue;
+                    }
+
+                    NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path);
+                    if (path.status != NavMeshPathStatus.PathComplete)
+                        problems.Add($"{room.roomName}: no walkable path from the street ({path.status})");
+                }
+            }
+            finally
+            {
+                instance.Remove();
+            }
+        }
+    }
+}

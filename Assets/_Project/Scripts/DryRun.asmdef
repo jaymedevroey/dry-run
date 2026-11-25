@@ -1,0 +1,8 @@
+{
+    "name": "DryRun",
+    "rootNamespace": "DryRun",
+    "references": [
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": true
+}

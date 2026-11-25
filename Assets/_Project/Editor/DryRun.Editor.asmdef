@@ -1,0 +1,13 @@
+{
+    "name": "DryRun.Editor",
+    "rootNamespace": "DryRun.EditorTools",
+    "references": [
+        "DryRun",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false
+}
