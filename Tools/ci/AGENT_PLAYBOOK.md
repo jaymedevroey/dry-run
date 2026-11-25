@@ -72,6 +72,8 @@ A level change needs a rebuild before tests see it. Runtime-only changes do not.
    https://claude.ai/code/session_01QMf1PdspygVhSYb9cPtksy
    ```
 5. No merging, no closing issues, no force pushes.
+6. Plan status lives in `Tools/roadmap/plan.py` and the README on `main`. Work packages do not edit them; the
+   integrator regenerates and pushes the README at every state change.
 
 ## Report
 
