@@ -95,7 +95,7 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 <summary><b>M3 Recon and Planning</b> · In progress · 6.25 d · 10 features</summary>
 
 **Exit:** Day intel matches night state; plan parameters drive the mission  
-**Note:** Contract and recon ruleset (M3.01) on feature/M3-recon. Merged: civilians (#132). In flight: session, intel, planboard, level.  
+**Note:** Contract and recon ruleset (M3.01) on feature/M3-recon. Merged: civilians (#132), session (#133). In flight: intel, planboard, level.  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M3+Recon+and+Planning%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M3+Recon+and+Planning%22) · gate [#4](https://github.com/jaymedevroey/dry-run/issues/4)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
