@@ -95,7 +95,7 @@ namespace DryRun.Player
         bool InView(IntelSubject subject, Vector3 eye, Vector3 forward, Vector3 point, float distance)
         {
             if (distance > subject.Range || Vector3.Angle(forward, point - eye) > fov * 0.5f) return false;
-            if (!Physics.Linecast(eye, point, out RaycastHit hit, Sight.Mask, QueryTriggerInteraction.Ignore)) return true;
+            if (!Physics.Linecast(eye, point, out RaycastHit hit, Sight.ThroughGlassMask, QueryTriggerInteraction.Ignore)) return true;
             return hit.collider.transform.IsChildOf(subject.transform);
         }
 

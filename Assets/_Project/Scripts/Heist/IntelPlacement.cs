@@ -26,6 +26,7 @@ namespace DryRun.Heist
         // A room's focus is its centre at standing eye height above its floor.
         const float RoomFocusHeight = 1.5f;
         const float PlaceFocusHeight = 1f;
+        const float GetawayFocusHeight = 2.4f;   // above the roof of a van parked on the bay
         const float SolidProbe = 0.005f;      // a point, all but: a card lies 1.5 cm proud of its counter
 
         public static void Apply(Transform level, List<string> problems)
@@ -85,7 +86,8 @@ namespace DryRun.Heist
             foreach (SafeCodeNote note in level.GetComponentsInChildren<SafeCodeNote>(true))
                 Add(note.gameObject, IntelKind.Note, note.name, null, 0f, true);
             foreach (GetawaySpot spot in level.GetComponentsInChildren<GetawaySpot>(true))
-                Add(spot.gameObject, IntelKind.Getaway, spot.name, () => Raised(spot.transform), GetawayRange);
+                Add(spot.gameObject, IntelKind.Getaway, spot.name,
+                    () => FocusAt(spot.transform, spot.transform.position + Vector3.up * GetawayFocusHeight), GetawayRange);
 
             Validate(level, problems);
         }

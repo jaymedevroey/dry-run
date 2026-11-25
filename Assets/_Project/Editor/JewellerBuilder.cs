@@ -790,7 +790,8 @@ namespace DryRun.EditorTools
             Box("Safe Code Note", pickups, V(0.5f, 0.75f, 11.2f), V(0.7f, 0.78f, 11.4f), paper, true, false).AddComponent<SafeCodeNote>();
 
             basement.Find("Props/Fuse Box").gameObject.AddComponent<FuseBox>();
-            Box("Getaway Van", heist, V(12.5f, 0f, -6.5f), V(14.5f, 1.9f, -2.5f), van).AddComponent<Getaway>();
+            // Not static: a plan can park it on another bay.
+            Box("Getaway Van", heist, V(12.5f, 0f, -6.5f), V(14.5f, 1.9f, -2.5f), van, true, false).AddComponent<Getaway>();
 
             AddCamera(security, "Camera Showroom", V(9.5f, 2.7f, 6.5f), 225f, 22f, 32f, device);
             AddCamera(security, "Camera Corridor", V(4.4f, 2.7f, 13.5f), 180f, 20f, 38f, device);

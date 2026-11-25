@@ -60,7 +60,13 @@ namespace DryRun.EditorTools
             box.transform.localScale = max - min;
             var renderer = box.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
-            if (material.color.a < 1f) renderer.shadowCastingMode = ShadowCastingMode.Off;
+            if (material.color.a < 1f)
+            {
+                // Transparent means glass: no shadow, and on the layer a scouting player sees through.
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                box.layer = DryRun.Heist.Sight.GlassLayer;
+            }
+
             if (!collider) Object.DestroyImmediate(box.GetComponent<Collider>());
             box.isStatic = isStatic;
             return box;
@@ -107,7 +113,13 @@ namespace DryRun.EditorTools
             leaf.transform.localScale = leafSize;
             var renderer = leaf.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
-            if (material.color.a < 1f) renderer.shadowCastingMode = ShadowCastingMode.Off;
+            if (material.color.a < 1f)
+            {
+                // Transparent means glass: no shadow, and on the layer a scouting player sees through.
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                leaf.layer = DryRun.Heist.Sight.GlassLayer;
+            }
+
             leaf.AddComponent<Rigidbody>().isKinematic = true;
 
             var door = root.AddComponent<Door>();
