@@ -38,7 +38,15 @@ namespace DryRun.UI
             yield return Load(LevelPhase.Day);
             yield return Shot("day.png");
 
+            // A slow look around from the pavement, so the plan board later shows what that much scouting is worth.
             var player = FindAnyObjectByType<FirstPersonController>();
+            if (player != null)
+                for (float turned = 0f; turned < 360f; turned += 60f * Time.deltaTime)
+                {
+                    player.SetLook(player.Yaw + 60f * Time.deltaTime, 0f);
+                    yield return null;
+                }
+
             RoomVolume staff = FirstRoom(ZoneAccess.Staff);
             if (staff != null && player != null && Recon.Instance != null)
             {

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DryRun.Heist;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -16,6 +17,9 @@ namespace DryRun
         public static Plan Plan;     // null: the night run uses the level's own spawn, van and the loadout screen
         public static int Heat;      // times thrown out of the shop; what it costs at night is decided in M4
 
+        // Day preparations: ids of the locks the player left unlatched on his last visit and nobody locks at closing.
+        public static readonly HashSet<string> Unlatched = new HashSet<string>();
+
         // A fresh game starts with the day visit, also when the editor enters play mode without a domain reload.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void FreshGame() => Begin(LevelPhase.Day);
@@ -27,13 +31,26 @@ namespace DryRun
             Intel = new Intel();
             Plan = null;
             Heat = 0;
+            Unlatched.Clear();
         }
 
         // Loads the level in the given phase. Intel, plan and heat carry over.
         public static void Load(LevelPhase phase)
         {
+            if (Phase == LevelPhase.Day && phase != LevelPhase.Day) NoteDayPreparations();
             Phase = phase;
             SceneManager.LoadScene(Level);
+        }
+
+        // The shop closes: staff lock the doors they use, nobody checks a hatch or a window latch. A mechanical lock
+        // the player opened from inside by day therefore stays open at night unless it is checked at closing.
+        // The last visit is the one that counts.
+        static void NoteDayPreparations()
+        {
+            Unlatched.Clear();
+            foreach (Lock padlock in Object.FindObjectsByType<Lock>(FindObjectsInactive.Include))
+                if (padlock.oneSided && !padlock.openByDay && !padlock.checkedAtClosing && !padlock.IsLocked && !padlock.WasForced)
+                    Unlatched.Add(padlock.Id);
         }
     }
 }

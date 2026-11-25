@@ -182,6 +182,22 @@ by an unlocked side (the back door and roof hatch open by hand from inside only)
 A subject counts as seen after 0.6 s unbroken in view (60 degree cone, clear line, within its range). Nothing unobserved
 is drawn or selectable. What the day shows is what the night has: same cameras, locks, loot and route (M3.09).
 
+The player scouting sees through glass (shop windows, the basement pane). Guards and cameras do not yet (M4).
+
+| Day preparation | Rule |
+| --- | --- |
+| Unlatch | A mechanical lock opened by hand from inside by day stays open at night, unless staff check it at closing |
+| Checked at closing | Doors (front, back). Not checked: the roof hatch, the basement window |
+| Safe code | Read by day, known at night |
+| Taking things | Not by day: loot, key cards and tools stay untouched until the consequence model exists (M4) |
+
+| Timing and reach | Value |
+| --- | --- |
+| Customer stroll, staff and day guard walk | 1.0 m/s, 1.4 m/s |
+| Staff and day guard sight | 100 degree cone, 9 m |
+| Intel range | Room 15, door and entry 12, camera 12, guard 15, loot 8, safe 10, key card 6, fuse box 8, getaway spot 30 m; lock facts and notes 2.5 m |
+| Visit outcome on screen, "Learned" line | 4 s, 3 s |
+
 | Plan | Rule |
 | --- | --- |
 | Entry | One known entry; the night run starts outside it |

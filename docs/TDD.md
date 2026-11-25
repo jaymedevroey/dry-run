@@ -150,7 +150,9 @@ Unity Profiler, Frame Debugger, Memory Profiler, Rendering Debugger, Test Runner
 | Open door leaf is a trigger (walk-through) | M0 | Revisit with character animation |
 | Lids and grates cannot be closed | M0 | M2 world-state |
 | Ground slab underside shows room floor colour | M0 | M6 art |
-| Guard logic in one class | M1 draft | Split when a second archetype lands (M3) |
+| Guards and cameras treat glass as a wall; the scouting player sees through it | M3 | M4 security pass |
+| Plan board and day HUD driven by tests and captures only, never by a real mouse | M3 | Eyes-on at the M3 gate |
+| A customer skips a stop when his shortest path crosses a locked door, even with a detour | M3 | Doors as NavMesh links (M4 search) |
 | Camera sweep phase reads the global clock | M1 | Seeded phase with M9 replay seeds |
 | Light leaks through door-leaf gaps | M1 | M6 art (frames, rebates) |
-| HUD verified by code review only | M1 | Eyes-on at the M1 gate |
+| HUD seen only through `-smoke` captures of a built player | M1 | Eyes-on at the gate reviews |

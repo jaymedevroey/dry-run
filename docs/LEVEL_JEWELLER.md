@@ -90,7 +90,8 @@ any lock with keyLevel <= N at once. Tier 3 opens with the drill (45 s) or the s
 | Stair, Staff Room, Consultation, Utility doors | none | | | Always open |
 
 The four entries are mechanical locks: locked from outside, opened by hand from inside, so any of them is a free
-way out. Card locks hold from both sides.
+way out. Card locks hold from both sides. Staff lock the front and back door when the shop closes; nobody checks the
+roof hatch or the basement window, so either one unlatched from inside by day is an open entry at night.
 
 | Key | Where | Level |
 | --- | --- | --- |

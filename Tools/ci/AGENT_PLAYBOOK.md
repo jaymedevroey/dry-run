@@ -61,11 +61,13 @@ A level change needs a rebuild before tests see it. Runtime-only changes do not.
 1. Compile check clean, full PlayMode suite green in your worktree.
 2. Do not commit generated assets: `git -C $wt checkout -- Assets/_Project/Scenes Assets/_Project/Materials`, and add
    only the folders you own (code, tests, docs and their `.meta` files).
-3. Commit: imperative subject starting with the ticket ids. The message ends with exactly:
+3. Commit: imperative subject starting with the ticket ids. The message ends with the Co-Authored-By line your own
+   session names for the model doing the work, then:
    ```
-   Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
    Claude-Session: https://claude.ai/code/session_01QMf1PdspygVhSYb9cPtksy
    ```
+   Write the message file without a byte order mark, or the subject starts with an invisible character:
+   `[IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding $false))`. Never `Set-Content -Encoding UTF8`.
 4. `git -C $wt push -u origin <branch>`, then `gh pr create --repo jaymedevroey/dry-run --base <integration branch> --head <branch>`.
    The body lists changes, tests and results, `Refs #<tickets>`, and ends with:
    ```

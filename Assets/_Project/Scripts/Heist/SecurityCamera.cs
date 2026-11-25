@@ -43,7 +43,8 @@ namespace DryRun.Heist
                 return;
             }
 
-            beam.enabled = heist.PowerOn;
+            // The beam is a night read of the view cone; with the shop lights on it would only wash the room out.
+            beam.enabled = heist.PowerOn && Session.Phase == LevelPhase.Night;
             if (!heist.PowerOn || heist.Current == HeistState.Phase.Ended)
             {
                 Meter = 0f;

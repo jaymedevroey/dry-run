@@ -283,6 +283,7 @@ namespace DryRun.EditorTools
                 }
 
                 padlock.oneSided = true;
+                padlock.checkedAtClosing = door != null;   // staff lock the doors when they leave; not the hatch or the window
                 padlock.insidePoint = roomA == row.inside ? a : b;
                 padlock.outsidePoint = roomA == row.inside ? b : a;
             }
