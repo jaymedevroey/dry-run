@@ -27,15 +27,19 @@ namespace DryRun.Heist
         public int Laps { get; private set; }
 
         NavMeshAgent agent;
+        AgentWalker walker;
         HeistState heist;
-        Door opened;
         Door closeDoor;
         Vector3 interest;
         int index;
         float wait;
         float repath;
 
-        void Awake() => agent = GetComponent<NavMeshAgent>();
+        void Awake()
+        {
+            agent = GetComponent<NavMeshAgent>();
+            walker = new AgentWalker(agent);
+        }
 
         void OnEnable()
         {
@@ -83,7 +87,8 @@ namespace DryRun.Heist
                 Tick();
             }
 
-            HandleDoors();
+            // The night guard holds every key: he opens any door on his way.
+            agent.isStopped = walker.UseDoors(Current == State.Chase);
         }
 
         public void Investigate(Vector3 position) => InvestigateAt(position, null);
@@ -199,48 +204,12 @@ namespace DryRun.Heist
             if (distance <= (muffled ? radius * 0.6f : radius)) Investigate(position);
         }
 
-        // Guards open the door in front of them, wait for it, and close it again once they are through.
-        void HandleDoors()
-        {
-            bool waiting = false;
-            Vector3 heading = agent.steeringTarget - transform.position;
-            heading.y = 0f;
-
-            if (agent.hasPath && heading.sqrMagnitude > 0.01f &&
-                Physics.Raycast(transform.position + Vector3.up, heading.normalized, out RaycastHit hit, 1.1f,
-                    Sight.Mask, QueryTriggerInteraction.Collide))
-            {
-                Door door = hit.collider.GetComponentInParent<Door>();
-                if (door != null && door.swingAway)
-                {
-                    if (!door.IsOpen)
-                    {
-                        if (opened != null && opened != door) opened.Close();
-                        door.Open(transform.position);
-                        opened = door;
-                        WorldState.Ensure().MarkAiOpened(door);
-                    }
-
-                    waiting = door.IsMoving;
-                }
-            }
-
-            if (opened != null && !opened.IsMoving && Current != State.Chase &&
-                Vector3.Distance(transform.position, opened.DoorwayCenter) > 1.6f)
-            {
-                if (opened.Close()) opened = null;
-            }
-
-            agent.isStopped = waiting;
-        }
-
         void GoTo(Vector3 position, float speed)
         {
             wait = 0f;
-            agent.speed = speed;
-            agent.SetDestination(position);
+            walker.GoTo(position, speed);
         }
 
-        bool Arrived() => !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.2f;
+        bool Arrived() => walker.Arrived();
     }
 }
