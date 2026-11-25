@@ -3,50 +3,28 @@
 Systemic first-person stealth heist. Recon the target, author the plan, execute it; the simulation decides whether it works. Working title.
 
 <!-- plan:start -->
-| Genre | Camera | Players | Engine | Platform | Scope | Release |
-| --- | --- | --- | --- | --- | --- | --- |
-| Systemic stealth heist | First person | 1 | Unity 6000.4 URP | Windows x64 | 3 levels, meta loop | Free demo, itch.io or Steam |
+![Status](docs/roadmap/status.svg)
 
-**Status:** pre-production. 7 of 105 features done. Next gate: **M1 First Playable**. Remaining: 68.25 ideal build days.
+**[Roadmap](#roadmap)** · **[Milestones](#milestones)** · **[Tickets](#tickets)** · **[Reference](#reference)** · **[GDD](docs/GDD.md)** · **[TDD](docs/TDD.md)**
 
-**Steer by id:** `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone closes on a signed-off gate build, not on merged code.
+## Roadmap
 
-## Pillars
+Click a milestone.
 
-| Pillar | Rule |
-| --- | --- |
-| **Your plan, not ours** | No scripted solutions. A plan is valid if the simulation allows it. |
-| **Information is the resource** | You only know what you observed or paid for. |
-| **Failure is a state, not a screen** | A blown plan escalates; it does not reset. |
+<p><a href="#m0"><img src="docs/roadmap/tile-M0.svg" width="25%" alt="M0 Tech Prototype"></a><a href="#m1"><img src="docs/roadmap/tile-M1.svg" width="25%" alt="M1 First Playable"></a><a href="#m2"><img src="docs/roadmap/tile-M2.svg" width="25%" alt="M2 Infiltration Toolkit"></a><a href="#m3"><img src="docs/roadmap/tile-M3.svg" width="25%" alt="M3 Recon and Planning"></a></p>
+<p><a href="#m4"><img src="docs/roadmap/tile-M4.svg" width="25%" alt="M4 Escalation and Failure"></a><a href="#m5"><img src="docs/roadmap/tile-M5.svg" width="25%" alt="M5 Meta Loop"></a><a href="#m6"><img src="docs/roadmap/tile-M6.svg" width="25%" alt="M6 Vertical Slice"></a><a href="#m7"><img src="docs/roadmap/tile-M7.svg" width="25%" alt="M7 L2 Private Bank"></a></p>
+<p><a href="#m8"><img src="docs/roadmap/tile-M8.svg" width="25%" alt="M8 L3 Auction House"></a><a href="#m9"><img src="docs/roadmap/tile-M9.svg" width="25%" alt="M9 Alpha"></a><a href="#m10"><img src="docs/roadmap/tile-M10.svg" width="25%" alt="M10 Beta"></a><a href="#m11"><img src="docs/roadmap/tile-M11.svg" width="25%" alt="M11 Release"></a></p>
 
-## Production roadmap
+Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone closes on a signed-off gate build.
 
-![Production roadmap](docs/roadmap/production.svg)
+## Milestones
 
-| ID | Milestone | Gate | Exit criterion | Days | Status | Gate ticket |
-| --- | --- | --- | --- | ---: | --- | --- |
-| M0 | [Tech Prototype](#m0-tech-prototype) |  | 12/12 PlayMode green; every room reachable through all 4 entrances | 3.75 | Done | [#1](https://github.com/jaymedevroey/dry-run/issues/1) |
-| M1 | [First Playable](#m1-first-playable) | First Playable | Core loop completable 2+ ways on L1; every failure attributable to player error | 4.25 | Next | [#2](https://github.com/jaymedevroey/dry-run/issues/2) |
-| M2 | [Infiltration Toolkit](#m2-infiltration-toolkit) |  | Every locked target solvable 2+ ways; no dominant tool | 5.5 | Planned | [#3](https://github.com/jaymedevroey/dry-run/issues/3) |
-| M3 | [Recon and Planning](#m3-recon-and-planning) |  | Day intel matches night state; plan parameters drive the mission | 5.75 | Planned | [#4](https://github.com/jaymedevroey/dry-run/issues/4) |
-| M4 | [Escalation and Failure](#m4-escalation-and-failure) |  | Alarm raised at any of 5 probe points is still escapable with a partial take | 4.5 | Planned | [#5](https://github.com/jaymedevroey/dry-run/issues/5) |
-| M5 | [Meta Loop](#m5-meta-loop) |  | 20-run economy sim shows no dominant purchase; save and load round-trip | 4.75 | Planned | [#6](https://github.com/jaymedevroey/dry-run/issues/6) |
-| M6 | [Vertical Slice](#m6-vertical-slice) | Greenlight | L1 at ship quality (art, audio, UI) at 60 fps on min spec; production approved | 12 | Planned | [#7](https://github.com/jaymedevroey/dry-run/issues/7) |
-| M7 | [L2 Private Bank](#m7-l2-private-bank) |  | L2 solvable 3+ ways; regression green | 8.25 | Planned | [#8](https://github.com/jaymedevroey/dry-run/issues/8) |
-| M8 | [L3 Auction House](#m8-l3-auction-house) |  | Full run hideout to debrief on L3; regression green | 8 | Planned | [#9](https://github.com/jaymedevroey/dry-run/issues/9) |
-| M9 | [Alpha](#m9-alpha) | Alpha | Feature complete: every flow reachable from the front end; no placeholder UI | 6.25 | Planned | [#10](https://github.com/jaymedevroey/dry-run/issues/10) |
-| M10 | [Beta](#m10-beta) | Beta | Content complete: zero S1/S2; 60 fps on min spec; FTUE passes unaided | 6 | Planned | [#11](https://github.com/jaymedevroey/dry-run/issues/11) |
-| M11 | [Release](#m11-release) | Gold | Gold build live on the store; RC smoke passed on a clean machine | 3 | Planned | [#12](https://github.com/jaymedevroey/dry-run/issues/12) |
+<a name="m0"></a>
+<details>
+<summary><b>M0 Tech Prototype</b> · Done · 3.75 d · 7 features</summary>
 
-![Effort by discipline](docs/roadmap/effort.svg)
-
-## Feature breakdown
-
-One ticket per row. Disciplines: DES design, ENG engineering, AI, LD level design, ART, AUD audio, UI, QA, OPS build and release.
-
-### M0 Tech Prototype
-
-Done · 3.75 d · exit: 12/12 PlayMode green; every room reachable through all 4 entrances
+**Exit:** 12/12 PlayMode green; every room reachable through all 4 entrances  
+**Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M0+Tech+Prototype%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M0+Tech+Prototype%22) · gate [#1](https://github.com/jaymedevroey/dry-run/issues/1)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
 | --- | --- | --- | ---: | --- | --- |
@@ -58,9 +36,14 @@ Done · 3.75 d · exit: 12/12 PlayMode green; every room reachable through all 4
 | M0.06 | QA | PlayMode harness: input-driven bot, reachability suite | 0.75 | 4 entrance tours assert door state | [#18](https://github.com/jaymedevroey/dry-run/issues/18) |
 | M0.07 | OPS | Batch commands: build level, run tests, capture snapshots | 0.25 | Headless, exit code 0 | [#19](https://github.com/jaymedevroey/dry-run/issues/19) |
 
-### M1 First Playable
+</details>
 
-Next · 4.25 d · exit: Core loop completable 2+ ways on L1; every failure attributable to player error
+<a name="m1"></a>
+<details open>
+<summary><b>M1 First Playable</b> · Next · 4.25 d · 12 features · gate: First Playable</summary>
+
+**Exit:** Core loop completable 2+ ways on L1; every failure attributable to player error  
+**Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M1+First+Playable%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M1+First+Playable%22) · gate [#2](https://github.com/jaymedevroey/dry-run/issues/2)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
 | --- | --- | --- | ---: | --- | --- |
@@ -77,9 +60,14 @@ Next · 4.25 d · exit: Core loop completable 2+ ways on L1; every failure attri
 | M1.11 | QA | AI and heist PlayMode suite | 0.5 | Perception, hearing, power, win, lose | [#30](https://github.com/jaymedevroey/dry-run/issues/30) |
 | M1.12 | OPS | Gate build: tagged Windows player as a GitHub release | 0.25 | v0.1.0 runs on a clean machine | [#31](https://github.com/jaymedevroey/dry-run/issues/31) |
 
-### M2 Infiltration Toolkit
+</details>
 
-Planned · 5.5 d · exit: Every locked target solvable 2+ ways; no dominant tool
+<a name="m2"></a>
+<details>
+<summary><b>M2 Infiltration Toolkit</b> · Planned · 5.5 d · 12 features</summary>
+
+**Exit:** Every locked target solvable 2+ ways; no dominant tool  
+**Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M2+Infiltration+Toolkit%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M2+Infiltration+Toolkit%22) · gate [#3](https://github.com/jaymedevroey/dry-run/issues/3)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
 | --- | --- | --- | ---: | --- | --- |
@@ -96,9 +84,14 @@ Planned · 5.5 d · exit: Every locked target solvable 2+ ways; no dominant tool
 | M2.11 | QA | Route solver: enumerates entry x tool sets against lock graph | 0.5 | CI fails on single-solution target | [#42](https://github.com/jaymedevroey/dry-run/issues/42) |
 | M2.12 | OPS | CI: GameCI build and PlayMode tests on pull request | 0.5 | Red PR cannot merge | [#43](https://github.com/jaymedevroey/dry-run/issues/43) |
 
-### M3 Recon and Planning
+</details>
 
-Planned · 5.75 d · exit: Day intel matches night state; plan parameters drive the mission
+<a name="m3"></a>
+<details>
+<summary><b>M3 Recon and Planning</b> · Planned · 5.75 d · 9 features</summary>
+
+**Exit:** Day intel matches night state; plan parameters drive the mission  
+**Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M3+Recon+and+Planning%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M3+Recon+and+Planning%22) · gate [#4](https://github.com/jaymedevroey/dry-run/issues/4)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
 | --- | --- | --- | ---: | --- | --- |
@@ -112,9 +105,14 @@ Planned · 5.75 d · exit: Day intel matches night state; plan parameters drive 
 | M3.08 | LD | L1 day pass: staff posts, customer flow, recon sightlines | 0.5 | Every security asset observable legitimately or by trespass | [#51](https://github.com/jaymedevroey/dry-run/issues/51) |
 | M3.09 | QA | Intel consistency: day observation equals night state | 0.25 | Zero mismatches | [#52](https://github.com/jaymedevroey/dry-run/issues/52) |
 
-### M4 Escalation and Failure
+</details>
 
-Planned · 4.5 d · exit: Alarm raised at any of 5 probe points is still escapable with a partial take
+<a name="m4"></a>
+<details>
+<summary><b>M4 Escalation and Failure</b> · Planned · 4.5 d · 9 features</summary>
+
+**Exit:** Alarm raised at any of 5 probe points is still escapable with a partial take  
+**Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M4+Escalation+and+Failure%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M4+Escalation+and+Failure%22) · gate [#5](https://github.com/jaymedevroey/dry-run/issues/5)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
 | --- | --- | --- | ---: | --- | --- |
@@ -128,9 +126,14 @@ Planned · 4.5 d · exit: Alarm raised at any of 5 probe points is still escapab
 | M4.08 | LD | L1 escape pass: exits valid under lockdown | 0.25 | 2+ exits per lockdown state | [#60](https://github.com/jaymedevroey/dry-run/issues/60) |
 | M4.09 | QA | Recovery suite: bot escapes from 5 alarm probe points | 0.5 | All escapable | [#61](https://github.com/jaymedevroey/dry-run/issues/61) |
 
-### M5 Meta Loop
+</details>
 
-Planned · 4.75 d · exit: 20-run economy sim shows no dominant purchase; save and load round-trip
+<a name="m5"></a>
+<details>
+<summary><b>M5 Meta Loop</b> · Planned · 4.75 d · 7 features</summary>
+
+**Exit:** 20-run economy sim shows no dominant purchase; save and load round-trip  
+**Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M5+Meta+Loop%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M5+Meta+Loop%22) · gate [#6](https://github.com/jaymedevroey/dry-run/issues/6)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
 | --- | --- | --- | ---: | --- | --- |
@@ -142,9 +145,14 @@ Planned · 4.75 d · exit: 20-run economy sim shows no dominant purchase; save a
 | M5.06 | DES | Heat: outcome-driven modifiers on later missions | 0.25 | Spec in GDD | [#67](https://github.com/jaymedevroey/dry-run/issues/67) |
 | M5.07 | QA | Economy simulation: scripted 20-run progressions | 0.5 | No purchase in >80% of optimal paths | [#68](https://github.com/jaymedevroey/dry-run/issues/68) |
 
-### M6 Vertical Slice
+</details>
 
-Planned · 12 d · exit: L1 at ship quality (art, audio, UI) at 60 fps on min spec; production approved
+<a name="m6"></a>
+<details>
+<summary><b>M6 Vertical Slice</b> · Planned · 12 d · 11 features · gate: Greenlight</summary>
+
+**Exit:** L1 at ship quality (art, audio, UI) at 60 fps on min spec; production approved  
+**Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M6+Vertical+Slice%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M6+Vertical+Slice%22) · gate [#7](https://github.com/jaymedevroey/dry-run/issues/7)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
 | --- | --- | --- | ---: | --- | --- |
@@ -160,9 +168,14 @@ Planned · 12 d · exit: L1 at ship quality (art, audio, UI) at 60 fps on min sp
 | M6.10 | ENG | Performance pass to budget | 0.5 | 16.6 ms on min spec | [#78](https://github.com/jaymedevroey/dry-run/issues/78) |
 | M6.11 | QA | Slice regression; capture footage | 0.5 | All suites green | [#79](https://github.com/jaymedevroey/dry-run/issues/79) |
 
-### M7 L2 Private Bank
+</details>
 
-Planned · 8.25 d · exit: L2 solvable 3+ ways; regression green
+<a name="m7"></a>
+<details>
+<summary><b>M7 L2 Private Bank</b> · Planned · 8.25 d · 9 features</summary>
+
+**Exit:** L2 solvable 3+ ways; regression green  
+**Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M7+L2+Private+Bank%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M7+L2+Private+Bank%22) · gate [#8](https://github.com/jaymedevroey/dry-run/issues/8)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
 | --- | --- | --- | ---: | --- | --- |
@@ -176,9 +189,14 @@ Planned · 8.25 d · exit: L2 solvable 3+ ways; regression green
 | M7.08 | AUD | Level audio pass | 0.5 | Zones and occlusion set | [#87](https://github.com/jaymedevroey/dry-run/issues/87) |
 | M7.09 | QA | Solvability and regression | 0.5 | Green | [#88](https://github.com/jaymedevroey/dry-run/issues/88) |
 
-### M8 L3 Auction House
+</details>
 
-Planned · 8 d · exit: Full run hideout to debrief on L3; regression green
+<a name="m8"></a>
+<details>
+<summary><b>M8 L3 Auction House</b> · Planned · 8 d · 8 features</summary>
+
+**Exit:** Full run hideout to debrief on L3; regression green  
+**Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M8+L3+Auction+House%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M8+L3+Auction+House%22) · gate [#9](https://github.com/jaymedevroey/dry-run/issues/9)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
 | --- | --- | --- | ---: | --- | --- |
@@ -191,9 +209,14 @@ Planned · 8 d · exit: Full run hideout to debrief on L3; regression green
 | M8.07 | AUD | Level audio pass | 0.5 | Zones and occlusion set | [#95](https://github.com/jaymedevroey/dry-run/issues/95) |
 | M8.08 | QA | Solvability and regression | 0.5 | Green | [#96](https://github.com/jaymedevroey/dry-run/issues/96) |
 
-### M9 Alpha
+</details>
 
-Planned · 6.25 d · exit: Feature complete: every flow reachable from the front end; no placeholder UI
+<a name="m9"></a>
+<details>
+<summary><b>M9 Alpha</b> · Planned · 6.25 d · 9 features · gate: Alpha</summary>
+
+**Exit:** Feature complete: every flow reachable from the front end; no placeholder UI  
+**Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M9+Alpha%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M9+Alpha%22) · gate [#10](https://github.com/jaymedevroey/dry-run/issues/10)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
 | --- | --- | --- | ---: | --- | --- |
@@ -207,9 +230,14 @@ Planned · 6.25 d · exit: Feature complete: every flow reachable from the front
 | M9.08 | OPS | Versioning, changelog, crash reporting | 0.5 | Crash produces a report | [#104](https://github.com/jaymedevroey/dry-run/issues/104) |
 | M9.09 | QA | Full-playthrough regression; backlog triage | 0.5 | Zero S1 | [#105](https://github.com/jaymedevroey/dry-run/issues/105) |
 
-### M10 Beta
+</details>
 
-Planned · 6 d · exit: Content complete: zero S1/S2; 60 fps on min spec; FTUE passes unaided
+<a name="m10"></a>
+<details>
+<summary><b>M10 Beta</b> · Planned · 6 d · 6 features · gate: Beta</summary>
+
+**Exit:** Content complete: zero S1/S2; 60 fps on min spec; FTUE passes unaided  
+**Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M10+Beta%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M10+Beta%22) · gate [#11](https://github.com/jaymedevroey/dry-run/issues/11)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
 | --- | --- | --- | ---: | --- | --- |
@@ -220,9 +248,14 @@ Planned · 6 d · exit: Content complete: zero S1/S2; 60 fps on min spec; FTUE p
 | M10.05 | ENG | String table, localisation-ready (EN shipped) | 0.5 | No hard-coded player text | [#110](https://github.com/jaymedevroey/dry-run/issues/110) |
 | M10.06 | OPS | Release hardening: IL2CPP, stripping, logs | 0.5 | Release config build green | [#111](https://github.com/jaymedevroey/dry-run/issues/111) |
 
-### M11 Release
+</details>
 
-Planned · 3 d · exit: Gold build live on the store; RC smoke passed on a clean machine
+<a name="m11"></a>
+<details>
+<summary><b>M11 Release</b> · Planned · 3 d · 6 features · gate: Gold</summary>
+
+**Exit:** Gold build live on the store; RC smoke passed on a clean machine  
+**Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M11+Release%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M11+Release%22) · gate [#12](https://github.com/jaymedevroey/dry-run/issues/12)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
 | --- | --- | --- | ---: | --- | --- |
@@ -233,15 +266,80 @@ Planned · 3 d · exit: Gold build live on the store; RC smoke passed on a clean
 | M11.05 | QA | RC smoke on a clean machine | 0.25 | Install, play L1, quit | [#116](https://github.com/jaymedevroey/dry-run/issues/116) |
 | M11.06 | OPS | Launch, feedback channel, day-one patch window | 0.25 | Patch pipeline rehearsed | [#117](https://github.com/jaymedevroey/dry-run/issues/117) |
 
-## Core loop
+</details>
+
+## Tickets
+
+| View | Filter |
+| --- | --- |
+| State | [Open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen) · [Closed](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aclosed) · [Gates](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+label%3Agate) |
+| Discipline | [Design](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+label%3ADES) · [Engineering](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+label%3AENG) · [AI](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+label%3AAI) · [Level design](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+label%3ALD) · [Art](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+label%3AART) · [Audio](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+label%3AAUD) · [UI](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+label%3AUI) · [QA](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+label%3AQA) · [Build and release](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+label%3AOPS) |
+| Milestones | [Progress per milestone](https://github.com/jaymedevroey/dry-run/milestones) |
+
+## Reference
+
+<details>
+<summary><b>Pillars and scope</b></summary>
+
+| Pillar | Rule |
+| --- | --- |
+| **Your plan, not ours** | No scripted solutions. A plan is valid if the simulation allows it. |
+| **Information is the resource** | You only know what you observed or paid for. |
+| **Failure is a state, not a screen** | A blown plan escalates; it does not reset. |
+
+| Scope | |
+| --- | --- |
+| **In** | Stealth, locks and tools, recon, planning, escalation, economy, crew abilities, 3 levels |
+| **Out** | Combat, takedowns, co-op, open world, procedural levels, controller support, localisation beyond EN |
+| **Cut line** | L3 Auction House, then crew abilities, then daytime NPC routines |
+
+| Genre | Camera | Players | Engine | Platform | Scope | Release |
+| --- | --- | --- | --- | --- | --- | --- |
+| Systemic stealth heist | First person | 1 | Unity 6000.4 URP | Windows x64 | 3 levels, meta loop | Free demo, itch.io or Steam |
+
+</details>
+
+<details>
+<summary><b>Effort by discipline</b></summary>
+
+![Effort by discipline](docs/roadmap/effort.svg)
+
+</details>
+
+<details>
+<summary><b>Core loop</b></summary>
 
 ![Core loop](docs/roadmap/loop.svg)
 
-## Systems
+</details>
 
-![Systems](docs/roadmap/systems.svg)
+<details>
+<summary><b>Systems and dependencies</b></summary>
 
-## Definition of done
+| Player | World | Ai | Mission | Meta |
+| --- | --- | --- | --- | --- |
+| Locomotion, crouch `M0` | Doors, traversal links `M0` | Perception, hearing `M1` | Heist state, objectives `M1` | Economy `M5` |
+| Noise emission `M1` | Power grid `M1` | Guard FSM `M1` | Day and night states `M3` | Persistence `M5` |
+| Inventory, loadout `M2` | Locks, keys `M2` | World-state awareness `M2` | Intel model `M3` | Shop, unlocks `M5` |
+| Carryables, encumbrance `M2` | Safe, vault `M2` | Civilians, staff `M3` | Plan board `M3` | Crew abilities `M5` |
+| Hiding, LOS break `M4` | Lockdown `M4` | Search, police `M4` | Alert ladder `M4` | Scoring, seeds `M9` |
+|  | Sensors, vents `M7` | Operator, radio `M7` | Event schedule `M8` | Front end, FTUE `M9` |
+
+| From | To | Contract |
+| --- | --- | --- |
+| Noise | AI | Emitters publish events; hearing attenuates by occlusion |
+| Perception | Alert | Suspicion accumulator drives the alert ladder |
+| Power | Security | Cameras, sensors and maglocks read the grid |
+| Tools | Locks | Time and noise per tool per tier |
+| Intel | Plan | Plan board renders observed entities only |
+| Alert | Police | Staged response on timers |
+| Crew | Systems | One system modifier each, paid by cut |
+| Load | Player | Encumbrance scales speed and noise |
+
+</details>
+
+<details>
+<summary><b>Definition of done</b></summary>
 
 | Level | Done means |
 | --- | --- |
@@ -250,7 +348,10 @@ Planned · 3 d · exit: Gold build live on the store; RC smoke passed on a clean
 | Milestone | All features done; exit criterion met; tagged build released; gate signed off by Jayme |
 | Bug severity | S1 crash or blocker, S2 major, S3 minor, S4 polish. Alpha: zero S1. Beta: zero S1 and S2 |
 
-## Risk register
+</details>
+
+<details>
+<summary><b>Risk register</b></summary>
 
 | Risk | Likelihood | Impact | Mitigation |
 | --- | :---: | :---: | --- |
@@ -262,26 +363,10 @@ Planned · 3 d · exit: Gold build live on the store; RC smoke passed on a clean
 | Asset licences and AI disclosure | L | M | Licence audit per asset; credits file from M6 |
 | Unity licence and CI | L | L | Local batch pipeline remains the fallback |
 
-## Scope
-
-| | |
-| --- | --- |
-| **In** | Stealth, locks and tools, recon, planning, escalation, economy, crew abilities, 3 levels |
-| **Out** | Combat, takedowns, co-op, open world, procedural levels, controller support, localisation beyond EN |
-| **Cut line** | L3 Auction House, then crew abilities, then daytime NPC routines |
+</details>
 <!-- plan:end -->
-
-## Documents
-
-| Document | Contents |
-| --- | --- |
-| [docs/GDD.md](docs/GDD.md) | Game design: verbs, systems, tuning tables, metrics |
-| [docs/TDD.md](docs/TDD.md) | Technical design: architecture, AI, pipeline, budgets, test strategy |
-| [docs/LEVEL_JEWELLER.md](docs/LEVEL_JEWELLER.md) | L1 references, layout, security layers |
-| [CLAUDE.md](CLAUDE.md) | Working agreement and repository rules |
-| [tasks/lessons.md](tasks/lessons.md) | Post-mortem rules |
-
-## Build and run
+<details>
+<summary><b>Build and run</b></summary>
 
 | Task | Command (Unity `6000.4.8f1`, editor closed) |
 | --- | --- |
@@ -292,3 +377,18 @@ Planned · 3 d · exit: Gold build live on the store; RC smoke passed on a clean
 | Regenerate plan | `python Tools/roadmap/build.py` |
 
 Input: WASD by physical key (ZQSD on AZERTY), mouse look, Shift sprint, Ctrl or C crouch, E interact, Esc release cursor.
+
+</details>
+
+<details>
+<summary><b>Documents</b></summary>
+
+| Document | Contents |
+| --- | --- |
+| [docs/GDD.md](docs/GDD.md) | Game design: verbs, systems, tuning tables, metrics |
+| [docs/TDD.md](docs/TDD.md) | Technical design: architecture, AI, pipeline, budgets, test strategy |
+| [docs/LEVEL_JEWELLER.md](docs/LEVEL_JEWELLER.md) | L1 references, layout, security layers |
+| [CLAUDE.md](CLAUDE.md) | Working agreement and repository rules |
+| [tasks/lessons.md](tasks/lessons.md) | Post-mortem rules |
+
+</details>
