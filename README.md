@@ -5,7 +5,7 @@ Systemic first-person stealth heist. Recon the target, author the plan, execute 
 <!-- plan:start -->
 ![Status](docs/roadmap/status.svg)
 
-**Latest build:** [v0.1.0](https://github.com/jaymedevroey/dry-run/releases/tag/v0.1.0) M1 First Playable gate build · [all releases](https://github.com/jaymedevroey/dry-run/releases)
+**Latest build:** [v0.2.0](https://github.com/jaymedevroey/dry-run/releases/tag/v0.2.0) M2 Infiltration Toolkit gate build · [all releases](https://github.com/jaymedevroey/dry-run/releases)
 
 **[Roadmap](#roadmap)** · **[Milestones](#milestones)** · **[Tickets](#tickets)** · **[Reference](#reference)** · **[GDD](docs/GDD.md)** · **[TDD](docs/TDD.md)**
 
@@ -67,16 +67,16 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 
 <a name="m2"></a>
 <details>
-<summary><b>M2 Infiltration Toolkit</b> · In progress · 5.5 d · 12 features</summary>
+<summary><b>M2 Infiltration Toolkit</b> · At gate · 5.5 d · 12 features</summary>
 
 **Exit:** Every locked target solvable 2+ ways; no dominant tool  
-**Note:** All four work packages merged on feature/M2-toolkit: player (#122), awareness (#123), locks (#124), level (#125). Integration pass and gate build in progress.  
+**Note:** Gate build v0.2.0: 85 of 85 PlayMode, route solver clean, three solver routes played end to end. Open: M2.12 CI needs the Unity licence as repository secrets. Gate review pending.  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M2+Infiltration+Toolkit%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M2+Infiltration+Toolkit%22) · gate [#3](https://github.com/jaymedevroey/dry-run/issues/3)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
 | --- | --- | --- | ---: | --- | --- |
 | M2.01 | DES | Lock tiers and tool matrix: time, noise, slot cost per tool per tier | 0.25 | Table in GDD; no strictly dominated row | [#32](https://github.com/jaymedevroey/dry-run/issues/32) |
-| M2.02 | ENG | Lock component: tier, state, keyed access | 0.5 | Blocks door and AI path costs | [#33](https://github.com/jaymedevroey/dry-run/issues/33) |
+| M2.02 | ENG | Lock component: tier, state, keyed access | 0.5 | Blocks the player by lock type: mechanical from outside, card from both sides; guards carry keys | [#33](https://github.com/jaymedevroey/dry-run/issues/33) |
 | M2.03 | ENG | Tools: lock pick, crowbar, drill, glass cutter as timed interactions | 1 | Each emits its noise profile | [#34](https://github.com/jaymedevroey/dry-run/issues/34) |
 | M2.04 | ENG | Inventory and loadout: slot budget, equip, use input | 0.5 | Over-budget loadout rejected | [#35](https://github.com/jaymedevroey/dry-run/issues/35) |
 | M2.05 | ENG | Carryables: loot bags, encumbrance to speed and noise | 0.5 | Speed curve matches GDD | [#36](https://github.com/jaymedevroey/dry-run/issues/36) |
@@ -84,7 +84,7 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | M2.07 | ENG | Safe: drill progress or code entry; code discoverable in level | 0.5 | Both paths open it | [#38](https://github.com/jaymedevroey/dry-run/issues/38) |
 | M2.08 | AI | World-state awareness: open doors, missing items, forced locks | 0.5 | Triggers Investigate | [#39](https://github.com/jaymedevroey/dry-run/issues/39) |
 | M2.09 | LD | L1 lock pass: tier per door, key placement, alternate routes | 0.25 | Solver finds 2+ routes per target | [#40](https://github.com/jaymedevroey/dry-run/issues/40) |
-| M2.10 | UI | Interaction progress, loadout HUD | 0.25 | Cancelable; shows noise state | [#41](https://github.com/jaymedevroey/dry-run/issues/41) |
+| M2.10 | UI | Interaction progress, loadout HUD | 0.25 | Cancelable; shows how far the tool is heard | [#41](https://github.com/jaymedevroey/dry-run/issues/41) |
 | M2.11 | QA | Route solver: enumerates entry x tool sets against lock graph | 0.5 | CI fails on single-solution target | [#42](https://github.com/jaymedevroey/dry-run/issues/42) |
 | M2.12 | OPS | CI: GameCI build and PlayMode tests on pull request | 0.5 | Red PR cannot merge | [#43](https://github.com/jaymedevroey/dry-run/issues/43) |
 

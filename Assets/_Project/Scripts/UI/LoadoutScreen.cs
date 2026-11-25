@@ -21,9 +21,9 @@ namespace DryRun.UI
         static readonly Dictionary<ToolId, string> Descriptions = new Dictionary<ToolId, string>
         {
             { ToolId.LockPick, "Opens tier 1 and 2 locks, slowly and almost silently." },
-            { ToolId.Crowbar, "Forces tier 1 and 2 locks and glazing fast. Very loud." },
-            { ToolId.Drill, "The only way into a tier 3 safe. 45 s of continuous noise." },
-            { ToolId.GlassCutter, "Cuts through glazing quietly. Takes 8 s." },
+            { ToolId.Crowbar, "Forces tier 1 and 2 locks and glazing fast. Very loud, and the damage shows." },
+            { ToolId.Drill, "The only way into a tier 3 safe without the code. 45 s of continuous noise." },
+            { ToolId.GlassCutter, "Cuts through glazing quietly in 8 s. The hole stays behind." },
         };
 
         void Start()
@@ -101,6 +101,9 @@ namespace DryRun.UI
 
             if (GUI.Button(new Rect(left + 200f, rowY + 24f, 200f, 52f), "Start", button)) Begin();
         }
+
+        // The Start button. Public for automated runs that have no mouse.
+        public void Confirm() => Begin();
 
         void Begin()
         {

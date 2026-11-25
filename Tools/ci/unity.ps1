@@ -5,11 +5,15 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File Tools\ci\unity.ps1 -Arguments "-quit -executeMethod X -logFile build.log"
 #
 # Prints "pid: <n> exited: <bool> code: <n>". Not exited after -Wait seconds: poll with Get-Process -Id <pid>.
+#
+# A built player, windowed and rendering, for the smoke capture of the loadout screen and HUD:
+#   ... -File Tools\ci\unity.ps1 -Raw -Unity Builds\Windows\DryRun.exe -Arguments "-screen-fullscreen 0 -screen-width 1280 -screen-height 720 -smoke <folder>"
 param(
     [Parameter(Mandatory = $true)][string]$Arguments,
     [string]$Project = '',
     [string]$Unity = 'C:\Program Files\Unity\Hub\Editor\6000.4.8f1\Editor\Unity.exe',
-    [int]$Wait = 100
+    [int]$Wait = 100,
+    [switch]$Raw    # pass -Arguments as they are: for a built player, which must not get -batchmode
 )
 
 if (-not $Project) { $Project = (Resolve-Path (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) '..\..')).Path }
@@ -71,7 +75,8 @@ public static class HiddenDesktop
 }
 "@
 
-$id = [HiddenDesktop]::Start($Unity, "-batchmode -projectPath `"$Project`" $Arguments", 'DryRunCI')
+if (-not $Raw) { $Arguments = "-batchmode -projectPath `"$Project`" $Arguments" }
+$id = [HiddenDesktop]::Start($Unity, $Arguments, 'DryRunCI')
 $process = Get-Process -Id $id
 $null = $process.Handle   # keeps the exit code readable after the process ends
 $deadline = (Get-Date).AddSeconds($Wait)

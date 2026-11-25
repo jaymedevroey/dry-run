@@ -93,15 +93,23 @@ namespace DryRun.UI
             }
         }
 
-        // Hold progress under the crosshair prompt. Release or look away to cancel.
+        // Hold progress under the crosshair prompt, and how far the work carries. Release or look away to cancel.
+        // The interactable owns the whole prompt text ("Hold E: Lock pick (6 s)").
         void DrawHold(float x, float y)
         {
             if (string.IsNullOrEmpty(interactor.HoldPrompt)) return;
-            GUI.Label(new Rect(x - 300f, y + 74f, 600f, 30f), "Hold [E] " + interactor.HoldPrompt, centered);
+            GUI.Label(new Rect(x - 300f, y + 74f, 600f, 30f), interactor.HoldPrompt, centered);
             var bar = new Rect(x - 120f, y + 108f, 240f, 12f);
             Fill(bar, new Color(0f, 0f, 0f, 0.6f));
             if (interactor.IsHolding)
                 Fill(new Rect(bar.x, bar.y, bar.width * interactor.HoldProgress, bar.height), new Color(0.95f, 0.8f, 0.2f));
+
+            ToolDef tool = inventory != null ? inventory.Equipped : null;
+            if (tool == null) return;
+            string reach = tool.noiseRadius.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+            GUI.Label(new Rect(x - 300f, y + 124f, 600f, 26f),
+                tool.continuousNoise ? $"Heard within {reach} m while you work" : $"One burst heard within {reach} m when it gives",
+                centered);
         }
 
         // Bottom centre: one cell per loadout slot, the equipped tool highlighted.
