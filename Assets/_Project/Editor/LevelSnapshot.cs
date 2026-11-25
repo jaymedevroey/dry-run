@@ -32,6 +32,10 @@ namespace DryRun.EditorTools
             Shot("workshop", new Vector3(5.7f, 1.65f, 7.4f), new Vector3(8f, 60f, 0f));
             Shot("strong_room", new Vector3(7.6f, 1.65f, 11.8f), new Vector3(10f, 50f, 0f));
             Shot("staff_room", new Vector3(3.1f, 1.65f, 13.6f), new Vector3(-12f, -110f, 0f));
+            Shot("lock_staff_card", new Vector3(2.0f, 1.65f, 13.6f), new Vector3(30f, 180f, 0f));
+            Shot("lock_office_note", new Vector3(2.2f, 1.65f, 11.3f), new Vector3(28f, 270f, 0f));
+            Shot("lock_safe", new Vector3(7.6f, 1.65f, 12.3f), new Vector3(20f, 52f, 0f));
+            Shot("lock_safe_front", new Vector3(8.2f, 1.65f, 12.1f), new Vector3(25f, 20f, 0f));
             Shot("stairs_down", new Vector3(6f, 1.65f, 13.7f), new Vector3(35f, 180f, 0f));
             Shot("basement_storage", new Vector3(9.5f, -0.95f, 9f), new Vector3(8f, -125f, 0f));
             Shot("basement_utility", new Vector3(7.2f, -0.95f, 10f), new Vector3(0f, 25f, 0f));
@@ -85,6 +89,9 @@ namespace DryRun.EditorTools
             Shot("night_guard_corridor_back", new Vector3(4.4f, 1.65f, 13.2f), new Vector3(0f, 180f, 0f));
             guard.transform.SetPositionAndRotation(new Vector3(5f, 0f, 1.4f), Quaternion.identity);
             Shot("night_guard_showroom", new Vector3(8.5f, 1.65f, 0.6f), new Vector3(2f, -30f, 0f));
+            guard.transform.SetPositionAndRotation(new Vector3(4.4f, 0f, 10.5f), Quaternion.identity);
+            Shot("lock_guard_belt", new Vector3(4.4f, 1.5f, 9.3f), new Vector3(12f, 0f, 0f));
+            guard.transform.SetPositionAndRotation(new Vector3(5f, 0f, 1.4f), Quaternion.identity);
         }
 
         static void Sweep(SecurityCamera[] cameras, float s)

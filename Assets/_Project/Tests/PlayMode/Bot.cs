@@ -16,6 +16,7 @@ namespace DryRun.Tests
             InputFrame result = frame;
             frame.interact = false;
             frame.restart = false;
+            frame.equip = 0;
             return result;
         }
     }
@@ -134,6 +135,19 @@ namespace DryRun.Tests
             yield return null;
         }
 
+        // Aims at the handle and holds interact for the given time, then releases.
+        public IEnumerator Hold(Collider handle, float seconds)
+        {
+            Input.frame.move = Vector2.zero;
+            yield return null;
+            LookAt(handle.bounds.center);
+            yield return null;
+            Input.frame.interactHeld = true;
+            for (float t = 0f; t < seconds; t += Time.deltaTime) yield return null;
+            Input.frame.interactHeld = false;
+            yield return null;
+        }
+
         public IEnumerator Use(Collider handle)
         {
             yield return Interact(handle);
@@ -155,7 +169,7 @@ namespace DryRun.Tests
             for (float t = 0f; t < seconds; t += Time.deltaTime) yield return null;
         }
 
-        void LookAt(Vector3 point)
+        public void LookAt(Vector3 point)
         {
             Vector3 to = point - Player.EyePosition;
             Player.SetLook(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, -Mathf.Asin(to.y / to.magnitude) * Mathf.Rad2Deg);

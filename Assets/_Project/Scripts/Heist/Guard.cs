@@ -29,6 +29,7 @@ namespace DryRun.Heist
         NavMeshAgent agent;
         HeistState heist;
         Door opened;
+        Door closeDoor;
         Vector3 interest;
         int index;
         float wait;
@@ -78,26 +79,55 @@ namespace DryRun.Heist
             else
             {
                 if (visible && Meter >= 0.4f) Investigate(player.transform.position);
+                else NoticeWorld();
                 Tick();
             }
 
             HandleDoors();
         }
 
-        public void Investigate(Vector3 position)
+        public void Investigate(Vector3 position) => InvestigateAt(position, null);
+
+        void InvestigateAt(Vector3 position, Door doorToClose)
         {
             if (Current == State.Chase) return;
-            if (Current == State.Investigate && (position - interest).sqrMagnitude < 1f) return;
+            if (Current == State.Investigate && (position - interest).sqrMagnitude < 1f)
+            {
+                if (doorToClose != null) closeDoor = doorToClose;
+                return;
+            }
+
             if (!NavMesh.SamplePosition(position, out NavMeshHit hit, 2f, NavMesh.AllAreas)) return;
             Current = State.Investigate;
             interest = position;
+            closeDoor = doorToClose;
             GoTo(hit.position, investigateSpeed);
+        }
+
+        // Signs of a break-in: an open door that should be shut, a missing item, a forced lock.
+        void NoticeWorld()
+        {
+            if (heist.Current != HeistState.Phase.Stealth) return;
+            if (Current != State.Patrol && Current != State.Investigate) return;
+            if (!WorldState.Ensure().TryNotice(eye.position, eye.forward, fov, range, out WorldState.Anomaly anomaly)) return;
+
+            Vector3 spot = anomaly.point;
+            if (anomaly.door != null)
+            {
+                Vector3 away = transform.position - spot;
+                away.y = 0f;
+                if (away.sqrMagnitude > 0.01f) spot += away.normalized * 1.1f;
+            }
+
+            spot.y = transform.position.y;
+            InvestigateAt(spot, anomaly.kind == WorldState.Kind.OpenDoor ? anomaly.door : null);
         }
 
         public void OnPowerCut(Vector3 fuseBoxStand)
         {
             if (Current == State.Chase) return;
             Current = State.RestorePower;
+            closeDoor = null;
             GoTo(fuseBoxStand, investigateSpeed);
         }
 
@@ -121,6 +151,7 @@ namespace DryRun.Heist
                     GoTo(route[index], patrolSpeed);
                     break;
                 case State.Investigate:
+                    if (closeDoor != null && closeDoor.Close()) closeDoor = null;
                     if (wait >= searchTime) Resume();
                     break;
                 case State.RestorePower:
@@ -140,6 +171,7 @@ namespace DryRun.Heist
             }
 
             Current = State.Patrol;
+            closeDoor = null;
             GoTo(route[index], patrolSpeed);
         }
 
@@ -186,6 +218,7 @@ namespace DryRun.Heist
                         if (opened != null && opened != door) opened.Close();
                         door.Open(transform.position);
                         opened = door;
+                        WorldState.Ensure().MarkAiOpened(door);
                     }
 
                     waiting = door.IsMoving;

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using DryRun.Heist;
 using DryRun.Level;
 using DryRun.Player;
+using DryRun.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -31,6 +32,7 @@ namespace DryRun.Tests
             SceneManager.LoadScene("Jeweller");
             yield return null;
             yield return null;
+            TestWorld.UnlockAll();
             bot = new Bot(GameObject.Find("Player").GetComponent<FirstPersonController>());
             heist = HeistState.Instance;
             yield return null;
@@ -39,13 +41,36 @@ namespace DryRun.Tests
         [TearDown]
         public void TearDown() => Time.captureFramerate = 0;
 
+        // The scene starts on the keyboard source, so the loadout screen opens before a test can swap the input in.
+        [UnityTest]
+        public IEnumerator Loadout_Screen_Holds_The_Keyboard_Player_And_Yields_To_Scripted_Input()
+        {
+            SceneManager.LoadScene("Jeweller");
+            yield return null;
+            yield return null;
+            var player = GameObject.Find("Player").GetComponent<FirstPersonController>();
+            var screen = player.GetComponent<LoadoutScreen>();
+            Assert.IsTrue(screen.IsOpen, "Control: the loadout screen must open for the keyboard source");
+            Assert.IsTrue(player.Frozen, "The player must not move behind the loadout screen");
+
+            var scripted = new Bot(player);
+            yield return null;
+            Assert.IsFalse(screen.IsOpen, "A scripted source must close the loadout screen");
+            Assert.IsFalse(player.Frozen);
+
+            Vector3 start = player.transform.position;
+            scripted.Input.frame.move = Vector2.up;
+            yield return scripted.Wait(0.5f);
+            Assert.Greater(Vector3.Distance(start, player.transform.position), 0.5f, "The player must move once the screen is gone");
+        }
+
         [UnityTest]
         public IEnumerator Scene_Is_Wired_For_The_Heist()
         {
             Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
             Assert.AreEqual(45f, heist.policeSeconds, "GDD section 7: police timer is 45 s");
-            Assert.AreEqual(45500, heist.lootTotal, "GDD section 11: L1 take is 45,500");
-            Assert.AreEqual(6, LootItems().Count);
+            Assert.AreEqual(53500, heist.lootTotal, "GDD section 11: L1 take is 53,500");
+            Assert.AreEqual(7, LootItems().Count);
             int sum = 0;
             foreach (Loot loot in LootItems()) sum += loot.value;
             Assert.AreEqual(heist.lootTotal, sum);
@@ -200,7 +225,7 @@ namespace DryRun.Tests
             }
 
             Assert.AreEqual(heist.lootTotal, heist.Loot);
-            Assert.AreEqual(45500, heist.Loot);
+            Assert.AreEqual(53500, heist.Loot);
             foreach (Loot item in items) Assert.IsFalse(item.gameObject.activeSelf);
             Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
         }
@@ -234,7 +259,7 @@ namespace DryRun.Tests
             Assert.AreEqual(HeistState.Phase.Ended, heist.Current);
             Assert.IsTrue(heist.Won);
             StringAssert.Contains("€12,000", heist.Outcome);
-            StringAssert.Contains("€45,500", heist.Outcome);
+            StringAssert.Contains("€53,500", heist.Outcome);
             Assert.IsTrue(bot.Player.Frozen);
         }
 
@@ -384,12 +409,18 @@ namespace DryRun.Tests
             Assert.AreEqual(0, heist.Loot);
             Assert.IsFalse(heist.Won);
             Assert.IsTrue(heist.PowerOn);
-            Assert.AreEqual(6, LootItems().Count);
+            Assert.AreEqual(7, LootItems().Count);
+            TestWorld.UnlockAll();
             foreach (Loot item in LootItems()) Assert.IsTrue(item.gameObject.activeInHierarchy, item.label + " did not come back");
 
             FirstPersonController player = GameObject.Find("Player").GetComponent<FirstPersonController>();
-            Assert.IsFalse(player.Frozen);
             Assert.Less(Vector3.Distance(player.transform.position, JewellerSpawn), 0.5f);
+
+            // A restart goes back to the loadout, so the only freeze left is the screen's own.
+            Assert.IsTrue(player.GetComponent<LoadoutScreen>().IsOpen, "A restart must return to the loadout screen");
+            var fresh = new Bot(player);
+            yield return null;
+            Assert.IsFalse(player.Frozen, "The freeze of the ended run must not survive the restart");
         }
 
         static readonly Vector3 JewellerSpawn = new Vector3(5f, 0.02f, -3f);

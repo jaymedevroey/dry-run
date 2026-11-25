@@ -89,6 +89,25 @@ Every feature ships with a PlayMode test played by `Bot` through `ScriptedInput`
 | Version | `v0.<milestone>.<patch>`; gate builds tagged and published as GitHub releases |
 | Tickets | One issue per feature, GitHub milestone per production milestone, gate issue per milestone |
 
+## 8b. M2 contract
+
+Shared types land on the integration branch before the work packages start.
+
+| Type | File | Contract |
+| --- | --- | --- |
+| `ToolId`, `ToolDef`, `ToolCatalog` | `Heist/Tools.cs` | Tool data from GDD 8; `SlotBudget` 4 |
+| `Lock` | `Heist/Lock.cs` | `tier`, `keyLevel`, `glazing`, `oneSided` + `insidePoint`/`outsidePoint`, `IsLocked`, `WasForced`, `SecondsWith(tool)`, `OpensWithCard`, `OpensFromInside(position)`, `Unlock(forced)` |
+| `IHoldInteractable` | `Core/IHoldInteractable.cs` | `CanHold`, `HoldTick(progress)`, `HoldComplete` |
+| `Inventory` | `Player/Inventory.cs` | `SetLoadout`, `Equip(slot)`, `Equipped`, `KeyLevel`, `KnowsSafeCode`, `Load`, `SpeedMultiplier`, `StrideNoiseBonus` |
+| `InputFrame` | `Player/InputFrame.cs` | `interactHeld`, `equip` (1..4) |
+
+| Package | Tickets | Owns |
+| --- | --- | --- |
+| locks | M2.02 M2.03 M2.06 M2.07 | `Lock`, `Tools`, `Door`, `TraversalLink`, key card, safe, `LockTests` |
+| player | M2.04 M2.05 M2.10 | `Inventory`, `Interactor`, `InputFrame`, `FirstPersonController`, `Loot`, `Hud`, `InventoryTests` |
+| awareness | M2.08 | `Guard`, world-state types, `AwarenessTests` |
+| level | M2.09 M2.11 | `JewellerBuilder`, `EncounterAudit`, route solver, level docs |
+
 ## 9. Tooling
 
 Unity Profiler, Frame Debugger, Memory Profiler, Rendering Debugger, Test Runner, GameCI, `gh`, Git LFS, `Tools/roadmap` (plan generator), `Builds/compile-check.ps1` (Roslyn compile without editor licence).

@@ -62,11 +62,73 @@ is the only way into a room with loot. Cutting power (fuse box) switches the bea
 
 | Loot | Value | Where |
 | --- | --- | --- |
-| 3 jewellery trays | 12,000 each | Strong room shelf, 0.9 m board |
+| 3 jewellery trays | 12,000 each | In the safe: on its tray stand, in front of the door, hidden until it opens |
+| Gold bar case | 8,000 | Strong room shelf, 0.9 m board (no safe needed) |
 | 2 watch boxes | 4,000 each | Stockroom shelf, 0.9 m board |
 | Cash box | 1,500 | Office desk |
 
-Every item has a NavMesh point within the 2.5 m reach of a 1.65 m eye with a clear line.
+Total 53,500. Every item (and every card, the note and the safe front) has a NavMesh point within the 2.5 m reach
+of a 1.65 m eye with a clear line, and rests on something solid; the audit fails the build otherwise.
+
+## Locks (M2.09)
+
+Defined in `JewellerBuilder.LockTable`; tools and times from `ToolCatalog` (GDD section 8). A card of level N opens
+any lock with keyLevel <= N at once. Tier 3 opens with the drill (45 s) or the safe code.
+
+| Lock | Tier | keyLevel | Opens by hand from | Why |
+| --- | --- | --- | --- | --- |
+| Front Door | 2 | 0 | Showroom | Street entry, in camera view: slow with a pick, loud with a crowbar |
+| Back Door | 2 | 0 | Corridor | Alley entry, out of sight |
+| Roof Hatch (link) | 1 | 0 | Staff Room | Padlock; the ladder and roof are free |
+| Basement Window (link) | glazing | 0 | Utility | Cutter (8 s) or crowbar (1.5 s); never picked; either leaves visible damage |
+| Staff Door | 1 | 1 | | Showroom to staff area |
+| Office Door | 1 | 2 | | Manager's office: the guard's card, or a tool |
+| Workshop Door | 1 | 1 | | Gate to the secure wing |
+| Stockroom Door | 2 | 2 | | Secure wing |
+| Strong Room Door | 2 | 2 | | Secure wing |
+| Safe | 3 | 0 | | Drill or code |
+| Stair, Staff Room, Consultation, Utility doors | none | | | Always open |
+
+The four entries are mechanical locks: locked from outside, opened by hand from inside, so any of them is a free
+way out. Card locks hold from both sides.
+
+| Key | Where | Level |
+| --- | --- | --- |
+| Key card | Staff room kitchen counter (small pickup) | 1 |
+| Key card | On the guard's belt, at his back (`Pickpocket`, trigger sphere r 0.15 m at 1.0 m, Default layer, owned by the guard); lifted only from behind; he passes Showroom, Corridor, Workshop, Office | 2 |
+| Safe code note | Office desk, next to the cash box | opens the safe |
+
+The guard's card makes the quiet route: cutter through the basement window, then his card for the office (safe code,
+cash box), stockroom and strong room. Its price is the pickpocket, and the cut pane stays behind as visible damage.
+
+## Route solver (M2.11)
+
+`RouteSolver` runs inside `JewellerBuilder.Build` (after `SelfTest` on three hand-made graphs) and writes `Builds/routes.txt`.
+Graph: rooms and outside are nodes, doors and traversal links are gates (tier, keyLevel, glazing), cards, code and the
+guard's card are node contents. For each entry (front door, back door, hatch, window) and each subset of tools and
+pickups within the 4-slot budget it decides reachability, keeps minimal solutions (entry, tools needed, cards and code
+used) and prices them with Dijkstra over (location, pickups held, locks opened). The build fails if a target has fewer
+than 2 solutions differing in entry or tool set, or if one tool is in every solution of every target.
+
+| Target | Value | Solutions | Entries | Tool sets |
+| --- | ---: | ---: | ---: | ---: |
+| Cash box (office) | 1,500 | 9 | 4 | 4 |
+| Watch boxes (stockroom) | 8,000 | 9 | 4 | 4 |
+| Gold bar case (strong room) | 8,000 | 9 | 4 | 4 |
+| Jewellery trays (safe) | 36,000 | 13 | 4 | 6 |
+
+| Loadout | Take (of 53,500) |
+| --- | ---: |
+| none, drill | 0 |
+| glass cutter | 53,500 (needs the guard's card for everything past the window) |
+| pick, crowbar, or any combination with either | 53,500 |
+
+One-sided locks are directed edges in the graph: free from their inside node, a normal lock from the other.
+`RouteTests` plays three of these solutions from the street through real input and checks the solver's seconds
+(46.0 s pick via the roof, 15.5 s crowbar via the window) against the locks as built.
+
+Open balance question for the M2 gate: the crowbar alone takes everything in 15.5 s of lock time. Its price is a 12 m burst and
+visible damage on every lock it touches; whether that is price enough is a playtest call, not a solver result.
 
 | Cover (>= 1.2 m) | Pieces |
 | --- | --- |
@@ -79,5 +141,5 @@ range equal the `Sight` cone, so the lit area is the seen area.
 
 ## Not built yet
 
-Mantrap entry, roller shutters, locks, day cycle. Doors are all unlocked. Everything is grey boxes colour-coded by function:
+Mantrap entry, roller shutters, day cycle. Locks are in (see above) but a door only honours its lock once the locks package is integrated. Everything is grey boxes colour-coded by function:
 blue floor = public, tan = staff, red = secure, dark = basement, orange = doors, yellow = climbable.
