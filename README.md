@@ -92,7 +92,7 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 
 <a name="m3"></a>
 <details>
-<summary><b>M3 Recon and Planning</b> · In progress · 5.75 d · 9 features</summary>
+<summary><b>M3 Recon and Planning</b> · In progress · 6.25 d · 10 features</summary>
 
 **Exit:** Day intel matches night state; plan parameters drive the mission  
 **Note:** Contract and recon ruleset (M3.01) on feature/M3-recon. Work packages in flight: session, civilians, intel, planboard, level.  
@@ -109,14 +109,15 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | M3.07 | DES | Planning budget (pre-economy stub) | 0.25 | Cap enforced | [#50](https://github.com/jaymedevroey/dry-run/issues/50) |
 | M3.08 | LD | L1 day pass: staff posts, customer flow, recon sightlines | 0.5 | Every security asset observable legitimately or by trespass | [#51](https://github.com/jaymedevroey/dry-run/issues/51) |
 | M3.09 | QA | Intel consistency: day observation equals night state | 0.25 | Zero mismatches | [#52](https://github.com/jaymedevroey/dry-run/issues/52) |
+| M3.10 | ENG | Day preparations carry into the night: unlatched locks, taken cards, read codes | 0.5 | A lock unlatched by day is open at night | [#127](https://github.com/jaymedevroey/dry-run/issues/127) |
 
 </details>
 
 <a name="m4"></a>
 <details>
-<summary><b>M4 Escalation and Failure</b> · Planned · 4.5 d · 9 features</summary>
+<summary><b>M4 Escalation and Failure</b> · Planned · 6.5 d · 13 features</summary>
 
-**Exit:** Alarm raised at any of 5 probe points is still escapable with a partial take  
+**Exit:** Alarm at any of 5 probe points is still escapable with a partial take; no blind run takes over 25%  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M4+Escalation+and+Failure%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M4+Escalation+and+Failure%22) · gate [#5](https://github.com/jaymedevroey/dry-run/issues/5)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
@@ -130,6 +131,10 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | M4.07 | DES | Outcome model: partial payout, heat | 0.25 | Table in GDD | [#59](https://github.com/jaymedevroey/dry-run/issues/59) |
 | M4.08 | LD | L1 escape pass: exits valid under lockdown | 0.25 | 2+ exits per lockdown state | [#60](https://github.com/jaymedevroey/dry-run/issues/60) |
 | M4.09 | QA | Recovery suite: bot escapes from 5 alarm probe points | 0.5 | All escapable | [#61](https://github.com/jaymedevroey/dry-run/issues/61) |
+| M4.10 | ENG | Perimeter alarm: door contacts and glass-break sensors on a panel; code or power cut disarms | 0.75 | Forcing an armed entry raises the alarm; a disarmed one does not | [#128](https://github.com/jaymedevroey/dry-run/issues/128) |
+| M4.11 | LD | L1 security pass: armed entries, panel, smash-and-grab loot, sensor intel by day | 0.25 | No silent entry without a scouted fact | [#129](https://github.com/jaymedevroey/dry-run/issues/129) |
+| M4.12 | QA | Blind-run suite: naive runs without intel on every affordable loadout | 0.5 | Best blind run under 25% of the take; prepared routes take it all | [#130](https://github.com/jaymedevroey/dry-run/issues/130) |
+| M4.13 | QA | Route solver: approach classes (force, finesse, access, preparation, bypass) | 0.5 | 3+ classes per target; no quiet full take without scouted knowledge | [#131](https://github.com/jaymedevroey/dry-run/issues/131) |
 
 </details>
 
@@ -291,6 +296,8 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | **Your plan, not ours** | No scripted solutions. A plan is valid if the simulation allows it. |
 | **Information is the resource** | You only know what you observed or paid for. |
 | **Failure is a state, not a screen** | A blown plan escalates; it does not reset. |
+| **Many ways in, like the real thing** | Every obstacle yields to several kinds of approach: force, finesse, access, timing, preparation. |
+| **Unprepared means outmatched** | Without scouting and a plan the building wins; a blind run gets a fraction of the take at best. |
 
 | Scope | |
 | --- | --- |

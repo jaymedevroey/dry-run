@@ -56,3 +56,7 @@ Rules learned from corrections. Read these at the start of every session.
     one message: a cut pane is visible damage, a mechanical lock opens from inside, the office takes
     a card. Rule: when a rule is undecided, pick what a real building and a real guard would do, not
     what is cheapest to implement, and list the choice for sign-off before building on it.
+18. **A pillar needs a test that can fail (26-11-2026).** Jayme named the two things that make the game
+    good: many real ways in, and a building that beats an unprepared player. At v0.2.0 neither was
+    measured, and a blind crowbar run took everything. Rule: every pillar gets an automated check
+    (approach classes per target, blind-run cap) and a gate that fails without it.
