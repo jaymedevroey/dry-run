@@ -1,4 +1,5 @@
 using System.IO;
+using DryRun.Heist;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -37,7 +38,59 @@ namespace DryRun.EditorTools
             Shot("alley", new Vector3(13.5f, 1.65f, 17f), new Vector3(8f, -100f, 0f));
             Shot("alley_ladder", new Vector3(3.5f, 1.65f, 17f), new Vector3(-12f, -150f, 0f));
             Shot("roof", new Vector3(8.5f, 4.85f, 2f), new Vector3(15f, -35f, 0f));
+            Night(level);
             Debug.Log("[DryRun] Snapshots written to " + Folder);
+        }
+
+        // Beams and torch at night. Plans drop the moon so only the lights show; the head and eye views use the
+        // watcher's own fov, so the lit disc should touch the top and bottom of the frame.
+        static void Night(Transform level)
+        {
+            Light moon = GameObject.Find("Moon").GetComponent<Light>();
+            SecurityCamera[] cameras = level.GetComponentsInChildren<SecurityCamera>();
+            Guard guard = level.GetComponentInChildren<Guard>();
+
+            moon.enabled = false;
+            foreach (var phase in new[] { ("mid", 0f), ("west", -1f), ("east", 1f) })
+            {
+                Sweep(cameras, phase.Item2);
+                Plan("night_plan_" + phase.Item1, level, new Vector3(5f, 40f, 7f), 8.4f, "Ceilings", "Roof");
+            }
+
+            Sweep(cameras, 0f);
+            moon.enabled = true;
+
+            foreach (SecurityCamera cam in cameras)
+                foreach (float s in new[] { -1f, 1f })
+                {
+                    Sweep(cameras, s);
+                    Shot("night_head_" + cam.name.Replace("Camera ", "").Replace(' ', '_').ToLowerInvariant() + (s < 0 ? "_w" : "_e"),
+                        cam.head.position, cam.head.rotation.eulerAngles, 0f, cam.fov);
+                }
+
+            Sweep(cameras, 0f);
+            Shot("night_head_guard", guard.eye.position, guard.eye.rotation.eulerAngles, 0f, guard.fov);
+
+            Shot("night_showroom", new Vector3(0.9f, 1.65f, 0.9f), new Vector3(-4f, 55f, 0f));
+            Shot("night_showroom_east", new Vector3(9.3f, 1.65f, 0.7f), new Vector3(0f, -35f, 0f));
+            Shot("night_corridor", new Vector3(4.4f, 1.65f, 7.4f), new Vector3(-6f, 0f, 0f));
+            Shot("night_strong_room", new Vector3(8.35f, 1.65f, 11.8f), new Vector3(-8f, 33f, 0f));
+
+            Sweep(cameras, -1f);
+            Shot("night_leak_east", new Vector3(11.2f, 1.65f, 3.5f), new Vector3(10f, -90f, 0f));
+            Shot("night_leak_north", new Vector3(10.8f, 1.65f, 9f), new Vector3(5f, 0f, 0f));
+            Sweep(cameras, 0f);
+            guard.transform.SetPositionAndRotation(new Vector3(4.4f, 0f, 10.5f), Quaternion.Euler(0f, 0f, 0f));
+            Shot("night_guard_corridor", new Vector3(4.4f, 1.65f, 7.4f), new Vector3(0f, 0f, 0f));
+            Shot("night_guard_corridor_back", new Vector3(4.4f, 1.65f, 13.2f), new Vector3(0f, 180f, 0f));
+            guard.transform.SetPositionAndRotation(new Vector3(5f, 0f, 1.4f), Quaternion.identity);
+            Shot("night_guard_showroom", new Vector3(8.5f, 1.65f, 0.6f), new Vector3(2f, -30f, 0f));
+        }
+
+        static void Sweep(SecurityCamera[] cameras, float s)
+        {
+            foreach (SecurityCamera cam in cameras)
+                cam.head.rotation = Quaternion.Euler(cam.pitch, cam.baseYaw + s * cam.sweep, 0f);
         }
 
         static void Plan(string name, Transform level, Vector3 position, float size, params string[] hidden)
@@ -47,13 +100,13 @@ namespace DryRun.EditorTools
             foreach (string group in hidden) level.Find(group).gameObject.SetActive(true);
         }
 
-        static void Shot(string name, Vector3 position, Vector3 euler, float orthographicSize = 0f)
+        static void Shot(string name, Vector3 position, Vector3 euler, float orthographicSize = 0f, float fov = 75f)
         {
             const int width = 1280, height = 720;
             var holder = new GameObject("SnapshotCamera");
             var camera = holder.AddComponent<Camera>();
             camera.transform.SetPositionAndRotation(position, Quaternion.Euler(euler));
-            camera.fieldOfView = 75f;
+            camera.fieldOfView = fov;
             camera.nearClipPlane = 0.05f;
             camera.farClipPlane = 200f;
             camera.clearFlags = CameraClearFlags.SolidColor;

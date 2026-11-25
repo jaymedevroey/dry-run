@@ -179,6 +179,8 @@ namespace DryRun.EditorTools
 
             NavMeshData navMesh = BakeNavMesh(level, doors, traversals, loot, security, player.transform);
             CheckReachability(navMesh, roomVolumes, route, problems);
+            EncounterAudit.Run(navMesh, level, Doorways(rooms, openings, storeys), TraversalLinks, p => RoomName(rooms, p.y < -0.5f ? 0 : 1, p.x, p.z),
+                Spawn, route, problems);
 
             Directory.CreateDirectory("Builds");
             File.WriteAllLines("Builds/audit.txt", problems);
@@ -190,6 +192,46 @@ namespace DryRun.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log($"[DryRun] Jeweller built: {rooms.Count} rooms, {openings.Count} openings, audit clean.");
+        }
+
+        // Which way in each traversal leads, for the encounter audit's access graph.
+        static readonly List<EncounterAudit.Link> TraversalLinks = new List<EncounterAudit.Link>
+        {
+            new EncounterAudit.Link { name = "Side Passage", from = "Street", to = "Alley" },
+            new EncounterAudit.Link { name = "Roof Ladder", from = "Alley", to = "Roof" },
+            new EncounterAudit.Link { name = "Roof Hatch", from = "Roof", to = "Staff Room" },
+            new EncounterAudit.Link { name = "Basement Window", from = "Alley", to = "Utility" },
+            new EncounterAudit.Link { name = "Stairs", from = "Stairwell", to = "Basement Stairs" },
+        };
+
+        static string RoomName(List<Room> rooms, int storey, float x, float z)
+        {
+            foreach (Room room in rooms)
+                if (room.storey == storey && x > room.x0 && x < room.x1 && z > room.z0 && z < room.z1) return room.name;
+            if (z < 0f) return "Street";
+            if (z > 14f) return "Alley";
+            return "Side Passage";
+        }
+
+        static List<EncounterAudit.Doorway> Doorways(List<Room> rooms, List<Opening> openings, Storey[] storeys)
+        {
+            var doorways = new List<EncounterAudit.Doorway>();
+            foreach (Opening o in openings)
+            {
+                if (o.kind != Kind.Door && o.kind != Kind.Portal) continue;
+                float mid = (o.a + o.b) * 0.5f;
+                float y = storeys[o.storey].floorY;
+                Vector3 center = o.alongX ? V(mid, y, o.line) : V(o.line, y, mid);
+                Vector3 side = o.alongX ? V(0f, 0f, 0.6f) : V(0.6f, 0f, 0f);
+                doorways.Add(new EncounterAudit.Doorway
+                {
+                    name = o.name, center = center, across = side / 0.6f,
+                    from = RoomName(rooms, o.storey, (center - side).x, (center - side).z),
+                    to = RoomName(rooms, o.storey, (center + side).x, (center + side).z),
+                });
+            }
+
+            return doorways;
         }
 
         static Opening DoorAt(string name, int storey, bool alongX, float line, float center) => new Opening
@@ -397,18 +439,32 @@ namespace DryRun.EditorTools
             Box("Counter West", ground, V(0.6f, 0f, 1.5f), V(1.3f, 0.95f, 5.5f), prop);
             Box("Counter East", ground, V(8.7f, 0f, 1.5f), V(9.4f, 0.95f, 5.5f), prop);
             Box("Counter Till", ground, V(5.6f, 0f, 5.4f), V(9f, 0.95f, 6.1f), prop);
-            Box("Display Island", ground, V(4f, 0f, 2.8f), V(6f, 0.95f, 4f), prop);
+            Box("Display Island", ground, V(4f, 0f, 2.8f), V(6f, 1.3f, 4f), prop);
+            Box("Display Tower", ground, V(7f, 0f, 3.4f), V(7.6f, 1.5f, 4f), prop);
             Box("Consultation Table", ground, V(1.2f, 0f, 8.2f), V(2.3f, 0.75f, 9f), prop);
             Box("Office Desk", ground, V(0.4f, 0f, 10f), V(1.2f, 0.75f, 11.6f), prop);
             Box("Kitchen Counter", ground, V(1.5f, 0f, 12.1f), V(2.5f, 0.9f, 12.7f), prop);
             Box("Workbench", ground, V(9.2f, 0f, 7.3f), V(9.9f, 0.9f, 9.2f), prop);
-            Box("Stock Shelves", ground, V(6.8f, 0f, 9.9f), V(7.3f, 2f, 11.1f), prop);
-            Box("Strong Room Shelves", ground, V(6.8f, 0f, 12f), V(7.3f, 2f, 13.6f), prop);
+            Box("Parts Cabinet", ground, V(6.6f, 0f, 7.1f), V(7.6f, 1.8f, 7.6f), prop);
+            Shelf("Stock Shelves", ground, V(6.8f, 0f, 9.9f), V(7.3f, 2f, 11.1f), prop);
+            Shelf("Strong Room Shelves", ground, V(6.8f, 0f, 12f), V(7.3f, 2f, 13.6f), prop);
             Box("Safe", ground, V(9f, 0f, 12.8f), V(9.8f, 1.6f, 13.8f), safe);
 
             Box("Storage Shelves", basement, V(3.7f, BasementY, 5.4f), V(4.2f, BasementY + 2f, 9f), prop);
             Box("Storage Crates", basement, V(8.5f, BasementY, 5.3f), V(9.5f, BasementY + 1f, 6.3f), prop);
             Box("Fuse Box", basement, V(9.75f, BasementY + 1.1f, 11f), V(9.9f, BasementY + 1.9f, 11.6f), safe);
+        }
+
+        // An open-fronted shelf unit with boards every 0.45 m, backed against the west wall. Loot sits on the 0.9 m board.
+        static void Shelf(string name, Transform parent, Vector3 min, Vector3 max, Material material)
+        {
+            Transform shelf = Group(name, parent);
+            const float panel = 0.04f;
+            Box("Back", shelf, min, V(min.x + panel, max.y, max.z), material);
+            Box("End South", shelf, min, V(max.x, max.y, min.z + panel), material);
+            Box("End North", shelf, V(min.x, min.y, max.z - panel), max, material);
+            for (float top = 0.45f; top < max.y; top += 0.45f)
+                Box("Board", shelf, V(min.x, top - panel, min.z), V(max.x, top, max.z), material);
         }
 
         static void BuildTraversals(Transform parent, Transform basement, Material traversal, Material glass, Material prop)
@@ -448,7 +504,7 @@ namespace DryRun.EditorTools
         static void BuildLighting()
         {
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.24f, 0.26f, 0.32f);
+            RenderSettings.ambientLight = new Color(0.3f, 0.32f, 0.4f);
             RenderSettings.fog = false;
 
             var moon = new GameObject("Moon").AddComponent<Light>();
@@ -470,25 +526,25 @@ namespace DryRun.EditorTools
             state.transform.SetParent(heist, false);
             state.fuseBoxStand = V(9.2f, BasementY, 11.3f);
 
-            state.lootTotal += AddLoot(loot, "jewellery tray", 12000, V(7.3f, 0.9f, 12.2f), V(7.5f, 1.02f, 12.6f), gold);
-            state.lootTotal += AddLoot(loot, "jewellery tray", 12000, V(7.3f, 0.9f, 12.7f), V(7.5f, 1.02f, 13.1f), gold);
-            state.lootTotal += AddLoot(loot, "jewellery tray", 12000, V(7.3f, 0.9f, 13.15f), V(7.5f, 1.02f, 13.5f), gold);
-            state.lootTotal += AddLoot(loot, "watch box", 4000, V(7.3f, 0.9f, 10f), V(7.5f, 1.05f, 10.4f), gold);
-            state.lootTotal += AddLoot(loot, "watch box", 4000, V(7.3f, 0.9f, 10.6f), V(7.5f, 1.05f, 11f), gold);
+            state.lootTotal += AddLoot(loot, "jewellery tray", 12000, V(6.95f, 0.9f, 12.2f), V(7.25f, 1.02f, 12.6f), gold);
+            state.lootTotal += AddLoot(loot, "jewellery tray", 12000, V(6.95f, 0.9f, 12.7f), V(7.25f, 1.02f, 13.1f), gold);
+            state.lootTotal += AddLoot(loot, "jewellery tray", 12000, V(6.95f, 0.9f, 13.15f), V(7.25f, 1.02f, 13.5f), gold);
+            state.lootTotal += AddLoot(loot, "watch box", 4000, V(6.95f, 0.9f, 10f), V(7.25f, 1.05f, 10.4f), gold);
+            state.lootTotal += AddLoot(loot, "watch box", 4000, V(6.95f, 0.9f, 10.6f), V(7.25f, 1.05f, 11f), gold);
             state.lootTotal += AddLoot(loot, "cash box", 1500, V(0.65f, 0.75f, 10.65f), V(0.95f, 0.9f, 10.95f), gold);
 
             basement.Find("Props/Fuse Box").gameObject.AddComponent<FuseBox>();
             Box("Getaway Van", heist, V(12.5f, 0f, -6.5f), V(14.5f, 1.9f, -2.5f), van).AddComponent<Getaway>();
 
             AddCamera(security, "Camera Showroom", V(9.5f, 2.7f, 6.5f), 225f, 22f, 32f, device);
-            AddCamera(security, "Camera Corridor", V(4.4f, 2.7f, 13.5f), 180f, 20f, 10f, device);
-            AddCamera(security, "Camera Strong Room", V(9.5f, 2.7f, 13.5f), 225f, 30f, 18f, device);
+            AddCamera(security, "Camera Corridor", V(4.4f, 2.7f, 13.5f), 180f, 20f, 38f, device);
+            AddCamera(security, "Camera Strong Room", V(9.5f, 2.7f, 13.5f), 225f, 30f, 32f, device);
 
             var route = new[]
             {
                 V(5f, 0f, 1.4f), V(2.6f, 0f, 5.9f), V(4.4f, 0f, 10.5f), V(7.6f, 0f, 8.25f), V(4.4f, 0f, 13f), V(1.9f, 0f, 10.75f),
             };
-            AddGuard(security, route, guardMaterial);
+            AddGuard(security, route, guardMaterial, device);
             return route;
         }
 
@@ -506,20 +562,32 @@ namespace DryRun.EditorTools
             camera.transform.SetParent(parent, false);
             camera.transform.position = position;
 
-            GameObject body = Box("Body", camera.transform, position + V(-0.12f, 0.08f, -0.12f), position + V(0.12f, 0.3f, 0.12f), material, false, false);
-            body.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            Unlit(Box("Plate", camera.transform, position + V(-0.12f, 0.24f, -0.12f), position + V(0.12f, 0.3f, 0.12f), material, false, false));
+            Unlit(Box("Stem", camera.transform, position + V(-0.03f, 0f, -0.03f), position + V(0.03f, 0.24f, 0.03f), material, false, false));
 
             var head = new GameObject("Head").transform;
             head.SetParent(camera.transform, false);
             head.rotation = Quaternion.Euler(pitch, yaw, 0f);
+
+            // The housing trails the pivot, so the beam leaves from its front face.
+            GameObject housing = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            housing.name = "Housing";
+            housing.transform.SetParent(head, false);
+            housing.transform.localPosition = V(0f, 0f, -0.13f);
+            housing.transform.localScale = V(0.12f, 0.12f, 0.26f);
+            housing.GetComponent<MeshRenderer>().sharedMaterial = material;
+            UnityEngine.Object.DestroyImmediate(housing.GetComponent<Collider>());
+            Unlit(housing);
 
             var beam = head.gameObject.AddComponent<Light>();
             beam.type = LightType.Spot;
             beam.spotAngle = camera.fov;
             beam.innerSpotAngle = camera.fov * 0.8f;
             beam.range = camera.range;
-            beam.intensity = 30f;
+            beam.intensity = 14f;
             beam.shadows = LightShadows.Hard;
+            beam.shadowBias = 0.02f;
+            beam.shadowNormalBias = 0.2f;
 
             camera.head = head;
             camera.beam = beam;
@@ -528,7 +596,9 @@ namespace DryRun.EditorTools
             camera.sweep = sweep;
         }
 
-        static void AddGuard(Transform parent, Vector3[] route, Material material)
+        static void Unlit(GameObject thing) => thing.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+
+        static void AddGuard(Transform parent, Vector3[] route, Material material, Material device)
         {
             var root = new GameObject("Guard") { layer = PlayerFactory.PlayerLayer };
             root.transform.SetParent(parent, false);
@@ -558,16 +628,31 @@ namespace DryRun.EditorTools
             eye.SetParent(root.transform, false);
             eye.localPosition = V(0f, 1.6f, 0.3f);
 
+            var guard = root.AddComponent<Guard>();
+
+            // The torch cone is the view cone: the light takes its angle and range from the guard's sight.
             var torch = eye.gameObject.AddComponent<Light>();
             torch.type = LightType.Spot;
-            torch.spotAngle = 80f;
-            torch.innerSpotAngle = 60f;
-            torch.range = 11f;
-            torch.intensity = 30f;
+            torch.spotAngle = guard.fov;
+            torch.innerSpotAngle = guard.fov * 0.85f;
+            torch.range = guard.range;
+            torch.intensity = 8f;
             torch.color = new Color(1f, 0.93f, 0.75f);
             torch.shadows = LightShadows.Hard;
+            torch.shadowBias = 0.02f;
+            torch.shadowNormalBias = 0.2f;
 
-            var guard = root.AddComponent<Guard>();
+            // A stub of torch sticking out of the chest, so the beam has a visible source.
+            GameObject stub = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            stub.name = "Torch";
+            stub.layer = PlayerFactory.PlayerLayer;
+            stub.transform.SetParent(eye, false);
+            stub.transform.localPosition = V(0f, 0f, 0.04f);
+            stub.transform.localScale = V(0.09f, 0.09f, 0.24f);
+            stub.GetComponent<MeshRenderer>().sharedMaterial = device;
+            UnityEngine.Object.DestroyImmediate(stub.GetComponent<Collider>());
+            Unlit(stub);
+
             guard.route = route;
             guard.eye = eye;
         }
