@@ -35,3 +35,9 @@ Rules learned from corrections. Read these at the start of every session.
 11. **Work as a professional game developer (25-11-2026).** Jayme rejected a plan written to be easy
     to read. Rule: use real production practice and vocabulary throughout; never simplify for his
     sake; add detail as structure (tables, figures, tickets), not as text.
+12. **Tests must not depend on the global clock (25-11-2026).** A camera test passed alone and failed
+    after integration because the sweep phase reads `Time.time`, which carries over between tests.
+    Rule: a test sets the state it depends on itself; anything phase- or order-dependent is a defect.
+13. **Integration invalidates per-branch green (25-11-2026).** Three branches were green in isolation;
+    the merged build failed one test. Rule: a work package is done only after the full suite passes
+    on the integration branch.

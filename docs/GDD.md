@@ -1,6 +1,6 @@
 # Game Design Document
 
-Living spec. Values tagged `draft` exist only on `wip/first-heist` and are untested; `proposal` values are targets for the named milestone.
+Living spec. Values tagged `draft` are implemented and covered by PlayMode tests but not yet tuned by play; `proposal` values are targets for the named milestone.
 
 ## 1. Overview
 
@@ -136,3 +136,5 @@ L1 take: 3 x 12,000 (strong room), 2 x 4,000 (stockroom), 1 x 1,500 (office). To
 | 3 | Silent failure (no HUD meter) on higher difficulty | M9 |
 | 4 | L2 and L3 targets | M7, M8 |
 | 5 | Fence rate, prices, cuts | M5 |
+| 6 | Does a power cut affect guard perception (dark rooms, torch only)? | M2 |
+| 7 | Strong-room loot sits in its camera arc: timing only, or power cut required? | M1 gate |

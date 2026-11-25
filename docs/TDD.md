@@ -60,7 +60,8 @@ Namespaces: `DryRun` (core), `.Player`, `.Level`, `.Heist`, `.UI`, `.EditorTools
 | --- | --- | ---: |
 | Controller | Speed, crouch clearance, look clamp | 4 |
 | Level | Reachability per entrance, traversal both ways, stairs, door safety | 8 |
-| AI and heist (M1) | Perception, hearing, power, win, lose | planned |
+| AI (M1) | Patrol lap, cone detection, occlusion, noise, chase | 7 |
+| Heist (M1) | Cameras, state machine, objectives, power grid, run end | 15 |
 | Solver (M2) | Route enumeration against lock graph | planned |
 | Sim (M5) | Scripted economy progressions | planned |
 
@@ -102,4 +103,6 @@ Unity Profiler, Frame Debugger, Memory Profiler, Rendering Debugger, Test Runner
 | Lids and grates cannot be closed | M0 | M2 world-state |
 | Ground slab underside shows room floor colour | M0 | M6 art |
 | Guard logic in one class | M1 draft | Split when a second archetype lands (M3) |
-| `wip/first-heist` unbuilt, untested | M1 draft | Rebase into M1 tickets |
+| Camera sweep phase reads the global clock | M1 | Seeded phase with M9 replay seeds |
+| Light leaks through door-leaf gaps | M1 | M6 art (frames, rebates) |
+| HUD verified by code review only | M1 | Eyes-on at the M1 gate |

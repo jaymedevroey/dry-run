@@ -29,8 +29,6 @@
 ## What comes next
 
 The production plan lives in `README.md` (milestones M1 to M11). Step 1 here is milestone M0.
-A first draft of P1 (guard, cameras, loot, fuse box, getaway) sits on the local branch
-`wip/first-heist`. It has never been compiled or run.
 
 ## Review 1 (25-11-2026): step 1
 
@@ -61,3 +59,20 @@ frame is now thrown away.
 - Open door leaves are triggers, so you can walk through an open leaf. Deliberate; revisit if it looks wrong.
 - Lids and grates stay open after use and cannot be closed yet. That matters once guards notice things.
 - Stair ramp is 40 degrees against a 45 degree limit.
+
+## Review 2 (25-11-2026): M1 First Playable, at gate
+
+**Changed:** guard (perception, hearing, FSM, door use), three cameras, heist state machine, loot,
+fuse box and power grid, getaway, night lighting, encounter audit, HUD layout, Windows player build.
+Built as three work packages on separate worktrees (PRs #118, #119, #120), integrated on
+`feature/M1-first-playable`.
+
+**Tested:** 34 of 34 PlayMode tests on the integrated branch (12 existing, 7 guard, 15 heist).
+Encounter audit clean: no loot room behind a permanently covered doorway. Night snapshots reviewed.
+Player build boots headless for 20 s without errors.
+
+**Found at integration:** one heist test depended on the camera sweep phase from the global clock
+and failed once the suites ran together. Fixed in the test.
+
+**Not verified:** the HUD has never been seen on screen. Tuning (detection times, speeds, patrol
+timing) is untested by play. The player build has not been run with graphics or on another machine.

@@ -264,10 +264,13 @@ namespace DryRun.Tests
             Assert.IsFalse(heist.PowerOn);
             foreach (string name in Cameras) Assert.IsFalse(Camera(name).beam.enabled, name + " beam must be off without power");
 
+            // A dead camera stops wherever its sweep was, which depends on the global clock.
+            // Aim it at the spot so the missing power is the only reason it sees nothing.
             SecurityCamera camera = Camera("Camera Showroom");
+            camera.head.LookAt(ShowroomCone + Vector3.up * 0.95f);
             float closest = 0f;
             yield return AssertUnseen(camera, ShowroomCone, 0f, a => closest = a);
-            Assert.Less(closest, camera.fov * 0.5f, "The sweep must have pointed at the player");
+            Assert.Less(closest, camera.fov * 0.5f, "The dead camera must be aimed at the player");
 
             heist.SetPower(true);
             yield return null;
