@@ -66,6 +66,7 @@ namespace DryRun.EditorTools
         [MenuItem("Dry Run/Rebuild Jeweller")]
         public static void Build()
         {
+            RouteSolver.SelfTest();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var problems = new List<string>();
             var roomVolumes = new List<RoomVolume>();
@@ -87,6 +88,9 @@ namespace DryRun.EditorTools
             Material gold = Mat("Loot", new Color(0.95f, 0.75f, 0.2f));
             Material guardMaterial = Mat("Guard", new Color(0.16f, 0.22f, 0.42f));
             Material van = Mat("Van", new Color(0.2f, 0.2f, 0.22f));
+            Material card1 = Mat("KeyCard1", new Color(0.2f, 0.75f, 0.35f));
+            Material card2 = Mat("KeyCard2", new Color(0.85f, 0.2f, 0.2f));
+            Material paper = Mat("Paper", new Color(0.95f, 0.94f, 0.85f));
 
             Transform level = Group("Level", null);
             Transform outside = Group("Outside", level);
@@ -168,19 +172,24 @@ namespace DryRun.EditorTools
             BuildOutside(outside, volumes, roomVolumes, pavement, neighbour);
             BuildProps(Group("Props", storeys[1].parent), Group("Props", storeys[0].parent), prop, safe);
             BuildTraversals(traversals, storeys[0].parent, traversal, glass, prop);
+            AddLocks(doors, traversals, problems);
             BuildLighting();
 
             Transform loot = Group("Loot", level);
             Transform security = Group("Security", level);
-            Vector3[] route = BuildHeist(level, loot, security, storeys[0].parent, gold, guardMaterial, safe, van);
+            Transform pickups = Group("Pickups", level);
+            Vector3[] route = BuildHeist(level, loot, security, pickups, storeys[1].parent, storeys[0].parent,
+                gold, guardMaterial, safe, van, card1, card2, paper);
 
             FirstPersonController player = PlayerFactory.Create(Spawn, 0f);
             player.GetComponentInChildren<Camera>().backgroundColor = NightSky;
 
-            NavMeshData navMesh = BakeNavMesh(level, doors, traversals, loot, security, player.transform);
+            NavMeshData navMesh = BakeNavMesh(level, doors, traversals, loot, security, pickups, player.transform);
             CheckReachability(navMesh, roomVolumes, route, problems);
-            EncounterAudit.Run(navMesh, level, Doorways(rooms, openings, storeys), TraversalLinks, p => RoomName(rooms, p.y < -0.5f ? 0 : 1, p.x, p.z),
+            List<EncounterAudit.Doorway> doorways = Doorways(rooms, openings, storeys);
+            EncounterAudit.Run(navMesh, level, doorways, TraversalLinks, p => RoomName(rooms, p.y < -0.5f ? 0 : 1, p.x, p.z),
                 Spawn, route, problems);
+            RouteSolver.Run(RouteLayout(doorways, rooms, route, level), problems);
 
             Directory.CreateDirectory("Builds");
             File.WriteAllLines("Builds/audit.txt", problems);
@@ -192,6 +201,111 @@ namespace DryRun.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log($"[DryRun] Jeweller built: {rooms.Count} rooms, {openings.Count} openings, audit clean.");
+        }
+
+        // The lock pass: one row per lockable door or traversal link. Anything not listed is unlocked.
+        // Tier 1 opens with a pick or crowbar, tier 2 with a pick (slow) or crowbar, tier 3 only with the drill or the code.
+        // keyLevel N: a key card of level N or higher opens it at once.
+        static readonly (string name, int tier, int keyLevel, bool glazing)[] LockTable =
+        {
+            ("Front Door", 2, 0, false),
+            ("Back Door", 2, 0, false),
+            ("Roof Hatch", 1, 0, false),
+            ("Basement Window", 1, 0, true),
+            ("Staff Door", 1, 1, false),
+            ("Office Door", 1, 0, false),
+            ("Workshop Door", 1, 1, false),
+            ("Stockroom Door", 2, 2, false),
+            ("Strong Room Door", 2, 2, false),
+        };
+
+        static readonly string[] EntryGates = { "Front Door", "Back Door", "Roof Hatch", "Basement Window" };
+
+        static Lock AddLock(GameObject target, int tier, int keyLevel, bool glazing)
+        {
+            var padlock = target.AddComponent<Lock>();
+            padlock.tier = tier;
+            padlock.keyLevel = keyLevel;
+            padlock.glazing = glazing;
+            return padlock;
+        }
+
+        static void AddLocks(Transform doors, Transform traversals, List<string> problems)
+        {
+            foreach (var row in LockTable)
+            {
+                Transform holder = doors.Find(row.name) ?? traversals.Find(row.name);
+                if (holder == null) { problems.Add($"Lock table: no door or link named {row.name}"); continue; }
+                AddLock(holder.gameObject, row.tier, row.keyLevel, row.glazing);
+            }
+        }
+
+        // The route solver reads what was actually built: locks from the components, pickups and loot from the scene.
+        static RouteSolver.Layout RouteLayout(List<EncounterAudit.Doorway> doorways, List<Room> rooms, Vector3[] route, Transform level)
+        {
+            var layout = new RouteSolver.Layout { start = "Street" };
+
+            RouteSolver.LockSpec SpecOf(Transform holder)
+            {
+                Lock found = holder != null ? holder.GetComponent<Lock>() : null;
+                return found == null ? null : new RouteSolver.LockSpec { tier = found.tier, keyLevel = found.keyLevel, glazing = found.glazing };
+            }
+
+            string RoomOf(Vector3 p) => RoomName(rooms, 1, p.x, p.z);
+
+            foreach (EncounterAudit.Doorway d in doorways)
+                layout.gates.Add(new RouteSolver.Gate
+                {
+                    name = d.name, a = d.from, b = d.to, lockSpec = SpecOf(level.Find("Doors/" + d.name)),
+                    entry = Array.IndexOf(EntryGates, d.name) >= 0,
+                });
+            foreach (EncounterAudit.Link l in TraversalLinks)
+                layout.gates.Add(new RouteSolver.Gate
+                {
+                    name = l.name, a = l.from, b = l.to, lockSpec = SpecOf(level.Find("Traversals/" + l.name)),
+                    entry = Array.IndexOf(EntryGates, l.name) >= 0,
+                });
+
+            foreach (Vector3 point in route)
+            {
+                string room = RoomOf(point);
+                if (!layout.guardRooms.Contains(room)) layout.guardRooms.Add(room);
+            }
+
+            foreach (KeyCard card in level.GetComponentsInChildren<KeyCard>())
+                layout.pickups.Add(new RouteSolver.Pickup { name = $"key card L{card.level}", room = RoomOf(card.transform.position), cardLevel = card.level });
+            foreach (Pickpocket belt in level.GetComponentsInChildren<Pickpocket>())
+                layout.pickups.Add(new RouteSolver.Pickup { name = $"guard card L{belt.level}", onGuard = true, cardLevel = belt.level });
+            foreach (SafeCodeNote note in level.GetComponentsInChildren<SafeCodeNote>())
+                layout.pickups.Add(new RouteSolver.Pickup { name = "safe code", room = RoomOf(note.transform.position), grantsCode = true });
+
+            Safe safe = level.GetComponentInChildren<Safe>();
+            var groups = new SortedDictionary<string, RouteSolver.Target>();
+            var counts = new Dictionary<string, int>();
+            foreach (Loot item in level.Find("Loot").GetComponentsInChildren<Loot>())
+            {
+                bool inSafe = safe != null && Array.IndexOf(safe.contents, item.gameObject) >= 0;
+                string room = RoomOf(item.transform.position);
+                string key = $"{item.label}|{room}|{inSafe}";
+                if (!groups.TryGetValue(key, out RouteSolver.Target target))
+                {
+                    groups[key] = target = new RouteSolver.Target { room = room };
+                    counts[key] = 0;
+                    if (inSafe)
+                    {
+                        target.containerName = "Safe";
+                        target.container = SpecOf(safe.transform);
+                        if (target.container != null) target.container.codeOpens = true;
+                    }
+                }
+
+                counts[key]++;
+                target.value += item.value;
+                target.name = $"{counts[key]} x {item.label}{(inSafe ? " in the safe" : "")}";
+            }
+
+            layout.targets.AddRange(groups.Values);
+            return layout;
         }
 
         // Which way in each traversal leads, for the encounter audit's access graph.
@@ -449,6 +563,7 @@ namespace DryRun.EditorTools
             Shelf("Stock Shelves", ground, V(6.8f, 0f, 9.9f), V(7.3f, 2f, 11.1f), prop);
             Shelf("Strong Room Shelves", ground, V(6.8f, 0f, 12f), V(7.3f, 2f, 13.6f), prop);
             Box("Safe", ground, V(9f, 0f, 12.8f), V(9.8f, 1.6f, 13.8f), safe);
+            Box("Safe Tray Stand", ground, V(8.8f, 0f, 12.85f), V(9f, 0.9f, 13.75f), safe);
 
             Box("Storage Shelves", basement, V(3.7f, BasementY, 5.4f), V(4.2f, BasementY + 2f, 9f), prop);
             Box("Storage Crates", basement, V(8.5f, BasementY, 5.3f), V(9.5f, BasementY + 1f, 6.3f), prop);
@@ -518,20 +633,34 @@ namespace DryRun.EditorTools
         public static readonly Color NightSky = new Color(0.04f, 0.05f, 0.09f);
 
         // Everything that makes the building a heist: loot, the guard, cameras, the fuse box and the van.
-        static Vector3[] BuildHeist(Transform level, Transform loot, Transform security, Transform basement,
-            Material gold, Material guardMaterial, Material device, Material van)
+        static Vector3[] BuildHeist(Transform level, Transform loot, Transform security, Transform pickups,
+            Transform ground, Transform basement, Material gold, Material guardMaterial, Material device, Material van,
+            Material card1, Material card2, Material paper)
         {
             Transform heist = Group("Heist", level);
             var state = new GameObject("Heist State").AddComponent<HeistState>();
             state.transform.SetParent(heist, false);
             state.fuseBoxStand = V(9.2f, BasementY, 11.3f);
 
-            state.lootTotal += AddLoot(loot, "jewellery tray", 12000, V(6.95f, 0.9f, 12.2f), V(7.25f, 1.02f, 12.6f), gold);
-            state.lootTotal += AddLoot(loot, "jewellery tray", 12000, V(6.95f, 0.9f, 12.7f), V(7.25f, 1.02f, 13.1f), gold);
-            state.lootTotal += AddLoot(loot, "jewellery tray", 12000, V(6.95f, 0.9f, 13.15f), V(7.25f, 1.02f, 13.5f), gold);
+            // The trays lie on the safe's tray stand, in front of its door, and appear when the safe opens.
+            GameObject[] trays =
+            {
+                MakeLoot(loot, "jewellery tray", 12000, V(8.82f, 0.9f, 12.88f), V(8.98f, 1.02f, 13.15f), gold),
+                MakeLoot(loot, "jewellery tray", 12000, V(8.82f, 0.9f, 13.17f), V(8.98f, 1.02f, 13.44f), gold),
+                MakeLoot(loot, "jewellery tray", 12000, V(8.82f, 0.9f, 13.46f), V(8.98f, 1.02f, 13.73f), gold),
+            };
+            foreach (GameObject tray in trays) state.lootTotal += tray.GetComponent<Loot>().value;
+            state.lootTotal += AddLoot(loot, "gold bar case", 8000, V(6.95f, 0.9f, 12.3f), V(7.25f, 1.0f, 12.75f), gold);
             state.lootTotal += AddLoot(loot, "watch box", 4000, V(6.95f, 0.9f, 10f), V(7.25f, 1.05f, 10.4f), gold);
             state.lootTotal += AddLoot(loot, "watch box", 4000, V(6.95f, 0.9f, 10.6f), V(7.25f, 1.05f, 11f), gold);
             state.lootTotal += AddLoot(loot, "cash box", 1500, V(0.65f, 0.75f, 10.65f), V(0.95f, 0.9f, 10.95f), gold);
+
+            GameObject safeBody = ground.Find("Props/Safe").gameObject;
+            AddLock(safeBody, 3, 0, false);
+            safeBody.AddComponent<Safe>().contents = trays;
+
+            Box("Key Card L1", pickups, V(1.95f, 0.9f, 12.3f), V(2.09f, 0.93f, 12.39f), card1, true, false).AddComponent<KeyCard>().level = 1;
+            Box("Safe Code Note", pickups, V(0.5f, 0.75f, 11.2f), V(0.7f, 0.78f, 11.4f), paper, true, false).AddComponent<SafeCodeNote>();
 
             basement.Find("Props/Fuse Box").gameObject.AddComponent<FuseBox>();
             Box("Getaway Van", heist, V(12.5f, 0f, -6.5f), V(14.5f, 1.9f, -2.5f), van).AddComponent<Getaway>();
@@ -544,15 +673,22 @@ namespace DryRun.EditorTools
             {
                 V(5f, 0f, 1.4f), V(2.6f, 0f, 5.9f), V(4.4f, 0f, 10.5f), V(7.6f, 0f, 8.25f), V(4.4f, 0f, 13f), V(1.9f, 0f, 10.75f),
             };
-            AddGuard(security, route, guardMaterial, device);
+            AddGuard(security, route, guardMaterial, device, card2);
             return route;
+        }
+
+        static GameObject MakeLoot(Transform parent, string label, int value, Vector3 min, Vector3 max, Material material)
+        {
+            GameObject box = Box(label, parent, min, max, material, true, false);
+            var loot = box.AddComponent<Loot>();
+            loot.label = label;
+            loot.value = value;
+            return box;
         }
 
         static int AddLoot(Transform parent, string label, int value, Vector3 min, Vector3 max, Material material)
         {
-            var loot = Box(label, parent, min, max, material, true, false).AddComponent<Loot>();
-            loot.label = label;
-            loot.value = value;
+            MakeLoot(parent, label, value, min, max, material);
             return value;
         }
 
@@ -598,7 +734,7 @@ namespace DryRun.EditorTools
 
         static void Unlit(GameObject thing) => thing.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
 
-        static void AddGuard(Transform parent, Vector3[] route, Material material, Material device)
+        static void AddGuard(Transform parent, Vector3[] route, Material material, Material device, Material cardMaterial)
         {
             var root = new GameObject("Guard") { layer = PlayerFactory.PlayerLayer };
             root.transform.SetParent(parent, false);
@@ -652,6 +788,27 @@ namespace DryRun.EditorTools
             stub.GetComponent<MeshRenderer>().sharedMaterial = device;
             UnityEngine.Object.DestroyImmediate(stub.GetComponent<Collider>());
             Unlit(stub);
+
+            // The level 2 key card on his belt, at the back. The trigger sits on the Default layer because the
+            // guard and his body are on the layer the interactor ignores.
+            var belt = new GameObject("Belt Card") { layer = 0 };
+            belt.transform.SetParent(root.transform, false);
+            belt.transform.localPosition = V(0f, 1f, -0.3f);
+            var beltTrigger = belt.AddComponent<SphereCollider>();
+            beltTrigger.isTrigger = true;
+            beltTrigger.radius = 0.15f;
+            var pickpocket = belt.AddComponent<Pickpocket>();
+            pickpocket.owner = root.transform;
+            pickpocket.level = 2;
+
+            GameObject cardVisual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            cardVisual.name = "Card";
+            cardVisual.transform.SetParent(belt.transform, false);
+            cardVisual.transform.localPosition = V(0f, 0f, -0.07f);
+            cardVisual.transform.localScale = V(0.1f, 0.13f, 0.02f);
+            cardVisual.GetComponent<MeshRenderer>().sharedMaterial = cardMaterial;
+            UnityEngine.Object.DestroyImmediate(cardVisual.GetComponent<Collider>());
+            Unlit(cardVisual);
 
             guard.route = route;
             guard.eye = eye;

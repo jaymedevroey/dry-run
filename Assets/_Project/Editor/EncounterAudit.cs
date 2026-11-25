@@ -34,6 +34,7 @@ namespace DryRun.EditorTools
             public string name, from, to;
         }
 
+        const int PlayerLayer = DryRun.Player.PlayerFactory.PlayerLayer;
         const float Reach = 2.5f;
         const float EyeHeight = 1.65f;
         const float Standing = 0.95f;
@@ -67,6 +68,7 @@ namespace DryRun.EditorTools
 
                 AuditRoute(route, start.position, report, problems);
                 var lootRooms = AuditLoot(loot, start.position, roomOf, report, problems);
+                AuditPickups(level, start.position, roomOf, report, problems);
                 var permanent = AuditCameras(cameras, doorways, report, problems);
                 AuditAccess(doorways, links, permanent, lootRooms, report, problems);
                 AuditCover(level.Find("Ground/Props"), cameras, roomOf, start.position, report, problems);
@@ -122,48 +124,120 @@ namespace DryRun.EditorTools
             foreach (Loot item in loot)
             {
                 Collider body = item.GetComponent<Collider>();
-                Bounds b = body.bounds;
-                string room = roomOf(b.center);
+                string room = roomOf(body.bounds.center);
                 rooms[item] = room;
-
-                Vector3 under = V(b.center.x, b.min.y - 0.02f, b.center.z);
-                bool supported = Physics.CheckBox(under, V(b.extents.x * 0.8f, 0.03f, b.extents.z * 0.8f), Quaternion.identity,
-                    Sight.Mask, QueryTriggerInteraction.Ignore);
-                if (!supported) problems.Add($"Loot {item.label} in {room} at {Fmt(b.center)} floats: nothing under it");
-
-                int standable = 0;
-                float best = float.MaxValue;
-                Vector3 bestPoint = default;
-                for (float dx = -Reach; dx <= Reach; dx += 0.2f)
-                for (float dz = -Reach; dz <= Reach; dz += 0.2f)
-                {
-                    var want = V(b.center.x + dx, b.center.y < -1f ? -2.6f : 0f, b.center.z + dz);
-                    if (!NavMesh.SamplePosition(want, out NavMeshHit hit, 0.3f, NavMesh.AllAreas)) continue;
-                    if (new Vector2(hit.position.x - want.x, hit.position.z - want.z).magnitude > 0.05f) continue;
-
-                    Vector3 eye = hit.position + Vector3.up * EyeHeight;
-                    Vector3 target = body.ClosestPoint(eye);
-                    float distance = Vector3.Distance(eye, target);
-                    if (distance > Reach) continue;
-                    if (!Physics.Raycast(eye, (target - eye).normalized, out RaycastHit ray, Reach, Sight.Mask,
-                            QueryTriggerInteraction.Collide) || ray.collider != body) continue;
-
-                    standable++;
-                    if (distance < best)
-                    {
-                        best = distance;
-                        bestPoint = hit.position;
-                    }
-                }
-
-                bool reachable = standable > 0 && NavMesh.CalculatePath(start, bestPoint, NavMesh.AllAreas, path) &&
-                    path.status == NavMeshPathStatus.PathComplete;
-                if (!reachable) problems.Add($"Loot {item.label} in {room} at {Fmt(b.center)} cannot be taken: no reachable NavMesh point within {Reach} m with a clear line");
-                report.Add($"  {item.label} {HeistState.Money(item.value)} in {room} at {Fmt(b.center)}: supported={supported} standingPoints={standable} closest={(standable > 0 ? best.ToString("0.00") : "n/a")} m");
+                CheckReach("Loot", item.label, item.value > 0 ? HeistState.Money(item.value) : "", body, start, room, path, report, problems);
             }
 
             report.Add("");
             return rooms;
+        }
+
+        // Supported by something solid, and a walkable point within reach with a clear line from the eye.
+        static void CheckReach(string kind, string label, string extra, Collider body, Vector3 start, string room,
+            NavMeshPath path, List<string> report, List<string> problems)
+        {
+            Bounds b = body.bounds;
+            Vector3 under = V(b.center.x, b.min.y - 0.02f, b.center.z);
+            bool supported = Physics.CheckBox(under, V(b.extents.x * 0.8f, 0.03f, b.extents.z * 0.8f), Quaternion.identity,
+                Sight.Mask, QueryTriggerInteraction.Ignore);
+            if (!supported) problems.Add($"{kind} {label} in {room} at {Fmt(b.center)} floats: nothing under it");
+
+            int standable = 0;
+            float best = float.MaxValue;
+            Vector3 bestPoint = default;
+            for (float dx = -Reach; dx <= Reach; dx += 0.2f)
+            for (float dz = -Reach; dz <= Reach; dz += 0.2f)
+            {
+                var want = V(b.center.x + dx, b.center.y < -1f ? -2.6f : 0f, b.center.z + dz);
+                if (!NavMesh.SamplePosition(want, out NavMeshHit hit, 0.3f, NavMesh.AllAreas)) continue;
+                if (new Vector2(hit.position.x - want.x, hit.position.z - want.z).magnitude > 0.05f) continue;
+
+                Vector3 eye = hit.position + Vector3.up * EyeHeight;
+                Vector3 target = body.ClosestPoint(eye);
+                float distance = Vector3.Distance(eye, target);
+                if (distance > Reach) continue;
+                if (!Physics.Raycast(eye, (target - eye).normalized, out RaycastHit ray, Reach, Sight.Mask,
+                        QueryTriggerInteraction.Collide) || ray.collider != body) continue;
+
+                standable++;
+                if (distance < best)
+                {
+                    best = distance;
+                    bestPoint = hit.position;
+                }
+            }
+
+            bool reachable = standable > 0 && NavMesh.CalculatePath(start, bestPoint, NavMesh.AllAreas, path) &&
+                path.status == NavMeshPathStatus.PathComplete;
+            if (!reachable) problems.Add($"{kind} {label} in {room} at {Fmt(b.center)} cannot be reached: no walkable NavMesh point within {Reach} m with a clear line");
+            report.Add($"  {label}{(extra.Length > 0 ? " " + extra : "")} in {room} at {Fmt(b.center)}: supported={supported} standingPoints={standable} closest={(standable > 0 ? best.ToString("0.00") : "n/a")} m");
+        }
+
+        // Key cards, the code note, the safe and the guard's belt card: reachable, supported, set up to be found.
+        static void AuditPickups(Transform level, Vector3 start, Func<Vector3, string> roomOf,
+            List<string> report, List<string> problems)
+        {
+            report.Add($"PICKUPS AND LOCKS (reach {Reach} m from eye {EyeHeight} m)");
+            var path = new NavMeshPath();
+            foreach (KeyCard card in level.GetComponentsInChildren<KeyCard>())
+            {
+                Collider body = card.GetComponent<Collider>();
+                if (body == null) { problems.Add($"Key card {card.name} has no collider"); continue; }
+                CheckReach("Key card", $"{card.name} (level {card.level})", "", body, start, roomOf(body.bounds.center), path, report, problems);
+            }
+
+            foreach (SafeCodeNote note in level.GetComponentsInChildren<SafeCodeNote>())
+            {
+                Collider body = note.GetComponent<Collider>();
+                if (body == null) { problems.Add($"Safe code note {note.name} has no collider"); continue; }
+                CheckReach("Safe code note", note.name, "", body, start, roomOf(body.bounds.center), path, report, problems);
+            }
+
+            var safes = level.GetComponentsInChildren<Safe>();
+            if (safes.Length == 0) problems.Add("No safe in the level");
+            foreach (Safe safe in safes)
+            {
+                Lock safeLock = safe.GetComponent<Lock>();
+                Collider body = safe.GetComponent<Collider>();
+                if (safeLock == null || safeLock.tier != 3) problems.Add($"Safe {safe.name} needs a tier 3 lock");
+                if (body == null) { problems.Add($"Safe {safe.name} has no collider"); continue; }
+                CheckReach("Safe", safe.name, "(front)", body, start, roomOf(body.bounds.center), path, report, problems);
+
+                if (safe.contents == null || safe.contents.Length == 0) problems.Add($"Safe {safe.name} holds nothing");
+                else
+                    foreach (GameObject item in safe.contents)
+                    {
+                        if (item.GetComponent<Loot>() == null) problems.Add($"Safe content {item.name} is not loot");
+                        Collider itemBody = item.GetComponent<Collider>();
+                        if (itemBody == null) continue;
+                        string room = roomOf(itemBody.bounds.center);
+                        if (room != roomOf(body.bounds.center)) problems.Add($"Safe content {item.name} is in {room}, not in the safe's room");
+                        if (Vector3.Distance(itemBody.bounds.center, body.bounds.center) > 1.5f)
+                            problems.Add($"Safe content {item.name} lies {Vector3.Distance(itemBody.bounds.center, body.bounds.center):0.0} m from the safe; it must read as part of it");
+                    }
+
+                report.Add($"  {safe.name}: tier {(safeLock != null ? safeLock.tier : 0)}, {safe.contents.Length} items inside, active until opened at runtime");
+            }
+
+            foreach (Pickpocket belt in level.GetComponentsInChildren<Pickpocket>())
+            {
+                Collider trigger = belt.GetComponent<Collider>();
+                bool ok = trigger != null && trigger.isTrigger && belt.gameObject.layer == 0 && belt.owner != null &&
+                    belt.transform.IsChildOf(belt.owner) && belt.owner.gameObject.layer == PlayerLayer &&
+                    belt.owner.GetComponent<Guard>() != null;
+                if (!ok) problems.Add($"Pickpocket {belt.name}: needs a trigger collider on the Default layer, a guard owner on the player layer, and to be his child");
+                else
+                {
+                    float height = belt.transform.position.y - belt.owner.position.y;
+                    report.Add($"  {belt.name}: level {belt.level} card on {belt.owner.name}, trigger r {((SphereCollider)trigger).radius:0.00} m at belt height {height:0.00} m, behind the guard");
+                    if (height < 0.8f || height > 1.2f) problems.Add($"Pickpocket {belt.name} at {height:0.00} m is not at belt height");
+                }
+            }
+
+            foreach (Lock padlock in level.GetComponentsInChildren<Lock>())
+                report.Add($"  lock {padlock.name}: {(padlock.glazing ? "glazing" : "tier " + padlock.tier)}, keyLevel {padlock.keyLevel}");
+            report.Add("");
         }
 
         // Standing chest and eye points in the doorway centre, tested against the cone at every phase of the sweep.

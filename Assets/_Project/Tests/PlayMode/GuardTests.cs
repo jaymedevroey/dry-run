@@ -23,6 +23,7 @@ namespace DryRun.Tests
             SceneManager.LoadScene("Jeweller");
             yield return null;
             yield return null;
+            TestWorld.UnlockAll();
             bot = new Bot(GameObject.Find("Player").GetComponent<FirstPersonController>());
             heist = HeistState.Instance;
             guard = GameObject.Find("Level/Security/Guard").GetComponent<Guard>();
