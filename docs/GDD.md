@@ -177,6 +177,7 @@ by an unlocked side (the back door and roof hatch open by hand from inside only)
 | Night guard | Reading the rota on the staff room board | His patrol route |
 | Loot, safe, key card, fuse box | Seeing it | Position; value for loot |
 | Getaway spot | Seeing it | Position and price |
+| Safe code note | Reading it from 2.5 m (the office is a staff zone) | The code is known at night: the safe opens without the note |
 
 A subject counts as seen after 0.6 s unbroken in view (60 degree cone, clear line, within its range). Nothing unobserved
 is drawn or selectable. What the day shows is what the night has: same cameras, locks, loot and route (M3.09).

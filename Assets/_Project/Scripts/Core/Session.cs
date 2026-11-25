@@ -1,4 +1,5 @@
 using DryRun.Heist;
+using UnityEngine.SceneManagement;
 
 namespace DryRun
 {
@@ -8,6 +9,7 @@ namespace DryRun
     // What survives a scene load: which phase to load, what was learned, what was planned.
     public static class Session
     {
+        public static string Level = "Jeweller";
         public static LevelPhase Phase = LevelPhase.Day;
         public static Intel Intel = new Intel();
         public static Plan Plan;     // null: the night run uses the level's own spawn, van and the loadout screen
@@ -20,6 +22,13 @@ namespace DryRun
             Intel = new Intel();
             Plan = null;
             Heat = 0;
+        }
+
+        // Loads the level in the given phase. Intel, plan and heat carry over.
+        public static void Load(LevelPhase phase)
+        {
+            Phase = phase;
+            SceneManager.LoadScene(Level);
         }
     }
 }
