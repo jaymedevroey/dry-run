@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DryRun.Heist;
 using DryRun.Player;
 using UnityEngine;
 
@@ -12,6 +13,11 @@ namespace DryRun.Level
         public float eyeHeight = -1f;
         public Door[] opens;
         public float openDelay = 0.35f;
+
+        public Lock Lock => linkLock != null ? linkLock : (linkLock = GetComponent<Lock>());
+        public bool IsLocked => Lock != null && Lock.IsLocked;
+
+        Lock linkLock;
 
         public Vector3 StartPoint => waypoints[0];
         public Vector3 EndPoint => waypoints[waypoints.Length - 1];

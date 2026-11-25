@@ -1,3 +1,5 @@
+using System.Globalization;
+using DryRun.Player;
 using UnityEngine;
 
 namespace DryRun.Heist
@@ -12,6 +14,8 @@ namespace DryRun.Heist
 
         public bool IsLocked { get; private set; }
         public bool WasForced { get; private set; }
+
+        public string LockedLabel => glazing ? "Locked (glazing)" : $"Locked (tier {tier})";
 
         void Awake() => IsLocked = startsLocked;
 
@@ -28,6 +32,61 @@ namespace DryRun.Heist
         {
             IsLocked = false;
             WasForced |= forced;
+        }
+
+        // Back to a fresh locked lock: for tests and for a run restart that keeps the object.
+        public void Relock()
+        {
+            IsLocked = true;
+            WasForced = false;
+        }
+    }
+
+    // The timed part of defeating a lock with the equipped tool, shared by everything that can be locked.
+    // Continuous noise is paced by an accumulator fed by the calls, so it never depends on the global clock.
+    public sealed class LockHold
+    {
+        public const float NoiseInterval = 0.5f;
+
+        float accumulator;
+        float lastProgress = 1f;
+
+        public static bool CanHold(Lock target, FirstPersonController by, out float seconds, out string prompt)
+        {
+            ToolDef tool = Inventory.Of(by).Equipped;
+            seconds = target != null ? target.SecondsWith(tool) : 0f;
+            prompt = seconds > 0f ? $"Hold E: {tool.name} ({seconds.ToString("0.#", CultureInfo.InvariantCulture)} s)" : null;
+            return seconds > 0f;
+        }
+
+        public void Tick(Lock target, Vector3 at, FirstPersonController by, float progress, float deltaTime)
+        {
+            ToolDef tool = Inventory.Of(by).Equipped;
+            if (tool == null || target == null || target.SecondsWith(tool) <= 0f || !tool.continuousNoise) return;
+
+            // A new hold starts again from the beginning: the first sound comes the moment the work starts.
+            if (progress < lastProgress) accumulator = NoiseInterval;
+            lastProgress = progress;
+
+            accumulator += deltaTime;
+            while (accumulator >= NoiseInterval)
+            {
+                accumulator -= NoiseInterval;
+                Noise.Emit(at, tool.noiseRadius);
+            }
+        }
+
+        // Returns false when the equipped tool cannot defeat the lock any more (swapped away mid-hold).
+        public bool Complete(Lock target, Vector3 at, FirstPersonController by)
+        {
+            ToolDef tool = Inventory.Of(by).Equipped;
+            accumulator = 0f;
+            lastProgress = 1f;
+            if (target == null || target.SecondsWith(tool) <= 0f) return false;
+
+            target.Unlock(tool.forces);
+            if (!tool.continuousNoise) Noise.Emit(at, tool.noiseRadius);
+            return true;
         }
     }
 }

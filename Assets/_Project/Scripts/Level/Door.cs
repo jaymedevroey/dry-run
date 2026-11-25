@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DryRun.Level
 {
     // A hinged leaf. Closed it is solid; open it turns into a trigger so it never blocks movement.
-    public sealed class Door : MonoBehaviour, IInteractable
+    public sealed class Door : MonoBehaviour, IHoldInteractable
     {
         public Transform pivot;
         public Collider leaf;
@@ -19,6 +19,12 @@ namespace DryRun.Level
         public bool IsMoving { get; private set; }
         public Vector3 DoorwayCenter => transform.TransformPoint(closedLocalPosition);
 
+        // The lock is found on first use so a lock added at runtime counts too.
+        public Lock Lock => doorLock != null ? doorLock : (doorLock = GetComponent<Lock>());
+        public bool IsLocked => Lock != null && Lock.IsLocked;
+
+        readonly LockHold hold = new LockHold();
+        Lock doorLock;
         readonly Collider[] overlaps = new Collider[8];
         Vector3 closedLocalPosition;
         Quaternion closedLocalRotation;
@@ -33,14 +39,43 @@ namespace DryRun.Level
             halfExtents = leaf.transform.lossyScale * 0.5f;
         }
 
-        public string Prompt(FirstPersonController by) => (IsOpen ? "Close " : "Open ") + label;
+        public string Prompt(FirstPersonController by)
+        {
+            if (IsOpen) return "Close " + label;
+            if (!IsLocked) return "Open " + label;
+            return Lock.OpensWithCard(Inventory.Of(by).KeyLevel) ? "Unlock " + label + " with key card" : Lock.LockedLabel;
+        }
 
+        // A locked door stays shut for the player; a card of high enough level unlocks it first.
         public void Interact(FirstPersonController by)
         {
+            if (!IsOpen && IsLocked)
+            {
+                if (!Lock.OpensWithCard(Inventory.Of(by).KeyLevel)) return;
+                Lock.Unlock(false);
+            }
+
             if (IsOpen) Close();
             else Open(by.transform.position);
             Noise.Emit(DoorwayCenter, 3f);
         }
+
+        public bool CanHold(FirstPersonController by, out float seconds, out string prompt)
+        {
+            if (IsOpen)
+            {
+                seconds = 0f;
+                prompt = null;
+                return false;
+            }
+
+            return LockHold.CanHold(Lock, by, out seconds, out prompt);
+        }
+
+        public void HoldTick(FirstPersonController by, float progress) =>
+            hold.Tick(Lock, DoorwayCenter, by, progress, Time.deltaTime);
+
+        public void HoldComplete(FirstPersonController by) => hold.Complete(Lock, DoorwayCenter, by);
 
         public void Open(Vector3 from)
         {
