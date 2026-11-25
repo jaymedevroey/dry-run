@@ -1,0 +1,32 @@
+using DryRun.Player;
+using UnityEngine;
+
+namespace DryRun.Heist
+{
+    // A key card on a guard's belt. Only liftable from behind. Lives on a small trigger collider on the
+    // Default layer, because the guard itself is on the layer the interactor ignores.
+    public sealed class Pickpocket : MonoBehaviour, IInteractable
+    {
+        public Transform owner;
+        public int level = 2;
+
+        public bool Taken { get; private set; }
+
+        public bool FromBehind(FirstPersonController by)
+        {
+            Vector3 toPlayer = by.transform.position - owner.position;
+            toPlayer.y = 0f;
+            return Vector3.Dot(owner.forward, toPlayer.normalized) < -0.3f;
+        }
+
+        public string Prompt(FirstPersonController by) =>
+            Taken ? null : FromBehind(by) ? $"Lift key card (level {level})" : "Key card on the belt (get behind)";
+
+        public void Interact(FirstPersonController by)
+        {
+            if (Taken || !FromBehind(by)) return;
+            Taken = true;
+            Inventory.Of(by).AddKeyCard(level);
+        }
+    }
+}
