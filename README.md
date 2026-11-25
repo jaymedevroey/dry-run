@@ -70,7 +70,7 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 <summary><b>M2 Infiltration Toolkit</b> · In progress · 5.5 d · 12 features</summary>
 
 **Exit:** Every locked target solvable 2+ ways; no dominant tool  
-**Note:** Work packages on feature/M2-toolkit: player (#122), awareness (#123) and locks (#124) merged; level in flight.  
+**Note:** All four work packages merged on feature/M2-toolkit: player (#122), awareness (#123), locks (#124), level (#125). Integration pass and gate build in progress.  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M2+Infiltration+Toolkit%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M2+Infiltration+Toolkit%22) · gate [#3](https://github.com/jaymedevroey/dry-run/issues/3)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
