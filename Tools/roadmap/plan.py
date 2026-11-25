@@ -56,7 +56,7 @@ MILESTONES = [
              ("OPS", "CI: GameCI build and PlayMode tests on pull request", 0.5, "Red PR cannot merge"),
          ]),
     dict(id="M3", name="Recon and Planning", stage="PRE", status="wip", gate="",
-         note="Contract and recon ruleset (M3.01) on feature/M3-recon. Merged: civilians (#132), session (#133), intel (#134), planboard (#135); 168 of 168 PlayMode on the branch. In flight: level.",
+         note="All five work packages merged on feature/M3-recon: civilians (#132), session (#133), intel (#134), planboard (#135), level (#136); 178 of 178 PlayMode. Integration in progress: day preparations (M3.10), end-to-end loop test, gate build.",
          exit="Day intel matches night state; plan parameters drive the mission",
          features=[
              ("DES", "Recon ruleset: civilian cover, restricted zones, suspicion", 0.25, "Spec in GDD"),
