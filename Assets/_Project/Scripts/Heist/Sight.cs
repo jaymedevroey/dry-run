@@ -17,6 +17,10 @@ namespace DryRun.Heist
             return Visible(eye, forward, fov, chest) || Visible(eye, forward, fov, target.EyePosition);
         }
 
+        // The same cone, range and line-of-sight rule for a point in the world (a door, a shelf, a lock).
+        public static bool CanSeePoint(Vector3 eye, Vector3 forward, float fov, float range, Vector3 point) =>
+            Vector3.Distance(eye, point) <= range && Visible(eye, forward, fov, point);
+
         // Close up you are spotted almost at once; at the edge of the range it takes seconds. Crouching buys time.
         public static float Advance(float meter, bool visible, float distance, float range, bool crouching)
         {
