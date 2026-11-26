@@ -229,6 +229,9 @@ danger first, silent alarm changes nothing). Rule ids are added to `HintTable.L1
 | NW1 | Night, a weapon drawn, the guard not yet aware | Holstered, or the guard aware | 2 | "Put it away. If he sees that he won't chase you. He'll run and call it in, and the ones who come will be armed." | none | no |
 | NW2 | Night or day run, an identified shot | Run ended | 0 | "That was heard three streets away. Armed police, under a minute. Go now." | `Run` | yes |
 | NW3 | Armed class, police stage 1 or more | Run ended | 0 | "They're armed out there. Gun away, hands empty, or don't go out that door." | `Run` | yes |
+| NW4 | Night, the guard knocked out | He is hidden, his pendant taken, or the run ended | 0 | "He'll wake in a minute or two, and that box on his belt calls in every two minutes. Hide him, take it, and answer it." | none | yes |
+| NW5 | A hostage taken | Released, or the run ended | 0 | "Now they won't come in. They won't let you leave either. The van won't take him." | none | yes |
+| NW6 | The negotiator calls the shop phone | Answered, or the run ended | 0 | "That's the police on the shop phone. Talking buys time. Nothing else does." | none | yes |
 | DW1 | A re-visit, a Bulky weapon printing with staff within 3 m | Visit over | 0 | "Your coat's showing it. Walk out. Now." | `Leave` | yes |
 | DW2 | A day run started (planned or drawn on a visit) | Run ended | 0 | "Everyone down, the buttons first. You have less than a minute." | none | yes |
 
