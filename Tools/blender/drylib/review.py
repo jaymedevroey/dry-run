@@ -172,7 +172,7 @@ def contact_sheet(scene, models, metrics, out, log, materials, cove, lights):
         labels.append(_label(coll, m.name + "_label", text, (x + w / 2, -y - mx.y + mn.y - 0.12, 0.002), 0.11,
                              materials["SET_Label"]))
         copies.append(o)
-        x += w + gap
+        x += max(w + gap, 1.6)    # small devices: room for their label (batch 2)
     bpy.context.view_layer.update()
     mn, mx, pts = R.world_bounds(copies + labels)
     centre = (mn + mx) / 2

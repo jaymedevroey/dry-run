@@ -1,0 +1,2672 @@
+{
+  "file": "Art/Export/level_door_refit.json, written by Art/Blender/Batch02_Doors/build.py (refit of 26-11-2026)",
+  "convention": "Unity world metres: x east, y up, z north. yaw = the Door root's Quaternion.Euler(0, yaw, 0) in degrees. Door-local axes as JewellerBuilder.BuildDoor/LevelKit.Flap: origin on the hinge axis at floor level, x along the closed leaf from the hinge, y up, z through the leaf; the stops lie on the leaf's +z face and the leaf opens towards -z. Models: parent 'Pivot' turns with the leaf, 'root' is fixed to the Door root; local_position and local_yaw are in the Door root's space. Devices give their world bounds; builder_object names the box they replace.",
+  "hinge_root_offset": 0.01,
+  "hinge_root_rule": "hinge_root = BuildDoor's root (a + 0.02 along the wall) moved hinge_root_offset into the opening: the axis is 30 mm from the hinge jamb, the latch gap 10 mm; the leaf collider is unchanged. LightingPass stops: hinge stop from the hinge jamb, latch stop to the latch jamb (stops_local), no longer LeafGap 0.02 on both sides.",
+  "staff_room_door": "Rehung into the staff room: hinge root at the north end of its opening (3.5, 0, 13.52), yaw 90, opens west into the staff room, stops on the corridor face. Clear of the kitchen counter and the back door at every angle (pair_check).",
+  "doors": [
+    {
+      "name": "Front Door",
+      "builder_object": "Level/Doors/Front Door",
+      "opening": {
+        "storey_floor_y": 0.0,
+        "wall_along": "x",
+        "wall_line": 0.0,
+        "from": 4.45,
+        "to": 5.55,
+        "head": 2.1
+      },
+      "hinge_root_builder": [
+        4.47,
+        0.0,
+        0.0
+      ],
+      "yaw_builder": 0.0,
+      "hinge_root": [
+        4.48,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "rehung": false,
+      "leaf_collider": {
+        "center_local": [
+          0.53,
+          1.04,
+          0.0
+        ],
+        "size": [
+          1.06,
+          2.06,
+          0.05
+        ],
+        "note": "as BuildDoor"
+      },
+      "swing": {
+        "open_angle": 90.0,
+        "swing_away": false,
+        "opens_into": "Street",
+        "stop_side_room": "Showroom",
+        "rule": "Door.Open always targets +openAngle: the leaf turns about the root's up axis from local +x towards local -z, away from the stops; it never opens the other way"
+      },
+      "stops_local": {
+        "Stop Hinge": {
+          "min": [
+            -0.03,
+            0.0,
+            0.025
+          ],
+          "max": [
+            0.015,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Latch": {
+          "min": [
+            1.045,
+            0.0,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Head": {
+          "min": [
+            -0.03,
+            2.055,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.09,
+            0.055
+          ]
+        }
+      },
+      "lock": "Mechanical, key (tier 2); unlocked by day (openByDay)",
+      "alarmed": "Yes: Z1 contact, instant",
+      "models": [
+        {
+          "model": "SM_Door_Leaf_Front_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            4.48,
+            0.0,
+            0.0
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Frame_Front_A",
+          "parent": "root",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            4.48,
+            0.0,
+            0.0
+          ],
+          "world_yaw": 0.0
+        }
+      ],
+      "devices": [
+        {
+          "name": "Front Door Contact",
+          "builder_object": "Level/Security/Alarm/Front Door Contact",
+          "world_min": [
+            4.9,
+            2.13,
+            0.1
+          ],
+          "world_max": [
+            5.1,
+            2.19,
+            0.13
+          ],
+          "note": "unchanged: sits on the refitted head architrave (top 2.13)"
+        }
+      ],
+      "swing_check": {
+        "hardware_clear_to_90": true,
+        "hardware_first_hit": null,
+        "leaf_first_hit_angle": null,
+        "leaf_max_depth_mm": 0.0,
+        "leaf_hit_parts": [],
+        "reverse_blocked_at": 1.0,
+        "reverse_blocked_by": [
+          "Door_Frame_Front_A"
+        ]
+      }
+    },
+    {
+      "name": "Staff Door",
+      "builder_object": "Level/Doors/Staff Door",
+      "opening": {
+        "storey_floor_y": 0.0,
+        "wall_along": "x",
+        "wall_line": 7.0,
+        "from": 3.85,
+        "to": 4.95,
+        "head": 2.1
+      },
+      "hinge_root_builder": [
+        3.87,
+        0.0,
+        7.0
+      ],
+      "yaw_builder": 0.0,
+      "hinge_root": [
+        3.88,
+        0.0,
+        7.0
+      ],
+      "yaw": 0.0,
+      "rehung": false,
+      "leaf_collider": {
+        "center_local": [
+          0.53,
+          1.04,
+          0.0
+        ],
+        "size": [
+          1.06,
+          2.06,
+          0.05
+        ],
+        "note": "as BuildDoor"
+      },
+      "swing": {
+        "open_angle": 90.0,
+        "swing_away": false,
+        "opens_into": "Showroom",
+        "stop_side_room": "Corridor",
+        "rule": "Door.Open always targets +openAngle: the leaf turns about the root's up axis from local +x towards local -z, away from the stops; it never opens the other way"
+      },
+      "stops_local": {
+        "Stop Hinge": {
+          "min": [
+            -0.03,
+            0.0,
+            0.025
+          ],
+          "max": [
+            0.015,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Latch": {
+          "min": [
+            1.045,
+            0.0,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Head": {
+          "min": [
+            -0.03,
+            2.055,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.09,
+            0.055
+          ]
+        }
+      },
+      "lock": "Card, key level 1 (tier 1)",
+      "alarmed": "No (not on the panel, GDD 13.3)",
+      "models": [
+        {
+          "model": "SM_Door_Leaf_Veneer_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            3.88,
+            0.0,
+            7.0
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Iron_Card_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            3.88,
+            0.0,
+            7.0
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Frame_Timber_A",
+          "parent": "root",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            3.88,
+            0.0,
+            7.0
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Sign_StaffOnly_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            -0.025
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            4.41,
+            1.6,
+            6.975
+          ],
+          "world_yaw": -180.0,
+          "world_min": [
+            4.26,
+            1.55,
+            6.9686
+          ],
+          "world_max": [
+            4.56,
+            1.65,
+            6.975
+          ],
+          "builder_object": "Staff Only Sign (ArtPass.StaffSign; remove the printed box)"
+        }
+      ],
+      "devices": [
+        {
+          "model": "SM_Door_Sign_StaffOnly_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            -0.025
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            4.41,
+            1.6,
+            6.975
+          ],
+          "world_yaw": -180.0,
+          "world_min": [
+            4.26,
+            1.55,
+            6.9686
+          ],
+          "world_max": [
+            4.56,
+            1.65,
+            6.975
+          ],
+          "builder_object": "Staff Only Sign (ArtPass.StaffSign; remove the printed box)"
+        },
+        {
+          "model": "SM_Door_Reader_A",
+          "parent": "root",
+          "local_position": [
+            1.146,
+            1.0,
+            0.1
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            5.026,
+            1.0,
+            7.1
+          ],
+          "world_yaw": 0.0,
+          "world_min": [
+            5.002,
+            0.919,
+            7.1
+          ],
+          "world_max": [
+            5.05,
+            1.081,
+            7.1235
+          ],
+          "builder_object": "none: render only, new"
+        },
+        {
+          "model": "SM_Door_Reader_A",
+          "parent": "root",
+          "local_position": [
+            1.146,
+            1.0,
+            -0.1
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            5.026,
+            1.0,
+            6.9
+          ],
+          "world_yaw": -180.0,
+          "world_min": [
+            5.002,
+            0.919,
+            6.8765
+          ],
+          "world_max": [
+            5.05,
+            1.081,
+            6.9
+          ],
+          "builder_object": "none: render only, new"
+        }
+      ],
+      "swing_check": {
+        "hardware_clear_to_90": true,
+        "hardware_first_hit": null,
+        "leaf_first_hit_angle": null,
+        "leaf_max_depth_mm": 0.0,
+        "leaf_hit_parts": [],
+        "reverse_blocked_at": 1.0,
+        "reverse_blocked_by": [
+          "Door_Frame_Timber_A"
+        ]
+      }
+    },
+    {
+      "name": "Consultation Door",
+      "builder_object": "Level/Doors/Consultation Door",
+      "opening": {
+        "storey_floor_y": 0.0,
+        "wall_along": "x",
+        "wall_line": 7.0,
+        "from": 1.2,
+        "to": 2.3,
+        "head": 2.1
+      },
+      "hinge_root_builder": [
+        1.22,
+        0.0,
+        7.0
+      ],
+      "yaw_builder": 0.0,
+      "hinge_root": [
+        1.23,
+        0.0,
+        7.0
+      ],
+      "yaw": 0.0,
+      "rehung": false,
+      "leaf_collider": {
+        "center_local": [
+          0.53,
+          1.04,
+          0.0
+        ],
+        "size": [
+          1.06,
+          2.06,
+          0.05
+        ],
+        "note": "as BuildDoor"
+      },
+      "swing": {
+        "open_angle": 90.0,
+        "swing_away": false,
+        "opens_into": "Showroom",
+        "stop_side_room": "Consultation",
+        "rule": "Door.Open always targets +openAngle: the leaf turns about the root's up axis from local +x towards local -z, away from the stops; it never opens the other way"
+      },
+      "stops_local": {
+        "Stop Hinge": {
+          "min": [
+            -0.03,
+            0.0,
+            0.025
+          ],
+          "max": [
+            0.015,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Latch": {
+          "min": [
+            1.045,
+            0.0,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Head": {
+          "min": [
+            -0.03,
+            2.055,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.09,
+            0.055
+          ]
+        }
+      },
+      "lock": "None",
+      "alarmed": "No",
+      "models": [
+        {
+          "model": "SM_Door_Leaf_Veneer_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            1.23,
+            0.0,
+            7.0
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Iron_Passage_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            1.23,
+            0.0,
+            7.0
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Frame_Timber_A",
+          "parent": "root",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            1.23,
+            0.0,
+            7.0
+          ],
+          "world_yaw": 0.0
+        }
+      ],
+      "devices": [],
+      "swing_check": {
+        "hardware_clear_to_90": true,
+        "hardware_first_hit": null,
+        "leaf_first_hit_angle": null,
+        "leaf_max_depth_mm": 0.0,
+        "leaf_hit_parts": [],
+        "reverse_blocked_at": 1.0,
+        "reverse_blocked_by": [
+          "Door_Frame_Timber_A"
+        ]
+      }
+    },
+    {
+      "name": "Workshop Door",
+      "builder_object": "Level/Doors/Workshop Door",
+      "opening": {
+        "storey_floor_y": 0.0,
+        "wall_along": "z",
+        "wall_line": 5.3,
+        "from": 7.7,
+        "to": 8.8,
+        "head": 2.1
+      },
+      "hinge_root_builder": [
+        5.3,
+        0.0,
+        7.72
+      ],
+      "yaw_builder": -90.0,
+      "hinge_root": [
+        5.3,
+        0.0,
+        7.73
+      ],
+      "yaw": -90.0,
+      "rehung": false,
+      "leaf_collider": {
+        "center_local": [
+          0.53,
+          1.04,
+          0.0
+        ],
+        "size": [
+          1.06,
+          2.06,
+          0.05
+        ],
+        "note": "as BuildDoor"
+      },
+      "swing": {
+        "open_angle": 90.0,
+        "swing_away": false,
+        "opens_into": "Workshop",
+        "stop_side_room": "Corridor",
+        "rule": "Door.Open always targets +openAngle: the leaf turns about the root's up axis from local +x towards local -z, away from the stops; it never opens the other way"
+      },
+      "stops_local": {
+        "Stop Hinge": {
+          "min": [
+            -0.03,
+            0.0,
+            0.025
+          ],
+          "max": [
+            0.015,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Latch": {
+          "min": [
+            1.045,
+            0.0,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Head": {
+          "min": [
+            -0.03,
+            2.055,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.09,
+            0.055
+          ]
+        }
+      },
+      "lock": "Card, key level 1 (tier 1)",
+      "alarmed": "No (not on the panel)",
+      "models": [
+        {
+          "model": "SM_Door_Leaf_Steel_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            5.3,
+            0.0,
+            7.73
+          ],
+          "world_yaw": -90.0
+        },
+        {
+          "model": "SM_Door_Iron_Card_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            5.3,
+            0.0,
+            7.73
+          ],
+          "world_yaw": -90.0
+        },
+        {
+          "model": "SM_Door_Frame_Steel_A",
+          "parent": "root",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            5.3,
+            0.0,
+            7.73
+          ],
+          "world_yaw": -90.0
+        },
+        {
+          "model": "SM_Door_Sign_Workshop_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            0.025
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            5.275,
+            1.6,
+            8.26
+          ],
+          "world_yaw": -90.0,
+          "world_min": [
+            5.2686,
+            1.555,
+            8.14
+          ],
+          "world_max": [
+            5.275,
+            1.645,
+            8.38
+          ],
+          "builder_object": "none: render only, new"
+        }
+      ],
+      "devices": [
+        {
+          "model": "SM_Door_Sign_Workshop_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            0.025
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            5.275,
+            1.6,
+            8.26
+          ],
+          "world_yaw": -90.0,
+          "world_min": [
+            5.2686,
+            1.555,
+            8.14
+          ],
+          "world_max": [
+            5.275,
+            1.645,
+            8.38
+          ],
+          "builder_object": "none: render only, new"
+        },
+        {
+          "model": "SM_Door_Reader_A",
+          "parent": "root",
+          "local_position": [
+            1.146,
+            1.0,
+            0.1
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            5.2,
+            1.0,
+            8.876
+          ],
+          "world_yaw": -90.0,
+          "world_min": [
+            5.1765,
+            0.919,
+            8.852
+          ],
+          "world_max": [
+            5.2,
+            1.081,
+            8.9
+          ],
+          "builder_object": "none: render only, new"
+        },
+        {
+          "model": "SM_Door_Reader_A",
+          "parent": "root",
+          "local_position": [
+            1.146,
+            1.0,
+            -0.1
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            5.4,
+            1.0,
+            8.876
+          ],
+          "world_yaw": 90.0,
+          "world_min": [
+            5.4,
+            0.919,
+            8.852
+          ],
+          "world_max": [
+            5.4235,
+            1.081,
+            8.9
+          ],
+          "builder_object": "none: render only, new"
+        }
+      ],
+      "swing_check": {
+        "hardware_clear_to_90": true,
+        "hardware_first_hit": null,
+        "leaf_first_hit_angle": null,
+        "leaf_max_depth_mm": 0.0,
+        "leaf_hit_parts": [],
+        "reverse_blocked_at": 1.0,
+        "reverse_blocked_by": [
+          "Door_Frame_Steel_A"
+        ]
+      }
+    },
+    {
+      "name": "Office Door",
+      "builder_object": "Level/Doors/Office Door",
+      "opening": {
+        "storey_floor_y": 0.0,
+        "wall_along": "z",
+        "wall_line": 3.5,
+        "from": 10.2,
+        "to": 11.3,
+        "head": 2.1
+      },
+      "hinge_root_builder": [
+        3.5,
+        0.0,
+        10.22
+      ],
+      "yaw_builder": -90.0,
+      "hinge_root": [
+        3.5,
+        0.0,
+        10.23
+      ],
+      "yaw": -90.0,
+      "rehung": false,
+      "leaf_collider": {
+        "center_local": [
+          0.53,
+          1.04,
+          0.0
+        ],
+        "size": [
+          1.06,
+          2.06,
+          0.05
+        ],
+        "note": "as BuildDoor"
+      },
+      "swing": {
+        "open_angle": 90.0,
+        "swing_away": false,
+        "opens_into": "Corridor",
+        "stop_side_room": "Office",
+        "rule": "Door.Open always targets +openAngle: the leaf turns about the root's up axis from local +x towards local -z, away from the stops; it never opens the other way"
+      },
+      "stops_local": {
+        "Stop Hinge": {
+          "min": [
+            -0.03,
+            0.0,
+            0.025
+          ],
+          "max": [
+            0.015,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Latch": {
+          "min": [
+            1.045,
+            0.0,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Head": {
+          "min": [
+            -0.03,
+            2.055,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.09,
+            0.055
+          ]
+        }
+      },
+      "lock": "Card, key level 2 (tier 1)",
+      "alarmed": "No (not on the panel)",
+      "models": [
+        {
+          "model": "SM_Door_Leaf_Veneer_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            3.5,
+            0.0,
+            10.23
+          ],
+          "world_yaw": -90.0
+        },
+        {
+          "model": "SM_Door_Iron_Card_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            3.5,
+            0.0,
+            10.23
+          ],
+          "world_yaw": -90.0
+        },
+        {
+          "model": "SM_Door_Frame_Timber_A",
+          "parent": "root",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            3.5,
+            0.0,
+            10.23
+          ],
+          "world_yaw": -90.0
+        },
+        {
+          "model": "SM_Door_Sign_Private_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            -0.025
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            3.525,
+            1.6,
+            10.76
+          ],
+          "world_yaw": 90.0,
+          "world_min": [
+            3.525,
+            1.555,
+            10.64
+          ],
+          "world_max": [
+            3.5314,
+            1.645,
+            10.88
+          ],
+          "builder_object": "none: render only, new"
+        }
+      ],
+      "devices": [
+        {
+          "model": "SM_Door_Sign_Private_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            -0.025
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            3.525,
+            1.6,
+            10.76
+          ],
+          "world_yaw": 90.0,
+          "world_min": [
+            3.525,
+            1.555,
+            10.64
+          ],
+          "world_max": [
+            3.5314,
+            1.645,
+            10.88
+          ],
+          "builder_object": "none: render only, new"
+        },
+        {
+          "model": "SM_Door_Reader_B",
+          "parent": "root",
+          "local_position": [
+            1.1645,
+            1.0,
+            0.1
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            3.4,
+            1.0,
+            11.3945
+          ],
+          "world_yaw": -90.0,
+          "world_min": [
+            3.3735,
+            0.957,
+            11.3515
+          ],
+          "world_max": [
+            3.4,
+            1.043,
+            11.4375
+          ],
+          "builder_object": "none: render only, new"
+        },
+        {
+          "model": "SM_Door_Reader_B",
+          "parent": "root",
+          "local_position": [
+            1.1645,
+            1.0,
+            -0.1
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            3.6,
+            1.0,
+            11.3945
+          ],
+          "world_yaw": 90.0,
+          "world_min": [
+            3.6,
+            0.957,
+            11.3515
+          ],
+          "world_max": [
+            3.6265,
+            1.043,
+            11.4375
+          ],
+          "builder_object": "none: render only, new"
+        }
+      ],
+      "swing_check": {
+        "hardware_clear_to_90": true,
+        "hardware_first_hit": null,
+        "leaf_first_hit_angle": null,
+        "leaf_max_depth_mm": 0.0,
+        "leaf_hit_parts": [],
+        "reverse_blocked_at": 1.0,
+        "reverse_blocked_by": [
+          "Door_Frame_Timber_A"
+        ]
+      }
+    },
+    {
+      "name": "Staff Room Door",
+      "builder_object": "Level/Doors/Staff Room Door",
+      "opening": {
+        "storey_floor_y": 0.0,
+        "wall_along": "z",
+        "wall_line": 3.5,
+        "from": 12.45,
+        "to": 13.55,
+        "head": 2.1
+      },
+      "hinge_root_builder": [
+        3.5,
+        0.0,
+        12.47
+      ],
+      "yaw_builder": -90.0,
+      "hinge_root": [
+        3.5,
+        0.0,
+        13.52
+      ],
+      "yaw": 90.0,
+      "rehung": true,
+      "leaf_collider": {
+        "center_local": [
+          0.53,
+          1.04,
+          0.0
+        ],
+        "size": [
+          1.06,
+          2.06,
+          0.05
+        ],
+        "note": "as BuildDoor"
+      },
+      "swing": {
+        "open_angle": 90.0,
+        "swing_away": false,
+        "opens_into": "Staff Room",
+        "stop_side_room": "Corridor",
+        "rule": "Door.Open always targets +openAngle: the leaf turns about the root's up axis from local +x towards local -z, away from the stops; it never opens the other way"
+      },
+      "stops_local": {
+        "Stop Hinge": {
+          "min": [
+            -0.03,
+            0.0,
+            0.025
+          ],
+          "max": [
+            0.015,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Latch": {
+          "min": [
+            1.045,
+            0.0,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Head": {
+          "min": [
+            -0.03,
+            2.055,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.09,
+            0.055
+          ]
+        }
+      },
+      "lock": "None",
+      "alarmed": "No",
+      "models": [
+        {
+          "model": "SM_Door_Leaf_Steel_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            3.5,
+            0.0,
+            13.52
+          ],
+          "world_yaw": 90.0
+        },
+        {
+          "model": "SM_Door_Iron_Push_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            3.5,
+            0.0,
+            13.52
+          ],
+          "world_yaw": 90.0
+        },
+        {
+          "model": "SM_Door_Frame_Steel_A",
+          "parent": "root",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            3.5,
+            0.0,
+            13.52
+          ],
+          "world_yaw": 90.0
+        }
+      ],
+      "devices": [],
+      "swing_check": {
+        "hardware_clear_to_90": true,
+        "hardware_first_hit": null,
+        "leaf_first_hit_angle": null,
+        "leaf_max_depth_mm": 0.0,
+        "leaf_hit_parts": [],
+        "reverse_blocked_at": 1.0,
+        "reverse_blocked_by": [
+          "Door_Frame_Steel_A"
+        ]
+      }
+    },
+    {
+      "name": "Stair Door",
+      "builder_object": "Level/Doors/Stair Door",
+      "opening": {
+        "storey_floor_y": 0.0,
+        "wall_along": "z",
+        "wall_line": 5.3,
+        "from": 12.75,
+        "to": 13.85,
+        "head": 2.1
+      },
+      "hinge_root_builder": [
+        5.3,
+        0.0,
+        12.77
+      ],
+      "yaw_builder": -90.0,
+      "hinge_root": [
+        5.3,
+        0.0,
+        12.78
+      ],
+      "yaw": -90.0,
+      "rehung": false,
+      "leaf_collider": {
+        "center_local": [
+          0.53,
+          1.04,
+          0.0
+        ],
+        "size": [
+          1.06,
+          2.06,
+          0.05
+        ],
+        "note": "as BuildDoor"
+      },
+      "swing": {
+        "open_angle": 90.0,
+        "swing_away": false,
+        "opens_into": "Stairwell",
+        "stop_side_room": "Corridor",
+        "rule": "Door.Open always targets +openAngle: the leaf turns about the root's up axis from local +x towards local -z, away from the stops; it never opens the other way"
+      },
+      "stops_local": {
+        "Stop Hinge": {
+          "min": [
+            -0.03,
+            0.0,
+            0.025
+          ],
+          "max": [
+            0.015,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Latch": {
+          "min": [
+            1.045,
+            0.0,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Head": {
+          "min": [
+            -0.03,
+            2.055,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.09,
+            0.055
+          ]
+        }
+      },
+      "lock": "None",
+      "alarmed": "No",
+      "models": [
+        {
+          "model": "SM_Door_Leaf_Steel_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            5.3,
+            0.0,
+            12.78
+          ],
+          "world_yaw": -90.0
+        },
+        {
+          "model": "SM_Door_Iron_Push_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            5.3,
+            0.0,
+            12.78
+          ],
+          "world_yaw": -90.0
+        },
+        {
+          "model": "SM_Door_Frame_Steel_A",
+          "parent": "root",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            5.3,
+            0.0,
+            12.78
+          ],
+          "world_yaw": -90.0
+        },
+        {
+          "model": "SM_Door_Sign_FireDoor_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            0.025
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            5.275,
+            1.6,
+            13.31
+          ],
+          "world_yaw": -90.0,
+          "world_min": [
+            5.2732,
+            1.56,
+            13.27
+          ],
+          "world_max": [
+            5.275,
+            1.64,
+            13.35
+          ],
+          "builder_object": "none: render only, new"
+        },
+        {
+          "model": "SM_Door_Sign_FireDoor_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            -0.025
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            5.325,
+            1.6,
+            13.31
+          ],
+          "world_yaw": 90.0,
+          "world_min": [
+            5.325,
+            1.56,
+            13.27
+          ],
+          "world_max": [
+            5.3268,
+            1.64,
+            13.35
+          ],
+          "builder_object": "none: render only, new"
+        }
+      ],
+      "devices": [
+        {
+          "model": "SM_Door_Sign_FireDoor_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            0.025
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            5.275,
+            1.6,
+            13.31
+          ],
+          "world_yaw": -90.0,
+          "world_min": [
+            5.2732,
+            1.56,
+            13.27
+          ],
+          "world_max": [
+            5.275,
+            1.64,
+            13.35
+          ],
+          "builder_object": "none: render only, new"
+        },
+        {
+          "model": "SM_Door_Sign_FireDoor_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            -0.025
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            5.325,
+            1.6,
+            13.31
+          ],
+          "world_yaw": 90.0,
+          "world_min": [
+            5.325,
+            1.56,
+            13.27
+          ],
+          "world_max": [
+            5.3268,
+            1.64,
+            13.35
+          ],
+          "builder_object": "none: render only, new"
+        }
+      ],
+      "swing_check": {
+        "hardware_clear_to_90": true,
+        "hardware_first_hit": null,
+        "leaf_first_hit_angle": null,
+        "leaf_max_depth_mm": 0.0,
+        "leaf_hit_parts": [],
+        "reverse_blocked_at": 1.0,
+        "reverse_blocked_by": [
+          "Door_Frame_Steel_A"
+        ]
+      }
+    },
+    {
+      "name": "Back Door",
+      "builder_object": "Level/Doors/Back Door",
+      "opening": {
+        "storey_floor_y": 0.0,
+        "wall_along": "x",
+        "wall_line": 14.0,
+        "from": 3.85,
+        "to": 4.95,
+        "head": 2.1
+      },
+      "hinge_root_builder": [
+        3.87,
+        0.0,
+        14.0
+      ],
+      "yaw_builder": 0.0,
+      "hinge_root": [
+        3.88,
+        0.0,
+        14.0
+      ],
+      "yaw": 0.0,
+      "rehung": false,
+      "leaf_collider": {
+        "center_local": [
+          0.53,
+          1.04,
+          0.0
+        ],
+        "size": [
+          1.06,
+          2.06,
+          0.05
+        ],
+        "note": "as BuildDoor"
+      },
+      "swing": {
+        "open_angle": 90.0,
+        "swing_away": false,
+        "opens_into": "Corridor",
+        "stop_side_room": "Alley",
+        "rule": "Door.Open always targets +openAngle: the leaf turns about the root's up axis from local +x towards local -z, away from the stops; it never opens the other way"
+      },
+      "stops_local": {
+        "Stop Hinge": {
+          "min": [
+            -0.03,
+            0.0,
+            0.025
+          ],
+          "max": [
+            0.015,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Latch": {
+          "min": [
+            1.045,
+            0.0,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Head": {
+          "min": [
+            -0.03,
+            2.055,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.09,
+            0.055
+          ]
+        }
+      },
+      "lock": "Mechanical, key (tier 2)",
+      "alarmed": "Yes: Z2 contact, entry route 30 s (keypad beside it)",
+      "models": [
+        {
+          "model": "SM_Door_Leaf_Security_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            3.88,
+            0.0,
+            14.0
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Iron_Exit_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            3.88,
+            0.0,
+            14.0
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Frame_Security_A",
+          "parent": "root",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            3.88,
+            0.0,
+            14.0
+          ],
+          "world_yaw": 0.0
+        }
+      ],
+      "devices": [
+        {
+          "model": "SM_Door_Contact_A",
+          "parent": "root",
+          "local_position": [
+            0.53,
+            2.09,
+            -0.0355
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            4.41,
+            2.09,
+            13.9645
+          ],
+          "world_yaw": -180.0,
+          "world_min": [
+            4.376,
+            2.0765,
+            13.953
+          ],
+          "world_max": [
+            4.44,
+            2.09,
+            13.976
+          ],
+          "builder_object": "Level/Security/Alarm/Back Door Contact (SecurityPass.ZoneTable box)"
+        },
+        {
+          "model": "SM_Device_Keypad_Alarm_A",
+          "parent": "root",
+          "local_position": [
+            1.2,
+            1.4,
+            -0.1
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            5.08,
+            1.4,
+            13.9
+          ],
+          "world_yaw": -180.0,
+          "world_min": [
+            5.0,
+            1.32,
+            13.857
+          ],
+          "world_max": [
+            5.16,
+            1.48,
+            13.9
+          ],
+          "builder_object": "Level/Security/Alarm/Keypad (SecurityPass.KeypadCentre box)"
+        },
+        {
+          "name": "Keypad LED",
+          "builder_object": "LightingPass 'Keypad LED' emitter",
+          "world_min": [
+            5.02,
+            1.464,
+            13.859
+          ],
+          "world_max": [
+            5.04,
+            1.474,
+            13.8595
+          ],
+          "note": "in front of the keypad model's LED bezel (it was 6 mm proud, at x 5.12)"
+        }
+      ],
+      "swing_check": {
+        "hardware_clear_to_90": true,
+        "hardware_first_hit": null,
+        "leaf_first_hit_angle": null,
+        "leaf_max_depth_mm": 0.0,
+        "leaf_hit_parts": [],
+        "reverse_blocked_at": 1.0,
+        "reverse_blocked_by": [
+          "Door_Frame_Security_A"
+        ]
+      }
+    },
+    {
+      "name": "Stockroom Door",
+      "builder_object": "Level/Doors/Stockroom Door",
+      "opening": {
+        "storey_floor_y": 0.0,
+        "wall_along": "x",
+        "wall_line": 9.5,
+        "from": 7.8,
+        "to": 8.9,
+        "head": 2.1
+      },
+      "hinge_root_builder": [
+        7.82,
+        0.0,
+        9.5
+      ],
+      "yaw_builder": 0.0,
+      "hinge_root": [
+        7.83,
+        0.0,
+        9.5
+      ],
+      "yaw": 0.0,
+      "rehung": false,
+      "leaf_collider": {
+        "center_local": [
+          0.53,
+          1.04,
+          0.0
+        ],
+        "size": [
+          1.06,
+          2.06,
+          0.05
+        ],
+        "note": "as BuildDoor"
+      },
+      "swing": {
+        "open_angle": 90.0,
+        "swing_away": false,
+        "opens_into": "Workshop",
+        "stop_side_room": "Stockroom",
+        "rule": "Door.Open always targets +openAngle: the leaf turns about the root's up axis from local +x towards local -z, away from the stops; it never opens the other way"
+      },
+      "stops_local": {
+        "Stop Hinge": {
+          "min": [
+            -0.03,
+            0.0,
+            0.025
+          ],
+          "max": [
+            0.015,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Latch": {
+          "min": [
+            1.045,
+            0.0,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Head": {
+          "min": [
+            -0.03,
+            2.055,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.09,
+            0.055
+          ]
+        }
+      },
+      "lock": "Card, key level 2 (tier 2) + maglock in lockdown",
+      "alarmed": "Yes: Z6 access contact (tool-opened), maglock on lockdown",
+      "models": [
+        {
+          "model": "SM_Door_Leaf_Security_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            7.83,
+            0.0,
+            9.5
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Iron_Secure_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            7.83,
+            0.0,
+            9.5
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Frame_Security_A",
+          "parent": "root",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            7.83,
+            0.0,
+            9.5
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Sign_Secure_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            -0.025
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            8.36,
+            1.6,
+            9.475
+          ],
+          "world_yaw": -180.0,
+          "world_min": [
+            8.15,
+            1.52,
+            9.4686
+          ],
+          "world_max": [
+            8.57,
+            1.68,
+            9.475
+          ],
+          "builder_object": "none: render only, new"
+        }
+      ],
+      "devices": [
+        {
+          "model": "SM_Door_Sign_Secure_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            -0.025
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            8.36,
+            1.6,
+            9.475
+          ],
+          "world_yaw": -180.0,
+          "world_min": [
+            8.15,
+            1.52,
+            9.4686
+          ],
+          "world_max": [
+            8.57,
+            1.68,
+            9.475
+          ],
+          "builder_object": "none: render only, new"
+        },
+        {
+          "model": "SM_Door_Reader_B",
+          "parent": "root",
+          "local_position": [
+            1.1695,
+            1.0,
+            0.1
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            8.9995,
+            1.0,
+            9.6
+          ],
+          "world_yaw": 0.0,
+          "world_min": [
+            8.9565,
+            0.957,
+            9.6
+          ],
+          "world_max": [
+            9.0425,
+            1.043,
+            9.6265
+          ],
+          "builder_object": "none: render only, new"
+        },
+        {
+          "model": "SM_Door_Reader_B",
+          "parent": "root",
+          "local_position": [
+            1.1695,
+            1.0,
+            -0.1
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            8.9995,
+            1.0,
+            9.4
+          ],
+          "world_yaw": -180.0,
+          "world_min": [
+            8.9565,
+            0.957,
+            9.3735
+          ],
+          "world_max": [
+            9.0425,
+            1.043,
+            9.4
+          ],
+          "builder_object": "none: render only, new"
+        },
+        {
+          "model": "SM_Door_Maglock_A",
+          "parent": "root",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            7.83,
+            0.0,
+            9.5
+          ],
+          "world_yaw": 0.0,
+          "world_min": [
+            8.46,
+            1.997,
+            9.5365
+          ],
+          "world_max": [
+            8.805,
+            2.088,
+            9.561
+          ],
+          "builder_object": "Doors/Stockroom Door/Maglock (SecurityPass.MaglockTable magnet box)"
+        },
+        {
+          "model": "SM_Door_Contact_A",
+          "parent": "root",
+          "local_position": [
+            0.53,
+            2.0548,
+            0.0385
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            8.36,
+            2.0548,
+            9.5385
+          ],
+          "world_yaw": 0.0,
+          "world_min": [
+            8.33,
+            2.0413,
+            9.527
+          ],
+          "world_max": [
+            8.394,
+            2.0548,
+            9.55
+          ],
+          "builder_object": "Level/Security/Alarm/Stockroom Door Contact (SecurityPass.ZoneTable box)"
+        },
+        {
+          "model": "SM_Device_BreakGlass_A",
+          "parent": "root",
+          "local_position": [
+            1.23,
+            1.175,
+            0.1
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            9.06,
+            1.175,
+            9.6
+          ],
+          "world_yaw": 0.0,
+          "world_min": [
+            9.0,
+            1.1,
+            9.6
+          ],
+          "world_max": [
+            9.12,
+            1.25,
+            9.6335
+          ],
+          "builder_object": "Level/Security/Alarm/Break Glass Stockroom (SecurityPass.MaglockTable, unchanged)"
+        }
+      ],
+      "swing_check": {
+        "hardware_clear_to_90": true,
+        "hardware_first_hit": null,
+        "leaf_first_hit_angle": null,
+        "leaf_max_depth_mm": 0.0,
+        "leaf_hit_parts": [],
+        "reverse_blocked_at": 1.0,
+        "reverse_blocked_by": [
+          "Door_Contact_A",
+          "Door_Frame_Security_A",
+          "Door_Maglock_A"
+        ]
+      }
+    },
+    {
+      "name": "Strong Room Door",
+      "builder_object": "Level/Doors/Strong Room Door",
+      "opening": {
+        "storey_floor_y": 0.0,
+        "wall_along": "x",
+        "wall_line": 11.5,
+        "from": 7.8,
+        "to": 8.9,
+        "head": 2.1
+      },
+      "hinge_root_builder": [
+        7.82,
+        0.0,
+        11.5
+      ],
+      "yaw_builder": 0.0,
+      "hinge_root": [
+        7.83,
+        0.0,
+        11.5
+      ],
+      "yaw": 0.0,
+      "rehung": false,
+      "leaf_collider": {
+        "center_local": [
+          0.53,
+          1.04,
+          0.0
+        ],
+        "size": [
+          1.06,
+          2.06,
+          0.05
+        ],
+        "note": "as BuildDoor"
+      },
+      "swing": {
+        "open_angle": 90.0,
+        "swing_away": false,
+        "opens_into": "Stockroom",
+        "stop_side_room": "Strong Room",
+        "rule": "Door.Open always targets +openAngle: the leaf turns about the root's up axis from local +x towards local -z, away from the stops; it never opens the other way"
+      },
+      "stops_local": {
+        "Stop Hinge": {
+          "min": [
+            -0.03,
+            0.0,
+            0.025
+          ],
+          "max": [
+            0.015,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Latch": {
+          "min": [
+            1.045,
+            0.0,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Head": {
+          "min": [
+            -0.03,
+            2.055,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.09,
+            0.055
+          ]
+        }
+      },
+      "lock": "Card, key level 2 (tier 2) + maglock in lockdown",
+      "alarmed": "Yes: Z6 access contact (tool-opened), maglock on lockdown",
+      "models": [
+        {
+          "model": "SM_Door_Leaf_Security_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            7.83,
+            0.0,
+            11.5
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Iron_Secure_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            7.83,
+            0.0,
+            11.5
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Frame_Security_A",
+          "parent": "root",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            7.83,
+            0.0,
+            11.5
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Sign_Secure_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            -0.025
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            8.36,
+            1.6,
+            11.475
+          ],
+          "world_yaw": -180.0,
+          "world_min": [
+            8.15,
+            1.52,
+            11.4686
+          ],
+          "world_max": [
+            8.57,
+            1.68,
+            11.475
+          ],
+          "builder_object": "none: render only, new"
+        }
+      ],
+      "devices": [
+        {
+          "model": "SM_Door_Sign_Secure_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            -0.025
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            8.36,
+            1.6,
+            11.475
+          ],
+          "world_yaw": -180.0,
+          "world_min": [
+            8.15,
+            1.52,
+            11.4686
+          ],
+          "world_max": [
+            8.57,
+            1.68,
+            11.475
+          ],
+          "builder_object": "none: render only, new"
+        },
+        {
+          "model": "SM_Door_Reader_B",
+          "parent": "root",
+          "local_position": [
+            1.1695,
+            1.0,
+            0.1
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            8.9995,
+            1.0,
+            11.6
+          ],
+          "world_yaw": 0.0,
+          "world_min": [
+            8.9565,
+            0.957,
+            11.6
+          ],
+          "world_max": [
+            9.0425,
+            1.043,
+            11.6265
+          ],
+          "builder_object": "none: render only, new"
+        },
+        {
+          "model": "SM_Door_Reader_B",
+          "parent": "root",
+          "local_position": [
+            1.1695,
+            1.0,
+            -0.1
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            8.9995,
+            1.0,
+            11.4
+          ],
+          "world_yaw": -180.0,
+          "world_min": [
+            8.9565,
+            0.957,
+            11.3735
+          ],
+          "world_max": [
+            9.0425,
+            1.043,
+            11.4
+          ],
+          "builder_object": "none: render only, new"
+        },
+        {
+          "model": "SM_Door_Maglock_A",
+          "parent": "root",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            7.83,
+            0.0,
+            11.5
+          ],
+          "world_yaw": 0.0,
+          "world_min": [
+            8.46,
+            1.997,
+            11.5365
+          ],
+          "world_max": [
+            8.805,
+            2.088,
+            11.561
+          ],
+          "builder_object": "Doors/Strong Room Door/Maglock (SecurityPass.MaglockTable magnet box)"
+        },
+        {
+          "model": "SM_Door_Contact_A",
+          "parent": "root",
+          "local_position": [
+            0.53,
+            2.0548,
+            0.0385
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            8.36,
+            2.0548,
+            11.5385
+          ],
+          "world_yaw": 0.0,
+          "world_min": [
+            8.33,
+            2.0413,
+            11.527
+          ],
+          "world_max": [
+            8.394,
+            2.0548,
+            11.55
+          ],
+          "builder_object": "Level/Security/Alarm/Strong Room Door Contact (SecurityPass.ZoneTable box)"
+        },
+        {
+          "model": "SM_Device_BreakGlass_A",
+          "parent": "root",
+          "local_position": [
+            1.23,
+            1.175,
+            0.1
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            9.06,
+            1.175,
+            11.6
+          ],
+          "world_yaw": 0.0,
+          "world_min": [
+            9.0,
+            1.1,
+            11.6
+          ],
+          "world_max": [
+            9.12,
+            1.25,
+            11.6335
+          ],
+          "builder_object": "Level/Security/Alarm/Break Glass Strong Room (SecurityPass.MaglockTable, unchanged)"
+        }
+      ],
+      "swing_check": {
+        "hardware_clear_to_90": true,
+        "hardware_first_hit": null,
+        "leaf_first_hit_angle": null,
+        "leaf_max_depth_mm": 0.0,
+        "leaf_hit_parts": [],
+        "reverse_blocked_at": 1.0,
+        "reverse_blocked_by": [
+          "Door_Contact_A",
+          "Door_Frame_Security_A",
+          "Door_Maglock_A"
+        ]
+      }
+    },
+    {
+      "name": "Utility Door",
+      "builder_object": "Level/Doors/Utility Door",
+      "opening": {
+        "storey_floor_y": -2.6,
+        "wall_along": "x",
+        "wall_line": 9.5,
+        "from": 7.8,
+        "to": 8.9,
+        "head": 2.1
+      },
+      "hinge_root_builder": [
+        7.82,
+        -2.6,
+        9.5
+      ],
+      "yaw_builder": 0.0,
+      "hinge_root": [
+        7.83,
+        -2.6,
+        9.5
+      ],
+      "yaw": 0.0,
+      "rehung": false,
+      "leaf_collider": {
+        "center_local": [
+          0.53,
+          1.04,
+          0.0
+        ],
+        "size": [
+          1.06,
+          2.06,
+          0.05
+        ],
+        "note": "as BuildDoor"
+      },
+      "swing": {
+        "open_angle": 90.0,
+        "swing_away": false,
+        "opens_into": "Storage",
+        "stop_side_room": "Utility",
+        "rule": "Door.Open always targets +openAngle: the leaf turns about the root's up axis from local +x towards local -z, away from the stops; it never opens the other way"
+      },
+      "stops_local": {
+        "Stop Hinge": {
+          "min": [
+            -0.03,
+            0.0,
+            0.025
+          ],
+          "max": [
+            0.015,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Latch": {
+          "min": [
+            1.045,
+            0.0,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.055,
+            0.055
+          ]
+        },
+        "Stop Head": {
+          "min": [
+            -0.03,
+            2.055,
+            0.025
+          ],
+          "max": [
+            1.07,
+            2.09,
+            0.055
+          ]
+        }
+      },
+      "lock": "None",
+      "alarmed": "No",
+      "models": [
+        {
+          "model": "SM_Door_Leaf_Steel_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            7.83,
+            -2.6,
+            9.5
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Iron_Push_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            7.83,
+            -2.6,
+            9.5
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Frame_Steel_A",
+          "parent": "root",
+          "local_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            7.83,
+            -2.6,
+            9.5
+          ],
+          "world_yaw": 0.0
+        },
+        {
+          "model": "SM_Door_Sign_FireDoor_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            0.025
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            8.36,
+            -1.0,
+            9.525
+          ],
+          "world_yaw": 0.0,
+          "world_min": [
+            8.32,
+            -1.04,
+            9.525
+          ],
+          "world_max": [
+            8.4,
+            -0.96,
+            9.5268
+          ],
+          "builder_object": "none: render only, new"
+        },
+        {
+          "model": "SM_Door_Sign_FireDoor_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            -0.025
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            8.36,
+            -1.0,
+            9.475
+          ],
+          "world_yaw": -180.0,
+          "world_min": [
+            8.32,
+            -1.04,
+            9.4732
+          ],
+          "world_max": [
+            8.4,
+            -0.96,
+            9.475
+          ],
+          "builder_object": "none: render only, new"
+        }
+      ],
+      "devices": [
+        {
+          "model": "SM_Door_Sign_FireDoor_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            0.025
+          ],
+          "local_yaw": 0.0,
+          "world_position": [
+            8.36,
+            -1.0,
+            9.525
+          ],
+          "world_yaw": 0.0,
+          "world_min": [
+            8.32,
+            -1.04,
+            9.525
+          ],
+          "world_max": [
+            8.4,
+            -0.96,
+            9.5268
+          ],
+          "builder_object": "none: render only, new"
+        },
+        {
+          "model": "SM_Door_Sign_FireDoor_A",
+          "parent": "Pivot",
+          "local_position": [
+            0.53,
+            1.6,
+            -0.025
+          ],
+          "local_yaw": -180.0,
+          "world_position": [
+            8.36,
+            -1.0,
+            9.475
+          ],
+          "world_yaw": -180.0,
+          "world_min": [
+            8.32,
+            -1.04,
+            9.4732
+          ],
+          "world_max": [
+            8.4,
+            -0.96,
+            9.475
+          ],
+          "builder_object": "none: render only, new"
+        }
+      ],
+      "swing_check": {
+        "hardware_clear_to_90": true,
+        "hardware_first_hit": null,
+        "leaf_first_hit_angle": null,
+        "leaf_max_depth_mm": 0.0,
+        "leaf_hit_parts": [],
+        "reverse_blocked_at": 1.0,
+        "reverse_blocked_by": [
+          "Door_Frame_Steel_A"
+        ]
+      }
+    }
+  ],
+  "pair_check": [
+    {
+      "doors": [
+        "Staff Door",
+        "Workshop Door"
+      ],
+      "angles": "0 to 90 each, every 5 deg",
+      "max_depth_mm": 0.0,
+      "clear": true
+    },
+    {
+      "doors": [
+        "Staff Room Door",
+        "Stair Door"
+      ],
+      "angles": "0 to 90 each, every 5 deg",
+      "max_depth_mm": 0.0,
+      "clear": true
+    },
+    {
+      "doors": [
+        "Staff Room Door",
+        "Back Door"
+      ],
+      "angles": "0 to 90 each, every 5 deg",
+      "max_depth_mm": 0.0,
+      "clear": true
+    },
+    {
+      "doors": [
+        "Stair Door",
+        "Back Door"
+      ],
+      "angles": "0 to 90 each, every 5 deg",
+      "max_depth_mm": 0.0,
+      "clear": true
+    },
+    {
+      "doors": [
+        "Stockroom Door",
+        "Strong Room Door"
+      ],
+      "angles": "0 to 90 each, every 5 deg",
+      "max_depth_mm": 0.0,
+      "clear": true
+    }
+  ]
+}
