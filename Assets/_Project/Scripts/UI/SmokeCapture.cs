@@ -16,6 +16,8 @@ namespace DryRun.UI
     //   planboard.png    the Planning phase (the plan board, or whatever it draws while it is a stub)
     //   loadout.png      the night loadout screen (night without a plan)
     //   hud.png          the night HUD at a locked door
+    //   pause.png        the pause screen over the night
+    //   end.png          the end screen after an arrest
     public sealed class SmokeCapture : MonoBehaviour
     {
         string folder;
@@ -54,6 +56,7 @@ namespace DryRun.UI
                 yield return Frames(5);
                 Recon.Instance.ReportSeen(ZoneAccess.Staff, "Smoke Capture");
                 yield return Frames(10);
+                yield return new WaitForSecondsRealtime(0.4f);   // the banner's 200 ms fade in
                 yield return Shot("day-warning.png");
             }
             else Debug.Log("[DryRun] Smoke capture: no staff zone in the level, day-warning.png skipped.");
@@ -76,6 +79,24 @@ namespace DryRun.UI
 
             yield return Frames(30);
             yield return Shot("hud.png");
+
+            var pause = player != null ? player.GetComponent<PauseScreen>() : null;
+            if (pause != null)
+            {
+                pause.Open();
+                yield return Frames(10);
+                yield return Shot("pause.png");
+                pause.Resume();
+                yield return Frames(5);
+            }
+            else Debug.Log("[DryRun] Smoke capture: no pause screen, pause.png skipped.");
+
+            if (HeistState.Instance != null)
+            {
+                HeistState.Instance.Arrest("An officer");
+                yield return Frames(20);
+                yield return Shot("end.png");
+            }
             Debug.Log("[DryRun] Smoke capture done: " + folder);
             Application.Quit();
         }

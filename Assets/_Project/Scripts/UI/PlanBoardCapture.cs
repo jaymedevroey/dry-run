@@ -10,7 +10,7 @@ namespace DryRun.UI
 {
     // Automated look at the plan board in a built player: `DryRun.exe -planboard <folder>` seeds Session.Intel with a
     // representative set, loads the level in the Planning phase, saves one frame per storey tab, one with a selection,
-    // a hover and a drawn route, and one over budget, then quits. IMGUI does not render in batch mode; this is how the
+    // a hover and a drawn route, and one over budget, then quits. A batch-mode editor renders nothing; this is how the
     // board gets looked at without a person playing.
     //
     // The seed is capture scaffolding, not game logic. Every IntelSubject in the scene is described through Describe();

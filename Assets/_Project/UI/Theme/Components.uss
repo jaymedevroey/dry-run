@@ -1,0 +1,315 @@
+/* UI_STYLE_GUIDE 2.1 type scale and 5 components. Buttons are selected as Button.dr-btn so they win over the default
+   theme's .unity-button rules. USS has no line-height: lines get their height from the font size and the padding. */
+
+.dr-root {
+    -unity-font-definition: url("/Assets/_Project/UI/Fonts/Inter-Regular.asset");
+    font-size: 18px;
+    color: var(--dr-paper-100);
+}
+
+/* Same specificity as the default theme's rule and later, so it wins; every class rule after it wins over it. */
+.unity-label {
+    margin: 0;
+    padding: 0;
+}
+
+/* ---- 2.1 type scale ---- */
+.dr-display { -unity-font-definition: url("/Assets/_Project/UI/Fonts/Inter-SemiBold.asset"); font-size: 56px; letter-spacing: 3.4px; }
+.dr-title { -unity-font-definition: url("/Assets/_Project/UI/Fonts/Inter-SemiBold.asset"); font-size: 32px; letter-spacing: 1.3px; }
+.dr-label { -unity-font-definition: url("/Assets/_Project/UI/Fonts/Inter-SemiBold.asset"); font-size: 14px; letter-spacing: 1.4px; }
+.dr-heading { -unity-font-definition: url("/Assets/_Project/UI/Fonts/Inter-SemiBold.asset"); font-size: 22px; }
+.dr-body { -unity-font-definition: url("/Assets/_Project/UI/Fonts/Inter-Regular.asset"); font-size: 18px; }
+.dr-body-s { -unity-font-definition: url("/Assets/_Project/UI/Fonts/Inter-Regular.asset"); font-size: 16px; }
+.dr-caption { -unity-font-definition: url("/Assets/_Project/UI/Fonts/Inter-Regular.asset"); font-size: 14px; letter-spacing: 0.15px; }
+.dr-mono { -unity-font-definition: url("/Assets/_Project/UI/Fonts/RobotoMono-Regular.asset"); font-size: 18px; }
+.dr-mono-s { -unity-font-definition: url("/Assets/_Project/UI/Fonts/RobotoMono-Regular.asset"); font-size: 14px; }
+.dr-mono-b { -unity-font-definition: url("/Assets/_Project/UI/Fonts/RobotoMono-Bold.asset"); font-size: 14px; }
+.dr-quote { -unity-font-definition: url("/Assets/_Project/UI/Fonts/Inter-Italic.asset"); font-size: 18px; }
+.dr-strong { -unity-font-definition: url("/Assets/_Project/UI/Fonts/Inter-SemiBold.asset"); }
+
+.dr-text-2 { color: var(--dr-paper-300); }
+.dr-text-3 { color: var(--dr-paper-500); }
+.dr-text-alert { color: var(--dr-alert-text); }
+.dr-text-warn { color: var(--dr-warn); }
+
+/* ---- scrim behind modal screens over the world; the desk under the plan board ---- */
+.dr-scrim {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: var(--dr-scrim);
+}
+
+.dr-desk {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: var(--dr-ink-900);
+}
+
+/* ---- buttons ---- */
+Button.dr-btn {
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 24px;
+    border-width: 1px;
+    border-radius: 2px;
+    border-color: var(--dr-ink-700);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--dr-paper-100);
+    -unity-font-definition: url("/Assets/_Project/UI/Fonts/Inter-SemiBold.asset");
+    font-size: 18px;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    transition-property: background-color, color, border-color;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
+}
+
+Button.dr-btn:hover { background-color: var(--dr-ink-600); }
+Button.dr-btn:active { background-color: var(--dr-ink-700); }
+Button.dr-btn:focus { border-color: var(--dr-brass); }
+Button.dr-btn:disabled { opacity: 1; color: var(--dr-disabled); border-color: var(--dr-ink-700); background-color: rgba(0, 0, 0, 0); }
+
+Button.dr-btn--primary { background-color: var(--dr-brass); color: var(--dr-brass-ink); border-width: 0; }
+Button.dr-btn--primary:hover { background-color: #E1C38C; }
+Button.dr-btn--primary:active { background-color: #CE9E44; }
+Button.dr-btn--primary:focus { border-width: 2px; border-color: var(--dr-paper-100); }
+Button.dr-btn--primary:disabled { background-color: var(--dr-ink-700); color: var(--dr-disabled); }
+
+Button.dr-btn--danger { background-color: var(--dr-alert); color: var(--dr-paper-100); border-width: 0; }
+Button.dr-btn--danger:hover { background-color: #D62D24; }
+Button.dr-btn--danger:active { background-color: #871D17; }
+Button.dr-btn--danger:disabled { background-color: rgba(0, 0, 0, 0); border-width: 1px; color: var(--dr-disabled); }
+
+Button.dr-btn--ghost { height: 32px; min-height: 32px; padding: 0 12px; border-width: 0; color: var(--dr-paper-300); font-size: 16px; }
+Button.dr-btn--ghost:hover { color: var(--dr-paper-100); background-color: var(--dr-ink-600); }
+Button.dr-btn--ghost:active { background-color: var(--dr-ink-700); }
+Button.dr-btn--ghost:disabled { color: var(--dr-disabled); background-color: rgba(0, 0, 0, 0); }
+
+Button.dr-btn--small { height: 32px; min-height: 32px; padding: 0 12px; font-size: 16px; }
+/* ---- tool chip: check square, name, slots, price; .is-checked carries the guide's :checked ---- */
+Button.dr-chip {
+    flex-direction: row;
+    align-items: center;
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 16px 0 12px;
+    border-width: 1px;
+    border-left-width: 4px;
+    border-radius: 2px;
+    border-color: var(--dr-ink-700);
+    border-left-color: var(--dr-ink-800);
+    background-color: var(--dr-ink-800);
+    color: var(--dr-paper-100);
+    -unity-text-align: middle-left;
+    transition-property: background-color;
+    transition-duration: 120ms;
+}
+
+Button.dr-chip:hover { background-color: var(--dr-ink-600); border-left-color: var(--dr-ink-600); }
+Button.dr-chip:active { background-color: var(--dr-ink-700); }
+Button.dr-chip:focus { border-color: var(--dr-brass); }
+Button.dr-chip:disabled { opacity: 1; color: var(--dr-disabled); background-color: var(--dr-ink-800); border-left-color: var(--dr-ink-800); }
+Button.dr-chip.is-checked { border-left-color: var(--dr-brass); }
+
+.dr-check {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    margin-right: 12px;
+    border-width: 1px;
+    border-color: var(--dr-paper-300);
+    border-radius: 2px;
+}
+
+.is-checked > .dr-check { background-color: var(--dr-brass); border-color: var(--dr-brass); }
+Button.dr-chip:disabled > .dr-check { border-color: var(--dr-disabled); }
+
+/* ---- choice row: radio, label, price ---- */
+Button.dr-choice {
+    flex-direction: row;
+    align-items: center;
+    height: 40px;
+    min-height: 40px;
+    margin: 0;
+    padding: 0 12px;
+    border-width: 1px;
+    border-radius: 2px;
+    border-color: var(--dr-ink-700);
+    background-color: var(--dr-ink-800);
+    color: var(--dr-paper-100);
+    -unity-text-align: middle-left;
+    transition-property: background-color;
+    transition-duration: 120ms;
+}
+
+Button.dr-choice:hover { background-color: var(--dr-ink-600); }
+Button.dr-choice:focus { border-color: var(--dr-brass); }
+Button.dr-choice.is-selected { border-color: var(--dr-brass); }
+Button.dr-choice.is-selected .dr-choice__label { -unity-font-definition: url("/Assets/_Project/UI/Fonts/Inter-SemiBold.asset"); }
+
+.dr-radio {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    margin-right: 12px;
+    border-width: 1px;
+    border-radius: 8px;
+    border-color: var(--dr-paper-300);
+}
+
+.is-selected > .dr-radio { border-color: var(--dr-brass); border-width: 5px; }
+
+/* ---- tab ---- */
+Button.dr-tab {
+    flex-direction: row;
+    align-items: center;
+    height: 32px;
+    min-height: 32px;
+    margin: 0 24px 0 0;
+    padding: 0 2px;
+    border-width: 0 0 2px 0;
+    border-radius: 0;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--dr-paper-300);
+    -unity-font-definition: url("/Assets/_Project/UI/Fonts/Inter-SemiBold.asset");
+    font-size: 16px;
+}
+
+Button.dr-tab:hover { color: var(--dr-paper-100); background-color: rgba(0, 0, 0, 0); }
+Button.dr-tab:focus { border-color: var(--dr-brass); }
+Button.dr-tab:disabled { opacity: 1; color: var(--dr-disabled); background-color: rgba(0, 0, 0, 0); }
+Button.dr-tab.is-selected { color: var(--dr-paper-100); border-color: var(--dr-brass); }
+
+/* ---- panel, section ---- */
+.dr-panel {
+    background-color: var(--dr-ink-800);
+    border-left-width: 1px;
+    border-color: var(--dr-ink-700);
+    padding: 24px;
+}
+
+.dr-section {
+    -unity-font-definition: url("/Assets/_Project/UI/Fonts/Inter-SemiBold.asset");
+    font-size: 14px;
+    letter-spacing: 1.4px;
+    color: var(--dr-paper-500);
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom-width: 1px;
+    border-color: var(--dr-ink-700);
+}
+/* ---- banner, toast, prompt, key cap, hold bar, slot strip ---- */
+.dr-banner {
+    width: 640px;
+    min-height: 64px;
+    padding: 16px;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    translate: 0 -8px;
+    transition-property: opacity, translate;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
+}
+
+.dr-banner.is-shown { opacity: 1; translate: 0 0; }
+.dr-banner--alert { background-color: var(--dr-alert); color: var(--dr-paper-100); }
+.dr-banner--warn { background-color: var(--dr-warn); color: var(--dr-warn-ink); }
+.dr-banner Label { -unity-text-align: middle-center; white-space: normal; }
+
+.dr-toast {
+    flex-direction: row;
+    align-items: stretch;
+    background-color: var(--dr-hud-shade);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 200ms;
+    transition-timing-function: ease-in;
+}
+
+.dr-toast.is-shown { opacity: 1; transition-timing-function: ease-out; }
+.dr-toast__bar { width: 4px; background-color: var(--dr-info); }
+.dr-toast__text { padding: 8px 16px 8px 12px; }
+
+.dr-prompt {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 14px 6px 8px;
+    background-color: var(--dr-hud-shade);
+}
+
+.dr-prompt.is-blocked .dr-prompt__verb { color: var(--dr-paper-300); }
+
+.dr-key {
+    width: 28px;
+    height: 28px;
+    margin-right: 10px;
+    border-width: 1px;
+    border-radius: 2px;
+    border-color: var(--dr-paper-300);
+    -unity-font-definition: url("/Assets/_Project/UI/Fonts/RobotoMono-Regular.asset");
+    font-size: 14px;
+    -unity-text-align: middle-center;
+    color: var(--dr-paper-100);
+    flex-shrink: 0;
+}
+
+.dr-hold { width: 240px; height: 4px; background-color: var(--dr-ink-700); }
+.dr-hold__fill { height: 4px; width: 0; background-color: var(--dr-paper-100); }
+.dr-hold.is-holding .dr-hold__fill { background-color: var(--dr-brass); }
+
+.dr-slots { flex-direction: row; }
+.dr-slot {
+    width: 160px;
+    height: 48px;
+    margin: 0 4px;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 10px;
+    background-color: var(--dr-hud-shade);
+    border-top-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    color: var(--dr-paper-300);
+}
+
+.dr-slot.is-equipped { border-color: var(--dr-brass); color: var(--dr-paper-100); }
+.dr-slot .dr-key { width: 24px; height: 24px; border-color: var(--dr-paper-500); }
+
+/* ---- budget, problems, tooltip ---- */
+.dr-budget { height: 8px; background-color: var(--dr-ink-700); }
+.dr-budget__fill { height: 8px; width: 0; background-color: var(--dr-paper-100); }
+.dr-budget.is-over .dr-budget__fill { background-color: var(--dr-alert); }
+
+.dr-problem { flex-direction: row; align-items: center; margin-bottom: 4px; }
+.dr-problem__mark { width: 6px; height: 6px; margin-right: 10px; background-color: var(--dr-alert-text); flex-shrink: 0; }
+.dr-problem Label { color: var(--dr-alert-text); white-space: normal; flex-shrink: 1; }
+
+.dr-tip {
+    position: absolute;
+    max-width: 360px;
+    padding: 12px;
+    background-color: rgba(20, 23, 28, 0.96);
+    border-width: 1px;
+    border-color: var(--dr-board-ink);
+}
+
+.dr-tip Label { white-space: normal; }
+
+/* ---- guidance focus (GuidanceFocus.ScreenElement): a brass ring whose opacity pulses at 1 Hz from code ---- */
+.dr-focus-ring {
+    position: absolute;
+    border-width: 2px;
+    border-color: var(--dr-brass);
+    border-radius: 4px;
+}
+
+/* ---- sliders (pause options) on the default theme's structure ---- */
+Slider.dr-slider { margin: 0; flex-grow: 1; }
+Slider.dr-slider .unity-base-slider__input { height: 32px; }
+Slider.dr-slider .unity-base-slider__tracker { background-color: var(--dr-ink-700); border-width: 0; border-radius: 2px; height: 4px; margin-top: -2px; }
+Slider.dr-slider .unity-base-slider__dragger { background-color: var(--dr-paper-100); border-width: 0; border-radius: 8px; width: 16px; height: 16px; margin-top: -8px; }
+Slider.dr-slider:hover .unity-base-slider__dragger { background-color: var(--dr-brass); }
+Slider.dr-slider .unity-base-slider__dragger-border { display: none; }

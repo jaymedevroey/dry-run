@@ -1,15 +1,21 @@
 using System.Collections;
 using DryRun.Level;
 using DryRun.Player;
+using DryRun.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.AI;
 
 namespace DryRun.Tests
 {
-    public sealed class ScriptedInput : IInputSource
+    // TDD 8e.6: a scripted source. With drivesUi it operates the screens (they stay open for it); without, every screen
+    // that freezes the player yields to it at once (lesson 15), which is what every existing test relies on.
+    public sealed class ScriptedInput : IUiInputSource
     {
         public InputFrame frame;
+        public bool drivesUi;
+
+        public bool DrivesUi => drivesUi;
 
         public InputFrame Read()
         {
@@ -18,6 +24,11 @@ namespace DryRun.Tests
             frame.restart = false;
             frame.plan = false;
             frame.equip = 0;
+            frame.pause = false;
+            frame.ui = null;
+            frame.uiButton = 0;
+            frame.uiDrag = Vector2.zero;
+            frame.uiScroll = 0f;
             return result;
         }
     }
@@ -33,11 +44,68 @@ namespace DryRun.Tests
         readonly Interactor interactor;
         const int Mask = ~(1 << PlayerFactory.PlayerLayer);
 
-        public Bot(FirstPersonController player)
+        public Bot(FirstPersonController player, bool drivesUi = false)
         {
             Player = player;
+            Input.drivesUi = drivesUi;
             Player.InputSource = Input;
             interactor = player.GetComponent<Interactor>();
+        }
+
+        // ---- screens (TDD 8e.6): through InputFrame and UiInput, as a player's mouse would ----
+
+        // Clicks the named element at its centre; fails the test when UiInput refuses it.
+        public IEnumerator Click(string name)
+        {
+            int before = UiInput.Requests;
+            Input.frame.ui = name;
+            yield return null;
+            yield return null;
+            Assert.Greater(UiInput.Requests, before, $"Nothing handled the click on {name}");
+            Assert.AreEqual(name, UiInput.LastHandled);
+            Assert.IsNull(UiInput.LastRefusal, $"Click on {name} refused: {UiInput.LastRefusal}");
+        }
+
+        // Asks for the click and waits; the test reads UiInput.LastRefusal itself.
+        public IEnumerator TryClick(string name)
+        {
+            Input.frame.ui = name;
+            yield return null;
+            yield return null;
+        }
+
+        // A press at a point in reference pixels: 1 left, 2 right, 3 middle.
+        public IEnumerator ClickAt(Vector2 point, int button = 1)
+        {
+            Input.frame.uiPoint = point;
+            Input.frame.uiButton = button;
+            yield return null;
+            yield return null;
+        }
+
+        public IEnumerator Drag(Vector2 from, Vector2 delta, int button)
+        {
+            Input.frame.uiPoint = from;
+            Input.frame.uiButton = button;
+            Input.frame.uiDrag = delta;
+            yield return null;
+            yield return null;
+        }
+
+        public IEnumerator Scroll(Vector2 point, float amount)
+        {
+            Input.frame.uiPoint = point;
+            Input.frame.uiScroll = amount;
+            yield return null;
+            yield return null;
+        }
+
+        // Esc: opens the pause screen, or closes it when it is open.
+        public IEnumerator Pause()
+        {
+            Input.frame.pause = true;
+            yield return null;
+            yield return null;
         }
 
         public string Room

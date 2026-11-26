@@ -1,0 +1,31 @@
+/* Loadout, UI_STYLE_GUIDE 6.3: title at y 160, the list 800 wide from y 280, Start at y 720. */
+
+.loadout-column {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 160px;
+    align-items: center;
+}
+
+.loadout-slots { margin-top: 16px; }
+
+.loadout-list {
+    width: 800px;
+    margin-top: 64px;
+}
+
+Button.loadout-chip {
+    height: 72px;
+    min-height: 72px;
+    margin-bottom: 8px;
+}
+
+.loadout-chip__name { width: 170px; -unity-font-definition: url("/Assets/_Project/UI/Fonts/Inter-SemiBold.asset"); }
+.loadout-chip__slots { width: 80px; }
+.loadout-chip__note { flex-grow: 1; flex-shrink: 1; white-space: normal; }
+
+Button.loadout-start {
+    margin-top: 56px;
+    width: 240px;
+}

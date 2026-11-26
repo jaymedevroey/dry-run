@@ -1,0 +1,96 @@
+/* HUD, UI_STYLE_GUIDE 6.1 (night) and 6.2 (day). Positions in px at 1080p from the top-left; the panel height is
+   always 1080 (match height), so the vertical positions hold on every aspect ratio. */
+
+.hud-corner {
+    position: absolute;
+    left: 48px;
+    top: 48px;
+    align-items: flex-start;
+}
+
+.hud-room {
+    padding: 6px 12px;
+    background-color: var(--dr-hud-shade);
+}
+
+.hud-zone {
+    margin-top: 4px;
+    padding: 6px 12px;
+    background-color: var(--dr-hud-shade);
+    color: var(--dr-paper-300);
+}
+
+.hud-zone.is-staff { color: var(--dr-warn); }
+.hud-zone.is-restricted { color: var(--dr-alert-text); }
+
+.hud-status {
+    position: absolute;
+    right: 48px;
+    top: 48px;
+    align-items: flex-end;
+    padding: 10px 14px;
+    background-color: var(--dr-hud-shade);
+}
+
+.hud-status-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    height: 26px;
+}
+
+.hud-status-key { margin-right: 14px; }
+.hud-status-value { -unity-text-align: middle-right; }
+.hud-power { margin-top: 6px; }
+
+.hud-top {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 48px;
+    align-items: center;
+}
+
+.hud-keypad {
+    margin-top: 8px;
+    padding: 6px 14px;
+    background-color: var(--dr-hud-shade);
+}
+
+.hud-crosshair {
+    position: absolute;
+    left: 50%;
+    top: 538px;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background-color: var(--dr-paper-100);
+    border-width: 0;
+}
+
+.hud-centre {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 578px;
+    align-items: center;
+}
+
+.hud-hold-prompt { margin-top: 4px; }
+.dr-hold { margin-top: 10px; }
+.hud-noise { margin-top: 6px; padding: 2px 8px; background-color: var(--dr-hud-shade); }
+
+.dr-toast {
+    position: absolute;
+    left: 48px;
+    top: 900px;
+}
+
+.hud-slots {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 984px;
+    justify-content: center;
+}

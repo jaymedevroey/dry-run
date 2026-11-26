@@ -1,15 +1,19 @@
+using System.Collections.Generic;
 using DryRun.Heist;
 using DryRun.Level;
 using DryRun.Player;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace DryRun.UI
 {
-    // Placeholder IMGUI overlay, by Session.Phase.
-    // Day: crosshair, prompt, room and zone, the warning with its countdown and witness, the outcome of the visit, and a
-    //      short "Learned" line for each new piece of intel. Planning: nothing (the plan board owns the screen).
-    // Night: crosshair, prompt, room name, awareness, loot, the loud alarm, the keypad's entry beep and the end screen.
-    // A silent alarm shows nothing at all (GDD 13.2).
+    // The HUD on UiLayer.Hud (UI_STYLE_GUIDE 6.1, 6.2), by Session.Phase.
+    // Day: crosshair, prompt, room and zone chip, the warning banner with its countdown and witness, and a toast for
+    //      each new piece of intel. Planning: nothing (the plan board owns the screen). The visit-over screen is
+    //      VisitOverScreen.
+    // Night: crosshair, prompt and hold bar, room name, the status block (loot, load, card, power), the slot strip, the
+    //      loud alarm banner and the keypad's entry beep. The end screen is EndScreen. Detection is the feedback layer's.
+    // A silent alarm changes nothing (GDD 13.2). The text API below is what tests read; the tree shows exactly it.
     public sealed class Hud : MonoBehaviour
     {
         public float learnedSeconds = 3f;
@@ -29,15 +33,20 @@ namespace DryRun.UI
         // The intel store the Learned line listens to. Session.Begin replaces Session.Intel; this follows it.
         public Intel ListeningTo { get; private set; }
 
+        // The HUD tree (null until built) and whether it is on screen this frame (TDD 8e.5 hide rules).
+        public VisualElement Root { get; private set; }
+        public bool Visible { get; private set; }
+
         float learnedTimer;
         FirstPersonController controller;
         Interactor interactor;
         Inventory inventory;
         LoadoutScreen loadoutScreen;
-        GUIStyle centered;
-        GUIStyle corner;
-        GUIStyle right;
-        GUIStyle title;
+
+        Label room, zone, loot, load, card, power, alarmHead, alarmBody, keypad, warnHead, warnBody, promptKey, promptVerb,
+            holdKey, holdVerb, noise, toastText;
+        VisualElement top, status, alarm, warning, crosshair, prompt, hold, holdBar, holdFill, toast, slots;
+        readonly List<ToolDef> slotTools = new List<ToolDef>();
 
         void Awake()
         {
@@ -45,6 +54,7 @@ namespace DryRun.UI
             interactor = GetComponent<Interactor>();
             inventory = GetComponent<Inventory>();
             loadoutScreen = GetComponent<LoadoutScreen>();
+            Build();
         }
 
         void OnEnable() => Listen(Session.Intel);
@@ -70,12 +80,15 @@ namespace DryRun.UI
                 ? KeypadText(panel.EntryDelayRemaining) : null;
             EndTitle = Session.Phase == LevelPhase.Night && heist != null && heist.Current == HeistState.Phase.Ended ? EndTitleFor(heist.Result) : null;
             EndText = EndTitle != null ? EndTextFor(heist) : null;
-            if (Session.Phase != LevelPhase.Day) return;
+            if (Session.Phase == LevelPhase.Day && controller != null)
+            {
+                ZoneLabel = ZoneName(Recon.ZoneOf(controller.transform.position));
+                Recon recon = Recon.Instance;
+                if (recon != null && recon.Current == Recon.State.Warned)
+                    WarningLine = $"Staff only. Back to a public area in {Mathf.CeilToInt(recon.WarnTimer)} s\nSeen by {Witness(recon)}";
+            }
 
-            ZoneLabel = ZoneName(Recon.ZoneOf(controller.transform.position));
-            Recon recon = Recon.Instance;
-            if (recon != null && recon.Current == Recon.State.Warned)
-                WarningLine = $"Staff only. Back to a public area in {Mathf.CeilToInt(recon.WarnTimer)} s\nSeen by {Witness(recon)}";
+            Present(heist);
         }
 
         void Listen(Intel intel)
@@ -102,7 +115,7 @@ namespace DryRun.UI
             }
         }
 
-        static string Witness(Recon recon) => string.IsNullOrEmpty(recon.LastWitness) ? "someone" : recon.LastWitness;
+        public static string Witness(Recon recon) => string.IsNullOrEmpty(recon.LastWitness) ? "someone" : recon.LastWitness;
 
         // GDD 13.2: only a loud alarm is shown. A silent one gives the player no cue.
         public static string AlarmText(HeistState heist)
@@ -151,185 +164,191 @@ namespace DryRun.UI
                 + "\nTake " + HeistState.Money(take) + " of " + HeistState.Money(heist.lootTotal)
                 + "\nHeat +" + heist.HeatGained + ", now " + Session.Heat + " of " + EscalationRules.HeatCap;
         }
+        // ---- the tree (UI_STYLE_GUIDE 6.1, 6.2) ----
 
-        void OnGUI()
+        void Build()
         {
-            if (centered == null)
-            {
-                centered = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 20 };
-                corner = new GUIStyle(GUI.skin.label) { fontSize = 18 };
-                right = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperRight, fontSize = 18 };
-                title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 44, fontStyle = FontStyle.Bold };
-            }
+            Ui.Document("HUD", transform, UiLayer.Hud, out VisualElement root);
+            Root = root;
+            root.AddToClassList("hud");
 
-            // Laid out for 1280x720 and scaled to the real height, so 1080p and 720p look the same.
-            float scale = Screen.height / 720f;
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            float width = Screen.width / scale;
-            float height = Screen.height / scale;
-            float x = width * 0.5f;
-            float y = height * 0.5f;
-            HeistState heist = HeistState.Instance;
-            if (!ShowsGameplay) return;
-            if (Session.Phase == LevelPhase.Day)
-            {
-                DrawDay(heist, x, y, width, height);
-                return;
-            }
+            VisualElement corner = Ui.Box("hud-corner", "hud-corner", root);
+            room = Ui.Text("dr-label dr-text-2 hud-room", "", "hud-room", corner);
+            zone = Ui.Text("dr-label hud-zone", "", "hud-zone", corner);
 
-            if (heist != null && heist.Current == HeistState.Phase.Ended)
-            {
-                Fill(new Rect(0f, 0f, width, height), new Color(0f, 0f, 0f, 0.75f));
-                GUI.Label(new Rect(0f, y - 130f, width, 60f), EndTitle ?? EndTitleFor(heist.Result), title);
-                GUI.Label(new Rect(x - 400f, y - 60f, 800f, 96f), EndText ?? EndTextFor(heist), centered);
-                GUI.Label(new Rect(0f, y + 50f, width, 32f), "R  try the night again with the same plan (heat stays)", centered);
-                GUI.Label(new Rect(0f, y + 84f, width, 32f), "P  back to the plan board", centered);
-                return;
-            }
+            status = Ui.Box("hud-status", "hud-status", root);
+            loot = StatusRow("Loot", "hud-loot");
+            load = StatusRow("Load", "hud-load");
+            card = StatusRow("Card", "hud-card");
+            power = Ui.Text("dr-label dr-text-warn hud-power", "POWER OUT", "hud-power", status);
 
-            if (loadoutScreen != null && loadoutScreen.IsOpen) return;
+            top = Ui.Box("hud-top", "hud-top", root);
+            alarm = Ui.Box("dr-banner dr-banner--alert", "hud-alarm", top);
+            alarmHead = Ui.Text("dr-heading", "", "hud-alarm-head", alarm);
+            alarmBody = Ui.Text("dr-body-s", "", "hud-alarm-body", alarm);
+            keypad = Ui.Text("dr-body dr-text-warn hud-keypad", "", "hud-keypad", top);
+            warning = Ui.Box("dr-banner dr-banner--warn", "hud-warning", top);
+            warnHead = Ui.Text("dr-heading", "", "hud-warning-head", warning);
+            warnBody = Ui.Text("dr-body-s", "", "hud-warning-body", warning);
 
-            GUI.Label(new Rect(x - 20f, y - 16f, 40f, 32f), "+", centered);
-            if (!string.IsNullOrEmpty(interactor.Prompt))
-                GUI.Label(new Rect(x - 300f, y + 40f, 600f, 32f), "[E] " + interactor.Prompt, centered);
+            crosshair = Ui.Box("hud-crosshair", "hud-crosshair", root);
 
-            DrawHold(x, y);
-            DrawLoadoutStrip(x, height);
+            VisualElement centre = Ui.Box("hud-centre", "hud-centre", root);
+            prompt = Ui.Box("dr-prompt", "hud-prompt", centre);
+            promptKey = Ui.Text("dr-key", "E", "hud-prompt-key", prompt);
+            promptVerb = Ui.Text("dr-body dr-prompt__verb", "", "hud-prompt-verb", prompt);
+            hold = Ui.Box("dr-prompt hud-hold-prompt", "hud-hold-prompt", centre);
+            holdKey = Ui.Text("dr-key", "E", "hud-hold-key", hold);
+            holdVerb = Ui.Text("dr-body dr-prompt__verb", "", "hud-hold-verb", hold);
+            holdBar = Ui.Box("dr-hold", "hud-hold", centre);
+            holdFill = Ui.Box("dr-hold__fill", "hud-hold-fill", holdBar);
+            noise = Ui.Text("dr-caption dr-text-2 hud-noise", "", "hud-noise", centre);
 
-            RoomVolume room = RoomVolume.At(controller.transform.position);
-            if (room != null) GUI.Label(new Rect(16f, 12f, 300f, 30f), room.roomName, corner);
-            if (heist == null) return;
+            toast = Ui.Box("dr-toast", "hud-toast", root);
+            Ui.Box("dr-toast__bar", null, toast);
+            toastText = Ui.Text("dr-body-s dr-toast__text", "", "hud-toast-text", toast);
 
-            string status = "Loot " + HeistState.Money(heist.Loot) + " / " + HeistState.Money(heist.lootTotal);
-            if (inventory != null)
-            {
-                status += "\nLoad " + inventory.Load.ToString("0.#") + " (speed " + Mathf.RoundToInt(inventory.SpeedMultiplier * 100f) + "%)";
-                status += inventory.KeyLevel > 0 ? "\nKey card level " + inventory.KeyLevel : "\nNo key card";
-            }
+            slots = Ui.Box("dr-slots hud-slots", "hud-slots", root);
 
-            if (!heist.PowerOn) status += "\nPOWER OUT";
-            GUI.Label(new Rect(width - 316f, 12f, 300f, 110f), status, right);
-
-            float awareness = heist.Awareness;
-            // Shown until a loud alarm; a silent alarm must not change it either.
-            if (awareness > 0.01f && heist.Kind != AlarmKind.Loud)
-            {
-                var bar = new Rect(x - 150f, 20f, 300f, 14f);
-                Fill(bar, new Color(0f, 0f, 0f, 0.6f));
-                Fill(new Rect(bar.x, bar.y, bar.width * awareness, bar.height), Color.Lerp(Color.yellow, Color.red, awareness));
-                GUI.Label(new Rect(x - 150f, 36f, 300f, 28f), "SEEN", centered);
-            }
-
-            DrawLearned(height);
-            if (AlarmLine != null)
-            {
-                Fill(new Rect(x - 260f, 14f, 520f, 64f), new Color(0.6f, 0f, 0f, 0.8f));
-                GUI.Label(new Rect(x - 260f, 14f, 520f, 64f), AlarmLine, centered);
-            }
-
-            if (KeypadLine != null)
-                GUI.Label(new Rect(x - 260f, 84f, 520f, 30f), KeypadLine, centered);
+            foreach (VisualElement e in new[] { zone, status, alarm, keypad, warning, prompt, hold, holdBar, noise, slots })
+                Ui.Show(e, false);
+            Ui.Show(root, false);
         }
 
-        void DrawDay(HeistState heist, float x, float y, float width, float height)
+        Label StatusRow(string key, string name)
         {
+            VisualElement row = Ui.Box("hud-status-row", name + "-row", status);
+            Ui.Text("dr-label dr-text-2 hud-status-key", key.ToUpperInvariant(), null, row);
+            return Ui.Text("dr-mono hud-status-value", "", name, row);
+        }
+
+        void Present(HeistState heist)
+        {
+            if (Root == null) return;
+            bool night = Session.Phase == LevelPhase.Night;
+            bool day = Session.Phase == LevelPhase.Day;
             Recon recon = Recon.Instance;
-            if (recon != null && recon.Over)
+            Visible = ShowsGameplay
+                && !(heist != null && heist.Current == HeistState.Phase.Ended)
+                && !(day && recon != null && recon.Over)
+                && Time.timeScale > 0f
+                && !(loadoutScreen != null && loadoutScreen.IsOpen);
+            Ui.Show(Root, Visible);
+            if (!Visible) return;
+
+            RoomVolume here = controller != null ? RoomVolume.At(controller.transform.position) : null;
+            Ui.Set(room, here != null ? here.roomName.ToUpperInvariant() : "");
+            Ui.Show(room, here != null);
+
+            Ui.Show(zone, day && ZoneLabel != null);
+            if (day && ZoneLabel != null)
             {
-                Fill(new Rect(0f, 0f, width, height), new Color(0f, 0f, 0f, 0.75f));
-                bool ejected = recon.Current == Recon.State.Ejected;
-                GUI.Label(new Rect(0f, y - 110f, width, 60f), ejected ? "THROWN OUT" : "VISIT OVER", title);
-                string caught = recon.EjectReason == Recon.EjectedForTheft
-                    ? "caught you taking a key card; it stays where it was"
-                    : "caught you where customers do not go";
-                string outcome = ejected
-                    ? $"{Witness(recon)} {caught}. Heat {Session.Heat}."
-                    : "You left the shop.";
-                GUI.Label(new Rect(x - 400f, y - 30f, 800f, 64f), outcome + "\nEverything you learned is kept.", centered);
-                if (heist != null && heist.ReconOutcomeTimer > 0f)
-                    GUI.Label(new Rect(0f, y + 50f, width, 32f), $"Plan board in {Mathf.CeilToInt(heist.ReconOutcomeTimer)} s", centered);
-                return;
+                Ui.Set(zone, ZoneLabel.ToUpperInvariant());
+                zone.EnableInClassList("is-staff", ZoneLabel == ZoneName(ZoneAccess.Staff));
+                zone.EnableInClassList("is-restricted", ZoneLabel == ZoneName(ZoneAccess.Secure));
             }
 
-            GUI.Label(new Rect(x - 20f, y - 16f, 40f, 32f), "+", centered);
-            if (!string.IsNullOrEmpty(interactor.Prompt))
-                GUI.Label(new Rect(x - 300f, y + 40f, 600f, 32f), "[E] " + interactor.Prompt, centered);
-
-            RoomVolume room = RoomVolume.At(controller.transform.position);
-            string place = room != null ? room.roomName + "\n" : "";
-            GUI.Label(new Rect(16f, 12f, 300f, 56f), place + ZoneLabel, corner);
-
-            if (heist != null && ZoneLabel != ZoneName(ZoneAccess.Public))
+            bool showStatus = night && heist != null;
+            Ui.Show(status, showStatus);
+            if (showStatus)
             {
-                float awareness = heist.Awareness;
-                if (awareness > 0.01f && WarningLine == null)
+                Ui.Set(loot, HeistState.Money(heist.Loot) + " / " + HeistState.Money(heist.lootTotal));
+                Ui.Show(load.parent, inventory != null);
+                Ui.Show(card.parent, inventory != null);
+                if (inventory != null)
                 {
-                    var bar = new Rect(x - 150f, 20f, 300f, 14f);
-                    Fill(bar, new Color(0f, 0f, 0f, 0.6f));
-                    Fill(new Rect(bar.x, bar.y, bar.width * awareness, bar.height), Color.Lerp(Color.yellow, Color.red, awareness));
-                    GUI.Label(new Rect(x - 150f, 36f, 300f, 28f), "SEEN", centered);
+                    Ui.Set(load, inventory.Load.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)
+                        + " (" + Mathf.RoundToInt(inventory.SpeedMultiplier * 100f) + "%)");
+                    Ui.Set(card, inventory.KeyLevel > 0 ? "Level " + inventory.KeyLevel : "None");
+                }
+
+                Ui.Show(power, !heist.PowerOn);
+            }
+
+            Banner(alarm, alarmHead, alarmBody, night ? AlarmLine : null);
+            Ui.Show(keypad, KeypadLine != null);
+            Ui.Set(keypad, KeypadLine);
+            Banner(warning, warnHead, warnBody, day ? WarningLine : null);
+
+            PresentPrompt();
+            PresentSlots(night);
+
+            bool learned = LearnedLine != null;
+            if (learned) Ui.Set(toastText, LearnedLine);
+            Ui.Reveal(toast, learned);
+        }
+
+        static void Banner(VisualElement banner, Label head, Label body, string line)
+        {
+            Ui.Show(banner, line != null);
+            Ui.Reveal(banner, line != null);
+            if (line == null) return;
+            int split = line.IndexOf('\n');
+            Ui.Set(head, split < 0 ? line : line.Substring(0, split));
+            Ui.Set(body, split < 0 ? "" : line.Substring(split + 1));
+            Ui.Show(body, split >= 0);
+        }
+
+        // The prompt under the crosshair: a key cap and the verb. Interactables write "E: ..." or "Hold E: ..."
+        // themselves; the key cap carries the E, so the line keeps the verb.
+        void PresentPrompt()
+        {
+            string text = interactor != null ? interactor.Prompt : null;
+            string holdText = interactor != null ? interactor.HoldPrompt : null;
+            Ui.Show(prompt, !string.IsNullOrEmpty(text));
+            if (!string.IsNullOrEmpty(text))
+            {
+                Ui.Set(promptVerb, Verb(text));
+                string lower = text.ToLowerInvariant();
+                prompt.EnableInClassList("is-blocked", lower.Contains("locked") || lower.Contains("held shut"));
+            }
+
+            bool holding = !string.IsNullOrEmpty(holdText);
+            Ui.Show(hold, holding);
+            Ui.Show(holdBar, holding);
+            ToolDef tool = inventory != null ? inventory.Equipped : null;
+            Ui.Show(noise, holding && tool != null);
+            if (!holding) return;
+            Ui.Set(holdVerb, Verb(holdText));
+            holdBar.EnableInClassList("is-holding", interactor.IsHolding);
+            holdFill.style.width = new Length((interactor.IsHolding ? interactor.HoldProgress : 0f) * 100f, LengthUnit.Percent);
+            if (tool == null) return;
+            string reach = tool.noiseRadius.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+            Ui.Set(noise, tool.continuousNoise ? $"Heard within {reach} m while you work" : $"One burst heard within {reach} m when it gives");
+        }
+
+        public static string Verb(string prompt)
+        {
+            if (string.IsNullOrEmpty(prompt)) return "";
+            if (prompt.StartsWith("Hold E: ")) return "Hold: " + prompt.Substring(8);
+            if (prompt.StartsWith("E: ")) prompt = prompt.Substring(3);
+            return prompt.Length > 0 ? char.ToUpperInvariant(prompt[0]) + prompt.Substring(1) : prompt;
+        }
+
+        // Bottom centre: one cell per loadout slot, number key cap and tool name, the equipped one marked.
+        void PresentSlots(bool night)
+        {
+            bool show = night && inventory != null && inventory.Loadout.Count > 0;
+            Ui.Show(slots, show);
+            if (!show) return;
+            bool same = slotTools.Count == inventory.Loadout.Count;
+            for (int i = 0; same && i < slotTools.Count; i++) same = slotTools[i] == inventory.Loadout[i];
+            if (!same)
+            {
+                slots.Clear();
+                slotTools.Clear();
+                for (int i = 0; i < inventory.Loadout.Count; i++)
+                {
+                    ToolDef tool = inventory.Loadout[i];
+                    slotTools.Add(tool);
+                    VisualElement cell = Ui.Box("dr-slot", "hud-slot-" + (i + 1), slots);
+                    Ui.Text("dr-key", (i + 1).ToString(), null, cell);
+                    Ui.Text("dr-body-s", tool.name, null, cell);
                 }
             }
 
-            if (WarningLine != null)
-            {
-                Fill(new Rect(x - 260f, 14f, 520f, 64f), new Color(0.7f, 0.45f, 0f, 0.85f));
-                GUI.Label(new Rect(x - 260f, 14f, 520f, 64f), WarningLine, centered);
-            }
-
-            DrawLearned(height);
-        }
-
-        void DrawLearned(float height)
-        {
-            if (LearnedLine != null) GUI.Label(new Rect(16f, height - 92f, 500f, 28f), LearnedLine, corner);
-        }
-
-        // Hold progress under the crosshair prompt, and how far the work carries. Release or look away to cancel.
-        // The interactable owns the whole prompt text ("Hold E: Lock pick (6 s)").
-        void DrawHold(float x, float y)
-        {
-            if (string.IsNullOrEmpty(interactor.HoldPrompt)) return;
-            GUI.Label(new Rect(x - 300f, y + 74f, 600f, 30f), interactor.HoldPrompt, centered);
-            var bar = new Rect(x - 120f, y + 108f, 240f, 12f);
-            Fill(bar, new Color(0f, 0f, 0f, 0.6f));
-            if (interactor.IsHolding)
-                Fill(new Rect(bar.x, bar.y, bar.width * interactor.HoldProgress, bar.height), new Color(0.95f, 0.8f, 0.2f));
-
-            ToolDef tool = inventory != null ? inventory.Equipped : null;
-            if (tool == null) return;
-            string reach = tool.noiseRadius.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
-            GUI.Label(new Rect(x - 300f, y + 124f, 600f, 26f),
-                tool.continuousNoise ? $"Heard within {reach} m while you work" : $"One burst heard within {reach} m when it gives",
-                centered);
-        }
-
-        // Bottom centre: one cell per loadout slot, the equipped tool highlighted.
-        void DrawLoadoutStrip(float x, float height)
-        {
-            if (inventory == null || inventory.Loadout.Count == 0) return;
-            const float cell = 140f;
-            const float gap = 6f;
-            int count = inventory.Loadout.Count;
-            float startX = x - (count * cell + (count - 1) * gap) * 0.5f;
-            for (int i = 0; i < count; i++)
-            {
-                ToolDef tool = inventory.Loadout[i];
-                bool equipped = inventory.Equipped == tool;
-                var rect = new Rect(startX + i * (cell + gap), height - 64f, cell, 44f);
-                Fill(rect, equipped ? new Color(0.95f, 0.8f, 0.2f, 0.85f) : new Color(0f, 0f, 0f, 0.6f));
-                var text = new GUIStyle(corner) { alignment = TextAnchor.MiddleCenter, fontSize = 16 };
-                text.normal.textColor = equipped ? Color.black : Color.white;
-                GUI.Label(rect, (i + 1) + "  " + tool.name, text);
-            }
-        }
-
-        static void Fill(Rect rect, Color color)
-        {
-            Color previous = GUI.color;
-            GUI.color = color;
-            GUI.DrawTexture(rect, Texture2D.whiteTexture);
-            GUI.color = previous;
+            for (int i = 0; i < slotTools.Count; i++)
+                slots[i].EnableInClassList("is-equipped", inventory.Equipped == slotTools[i]);
         }
     }
 }
