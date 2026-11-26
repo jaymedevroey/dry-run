@@ -7,7 +7,8 @@
     color: var(--dr-paper-100);
 }
 
-.dr-root Label {
+/* Same specificity as the default theme's rule and later, so it wins; every class rule after it wins over it. */
+.unity-label {
     margin: 0;
     padding: 0;
 }
@@ -179,7 +180,7 @@ Button.dr-tab {
 
 Button.dr-tab:hover { color: var(--dr-paper-100); background-color: rgba(0, 0, 0, 0); }
 Button.dr-tab:focus { border-color: var(--dr-brass); }
-Button.dr-tab:disabled { opacity: 1; color: var(--dr-disabled); }
+Button.dr-tab:disabled { opacity: 1; color: var(--dr-disabled); background-color: rgba(0, 0, 0, 0); }
 Button.dr-tab.is-selected { color: var(--dr-paper-100); border-color: var(--dr-brass); }
 
 /* ---- panel, section ---- */

@@ -56,6 +56,7 @@ namespace DryRun.UI
                 yield return Frames(5);
                 Recon.Instance.ReportSeen(ZoneAccess.Staff, "Smoke Capture");
                 yield return Frames(10);
+                yield return new WaitForSecondsRealtime(0.4f);   // the banner's 200 ms fade in
                 yield return Shot("day-warning.png");
             }
             else Debug.Log("[DryRun] Smoke capture: no staff zone in the level, day-warning.png skipped.");

@@ -92,12 +92,23 @@ namespace DryRun.UI
             if (element.enabledSelf != on) element.SetEnabled(on);
         }
 
-        // A modifier class that fades in: added a frame after the element is displayed, so the transition runs.
+        // A modifier class that fades in: added the frame after the element is first asked to show, so the USS
+        // transition runs from the hidden style. Called every frame by the presenter; counts frames, not real time.
         public static void Reveal(VisualElement element, bool on, string shown = "is-shown")
         {
-            if (on == element.ClassListContains(shown)) return;
-            if (on) element.schedule.Execute(() => element.AddToClassList(shown)).StartingIn(16);
-            else element.RemoveFromClassList(shown);
+            if (!on)
+            {
+                element.RemoveFromClassList(shown);
+                element.userData = null;
+                return;
+            }
+
+            if (element.ClassListContains(shown)) return;
+            if (element.userData is int frame)
+            {
+                if (Time.frameCount > frame) element.AddToClassList(shown);
+            }
+            else element.userData = Time.frameCount;
         }
 
         // Screens hold the cursor free while they are open; the keyboard source no longer locks it on a click.

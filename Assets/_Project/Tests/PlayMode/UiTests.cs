@@ -20,7 +20,7 @@ namespace DryRun.Tests
     public static class UiKit
     {
         public const string Front = "Entry/Front", Roof = "Entry/Roof", Street = "Getaway/Street", Alley = "Getaway/Alley";
-        public const string Camera = "Camera/Showroom", Guard = "Guard/Night";
+        public const string CameraId = "Camera/Showroom", Guard = "Guard/Night";
 
         public static FirstPersonController ThePlayer() => GameObject.Find("Player").GetComponent<FirstPersonController>();
 
@@ -75,7 +75,7 @@ namespace DryRun.Tests
             intel.Learn(Record(Front, IntelKind.Entry, "Front Door", new Vector3(5f, 0f, -0.3f), "tier 2, opens by hand from inside"));
             intel.Learn(Record(Roof, IntelKind.Entry, "Roof Hatch", new Vector3(2f, 3.2f, 13f), "tier 1"));
             intel.Learn(Record("Door/Office", IntelKind.Door, "Office Door", new Vector3(3.5f, 0f, 10.7f), "tier 1, card level 2"));
-            intel.Learn(Record(Camera, IntelKind.Camera, "Camera Showroom", new Vector3(9.5f, 2.7f, 6.5f), null,
+            intel.Learn(Record(CameraId, IntelKind.Camera, "Camera Showroom", new Vector3(9.5f, 2.7f, 6.5f), null,
                 new[] { new Vector3(4f, 0f, 4f), new Vector3(8f, 0f, 1f) }));
             intel.Learn(Record(Guard, IntelKind.Guard, "Night guard", new Vector3(5f, 0f, 1.4f), null,
                 new[] { new Vector3(5f, 0f, 1.4f), new Vector3(2.6f, 0f, 5.9f), new Vector3(4.4f, 0f, 10.5f) }));

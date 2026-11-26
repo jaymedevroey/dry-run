@@ -54,8 +54,6 @@ Button.plan-view__button { width: 32px; padding: 0; font-size: 20px; margin-righ
     flex-grow: 1;
     background-color: var(--dr-board-paper);
     overflow: hidden;
-    border-width: 1px;
-    border-color: var(--dr-ink-700);
 }
 
 .plan-marker { position: absolute; align-items: center; justify-content: center; }
@@ -119,6 +117,7 @@ Button.plan-view__button { width: 32px; padding: 0; font-size: 20px; margin-righ
 }
 
 .plan-legend__item { flex-direction: row; align-items: center; margin: 0 18px 4px 0; height: 22px; }
+.plan-legend .plan-marker { position: relative; flex-shrink: 0; }
 .plan-legend__item Label { color: var(--dr-board-ink); margin-left: 6px; }
 .plan-legend__route { width: 22px; height: 4px; border-radius: 2px; background-color: var(--dr-board-route); }
 .plan-legend__unknown { width: 22px; height: 14px; background-color: rgba(90, 96, 104, 0.35); }
@@ -128,28 +127,32 @@ Button.plan-view__button { width: 32px; padding: 0; font-size: 20px; margin-righ
     width: 480px;
     flex-shrink: 0;
     margin-top: 48px;
-    padding: 20px 24px 24px 24px;
+    padding: 18px 24px 20px 24px;
 }
 
+.plan-buttons { margin-top: 8px; flex-shrink: 0; }
+
 .plan-sections { flex-grow: 1; }
-.plan-section { margin-bottom: 14px; }
-.plan-selected__body { height: 132px; }
+.plan-section { margin-bottom: 10px; flex-shrink: 0; }
+.plan-selected__body { height: 108px; }
 .plan-selected__none { white-space: normal; margin-top: 4px; }
 .plan-selected__facts { white-space: normal; margin-top: 6px; margin-bottom: 8px; }
 .plan-row { flex-direction: row; }
 .plan-row > Button { margin-right: 8px; }
 
 .plan-grid { flex-direction: row; flex-wrap: wrap; }
-.plan-grid > Button { width: 211px; margin: 0 8px 8px 0; }
+.plan-grid > Button { width: 206px; margin: 0 8px 8px 0; flex-shrink: 0; }
 .plan-none { white-space: normal; }
 
 .dr-choice__label { flex-grow: 1; flex-shrink: 1; overflow: hidden; }
 .plan-choice__price { margin-left: 8px; }
 
-Button.plan-chip { height: 40px; min-height: 40px; padding: 0 10px 0 8px; }
+Button.plan-chip { height: 36px; min-height: 36px; padding: 0 8px 0 6px; }
+Button.plan-choice { height: 36px; min-height: 36px; }
+Button.plan-chip > .dr-check { margin-right: 8px; }
 .plan-chip__name { flex-grow: 1; flex-shrink: 1; }
-.plan-chip__slots { width: 16px; -unity-text-align: middle-right; margin-right: 10px; }
-.plan-chip__price { width: 52px; -unity-text-align: middle-right; }
+.plan-chip__slots { width: 14px; -unity-text-align: middle-right; margin-right: 6px; }
+.plan-chip__price { width: 46px; -unity-text-align: middle-right; }
 
 Button.dr-btn.is-active { border-color: var(--dr-brass); color: var(--dr-brass); }
 
