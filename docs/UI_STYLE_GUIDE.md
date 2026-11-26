@@ -339,6 +339,71 @@ Bottom centre, 96 px above the slot strip, over everything except the pause laye
 | Interactable brackets | Corners of the focused interactable's screen bounds | 2 px paper-100 corners, 12 px long; brass while holding |
 | Loud alarm edge | Screen edges | 24 px alert gradient at 25% pulsing 1 Hz while the siren sounds |
 
+### 6.10 HUD, weapons (M12, GDD 15.14)
+
+```
+|                                                                       Masked   (status block, paper-300)|
+|                                                                       Wounded  (status block, warn)     |
+|                                   .  (hip: 4 px dot; aimed: none)                                        |
+|                             [G] Get down          (prompt, y 596)                                        |
+|                             [E] Restrain (4 s)                                                           |
+|                                [1 Lock pick][2 Pistol][3 Crowbar]   (slot strip)     Pistol 9 mm   (1872,960 right) |
+|                                                                                  12 / 30  SEMI  o  (mono)         |
+```
+
+| Element | Shows | Source |
+| --- | --- | --- |
+| Weapon block (`hud-weapon`), bottom right, right-aligned | Name `.dr-body-s` paper-300; rounds in the magazine / spare `.dr-mono` paper-100; fire mode `.dr-mono-s`; a 6 px filled dot when a round is chambered; magazine 0: the count in `--dr-warn` | `WeaponHandler.Drawn` (`Def.name`, `InMagazine`, `Spare`, `Mode`, `Chambered`) |
+| Crosshair | Hip: the 4 px dot, opacity 1 when steady, 0.6 while spread is over 2 deg; aimed: hidden | `WeaponHandler.Aiming`, `CurrentSpread` |
+| Status block additions | `Masked` paper-300; `Wounded` warn | `Identity.Masked`, `Wounds.State` |
+| Prompts | "G Get down", "G Open it", "E Restrain (4 s)", "E Take pendant (2 s)", "X Surrender" (hold bar while held) | `Threat.Prompt` |
+| Slot strip | Weapons as tools; the cell carries the carry word under the name (`Holster`, `Coat`, `Bag`) in `.dr-caption` | `Inventory.Carried` |
+| Never | Hit markers, kill confirmations, damage numbers, health bars, icons over people | GDD 15.14 |
+
+### 6.11 Modification bench (M12)
+
+Opened from the loadout screen (`loadout-bench:<WeaponId>`) and from the plan board's loadout (`plan-bench:<WeaponId>`),
+at order 100, over the screen it came from. The bench is a workshop mat on the dark desk; the weapon model lies on it,
+rendered by a camera into a render texture (lit by the bench key: one warm top light, one cool fill).
+
+```
++------------------------------------------------------------------------------------------------+
+| BENCH  Compact pistol 9 x 19                                          Budget left 1,850 (mono)    |
+| +--------------------------------------------------------------+ +----------------------------+ |
+| |                                                               | | MUZZLE                      | |
+| |      weapon render, 1280 x 720, orbit by right-drag           | | (o) None                    | |
+| |                                                               | | ( ) Pistol suppressor 1,200 | |
+| |      (o) brass hotspot per mount point, 16 px ring            | |     Heard 543 > 55 m (subs.)| |
+| |          label .dr-caption beside it                          | |     Concealed > Bulky       | |
+| |                                                               | | ( ) Compensator  150 (dis.) | |
+| |                                                               | |     Needs threaded barrel   | |
+| +--------------------------------------------------------------+ | STATS (mono, delta in brass)| |
+|  [Muzzle] [Optic] [Rail] [Magazine] [Barrel] [Ammunition]  tabs  | Heard 543  Ident. 543       | |
+|                                                                  | Spread 3.0 / 0.6  Recoil 2.5| |
+|                                                                  | Draw 0.8  Slots 1  Conceal C| |
+|                                                                  | [Done] (bench-done, primary)| |
++------------------------------------------------------------------------------------------------+
+```
+
+| Region | Box | Notes |
+| --- | --- | --- |
+| Render | 48,152 to 1376,872 | `bench-view`; right-drag orbits, wheel zooms (scripted: `uiDrag`, `uiScroll`) |
+| Hotspots | on the render, at the model's mount transforms projected | `bench-mount:<Mount>` (`bench-mount:Muzzle`); selected: 3 px brass halo |
+| Mount tabs | 48,888, 32 px | `bench-tab:<Mount>`; disabled for a mount the weapon does not have |
+| Options | side panel 1392,152, 480 wide | `.dr-choice` rows `bench-option:<ModId>`, price right; under each, its deltas `.dr-caption`; illegal or unaffordable: disabled, the reason in `.dr-caption` alert-text (GDD 15.5 table wording) |
+| Stats | side panel | Every 15.2 column the build changes, `.dr-mono`, changed values in brass with the old value struck in paper-500 |
+| Buttons | panel bottom | `bench-done` primary; `bench-reset` ghost |
+
+### 6.12 Plan board, armed approach (M12)
+
+| Addition | Place | Names, look |
+| --- | --- | --- |
+| Approach | Side panel, first section | `plan-approach:Night`, `plan-approach:Day` (`.dr-choice`); Day lists only the front door as entry |
+| Weapons in the loadout | Loadout section, after the tools | `.dr-chip` rows `plan-weapon-<WeaponId>`; a `Bench` ghost button per row (`plan-bench:<WeaponId>`); slots and price include the build |
+| Mask, restraints | Loadout section | Two fixed rows, 0 slots, checked by default for a Day approach |
+| Markers | Map | Hold-up button: red circle outline with `!`; cover point (police): red tick; mask point: route marker with `M` (the player places it while drawing the route) |
+| Risk panel | Under the budget | `.dr-body-s` paper-300 lines from GDD 15.9 for the loadout: "If a shot is fired: armed police in 45 s, armed team at 300 s"; "Weapon seen: heat +1, take x 0.6"; shown only with a weapon in the loadout; never a hint about the level |
+
 ## 7. Diegetic and overlay
 
 | Information | Where it lives | Why |
@@ -414,6 +479,9 @@ pair carries meaning (the old blueprint used green for entries next to red camer
 | Left click | Buttons, select, add a route point | real clicks: UI Toolkit; scripted: `ui`, `uiPoint`, `uiButton` |
 | Right drag, middle drag | Pan the board | real: UI Toolkit pointer events; scripted: `uiPoint`, `uiButton`, `uiDrag` |
 | Wheel | Zoom the board at the pointer | `uiScroll` |
+| Left mouse, right mouse (play) | Fire, aim (M12) | `fire`, `fireHeld`, `aim` |
+| R (play), B, T, G | Reload, fire mode, light, command (M12); R on the end screen stays retry | `reload`, `fireMode`, `light`, `command` |
+| Hold M, hold X | Mask, surrender (M12) | `maskHeld`, `surrenderHeld` |
 
 ## 11. Files
 

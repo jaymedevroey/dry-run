@@ -215,3 +215,26 @@ names (UI_STYLE_GUIDE 6.4), so the acceptance also covers the real screen.
 | 7 | The phase openers count as lines but only show to a player who stalls (D0 at 3 s, P0 at 2 s, N0 at 3 s, never while working a lock) | Openers always shown |
 | 8 | Cooldown and minimum display yield when the player did what the last line asked; otherwise the night chain (code, under the bracket, off his round) misses its 16 s window | 15 s cooldown always |
 | 9 | Silent for a player visibly doing the right thing: waiting by the staff door (D6), watching from the shop window (N2, N1), standing under the bracket (N3), walking with purpose (D7d, D7r) | Only the stall clock (the expert heard 7 lines) |
+## 10. Weapon beats (M12, GDD 15.15)
+
+L1 shows every weapon and modification; the guidance never teaches an armed route. Each line fires on what the player
+did, states the price in the fiction, and goes quiet once said. Same director rules as section 3.2 (stall, cooldown,
+danger first, silent alarm changes nothing). Rule ids are added to `HintTable.L1()` by the M12 tutorial ticket.
+
+| Beat | When | Done | Stall | Line | Focus, action | Danger |
+| --- | --- | --- | ---: | --- | --- | --- |
+| P5 | Plan board, a weapon in the loadout for the first time | Shown | 0 | "A gun takes a slot a tool could have. One shot and every phone on this street rings. If you bring it, bring it for leaving." | none | no |
+| P6 | The bench opened for the first time | Shown | 0 | "A suppressor doesn't make it quiet. It makes it a bang instead of a shot. He'll still hear it." | none | no |
+| P7 | Day approach chosen | Shown | 0 | "Daytime is a different job. Masks before the door, the till first, out inside a minute." | none | no |
+| NW1 | Night, a weapon drawn, the guard not yet aware | Holstered, or the guard aware | 2 | "Put it away. If he sees that he won't chase you. He'll run and call it in, and the ones who come will be armed." | none | no |
+| NW2 | Night or day run, an identified shot | Run ended | 0 | "That was heard three streets away. Armed police, under a minute. Go now." | `Run` | yes |
+| NW3 | Armed class, police stage 1 or more | Run ended | 0 | "They're armed out there. Gun away, hands empty, or don't go out that door." | `Run` | yes |
+| DW1 | A re-visit, a Bulky weapon printing with staff within 3 m | Visit over | 0 | "Your coat's showing it. Walk out. Now." | `Leave` | yes |
+| DW2 | A day run started (planned or drawn on a visit) | Run ended | 0 | "Everyone down, the buttons first. You have less than a minute." | none | yes |
+
+| # | Test (`TutorialTests`) | Passes when | Control |
+| --- | --- | --- | --- |
+| T9 | `Weapon_Lines_Follow_What_The_Player_Did` | P5, P6, NW1 each show once when their act happens and never otherwise | `Control_No_Weapon_No_Weapon_Line` (T1's loop: none of these lines) |
+| T10 | `Shot_Line_Waits_For_An_Identified_Shot` | NW2 after an unsuppressed shot; not after a suppressed subsonic shot 8 m from every listener | |
+| T11 | `Weapon_Lines_Name_Nothing_Unknown` | T3's check over every weapon line | |
+| T12 | `T1_Unchanged_With_Weapons_In_The_Catalogue` | T1 passes on the M12 build; the guided bot never toggles a weapon | |
