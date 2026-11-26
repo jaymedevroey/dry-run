@@ -82,11 +82,15 @@ namespace DryRun.Heist
         readonly List<string> searchRooms = new List<string>();
         int step;
         readonly HashSet<string> exteriorLinks = new HashSet<string>();
+        readonly HashSet<Door> exteriorDoors = new HashSet<Door>();
 
+        // GDD 13.13 #16: he never opens an exterior door (an entry) on his round, an investigation or a search. It is
+        // on the alarm: opening it starts the entry delay or trips its contact, and his job is inside. At the back door
+        // he stops at the shut leaf. Only a chase, already loud, takes him through one after the player.
         void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
-            walker = new AgentWalker(agent);
+            walker = new AgentWalker(agent, door => Current == State.Chase || !exteriorDoors.Contains(door));
         }
 
         void OnEnable()
@@ -112,7 +116,12 @@ namespace DryRun.Heist
         {
             agent.enabled = true;
             if (Session.Heat >= EscalationRules.HeatVigilantGuard) Vigilant = true;
-            foreach (EntryPoint entry in FindObjectsByType<EntryPoint>(FindObjectsInactive.Include)) exteriorLinks.Add(entry.name);
+            foreach (EntryPoint entry in FindObjectsByType<EntryPoint>(FindObjectsInactive.Include))
+            {
+                exteriorLinks.Add(entry.name);
+                Door door = entry.GetComponent<Door>();
+                if (door != null) exteriorDoors.Add(door);
+            }
             GoTo(route[0], patrolSpeed);
         }
 
