@@ -21,7 +21,7 @@ follows its state within one frame, and a silent alarm changes nothing.
 
 - Layer: `UiPanels.Create("Feedback", player, UiLayer.Feedback)`, styles with `var(--token, <hex>)` fallbacks from the
   style guide (the theme may not be merged yet). Hidden while a modal is up (8e.5 "Another layer knows a modal screen
-  is up"). Night only, except the brackets, which also show by day.
+  is up"). Day and Night (the day rules for indicators are below); nothing in the Planning phase.
 - `DetectionFeedback`: one indicator per `HeistState.Instance.Watchers` entry with `Meter > 0.01`, bearing from the
   player's camera to the watcher's eye (`Guard.eye`, `SecurityCamera.head`, `Civilian.eye`) on a 280 px circle;
   `fill = Meter`; shape: `Outline` below 0.4, `Suspicious` at >= 0.4 or a guard in Investigate, `Search` for a guard in
