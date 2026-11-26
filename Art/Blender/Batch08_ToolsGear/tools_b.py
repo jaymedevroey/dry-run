@@ -396,15 +396,28 @@ def glass_cutter():
         dict(what="suction cup diameter, rod length", ref_m=None, source="estimate 60 mm cup, 220 mm rod: not on the "
              "data sheet", key="cup", estimate=True),
     ]
-    t = Tool("SM_Tool_GlassCutter_A", "Cutter", "Glass cutter: compass circle cutter, suction-cup pivot, graduated rod, "
-             "six-wheel carbide turret head with a push knob; the cut disc stays on the cup. GDD 8: 1 slot, glazing 8 s, "
-             "2 m noise, leaves a hole (code: glazing locks; L1 the basement window)", ref)
+    t = Tool("SM_Tool_GlassCutter_A", "Cutter", "Glass cutter: compass circle cutter: 60 mm suction cup with a cam "
+             "lever that sets the vacuum (the cup holds and lifts the disc), pivot boss, graduated rod engraved every "
+             "5 mm with radius figures every 50, a head with a six-wheel indexing turret and a rubber mushroom push knob; "
+             "the cut disc stays on the cup. GDD 8: 1 slot, glazing 8 s, 2 m noise, leaves a hole (code: glazing locks; "
+             "L1 the basement window)", ref)
     cup = t.part("Cup", note="60 mm rubber suction cup with its aluminium boss and pivot pin")
     S.lathe(cup, [(0.0, 0.0040), (0.0270, 0.0006), (0.0295, 0.0), (0.0305, 0.0006), (0.0300, 0.0018), (0.0240, 0.0055),
                   (0.0140, 0.0105), (0.0115, 0.0120), (0.0, 0.0122)], RG, segs=32)
     S.lathe(cup, [(0.0, 0.0115), (0.0110, 0.0115), (0.0110, 0.0240), (0.0100, 0.0255), (0.0, 0.0255)], AB, segs=24)
     S.lathe(cup, [(0.0, 0.0250), (0.0030, 0.0250), (0.0030, 0.0285), (0.0025, 0.0290), (0.0, 0.0290)], TS, segs=12)
-    cup.box((-0.0040, -0.0180, 0.0120), (0.0040, -0.0080, 0.0150), RG, bevel=0.0010)              # release tab
+    for sx in (-1, 1):                                  # lever pin lugs on the boss
+        cup.box((sx * 0.0068 - 0.0012, -0.0150, 0.0180), (sx * 0.0068 + 0.0012, -0.0085, 0.0240), AB, bevel=0.0004)
+    lever = t.part("Cup_Lever", parent=cup, loc=(0.0, -0.0118, 0.0222),
+                   motion=dict(kind="rotate", axis=(1, 0, 0), travel_deg=[0, 95],
+                               note="vacuum cam: 0 flat along the boss = cup holding (as exported), 95 up = released"))
+    lever.tool_frame()
+    S.lathe(lever, S.chamfered_cyl(0.0030, -0.0055, 0.0055, 0.0005), TS, segs=12,
+            at=S.axis_frame((-0.0055, -0.0118, 0.0222), (0.0055, -0.0118, 0.0222)))      # cam on its pin
+    lp = [(0.0, -0.0118, 0.0222), (0.0, -0.0040, 0.0262), (0.0, 0.0080, 0.0272), (0.0, 0.0260, 0.0262)]
+    S.sweep(lever, lp, S.rounded_rect(0.0090, 0.0030, 0.0012, seg=1), AB, up=(0, 0, 1))
+    lever.box((-0.0055, 0.0200, 0.0244), (0.0055, 0.0300, 0.0285), RG, bevel=0.0010)    # thumb pad
+    lever.pop()
     arm = t.part("Arm", loc=(0, 0, 0.0),
                  motion=dict(kind="rotate", axis=(0, 0, 1), travel_deg=[0, 360], note="the arm swings round the pin; one "
                              "full turn scores the circle"))
@@ -413,51 +426,87 @@ def glass_cutter():
             AB, segs=24)
     arm.box((-0.0055, 0.0040, zr - 0.0055), (0.0055, 0.0160, zr + 0.0055), AB, bevel=0.0010)
     S.knurl(arm, 0.0050, 0.0, 0.0070, AB, cells=14, depth=0.0004, at=S.frame((0, 0.0100, zr + 0.0055), (1, 0, 0), (0, 1, 0)))
-    S.lathe(arm, S.chamfered_cyl(0.0052, 0.0070, 0.0085, 0.0006), AB, segs=14,
+    S.lathe(arm, S.chamfered_cyl(0.0052, 0.0070, 0.0085, 0.0006), AB, segs=16,
             at=S.frame((0, 0.0100, zr + 0.0055), (1, 0, 0), (0, 1, 0)))
-    # graduated rod: 6 mm steel, ring grooves every 10 mm from 30 to 150 mm radius, deeper every 50
-    prof = [(0.0, -0.010), (0.0026, -0.010), (0.0030, -0.0095)]
-    for r10 in range(3, 16):
-        y = r10 * 0.010
-        dep = 0.00045 if r10 % 5 == 0 else 0.00025
-        prof += [(0.0030, y - 0.0004), (0.0030 - dep, y - 0.0002), (0.0030 - dep, y + 0.0002), (0.0030, y + 0.0004)]
-    prof += [(0.0030, 0.2095), (0.0026, 0.2100), (0.0, 0.2100)]
-    S.lathe(arm, prof, TS, segs=12, at=S.frame((0, 0, zr), (1, 0, 0), (0, 0, -1)))
+
+    # graduated rod: 6 mm steel with a flat on top; marks engraved every 5 mm of cutting radius (long every 10, longer
+    # every 50) and the radius figures 50, 100, 150 (mm)
+    def rod(m):
+        sec = []
+        for k in range(16):
+            a = 2 * math.pi * k / 16 + math.pi / 16
+            sec.append((0.0030 * math.cos(a), min(0.0026, 0.0030 * math.sin(a))))
+        S.sweep(m, [(0.0, -0.010, zr), (0.0, 0.210, zr)], sec, TS, up=(0, 0, 1))
+
+    flat_z = zr + 0.0026
+
+    def marks(m):
+        for r5 in range(7, 31):
+            y = r5 * 0.005
+            ln = 0.0028 if r5 % 10 == 0 else (0.0016 if r5 % 2 == 0 else 0.0008)
+            m.box((-0.0015, y - 0.00016, flat_z - 0.00025), (-0.0015 + ln, y + 0.00016, flat_z + 0.001), PD)
+        for r in (50, 100, 150):
+            S.text(m, str(r), 0.0020, PD, depth=0.0012, resolution=4,
+                   at=S.frame((0.0004, r / 1000.0 + 0.0025, flat_z - 0.0002), (0, 1, 0), (-1, 0, 0)))
+
+    S.boolean(arm, rod, marks, weld=1.5e-4)
     head = t.part("Head", parent=arm, loc=(0, 0.090, 0),
                   motion=dict(kind="translate", axis=(0, 1, 0), travel_m=[0.0325, 0.150],
                               note="cutting radius set on the rod scale and clamped (exported at 90 mm: a 180 mm hole)"))
     head.box((-0.0080, -0.0090, zr - 0.0070), (0.0080, 0.0090, zr + 0.0070), AB, bevel=0.0012)
     S.knurl(head, 0.0050, 0.0, 0.0070, AB, cells=14, depth=0.0004, at=S.frame((0.0080, 0.0, zr), (0, 0, 1), (0, -1, 0)))
-    S.lathe(head, S.chamfered_cyl(0.0052, 0.0070, 0.0085, 0.0006), AB, segs=14,
+    S.lathe(head, S.chamfered_cyl(0.0052, 0.0070, 0.0085, 0.0006), AB, segs=16,
             at=S.frame((0.0080, 0.0, zr), (0, 0, 1), (0, -1, 0)))
-    head.box((-0.0030, -0.0040, 0.0125), (0.0030, 0.0040, zr - 0.0070), AB, bevel=0.0008)        # turret post
-    S.lathe(head, [(0.0, 0.0400), (0.0070, 0.0400), (0.0110, 0.0420), (0.0110, 0.0450)] +
-            sum([[(0.0110, 0.0450 + 0.006 * k + 0.0005), (0.0118, 0.0450 + 0.006 * k + 0.0015), (0.0118, 0.0450 + 0.006 * k + 0.0045),
-                  (0.0110, 0.0450 + 0.006 * k + 0.0055)] for k in range(6)], []) +
-            [(0.0110, 0.0830), (0.0090, 0.0870), (0.0040, 0.0890), (0.0, 0.0892)], RG, segs=24)
-    turret = t.part("Turret", parent=head, loc=(0, 0.0, 0.0100),
+    head.box((-0.0040, -0.0040, 0.0040), (0.0040, -0.0018, zr - 0.0070), AB, bevel=0.0006)     # turret fork, cheeks
+    head.box((-0.0040, 0.0018, 0.0040), (0.0040, 0.0040, zr - 0.0070), AB, bevel=0.0006)
+    S.lathe(head, S.chamfered_cyl(0.0012, -0.0044, 0.0044, 0.0002), TS, segs=10,
+            at=S.axis_frame((0.0, -0.0044, 0.0099), (0.0, 1.0, 0.0099)) @ Matrix.Translation((0, 0, 0.0044)))   # turret axle
+    # stem and the rubber mushroom push knob (25 mm)
+    S.lathe(head, [(0.0, zr + 0.0070), (0.0040, zr + 0.0070), (0.0040, 0.0560), (0.0, 0.0560)], TS, segs=12)
+    S.lathe(head, [(0.0, 0.0540), (0.0060, 0.0540), (0.0085, 0.0560), (0.0115, 0.0590), (0.0125, 0.0625),
+                   (0.0118, 0.0665), (0.0090, 0.0700), (0.0045, 0.0718), (0.0, 0.0722)], RG, segs=24)
+    turret = t.part("Turret", parent=head, loc=(0, 0.0, 0.0099),
                     motion=dict(kind="rotate", axis=(0, 1, 0), travel_deg=[0, 60, 120, 180, 240, 300],
-                                note="index a fresh wheel down in 60 degree steps"))
+                                note="index a fresh wheel down in 60 degree steps; the working wheel is the lowest"))
     turret.tool_frame()
-    S.lathe(turret, [(0.0, -0.0016), (0.0080, -0.0016), (0.0085, -0.0010), (0.0085, 0.0010), (0.0080, 0.0016), (0.0, 0.0016)],
-            AB, segs=6, at=S.frame((0, 0.090, 0.0100), (1, 0, 0), (0, 0, 1)) @ Matrix.Rotation(math.pi / 6, 4, "Z"))
-    # (disc circumradius 8.5 mm: the wheels stand 1.5 mm proud of it)
+    tc = Vector((0.0, 0.090, 0.0099))
+    for dy in (-0.00115, 0.00115):                      # two 18 mm cheek discs with the wheels between them
+        y0_ = tc.y + dy - 0.00045
+        S.lathe(turret, S.chamfered_cyl(0.0081, 0.0, 0.0009, 0.0002), AB, segs=24,
+                at=S.axis_frame((tc.x, y0_, tc.z), (tc.x, y0_ + 1.0, tc.z)))
+    S.lathe(turret, S.chamfered_cyl(0.0045, 0.0, 0.0024, 0.0001), AB, segs=16,
+            at=S.axis_frame((tc.x, tc.y - 0.0012, tc.z), (tc.x, tc.y + 1.0, tc.z)))
     for i in range(6):
         a = math.radians(-90 + 60 * i)
-        c = Vector((0.0080 * math.cos(a), 0.090, 0.0100 + 0.0080 * math.sin(a)))
-        S.lathe(turret, [(0.0, -0.0006), (0.0018, -0.0006), (0.0020, 0.0), (0.0018, 0.0006), (0.0, 0.0006)], TS, segs=12,
-                at=S.frame(tuple(c), (1, 0, 0), (0, 0, 1)))
-        turret.box((c.x - 0.0005, 0.0885, c.z - 0.0005), (c.x + 0.0005, 0.0915, c.z + 0.0005), TSD)
+        c = tc + Vector((0.0074 * math.cos(a), 0.0, 0.0074 * math.sin(a)))
+        # 5 mm carbide wheel with a V edge, on its axle pin (domed heads on both cheeks)
+        S.lathe(turret, [(0.0, -0.0005), (0.0019, -0.0005), (0.0025, 0.0), (0.0019, 0.0005), (0.0, 0.0005)], TS, segs=16,
+                at=S.axis_frame(tuple(c), tuple(c + Vector((0, 1, 0)))))
+        S.lathe(turret, [(0.0, -0.0019), (0.00045, -0.0019), (0.00045, 0.0019), (0.0, 0.0019)], TSD, segs=6,
+                at=S.axis_frame(tuple(c), tuple(c + Vector((0, 1, 0)))))
+        for sgn in (-1, 1):
+            S.lathe(turret, [(0.0, 0.0), (0.0007, 0.0), (0.0005, 0.0003), (0.0, 0.0004)], TS, segs=8,
+                    at=S.axis_frame(tuple(c + Vector((0, sgn * 0.0016, 0))), tuple(c + Vector((0, sgn * 2.0, 0)))))
     turret.pop()
     disc = t.part("Disc", loc=(0, 0, 0), hidden=True,
                   motion=dict(kind="visibility", note="hidden until the cut completes; then it lifts out on the cup "
                               "(the cup and disc move together, the pane gets the hole)"))
-    S.lathe(disc, [(0.0, -0.0040), (0.0893, -0.0040), (0.0898, -0.0034), (0.0898, -0.0006), (0.0893, 0.0), (0.0, 0.0)], GL,
-            segs=64)
-    t.empty("Grip_R", (0, 0.090, 0.064), parent=head, note="right hand on the push knob: press down and swing the arm")
-    t.empty("Grip_L", (0, 0, 0.022), note="left hand holds the cup boss on the glass")
-    t.empty("Use_Point", (0, 0.090, 0.0), parent=head, note="cutting wheel on the glass")
+    S.grid_disc(disc, 0.0898, -0.0040, 0.0, GL, segs=64, rings=3)
+    t.empty("Grip_R", (0, 0.090, 0.068), parent=head, note="right hand on the mushroom knob: press down and swing the arm")
+    t.empty("Grip_L", (0, 0, 0.022), note="left hand holds the cup boss on the glass, thumb on the cam lever")
+    t.empty("Use_Point", (0, 0.090, 0.0), parent=head, note="the lowest turret wheel on the glass")
     t.empty("Pivot", (0, 0, 0.0), note="cup centre on the glass: the circle's centre")
     t.checks.update(hole=0.180, range=(0.065, 0.300))
     t.front = Vector((1, -0.6, 0))
+
+    def wear(part, p, n, conv):
+        if part == "Head":
+            return (0.3 * conv, 0.7 if p.z > 0.05 else 0.0, 0.0)
+        if part in ("Cup", "Cup_Lever"):
+            return (0.35 * conv, 0.5 * C.zone(p, (0, 0.02, 0.026), 0.012, 1.0), 0.15)
+        if part == "Arm":
+            return (0.3 * conv, 0.3, 0.0)
+        return (0.25 * conv, 0.0, 0.0)
+
+    t.wear = wear
     return t

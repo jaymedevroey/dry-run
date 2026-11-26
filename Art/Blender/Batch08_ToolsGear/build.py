@@ -67,7 +67,7 @@ def pose(t, state):
         if state in ("open", "use"):
             C.move(t.lid, axis=(0, -1, 0), deg=180)
         else:
-            C.move(t.slider, translate=(0, 0.150 - 0.007, 0), axis=(0, 0, 1), deg=180)
+            C.move(t.slider, translate=(0, -(0.150 - 0.006), 0), axis=(0, 0, 1), deg=180)
     elif t.tag == "Bits" and state in ("open", "use"):
         C.move(t.get("Case_Lid"), axis=(-1, 0, 0), deg=110)
     elif t.tag == "Drill" and state in ("fed", "use"):
@@ -396,6 +396,42 @@ def build_standins(coll, materials):
     return objs
 
 
+def glass_edges(obj, materials, max_nz=0.5, axis=2):
+    """Review only (after the export): the cut edge faces of a glass part get the ART_BIBLE 4 edge tint so a disc
+    and a hole read by their edges; in Unity M_Glass does this from the mesh's edge."""
+    if "SET_GlassEdge" not in materials:
+        MAT.SET["SET_GlassEdge"] = dict(albedo=MAT.GLASS_EDGE, smooth=0.9, kind="plain")
+        m = MAT.build("SET_GlassEdge", MAT.SET["SET_GlassEdge"])
+        b_ = m.node_tree.nodes["Principled BSDF"]
+        b_.inputs["Transmission Weight"].default_value = 0.55
+        b_.inputs["Base Color"].default_value = MAT.hex_lin("#8FC2A8")
+        materials["SET_GlassEdge"] = m
+    if "SET_ClearGlass" not in materials:
+        m, nt, b_, out = MAT._new("SET_ClearGlass")
+        b_.inputs["Base Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+        b_.inputs["Transmission Weight"].default_value = 1.0
+        b_.inputs["Roughness"].default_value = 0.02
+        b_.inputs["IOR"].default_value = 1.52
+        lp = nt.nodes.new("ShaderNodeLightPath")
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(lp.outputs["Is Shadow Ray"], mix.inputs["Fac"])
+        nt.links.new(b_.outputs["BSDF"], mix.inputs[1])
+        nt.links.new(tr.outputs["BSDF"], mix.inputs[2])
+        nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+        materials["SET_ClearGlass"] = m
+    me = obj.data
+    for name in ("SET_GlassEdge", "SET_ClearGlass"):
+        if name not in [m.name for m in me.materials]:
+            me.materials.append(materials[name])
+    names = [m.name for m in me.materials]
+    idx, clear = names.index("SET_GlassEdge"), names.index("SET_ClearGlass")
+    gl = [i for i, m in enumerate(me.materials) if m.name == "Glass_Laminated"]
+    for p in me.polygons:
+        if p.material_index in gl:
+            p.material_index = idx if abs(p.normal[axis]) < max_nz else clear
+
+
 def pane_with_hole(m, x0, x1, y0, y1, cx, cy, r, t, slot, at, n=48):
     """A flat pane (local x, y; thickness t along +z) with a round hole: a square ring round the hole (circle points
     projected onto the square at the same angles, corners included) and four plates filling the rest."""
@@ -488,6 +524,7 @@ def render_use(scene, tools, materials, out, log, only=None):
     L1.build_keys_boh(scene, day, night)
     L1.apply_key(scene, "night", day, night)
     stands = build_standins(set_coll, materials)
+    glass_edges(stands["STAND_Pane"], materials, axis=1)
     lights = bpy.data.collections.new("UseLights")
     scene.collection.children.link(lights)
     scene.view_settings.exposure = EXPOSURE["night"]
@@ -1041,6 +1078,9 @@ def main():
     extra = {"decisions": DECISIONS, "integration": INTEGRATION, "materials_added": material_table(),
              "exposure_fixed": EXPOSURE}
     views = {}
+    for t in tools:
+        if t.tag == "Cutter":
+            glass_edges(t.get("Disc").obj, materials)
     if not no_render:
         device = R.setup_cycles(scene, samples=96)
         log(f"cycles device {device}")
@@ -1071,6 +1111,9 @@ def main():
                 if t.tag == "Crowbar":
                     v["detail_claw"] = detail(scene, t, out, log, cove, lights, name=t.name + "_detail_claw",
                                               empty="Use_Point_Claw", direction=(-0.55, 0.55, 0.62))
+                if t.tag == "Cutter":
+                    v["detail_turret"] = detail(scene, t, out, log, cove, lights, name=t.name + "_detail_turret",
+                                                direction=(0.65, -0.55, 0.30), dist=0.11, lift=0.010)
                 if t.tag == "Drill":
                     v["detail_chuck"] = detail(scene, t, out, log, cove, lights, name=t.name + "_detail_chuck",
                                                direction=(0.55, 0.75, -0.40), dist=0.20, lift=0.086)

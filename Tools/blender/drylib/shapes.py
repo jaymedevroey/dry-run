@@ -265,7 +265,7 @@ def cap_screw(m, at, d, slot, socket_slot=None, head=None, socket_af=None, socke
     m.pop()
 
 
-def text(m, body, size, slot, depth=0.0002, at=None, align="CENTER", width=None, resolution=3, core=True):
+def text(m, body, size, slot, depth=0.0002, at=None, align="CENTER", width=None, resolution=3, core=True, weld=2e-6):
     """Raised lettering lying in local XY (reading along +x, up +y), from z = 0 to z = depth."""
     cu = bpy.data.curves.new("txt", "FONT")
     cu.body = body
@@ -292,9 +292,9 @@ def text(m, body, size, slot, depth=0.0002, at=None, align="CENTER", width=None,
             _face(m, [vmap[i] for i in poly.vertices], slot)
         except ValueError:
             pass
-    bmesh.ops.remove_doubles(m.bm, verts=vmap, dist=2e-6)
+    bmesh.ops.remove_doubles(m.bm, verts=vmap, dist=weld)
     live = [v for v in vmap if v.is_valid]
-    bmesh.ops.dissolve_degenerate(m.bm, edges=list({e for v in live for e in v.link_edges}), dist=2e-6)
+    bmesh.ops.dissolve_degenerate(m.bm, edges=list({e for v in live for e in v.link_edges}), dist=weld)
     if at is not None:
         m.pop()
     ev.to_mesh_clear()

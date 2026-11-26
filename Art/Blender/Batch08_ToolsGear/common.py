@@ -105,6 +105,18 @@ def realize(tool, coll, materials):
     for p in tool.parts:
         # collapse zero-length edges and zero-area faces left by clamped bevels and lettering
         bmesh.ops.dissolve_degenerate(p.bm, edges=list(p.bm.edges), dist=1e-6)
+        # faces under 0.01 mm2 (lettering caps, boolean slivers): collapse their shortest edge, after the n-gons are
+        # triangulated (as export.finish would) so the slivers that makes are caught too
+        ngons = [f for f in p.bm.faces if len(f.verts) > 4]
+        if ngons:
+            bmesh.ops.triangulate(p.bm, faces=ngons, quad_method="BEAUTY", ngon_method="BEAUTY")
+        for _ in range(6):
+            p.bm.faces.ensure_lookup_table()
+            small = [f for f in p.bm.faces if f.calc_area() < 1e-8]
+            if not small:
+                break
+            edges = {min(f.edges, key=lambda e: e.calc_length()) for f in small if f.is_valid}
+            bmesh.ops.collapse(p.bm, edges=[e for e in edges if e.is_valid], uvs=False)
         X.finish(p, coll, materials)
     for p in tool.parts:
         apply_wear(tool, p)
