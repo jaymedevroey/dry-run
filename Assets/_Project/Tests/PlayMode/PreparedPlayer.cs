@@ -106,6 +106,9 @@ namespace DryRun.Tests
 
         IEnumerator Wait(float seconds) => Until(Now + seconds);
 
+        // How late he may arrive for a moment of the guard's round and still take it, rather than wait for the next lap.
+        const float LateGrace = 0.5f;
+
         // The last few centimetres at a crouch, where a slot of a view is narrow.
         IEnumerator StepTo(Vector3 point, bool stayCrouched = false)
         {
@@ -888,7 +891,11 @@ namespace DryRun.Tests
             yield return Bot.WalkTo(new Vector3(8.35f, 0f, 9.0f));
             yield return Shut(stockroom);
             yield return Bot.WalkTo(new Vector3(6.3f, 0f, 8.3f));
+            // The walk here from the stockroom takes as long as the gap between his leaving the office and his passing the
+            // staff door, to the frame. Arriving a few frames after that moment still finds him going down to the shop
+            // floor: go now. Patrol.Next alone would wait a whole lap here, in the workshop, which is on his round.
             float go = Patrol.Next(Now, staffInto + 0.3f);
+            if (Patrol.Lap - (go - Now) <= LateGrace) go = Now;
             Window($"workshop: waiting {F(go - Now)} s for the guard to pass the staff door to the shop floor");
             yield return Until(go);
             floorUntil = Patrol.Next(Now, staffOut) - 1.2f;

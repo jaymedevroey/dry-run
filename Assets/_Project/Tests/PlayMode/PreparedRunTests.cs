@@ -25,8 +25,17 @@ namespace DryRun.Tests
             yield return null;
         }
 
+        // The dwell mutation's sceneLoaded hook. A test that fails inside its coroutine never reaches its own finally, so
+        // the hook is also taken off here, or the 2 s dwell leaks into the next test (lesson 12).
+        UnityEngine.Events.UnityAction<Scene, LoadSceneMode> mutation;
+
         [TearDown]
-        public void TearDown() => Time.captureFramerate = 0;
+        public void TearDown()
+        {
+            if (mutation != null) SceneManager.sceneLoaded -= mutation;
+            mutation = null;
+            Time.captureFramerate = 0;
+        }
 
         [UnityTest, Timeout(1800000)]
         public IEnumerator Route_A_From_The_Day_Visit_To_A_Clean_Getaway_With_Everything_Live()
@@ -134,6 +143,7 @@ namespace DryRun.Tests
             {
                 foreach (Guard guard in UnityEngine.Object.FindObjectsByType<Guard>(FindObjectsInactive.Include)) guard.waitAtPoint = 2f;
             };
+            mutation = mutate;
             SceneManager.sceneLoaded += mutate;
             try
             {

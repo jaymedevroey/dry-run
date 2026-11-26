@@ -6,6 +6,9 @@ using UnityEngine;
 namespace DryRun.Player
 {
     [RequireComponent(typeof(CharacterController))]
+    // Moves before every watcher looks (guard, cameras, civilians), so each sees this frame's position whatever the
+    // scene's object order is.
+    [DefaultExecutionOrder(-50)]
     public sealed class FirstPersonController : MonoBehaviour
     {
         public Transform cameraPivot;
