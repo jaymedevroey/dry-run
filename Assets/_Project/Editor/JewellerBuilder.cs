@@ -192,6 +192,8 @@ namespace DryRun.EditorTools
             EscapePass.Apply(level, problems);
             IntelPass.Apply(level, problems);
             WireRota(rota, security);
+            ArtPass.Apply(level, problems);
+            LightingPass.Apply(level, problems);
 
             FirstPersonController player = PlayerFactory.Create(Spawn, 0f);
             player.GetComponentInChildren<Camera>().backgroundColor = NightSky;
@@ -211,6 +213,7 @@ namespace DryRun.EditorTools
 
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             EditorSceneManager.SaveScene(scene, ScenePath);
+            LightingPass.AfterSave(scene, problems);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log($"[DryRun] Jeweller built: {rooms.Count} rooms, {openings.Count} openings, audit clean.");
