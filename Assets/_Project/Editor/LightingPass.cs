@@ -851,6 +851,73 @@ namespace DryRun.EditorTools
             if (ProbeReferenceVolume.instance.lightingScenario != scenario)
                 Debug.LogWarning($"[DryRun] Lighting bake: the probes are on {ProbeReferenceVolume.instance.lightingScenario}, not {scenario}");
         }
+        // ---- Albedo measurement (before re-keying any light, lesson 7) ----
+
+        // ART_BIBLE 3.2, sRGB, per generated surface class.
+        static readonly (string surface, string lo, string hi)[] AlbedoTargets =
+        {
+            ("PlasterFront", "#D8D2C6", "#E6E1D6"), ("PlasterBack", "#BFBAB0", "#CFCAC0"), ("CeilingTile", "#D9D9D4", "#D9D9D4"),
+            ("Terrazzo", "#B9B3A8", "#B9B3A8"), ("Vinyl", "#6F7470", "#857F75"), ("Concrete", "#8C8A86", "#9E9B95"),
+            ("Veneer", "#6B4A32", "#8A6345"), ("SteelPainted", "#3B3F44", "#5A5F66"), ("Stainless", "#B8BBBE", "#B8BBBE"),
+            ("Brick", "#7E4A3A", "#9A5E4A"), ("Asphalt", "#3A3A3C", "#4A4A4C"), ("Paving", "#8E8B85", "#A19D96"),
+            ("Fabric", "#2E3A4A", "#2E3A4A"),
+        };
+
+        // Dry Run > measure: every art material's mean albedo as rendered (its base map's mean times its base colour),
+        // in sRGB and as linear luminance, against its class's ART_BIBLE 3.2 range. Written to Builds/albedo.txt.
+        public static void MeasureAlbedo()
+        {
+            var lines = new List<string> { "material\tsurface\tmean sRGB\tlinear luminance\ttarget\tinside (+-5%)" };
+            foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { Root + "/Materials/Art" }))
+            {
+                var material = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
+                if (material == null || !material.HasProperty("_BaseColor")) continue;
+                Color tint = material.GetColor("_BaseColor").linear;
+                Texture map = material.GetTexture("_BaseMap");
+                Color mean = Color.white;
+                string surface = "-";
+                if (map != null)
+                {
+                    string file = AssetDatabase.GetAssetPath(map);
+                    surface = map.name.StartsWith("TG_") ? map.name.Substring(3).Replace("_BC", "") : map.name;
+                    var image = new Texture2D(2, 2);
+                    image.LoadImage(File.ReadAllBytes(file));
+                    double r = 0, g = 0, b = 0;
+                    Color32[] px = image.GetPixels32();
+                    foreach (Color32 p in px)
+                    {
+                        r += Mathf.GammaToLinearSpace(p.r / 255f);
+                        g += Mathf.GammaToLinearSpace(p.g / 255f);
+                        b += Mathf.GammaToLinearSpace(p.b / 255f);
+                    }
+
+                    mean = new Color((float)(r / px.Length), (float)(g / px.Length), (float)(b / px.Length));
+                    Object.DestroyImmediate(image);
+                }
+
+                Color linear = new Color(mean.r * tint.r, mean.g * tint.g, mean.b * tint.b);
+                Color srgb = linear.gamma;
+                float luminance = 0.2126f * linear.r + 0.7152f * linear.g + 0.0722f * linear.b;
+                string target = "-", inside = "-";
+                foreach (var row in AlbedoTargets)
+                {
+                    if (row.surface != surface || material.GetColor("_BaseColor") != Color.white) continue;
+                    Color lo = Hex(row.lo), hi = Hex(row.hi);
+                    bool ok = true;
+                    for (int c = 0; c < 3; c++)
+                        ok &= srgb[c] >= Mathf.Min(lo[c], hi[c]) - 0.05f && srgb[c] <= Mathf.Max(lo[c], hi[c]) + 0.05f;
+                    target = row.lo + ".." + row.hi;
+                    inside = ok ? "yes" : "NO";
+                }
+
+                lines.Add($"{material.name}\t{surface}\t#{ColorUtility.ToHtmlStringRGB(srgb)}\t{luminance:F3}\t{target}\t{inside}");
+            }
+
+            Directory.CreateDirectory("Builds");
+            File.WriteAllLines("Builds/albedo.txt", lines);
+            Debug.Log("[DryRun] Albedo:\n" + string.Join("\n", lines));
+        }
+
         // ---- Fittings ----
 
         sealed class Fittings
@@ -912,7 +979,9 @@ namespace DryRun.EditorTools
                 AssetDatabase.CreateAsset(material, path);
             }
 
+            // Shared by every cone: the cone's own colour is in its mesh (BeamCone), the material stays white.
             material.shader = shader;
+            material.SetColor("_BaseColor", Color.white);
             EditorUtility.SetDirty(material);
             return material;
         }

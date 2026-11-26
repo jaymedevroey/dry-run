@@ -1,5 +1,8 @@
 // M6.04 beam cone (ART_BIBLE 5.2, 8: the SG_BeamCone role, written as HLSL): an additive, unlit cone along a camera
 // beam or a torch. Brightest along the axis and near the source, fading to the rim and to the far end.
+// SRP Batcher compatible: the only per-material property sits in UnityPerMaterial, every cone shares the one material
+// asset (Lighting/Generated/M_BeamCone.mat), and each cone's own colour (its light's colour and strength, BeamCone)
+// rides in its mesh's vertex colours, so no per-cone material instance or property block is needed.
 Shader "DryRun/BeamCone"
 {
     Properties
@@ -33,6 +36,7 @@ Shader "DryRun/BeamCone"
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
+                half4 color : COLOR;
             };
 
             struct Varyings
@@ -41,6 +45,7 @@ Shader "DryRun/BeamCone"
                 float3 normalWS : TEXCOORD0;
                 float3 viewWS : TEXCOORD1;
                 float along : TEXCOORD2;
+                half4 color : COLOR;
             };
 
             Varyings Vert(Attributes input)
@@ -51,6 +56,7 @@ Shader "DryRun/BeamCone"
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.viewWS = GetWorldSpaceViewDir(position.positionWS);
                 output.along = input.uv.y;
+                output.color = input.color;
                 return output;
             }
 
@@ -61,7 +67,7 @@ Shader "DryRun/BeamCone"
                 half facing = saturate(abs(dot(normal, view)));
                 half fall = saturate(1.0 - input.along);
                 half glow = facing * facing * fall * fall;
-                return half4(_BaseColor.rgb * glow, 0.0);
+                return half4(_BaseColor.rgb * input.color.rgb * glow, 0.0);
             }
             ENDHLSL
         }

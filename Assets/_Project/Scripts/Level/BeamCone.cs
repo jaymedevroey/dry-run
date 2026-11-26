@@ -6,6 +6,8 @@ namespace DryRun.Level
     // M6.04: an additive cone on a spot light (camera beam, torch) so the watcher's view reads in the air, not only
     // where it lands (ART_BIBLE pillar 2). Its shape follows the light's spot angle and range and its colour follows the
     // light's colour every frame (a camera beam turns red when it sees the player, SecurityCamera).
+    // Every cone renders with the one shared material asset (SRP Batcher, no per-cone instance or property block); its
+    // own colour is written into its mesh's vertex colours (DryRun/BeamCone multiplies them in).
     [DefaultExecutionOrder(100)]   // after SecurityCamera and Guard set the light this frame
     public sealed class BeamCone : MonoBehaviour
     {
@@ -22,9 +24,9 @@ namespace DryRun.Level
 
         MeshRenderer cone;
         MeshFilter filter;
-        Material material;
+        Color[] colours;
+        Color written = new Color(-1f, -1f, -1f, -1f);
         float builtAngle = -1f, builtRange = -1f;
-        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         void Awake()
         {
@@ -53,13 +55,11 @@ namespace DryRun.Level
             cone.receiveShadows = false;
             cone.lightProbeUsage = LightProbeUsage.Off;
             cone.reflectionProbeUsage = ReflectionProbeUsage.Off;
-            material = new Material(from) { name = from.name + " (" + name + ")" };
-            cone.sharedMaterial = material;
+            cone.sharedMaterial = from;
         }
 
         void OnDestroy()
         {
-            if (material != null) Destroy(material);
             if (filter != null && filter.sharedMesh != null) Destroy(filter.sharedMesh);
         }
 
@@ -68,7 +68,16 @@ namespace DryRun.Level
             if (!Mathf.Approximately(builtAngle, source.spotAngle) || !Mathf.Approximately(builtRange, source.range)) Build();
             Color = source.color;
             cone.enabled = source.isActiveAndEnabled;
-            material.SetColor(BaseColor, Color * strength * Mathf.Min(source.intensity, 16f));
+            Paint(Color * strength * Mathf.Min(source.intensity, 16f));
+        }
+
+        // The cone's colour, in its own mesh (written only when it changes).
+        void Paint(Color colour)
+        {
+            if (colour == written) return;
+            written = colour;
+            for (int i = 0; i < colours.Length; i++) colours[i] = colour;
+            filter.sharedMesh.colors = colours;
         }
 
         void Build()
@@ -77,6 +86,8 @@ namespace DryRun.Level
             builtRange = source.range;
             if (filter.sharedMesh != null) Destroy(filter.sharedMesh);
             filter.sharedMesh = ConeMesh(builtAngle, builtRange, 32);
+            colours = new Color[filter.sharedMesh.vertexCount];
+            written = new Color(-1f, -1f, -1f, -1f);
         }
 
         // An open cone along +z from the apex: one apex vertex per segment so each side has its own normal.
