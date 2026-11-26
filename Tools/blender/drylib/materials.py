@@ -25,6 +25,16 @@ CLASSES = {
     # Added for Batch02_Doors round 2.
     "Steel_Painted_Secure": dict(albedo="#5A5F66", metallic=0.0, smooth=0.45, kind="paint", unity="M_Steel_Painted_Secure (new variant: SteelPainted at the light end of 3.2, secure and exterior leaves)"),
     "Sign_Blue":         dict(albedo="#1F4E8C", metallic=0.0, smooth=0.50, kind="plain",   unity="M_Sign_Blue (new variant: Plastic tinted #1F4E8C, mandatory-sign blue)"),
+    # Added for BatchW1_Firearms (docs/briefs/M7-art-batches.md, acceptance "Materials"); new keys only.
+    "Steel_Blued":       dict(albedo="#2B2E33", metallic=1.0, smooth=0.55, kind="blued",   unity="M_Steel_Blued (new: blued or black-oxide steel, slides, barrels, receivers)"),
+    "Polymer_Black":     dict(albedo="#1F2124", metallic=0.0, smooth=0.35, kind="polymer", unity="M_Polymer_Black (new: glass-filled nylon frames, magazines, furniture)"),
+    "Brass_Cartridge":   dict(albedo="#B08D57", metallic=1.0, smooth=0.60, kind="plain",   unity="M_Brass_Cartridge (new: cartridge brass, bullets, followers' rounds)"),
+    "Rubber_Black":      dict(albedo="#2A2A2A", metallic=0.0, smooth=0.20, kind="rubber",  unity="M_Rubber_Black (new: grip sleeves, butt pads, hand grips)"),
+    "Nylon_Webbing":     dict(albedo="#2E3033", metallic=0.0, smooth=0.22, kind="webbing", unity="M_Nylon_Webbing (new: slings, straps, pouches; W4 uses it most)"),
+    # Added for BatchW1_Firearms beyond the brief's list (decisions in the batch's metrics.json).
+    "Polymer_Black_Textured": dict(albedo="#1F2124", metallic=0.0, smooth=0.30, kind="stipple", unity="M_Polymer_Black_Textured (variant: Polymer_Black with the moulded grip-texture normal map)"),
+    "Wood_Walnut_Oiled": dict(albedo="#5C3D28", metallic=0.0, smooth=0.45, kind="walnut",  unity="M_Wood_Walnut_Oiled (new: oiled walnut gun stocks and fore-ends)"),
+    "Steel_Bare":        dict(albedo="#9A9DA1", metallic=1.0, smooth=0.50, kind="brushed", unity="M_Steel_Bare (new: freshly cut or ground steel: saw cuts, hammer faces, crowns)"),
 }
 
 GLASS_EDGE = "#B9D6C9"
@@ -197,6 +207,8 @@ def build(name, spec):
         rough = math("SUBTRACT", 1.0 - spec["smooth"], math("MULTIPLY", polish, 0.25))
         rough = math("ADD", rough, math("MULTIPLY", chips, 0.3))
         nt.links.new(rough, bsdf.inputs["Roughness"])
+    elif kind in ("blued", "polymer", "stipple", "rubber", "webbing", "walnut"):
+        _gun_finish(nt, bsdf, base, kind, spec)
     elif kind == "brushed":
         mp = _coords(nt, (1.0, 1.0, 400.0))
         noise = nt.nodes.new("ShaderNodeTexNoise")
@@ -263,6 +275,76 @@ def build(name, spec):
         nt.links.new(tr.outputs["BSDF"], mix.inputs[2])
         nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
     return m
+
+
+def _gun_finish(nt, bsdf, base, kind, spec):
+    """Review shading for the BatchW1 classes, on object coordinates (part local metres)."""
+    rough = 1.0 - spec["smooth"]
+    mp = _coords(nt, (1.0, 1.0, 1.0))
+
+    def noise(scale, detail=2.0):
+        n = nt.nodes.new("ShaderNodeTexNoise")
+        n.inputs["Scale"].default_value = scale
+        n.inputs["Detail"].default_value = detail
+        nt.links.new(mp.outputs["Vector"], n.inputs["Vector"])
+        return n
+
+    def rng(sock, a, b):
+        m = nt.nodes.new("ShaderNodeMath")
+        m.operation = "MULTIPLY_ADD"
+        m.use_clamp = True
+        nt.links.new(sock, m.inputs[0])
+        m.inputs[1].default_value = b - a
+        m.inputs[2].default_value = a
+        return m.outputs["Value"]
+
+    def bump(sock, strength, distance):
+        b = nt.nodes.new("ShaderNodeBump")
+        b.inputs["Strength"].default_value = strength
+        b.inputs["Distance"].default_value = distance
+        nt.links.new(sock, b.inputs["Height"])
+        nt.links.new(b.outputs["Normal"], bsdf.inputs["Normal"])
+
+    if kind == "blued":
+        # Bead-blasted blued steel: a faint mottle in roughness, no pattern a player could read as texture.
+        nt.links.new(rng(noise(180.0).outputs["Fac"], rough - 0.05, rough + 0.06), bsdf.inputs["Roughness"])
+    elif kind == "polymer":
+        nt.links.new(rng(noise(600.0).outputs["Fac"], rough - 0.04, rough + 0.04), bsdf.inputs["Roughness"])
+    elif kind == "stipple":
+        # Moulded grip texture: dense 0.6 to 0.8 mm stipple.
+        vor = nt.nodes.new("ShaderNodeTexVoronoi")
+        vor.inputs["Scale"].default_value = 1400.0
+        nt.links.new(mp.outputs["Vector"], vor.inputs["Vector"])
+        bump(vor.outputs["Distance"], 0.6, 0.0004)
+        nt.links.new(rng(vor.outputs["Distance"], rough + 0.08, rough - 0.04), bsdf.inputs["Roughness"])
+    elif kind == "rubber":
+        bump(noise(900.0, 1.0).outputs["Fac"], 0.5, 0.0003)
+    elif kind == "webbing":
+        wave = nt.nodes.new("ShaderNodeTexWave")
+        wave.inputs["Scale"].default_value = 700.0
+        nt.links.new(mp.outputs["Vector"], wave.inputs["Vector"])
+        bump(wave.outputs["Fac"], 0.4, 0.0003)
+    elif kind == "walnut":
+        # Oiled walnut along the part's long axis (y forward on weapon parts): dark figure lines, open pores.
+        wv = nt.nodes.new("ShaderNodeTexWave")
+        wv.wave_type = "BANDS"
+        wv.bands_direction = "Z"
+        wv.wave_profile = "SAW"
+        wv.inputs["Scale"].default_value = 260.0
+        wv.inputs["Distortion"].default_value = 5.0
+        wv.inputs["Detail"].default_value = 3.0
+        sm = nt.nodes.new("ShaderNodeMapping")
+        sm.inputs["Scale"].default_value = (1.0, 0.12, 1.0)
+        nt.links.new(mp.outputs["Vector"], sm.inputs["Vector"])
+        nt.links.new(sm.outputs["Vector"], wv.inputs["Vector"])
+        r = nt.nodes.new("ShaderNodeValToRGB")
+        r.color_ramp.elements[0].color = hex_lin("#3A2416")
+        r.color_ramp.elements[0].position = 0.2
+        r.color_ramp.elements[1].color = hex_lin("#5E3E27")
+        r.color_ramp.elements[1].position = 0.85
+        nt.links.new(wv.outputs["Fac"], r.inputs["Fac"])
+        nt.links.new(r.outputs["Color"], bsdf.inputs["Base Color"])
+        bump(noise(1500.0, 1.0).outputs["Fac"], 0.15, 0.0002)
 
 
 def emissive(name, hexc, strength):
