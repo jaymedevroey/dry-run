@@ -37,6 +37,7 @@ namespace DryRun.Tests
             agent = guard.GetComponent<NavMeshAgent>();
             foreach (string name in new[] { "Camera Showroom", "Camera Corridor", "Camera Strong Room" })
                 GameObject.Find("Level/Security/" + name).SetActive(false);
+            TestWorld.DisarmAlarm();
             yield return null;
             world = WorldState.Ensure();
             Assert.AreEqual(0, world.NoticedCount);
@@ -88,8 +89,9 @@ namespace DryRun.Tests
             Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
         }
 
+        // Evidence (GDD 13.6): a search from the spot and his pendant, a silent alarm.
         [UnityTest]
-        public IEnumerator Missing_Loot_In_View_Is_Noticed_And_Investigated()
+        public IEnumerator Missing_Loot_In_View_Is_Evidence_A_Search_And_A_Silent_Report()
         {
             Loot loot = MakeLoot(new Vector3(3f, 0.9f, 5.5f));
             yield return Stage(new Vector3(3f, 0f, 1.4f), loot.transform.position);
@@ -98,11 +100,11 @@ namespace DryRun.Tests
             Assert.AreEqual(Guard.State.Patrol, guard.Current);
 
             loot.gameObject.SetActive(false);
-            yield return Until(() => world.NoticedCount == 1 && guard.Current == Guard.State.Investigate, 2f,
+            yield return Until(() => world.NoticedCount == 1 && guard.Current == Guard.State.Search, 2f,
                 "Guard did not notice the missing loot");
+            AssertSilentReport();
             yield return Until(() => Flat(guard.transform.position, loot.transform.position) <= 1.5f, 15f,
                 "Guard did not walk to the empty spot");
-            yield return Until(() => guard.Current == Guard.State.Patrol, 15f, "Guard did not return to patrol");
             Assert.AreEqual(1, world.NoticedCount);
         }
 
@@ -117,7 +119,8 @@ namespace DryRun.Tests
 
             cash.gameObject.SetActive(false);
             yield return Until(() => world.NoticedCount == 1, 2f, "Guard did not notice the cash box missing from the Office shelf");
-            Assert.AreEqual(Guard.State.Investigate, guard.Current, Describe($"Spot {spot}"));
+            Assert.AreEqual(Guard.State.Search, guard.Current, Describe($"Spot {spot}"));
+            AssertSilentReport();
         }
 
         [UnityTest]
@@ -132,8 +135,9 @@ namespace DryRun.Tests
             Assert.AreEqual(Guard.State.Patrol, guard.Current);
 
             latch.Unlock(true);
-            yield return Until(() => world.NoticedCount == 1 && guard.Current == Guard.State.Investigate, 2f,
+            yield return Until(() => world.NoticedCount == 1 && guard.Current == Guard.State.Search, 2f,
                 "Guard did not notice the forced lock");
+            AssertSilentReport();
             yield return Until(() => Flat(guard.transform.position, door.DoorwayCenter) <= 2.5f, 15f,
                 "Guard did not go and look at the door");
         }
@@ -144,13 +148,15 @@ namespace DryRun.Tests
             Loot loot = MakeLoot(new Vector3(3f, 0.9f, 5.5f));
             yield return Stage(new Vector3(3f, 0f, 1.4f), loot.transform.position);
             loot.gameObject.SetActive(false);
-            yield return Until(() => world.NoticedCount == 1, 2f, "Guard did not notice the missing loot");
-            yield return Until(() => guard.Current == Guard.State.Patrol, 20f, "Guard did not return to patrol");
+            yield return Until(() => world.NoticedCount == 1 && guard.Current == Guard.State.Search, 2f, "Guard did not notice the missing loot");
+            Vector3 origin = guard.SearchOrigin;
+            yield return bot.Wait(6f);
 
             yield return Stage(new Vector3(3f, 0f, 1.4f), loot.transform.position);
             yield return bot.Wait(2f);
-            Assert.AreEqual(1, world.NoticedCount, Describe("Missing loot was reported a second time"));
-            Assert.AreEqual(Guard.State.Patrol, guard.Current, Describe("Guard went to investigate the same spot again"));
+            Assert.AreEqual(1, world.NoticedCount, Describe("Missing loot was noticed a second time"));
+            Assert.AreEqual(Guard.State.Search, guard.Current);
+            Assert.Less(Flat(guard.SearchOrigin, origin), 0.1f, Describe("The same spot restarted the search"));
         }
 
         [UnityTest]
@@ -168,27 +174,50 @@ namespace DryRun.Tests
             yield return Until(() => world.NoticedCount == 2, 2f, "Guard did not notice the door being opened again");
         }
 
+        // Weak signs (GDD 13.6): one open door is investigated and shut; the third of the night is reported like evidence.
         [UnityTest]
-        public IEnumerator Three_Distinct_Anomalies_Raise_The_Alarm()
+        public IEnumerator Three_Open_Doors_Are_A_Silent_Report_And_A_Search()
         {
-            Loot[] loot =
+            var doors = new[]
             {
-                MakeLoot(new Vector3(2.2f, 0.9f, 5.5f)),
-                MakeLoot(new Vector3(3f, 0.9f, 5.5f)),
-                MakeLoot(new Vector3(3.8f, 0.9f, 5.5f)),
+                (DoorNamed("Workshop Door"), CorridorSpot),
+                (DoorNamed("Office Door"), new Vector3(4.4f, 0f, 10.75f)),
+                (DoorNamed("Staff Room Door"), new Vector3(4.4f, 0f, 12.6f)),
             };
 
-            for (int i = 0; i < loot.Length; i++)
+            for (int i = 0; i < doors.Length; i++)
             {
-                yield return Stage(new Vector3(3f, 0f, 1.4f), new Vector3(3f, 0f, 5.5f));
-                loot[i].gameObject.SetActive(false);
+                (Door door, Vector3 stand) = doors[i];
+                door.Open(stand);
+                yield return Stage(stand, door.DoorwayCenter);
                 int expected = i + 1;
-                yield return Until(() => world.NoticedCount == expected, 2f, $"Guard did not notice anomaly {expected}");
-                if (i < 2) Assert.AreEqual(HeistState.Phase.Stealth, heist.Current, Describe($"Alarm after only {expected} anomalies"));
+                yield return Until(() => world.NoticedCount == expected, 2f, $"Guard did not notice open door {expected}");
+                Assert.AreEqual(expected, world.WeakSigns);
+                if (i < doors.Length - 1)
+                {
+                    Assert.AreEqual(Guard.State.Investigate, guard.Current, Describe($"Open door {expected} is a weak sign"));
+                    Assert.AreEqual(HeistState.Phase.Stealth, heist.Current, Describe($"Reported after only {expected} open doors"));
+                    yield return Until(() => !door.IsOpen, 20f, $"Guard did not shut open door {expected}");
+                }
             }
 
-            Assert.AreEqual(HeistState.Phase.Alarm, heist.Current, Describe("No alarm after three anomalies"));
-            Assert.AreEqual("The guard found signs of a break-in.", heist.AlarmReason);
+            Assert.AreEqual(Guard.State.Search, guard.Current, Describe("The third open door must start a search"));
+            AssertSilentReport();
+        }
+
+        [UnityTest]
+        public IEnumerator An_Open_Safe_Is_Evidence()
+        {
+            Safe safe = UnityEngine.Object.FindAnyObjectByType<Safe>();
+            Vector3 front = new Vector3(7.6f, 0f, 13.3f);
+            yield return Stage(front, safe.transform.position);
+            yield return bot.Wait(0.5f);
+            Assert.AreEqual(0, world.NoticedCount, Describe("A shut safe was flagged"));
+
+            TestWorld.UnlockAll();
+            Assert.IsTrue(safe.IsOpen, "Control: the safe must be open");
+            yield return Until(() => world.NoticedCount == 1 && guard.Current == Guard.State.Search, 2f, "Guard did not notice the open safe");
+            AssertSilentReport();
         }
 
         [UnityTest]
@@ -223,6 +252,16 @@ namespace DryRun.Tests
 
             yield return Stage(ShowroomSpot, new Vector3(3f, 0f, 0f));
             yield return Until(() => world.NoticedCount == 1, 2f, "Control failed: loot in front of the guard was not noticed");
+        }
+
+        void AssertSilentReport()
+        {
+            Assert.AreEqual(HeistState.Phase.Alarm, heist.Current, Describe("Evidence must be reported"));
+            Assert.AreEqual(AlarmKind.Silent, heist.Kind, Describe("His pendant is a silent alarm"));
+            Assert.AreEqual(WorldState.AlarmReason, heist.AlarmReason);
+            Assert.IsTrue(heist.AlarmSource.HasValue);
+            Assert.IsFalse(heist.LockdownEngaged);
+            Assert.IsTrue(guard.KnowsAlarm, "He knows he pressed his pendant");
         }
 
         IEnumerator Stage(Vector3 position, Vector3 lookAt)
