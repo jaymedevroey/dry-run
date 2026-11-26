@@ -62,9 +62,11 @@ Unity package maps the slot name to an existing art material:
 | `Fabric_Felt` | `#2E3A4A` | 0 | 0.10 | `M_Fabric_Cloth` |
 | `Galvanised` | `#A7ABAE` | 1 | 0.42 | `M_Galvanised_Shelving` |
 | `Plastic_Dark` | `#2E3033` | 0 | 0.45 | `M_Device` (Plastic); section 4 has no plastic class, the library already has one |
-| `Steel_Painted_Worn` | `#4A4F55`, scuffs `#3A3D41` to `#7C8084` | 0 | 0.38 (worn 0.2) | New variant `M_Steel_Painted_Worn`: SteelPainted with the back-of-house wear mask (kick band, latch-side hand band); added for batch 2 |
+| `Steel_Painted_Worn` | `#4A4F55`, scuffs `#3E4247`, primer chips `#7C8084` | 0 | 0.38 (hand polish up to 0.63) | New variant `M_Steel_Painted_Worn`: SteelPainted with the back-of-house wear mask (primer chips on arrises at the latch side 0.8 to 1.3 m and below 0.3 m, short foot scuffs, smoothness-only hand polish round the lever); added for batch 2 |
 | `Plastic_White` | `#E2E2DC` | 0 | 0.50 | `M_Contact` (Plastic); keypad, door contacts (batch 2) |
 | `Plastic_Green` | `#2E9A4E` | 0 | 0.50 | `M_BreakGlass` (Plastic); emergency door release (batch 2) |
+| `Steel_Painted_Secure` | `#5A5F66` | 0 | 0.45 | New variant `M_Steel_Painted_Secure`: SteelPainted at the light end of 3.2, edges of the secure and exterior leaves (batch 2) |
+| `Sign_Blue` | `#1F4E8C` | 0 | 0.50 | New variant `M_Sign_Blue` (Plastic tint): mandatory-sign blue, fire-door signs (batch 2) |
 
 No model in batch 1 needs a unique baked texture: every surface is a tiling class on world-scaled UVs.
 
@@ -90,7 +92,9 @@ Review folder of a round:
 | `*.jpg` | A JPG copy (quality 90, 1920 px) of every PNG |
 | `metrics.json` | Per model: bounds, pivot and placements, triangles and budget, material slots, grid check, builder footprint and match, open edges, framing of each view, image statistics; `integration`: points for the Unity package |
 | `door_<type>_<room>_34.png`, `door_<type>_<room>_close.png` | Batch 2 onward, assembled pieces: one door of each type in a wall stub, both faces (the room on that face in the name) |
-| `door_schedule.png` | Batch 2: plan of both storeys with every door, its swing, type, lock and side, and the schedule table (`Art/Blender/Batch02_Doors/schedule.py`, Python with Pillow, run after the build) |
+| `detail_<type>_<room>_<part>.png` | Batch 2 round 2 onward: every handle set face and device in place, eye 1 m off its face, 28 degree lens |
+| `compare_levels_BOH.png` | Batch 2 round 2 onward: the back-of-house security levels side by side at 2.5 m, eye 1.65 m, the same light |
+| `door_schedule.png` | Batch 2: plan of both storeys with every door, its swing, type, lock and side, and the schedule table (`Art/Blender/Batch02_Doors/schedule.py`, Python with Pillow, run after the build; it also re-measures every image's statistics from the PNGs and writes `compare_levels_BOH`) |
 | `build.log` | The run |
 
 Cycles on the GPU (OptiX), 96 samples adaptive, OptiX denoiser, 1920 x 1080, ACES 1.3 view transform. Glass passes
@@ -101,9 +105,12 @@ shadow rays (no caustics), so lit cases are not black boxes.
 | # | Batch | Content | State |
 | --- | --- | --- | --- |
 | 1 | `Batch01_ShowroomFitout` | Counter cases, island, tower, sales counter, window displays with showcase door, roller grille, consultation table and chairs, front door leaf and frame | Approved, round 2 (`2f03ad6`; round 1: rework, `docs/art-review/Batch01_ShowroomFitout.md`) |
-| 2 | `Batch02_Doors` | The other 10 doors (staff, consultation, workshop, office, staff room, stair, back, stockroom, strong room, utility) as a door system: 3 leaf types, 3 frame types, 4 ironmongery sets; card readers, maglocks, door contacts, the alarm keypad by the back door and the break-glass units as they sit on and beside the doors; the staff sign | Round 1 built |
+| 2 | `Batch02_Doors` | The other 10 doors (staff, consultation, workshop, office, staff room, stair, back, stockroom, strong room, utility) as a door system: 3 leaf types, 3 frame types, 4 ironmongery sets; card readers, maglocks, door contacts, the alarm keypad by the back door and the break-glass units as they sit on and beside the doors; door signs (staff only, secure, name plates, fire door) | Round 2 built (round 1: rework, `docs/art-review/Batch02_Doors.md`) |
 | 3 | `Batch03_BackOfHouse` | Office desk, kitchen counter and kettle, workbench, parts cabinet, stock and strong room shelves, storage racking and crates, lockers, notice board | Planned |
 | 4 | `Batch04_SecurityFittings` | Security (was batch 4): alarm panel, contacts (front door, roof hatch, basement window), glass-break detectors, PIR heads, cameras, fuse box, bell box; the keypad, the secure-door contacts and the break-glass units are built in batch 2. Fittings (was batch 8): light fittings, exit signs, the security downlight, display LED profiles as emitters | Planned |
 | 5 | `Batch05_SafeLoot` | Safe (was batch 5): safe body, door, dial, tray stand. Loot (was batch 7): trays, watch boxes, gold case, cash box, display watch | Planned |
 | 6 | `Batch06_Architecture` | Shopfront glazing system, skirting and cornice profiles, stairs and handrail, roof hatch, ladder, light-well grate | Planned |
 | 7 | `Batch07_Exterior` | Facade, lamp posts, bins, van (was batch 9) | Planned |
+| 8 | `Batch08_ToolsGear` | Tools and gear of GDD 8 and the loadout: lock pick, crowbar, drill, glass cutter, key cards (level 1 and 2), loot bag, torch (added 26-11-2026: the models cover everything the tutorial heist shows, not only the building) | Planned |
+| 9 | `Batch09_Vehicles` | Vehicles of GDD 13.5 and the getaway: patrol car, police van, getaway van (batch 7's van becomes the getaway van here) | Planned |
+| 10 | `Batch10_Characters` | Night guard, day guard, staff, customers, police officers, keyholder; built together with their animation, which Jayme placed later in the plan (outside this Blender pipeline until then) | Planned, later |

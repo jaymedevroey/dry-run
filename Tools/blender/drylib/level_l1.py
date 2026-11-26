@@ -327,14 +327,15 @@ def build_building(collection, materials, boxes=None):
 
 # Back of house keys (ART_BIBLE 5.2, 5.3, LightingPass.FillTable, JewellerBuilder.DayLights). Review approximation: the
 # game bakes these fills into probes; here they are point lights, and the secure and basement values differ from
-# FillTable where needed to land their views in the 5.1 band (point lights are not probes). Powers are Blender watts
+# FillTable where needed to land their views in the 5.1 band (point lights are not probes); the office batten
+# 1.25 against the builder's 1.6 for the same reason (batch 02 round 2). Powers are Blender watts
 # keyed once against the fixed exposure of batch 01 (day +1.42, night +3.42): see BOH_* below.
 BOH_BATTENS = [("Corridor South", (4.4, 2.8, 8.8), 1.75), ("Corridor North", (4.4, 2.8, 12.2), 1.75),
-               ("Office", (1.75, 2.8, 10.75), 1.6), ("Staff Room", (2.4, 2.8, 13.0), 1.9),
+               ("Office", (1.75, 2.8, 10.75), 1.25), ("Staff Room", (2.4, 2.8, 13.0), 1.9),
                ("Workshop", (7.65, 2.8, 8.25), 2.8), ("Stairwell", (6.0, 2.8, 13.3), 2.6)]
-FILLS = {"Office": (0.42, 0.0), "Staff Room": (0.6, 0.0), "Corridor": (0.9, 0.0), "Workshop": (1.0, 0.0),
-         "Stairwell": (0.6, 0.0), "Stockroom": (0.8, 1.2), "Strong Room": (0.6, 0.7), "Basement Stairs": (0.06, 0.13),
-         "Storage": (0.5, 0.5), "Utility": (0.85, 0.6)}
+FILLS = {"Office": (0.42, 0.0), "Staff Room": (0.6, 0.0), "Corridor": (0.75, 0.0), "Workshop": (0.85, 0.0),
+         "Stairwell": (0.6, 0.0), "Stockroom": (0.8, 1.2), "Strong Room": (0.6, 1.0), "Basement Stairs": (0.06, 0.13),
+         "Storage": (0.7, 1.3), "Utility": (0.85, 0.6)}
 BOH_DAY, BOH_DAY_FILL, BOH_NIGHT = 9.0, 1.0, 0.73
 
 

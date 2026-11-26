@@ -22,6 +22,9 @@ CLASSES = {
     "Steel_Painted_Worn": dict(albedo="#4A4F55", metallic=0.0, smooth=0.38, kind="worn",   unity="M_Steel_Painted_Worn (new variant: SteelPainted, back-of-house wear mask)"),
     "Plastic_White":     dict(albedo="#E2E2DC", metallic=0.0, smooth=0.50, kind="plain",   unity="M_Contact (key Contact, Plastic)"),
     "Plastic_Green":     dict(albedo="#2E9A4E", metallic=0.0, smooth=0.50, kind="plain",   unity="M_BreakGlass (key BreakGlass, Plastic)"),
+    # Added for Batch02_Doors round 2.
+    "Steel_Painted_Secure": dict(albedo="#5A5F66", metallic=0.0, smooth=0.45, kind="paint", unity="M_Steel_Painted_Secure (new variant: SteelPainted at the light end of 3.2, secure and exterior leaves)"),
+    "Sign_Blue":         dict(albedo="#1F4E8C", metallic=0.0, smooth=0.50, kind="plain",   unity="M_Sign_Blue (new variant: Plastic tinted #1F4E8C, mandatory-sign blue)"),
 }
 
 GLASS_EDGE = "#B9D6C9"
@@ -122,70 +125,78 @@ def build(name, spec):
         nt.links.new(wave.outputs["Fac"], r.inputs["Fac"])
         nt.links.new(r.outputs["Color"], bsdf.inputs["Base Color"])
     elif kind == "worn":
-        # Back-of-house paint (ART_BIBLE 1 pillar 4, 4 "edge wear"): satin paint with scuffs that gather where feet,
-        # trolleys and hands touch a door, on object coordinates (model local metres, z up): a kick band below 0.35 m
-        # and a hand band at 0.85 to 1.25 m; lighter primer grey where the paint is worn through, darker grime round it.
+        # Back-of-house paint (ART_BIBLE 4 "edge wear on handles"), on object coordinates (model local metres, z up):
+        # chips of primer only on arrises (a Cycles bevel-normal edge mask, 2 to 5 mm) at the latch side between 0.8 and
+        # 1.3 m and anywhere below 0.3 m; short horizontal scuffs at the feet; a hand-polished zone round the lever
+        # that changes smoothness only. Round 2 of batch 02: replaces the cloud-noise blotches.
+        def node(kind_, **inputs):
+            n = nt.nodes.new(kind_)
+            for k, v in inputs.items():
+                n.inputs[k].default_value = v
+            return n
+
+        def math(op, a, b):
+            n = nt.nodes.new("ShaderNodeMath")
+            n.operation = op
+            for i, v in enumerate((a, b)):
+                if isinstance(v, (int, float)):
+                    n.inputs[i].default_value = v
+                else:
+                    nt.links.new(v, n.inputs[i])
+            return n.outputs["Value"]
+
+        def ramp(value, f0, f1, t0=0.0, t1=1.0):
+            n = node("ShaderNodeMapRange")
+            n.inputs["From Min"].default_value = f0
+            n.inputs["From Max"].default_value = f1
+            n.inputs["To Min"].default_value = t0
+            n.inputs["To Max"].default_value = t1
+            nt.links.new(value, n.inputs["Value"])
+            return n.outputs["Result"]
+
         tc = nt.nodes.new("ShaderNodeTexCoord")
         sep = nt.nodes.new("ShaderNodeSeparateXYZ")
         nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
-        kick = nt.nodes.new("ShaderNodeMapRange")
-        kick.inputs["From Min"].default_value = 0.12
-        kick.inputs["From Max"].default_value = 0.38
-        kick.inputs["To Min"].default_value = 1.0
-        kick.inputs["To Max"].default_value = 0.0
-        nt.links.new(sep.outputs["Z"], kick.inputs["Value"])
-        hand_lo = nt.nodes.new("ShaderNodeMapRange")
-        hand_lo.inputs["From Min"].default_value = 0.8
-        hand_lo.inputs["From Max"].default_value = 0.95
-        nt.links.new(sep.outputs["Z"], hand_lo.inputs["Value"])
-        hand_hi = nt.nodes.new("ShaderNodeMapRange")
-        hand_hi.inputs["From Min"].default_value = 1.25
-        hand_hi.inputs["From Max"].default_value = 1.1
-        nt.links.new(sep.outputs["Z"], hand_hi.inputs["Value"])
-        hand = nt.nodes.new("ShaderNodeMath")
-        hand.operation = "MULTIPLY"
-        nt.links.new(hand_lo.outputs["Result"], hand.inputs[0])
-        nt.links.new(hand_hi.outputs["Result"], hand.inputs[1])
-        latch = nt.nodes.new("ShaderNodeMapRange")     # hands and trolleys mark the latch side, not the hinge
-        latch.inputs["From Min"].default_value = 0.72
-        latch.inputs["From Max"].default_value = 0.95
-        latch.inputs["To Max"].default_value = 0.6
-        nt.links.new(sep.outputs["X"], latch.inputs["Value"])
-        hand_w = nt.nodes.new("ShaderNodeMath")
-        hand_w.operation = "MULTIPLY"
-        nt.links.new(hand.outputs["Value"], hand_w.inputs[0])
-        nt.links.new(latch.outputs["Result"], hand_w.inputs[1])
-        zone = nt.nodes.new("ShaderNodeMath")
-        zone.operation = "MAXIMUM"
-        nt.links.new(kick.outputs["Result"], zone.inputs[0])
-        nt.links.new(hand_w.outputs["Value"], zone.inputs[1])
+        x, z = sep.outputs["X"], sep.outputs["Z"]
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        bev = node("ShaderNodeBevel")
+        bev.samples = 8
+        bev.inputs["Radius"].default_value = 0.0035
+        dot = nt.nodes.new("ShaderNodeVectorMath")
+        dot.operation = "DOT_PRODUCT"
+        nt.links.new(bev.outputs["Normal"], dot.inputs[0])
+        nt.links.new(geo.outputs["Normal"], dot.inputs[1])
+        edge = ramp(dot.outputs["Value"], 0.985, 0.9)
+        low = ramp(z, 0.3, 0.25)
+        hand = math("MULTIPLY", math("MULTIPLY", ramp(z, 0.78, 0.82), ramp(z, 1.32, 1.28)), ramp(x, 0.88, 0.92))
+        zone = math("MAXIMUM", low, hand)
         mp = _coords(nt, (1.0, 1.0, 1.0))
-        noise = nt.nodes.new("ShaderNodeTexNoise")
-        noise.inputs["Scale"].default_value = 18.0
-        noise.inputs["Detail"].default_value = 8.0
-        noise.inputs["Roughness"].default_value = 0.65
-        nt.links.new(mp.outputs["Vector"], noise.inputs["Vector"])
-        mask = nt.nodes.new("ShaderNodeMath")
-        mask.operation = "MULTIPLY"
-        nt.links.new(noise.outputs["Fac"], mask.inputs[0])
-        nt.links.new(zone.outputs["Value"], mask.inputs[1])
-        scuff = nt.nodes.new("ShaderNodeValToRGB")
-        cr = scuff.color_ramp
-        cr.elements[0].position = 0.22
-        cr.elements[0].color = base
-        cr.elements[1].position = 0.42
-        cr.elements[1].color = hex_lin("#3A3D41")
-        e = cr.elements.new(0.5)
-        e.color = hex_lin("#7C8084")
-        nt.links.new(mask.outputs["Value"], scuff.inputs["Fac"])
-        nt.links.new(scuff.outputs["Color"], bsdf.inputs["Base Color"])
-        rough = nt.nodes.new("ShaderNodeMapRange")
-        rough.inputs["From Min"].default_value = 0.25
-        rough.inputs["From Max"].default_value = 0.5
-        rough.inputs["To Min"].default_value = 1.0 - spec["smooth"]
-        rough.inputs["To Max"].default_value = 0.8
-        nt.links.new(mask.outputs["Value"], rough.inputs["Value"])
-        nt.links.new(rough.outputs["Result"], bsdf.inputs["Roughness"])
+        chipn = node("ShaderNodeTexNoise", Scale=140.0, Detail=2.0)
+        nt.links.new(mp.outputs["Vector"], chipn.inputs["Vector"])
+        chips = math("MULTIPLY", math("MULTIPLY", edge, zone), ramp(chipn.outputs["Fac"], 0.5, 0.56))
+        sm = _coords(nt, (10.0, 10.0, 160.0))
+        scn = node("ShaderNodeTexNoise", Scale=1.0, Detail=1.0)
+        nt.links.new(sm.outputs["Vector"], scn.inputs["Vector"])
+        scuff = math("MULTIPLY", ramp(scn.outputs["Fac"], 0.6, 0.66), ramp(z, 0.22, 0.18))
+        col = nt.nodes.new("ShaderNodeMix")
+        col.data_type = "RGBA"
+        sock = lambda n, ident: next(k for k in list(n.inputs) + list(n.outputs) if k.identifier == ident)
+        sock(col, "A_Color").default_value = base
+        sock(col, "B_Color").default_value = hex_lin("#3E4247")
+        nt.links.new(scuff, sock(col, "Factor_Float"))
+        col2 = nt.nodes.new("ShaderNodeMix")
+        col2.data_type = "RGBA"
+        nt.links.new(sock(col, "Result_Color"), sock(col2, "A_Color"))
+        sock(col2, "B_Color").default_value = hex_lin("#7C8084")
+        nt.links.new(chips, sock(col2, "Factor_Float"))
+        nt.links.new(sock(col2, "Result_Color"), bsdf.inputs["Base Color"])
+        dx = math("DIVIDE", math("SUBTRACT", x, 1.0), 0.075)
+        dz = math("DIVIDE", math("SUBTRACT", z, 1.0), 0.125)
+        d = math("ADD", math("MULTIPLY", dx, dx), math("MULTIPLY", dz, dz))
+        polish = ramp(d, 1.0, 0.5)
+        rough = math("SUBTRACT", 1.0 - spec["smooth"], math("MULTIPLY", polish, 0.25))
+        rough = math("ADD", rough, math("MULTIPLY", chips, 0.3))
+        nt.links.new(rough, bsdf.inputs["Roughness"])
     elif kind == "brushed":
         mp = _coords(nt, (1.0, 1.0, 400.0))
         noise = nt.nodes.new("ShaderNodeTexNoise")

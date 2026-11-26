@@ -36,6 +36,7 @@ from drylib import review as RV         # noqa: E402
 BATCH = "Batch02_Doors"
 WV, SS, SP, SW, GL, PD, PW, PG = ("Wood_Veneer", "Stainless_Brushed", "Steel_Painted", "Steel_Painted_Worn",
                                   "Glass_Laminated", "Plastic_Dark", "Plastic_White", "Plastic_Green")
+SPS, SB, GV = "Steel_Painted_Secure", "Sign_Blue", "Galvanised"
 
 # JewellerBuilder.BuildDoor: opening 1.1 x 2.1, leaf 1.06 x 2.06 x 0.05 centred on the hinge axis, 20 mm from each jamb.
 LW, LZ0, LZ1, H = 1.06, 0.01, 2.07, 0.025
@@ -44,6 +45,7 @@ XL, ZL, ZC = 1.0, 1.0, 0.928      # lever spindle: 60 mm backset, 1.0 m; euro cy
 JH, JL, HEAD = -0.0195, 1.0795, 2.09   # lining faces: hinge jamb, latch jamb, head soffit (0.5 mm proud of the reveal)
 STOP_IN, STOP_OUT = 0.025, 0.055       # LightingPass stops: against the +y face, 30 mm deep
 READER_X, READER_Z = 1.156, 1.0        # card readers: on the wall beside the latch architrave, centre 1.0 m
+READER_B_X = {"Steel": 1.1745, "Security": 1.1795, "Timber": 1.1745}   # square level 2 reader: 86 mm, 7 mm off the architrave
 
 
 class DModel(geo.Model):
@@ -78,7 +80,7 @@ class DModel(geo.Model):
         self._keep(pts, slot)
 
 
-def add_text(m, text, size, x, z, y_face, depth, slot, width=None):
+def add_text(m, text, size, x, z, y_face, depth, slot, width=None, resolution=6):
     """Raised lettering (Blender's built-in font, extruded): a solid on the plane y = y_face, facing +y."""
     cu = bpy.data.curves.new("txt_" + text, "FONT")
     cu.body = text
@@ -86,7 +88,7 @@ def add_text(m, text, size, x, z, y_face, depth, slot, width=None):
     cu.align_x = "CENTER"
     cu.align_y = "CENTER"
     cu.extrude = depth / 2
-    cu.resolution_u = 2
+    cu.resolution_u = resolution      # 4: the O is a 16-gon (round 2; 2 read as an octagon at 1 m)
     cu.fill_mode = "BOTH"
     ob = bpy.data.objects.new("txt_" + text, cu)
     bpy.context.scene.collection.objects.link(ob)
@@ -111,7 +113,10 @@ def add_text(m, text, size, x, z, y_face, depth, slot, width=None):
             f.normal_update()
         except ValueError:
             pass
-    bmesh.ops.remove_doubles(m.bm, verts=vmap, dist=1e-6)
+    bmesh.ops.remove_doubles(m.bm, verts=vmap, dist=6e-5)
+    live = [v for v in vmap if v.is_valid]
+    edges = list({e for v in live for e in v.link_edges})
+    bmesh.ops.dissolve_degenerate(m.bm, edges=edges, dist=6e-5)
     ev.to_mesh_clear()
     bpy.data.objects.remove(ob, do_unlink=True)
     bpy.data.curves.remove(cu)
@@ -172,29 +177,35 @@ def leaf_steel():
 
 def leaf_security():
     m = DModel("SM_Door_Leaf_Security_A", kind="prop", footprint=LEAF_FOOT, builder=LEAF_BUILDER, tag="leaf",
-               role="Security leaf: 50 mm steel door sheeted both faces with 3.5 mm steel plate on one-way security "
-                    "screws at 250 mm, steel edges, centre-hung pivot straps; reads heavier than the staff doors")
-    m.box((0.0, -0.02, 0.014), (LW, 0.02, 2.066), SP, bevel=0.0015)
-    for s in (-1, 1):
-        y0, y1 = sorted((s * 0.02, s * HB))
-        m.box((0.002, y0, 0.016), (LW - 0.002, y1, 2.064), SP, bevel=0.0012)
-    pivot_straps(m)
-    # Security screws round the sheet: 30 mm in from the edges, about 250 mm apart, clear of straps and furniture.
-    keep_out = [(0.0, 0.0, 0.13, 0.09), (0.0, 1.99, 0.13, 2.07), (0.93, 0.80, 1.07, 1.43), (0.70, 1.98, 1.0, 2.07), (0.49, 1.99, 0.57, 2.07)]
+               role="Security leaf: 50 mm steel door sheeted both faces with 3.5 mm galvanised steel plate stepped 15 mm "
+                    "in from every edge (1 mm chamfer), one-way security screws at 250 mm, edges painted at the light end "
+                    "of 3.2 (#5A5F66), centre-hung pivot straps in the plate's corner cut-outs")
+    m.box((0.0, -0.0215, 0.014), (LW, 0.0215, 2.066), SPS, bevel=0.0015)
+    for s_ in (-1, 1):
+        # Plate 15 mm in from every edge, cut round the pivot straps at the hinge corners.
+        y0, y1 = sorted((s_ * 0.0215, s_ * H))
+        m.box((0.135, y0, 0.029), (LW - 0.015, y1, 2.051), GV, bevel=0.001)
+        m.box((0.015, y0, 0.09), (0.135, y1, 1.99), GV, bevel=0.001)
+        m.box((0.0, y0, 0.014), (0.12, y1, 0.075), SS, bevel=0.0005)
+        m.box((0.0, y0, 2.005), (0.12, y1, 2.066), SS, bevel=0.0005)
+    m.box((0.0, -H, LZ0), (0.12, H, 0.014), SS)
+    m.box((0.0, -H, 2.066), (0.12, H, LZ1), SS)
+    keep_out = [(0.0, 0.0, 0.13, 0.09), (0.0, 1.99, 0.13, 2.07), (0.93, 0.80, 1.07, 1.43), (0.70, 1.97, 1.0, 2.07),
+                (0.49, 1.99, 0.57, 2.07), (0.30, 1.50, 0.76, 1.70), (0.45, 1.42, 0.61, 1.58)]
     pts = []
-    for z in [0.05 + i * (1.98 / 8) for i in range(9)]:
+    for z in [0.06 + i * (1.96 / 8) for i in range(9)]:
         pts += [(0.035, z), (LW - 0.035, z)]
     for x in (0.28, 0.53, 0.78):
         pts += [(x, 0.05), (x, 2.03)]
-    for s in (-1, 1):
+    for s_ in (-1, 1):
         for x, z in pts:
             if any(a <= x <= c and b <= z <= d for a, b, c, d in keep_out):
                 continue
-            m.cyl((x, s * HB, z), (x, s * (HB + 0.002), z), 0.0055, SS, segs=8, core=False)
+            m.cyl((x, s_ * H, z), (x, s_ * (H + 0.002), z), 0.0055, SS, segs=8, core=False)
     m.front = Vector((0, -1, 0))
     m.sides = [("stopface", Vector((0, 1, 0)))]
     m.close_target_z = 1.05
-    m.notes.append("Screw heads stand 0.5 mm beyond the slab face (2 mm domes on the 23.5 mm sheet face); render only.")
+    m.notes.append("Screw heads stand 2 mm beyond the slab face (render only).")
     return m
 
 
@@ -283,6 +294,20 @@ def iron_passage():
     return m
 
 
+def iron_push():
+    m = iron_model("SM_Door_Iron_Push_A", "Non-latching set for the back-of-house doors that never lock (staff room, "
+                                         "stair, utility): stainless push plate on the push (+y) face, 300 mm D pull "
+                                         "handle on the pull (-y) face; the floor spring holds the door shut, so there "
+                                         "is no latch and no lever: nothing on it locks")
+    y0, y1 = sorted((H, H + 0.0015))
+    m.box((0.93, y0, 0.9), (1.03, y1, 1.2), SS, bevel=0.0006, core=False)
+    for z in (0.9, 1.2):
+        m.cyl((0.985, -H, z), (0.985, -H - 0.003, z), 0.019, SS, segs=20, core=False)
+        m.cyl((0.985, -H - 0.003, z), (0.985, -H - 0.065, z), 0.0095, SS, segs=12, core=False)
+    m.cyl((0.985, -H - 0.065, 0.87), (0.985, -H - 0.065, 1.23), 0.0125, SS, segs=16, core=False)
+    return m
+
+
 def iron_card():
     m = iron_model("SM_Door_Iron_Card_A", "Card set: electric sashlock (fail-secure, powered through an electrified "
                                          "top pivot) with levers both faces and a key-override euro cylinder on both "
@@ -297,7 +322,8 @@ def iron_card():
 def iron_secure():
     m = iron_model("SM_Door_Iron_Secure_A", "Secure set: three-point electric lock, security levers on backplates and "
                                            "anti-drill escutcheons both faces (card or key from either side), maglock "
-                                           "armature and alarm-contact magnet on the secure (+y) face")
+                                           "armature and alarm-contact magnet on the secure (+y) face, the armature through-bolt "
+                                           "caps and a stainless latch-edge guard on the pull (-y) face")
     for s in (-1, 1):
         b = backplate(m, s)
         lever(m, s, base=b)
@@ -305,31 +331,46 @@ def iron_secure():
     latch_edge(m, ("latch", "deadbolt", "multipoint"))
     # Maglock armature on the push (+y) face under the magnet, held by a sex bolt whose cap shows on the -y face.
     m.box((0.73, H, 2.0), (0.96, H + 0.0115, 2.042), SS, bevel=0.001, core=False)
-    m.cyl((0.845, -H, 2.021), (0.845, -H - 0.003, 2.021), 0.008, SS, segs=12, core=False)
+    # Through-bolt caps of the armature on the pull face: two 38 mm stainless domes (round 2, review Secure 4).
+    for x in (0.79, 0.90):
+        m.cyl((x, -H, 2.021), (x, -H - 0.003, 2.021), 0.019, SS, segs=20, core=False)
+        m.cyl((x, -H - 0.003, 2.021), (x, -H - 0.0045, 2.021), 0.013, SS, segs=20, core=False)
+    # Latch-edge guard (anti-jemmy): stainless angle 40 x 2 mm on the pull face, 100 mm short of the leaf, lapping the
+    # latch gap to 4.5 mm off the jamb lining, its return leg on the leaf edge clear of the forend.
+    m.box((1.035, -H - 0.002, 0.06), (1.075, -H, 2.02), SS, bevel=0.0006, core=False)
+    m.box((LW, -H, 0.06), (LW + 0.002, -0.013, 2.02), SS, core=False)
     # Door-contact magnet (pairs with SM_Door_Contact_A under the head stop).
     m.box((0.506, H, 2.028), (0.554, H + 0.012, 2.0415), PW, bevel=0.0015, core=False)
     return m
 
 
 def iron_exit():
-    m = iron_model("SM_Door_Iron_Exit_A", "Exterior set: three-point lock; outside (+y) a fixed pull handle and a "
-                                         "euro cylinder in an anti-drill escutcheon, no lever (key only); inside "
-                                         "(-y) a security lever on a backplate with a thumb turn (opens by hand); "
-                                         "weather bar outside, alarm-contact magnet on the top edge")
-    b = backplate(m, -1)
-    lever(m, -1, base=b)
-    thumb_turn(m, -1, base=b)
+    m = iron_model("SM_Door_Iron_Exit_A", "Exterior set: three-point lock; outside (+y) a fixed pull handle, a euro "
+                                         "cylinder in an anti-drill escutcheon and the alarm company's label, no lever "
+                                         "(key only); inside (-y) a security lever on a short backplate and a large "
+                                         "thumb turn on its own rose below it (opens by hand); weather bar outside, "
+                                         "alarm-contact magnet on the top edge")
+    y0, y1 = sorted((-H, -(H + 0.008)))
+    m.box((XL - 0.025, y0, 0.965), (XL + 0.025, y1, ZL + 0.105), SS, bevel=0.002, core=False)
+    lever(m, -1, base=-(H + 0.008))
+    # Thumb turn that reads at 2.5 m (round 2, review Exit 1): 52 mm rose, 50 mm wing set horizontal, 30 mm proud.
+    yr = rose(m, -1, XL, ZC)
+    m.cyl((XL, yr, ZC), (XL, -(H + 0.014), ZC), 0.011, SS, segs=16, core=False)
+    m.box((XL - 0.025, -(H + 0.030), ZC - 0.008), (XL + 0.025, -(H + 0.012), ZC + 0.008), SS, bevel=0.004,
+          core=False)
     euro_cylinder(m, 1, security=True)
     for z in (1.05, 1.35):
         m.cyl((0.985, H, z), (0.985, H + 0.003, z), 0.019, SS, segs=20, core=False)
         m.cyl((0.985, H + 0.003, z), (0.985, H + 0.065, z), 0.0095, SS, segs=12, core=False)
     m.cyl((0.985, H + 0.065, 1.02), (0.985, H + 0.065, 1.38), 0.0125, SS, segs=16, core=False)
     latch_edge(m, ("latch", "deadbolt", "multipoint"))
-    # Weather bar on the outside face, between the hinge and latch stops.
     m.box((0.017, H, 0.016), (1.043, H + 0.006, 0.062), SS, bevel=0.001, core=False)
     m.box((0.017, H + 0.006, 0.016), (1.043, H + 0.03, 0.03), SS, bevel=0.002, core=False)
-    # Door-contact magnet on the leaf's top edge, inside half (pairs with SM_Door_Contact_A under the head soffit).
     m.box((0.506, -0.02, LZ1), (0.554, -0.008, LZ1 + 0.006), PW, bevel=0.001, core=False)
+    # Alarm company label on the outside face at 1.5 m (round 2, review Exit 2): white vinyl on a 0.5 mm carrier.
+    m.box((0.47, H, 1.46), (0.59, H + 0.0005, 1.54), PW, core=False)
+    for i, (line, c) in enumerate((("PROTECTED BY", 0.011), ("INTRUDER", 0.016), ("ALARM", 0.016))):
+        add_text(m, line, c, 0.53, 1.522 - i * 0.022, H + 0.0005, 0.0003, PD, width=0.105, resolution=2)
     m.sides = [("outside", Vector((0, 1, 0)))]
     return m
 
@@ -427,17 +468,41 @@ def reader():
     return m
 
 
+def reader_b():
+    m = DModel("SM_Door_Reader_B", kind="prop", footprint=None, tag="device",
+               builder="render only: one per face of every card level 2 door (office, stockroom, strong room), on the "
+                       "wall beside the latch architrave, centre 1.0 m (door schedule)",
+               role="Single-gang square proximity reader for the level 2 zone: dark body on a white back box, white card "
+                    "target, LED lens, printed zone label '2'; told apart from the level 1 mullion reader by shape")
+    m.box((-0.043, 0.0, -0.043), (0.043, 0.008, 0.043), PW, bevel=0.002)
+    m.box((-0.04, 0.008, -0.04), (0.04, 0.025, 0.04), PD, bevel=0.005, seg=2)
+    for (x0, z0, x1, z1) in ((-0.022, -0.03, 0.006, -0.0285), (-0.022, -0.0035, 0.006, -0.002),
+                             (-0.022, -0.0285, -0.0205, -0.0035), (0.0045, -0.0285, 0.006, -0.0035)):
+        m.box((x0, 0.025, z0), (x1, 0.0254, z1), PW)
+    m.cyl((0.027, 0.024, -0.016), (0.027, 0.0265, -0.016), 0.0032, GL, segs=12)
+    m.box((-0.03, 0.025, 0.004), (0.03, 0.0254, 0.034), PW)                        # zone label
+    add_text(m, "2", 0.03, 0.0, 0.019, 0.0254, 0.0003, PD)
+    m.front = Vector((0, 1, 0))
+    m.close_target_z = 0.0
+    return m
+
+
 def maglock():
     m = DModel("SM_Door_Maglock_A", kind="prop", footprint=None, tag="frame",
                builder="render only, door-local (pivot = Door root): replaces SecurityPass MaglockTable 'Maglock' box; "
                        "see integration for the position",
-               role="Surface electromagnetic lock (about 500 kg): magnet under the head on the push (+y, secure) side "
-                    "on an L-bracket fixed to the head stop and soffit, face against the armature on the leaf")
-    m.box((0.72, 0.0368, 1.997), (0.97, 0.0605, 2.045), SS, bevel=0.002)          # magnet body
-    m.box((0.722, 0.0365, 1.999), (0.968, 0.0368, 2.043), PD)                     # magnet face (laminated core)
-    m.box((0.715, 0.0605, 1.997), (0.975, 0.066, HEAD), SP, bevel=0.0008)         # L-bracket web
-    m.box((0.715, STOP_OUT, 2.084), (0.975, 0.0605, HEAD), SP)                    # bracket flange under the soffit
-    m.cyl((0.95, 0.045, 2.045), (0.95, 0.045, 2.055), 0.0035, PD, segs=8)          # cable to the stop
+               role="Surface electromagnetic lock (about 500 kg) in a brushed anodised housing with end caps, hung from "
+                    "an angle bracket under the head stop on the push (+y, secure) side, face against the armature on "
+                    "the leaf; cable in a 20 mm conduit from the hinge end into the frame head; rating label")
+    m.box((0.72, 0.0368, 1.997), (0.97, 0.0605, 2.045), SS, bevel=0.002)
+    m.box((0.722, 0.0365, 1.999), (0.968, 0.0368, 2.043), PD)
+    for x0, x1 in ((0.715, 0.72), (0.97, 0.975)):
+        m.box((x0, 0.0368, 1.997), (x1, 0.0605, 2.045), PD, bevel=0.001)
+    m.box((0.72, 0.0368, 2.045), (0.97, 0.0605, 2.0498), SS)
+    m.box((0.72, 0.0555, 2.0498), (0.97, 0.0605, 2.088), SS, bevel=0.0006)
+    m.box((0.83, 0.0605, 2.008), (0.86, 0.061, 2.023), PW)
+    m.cyl((0.715, 0.048, 2.03), (0.64, 0.048, 2.03), 0.01, PD, segs=12)
+    m.cyl((0.64, 0.048, 2.03), (0.64, 0.048, 2.0548), 0.01, PD, segs=12)
     m.front = Vector((0, 1, 0))
     m.close_target_z = 2.0
     return m
@@ -463,7 +528,7 @@ def break_glass():
                role="Green emergency door release: resettable element behind a clear hinged cover, door pictogram, "
                     "reset key; pivot at the centre of its back on the wall")
     m.box((-0.06, 0.0, -0.075), (0.06, 0.03, 0.075), PG, bevel=0.004, seg=2)
-    m.box((-0.035, 0.03, -0.03), (0.035, 0.0315, 0.04), PW, bevel=0.0008, core=False)
+    m.box((-0.035, 0.03, -0.03), (0.035, 0.0315, 0.04), PW, core=False)       # no bevel: 1.5 mm left none to cut
     for (x0, z0, x1, z1) in ((-0.016, -0.018, 0.016, -0.014), (-0.016, 0.024, 0.016, 0.028),
                              (-0.016, -0.014, -0.012, 0.024), (0.012, -0.014, 0.016, 0.024)):
         m.box((x0, 0.0315, z0), (x1, 0.032, z1), PG, core=False)
@@ -501,23 +566,65 @@ def keypad():
     return m
 
 
+def plate_sign(name, lines, w, h, builder, role, footprint=True, gap=0.008):
+    """Engraved brushed-stainless sign system: 3 mm plate on a 3 mm hidden stand-off (6 mm in all, the builder's sign
+    box), black-filled capitals 0.4 mm proud; pivot at the centre of its back, front +y. lines: (text, cap height)."""
+    fp = ((-w / 2, 0.0, -h / 2), (w / 2, 0.006, h / 2)) if footprint else None
+    m = DModel(name, kind="prop", footprint=fp, tag="hardware", builder=builder, role=role)
+    m.box((-w / 2, 0.0, -h / 2 + 0.015), (w / 2, 0.003, h / 2 - 0.015), SS)
+    m.box((-w / 2, 0.003, -h / 2), (w / 2, 0.006, h / 2), SS, bevel=0.0012)
+    pitch = [c * 1.43 + gap for _, c in lines]
+    total = sum(pitch) - gap
+    z = total / 2
+    for text, c in lines:
+        add_text(m, text, c / 0.7, 0.0, z - c * 0.715, 0.006, 0.0004, PD, width=w - 0.04, resolution=4 if c >= 0.03 else 3)
+        z -= c * 1.43 + gap
+    m.front = Vector((0, 1, 0))
+    m.close_target_z = 0.0
+    return m
+
+
 def sign_staff_only():
-    m = DModel("SM_Door_Sign_StaffOnly_A", kind="prop", footprint=None, tag="hardware",
-               builder="ArtPass.StaffSign: 'Staff Only Sign' 0.3 x 0.1 x 0.006 on the showroom face of the staff door "
-                       "leaf at 1.6 m (replaces it)",
-               role="Engraved brushed-stainless door sign, black-filled capitals, fixed with hidden studs; pivot at the "
-                    "centre of its back")
-    m.box((-0.15, 0.0, -0.05), (0.15, 0.003, 0.05), SS, bevel=0.0012)
-    add_text(m, "STAFF ONLY", 0.042, 0.0, -0.002, 0.003, 0.0004, PD, width=0.25)
+    return plate_sign("SM_Door_Sign_StaffOnly_A", [("STAFF ONLY", 0.03)], 0.3, 0.1,
+                      "ArtPass.StaffSign: 'Staff Only Sign' 0.3 x 0.1 x 0.006 on the showroom face of the staff door leaf "
+                      "at 1.6 m (replaces it)",
+                      "Engraved brushed-stainless door sign, black-filled capitals, on a hidden stand-off")
+
+
+def sign_secure():
+    return plate_sign("SM_Door_Sign_Secure_A", [("SECURE AREA", 0.026), ("AUTHORISED STAFF ONLY", 0.02),
+                                                ("ALARMED DOOR", 0.026)], 0.42, 0.16,
+                      "render only (no builder box): on the approach face of the stockroom and strong room leaves, "
+                      "centre 1.6 m",
+                      "Engraved stainless secure-door sign, same system as the Staff Only sign: the approach-face tell "
+                      "for 'alarmed' and the secure zone", footprint=False, gap=0.009)
+
+
+def sign_name(name, text, sub):
+    lines = [(text, 0.026)] + ([(sub, 0.014)] if sub else [])
+    return plate_sign(name, lines, 0.24, 0.09, "render only (no builder box): on the corridor face of a card door, "
+                      "centre 1.6 m", f"Engraved stainless door name plate '{text}', same system as the Staff Only sign",
+                      footprint=False, gap=0.007)
+
+
+def sign_fire_door():
+    m = DModel("SM_Door_Sign_FireDoor_A", kind="prop", footprint=None, tag="hardware",
+               builder="render only (no builder box): both faces of the stair and utility doors, centre 1.6 m",
+               role="Mandatory fire-door sign: 80 mm blue disc, white 'FIRE DOOR / KEEP SHUT', rigid PVC")
+    m.cyl((0, 0, 0), (0, 0.0015, 0), 0.04, SB, segs=40)
+    for t, z in (("FIRE DOOR", 0.008), ("KEEP SHUT", -0.012)):
+        add_text(m, t, 0.0115, 0.0, z, 0.0015, 0.0003, PW, width=0.058, resolution=3)
     m.front = Vector((0, 1, 0))
     m.close_target_z = 0.0
     return m
 
 
 def build_models():
-    return [leaf_veneer(), leaf_steel(), leaf_security(), iron_passage(), iron_card(), iron_secure(), iron_exit(),
+    return [leaf_veneer(), leaf_steel(), leaf_security(), iron_passage(), iron_push(), iron_card(), iron_secure(), iron_exit(),
             frame_model("Timber"), frame_model("Steel"), frame_model("Security"), reader(), maglock(), contact(),
-            break_glass(), keypad(), sign_staff_only()]
+            break_glass(), keypad(), sign_staff_only(), reader_b(), sign_secure(), sign_fire_door(),
+            sign_name("SM_Door_Sign_Workshop_A", "WORKSHOP", "STAFF ONLY"),
+            sign_name("SM_Door_Sign_Private_A", "PRIVATE", "OFFICE")]
 
 
 # ---------------------------------------------------------------- the door schedule (JewellerBuilder data)
@@ -526,19 +633,20 @@ def build_models():
 DOORS = [
     dict(name="Staff Door", fy=0.0, along_x=True, line=7.0, centre=4.4, leaf="Veneer", iron="Card", frame="Timber",
          lock="Card, key level 1 (tier 1)", blocks="Both sides: card or tool", faces=("Showroom", "Corridor"),
-         alarmed="No (not on the panel, GDD 13.3)", readers=True, sign=True),
+         alarmed="No (not on the panel, GDD 13.3)", readers=True, signs=(("SM_Door_Sign_StaffOnly_A", -1),)),
     dict(name="Consultation Door", fy=0.0, along_x=True, line=7.0, centre=1.75, leaf="Veneer", iron="Passage",
          frame="Timber", lock="None", blocks="Nothing: always open", faces=("Showroom", "Consultation"), alarmed="No"),
     dict(name="Workshop Door", fy=0.0, along_x=False, line=5.3, centre=8.25, leaf="Steel", iron="Card", frame="Steel",
          lock="Card, key level 1 (tier 1)", blocks="Both sides: card or tool", faces=("Workshop", "Corridor"),
-         alarmed="No (not on the panel)", readers=True),
-    dict(name="Office Door", fy=0.0, along_x=False, line=3.5, centre=10.75, leaf="Steel", iron="Card", frame="Steel",
+         alarmed="No (not on the panel)", readers=True, signs=(("SM_Door_Sign_Workshop_A", 1),)),
+    dict(name="Office Door", fy=0.0, along_x=False, line=3.5, centre=10.75, leaf="Veneer", iron="Card", frame="Timber",
          lock="Card, key level 2 (tier 1)", blocks="Both sides: card or tool", faces=("Corridor", "Office"),
-         alarmed="No (not on the panel)", readers=True),
-    dict(name="Staff Room Door", fy=0.0, along_x=False, line=3.5, centre=13.0, leaf="Steel", iron="Passage",
+         alarmed="No (not on the panel)", readers=True, signs=(("SM_Door_Sign_Private_A", -1),)),
+    dict(name="Staff Room Door", fy=0.0, along_x=False, line=3.5, centre=13.0, leaf="Steel", iron="Push",
          frame="Steel", lock="None", blocks="Nothing: always open", faces=("Corridor", "Staff Room"), alarmed="No"),
-    dict(name="Stair Door", fy=0.0, along_x=False, line=5.3, centre=13.3, leaf="Steel", iron="Passage", frame="Steel",
-         lock="None", blocks="Nothing: always open", faces=("Stairwell", "Corridor"), alarmed="No"),
+    dict(name="Stair Door", fy=0.0, along_x=False, line=5.3, centre=13.3, leaf="Steel", iron="Push", frame="Steel",
+         lock="None", blocks="Nothing: always open", faces=("Stairwell", "Corridor"), alarmed="No",
+         signs=(("SM_Door_Sign_FireDoor_A", 1), ("SM_Door_Sign_FireDoor_A", -1))),
     dict(name="Back Door", fy=0.0, along_x=True, line=14.0, centre=4.4, leaf="Security", iron="Exit", frame="Security",
          lock="Mechanical, key (tier 2)", blocks="Outside only: key or tool from the alley; thumb turn by hand inside",
          faces=("Corridor", "Alley"), alarmed="Yes: Z2 contact, entry route 30 s (keypad beside it)", contact=-1,
@@ -547,14 +655,15 @@ DOORS = [
          frame="Security", lock="Card, key level 2 (tier 2) + maglock in lockdown",
          blocks="Both sides: card or tool; maglock holds both sides, released by the break-glass on the stockroom side",
          faces=("Workshop", "Stockroom"), alarmed="Yes: Z6 access contact (tool-opened), maglock on lockdown",
-         readers=True, maglock=True, contact=1, breakglass=(9.06, 1.175, 9.6)),
+         readers=True, maglock=True, contact=1, breakglass=(9.06, 1.175, 9.6), signs=(("SM_Door_Sign_Secure_A", -1),)),
     dict(name="Strong Room Door", fy=0.0, along_x=True, line=11.5, centre=8.35, leaf="Security", iron="Secure",
          frame="Security", lock="Card, key level 2 (tier 2) + maglock in lockdown",
          blocks="Both sides: card or tool; maglock holds both sides, released by the break-glass on the strong room side",
          faces=("Stockroom", "Strong Room"), alarmed="Yes: Z6 access contact (tool-opened), maglock on lockdown",
-         readers=True, maglock=True, contact=1, breakglass=(9.06, 1.175, 11.6)),
-    dict(name="Utility Door", fy=-2.6, along_x=True, line=9.5, centre=8.35, leaf="Steel", iron="Passage", frame="Steel",
-         lock="None", blocks="Nothing: always open", faces=("Storage", "Utility"), alarmed="No"),
+         readers=True, maglock=True, contact=1, breakglass=(9.06, 1.175, 11.6), signs=(("SM_Door_Sign_Secure_A", -1),)),
+    dict(name="Utility Door", fy=-2.6, along_x=True, line=9.5, centre=8.35, leaf="Steel", iron="Push", frame="Steel",
+         lock="None", blocks="Nothing: always open", faces=("Storage", "Utility"), alarmed="No",
+         signs=(("SM_Door_Sign_FireDoor_A", 1), ("SM_Door_Sign_FireDoor_A", -1))),
 ]
 KEYPAD_AT = (5.08, 1.40, 13.90)       # SecurityPass.KeypadCentre on its wall face (z 13.9), facing the corridor
 
@@ -579,12 +688,15 @@ def door_parts(d, models):
     parts = [(by[f"SM_Door_Leaf_{d['leaf']}_A"], Matrix.Identity(4), "Pivot"),
              (by[f"SM_Door_Iron_{d['iron']}_A"], Matrix.Identity(4), "Pivot"),
              (by[f"SM_Door_Frame_{d['frame']}_A"], Matrix.Identity(4), "root")]
-    if d.get("sign"):
-        parts.append((by["SM_Door_Sign_StaffOnly_A"], Matrix.Translation((0.53, -H, 1.6)) @ ROT180, "Pivot"))
+    for sign, side in d.get("signs", ()):
+        mt = Matrix.Translation((0.53, side * H, 1.6))
+        parts.append((by[sign], mt if side > 0 else mt @ ROT180, "Pivot"))
     if d.get("readers"):
+        model = by["SM_Door_Reader_B" if "level 2" in d["lock"] else "SM_Door_Reader_A"]
+        rx = READER_X if model.name.endswith("_A") else READER_B_X[d["frame"]]
         for s in (1, -1):
-            mt = Matrix.Translation((READER_X, s * 0.1, READER_Z))
-            parts.append((by["SM_Door_Reader_A"], mt if s > 0 else mt @ ROT180, "root (wall)"))
+            mt = Matrix.Translation((rx, s * 0.1, READER_Z))
+            parts.append((model, mt if s > 0 else mt @ ROT180, "root (wall)"))
     if d.get("maglock"):
         parts.append((by["SM_Door_Maglock_A"], Matrix.Identity(4), "root"))
     if d.get("contact") == 1:
@@ -781,7 +893,12 @@ def instance(coll, model, name, mw):
 # ---------------------------------------------------------------- door types: the assembled doors, both faces
 
 TYPES = [("Passage_FOH", "Consultation Door"), ("Card_FOH", "Staff Door"), ("Card_BOH", "Office Door"),
-         ("Passage_BOH", "Staff Room Door"), ("Secure", "Stockroom Door"), ("Exit", "Back Door")]
+         ("Card_BOH_L1", "Workshop Door"), ("Passage_BOH", "Staff Room Door"), ("Passage_BOH_Fire", "Stair Door"),
+         ("Secure", "Stockroom Door"), ("Exit", "Back Door")]
+DETAIL_FOV = 28.0   # 1 m detail views: the eye 1 m off the face with a 28 degree lens (about 0.5 m of door in frame)
+# The four back-of-house security levels, each from the face it is approached from (main session, round 2).
+COMPARE = [("Passage", "Staff Room Door", -1), ("Card level 1", "Workshop Door", 1), ("Card level 2", "Office Door", -1),
+           ("Secure", "Stockroom Door", -1)]
 
 
 def wall_stub(d, materials):
@@ -799,6 +916,42 @@ def wall_stub(d, materials):
     return w.obj
 
 
+def _stub_scene(coll, d, models, materials, tname):
+    objs = [wall_stub(d, materials)]
+    for model, local, parent in door_parts(d, models):
+        objs.append(instance(coll, model, f"TYPE_{tname}_{model.name}", local))
+    for o in objs:
+        if o.name not in coll.objects:
+            for c in list(o.users_collection):
+                c.objects.unlink(o)
+            coll.objects.link(o)
+    return objs
+
+
+def _details(d, models):
+    """Points of interest for the 1 m detail views (review round 1, batch point 8): every handle set face and device."""
+    out = []
+    for model, local, parent in door_parts(d, models):
+        name = model.name.replace("SM_", "")
+        if name.startswith(("Door_Leaf", "Door_Frame")):
+            continue
+        if name.startswith("Door_Iron"):
+            for s_ in (-1, 1):
+                out.append((f"{name}_{'m' if s_ < 0 else 'p'}", Vector((XL - 0.03, s_ * H, 0.98)), s_))
+            if name in ("Door_Iron_Secure_A", "Door_Iron_Exit_A"):
+                out.append((f"{name}_head", Vector((0.7, -H, 2.0)), -1))
+            continue
+        mn, mx, _ = None, None, None
+        pts = [local @ Vector(c) for c in model.obj.bound_box]
+        c = sum(pts, Vector()) / len(pts)
+        side = 1 if c.y > 0 else -1
+        key = f"{name}_{'m' if side < 0 else 'p'}"
+        if any(k == key for k, _, _ in out):
+            continue
+        out.append((key, c, side))
+    return out
+
+
 def render_types(scene, models, materials, out, log, cove, lights):
     coll = bpy.data.collections.new("Types")
     scene.collection.children.link(coll)
@@ -808,18 +961,11 @@ def render_types(scene, models, materials, out, log, cove, lights):
     aspect = scene.render.resolution_x / scene.render.resolution_y
     R.world(scene, "#9A9A9A", 0.35)
     scene.view_settings.exposure = 0.0
+    centre = Vector((0.53, 0.0, 1.1))
     for tname, door in TYPES:
         d = next(x for x in DOORS if x["name"] == door)
-        objs = [wall_stub(d, materials)]
-        for model, local, parent in door_parts(d, models):
-            objs.append(instance(coll, model, f"TYPE_{tname}_{model.name}", local))
-        for o in objs:
-            if o.name not in coll.objects:
-                for c in list(o.users_collection):
-                    c.objects.unlink(o)
-                coll.objects.link(o)
-        centre = Vector((0.53, 0.0, 1.1))
-        entry = {"door": door, "parts": [p[0].name for p in door_parts(d, models)]}
+        objs = _stub_scene(coll, d, models, materials, tname)
+        entry = {"door": door, "parts": [p[0].name for p in door_parts(d, models)], "details": {}}
         for s, room in ((-1, d["faces"][0]), (1, d["faces"][1])):
             slug = room.lower().replace(" ", "")
             f = Vector((0, s, 0))
@@ -827,22 +973,49 @@ def render_types(scene, models, materials, out, log, cove, lights):
             dist = R.fit_distance(1.45, R.STUDIO_FOV, aspect)
             e = math.radians(14)
             loc = centre + Vector((dd.x * math.cos(e) * dist, dd.y * math.cos(e) * dist, math.sin(e) * dist))
-            cam = R.camera(scene, "Cam", loc, centre, fov=R.STUDIO_FOV)
+            R.camera(scene, "Cam", loc, centre, fov=R.STUDIO_FOV)
             RV._place_studio(cove, lights, centre, dd, 1.5)
             cove.location.z = -0.003
             name = f"door_{tname}_{slug}"
             stats = R.render(scene, os.path.join(out, name + "_34.png"), log)
             entry[f"{slug}_three_quarter"] = {"file": name + "_34.png", "stats": stats}
             loc = Vector((0.53, s * (H + R.REACH), R.EYE))
-            cam = R.camera(scene, "Cam", loc, Vector((0.53, s * H, 1.05)), fov=R.PLAYER_FOV)
+            R.camera(scene, "Cam", loc, Vector((0.53, s * H, 1.05)), fov=R.PLAYER_FOV)
             RV._place_studio(cove, lights, centre, f, 1.5)
             cove.location.z = -0.003
             stats = R.render(scene, os.path.join(out, name + "_close.png"), log)
             entry[f"{slug}_player_2_5m"] = {"file": name + "_close.png", "camera_door_local": [0.53, round(loc.y, 3), R.EYE],
                                             "stats": stats}
+        # 1 m detail views of every handle set face and device in place (eye on the item, 1 m off its face).
+        for key, c, s in _details(d, models):
+            room = d["faces"][0 if s < 0 else 1].lower().replace(" ", "")
+            loc = Vector((c.x + 0.12, c.y + s * 1.0, c.z + 0.12))
+            R.camera(scene, "Cam", loc, c, fov=DETAIL_FOV)
+            RV._place_studio(cove, lights, centre, Vector((0, s, 0)), 1.5)
+            cove.location.z = -0.003
+            name = f"detail_{tname}_{room}_{key[:-2] if key.endswith(('_m', '_p')) else key}"
+            stats = R.render(scene, os.path.join(out, name + ".png"), log)
+            entry["details"][name] = {"file": name + ".png", "target_door_local": [round(v, 3) for v in c], "stats": stats}
         for o in objs:
             o.hide_render = True
         results[tname] = entry
+    # Security levels side by side: four renders at 2.5 m, eye height, the same light; schedule.py lays them out
+    # as compare_levels_BOH.png.
+    cmp = []
+    for i, (label, door, s) in enumerate(COMPARE):
+        d = next(x for x in DOORS if x["name"] == door)
+        objs = _stub_scene(coll, d, models, materials, f"cmp{i}")
+        loc = Vector((0.53, s * (H + R.REACH), R.EYE))
+        R.camera(scene, "Cam", loc, Vector((0.53, s * H, 1.05)), fov=R.PLAYER_FOV)
+        RV._place_studio(cove, lights, centre, Vector((0, s, 0)), 1.5)
+        cove.location.z = -0.003
+        name = f"_compare_{i}"
+        stats = R.render(scene, os.path.join(out, name + ".png"), log)
+        cmp.append({"label": label, "door": door, "face": d["faces"][0 if s < 0 else 1], "file": name + ".png",
+                    "stats": stats})
+        for o in objs:
+            o.hide_render = True
+    results["_compare_levels_BOH"] = cmp
     return results
 
 
@@ -910,15 +1083,16 @@ BAND = {("public", "day"): (0.16, 0.24), ("public", "night"): (0.04, 0.08), ("st
         ("street", "day"): (0.20, 0.28), ("street", "night"): (0.05, 0.09)}
 VIEWS = [
     # name, band zone, camera (Unity), target (Unity), phases
-    ("set_staff_door_showroom", "public", (3.3, 1.65, 4.4), (2.9, 1.05, 7.0), ("day", "night")),
+    ("set_staff_door_showroom", "public", (8.6, 1.65, 1.4), (3.4, 0.9, 6.7), ("day", "night")),
     ("set_corridor_south", "staff", (4.05, 1.65, 7.4), (4.5, 1.0, 14.0), ("day", "night")),
-    ("set_corridor_back_door", "staff", (3.85, 1.65, 11.0), (4.7, 1.15, 14.0), ("day", "night")),
+    ("set_corridor_back_door", "staff", (3.75, 1.65, 11.6), (4.6, 1.15, 14.0), ("day", "night")),
     ("set_workshop_stockroom_door", "staff", (9.0, 1.65, 7.4), (8.2, 1.05, 9.5), ("day", "night")),
     ("set_stockroom_secure_face", "dark", (9.6, 1.65, 11.3), (8.3, 1.1, 9.5), ("day", "night")),
     ("set_stockroom_strong_room_door", "dark", (9.75, 1.65, 9.75), (8.3, 1.1, 11.5), ("day", "night")),
     ("set_strong_room_secure_face", "dark", (8.2, 1.65, 13.7), (8.35, 1.1, 11.5), ("day", "night")),
     ("set_alley_back_door", "street", (5.6, 1.65, 17.4), (4.3, 1.1, 14.0), ("day", "night")),
-    ("set_storage_utility_door", "dark", (5.0, -0.95, 6.0), (8.35, -1.6, 9.5), ("day", "night")),
+    ("set_storage_utility_door", "dark", (7.4, -0.95, 7.0), (8.35, -1.55, 9.5), ("day", "night")),
+    ("set_workshop_readers", "staff", (8.4, 1.65, 7.3), (6.7, 1.05, 9.0), ("day",)),
     ("set_office_inside", "staff", (0.6, 1.65, 11.75), (3.5, 1.05, 10.75), ("day",)),
 ]
 
@@ -958,7 +1132,7 @@ def schedule(models):
         pos, yaw = door_hinge(d)
         rows.append({
             "door": d["name"], "hinge_unity": list(pos), "yaw": yaw,
-            "type": {"Veneer": "Front of house", "Steel": "Back of house", "Security": "Secure"}[d["leaf"]] +
+            "type": {"Veneer": "Veneer", "Steel": "Painted steel", "Security": "Secure (sheeted)"}[d["leaf"]] +
                     f" / {d['iron']}",
             "leaf": f"SM_Door_Leaf_{d['leaf']}_A", "frame": f"SM_Door_Frame_{d['frame']}_A",
             "ironmongery": f"SM_Door_Iron_{d['iron']}_A",
@@ -989,7 +1163,22 @@ INTEGRATION = [
     "LightingPass 'Keypad LED' emitter (z 13.854..13.86) stands 6 mm proud of the keypad face (z 13.86): move it to "
     "13.858..13.86 inside the model's LED bezel.",
     "New material slots: Steel_Painted_Worn needs a new art variant M_Steel_Painted_Worn (SteelPainted with the back-of-"
-    "house wear mask); Plastic_White maps to M_Contact, Plastic_Green to M_BreakGlass (both exist).",
+    "house wear mask: chips on arrises, hand polish, foot scuffs); Steel_Painted_Secure a variant at #5A5F66; Sign_Blue a "
+    "Plastic tint #1F4E8C; Plastic_White maps to M_Contact, Plastic_Green to M_BreakGlass (both exist).",
+    "Level ticket 'hinge roots 10 mm into the opening' (axis 30 mm from the jamb, latch gap 10 mm): the leaves and the "
+    "iron sets keep their geometry (same slab about the same axis). Everything fixed to the wall but authored from the "
+    "Door root moves -10 mm in local x and must be rebuilt: SM_Door_Frame_Timber_A, _Steel_A, _Security_A (stops, "
+    "linings, architraves, strike and keeps, floor spring and top pivot stay on the axis), SM_Door_Maglock_A and the "
+    "placements of SM_Door_Contact_A and both readers. With a 10 mm latch gap the latch tongue (14.5 mm), deadbolt "
+    "(16 mm) and multipoint bolts (15 mm) of the iron sets reach 4.5 to 6 mm into the latch lining: they shorten to 8 mm, "
+    "and the secure latch-edge guard ends at local x 1.065. The swing check then clears the reveal (25 mm half thickness "
+    "against 30 mm).",
+    "Level ticket 'swingAway off on stopped doors': no model change; the leaves open towards -y as the schedule says.",
+    "Level ticket 'SecurityPass boxes to the art positions': the Maglock boxes, the three contact boxes and the keypad "
+    "LED move to where SM_Door_Maglock_A, SM_Door_Contact_A and the keypad's LED bezel are; the models need no change.",
+    "Level ticket 'staff room door rehung into the staff room' (or hinged at its north end): only placements change: "
+    "leaf, frame, passage set and their stop side turn with the new Door root (the passage set is the same both faces).",
+    "GDD ticket 'keypad side': no model change; the keypad follows SecurityPass.KeypadCentre.",
 ]
 DECISIONS = [
     "Hanging: centre-hung pivots (top pivot + floor spring) on every leaf: the builder's hinge axis is at mid-thickness "
@@ -1011,7 +1200,16 @@ DECISIONS = [
     "Break-glass units built here with the maglock doors they release (emergency door release is part of a maglocked "
     "door set); batch 04 keeps the other security devices.",
     "Finish by zone: veneer leaf and hardwood frame front of house (consultation, staff door), worn painted steel back "
-    "of house, crisp painted steel on the secure and exterior doors; one stainless for all ironmongery.",
+    "of house, secure and exterior leaves at the light end of painted steel (#5A5F66, a new class so the approved frames "
+    "and batch 01 keep #4A4F55); one stainless for all ironmongery.",
+    "Security levels read apart at 2.5 m by what a building uses: never-locking doors = no latch at all, push plate and "
+    "pull handle (fire-door disc on the fire doors); card level 1 = lever, slim mullion reader, name plate; card level 2 "
+    "= the manager's office in a veneered leaf and hardwood frame (offices get the better door), square reader on a "
+    "white back box with a '2' zone label, PRIVATE plate; secure = galvanised steel sheeting on security screws, "
+    "stainless latch guard, big secure sign, level 2 reader, armature caps. The consultation door keeps the approved "
+    "passage levers (front of house, latching).",
+    "Name plates (WORKSHOP / STAFF ONLY, PRIVATE / OFFICE) on the corridor faces of the card doors, as the review's batch "
+    "point 4 suggests; same engraved system as the Staff Only sign.",
 ]
 
 
@@ -1058,7 +1256,7 @@ def main():
             grain_along_length(m.obj)
         path = X.export_fbx(m, export_dir)
         e = X.metrics(m, path, REPO)
-        if m.name.startswith(("SM_Door_Iron", "SM_Door_Sign")):
+        if m.name.startswith("SM_Door_Iron"):
             e["projection_beyond_leaf_slab_mm"] = projections(m, LEAF_FOOT)
         elif m.footprint is not None:
             e["projection_beyond_footprint_mm"] = projections(m, m.footprint)
