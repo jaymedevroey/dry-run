@@ -336,6 +336,7 @@ def fix_views(scene, t, tools, out, log, cove, lights):
         tq("", "rest")
         dt("detail_lid", at_tool=(0.0, 0.0, 0.026), direction=(0.10, -0.55, 0.83), dist=0.30, state="rest")
         dt("detail")
+        dt("detail_etch", at_tool=(-0.054, 0.010, 0.018), direction=(0.05, -0.45, 0.89), dist=0.11)
     elif t.tag in ("CardL1", "Torch"):
         dt("detail")
     C.reset(t)

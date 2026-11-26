@@ -10,6 +10,7 @@ Everything builds into a geo.Model's bmesh in its current frame (model.push / mo
     cap_screw a socket head cap screw head with a real hex socket
     text      raised lettering from Blender's built-in font, lying in the XY plane, depth along +Z
     shell     a fabric sheet with thickness from a grid of points (open edges get a rim)
+    label     printed lettering without relief: a plate whose top face is cut into glyphs and ground (round 3)
 
 Frames: `frame(origin, x, y)` gives a Matrix whose z = x cross y.
 """
@@ -345,6 +346,85 @@ def shell(m, grid, thickness, slot, closed_u=False, inner_slot=None, rim_slot=No
                     _face(m, (outer[i + 1][k], outer[i][k], inner[i][k], inner[i + 1][k]), rs)
     m.parts += 1
     return outer, inner
+
+
+# ---------------------------------------------------------------- round 3 of Batch08 (added)
+
+def label(m, body, size, slot, ink_slot, w, h, t, at=None, resolution=4, width=None, core=True):
+    """Printed lettering as geometry without relief: a closed plate w x h in local XY from z = 0 to z = t, whose top
+    face is cut into the glyphs (ink_slot) and the ground between them (slot) by a constrained Delaunay triangulation
+    of the font outlines. One closed solid, nothing coplanar on top of anything, and half the triangles of raised
+    lettering (two per outline segment instead of four). The text reads along +x seen from +z; resolution 4 gives
+    16 segments round a closed curve; width: the text is scaled down to fit it. Returns the triangle count."""
+    from mathutils.geometry import delaunay_2d_cdt
+    cu = bpy.data.curves.new("lbl", "FONT")
+    cu.body = body
+    cu.size = size
+    cu.align_x = "CENTER"
+    cu.align_y = "CENTER"
+    cu.resolution_u = resolution
+    cu.fill_mode = "NONE"
+    ob = bpy.data.objects.new("lbl", cu)
+    bpy.context.scene.collection.objects.link(ob)
+    bpy.context.view_layer.update()
+    ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh = ev.to_mesh()
+    pts = [Vector((v.co.x, v.co.y)) for v in mesh.vertices]
+    edges = [tuple(e.vertices) for e in mesh.edges]
+    ev.to_mesh_clear()
+    bpy.data.objects.remove(ob, do_unlink=True)
+    bpy.data.curves.remove(cu)
+    if not pts or not edges:
+        raise ValueError(f"{m.name}: label '{body}' gave no outline")
+    x0, x1 = min(p.x for p in pts), max(p.x for p in pts)
+    y0, y1 = min(p.y for p in pts), max(p.y for p in pts)
+    k = min(1.0, width / (x1 - x0)) if width else 1.0
+    c = Vector(((x0 + x1) / 2, (y0 + y1) / 2))
+    pts = [(p - c) * k for p in pts]
+    if (x1 - x0) * k > w or (y1 - y0) * k > h:
+        raise ValueError(f"{m.name}: label '{body}' is larger than its plate")
+    n0 = len(pts)
+    verts = pts + [Vector((-w / 2, -h / 2)), Vector((w / 2, -h / 2)), Vector((w / 2, h / 2)), Vector((-w / 2, h / 2))]
+    cons = edges + [(n0, n0 + 1), (n0 + 1, n0 + 2), (n0 + 2, n0 + 3), (n0 + 3, n0)]
+    ov, _, faces, _, _, _ = delaunay_2d_cdt(verts, cons, [], 0, 1e-7)
+
+    def inked(p):                              # even-odd rule against the glyph outlines
+        hit = False
+        for a, b in edges:
+            pa, pb = pts[a], pts[b]
+            if (pa.y > p.y) != (pb.y > p.y) and pa.x + (p.y - pa.y) * (pb.x - pa.x) / (pb.y - pa.y) > p.x:
+                hit = not hit
+        return hit
+
+    if at is not None:
+        m.push(at)
+    top = [_v(m, (p.x, p.y, t), core) for p in ov]
+    directed = set()
+    count = 0
+    for f in faces:
+        f = list(f)
+        if len(f) != 3:
+            raise ValueError(f"{m.name}: label '{body}': the triangulation gave a face of {len(f)} corners")
+        a, b, c3 = f
+        if (ov[b] - ov[a]).cross(ov[c3] - ov[a]) < 0:
+            b, c3 = c3, b
+        _face(m, (top[a], top[b], top[c3]), ink_slot if inked((ov[a] + ov[b] + ov[c3]) / 3) else slot)
+        directed.update(((a, b), (b, c3), (c3, a)))
+        count += 1
+    rim = {i: j for i, j in directed if (j, i) not in directed}      # the plate's outline, counter-clockwise
+    bot = {i: _v(m, (ov[i].x, ov[i].y, 0.0), core) for i in rim}
+    for i, j in rim.items():
+        _face(m, (top[i], bot[i], bot[j], top[j]), slot)
+        count += 2
+    loop = [next(iter(rim))]
+    while rim[loop[-1]] != loop[0]:
+        loop.append(rim[loop[-1]])
+    _face(m, [bot[i] for i in reversed(loop)], slot)
+    count += len(loop) - 2
+    if at is not None:
+        m.pop()
+    m.parts += 1
+    return count
 
 
 # ---------------------------------------------------------------- round 2 of Batch08 (added)
