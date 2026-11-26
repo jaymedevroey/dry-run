@@ -193,6 +193,64 @@ the lighting package tunes within the ranges and records the final values here.
 
 HDR stays on. Render scale 1.0. The Planning phase disables the world camera behind the opaque plan board (TDD 8e.8).
 
+### 6.1 Final key on the art materials (M6.04 integration, 26-11-2026)
+
+The first key (PR #158) was measured on the greybox colours. The art materials (PR #156) sit inside their 3.2 ranges
+(measured with `LightingPass.MeasureAlbedo`, `Builds/albedo.txt`) but several classes are much darker than the greybox
+colour they replaced: vinyl 0.19 linear luminance against about 0.35, painted steel 0.08 against about 0.32 (the orange
+greybox door), brick 0.17 against 0.25, asphalt 0.06 (roof membrane, alley). The bands of 5.1 stand; the lights were
+re-keyed against them. Post exposure is unchanged: day 0.0, night +2.0 (the +1.5 in the 5.1 column is the starting
+value; +2.0 ships). Every other post value is the section 6 table.
+
+| Light (builder) | Was | Now | Why |
+| --- | ---: | ---: | --- |
+| Sun, overcast (`JewellerBuilder.DaySunIntensity`) | 0.55 | 1.2 | Outside by day on brick and asphalt |
+| Day ambient, flat, baked into the Day probes (`DayAmbient`) | 0.60, 0.62, 0.65 | 1.20, 1.24, 1.30 | Overcast sky fill, raised with the sun |
+| Day battens: Consultation / Office | 1.8 / 1.5 | 1.9 / 1.6 | Centre of the band |
+| Day battens: Corridor South and North | 0.75 each | 1.75 each | Vinyl floor, steel doors |
+| Day battens: Staff Room / Stairwell | 1.4 / 1.4 | 1.9 / 2.6 | Vinyl floor, steel doors |
+| Showroom spots and points, Workshop batten | 12, 2.8, 2.8 | unchanged | Already in band |
+| Baked room fill, night (`LightingPass.FillTable`, x 0.6 x floor area / 8.75 m2): Office, Staff Room, Corridor, Stairwell | 0.31, 0.45, 0.6, 0.55 | 0.42, 0.6, 0.9, 0.6 | No night view below 0.02. The corridor lost its light when the alley fill moved (night 0.039 to 0.018): the old alley fill, 2.2 m from the back wall at 2.8 m high, reached it in the probes (baked spill; the real-time leak audit does not cover baked fills) |
+| Same, night: Stockroom, Basement Stairs, Storage, Utility | 0.48, 0.035, 1.05, 0.72 | 0.55, 0.06, 1.25, 0.85 | Same |
+| Baked room fill, day (x 0.4 x area): Stockroom, Strong Room, Basement Stairs | 0.9, 1.5, 0.07 | 1.2, 1.2, 0.13 | Dark band 0.02 to 0.05 by day |
+| Outside sky fill (`OutsideFills`, x 4 night, x 16 day): Street | night 9, day 5.5 | night 3, day 0.3 | The sun and sky now light the street; the paving was close to clipping |
+| Side Passage | one fill at 2.6 m, range 9: night 8, day 4.5 | three fills at 4 m along the passage, range 8, sharing night 23, day 11 | One fill between two walls 1.6 m apart made a hot stripe |
+| Alley | one fill at 2.8 m, range 14: night 24, day 12 | three fills at 4 m along the alley, range 10, sharing night 46, day 17 | Same, and the corridor spill above |
+| Roof | night 6.5, day 0 | night 60, day 5 | Asphalt membrane |
+| Probe bake samples (direct, indirect, environment) | 32, 512, 256 | 128, 1024, 512 | Rebuild to rebuild spread inside the bands (about 20 s bake either way) |
+
+The outside fills stand for the sky (urban sky glow at night, the overcast sky by day) and the night room fills for the
+spill of the street and the standby practicals; they are baked only and have no fitting. No fitting light was added.
+
+Measured on the art materials (`LightingTests.Exposure_Is_Keyed_Per_Phase`, mean log luminance after tonemapping, the
+two consecutive proof rebuilds of 26-11-2026, each followed by the full suite green; target band of 5.1 in brackets):
+
+| Stand point | Day | Night |
+| --- | --- | --- |
+| Showroom | 0.183, 0.181 (0.16 to 0.24) | 0.058, 0.058 (0.04 to 0.08) |
+| Consultation | 0.221, 0.217 (0.16 to 0.24) | 0.065, 0.064 (0.04 to 0.08) |
+| Office | 0.149, 0.149 (0.12 to 0.20) | 0.040, 0.040 (0.02 to 0.05) |
+| Staff Room | 0.180, 0.183 (0.12 to 0.20) | 0.034, 0.035 (0.02 to 0.05) |
+| Corridor | 0.142, 0.135 (0.12 to 0.20) | 0.028, 0.028 (0.02 to 0.05) |
+| Workshop | 0.139, 0.149 (0.12 to 0.20) | 0.037, 0.037 (0.02 to 0.05) |
+| Stairwell | 0.163, 0.153 (0.12 to 0.20) | 0.029, 0.029 (0.02 to 0.05) |
+| Stockroom | 0.033, 0.032 (0.02 to 0.05) | 0.029, 0.027 (0.02 to 0.05) |
+| Strong Room | 0.027, 0.026 (0.02 to 0.05) | 0.036, 0.033 (0.02 to 0.05) |
+| Basement Stairs | 0.034, 0.033 (0.02 to 0.05) | 0.027, 0.027 (0.02 to 0.05) |
+| Storage | 0.030, 0.030 (0.02 to 0.05) | 0.028, 0.028 (0.02 to 0.05) |
+| Utility | 0.028, 0.028 (0.02 to 0.05) | 0.030, 0.029 (0.02 to 0.05) |
+| Street | 0.244, 0.244 (0.20 to 0.28) | 0.067, 0.067 (0.05 to 0.09) |
+| Side Passage | 0.224, 0.245 (0.20 to 0.28) | 0.059, 0.069 (0.05 to 0.09) |
+| Alley | 0.241, 0.242 (0.20 to 0.28) | 0.067, 0.068 (0.05 to 0.09) |
+| Roof | 0.250, 0.250 (0.20 to 0.28) | 0.062, 0.062 (0.05 to 0.09) |
+
+Read in the frames (`Builds/Exposure`, `Builds/Snapshots/sp_*`): nothing clips and no room is black. The night is a
+day-for-night read: rooms are legible in a strong blue cast (fill colour, white balance -12, cool shadows), the side
+passage and the alley read nearer dusk than night because the street band (0.05 to 0.09) applies to every outside view.
+Open points for the art milestone, not defects of this key: the blue cast is more saturated than pillar 3 wants; the
+side passage fills light the top of the neighbour's wall at the passage mouth, seen from the street; the APV sampling
+noise shows as a stipple where a wall meets a corner at 480 x 270. In-repo placeholder materials (rule 5).
+
 ## 7. Kit metrics (from GDD 3)
 
 | Metric | Value | Source |

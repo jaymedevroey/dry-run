@@ -55,3 +55,10 @@ Assets/_Project/Generated/
 Assets/_Project/Generated.meta
 Assets/_Project/Materials/Art/
 Assets/_Project/Materials/Art.meta
+
+# M6.04: written by the lighting bake (LightingPass.AfterSave: APV baking set, lighting settings, reflection probe
+# textures, fitting and beam cone materials; the scene's LightingData), never committed
+Assets/_Project/Lighting/Generated/
+Assets/_Project/Lighting/Generated.meta
+Assets/_Project/Scenes/Jeweller/
+Assets/_Project/Scenes/Jeweller.meta
