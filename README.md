@@ -14,8 +14,9 @@ Systemic first-person stealth heist. Recon the target, author the plan, execute 
 Click a milestone.
 
 <p><a href="#m0"><img src="docs/roadmap/tile-M0.svg" width="25%" alt="M0 Tech Prototype"></a><a href="#m1"><img src="docs/roadmap/tile-M1.svg" width="25%" alt="M1 First Playable"></a><a href="#m2"><img src="docs/roadmap/tile-M2.svg" width="25%" alt="M2 Infiltration Toolkit"></a><a href="#m3"><img src="docs/roadmap/tile-M3.svg" width="25%" alt="M3 Recon and Planning"></a></p>
-<p><a href="#m4"><img src="docs/roadmap/tile-M4.svg" width="25%" alt="M4 Escalation and Failure"></a><a href="#m6"><img src="docs/roadmap/tile-M6.svg" width="25%" alt="M6 Vertical Slice"></a><a href="#m5"><img src="docs/roadmap/tile-M5.svg" width="25%" alt="M5 Meta Loop"></a><a href="#m7"><img src="docs/roadmap/tile-M7.svg" width="25%" alt="M7 L2 Private Bank"></a></p>
-<p><a href="#m8"><img src="docs/roadmap/tile-M8.svg" width="25%" alt="M8 L3 Auction House"></a><a href="#m9"><img src="docs/roadmap/tile-M9.svg" width="25%" alt="M9 Alpha"></a><a href="#m10"><img src="docs/roadmap/tile-M10.svg" width="25%" alt="M10 Beta"></a><a href="#m11"><img src="docs/roadmap/tile-M11.svg" width="25%" alt="M11 Release"></a></p>
+<p><a href="#m4"><img src="docs/roadmap/tile-M4.svg" width="25%" alt="M4 Escalation and Failure"></a><a href="#m6"><img src="docs/roadmap/tile-M6.svg" width="25%" alt="M6 Vertical Slice"></a><a href="#m12"><img src="docs/roadmap/tile-M12.svg" width="25%" alt="M12 Weapons and Force"></a><a href="#m5"><img src="docs/roadmap/tile-M5.svg" width="25%" alt="M5 Meta Loop"></a></p>
+<p><a href="#m7"><img src="docs/roadmap/tile-M7.svg" width="25%" alt="M7 L2 Private Bank"></a><a href="#m8"><img src="docs/roadmap/tile-M8.svg" width="25%" alt="M8 L3 Auction House"></a><a href="#m9"><img src="docs/roadmap/tile-M9.svg" width="25%" alt="M9 Alpha"></a><a href="#m10"><img src="docs/roadmap/tile-M10.svg" width="25%" alt="M10 Beta"></a></p>
+<p><a href="#m11"><img src="docs/roadmap/tile-M11.svg" width="25%" alt="M11 Release"></a></p>
 
 Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone closes on a signed-off gate build.
 
@@ -144,10 +145,10 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 
 <a name="m6"></a>
 <details>
-<summary><b>M6 Vertical Slice</b> · In progress · 12.75 d · 12 features · gate: Greenlight</summary>
+<summary><b>M6 Vertical Slice</b> · In progress · 13.25 d · 13 features · gate: Greenlight</summary>
 
 **Exit:** L1, the tutorial heist, at ship quality (art, audio, UI) at 60 fps on min spec; production approved  
-**Note:** L1, the jeweller, is the tutorial level (Jayme, 26-11-2026). On feature/M6-slice: design and contract (art bible, UI style guide, tutorial design, GDD 14, TDD 8e, briefs; PR #150) and the shared hooks (PR #152). Wave 1 is merged: UI Toolkit screens (PR #155), procedural materials (#156), lighting and post (#158), synthesised audio (#153), feedback (#154) and tutorial guidance (#157), with the lights re-keyed on the art materials (#159), a reproducible level rebuild (#160) and one integration fix (guidance log). The integration branch is green on the rebuilt level: 393 of 394 PlayMode, 0 failed, 1 explicit capture test skipped. Jayme said no to downloaded assets (26-11-2026): the game's own assets are made in Blender by script, in batches, each judged by a separate reviewer agent before he sees the pictures and the verdict; animation and audio assets later. Batch 01, the showroom fit-out (12 models), is approved and in the level (PR #161 merged, 399 of 400 PlayMode, gameplay unchanged). Batch 02, the doors, was sent back in round 1 and is being reworked. More batches follow for the rest of the building and for tools, vehicles and characters. Jayme decided to add weapons with modifications (26-11-2026): the system is being designed as its own milestone. Performance (M6.10) waits until the models are in the level, then QA (M6.11).  
+**Note:** L1, the jeweller, is the tutorial level (Jayme, 26-11-2026). On feature/M6-slice: design and contract (art bible, UI style guide, tutorial design, GDD 14, TDD 8e, briefs; PR #150) and the shared hooks (PR #152). Wave 1 is merged: UI Toolkit screens (PR #155), procedural materials (#156), lighting and post (#158), synthesised audio (#153), feedback (#154) and tutorial guidance (#157), with the lights re-keyed on the art materials (#159), a reproducible level rebuild (#160) and one integration fix (guidance log). The integration branch is green on the rebuilt level: 393 of 394 PlayMode, 0 failed, 1 explicit capture test skipped. Jayme said no to downloaded assets (26-11-2026): the game's own assets are made in Blender by script, in batches, each judged by a separate reviewer agent before he sees the pictures and the verdict; animation and audio assets later. Batch 01, the showroom fit-out (12 models), is approved and in the level (PR #161 merged, 399 of 400 PlayMode, gameplay unchanged). Batch 02, the doors, was sent back in round 1 and is being reworked. More batches follow for the rest of the building and for tools, vehicles and characters. Weapons with modifications (Jayme, 26-11-2026) are milestone M12; because the tutorial heist shows everything the player has, the slice shows M12's steps 1 to 4 on L1 (M6.13) and its gate waits for them. Performance (M6.10) waits until the models are in the level, then QA (M6.11).  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M6+Vertical+Slice%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M6+Vertical+Slice%22) · gate [#7](https://github.com/jaymedevroey/dry-run/issues/7)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
@@ -164,15 +165,45 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | M6.10 | ENG | Performance pass to budget | 0.5 | 16.6 ms on min spec | [#78](https://github.com/jaymedevroey/dry-run/issues/78) |
 | M6.11 | QA | Slice regression; capture footage | 0.5 | All suites green | [#79](https://github.com/jaymedevroey/dry-run/issues/79) |
 | M6.12 | DES | L1 as the tutorial heist: guided first visit, plan and night | 0.75 | A first-time player completes the loop on L1 without outside help | [#146](https://github.com/jaymedevroey/dry-run/issues/146) |
+| M6.13 | DES | Weapons in the tutorial heist: every weapon and modification on L1 with its own model, carried, fired and judged | 0.5 | Every M12 catalogue item buyable, fitted, drawn and fired on L1; tutorial T1 unchanged |  |
+
+</details>
+
+<a name="m12"></a>
+<details>
+<summary><b>M12 Weapons and Force</b> · Next · 19.75 d · 16 features</summary>
+
+**Exit:** GDD 15.17 gates W1 to W10 pass with everything live: an unplanned armed run takes at most 25% and ends worse than the quiet plan; a planned armed robbery works and costs heat and 40% of the take; one shot at night changes the police response as designed  
+**Note:** Decided by Jayme on 26-11-2026: weapons with modifications, the whole system. Nine weapons (a blank replica, a 9 mm pistol, a revolver, a sawn-off shotgun, an SMG, a folding-stock rifle, pepper spray, a stun gun, a club hammer) and 25 modifications share the 4 loadout slots with the tools. A shot is heard across the street and brings armed police in 45 s; a seen weapon makes the guard run and call it in instead of chasing; staff press hold-up buttons; armed police shoot an armed player who threatens them and never an unarmed one. Weapons add a second way to rob L1, the daytime armed robbery, and every armed act costs heat and 40% of the take; a death fails the night. Design on feature/M7-weapons-design: GDD 15, TDD 8f, six wave 1 briefs, six art batches. The expensive parts are people under a gun and armed police (combat AI) and the first-person animation, which waits for Jayme's animation decision. Playable in steps: 1 carry and fire, 2 people react, 3 armed police and outcomes, 4 HUD, bench and viewmodel (the slice shows 1 to 4), 5 the day robbery, 6 tutorial lines and the pillar gates.  
+**Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M12+Weapons+and+Force%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M12+Weapons+and+Force%22) · gate 
+
+| ID | Disc | Feature | Days | Acceptance | Ticket |
+| --- | --- | --- | ---: | --- | --- |
+| M12.01 | DES | Weapons and force design: GDD 15, TDD 8f, briefs, art batches | 0.5 | Sign-off list GDD 15.19 answered by Jayme |  |
+| M12.02 | ENG | Contract step: weapon, modification, wound, incident and ledger types | 0.5 | Contract tests green; every existing test unchanged |  |
+| M12.03 | ENG | Weapon handling: carry rule, draw, aim, fire, reload, modes, deterministic spread, modification stats | 1.5 | Every legal build fires and reloads at the GDD 15.2 times |  |
+| M12.04 | ENG | Ballistics: hitscan, penetration by surface, laminated glass holes and sight, wounds, evidence | 1.25 | Every GDD 15.6 surface row holds on a test wall |  |
+| M12.05 | AI | People under a gun: recognition, cover, command, flight, hold-up buttons, pendant man-down, restraints, less-lethal | 2 | Every cell of the GDD 15.8 role table; nothing changes without a weapon |  |
+| M12.06 | AI | Armed police: incident class, stage table, contain, challenge, engage, entry team, surrender | 2.5 | Never shoots an unarmed or surrendered player; answers a threat within 0.6 s |  |
+| M12.07 | LD | L1 weapons pass: surfaces, hold-up buttons, lone-worker card, cover points, day stock | 0.75 | Every collider classified; the night's fingerprint unchanged |  |
+| M12.08 | DES | Daytime armed robbery: day approach, day run, staff under a gun, mask and identity | 1.5 | A day run plays from the plan board to a drive-off or an arrest |  |
+| M12.09 | UI | Weapon HUD, modification bench, plan board armed approach and risk panel | 1.25 | Every element of UI_STYLE_GUIDE 6.10 to 6.12, driven through scripted input |  |
+| M12.10 | ENG | Procedural viewmodel, synthesised gunfire, wound feedback | 0.75 | Every weapon drawn and fired on its model; audible 1:1 |  |
+| M12.11 | ART | Weapon art in Blender: weapons, modifications on real mount points, ammunition and evidence, carry kit, police gear (batches W1 to W6) | 3 | Every model approved by the reviewer; modifications seat within 0.5 mm |  |
+| M12.12 | ART | First-person arms and weapon animation set (waits for the animation decision) | 2 | Every weapon has draw, aim, fire, reload, holster |  |
+| M12.13 | DES | Tutorial: weapon lines in the L1 guidance | 0.25 | Tutorial T9 to T12 green; T1 unchanged |  |
+| M12.14 | QA | Pillar gates: blind armed runs, unplanned day robbery, one shot at night, rules of engagement | 1 | GDD 15.17 W1, W2 and W5 to W10 pass, measured live |  |
+| M12.15 | QA | Planned armed runs played end to end: the day robbery and the restrained guard | 0.75 | W3 and W4 possible, with heat +2 or more and the take paid at 0.6 |  |
+| M12.16 | DES | Economy hooks before M5: weapon prices in the plan budget, hot weapons, armed payout | 0.25 | The plan budget buys builds; an armed take pays 0.6 |  |
 
 </details>
 
 <a name="m5"></a>
 <details>
-<summary><b>M5 Meta Loop</b> · Planned · 4.75 d · 7 features</summary>
+<summary><b>M5 Meta Loop</b> · Planned · 5.25 d · 8 features</summary>
 
 **Exit:** 20-run economy sim shows no dominant purchase; save and load round-trip  
-**Note:** Moved behind M6 on 26-11-2026: the slice comes first, so the hub, shop and crew screens are built in the slice style.  
+**Note:** Moved behind M6 on 26-11-2026: the slice comes first, so the hub, shop and crew screens are built in the slice style. After M12: the shop sells weapons and modifications, the stash keeps them, the bench moves to the hideout, the fence pays less for armed goods (GDD 15.12).  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M5+Meta+Loop%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M5+Meta+Loop%22) · gate [#6](https://github.com/jaymedevroey/dry-run/issues/6)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
@@ -184,6 +215,7 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | M5.05 | ENG | Crew abilities: Driver, Hacker, Lookout, Inside Man | 1 | Each modifies exactly one system | [#66](https://github.com/jaymedevroey/dry-run/issues/66) |
 | M5.06 | DES | Heat: outcome-driven modifiers on later missions | 0.25 | Spec in GDD | [#67](https://github.com/jaymedevroey/dry-run/issues/67) |
 | M5.07 | QA | Economy simulation: scripted 20-run progressions | 0.5 | No purchase in >80% of optimal paths | [#68](https://github.com/jaymedevroey/dry-run/issues/68) |
+| M5.08 | ENG | Weapons in the meta loop: dealer shop, stash and bench in the hideout, hot weapons, fence on armed and killing goods | 0.5 | A bought build persists; the dealer refuses a hot weapon; an armed take fences at 0.6 of the rate |  |
 
 </details>
 
@@ -308,8 +340,8 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 
 | Scope | |
 | --- | --- |
-| **In** | Stealth, locks and tools, recon, planning, escalation, economy, crew abilities, 3 levels |
-| **Out** | Combat, takedowns, co-op, open world, procedural levels, controller support, localisation beyond EN |
+| **In** | Stealth, locks and tools, recon, planning, escalation, weapons and force with consequences, economy, crew abilities, 3 levels |
+| **Out** | Combat as the goal, melee takedowns, co-op, open world, procedural levels, controller support, localisation beyond EN |
 | **Cut line** | L3 Auction House, then crew abilities, then daytime NPC routines |
 
 | Genre | Camera | Players | Engine | Platform | Scope | Release |
@@ -342,7 +374,8 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | Inventory, loadout `M2` | Locks, keys `M2` | World-state awareness `M2` | Intel model `M3` | Shop, unlocks `M5` |
 | Carryables, encumbrance `M2` | Safe, vault `M2` | Civilians, staff `M3` | Plan board `M3` | Crew abilities `M5` |
 | Hiding, LOS break `M4` | Lockdown `M4` | Search, police `M4` | Alert ladder `M4` | Scoring, seeds `M9` |
-|  | Sensors, vents `M7` | Operator, radio `M7` | Event schedule `M8` | Front end, FTUE `M9` |
+| Weapons, ballistics `M12` | Sensors, vents `M7` | Operator, radio `M7` | Event schedule `M8` | Front end, FTUE `M9` |
+|  |  | Compliance, armed police `M12` |  |  |
 
 | From | To | Contract |
 | --- | --- | --- |
@@ -354,6 +387,7 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | Alert | Police | Staged response on timers |
 | Crew | Systems | One system modifier each, paid by cut |
 | Load | Player | Encumbrance scales speed and noise |
+| Weapons | Alert | A shot is heard level-wide and reported; a recognised weapon makes the incident armed |
 
 </details>
 
@@ -381,6 +415,8 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | Planning UI cost | M | M | Greybox in M3, final only in M6 |
 | Asset licences and AI disclosure | L | M | Licence audit per asset; credits file from M6 |
 | Unity licence and CI | L | L | Local batch pipeline remains the fallback |
+| Weapons become the easy way round planning | M | H | Pillar gates in M12: blind armed runs capped at 25%, unplanned robbery identified, armed take paid at 0.6 |
+| Combat AI and first-person animation cost | H | M | Weapons playable in steps; animation parked; viewmodel by code until then |
 
 </details>
 <!-- plan:end -->
