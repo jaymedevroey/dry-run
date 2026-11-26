@@ -143,3 +143,116 @@ tier 2), which matches the lock table.
 | Night read under the game key | Several set views are outside their 5.1 band (staff door night 0.13 against 0.04 to 0.08; corridor back door night 0.060; strong room day 0.015 and storage day 0.014 below the 0.02 floor); they are not reference stand points. The utility door is not readable in `set_storage_utility_door_day` |
 | Ironmongery and device detail at 1 m | No usable detail views (batch point 8) |
 | Swing clearance of the projecting furniture in the level | Needs the doors opened in Unity |
+
+## Round 2 (26-11-2026)
+
+Material: `Builds/art-review/Batch02_Doors/round2/` at `2ac8180` (all 158 JPGs, `metrics.json`), compared item by item
+with round 1. Added requirement from the main session, judged on `compare_levels_BOH` scaled to 480 px wide: the
+security levels must read apart at 2.5 m at a glance, as a thumbnail.
+
+**Batch verdict: approve.** Every round 1 point is answered in the pictures. The four back-of-house levels read apart as
+a thumbnail, card level 1 and 2 are told apart by the reader, the secure doors carry their alarm and maglock on the side
+they are scouted from, and the back door reads one-sided from 2.5 m. The non-blocking points below go to the Unity
+package and the lighting key, not to another art round.
+
+### Thumbnail test (`compare_levels_BOH` at 480 px)
+
+| Pair | Reads apart? | What carries it |
+| --- | --- | --- |
+| Passage / card level 1 | yes, weakest pair | vertical pull bar against lever, plus the WORKSHOP plate; the reader itself is 2 px at that size |
+| Card level 1 / card level 2 | yes | dark steel against veneer; reader A against reader B on inspection |
+| Card level 2 / secure | yes | veneer against galvanised plate, sign, guard and bolt caps |
+| Passage / secure | yes | value alone (dark slab against light grey) |
+
+The builder's own call that passage against level 1 is the weakest pair is right. It passes because the pull bar has no
+lever: the lock difference is in the hardware, not only in the plate.
+
+### Verdicts per model
+
+| Model | Verdict | Main reason |
+| --- | --- | --- |
+| SM_Door_Leaf_Veneer_A | approve | Unchanged geometry; now also the office leaf |
+| SM_Door_Leaf_Steel_A | approve | Blotches gone; chips on arrises read at 1 m (`detail_Card_BOH_L1_corridor_Door_Iron_Card_A`), leaf reads clean at 2.5 m (`SM_Door_Leaf_Steel_A_34`) |
+| SM_Door_Leaf_Security_A | approve | Galvanised plates stepped 2 mm proud, `#5A5F66` edges: reads as a plated security door at a glance (`compare_levels_BOH`, `set_workshop_stockroom_door_day`) |
+| SM_Door_Frame_Timber_A | approve | Unchanged |
+| SM_Door_Frame_Steel_A | approve | Blotches gone (`SM_Door_Frame_Steel_A_34` against round 1) |
+| SM_Door_Frame_Security_A | approve | Unchanged |
+| SM_Door_Iron_Passage_A | approve | Unchanged; now front of house only (consultation) |
+| SM_Door_Iron_Push_A (new) | approve | Pull bar on stand-offs one face, push plate the other, no latch: "nothing to lock" in the hardware (`detail_Passage_BOH_*_Door_Iron_Push_A`) |
+| SM_Door_Iron_Card_A | approve | Unchanged |
+| SM_Door_Iron_Secure_A | approve | Two 38 mm bolt caps and the latch-edge guard read from the workshop (`detail_Secure_workshop_Door_Iron_Secure_A_head`) |
+| SM_Door_Iron_Exit_A | approve | Horizontal thumb-turn wing on its own rose, unlike the round keyhole escutcheon (`detail_Exit_corridor_Door_Iron_Exit_A`); alarm label outside (`door_Exit_alley_close`) |
+| SM_Door_Reader_A | approve | Unchanged; level 1 |
+| SM_Door_Reader_B (new) | approve | Square wall reader with a "2" label; told from A by shape (`detail_Card_BOH_corridor_Door_Reader_B`, `set_workshop_stockroom_door_day`) |
+| SM_Door_Maglock_A | approve | Aluminium housing, end cap, cable bracket, label (`detail_Secure_stockroom_Door_Maglock_A`) |
+| SM_Door_Contact_A | approve | Unchanged |
+| SM_Device_BreakGlass_A | approve | 0 degenerate faces (`metrics.json`) |
+| SM_Device_Keypad_Alarm_A | approve | Unchanged |
+| SM_Door_Sign_StaffOnly_A | approve | 6.4 mm, footprint match, round letters |
+| SM_Door_Sign_Secure_A (new) | approve | 420 x 160 accepted: 20 mm capitals need the width; legible at 2.5 m (`door_Secure_workshop_close`) |
+| SM_Door_Sign_FireDoor_A (new) | approve | Both faces of stair and utility doors (`detail_Passage_BOH_Fire_*_Sign_FireDoor_A`, `set_storage_utility_door_day`) |
+| SM_Door_Sign_Workshop_A (new) | approve | Same sign system |
+| SM_Door_Sign_Private_A (new) | approve | Same sign system |
+
+### Verdicts per door type
+
+| Type (door) | Verdict | Reads on both faces |
+| --- | --- | --- |
+| Passage_FOH (consultation) | approve | levers, no cylinder, no reader |
+| Card_FOH (staff, L1) | approve | lever, cylinder, reader A both faces, Staff Only |
+| Card_BOH (office, L2) | approve | veneer, lever, cylinder, reader B both faces, PRIVATE |
+| Card_BOH_L1 (workshop) | approve | steel, lever, cylinder, reader A both faces, WORKSHOP / STAFF ONLY |
+| Passage_BOH (staff room) | approve | pull bar corridor side, push plate staff room side |
+| Passage_BOH_Fire (stair; utility shares it) | approve | push / pull plus fire-door disc both faces |
+| Secure (stockroom; strong room shares it) | approve | workshop face: galvanised, sign, guard, bolt caps, reader B; secure face: maglock, contact, break-glass, reader B |
+| Exit (back door) | approve | alley: pull bar, cylinder, alarm label; corridor: lever, thumb turn, keypad beside |
+
+### Round 1 points against round 2
+
+| Item | Round 1 point | Round 2 |
+| --- | --- | --- |
+| Card level | 1 reader B | Answered |
+| | 2 A and B side by side | Answered in `door_schedule` and `set_workshop_stockroom_door_day`; `set_workshop_readers_day` crops reader B off the right edge |
+| Secure | 1 sign | Answered, 420 x 160 accepted |
+| | 2 latch-edge guard | Answered |
+| | 3 visible sheeting | Answered differently (galvanised plates); accepted, it reads more strongly than a painted step |
+| | 4 bolt caps | Answered |
+| | 5 lighter steel (optional) | Answered (`Steel_Painted_Secure` `#5A5F66` edges) |
+| Maglock | 1 metal housing; 2 caps, cable, label | Answered |
+| Exit | 1 thumb turn; 2 alarm label | Answered |
+| Worn paint | 1 wear where use makes it; 2 albedo | Answered: blotches gone, chips at 1 m. Subtle at 2.5 m, as the builder says; accepted, the "a little shabby" read of pillar 4 is for walls, floors and props too |
+| Fire doors | 1 fire-door signs | Answered |
+| Break-glass | 1 degenerate faces | Answered |
+| Staff Only sign | 1 footprint; 2 letter curves | Answered |
+| Batch point 8 | 1 m detail views | Answered (37 views) |
+
+### Builder's deviations
+
+| Deviation | Decision | Why |
+| --- | --- | --- |
+| Never-locking BOH doors get push plate and pull bar (`SM_Door_Iron_Push_A`), no latch | Accepted | Real commercial back-of-house hardware on self-closing doors, and it puts "no lock" in the hardware, which is what makes the passage / level 1 pair pass the thumbnail test. A non-latching fire door on a closer is acceptable |
+| Office (L2) on the veneer leaf and hardwood frame | Accepted | A manager's office with the better door is believable and gives level 2 a thumbnail read. Veneer no longer means "front of house only"; the level code is the reader, the finish is the at-a-glance cue |
+| `Galvanised` plates, `Steel_Painted_Secure` `#5A5F66` | Accepted | Existing class; `#5A5F66` is the top of ART_BIBLE 3.2 painted steel |
+| `Sign_Blue` `#1F4E8C` | Accepted | Luma about 71, inside 40 to 235. Add it with the plastic classes to ART_BIBLE 4 (round 1 batch point 5, doc ticket) |
+| `set_staff_door_showroom` out of band (day 0.416, night 0.105) | Not an art point | Batch 01 showroom lights; lighting key ticket |
+| Approved models re-exported | Accepted | Geometry code unchanged; renders match round 1 |
+| Level tickets untouched | Accepted | Not the art's; `integration` lists the model consequences correctly. With the 2 mm plates the secure leaf's half thickness is 27 mm against the planned 30 mm axis offset: still clears |
+
+### Remaining points (non-blocking; for the Unity package, lighting or a later pass)
+
+| # | Point | Seen in |
+| --- | --- | --- |
+| 1 | The review veneer reads as a wavy ripple at 1 m (carried from batch 01); check `M_Prop` in Unity at the same distance | `detail_Card_BOH_office_Door_Reader_B`, `detail_Passage_FOH_*` |
+| 2 | Reader A next to a dark steel frame merges into it at a distance; a standby LED on both readers (lighting package) would strengthen the card read, by night most of all | `set_corridor_south_day`, `compare_levels_BOH` |
+| 3 | Lettering is geometry: Sign_Secure 2764 tris, FireDoor disc 1256, Iron_Exit 2704. Inside the 3 k prop budget; if view budgets tighten, move text to a texture in Unity | `metrics.json` |
+| 4 | In the 0.02 to 0.05 rooms the secure leaves still read near black (lighting, not material) | `set_stockroom_strong_room_door_day`, `set_strong_room_secure_face_day` |
+| 5 | Secure frame stays `Steel_Painted` `#4A4F55` against `#5A5F66` leaf edges; visible only at 1 m | `detail_Secure_stockroom_Door_Maglock_A` |
+
+### Could not judge
+
+| Item | Why |
+| --- | --- |
+| FBX import, axes, slot mapping, colliders on render-only parts | Still untested by the builder |
+| Final look of `M_Steel_Painted_Worn`, `Steel_Painted_Secure`, `Sign_Blue` in Unity | Materials do not exist yet |
+| Swing clearance of the projecting furniture and the 54 mm plated leaf in the level | Needs the doors opened in Unity after the hinge ticket |
+| Night read under the game key in the showroom | `set_staff_door_showroom_night` is out of band (0.105) |
