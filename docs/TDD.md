@@ -500,6 +500,323 @@ reads.
 | `HeistTests`, `LadderTests`, `OutcomeTests` reading `Hud` static text | HUD rebuilt | ui | None expected: the strings are kept |
 | Every suite | `PlayerParts.AddTo` adds parts to every player | stubs | None expected; a failing suite is fixed by the part's owner |
 
+## 8f. M12 contract (weapons and force)
+
+Design: GDD 15, `docs/UI_STYLE_GUIDE.md` 6.10 to 6.12, `docs/TUTORIAL_L1.md` 10. Integration branch `feature/M12-arms`,
+cut from `feature/M6-slice` when the step 0 package starts (M6 art and perf keep merging into `feature/M6-slice`; the
+integrator merges `feature/M6-slice` into `feature/M12-arms` before each wave). Step 0 lands the shared types; "complete"
+pieces are not rewritten by a package (report a needed change, as 8d and 8e).
+
+### 8f.1 Packages, waves and the playable steps
+
+| Step | Wave | Package | Brief | Branch (from `feature/M12-arms`) | Tickets | Playable after it merges | Depends on |
+| ---: | ---: | --- | --- | --- | --- | --- | --- |
+| 0 | 0 | stubs | `M12-stubs.md` | `feature/M12-stubs` | M12.02 | Nothing new; the suite unchanged | `feature/M6-slice` green |
+| 1 | 1 | arms | `M12-arms.md` | `feature/M12-arms-handling` | M12.03 | Carry, draw, aim, fire, reload every weapon and build in a test range and on L1; the guard reacts to the noise only (section 5) | stubs |
+| 1 | 1 | ballistics | `M12-ballistics.md` | `feature/M12-ballistics` | M12.04 | Holes, penetration, crazed glass, wounds on test dummies, casings | stubs |
+| 1 | 1 | level | `M12-level.md` | `feature/M12-level` | M12.07 | L1 surfaces, hold-up buttons, the lone-worker card, cover points, day stock data | stubs |
+| 2 | 1 | threat | `M12-threat.md` | `feature/M12-threat` | M12.05 | People under a gun: recognition, cover, command, flight, buttons, pendant and man-down, restraints, spray, CEW, armed evidence | stubs (uses the stub `Ballistics` until ballistics merges) |
+| 3 | 1 | police | `M12-police.md` | `feature/M12-police` | M12.06 | Armed class, stage table, contain, challenge, engage, surrender, the 3A team, player wounds and the new outcomes | stubs |
+| 4 | 2 | ui | `M12-ui.md` (wave 2) | `feature/M12-ui` | M12.09 | HUD weapon block, the bench, plan board approach, weapons and risk panel | wave 1 merged |
+| 4 | 2 | presentation | `M12-presentation.md` (wave 2) | `feature/M12-presentation` | M12.10 | Procedural viewmodel on the Blender models (greybox until batch W1 imports), synthesised gunfire, wound vignette | wave 1 merged; batch W1 imported for the models |
+| 5 | 2 | dayrun | `M12-dayrun.md` (wave 2) | `feature/M12-dayrun` | M12.08 | The day run: approach, start, day stock, staff "Open it", mask and identity, printing, drawing on a visit | wave 1 merged |
+| 6 | 3 | tutorial | `M12-tutorial.md` (wave 3) | `feature/M12-tutorial` | M12.13 | TUTORIAL_L1 10 beats | ui, dayrun |
+| 6 | 3 | qa | `M12-qa.md` (wave 3) | `feature/M12-qa` | M12.14, M12.15 | Gates W1 to W10 measured | everything |
+| | any | art | `docs/briefs/M7-art-batches.md` | `feature/M6-art-blender` (the art pipeline) | M12.11 | Models in the level | the art pipeline's queue |
+| | parked | animation | none | none | M12.12 | First-person arms and NPC animation (GDD 15.13 list) | the owner's animation milestone |
+
+Wave 1 briefs are written (this design package); the wave 2 and 3 briefs are written by the integrator after wave 1
+merges, from this contract and what wave 1 reported. Each package is sized for one agent session; threat and police are
+the largest (the two combat-AI packages) and may each need a second session.
+
+The slice (M6) shows steps 1 to 4 on L1 (M6.13); steps 5 and 6 close at the M12 gate.
+
+### 8f.2 Step 0: shared types (stubs package)
+
+Exact public surface. "Complete" means working and tested in step 0; "stub" means it compiles and does the least
+named here.
+
+```csharp
+// Scripts/Arms/WeaponDefs.cs (namespace DryRun.Arms)  complete
+public enum WeaponId { Replica, Pistol, Revolver, Shotgun, Smg, Rifle, PepperSpray, Cew, ClubHammer }
+public enum WeaponClass { Replica, Handgun, Shotgun, Smg, Rifle, LessLethal, Tool }
+public enum Concealment { Concealed, Bulky, Bag }
+public enum Mount { Muzzle, Optic, UnderRail, SideRail, Magazine, Stock, Barrel, Ammunition }
+public enum FireMode { Semi, Auto, Pump, DoubleAction, Stream, Cartridge, Blow }
+public enum AmmoKind { Standard, Jhp, Subsonic, Blank, Buckshot, Birdshot, Slug, Breaching, BeanBag }
+public enum ModId { ThreadedBarrel, ConvertedBarrel, PistolSuppressor, SmgSuppressor, RifleSuppressor, Compensator,
+    RedDot, WeaponLight, Laser, LightLaser, Foregrip, Magazine24, Drum50, Magazine40, Speedloader, SideSaddle,
+    FullStockBarrel, ShortBarrel, BrassCatcher, Jhp, Subsonic, Birdshot, Slug, Breaching, BeanBag }
+
+public struct WeaponStats                    // every GDD 15.2 column after the build's modifications
+{
+    public int slots; public float limb, torso, head; public int pellets; public float range;
+    public float roundsPerSecond; public FireMode[] modes; public int magazine;
+    public float reloadPartial, reloadEmpty, perShellReload;
+    public float decibels, heardRadius, identifiedRadius; public bool suppressed, ejectsCasings;
+    public Concealment concealment; public float draw, holster, aimTime;
+    public float spreadHip, spreadAimed, pelletCone, recoil, weight, threatRange;
+    public int stoppageEvery;                // 0: never (GDD 15.13)
+    public AmmoKind ammo; public bool light, laser;
+}
+
+public sealed class WeaponDef  { public WeaponId id; public string name; public WeaponClass cls; public Mount[] mounts;
+                                 public WeaponStats baseStats; public int price; }
+public sealed class ModDef     { public ModId id; public string name; public Mount mount; public WeaponId[] fits;
+                                 public int price; public string effect; }   // effect: the GDD 15.5 wording, for the bench
+public sealed class WeaponBuild
+{
+    public WeaponId weapon; public List<ModId> mods = new List<ModId>();
+    public string serial;                    // assigned when bought for a run: "<weapon>-<n>"
+    public WeaponStats Stats => ModRules.Compute(this);
+    public int Price => ModRules.Price(this);
+    public WeaponBuild Copy();
+}
+
+public static class WeaponCatalog { IReadOnlyList<WeaponDef> All; WeaponDef Get(WeaponId id);
+                                    IReadOnlyList<ModDef> Mods; ModDef Get(ModId id); }
+public static class ModRules
+{
+    public static bool Allowed(WeaponId weapon, IReadOnlyList<ModId> mods, out string reason);  // GDD 15.5 illegal table
+    public static WeaponStats Compute(WeaponBuild build);                                         // order-independent
+    public static int Price(WeaponBuild build);
+}
+
+// Scripts/Arms/WeaponRules.cs  complete: every GDD 15 number not in the catalogue
+public static class WeaponRules
+{
+    public static float RadiusFor(float decibels);           // 12 * 2^((L - 105) / 10)
+    public const float LevelWide = 60f;                      // radius above this reaches every listener in L1
+    public const float CallDelayNight = 40f, CallDelayBurst = 20f, CallDelayDay = 15f; public const int BurstShots = 3;
+    public const float BurstWindow = 10f, OpeningReach = 8f;
+    public const float RecogniseMeter = 0.4f, RecogniseRange = 15f, CoverAngle = 10f, CoverRange = 10f, LaserCoverRange = 15f;
+    public const float ShoutRadius = 8f, StartleSeconds = 1f, ButtonReach = 1.5f, ButtonReflex = 1.5f, PendantReflex = 1f;
+    public const float ControlInView = 20f, ControlOutOfView = 6f, CowerSeconds = 30f, WarningShotReach = 10f;
+    public const float RestrainSeconds = 4f, TakePendantSeconds = 2f, ManDownSeconds = 45f; public const int Restraints = 6;
+    public const float WoundedAt = 1f, DownAt = 3f, CriticalAt = 4f, DeadAt = 6f, CriticalBleedSeconds = 600f;
+    public static readonly float[] ArmedStageSeconds = { 0f, 45f, 120f, 300f };
+    public const float ParamedicDelay = 60f, ChallengeSeconds = 2f, EngageAngle = 15f, EngageRange = 25f, FacingAngle = 45f;
+    public const float PatrolReaction = 0.6f, TeamReaction = 0.35f, PatrolSpread = 1.5f, TeamSpread = 0.6f;
+    public const float PairInterval = 0.25f, PairGap = 0.8f, SurrenderHold = 1f, MaskHold = 1.5f;
+    public const float ArmedPayout = 0.6f; public const int HeatKilling = 5, HeatKilled = 3;
+    public const float IdentifyWindow = 120f, IdentifyRange = 6f;
+    public static float StageSeconds(IncidentClass c, int stage, int heat);   // burglary: EscalationRules.StageSeconds
+}
+```
+
+```csharp
+// Scripts/Arms/Ballistics.cs  stub: Fire does one raycast with Sight.Mask, no penetration, and reports it
+public enum SurfaceKind { Glass, Plasterboard, TimberDoor, HollowSteel, PlatedSteel, Brick, Concrete, Safe, Furniture, Flesh }
+public enum BodyZone { Limb, Torso, Head }
+public sealed class SurfaceClass : MonoBehaviour { public SurfaceKind kind; }                 // complete
+public readonly struct ShotSpec { public readonly Vector3 origin, direction; public readonly WeaponStats stats;
+    public readonly int shotIndex; public readonly UnityEngine.Object shooter; public readonly bool byPlayer; /* ctor */ }
+public readonly struct HitRecord { public readonly Vector3 point, normal; public readonly Collider collider;
+    public readonly SurfaceKind surface; public readonly Wounds target; public readonly BodyZone zone;
+    public readonly float points; public readonly bool passed; /* ctor */ }
+public static class Ballistics
+{
+    public static event Action<ShotSpec, IReadOnlyList<HitRecord>> Fired;
+    public static IReadOnlyList<HitRecord> Fire(in ShotSpec spec);
+    public static Vector3 SpreadDirection(Vector3 forward, float halfAngleDeg, int shotIndex);   // complete: GDD 15.6 spiral
+}
+
+// Scripts/Arms/Wounds.cs  complete (state from points; no behaviour on the owner)
+public enum WoundState { Unhurt, Wounded, Down, Critical, Dead }
+public enum Armour { None, Soft, Plates }
+public sealed class Wounds : MonoBehaviour
+{
+    public Armour armour;
+    public float Points { get; } public WoundState State { get; } public float CriticalSince { get; }
+    public float IncapacitatedUntil { get; } public float BlindedUntil { get; }
+    public bool Incapacitated { get; } public bool Blinded { get; }
+    public void Take(in HitRecord hit);          // armour per GDD 15.7, then thresholds
+    public void Incapacitate(float seconds); public void Blind(float seconds);
+    public event Action<Wounds> Changed;
+    public static IReadOnlyList<Wounds> All { get; }
+}
+
+// Scripts/Arms/Gunfire.cs  complete
+public readonly struct GunshotEvent { public readonly Vector3 position; public readonly float heardRadius, identifiedRadius;
+    public readonly bool outdoors; public readonly UnityEngine.Object shooter; public readonly bool byPlayer; /* ctor */ }
+public static class Gunfire
+{
+    public static event Action<GunshotEvent> Shot;
+    // Raises Shot, then Noise.Emit(new NoiseEvent(position, heardRadius, NoiseSource.Gunshot, shooter, byPlayer)).
+    public static void Report(in GunshotEvent e);
+}
+```
+
+```csharp
+// Scripts/Heist/Escalation.cs  additions, complete (append only: serialized enum values keep their numbers)
+public enum IncidentClass { Burglary, Armed }
+// RunOutcome gains Killed, Killing at the end
+
+// Scripts/Heist/RunLedger.cs  complete: what the night did, for outcome and heat (GDD 15.10)
+public sealed class RunLedger
+{
+    public bool weaponRecognised, shotsIdentified, violence, playerWounded, identifiedUnmasked, killing, playerKilled, playerShot;
+    public int wounded;
+    public int HeatModifiers();                  // the 15.10 table, before the cap
+    public float PayoutFactor(IncidentClass c);  // 0.6 armed, 0 killing, 1 otherwise
+}
+
+// Scripts/Heist/HeistState.cs  additions, complete
+public IncidentClass Incident { get; }
+public RunLedger Ledger { get; }
+public int Payout { get; }                                              // Loot x Ledger.PayoutFactor(Incident)
+public event Action<IncidentClass, string> IncidentUpgraded;
+public void RaiseAlarm(AlarmKind kind, string reason, Vector3? source, IncidentClass incident);   // old overloads: Burglary
+public void UpgradeIncident(IncidentClass incident, string reason);    // raises IncidentUpgraded once per class
+public void Kill(string by);                                            // the player died: Killed
+public static RunOutcome OutcomeFor(int take, bool alarmed, int policeStage, bool seenByPolice, bool arrested, RunLedger ledger);
+// End(): Killed > Killing > the 13.8 rows (Identified when ledger.identifiedUnmasked); heat = 13.8 row + HeatModifiers,
+// Killing sets 5; existing OutcomeFor(5 args) = the new one with an empty ledger (every M4 test unchanged)
+```
+
+```csharp
+// Scripts/Heist/Noise.cs: one line, NoiseSource gains Gunshot at the end
+// Scripts/Player/InputFrame.cs  additions; KeyboardMouseInput reads them (UI_STYLE_GUIDE 10)
+public bool aim, fire, fireHeld, reload, fireMode, light, command, maskHeld, surrenderHeld;
+// Tests/PlayMode/Bot.cs: ScriptedInput.Read clears fire, reload, fireMode, light, command (the one-shot fields)
+
+// Scripts/Player/Inventory.cs  additions, complete
+public enum CarriedKind { Tool, Weapon, Vest }
+public readonly struct Carried { public readonly CarriedKind kind; public readonly ToolDef tool; public readonly WeaponBuild weapon; }
+public IReadOnlyList<Carried> Items { get; }        // the slot strip order: tools as before, then weapons, then the vest
+public WeaponBuild Selected { get; }               // the weapon the slot keys selected (WeaponHandler draws it); null: none
+public bool HasVest { get; } public int RestraintsLeft { get; set; } public bool HasMask { get; set; }
+public bool SetCarry(IEnumerable<ToolId> tools, IEnumerable<WeaponBuild> weapons, bool vest);   // slot budget over all
+// SetLoadout(tools) = SetCarry(tools, none, false); Equip/ToggleEquip index Items; Equipped stays the tool (null while a weapon is selected)
+public static int SlotsUsed(IEnumerable<ToolId> tools, IEnumerable<WeaponBuild> weapons, bool vest);
+
+// Scripts/Heist/Plan.cs  additions, complete
+public enum Approach { Night, Day }
+public Approach approach; public List<WeaponBuild> weapons = new List<WeaponBuild>(); public bool vest, mask = true, restraints = true;
+// PlanRules.Cost adds ModRules.Price per build (+ vest 600); Problems adds "over the slot budget" over all items and
+// "illegal build: <reason>"; Copy copies the builds
+
+// Scripts/Core/Session.cs  additions (two fields, cleared by Begin)
+public static readonly HashSet<string> HotWeapons;   // serials fired or left in this session (GDD 15.12)
+public static bool DayRun;                            // set by Session.Load(Day) when Plan.approach == Day; read by HeistState
+
+// Scripts/Player/PlayerPart.cs order bands: 700-749 arms, 750-799 presentation, 800-849 threat (player side), 850-899 dayrun
+// Editor/WeaponPass.cs  empty: public static void Apply(Transform level, List<string> problems) { }
+// Editor/JewellerBuilder.cs: one line `WeaponPass.Apply(level, problems);` directly after `ModelPass.Apply(level, problems);`
+```
+
+Step 0 test (`ArmsContractTests`): catalogue reproduces every GDD 15.2 and 15.5 row (a table-driven test reading the
+expected values from the test); `ModRules.Allowed` rejects each row of the illegal table and accepts its legal twin;
+`Compute` is order-independent; `RadiusFor` gives 12, 9.7, 543 and 55 m for 105, 102, 160 and 127 dB; the spread
+spiral is deterministic and inside the cone; `Wounds` thresholds and armour; `RunLedger` heat and payout rows;
+`HeistState.OutcomeFor` with an empty ledger equals the M4 table for every input of `OutcomeTests`; `Inventory.SetCarry`
+rejects 5 slots over tools and weapons together; `PlanRules.Cost` with a build; the builder source contains the hook.
+Level rebuilt; full suite green with the same count plus these.
+
+### 8f.3 File ownership (wave 1)
+
+Paths under `Assets/_Project/` unless they start at the repository root. A file not listed is not edited in wave 1
+except by the integrator.
+
+| Package | Owns |
+| --- | --- |
+| stubs | New `Scripts/Arms/WeaponDefs.cs`, `WeaponCatalog.cs`, `ModRules.cs`, `WeaponRules.cs`, `Ballistics.cs` (stub), `Wounds.cs`, `Gunfire.cs`, `Scripts/Heist/RunLedger.cs`, `Editor/WeaponPass.cs`, `Tests/PlayMode/ArmsContractTests.cs`; the additions of 8f.2 in `Heist/Escalation.cs`, `Heist/HeistState.cs`, `Heist/Noise.cs`, `Player/InputFrame.cs`, `Player/Inventory.cs`, `Heist/Plan.cs`, `Core/Session.cs`, `Player/PlayerPart.cs` (comment), `Tests/PlayMode/Bot.cs` (the clear lines), `Editor/JewellerBuilder.cs` (one line) |
+| arms | New `Scripts/Arms/WeaponHandler.cs` (`[PlayerPart(700)]`: select, draw, holster, aim, fire, reload, modes, stoppage, recoil, spread, moving modifiers, muzzle position), `Scripts/Arms/Magazine.cs`, `Scripts/Arms/ShotEmitter.cs` (builds `ShotSpec`, calls `Ballistics.Fire` and `Gunfire.Report`, decides `outdoors` from `RoomVolume`); `Scripts/Arms/WeaponCatalog.cs` and `ModRules.cs` for fixes found while playing (reported); `Scripts/Player/FirstPersonController.cs` (only: aimed speed, lowered while sprinting, the long-gun and vest stride noise, read from `WeaponHandler`); new `Tests/PlayMode/ArmsTests.cs`, `Tests/PlayMode/ArmsBot.cs` (wraps `Bot`) |
+| ballistics | `Scripts/Arms/Ballistics.cs` (the real body), new `Scripts/Arms/Penetration.cs`, `Scripts/Arms/Evidence.cs` (casing, hole, blood, dropped weapon, CEW tags: `Evidence.kind`, `noticeRange`, `armed`, pooled 64 casings and 128 decals), `Scripts/Arms/GlassDamage.cs` (holes and crazed discs on `GlassPane`), `Scripts/Arms/Wounds.cs` (bleed drops, critical timer); `Scripts/Heist/GlassPane.cs` (hole API, the three-hit push), `Scripts/Heist/Sight.cs` (one rule: a line through a pane inside a crazed disc is blocked), `Scripts/Heist/SecurityCamera.cs` (destroyed by a hit: video loss), `Scripts/Heist/Sensor.cs` (tamper on a hit); new `Tests/PlayMode/BallisticsTests.cs`, `WoundTests.cs` |
+| level | `Editor/WeaponPass.cs` (surface classes per GDD 15.6, hold-up buttons, the lone-worker card as an intel subject, `PolicePost.cover`, the 3A post, day stock pickups under a day-run group), `Scripts/Level/PolicePost.cs` (fields `cover`, `armedOnly`), `Editor/EncounterAudit.cs` (a WEAPONS section: every collider in the level has a `SurfaceClass`; every post has a cover point on the NavMesh within 3 m), `docs/LEVEL_JEWELLER.md`; new `Tests/PlayMode/WeaponPassTests.cs` |
+| threat | New `Scripts/Arms/Compliance.cs` (per person: recognised, covered, control, prone, restrained, fleeing, the role table of GDD 15.8), `Scripts/Arms/ThreatEmitter.cs` (`[PlayerPart(800)]`: covering, command, restrain, take pendant, mask, prompts `Threat.Prompt`), `Scripts/Arms/HoldUpButton.cs` (day buttons on `PanicButton`), `Scripts/Arms/ManDown.cs`; `Scripts/Heist/Guard.cs` (states Comply, Flee, Restrained, Incapacitated, Down; flight through exterior doors), `Scripts/Heist/Civilian.cs` (the same for day people; the bang-heard look), `Scripts/Heist/WorldState.cs` (armed evidence), `Scripts/Heist/PanicButton.cs` (the incident class); new `Tests/PlayMode/ThreatTests.cs`, `ComplianceTests.cs` |
+| police | `Scripts/Heist/PoliceResponse.cs` (stage table by class, upgrade rules, paramedics), `Scripts/Heist/PoliceOfficer.cs` (Contain, Challenge, Engage, armed arrest; fires through `Ballistics.Fire` with `WeaponRules` spread and reaction), new `Scripts/Heist/ArmedTeam.cs` (3A, the distraction device), new `Scripts/Arms/PlayerWounds.cs` (`[PlayerPart(720)]`: the player's Wounds effects, Down and Dead to `HeistState`), new `Scripts/Arms/Surrender.cs`; new `Tests/PlayMode/ArmedPoliceTests.cs` (the W7 ROE cases), `IncidentTests.cs` |
+
+### 8f.4 Hot files
+
+| File | Who edits it in M12 | How the others hook in |
+| --- | --- | --- |
+| `Scripts/Heist/HeistState.cs`, `Escalation.cs`, `Core/Session.cs` | stubs only (8f.2), then dayrun (wave 2: the day-run mode) | `UpgradeIncident`, `RaiseAlarm(..., IncidentClass)`, `Ledger` fields set by the package that knows the fact |
+| `Scripts/Player/InputFrame.cs`, `Inventory.cs`, `Tests/PlayMode/Bot.cs` | stubs | Read only; packages wrap `Bot` (`ArmsBot`) |
+| `Scripts/Heist/Guard.cs`, `Civilian.cs` | threat | Police reads `Compliance` and `Wounds`; never edits the guard |
+| `Scripts/Heist/PoliceOfficer.cs`, `PoliceResponse.cs` | police | Threat raises the class through `HeistState`; nobody calls the police directly |
+| `Scripts/Heist/Sight.cs`, `GlassPane.cs` | ballistics (one rule each) | `GlassDamage.Blocks(point)` |
+| `Editor/JewellerBuilder.cs` | stubs (one line) | level through `WeaponPass.Apply` |
+| `Scripts/Player/FirstPersonController.cs` | arms (three modifiers) | `WeaponHandler` exposes `SpeedMultiplier`, `StrideNoiseBonus`, `Lowered` |
+| `Scripts/Heist/Noise.cs` | stubs (one enum value) | `Gunfire.Report` |
+
+### 8f.5 Interfaces to the existing systems
+
+| Existing system | Changes | Through | Stays untouched |
+| --- | --- | --- | --- |
+| Noise (GDD 5) | `NoiseSource.Gunshot`; guards hear gunfire as any noise of its radius | `Gunfire.Report` calls `Noise.Emit` | `Noise.Emitted`, every existing radius |
+| Perception (`Sight`) | Crazed discs block a line through a pane; a lit weapon light scales range and time for its watcher | `GlassDamage.Blocks`; `WeaponHandler.LightOn` read by `Sight.Advance` callers | Cone, ranges, `Sight.Advance` curve |
+| Alert ladder, alarm (13.1 to 13.3) | Incident class; new silent and loud sources | `HeistState.RaiseAlarm(kind, reason, source, class)` | The panel, zones, lockdown, maglocks, grilles |
+| Guard (13.6) | Five states; flight; armed evidence | `Compliance` on the guard | Patrol, Investigate, Search, Respond, Chase, RestorePower, Post for an unarmed night |
+| Civilians, Recon (12) | Reactions; printing; the bang-heard look; drawing turns a visit into a day run | `Compliance`; `Recon.Report` unchanged for zones | Zones, the warning rule, tailgating |
+| Police (13.5) | Armed postures, stage table, 3A | `PoliceResponse` table by class | Posts, sweeps, the burglary times |
+| Outcome and heat (13.8) | Ledger, modifiers, Killed, Killing, payout factor | `RunLedger` | Every 13.8 row with an empty ledger |
+| Loadout and tools (8) | Shared slots, `Items` | `Inventory.SetCarry` | Tool times, noise, `ToolCatalog` |
+| Interaction | E on a person (restrain, pendant) | People carry an `IHoldInteractable` from threat | `Interactor` |
+| Intel, plan board (M3) | Hold-up button, lone-worker card, keys on the wrist, day stock records; approach and builds in `Plan` | `IntelKind` additions (HoldUpButton, Notice), `Plan` fields | `PlanBoardModel` API |
+| Day phase (12) | The day run | `Session.DayRun`, dayrun package (wave 2) | The recon visit for an unarmed player |
+| Tutorial | TUTORIAL_L1 10 | Rules appended to `HintTable.L1()` | Every existing rule (T1 to T8) |
+| Route solver (M4.13) | A Force (weapon) method for timber doors and people | qa package | Classes per target |
+
+### 8f.6 Test suites per package
+
+| Package | Suite | Key cases (each with the mutation it must catch) |
+| --- | --- | --- |
+| stubs | `ArmsContractTests` | 8f.2 |
+| arms | `ArmsTests` | Draw times per carry; aim time; magazine and reload partial or empty; semi and auto rates at 50 fps; spread within the cone and the spiral order; recoil recovery; no fire while sprinting, hiding or holding E; converted replica stoppage on shot 6; slot strip with weapons; one shot emits `Gunfire.Shot` with the build's radii (subsonic suppressed 55/6) |
+| ballistics | `BallisticsTests`, `WoundTests` | Every row of the 15.6 surface table on a test wall; 2-layer limit and the point loss; crazed disc blocks `Sight` only inside it; three hits and a push; camera video loss after 5 s with the panel powered, none without; tamper loud; breaching opens a timber door, not a steel one; wounds thresholds, armour, critical death at 600 s; casings pooled |
+| level | `WeaponPassTests` | Every collider classified; the four L1 classes where 15.6 says; buttons and card placed and observable; day stock only in a day run; every post has a cover point; rebuild fingerprint unchanged for the night (NavMesh, guard laps) |
+| threat | `ThreatTests`, `ComplianceTests` | Recognition needs meter 0.4 and a drawn weapon (holstered: none); cover cone 10 deg and 10 m (laser 15); shout reaches 8 m with occlusion; control times 20 s and 6 s; each role row of 15.8; staff press only when uncovered and unobserved; guard flees through the front door and trips Z1; man-down at 45 s, not when seated; pendant taken: no report; spray, CEW, bean bag effects; armed evidence makes the guard flee |
+| police | `ArmedPoliceTests`, `IncidentTests` | 15.9 example table within 1 s; upgrade rules; contain does not enter before 3A; challenge then 2 s; the 12 ROE cases (W7); surrender; player Down to Arrested (shot), Dead to Killed; Killing pays 0 and sets heat 5; paramedics time |
+
+### 8f.7 Merge order
+
+| # | Merge | Then |
+| ---: | --- | --- |
+| 0 | stubs | Full suite green; start wave 1 |
+| 1 | level | Rebuild the level (surfaces exist for the others); full suite; fingerprint |
+| 2 | ballistics | Real `Fire`; full suite |
+| 3 | arms | Fires through the real ballistics; full suite |
+| 4 | threat | People react to recognised weapons and shots; full suite; `PreparedRunTests` (route A unchanged) |
+| 5 | police | Armed class end to end; full suite; route A, blind runs and recovery probes unchanged without a weapon |
+| 6 | merge `feature/M6-slice` in, then wave 2 (ui, presentation, dayrun) | M6.13 can integrate steps 1 to 4 into the slice |
+| 7 | tutorial, qa | Gates |
+
+After every merge: rebuild, full suite on `feature/M12-arms`, fix before the next (lesson 13). Without a weapon in the
+loadout every M4 and M6 measurement must reproduce exactly (route A, blind runs, recovery probes, guided tutorial).
+
+### 8f.8 Measured at the M12 gate
+
+| Measure | From | Gate |
+| --- | --- | --- |
+| W1 to W10 | GDD 15.17 | Every row passes; results written into GDD 15.17 as 13.14 was |
+| Regression | Full suite | Green; the M4 and M6 measurements unchanged without weapons |
+| Determinism | Two runs of W3, W4, W5 | Identical event times |
+| Performance | W10 through the perf capture (8e.8) | TDD 7 budgets |
+| Honesty | Slice report | Every weapon model tagged `final` or `in-repo placeholder`; viewmodel without arms stated; animation not done |
+
+### 8f.9 Cost
+
+| Part | Ideal days | Why it costs |
+| --- | ---: | --- |
+| People under a gun (threat) | 2.0 | Six roles, control timers, two guards, flight through alarmed doors: the most behaviour |
+| Armed police (police) | 2.5 | Combat AI: cover, challenge, engage, a four-man entry, ROE that must never misfire on an unarmed player |
+| First-person animation (parked) | 2.0 | Arms rig and every weapon's set; waits for the owner's animation decision |
+| Everything else | 13.25 | M12 tickets in `Tools/roadmap/plan.py` |
+| Total M12 | 19.75 | Plus M6.13 (0.5) and M5.08 (0.5) |
+
+### 8f.10 Integration risks
+
+| Risk | Where | Mitigation |
+| --- | --- | --- |
+| A weapon becomes the easy way (GDD 15.17 risk row) | threat, police | W1 measured live by qa; the knobs listed there |
+| ROE shoots an unarmed player in some edge case | police | 12-case suite; a log line for every officer shot with its reason |
+| Guard flight through a door breaks 13.13 #16 tests | threat | The rule is scoped to flight from a weapon; `PreparedRunTests` and the #148 lap tests after merge 4 |
+| The day run in `HeistState` by day breaks recon tests | dayrun | `Session.DayRun` false keeps every day test as it is |
+| Surface tagging changes colliders | level | Tags are components only; the fingerprint test |
+| Casings and decals cost frames | ballistics | Pools (64, 128); W10 |
+| Viewmodel camera clips into walls | presentation | A second camera for the viewmodel (URP camera stack), or a pull-back on a short spherecast |
+
 ## 9. Tooling
 
 Unity Profiler, Frame Debugger, Memory Profiler, Rendering Debugger, Test Runner, GameCI, `gh`, Git LFS, `Tools/roadmap` (plan generator), `Builds/compile-check.ps1` (Roslyn compile without editor licence).
@@ -528,3 +845,5 @@ Unity Profiler, Frame Debugger, Memory Profiler, Rendering Debugger, Test Runner
 | The guidance (Oskar) has no voice | M6 | Owner decision on a voice source |
 | Min spec measured through proxies only (8e.8) | M6 | A GTX 1060 class machine |
 | APV fallback to flat ambient, if the lighting package has to take it | M6 | Lighting package records it; M6.04 follow-up |
+| Viewmodel without arms; weapon motion by code | M12 | First-person animation (M12.12) with the arms rig |
+| Weapon spread is a fixed spiral | M12 | M9 seeds rotate it |
