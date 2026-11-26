@@ -63,7 +63,9 @@ namespace DryRun.EditorTools
             ["Prop"] = S("Veneer", 0.52f, 0.3f, 0f, 1f),
             ["Safe"] = S("SteelPainted", 0.4f, 0.2f, 0f, 1f),
             ["Stairs"] = S("Concrete", 0.38f, 0.5f, 1f, 2f),
-            ["Glass"] = new Spec { tint = 0xDCEDE6, alpha = 0.22f, smoothness = 0.95f, normal = 0f },
+            // Thin glass has almost no diffuse: the ART_BIBLE 3.2 tint #DCEDE6 at a quarter of its value keeps the hue but stops
+            // a lit pane, and a glass case under a downlight, from reading as a milky sheet (batch 01 import, 26-11-2026).
+            ["Glass"] = new Spec { tint = 0x373B39, alpha = 0.22f, smoothness = 0.95f, normal = 0f },
             ["Loot"] = Tinted("Stainless", 0xD9B25A, 0.7f, 1f),
             ["Guard"] = S("Fabric", 0.1f, 0.4f, 0f, 1f),
             ["Van"] = Tinted("Paint", 0x3A3D42, 0.6f, 2f),
@@ -102,6 +104,36 @@ namespace DryRun.EditorTools
             ["Damage_GlassSmash"] = Decal("TG_Damage_GlassSmash_BC"),
             ["Damage_Drill"] = Decal("TG_Damage_Drill_BC"),
         };
+
+        // Blender material slots (docs/ART_PIPELINE.md 3): each slot name is an ART_BIBLE 4 surface class and resolves to
+        // the one existing art material of that class, a builder key or a variant. Plastic_Dark has no class of its own
+        // in section 4; the batch 01 builder chose the Device key (plastic).
+        static readonly Dictionary<string, (string name, bool variant)> Slots = new Dictionary<string, (string, bool)>
+        {
+            ["Wood_Veneer"] = ("Prop", false),
+            ["Stainless_Brushed"] = ("Grille", false),
+            ["Steel_Painted"] = ("Door", false),
+            ["Glass_Laminated"] = ("Glass", false),
+            ["Fabric_Felt"] = ("Fabric_Cloth", true),
+            ["Galvanised"] = ("Galvanised_Shelving", true),
+            ["Plastic_Dark"] = ("Device", false),
+        };
+
+        public static IEnumerable<string> SlotNames => Slots.Keys;
+
+        // The art material of a model's material slot; null (and a build problem) for a slot outside the contract.
+        public static Material Slot(string slot, List<string> problems = null)
+        {
+            if (!Slots.TryGetValue(slot, out var target))
+            {
+                string problem = $"Material library: unknown material slot '{slot}' (add it to MaterialLibrary.Slots and ART_PIPELINE 3)";
+                (problems ?? pending).Add(problem);
+                Debug.LogError("[DryRun] " + problem);
+                return null;
+            }
+
+            return target.variant ? Variant(target.name) : Resolve(target.name, Color.white, problems);
+        }
 
         static Spec Decal(string map) => new Spec { surface = "Paint", baseMap = map, cutout = true, smoothness = 0.35f, normal = 0f, tile = 1f };
 
