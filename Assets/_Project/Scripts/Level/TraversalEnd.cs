@@ -20,7 +20,7 @@ namespace DryRun.Level
         public void Interact(FirstPersonController by)
         {
             if (Blocks(by)) return;
-            if (link.IsLocked) link.Lock.Unlock(false);
+            if (link.IsLocked) link.Lock.Unlock(false, LockOpener.Hand);
 
             bool fromStart = side == Side.Start ||
                 (side == Side.ByNormal && Vector3.Dot(by.transform.position - transform.position, startSideNormal) > 0f);

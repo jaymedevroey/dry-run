@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using DryRun.Level;
@@ -23,7 +24,6 @@ namespace DryRun.Heist
 
         public static HeistState Instance { get; private set; }
 
-        public float policeSeconds = 45f;
         public float reconOutcomeSeconds = 4f;
         public int lootTotal;
         public Vector3 fuseBoxStand;
@@ -34,7 +34,36 @@ namespace DryRun.Heist
         public string AlarmReason { get; private set; }
         public int Loot { get; private set; }
         public bool PowerOn { get; private set; } = true;
-        public float PoliceTimer { get; private set; }
+
+        // M4 contract (TDD 8d). The M1 police timer now lives on PoliceResponse; these forward to it.
+        public PoliceResponse Police => police;
+        public float policeSeconds
+        {
+            get => police != null ? police.policeSeconds : 45f;
+            set { if (police != null) police.policeSeconds = value; }
+        }
+        public float PoliceTimer => police != null ? police.PoliceTimer : 0f;
+
+        // M4 contract. The first alarm's kind and where it came from (a sensor, the guard); null before any alarm or
+        // when the source is unknown. Escalation package: a loud alarm after a silent one raises Kind to Loud.
+        public AlarmKind? Kind { get; private set; }
+        public Vector3? AlarmSource { get; private set; }
+
+        // M4 contract stub, escalation package: the building's alert ladder (GDD 13.1). Until then it only tells
+        // Unaware from Alarm.
+        public AlertLevel Alert => Current == Phase.Alarm ? AlertLevel.Alarm : AlertLevel.Unaware;
+
+        // M4 contract. Lockdown commanded by the alarm panel (AlarmPanel calls SetLockdown on a loud alarm with power).
+        public bool LockdownEngaged { get; private set; }
+
+        // M4 contract stub, escalation package: how the night ended (GDD 13.8). None until then.
+        public RunOutcome Result { get; private set; }
+
+        // M4 contract events. AlarmRaised: every alarm that is accepted (now: the first of the night only).
+        // PowerChanged: the grid switched. RunEnded: the night is over (Won and Outcome are set).
+        public event Action<AlarmKind, string> AlarmRaised;
+        public event Action<bool> PowerChanged;
+        public event Action RunEnded;
 
         // Night only: true when the loadout came from Session.Plan, so the loadout screen stays shut.
         public bool LoadoutFromPlan { get; private set; }
@@ -47,6 +76,7 @@ namespace DryRun.Heist
 
         FirstPersonController player;
         Recon recon;
+        PoliceResponse police;
 
         public FirstPersonController Player
         {
@@ -75,6 +105,12 @@ namespace DryRun.Heist
         void Awake()
         {
             Instance = this;
+            if (Session.Phase == LevelPhase.Night)
+            {
+                police = GetComponent<PoliceResponse>();
+                if (police == null) police = gameObject.AddComponent<PoliceResponse>();
+            }
+
             if (Session.Phase != LevelPhase.Day) return;
 
             // The level does not place a Recon; the day visit always has one.
@@ -136,13 +172,7 @@ namespace DryRun.Heist
 
         void UpdateNight()
         {
-            if (Current == Phase.Alarm)
-            {
-                PoliceTimer -= Time.deltaTime;
-                if (PoliceTimer <= 0f) End(false, "The police arrived before you got out.");
-                return;
-            }
-
+            // The police clock runs on PoliceResponse.
             if (Current != Phase.Ended || Player == null) return;
             InputFrame input = Player.LastInput;
             if (input.restart) Reload(LevelPhase.Night);
@@ -156,13 +186,23 @@ namespace DryRun.Heist
         }
 
         // Only the night has an alarm. By day whoever makes the player out reports to the Recon instead.
-        public void RaiseAlarm(string reason)
+        public void RaiseAlarm(string reason) => RaiseAlarm(AlarmKind.Loud, reason, null);
+
+        // M4 contract. Every alarm input calls this: sensors and panic buttons (alarm package), the guard and the
+        // camera (guards package). Now it behaves as M1: the first alarm of the night counts, whatever its kind.
+        // Escalation package: silent and loud, a loud one after a silent one, and the ladder.
+        public void RaiseAlarm(AlarmKind kind, string reason, Vector3? source)
         {
             if (Session.Phase != LevelPhase.Night || Current != Phase.Stealth) return;
             Current = Phase.Alarm;
             AlarmReason = reason;
-            PoliceTimer = policeSeconds;
+            Kind = kind;
+            AlarmSource = source;
+            AlarmRaised?.Invoke(kind, reason);
         }
+
+        // M4 contract. The alarm panel commands lockdown on and off; maglocks and grilles read LockdownEngaged.
+        public void SetLockdown(bool on) => LockdownEngaged = on;
 
         public void AddLoot(int value) => Loot += value;
 
@@ -170,6 +210,7 @@ namespace DryRun.Heist
         {
             if (PowerOn == on) return;
             PowerOn = on;
+            PowerChanged?.Invoke(on);
             if (on) return;
             foreach (Guard guard in Guards) guard.OnPowerCut(fuseBoxStand);
         }
@@ -182,6 +223,9 @@ namespace DryRun.Heist
 
         public void Fail(string outcome) => End(false, outcome);
 
+        // M4 contract. The only failure: caught by the guard or an officer. Escalation package: Result Arrested and heat.
+        public void Arrest(string by) => End(false, $"{by} caught you.");
+
         public static string Money(int value) => "€" + value.ToString("N0", CultureInfo.InvariantCulture);
 
         void End(bool won, string outcome)
@@ -191,6 +235,7 @@ namespace DryRun.Heist
             Won = won;
             Outcome = outcome;
             if (Player != null) Player.Frozen = true;
+            RunEnded?.Invoke();
         }
 
         // GDD section 12: a safe code note read by day means the code is known at night.

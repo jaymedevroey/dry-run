@@ -8,7 +8,8 @@ namespace DryRun.Heist
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class Guard : MonoBehaviour, IWatcher
     {
-        public enum State { Patrol, Investigate, RestorePower, Chase }
+        // Search, Respond, Post: M4 contract, implemented by the guards package (GDD 13.6).
+        public enum State { Patrol, Investigate, RestorePower, Chase, Search, Respond, Post }
 
         public Vector3[] route;
         public Transform eye;

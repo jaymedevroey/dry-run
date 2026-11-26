@@ -188,6 +188,8 @@ namespace DryRun.EditorTools
             IntelSubject rota = BuildRota(Group("Notice Board", storeys[1].parent.Find("Props")), paper);
             BuildGetawaySpots(level);
             Transform day = BuildDay(level, guardMaterial);
+            SecurityPass.Apply(level, problems);
+            EscapePass.Apply(level, problems);
             IntelPass.Apply(level, problems);
             WireRota(rota, security);
 
@@ -197,6 +199,7 @@ namespace DryRun.EditorTools
             NavMeshData navMesh = BakeNavMesh(level, doors, traversals, loot, security, pickups, day, player.transform);
             CheckReachability(navMesh, roomVolumes, route, problems);
             List<EncounterAudit.Doorway> doorways = Doorways(rooms, openings, storeys);
+            AddRoomGraph(level, doorways);
             EncounterAudit.Run(navMesh, level, doorways, TraversalLinks, p => RoomName(rooms, p.y < -0.5f ? 0 : 1, p.x, p.z),
                 Spawn, route, Posts(), problems);
             RouteSolver.Run(RouteLayout(doorways, rooms, route, level), problems);
@@ -211,6 +214,20 @@ namespace DryRun.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log($"[DryRun] Jeweller built: {rooms.Count} rooms, {openings.Count} openings, audit clean.");
+        }
+
+        // M4 contract: the room graph the guard search and the police sweep walk, from the doorway and link tables.
+        static void AddRoomGraph(Transform level, List<EncounterAudit.Doorway> doorways)
+        {
+            var links = new List<RoomGraph.Link>();
+            foreach (EncounterAudit.Doorway d in doorways)
+                if (d.from != d.to) links.Add(new RoomGraph.Link { a = d.from, b = d.to, via = d.name });
+            foreach (EncounterAudit.Link l in TraversalLinks)
+                links.Add(new RoomGraph.Link { a = l.from, b = l.to, via = l.name });
+
+            var graph = new GameObject("Room Graph").AddComponent<RoomGraph>();
+            graph.transform.SetParent(level, false);
+            graph.links = links.ToArray();
         }
 
         // The lock pass: one row per lockable door or traversal link. Anything not listed is unlocked.
