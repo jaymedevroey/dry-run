@@ -28,6 +28,8 @@ TS, TSD, PTB, RG, AB, AC = SS, "Tool_Steel_Dark", "Paint_Tool_Black", "Rubber_Gr
 PTBW = "Paint_Tool_Black_Worn"
 PM, PD, PW, NW, FN, GL = "Plastic_Mid", "Plastic_Dark", "Plastic_White", "Nylon_Webbing", "Fabric_Nylon", "Glass_Laminated"
 FB, FL = "Fabric_Ballistic", "Fabric_Lining"
+RS, ZC = "Rubber_Smooth", "Zip_Coil"     # round 3: the cutter's smooth suction cup; the coil zip chain
+RUN_UV_SLOTS = (ZC,)                     # slots whose faces take UVs from the vertex layers "u_run" / "v_run"
 CPVC, CG, CR, CI, LED = "Card_PVC", "Card_Print_Green", "Card_Print_Red", "Plastic_Dark", "Emissive"
 
 MM = 0.001
@@ -118,6 +120,7 @@ def realize(tool, coll, materials):
             edges = {min(f.edges, key=lambda e: e.calc_length()) for f in small if f.is_valid}
             bmesh.ops.collapse(p.bm, edges=[e for e in edges if e.is_valid], uvs=False)
         X.finish(p, coll, materials)
+        run_uvs(p)
     for p in tool.parts:
         apply_wear(tool, p)
     for p in tool.parts:
@@ -140,9 +143,79 @@ def realize(tool, coll, materials):
     return root
 
 
+def run_uvs(p):
+    """Round 3: faces in a RUN_UV_SLOTS slot (the zip coil) take their UVs from the vertex layers "u_run" (metres
+    along the run) and "v_run" (metres across it) the builder wrote, in place of the box projection, so a rib normal
+    along U follows the chain round the corners. The two layers are dropped from the mesh afterwards."""
+    me = p.obj.data
+    if "u_run" not in me.attributes or "v_run" not in me.attributes:
+        return
+    ua = [d.value for d in me.attributes["u_run"].data]
+    va = [d.value for d in me.attributes["v_run"].data]
+    idx = {i for i, mt in enumerate(me.materials) if mt is not None and mt.name in RUN_UV_SLOTS}
+    uv = me.uv_layers["UVMap"].data
+    for poly in me.polygons:
+        if poly.material_index in idx:
+            for li in poly.loop_indices:
+                vi = me.loops[li].vertex_index
+                uv[li].uv = (ua[vi], va[vi])
+    for name in ("u_run", "v_run"):
+        me.attributes.remove(me.attributes[name])
+
+
+def crowbar_streaks(bend_r, y_bend, tilt_deg, across=2400.0, along=45.0):
+    """Scratch pattern for the crowbar's bare steel (drylib.materials.add_worn_through): a noise stretched along the
+    bar. On the wide faces it varies across the width (x); on the side faces across the distance from the
+    gooseneck's centre line, so the scratches follow the bend (past the offset bend the 12 degree drop of the chisel
+    is taken out); the two are mixed by the object-space normal."""
+    from drylib import materials as MAT
+
+    def build(nt):
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
+        x, y, z = sep.outputs["X"], sep.outputs["Y"], sep.outputs["Z"]
+        ym = MAT._math(nt, "MINIMUM", y, 0.0)
+        dz = MAT._math(nt, "SUBTRACT", z, bend_r)
+        rho = MAT._math(nt, "SQRT", MAT._math(nt, "ADD", MAT._math(nt, "MULTIPLY", ym, ym), MAT._math(nt, "MULTIPLY", dz, dz)))
+        past = MAT._math(nt, "MAXIMUM", MAT._math(nt, "SUBTRACT", y, y_bend), 0.0)
+        rho = MAT._math(nt, "SUBTRACT", rho, MAT._math(nt, "MULTIPLY", past, math.tan(math.radians(tilt_deg))))
+        slow = MAT._math(nt, "MULTIPLY", MAT._math(nt, "ADD", y, z), along)
+        facs = []
+        for cross, seed in ((x, 0.0), (rho, 7.3)):
+            comb = nt.nodes.new("ShaderNodeCombineXYZ")
+            nt.links.new(MAT._math(nt, "MULTIPLY", cross, across), comb.inputs["X"])
+            comb.inputs["Y"].default_value = seed
+            nt.links.new(slow, comb.inputs["Z"])
+            noise = nt.nodes.new("ShaderNodeTexNoise")
+            noise.inputs["Scale"].default_value = 1.0
+            noise.inputs["Detail"].default_value = 2.0
+            nt.links.new(comb.outputs["Vector"], noise.inputs["Vector"])
+            facs.append(noise.outputs["Fac"])
+        sepn = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(tc.outputs["Normal"], sepn.inputs["Vector"])
+        side = MAT._map(nt, MAT._math(nt, "ABSOLUTE", sepn.outputs["X"]), 0.35, 0.75)
+        return MAT._math(nt, "ADD", MAT._math(nt, "MULTIPLY", facs[0], MAT._math(nt, "SUBTRACT", 1.0, side)),
+                         MAT._math(nt, "MULTIPLY", facs[1], side))
+
+    return build
+
+
+def ramp(s, pts):
+    """Piecewise linear through pts [(s, value), ...] (s rising); the end values hold outside."""
+    if s <= pts[0][0]:
+        return pts[0][1]
+    for (s0, v0), (s1, v1) in zip(pts, pts[1:]):
+        if s <= s1:
+            return v0 + (v1 - v0) * (s - s0) / max(1e-9, s1 - s0)
+    return pts[-1][1]
+
+
 def apply_wear(tool, p):
     """Vertex colour 'Wear' (R chips and scuffs, G hand polish, B dust), from the tool's wear function evaluated in
-    tool coordinates with each vertex's convexity (sharp convex edges chip first)."""
+    tool coordinates with each vertex's convexity (sharp convex edges chip first). Round 3: a wear function may
+    return a fourth value, 'worn through' (the coat gone to bare steel, a fabric rubbed pale); it is stored as
+    alpha = 1 - worn through, so alpha stays 1 wherever a function returns three values."""
     me = p.obj.data
     attr = me.color_attributes.new("Wear", "BYTE_COLOR", "POINT")
     me.color_attributes.active_color = attr
@@ -173,8 +246,10 @@ def apply_wear(tool, p):
         nt = (r3 @ v.normal).normalized()
         vals.append(tool.wear(p.short, pt, nt, conv[v.index]))
     bm.free()
-    for d, (r, g, b) in zip(attr.data, vals):
-        d.color = (max(0.0, min(1.0, r)), max(0.0, min(1.0, g)), max(0.0, min(1.0, b)), 1.0)
+    for d, v in zip(attr.data, vals):
+        r, g, b = v[0], v[1], v[2]
+        a = 1.0 - (v[3] if len(v) > 3 else 0.0)
+        d.color = (max(0.0, min(1.0, r)), max(0.0, min(1.0, g)), max(0.0, min(1.0, b)), max(0.0, min(1.0, a)))
 
 
 def zone(p, c, r, soft=0.5):

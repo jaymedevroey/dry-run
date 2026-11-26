@@ -349,7 +349,14 @@ CB_R = 0.050                # gooseneck bend radius to the centreline
 CB_PHI = 182.0              # total turn of the gooseneck (claw tips point back along the shank, a little down)
 CB_CLAW = 0.060             # the last 60 mm of the bend flatten into the claw
 CB_OFFSET = 12.0            # chisel offset bend, degrees
-CB_WEDGE = 0.040            # chisel wedge length: 16 mm to a 1.5 mm edge
+CB_WEDGE = 0.048            # chisel: one straight wedge, 48 mm from the 16 mm bar to the edge (round 3)
+CB_EDGE = 0.0018            # thickness of the chisel edge
+CB_BEVEL = 0.012            # the ground bevel: the last 12 mm of the wedge's top face
+CB_BEVEL_T = 0.0056         # thickness where the bevel starts (forged taper 16 to 5.6 mm, ground 5.6 to 1.8 mm)
+CB_CHISEL_W = 0.025         # width at the edge
+CB_TIP = 0.0023             # claw tine section thickness at the tip
+CB_TIP_TAPER = 0.030        # the tines taper to it over their last 30 mm
+CB_TIP_R = 0.003            # tine ends rounded in plan
 # Section angles (degrees, 0 = the a axis = the inner side of the gooseneck, the top of the shank): three points round
 # each broken hex corner, the middle of each flat, and a 0.5 mm forging seam on the flats at 60 and 240 degrees.
 CB_THETA = []
@@ -380,23 +387,44 @@ def cb_section(kind, f, seam=True):
     if kind == "hex":
         return S.polar(lambda t: cb_hex_r(t, seam), CB_THETA)
     if kind == "claw":
+        s = max(0.0, 1.0 - f) * CB_CLAW               # distance from the tine tips along the bend
         k = min(1.0, f / 0.55) ** 1.2                 # hex to lens over the first 55 %
-        th = CB_AF - (CB_AF - 0.0080) * min(1.0, f / 0.55) - (0.0080 - 0.0021) * max(0.0, (f - 0.55) / 0.45) ** 0.9
+        f30 = 1.0 - CB_TIP_TAPER / CB_CLAW
+        if s >= CB_TIP_TAPER:
+            th = CB_AF - (CB_AF - 0.0080) * min(1.0, f / 0.55)
+        else:                                          # round 3: a straight taper to the tip over the last 30 mm
+            th30 = CB_AF - (CB_AF - 0.0080) * min(1.0, f30 / 0.55)
+            th = CB_TIP + (th30 - CB_TIP) * s / CB_TIP_TAPER
         w = CB_AF + (0.030 - CB_AF) * (1 - (1 - min(1.0, f / 0.75)) ** 2)
-        se = S.superellipse_r(th / 2, w / 2, e=3.2)
+        if s < CB_TIP_R:                               # tine ends rounded in plan (3 mm)
+            w -= 2 * (CB_TIP_R - math.sqrt(max(0.0, CB_TIP_R ** 2 - (CB_TIP_R - s) ** 2)))
+        e = 3.2 + 2.8 * max(0.0, 1.0 - s / CB_TIP_TAPER)      # the section squares up toward the tips
+        se = S.superellipse_r(th / 2, w / 2, e=e)
         return S.polar(lambda t: cb_hex_r(t, False) * (1 - k) + se(t) * k, CB_THETA)
-    # chisel: bottom face kept (a = -8 mm), top face slopes to a 1.5 mm edge; width 16 to 25 mm
-    th = CB_AF - (CB_AF - 0.0015) * f ** 0.85
-    w = CB_AF + (0.025 - CB_AF) * min(1.0, f * 1.6)
-    k = min(1.0, f * 2.5)
-    se = S.superellipse_r(th / 2, w / 2, e=5.0)
-    co = (-CB_AF / 2 + th / 2) * k
+    # chisel (round 3): one straight wedge. The bottom face stays in line with the bar's bottom flat (a = -8 mm),
+    # the top face runs straight from the full 16 mm to the edge, the ground bevel being its last 12 mm; the width
+    # only grows, from the hex's 17.5 mm across corners to 25 mm at the edge (no waist).
+    s = f * CB_WEDGE
+    sb = CB_WEDGE - CB_BEVEL
+    if s <= sb:
+        th = CB_AF - (CB_AF - CB_BEVEL_T) * s / sb
+    else:
+        th = CB_BEVEL_T - (CB_BEVEL_T - CB_EDGE) * (s - sb) / CB_BEVEL
+    w0 = 2 * (CB_AF / math.sqrt(3) - 0.0005)
+    w = w0 + (CB_CHISEL_W - w0) * f ** 1.3
+    k = min(1.0, f / 0.25)
+    k = k * k * (3 - 2 * k)
+    e = 2.0 + 5.0 * min(1.0, f / 0.6)
+    co = -(CB_AF - th) / 2
     pts = []
     for t in CB_THETA:
         rh = cb_hex_r(t, False)
-        c, s = math.cos(math.radians(t)), math.sin(math.radians(t))
-        rs = se(t)
-        pts.append(((rh * c) * (1 - k) + (co + rs * c) * k, (rh * s) * (1 - k) + (rs * s) * k))
+        c, sn = math.cos(math.radians(t)), math.sin(math.radians(t))
+        pa = co + (th / 2) * math.copysign(abs(c) ** (2 / e), c)
+        pb = (w / 2) * math.copysign(abs(sn) ** (2 / e), sn)
+        # the hex squashed to the wedge's thickness and width, blended into the rounded rectangle: every station
+        # is exactly th thick and w wide, so the top face is one straight line
+        pts.append(((co + rh * c * th / CB_AF) * (1 - k) + pa * k, (rh * sn * w / w0) * (1 - k) + pb * k))
     return pts
 
 
@@ -405,8 +433,9 @@ def crowbar_path(ls):
     st = []
     n_bend = 40
     arc_claw = math.degrees(CB_CLAW / CB_R)
-    for i in range(n_bend + 1):                        # from the claw tips (phi = CB_PHI) to the shank (phi = 0)
-        phi = CB_PHI * (1 - i / n_bend)
+    phis = [CB_PHI * (1 - i / n_bend) for i in range(n_bend + 1)]
+    phis += [CB_PHI - math.degrees(s_ / CB_R) for s_ in (0.0005, 0.0014, 0.0030)]     # the rounded tine ends
+    for phi in sorted(set(phis), reverse=True):        # from the claw tips (phi = CB_PHI) to the shank (phi = 0)
         p = (0.0, -CB_R * math.sin(math.radians(phi)), CB_R - CB_R * math.cos(math.radians(phi)))
         fc = (phi - (CB_PHI - arc_claw)) / arc_claw
         st.append((p, "claw", fc) if fc > 0 else (p, "hex", 0.0))
@@ -466,17 +495,8 @@ def crowbar():
     frames = S.path_frames(path, (1, 0, 0))
     claw_n = sum(1 for s in st if s[1] == "claw")
 
-    def slot_fn(i, k):
-        kind, f = st[i][1], st[i][2]
-        kind2, f2 = st[i + 1][1], st[i + 1][2]
-        th = CB_THETA[k]
-        top = th < 70 or th > 290
-        if kind2 == "chisel" and f2 > 0.80 and top:
-            return TS                                   # the ground bevel on the chisel's top face
-        if i < 3 and top:
-            return TS                                   # claw tips: inner faces ground bright
-        return PTBW
-
+    # round 3: no Stainless_Brushed patches on the bar: bare steel at both ends comes from the wear mask (the
+    # fourth value of wear() below) and fades; only the cut nail slot keeps its ground faces
     def solid(m):
         def point(i, k):
             p, x, y, tt = frames[i]
@@ -485,7 +505,7 @@ def crowbar():
             if i == n - 1:                               # dents in the edge
                 q -= tt * (0.00035 * C.hash01((b * 1000, 3.0, 1.0)) ** 2)
             return q
-        S.tube(m, point, nu, n, PTBW, slot_fn=slot_fn, cap_slots=(TS, TS))
+        S.tube(m, point, nu, n, PTBW)
 
     # cutters: the V nail slot (2.5 mm at the throat, opening to 10 mm at the tips over 35 mm) through the claw, and
     # the size stamp "600" sunk 0.3 mm in the top flat near the gooseneck
@@ -526,11 +546,41 @@ def crowbar():
     chisel_tip = pc
     grips = (Vector((0, 0.045, 0)), Vector((0, 0.250, 0)))
 
+    edge_dir = (Vector(path[-1]) - Vector(path[-2])).normalized()
+    edge_up = frames[-1][1].copy()
+    bend_c = Vector((0.0, 0.0, CB_R))
+    t.cb = dict(path=path, frames=frames, edge_dir=edge_dir)
+
     def wear(part, p, nrm, conv):
-        # working ends: powder coat chipped to bare steel over the first 40 to 60 mm, on the arrises first
-        e1 = C.zone(p, chisel_tip, 0.045, 0.4)
-        e2 = C.zone(p, claw_tip, 0.050, 0.4)
-        r = max(e1, e2) * (0.30 + 0.70 * conv)
+        # working ends (round 3): the coat is worn through to bare steel (the fourth value): solid on the ground
+        # bevel and the tine tips, fading over the next 5 to 10 mm into scratches along the bar that thin out by
+        # 40 to 60 mm; chips of 1 to 4 mm on the arrises only (r), no mottle on the flats
+        r = bare = 0.0
+        s_ch = (chisel_tip - p).dot(edge_dir)
+        in_claw = p.y < 0.0 or p.z > 0.03
+        arris = min(1.0, 2.2 * conv)
+        if in_claw:
+            phi = math.degrees(math.atan2(-p.y, CB_R - p.z))
+            if phi < -90.0:
+                phi += 360.0
+            s_cl = max(0.0, math.radians(CB_PHI - phi) * CB_R)
+            if s_cl < 0.075:
+                if abs(nrm.dot((bend_c - p).normalized())) > 0.5:      # the two wide faces of the claw
+                    bare = C.ramp(s_cl, [(0.0, 1.0), (0.008, 1.0), (0.014, 0.55), (0.022, 0.40), (0.036, 0.26), (0.058, 0.0)])
+                else:
+                    bare = C.ramp(s_cl, [(0.0, 0.9), (0.005, 0.7), (0.014, 0.40), (0.035, 0.0)])
+                bare = min(1.0, bare + 0.25 * conv * C.ramp(s_cl, [(0.0, 1.0), (0.060, 0.0)]))
+                r = 0.6 * arris * C.ramp(s_cl, [(0.0, 1.0), (0.045, 1.0), (0.065, 0.0)])
+        elif s_ch < 0.075:
+            top = nrm.dot(edge_up)
+            if top > 0.5:                                    # top face: the ground bevel is its last 12 mm
+                bare = C.ramp(s_ch, [(0.0, 1.0), (0.012, 1.0), (0.016, 0.55), (0.020, 0.42), (0.032, 0.28), (0.055, 0.0)])
+            elif top < -0.5:                                 # bottom face: scraped where it bears on the work
+                bare = C.ramp(s_ch, [(0.0, 0.95), (0.008, 0.9), (0.014, 0.50), (0.026, 0.30), (0.050, 0.0)])
+            else:
+                bare = C.ramp(s_ch, [(0.0, 0.9), (0.004, 0.7), (0.012, 0.40), (0.035, 0.0)])
+            bare = min(1.0, bare + 0.25 * conv * C.ramp(s_ch, [(0.0, 1.0), (0.060, 0.0)]))
+            r = 0.9 * arris * C.ramp(s_ch, [(0.0, 1.0), (0.045, 1.0), (0.065, 0.0)])
         # scuffs along the shank: short patches (at most about 30 mm) where it was dropped and dragged
         if -0.01 < p.y < ls - 0.02 and abs(p.z) < 0.02:
             cell = math.floor(p.y / 0.03)
@@ -541,13 +591,87 @@ def crowbar():
                 facing = max(0.0, (nrm.x * side + 0.3 * nrm.z) / 1.3)
                 r = max(r, (0.25 + 0.35 * conv) * max(0.0, 1 - abs(p.y - c) / 0.012) * facing * (h - 0.4) * 2)
         g = max(C.zone(p, grips[0], 0.045, 0.6), C.zone(p, grips[1], 0.050, 0.6)) * 0.85
-        b = 0.25 * max(0.0, -nrm.z) * C.zone(p, (0, -0.03, 0.05), 0.04, 1.0)      # grime in the bend
-        return (r, g, b)
+        # round 3: the grime mask in the bend is gone: its dust mottle was what read as a cast surface on the claw
+        return (r, g, 0.0, bare)
 
     t.wear = wear
     t.lods = True
     t.shank = ls
     return t
+
+
+def crowbar_numbers(t):
+    """Round 3: the working ends measured on the built mesh (vertex extents and ray casts), millimetres. Run with
+    the tool at the origin in its rest pose."""
+    import bpy
+    from mathutils.bvhtree import BVHTree
+    o = t.get("Bar").obj
+    bvh = BVHTree.FromObject(o, bpy.context.evaluated_depsgraph_get())
+    path, frames, d = t.cb["path"], t.cb["frames"], t.cb["edge_dir"]
+    tip, up, side = Vector(path[-1]), frames[-1][1], frames[-1][2]
+    verts = [v.co.copy() for v in o.data.vertices]
+
+    def span(pts, axis):
+        vals = [p.dot(axis) for p in pts]
+        return (max(vals) - min(vals)) if vals else None
+
+    def hits(q, nrm):
+        h1, h2 = bvh.ray_cast(q + nrm * 0.06, -nrm), bvh.ray_cast(q - nrm * 0.06, nrm)
+        return (h1[0], h2[0]) if h1[0] is not None and h2[0] is not None else None
+
+    def thick(q, nrm):
+        h = hits(q, nrm)
+        return None if h is None else (h[0] - h[1]).length
+
+    def mm_(v, nd=2):
+        return None if v is None else round(v * 1000, nd)
+
+    edge = [v for v in verts if (tip - v).dot(d) < 0.0005]
+    taper = None
+    s = 0.001
+    while s < 0.090 and taper is None:
+        tk = thick(tip - d * s, up)
+        if tk is not None and tk >= CB_AF - 0.00005:
+            taper = s
+        s += 0.0005
+    widths, thicks = {}, {}
+    for back in (1, 4, 8, 12, 16, 24, 32, 40, 48, 56, 64):
+        h = hits(tip - d * (back / 1000.0), up)
+        if h is None:
+            continue
+        thicks[str(back)] = mm_((h[0] - h[1]).length)
+        widths[str(back)] = mm_(thick((h[0] + h[1]) / 2, side))
+    wl = [widths[k] for k in sorted(widths, key=int) if widths[k] is not None]
+    p0, x0, y0, t0 = frames[0]
+    tipv = [v for v in verts if (v - p0).dot(t0) < 0.0003 and (v - p0).length < 0.020]
+    lens = [0.0]
+    for i in range(1, len(path)):
+        lens.append(lens[-1] + (Vector(path[i]) - Vector(path[i - 1])).length)
+
+    def tine(back, across=0.0085):
+        i = min(range(len(path)), key=lambda j: abs(lens[j] - back))
+        p, x, y, _ = frames[i]
+        return thick(p + y * across, x)
+
+    return {
+        "chisel_edge_mm": mm_(span(edge, up)),
+        "chisel_taper_mm": mm_(taper, 1),
+        "claw_tip_mm": mm_(span(tipv, x0)),
+        "chisel_width_at_edge_mm": mm_(span(edge, side)),
+        "chisel_ground_bevel_mm": mm_(CB_BEVEL, 1),
+        "chisel_thickness_by_mm_behind_edge": thicks,
+        "chisel_width_by_mm_behind_edge": widths,
+        "chisel_width_never_grows_going_back": all(a >= b - 0.02 for a, b in zip(wl, wl[1:])),
+        "claw_tine_mm_1_behind_tip": mm_(tine(0.001)),
+        "claw_tine_mm_10_behind_tip": mm_(tine(0.010)),
+        "claw_tine_mm_20_behind_tip": mm_(tine(0.020)),
+        "claw_tine_mm_30_behind_tip": mm_(tine(0.030)),
+        "claw_tip_taper_mm": mm_(CB_TIP_TAPER, 1),
+        "how": "chisel_edge_mm and claw_tip_mm: thickness of the end face (vertex extent of the last ring across "
+               "the section); chisel_taper_mm: distance from the edge back to the first full 16 mm section (ray "
+               "casts every 0.5 mm on the centre line); claw_tine_mm_*: ray cast through a tine 8.5 mm off the "
+               "claw's centre line",
+    }
 
 
 # ---------------------------------------------------------------- torch

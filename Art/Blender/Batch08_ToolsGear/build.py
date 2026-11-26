@@ -2,6 +2,9 @@
 
     blender.exe --background --factory-startup --python Art/Blender/Batch08_ToolsGear/build.py -- --round 1
     options: --no-render (geometry, FBX, metrics, FBX round trip), --only <model>, --sets-only, --studio-only
+    round 3 (the fixes after the round 2 review, no reviewer round):
+        ... -- --round 3 --out round3_fixes --fixes          the fix views, layout, contact sheet, two in-use shots
+        add --only <model> for one model's fix views
 
 Models (GDD 8 and the code's ToolCatalog / Inventory / KeyCard / Pickpocket / Loot): lock pick set, crowbar, magnetic
 safe drill and its bit case, circle glass cutter, key cards level 1 and 2, loot bag (folded, open, full), torch. No
@@ -256,16 +259,22 @@ DETAIL = {
 }
 
 
-def detail(scene, t, out, log, cove, lights, name=None, empty=None, direction=None, dist=0.30, lift=None):
-    emp, state, dvec, _ = DETAIL[t.tag]
+def detail(scene, t, out, log, cove, lights, name=None, empty=None, direction=None, dist=0.30, lift=None,
+           at_tool=None, state=None):
+    """at_tool (round 3): aim at a point given in tool coordinates instead of an empty; state: another pose."""
+    emp, state0, dvec, _ = DETAIL[t.tag]
     emp = empty or emp
     dvec = Vector(direction or dvec).normalized()
-    pose(t, state)
+    pose(t, state or state0)
     studio_place(t)
-    p = world_point(t, emp)
+    if at_tool is not None:
+        p = t.root.matrix_world @ Vector(at_tool)
+        emp = "tool point " + str([round(c, 4) for c in at_tool])
+    else:
+        p = world_point(t, emp)
     if lift is not None:
         p = p + Vector((0, 0, lift))
-    elif t.tag == "Drill":
+    elif t.tag == "Drill" and at_tool is None:
         p = p + Vector((0, 0, 0.050))
     loc = p + dvec * dist
     cam = R.camera(scene, "Cam", loc, p, fov=DETAIL_FOV)
@@ -275,6 +284,59 @@ def detail(scene, t, out, log, cove, lights, name=None, empty=None, direction=No
     entry = {"file": os.path.basename(path), "point": emp, "distance_m": dist, "fov_v_deg": DETAIL_FOV}
     entry["stats"] = R.render(scene, path, log)
     return entry
+
+
+# ---------------------------------------------------------------- round 3: the fix views
+
+FIX_TAGS = ("Crowbar", "LockPick", "Cutter", "Drill", "Bits", "CardL1", "Torch")
+FIX_USE = ["use_crowbar_office_door", "use_lockpick_back_door"]
+
+
+def fix_views(scene, t, tools, out, log, cove, lights):
+    """The views the round 2 review asks to see again, per model (the names of round 2 where the view existed)."""
+    show(tools, [t])
+    v = {}
+
+    def tq(tag, state, **kw):
+        pose(t, state)
+        studio_place(t)
+        v["three_quarter" + tag] = three_quarter(scene, t, out, log, cove, lights, tag, **kw)
+        place(t, Matrix.Identity(4))
+
+    def dt(key, **kw):
+        v[key] = detail(scene, t, out, log, cove, lights, name=f"{t.name}_{key}", **kw)
+
+    if t.tag == "Crowbar":
+        tq("", "rest")
+        dt("detail")
+        dt("detail_claw", empty="Use_Point_Claw", direction=(-0.55, 0.55, 0.62))
+        tip = next(e for e in t.empties if e["name"] == "Use_Point")["tool_loc"]
+        dt("profile", at_tool=tuple(tip + Vector((0.0, -0.045, 0.006))), direction=(0.08, 0.0, 1.0))
+        dt("profile_claw", at_tool=(0.0, -0.005, 0.050), direction=(0.08, 0.0, 1.0))
+    elif t.tag == "LockPick":
+        tq("_closed", "closed")
+        tq("_open", "open")
+        dt("detail")
+    elif t.tag == "Cutter":
+        tq("", "rest")
+        tq("_cut", "use", el=50.0)       # a steeper view: the disc shows the floor through it, not the cove's glare
+        dt("detail")
+    elif t.tag == "Drill":
+        tq("", "rest")
+        dt("detail_plate", at_tool=(0.0356, -0.1175, 0.027), direction=(0.80, -0.25, 0.50), dist=0.22)
+        dt("detail_housing", at_tool=(-0.046, -0.111, 0.230), direction=(-0.80, -0.42, 0.35), dist=0.62)
+        dt("detail_handle", at_tool=(0.0, -0.111, 0.425), direction=(0.55, -0.70, 0.40), dist=0.30)
+        dt("detail_chuck", direction=(0.55, 0.75, -0.40), dist=0.20, lift=0.086)
+        dt("detail_controls", empty="Grip_R", direction=(0.9, -0.3, 0.3), dist=0.45)
+    elif t.tag == "Bits":
+        tq("", "rest")
+        dt("detail_lid", at_tool=(0.0, 0.0, 0.026), direction=(0.10, -0.55, 0.83), dist=0.30, state="rest")
+        dt("detail")
+    elif t.tag in ("CardL1", "Torch"):
+        dt("detail")
+    C.reset(t)
+    place(t, Matrix.Identity(4))
+    return v
 
 
 # ---------------------------------------------------------------- night in-use sets (L1 building, night key)
@@ -971,6 +1033,8 @@ def tool_metrics(t, fbx):
             if s not in slots:
                 slots.append(s)
     meas = measure(t, mn, mx)
+    pose(t, "rest")
+    place(t, Matrix.Identity(4))
     refs = []
     for r in t.reference:
         entry = dict(r)
@@ -996,6 +1060,11 @@ def tool_metrics(t, fbx):
            "faces_under_0_01_mm2": sum(p.degenerate_faces for p in t.parts),
            "zero_area_faces": sum(1 for p in t.parts for f in p.obj.data.polygons if f.area < 1e-12),
            "notes": t.notes}
+    out["status"] = STATUS[t.name]
+    if t.name in ROUND3:
+        out["round3_fixes"] = ROUND3[t.name]
+    if t.tag == "Crowbar":
+        out.update(tools_a.crowbar_numbers(t))
     return out
 
 
@@ -1107,6 +1176,23 @@ def material_table():
     return rows
 
 
+# How the batch ends (docs/art-review/Batch08_ToolsGear.md, round 2) and what round 3 did to each model.
+PLACEHOLDER = "in-repo placeholder, rebuild as its own batch"
+STATUS = {
+    "SM_Tool_LockPick_Set": "small fixes of the round 2 review done (round3_fixes); no reviewer round, shown to Jayme",
+    "SM_Tool_Crowbar_A": "small fixes of the round 2 review done (round3_fixes); no reviewer round, shown to Jayme",
+    "SM_Tool_GlassCutter_A": "small fixes of the round 2 review done (round3_fixes); no reviewer round, shown to Jayme",
+    "SM_Tool_Drill_Mag_A": "approved in round 2; the review's notes carried in round3_fixes",
+    "SM_Tool_Drill_Bits_A": "approved in round 2; the review's notes carried in round3_fixes",
+    "SM_Tool_KeyCard_L1": "approved in round 2; the review's note carried in round3_fixes (review material only)",
+    "SM_Tool_KeyCard_L2": "approved in round 2",
+    "SM_Gear_Torch_A": "approved in round 1",
+    "SM_Gear_Bag_Folded": PLACEHOLDER,
+    "SM_Gear_Bag_Open": PLACEHOLDER,
+    "SM_Gear_Bag_Full": PLACEHOLDER,
+}
+ROUND3 = {}
+
 DECISIONS = [
     "Tool list from the code, not the brief: ToolCatalog has LockPick, Crowbar, Drill, GlassCutter; Inventory adds key "
     "cards (levels), the safe code (knowledge) and load (bags, Loot.load). Built: those four tools, the drill's bit case, "
@@ -1192,7 +1278,9 @@ def main():
     sets_only = "--sets-only" in argv
     studio_only = "--studio-only" in argv
     use_only = argv[argv.index("--use") + 1].split(",") if "--use" in argv else None
-    out = os.path.join(REPO, "Builds", "art-review", BATCH, f"round{round_no}")
+    fixes = "--fixes" in argv
+    out_name = argv[argv.index("--out") + 1] if "--out" in argv else f"round{round_no}"
+    out = os.path.join(REPO, "Builds", "art-review", BATCH, out_name)
     os.makedirs(out, exist_ok=True)
     logf = open(os.path.join(out, "build.log"), "a", encoding="utf-8")
     t0 = time.time()
@@ -1213,6 +1301,11 @@ def main():
     coll = bpy.data.collections.new("Models")
     scene.collection.children.link(coll)
     tools = build_tools()
+    # round 3: 'worn through' (the Wear alpha): bare steel in scratches along the crowbar, fabric rubbed pale
+    bar = next(t for t in tools if t.tag == "Crowbar")
+    MAT.add_worn_through(materials[C.PTBW], "paint", C.crowbar_streaks(tools_a.CB_R, bar.shank + 0.006, tools_a.CB_OFFSET))
+    for name in (C.FN, C.NW):
+        MAT.add_worn_through(materials[name], "fabric")
     for t in tools:
         C.realize(t, coll, materials)
     export_dir = os.path.join(REPO, "Art", "Export", BATCH)
@@ -1250,7 +1343,20 @@ def main():
     for t in tools:
         if t.tag == "Cutter":
             glass_edges(t.get("Disc").obj, materials)
-    if not no_render:
+    if fixes and not no_render:
+        device = R.setup_cycles(scene, samples=96)
+        log(f"cycles device {device}")
+        studio_coll, cove, lights = RV.studio(scene, materials)
+        R.world(scene, "#9A9A9A", 0.35)
+        for t in tools:
+            if t.tag in FIX_TAGS and (only is None or t.name in only):
+                views[t.name] = fix_views(scene, t, tools, out, log, cove, lights)
+        if only is None:
+            extra["contact_sheet"] = contact_sheet(scene, tools, metrics, materials, out, log, cove, lights)
+            extra["loadout_layout"] = layout(scene, tools, materials, out, log, cove, lights)
+            studio_coll.hide_render = True
+            extra["in_use"] = render_use(scene, tools, materials, out, log, use_only or FIX_USE)
+    elif not no_render:
         device = R.setup_cycles(scene, samples=96)
         log(f"cycles device {device}")
         studio_coll, cove, lights = RV.studio(scene, materials)
