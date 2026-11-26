@@ -24,7 +24,10 @@ Living spec. Values tagged `draft` are implemented and covered by PlayMode tests
 | Pick, force, drill, cut | Hold E with tool | Time and noise per tool per tier | M2 |
 | Observe | Look, dwell | Entity enters intel on sustained LOS | M3 |
 | Plan | Plan board | Entry, loadout, getaway, markers | M3 |
-| Hide | Stance and volume | Breaks LOS, drops from search | M4 |
+| Hide | Crouch or stand in a hiding spot | Concealed from everyone not checking that spot (13.7) | M4 |
+| Smash | Hold E with crowbar on a shop window | Opens the pane for reach; glass-break alarm (13.3) | M4 |
+| Disarm | E at the keypad, code known | Unsets the alarm panel (13.3) | M4 |
+| Release | E on a break-glass | Frees a maglocked door from its egress side (13.4) | M4 |
 | Buy, hire | Hideout UI | Economy and crew | M5 |
 
 ## 3. Metrics
@@ -50,7 +53,8 @@ Living spec. Values tagged `draft` are implemented and covered by PlayMode tests
 | Time to detect | 0.4 s at <= 2 m, linear to 2.5 s at range | Same |
 | Crouch modifier | x 1.6 time | Same |
 | Decay | 0.5 /s | Same |
-| Thresholds | 0.4 investigate, 1.0 alarm | 1.0 alarm |
+| Thresholds | 0.4 investigate, 1.0 loud alarm (M4: 13.6) | 1.0 alarm; silent from M4 (13.2) |
+| Glass | Sees through it from M4 (M4.15) | Same |
 | Motion | Agent heading; look-around at waypoints | Sine sweep, 9 s period |
 | Tell | Torch cone equals view cone | Beam equals view cone; red on LOS |
 
@@ -65,7 +69,7 @@ Living spec. Values tagged `draft` are implemented and covered by PlayMode tests
 | Occluded path | x 0.6 radius | |
 | Tools | See section 8 | Continuous while active |
 
-## 6. Guard FSM (draft, M1)
+## 6. Guard FSM (draft, M1; replaced by 13.6 in M4)
 
 | State | Enter | Behaviour | Exit |
 | --- | --- | --- | --- |
@@ -76,13 +80,15 @@ Living spec. Values tagged `draft` are implemented and covered by PlayMode tests
 
 Doors: agent opens on approach, waits for the leaf, closes after 1.6 m. Doors are excluded from the NavMesh bake.
 
-## 7. Heist state (draft, M1)
+## 7. Heist state (M1, revised for M4)
 
 | Phase | Enter | Rule | Exit |
 | --- | --- | --- | --- |
-| Stealth | Mission start | Watchers accumulate suspicion | Any watcher at 1.0 |
-| Alarm | Detection | Police timer 45 s; guards chase | Extraction, catch, timer |
-| Ended | Extraction, catch, timer | Win if take > 0 at extraction | Restart |
+| Stealth | Mission start | Watchers accumulate suspicion; the alert ladder below Alarm (13.1) | Any alarm, silent or loud |
+| Alarm | First alarm signal | Police stages at 60, 150, 240 s (13.5); no timer ends the run | Drive off, arrest |
+| Ended | Drive off or arrest | Outcome and heat by 13.8: any take is a win, arrest the only failure | Retry (keeps heat), plan board |
+
+M1 to M3 had a 45 s police timer whose expiry failed the run; M4 removes it.
 
 ## 8. Locks and tools (proposal, M2)
 
@@ -107,16 +113,9 @@ Key cards: level 1 opens keyLevel 1 locks, level 2 opens keyLevel 1 and 2. A loc
 
 Loadout budget: 4 slots. Encumbrance: speed x (1 - 0.12 per bag), stride noise + 1.5 m per bag.
 
-## 9. Alert ladder (proposal, M4)
+## 9. Alert ladder
 
-| State | Trigger | Response |
-| --- | --- | --- |
-| Unaware | | Patrol |
-| Suspicious | Partial suspicion, noise, world-state change | Investigate |
-| Search | Lost LOS after confirm | Sweep last known position and adjacent rooms |
-| Alarm, silent | Panic button, sensor | Police timer, no cue |
-| Alarm, loud | Confirmed detection | Lockdown, chase |
-| Police 1-3 | Timer stages | Patrol car, units, perimeter |
+Designed in M4.01: section 13.1.
 
 ## 10. Crew (proposal, M5)
 
@@ -129,6 +128,9 @@ Loadout budget: 4 slots. Encumbrance: speed x (1 - 0.12 per bag), stride noise +
 
 ## 11. Levels
 
+L1, the jeweller, is the tutorial level (Jayme, 26-11-2026): small on purpose. M6 ships it at slice quality with the
+guided first heist (#146). L2 and L3 are the full-size levels.
+
 | ID | Target | Size | Security | Status |
 | --- | --- | --- | --- | --- |
 | L1 | Jeweller | 140 m2 + part basement, 12 rooms, 4 entries | 1 guard, 3 cameras, fuse box, locks, safe | Blockout done, encounter audited, lock pass and route solver (`docs/LEVEL_JEWELLER.md`) |
@@ -136,12 +138,13 @@ Loadout budget: 4 slots. Encumbrance: speed x (1 - 0.12 per bag), stride noise +
 | L3 | Auction house | Largest | Event schedule, multi-stage objective | Proposal |
 
 L1 take: 3 x 12,000 (in the strong-room safe), 1 x 8,000 (strong room), 2 x 4,000 (stockroom), 1 x 1,500 (office). Total 53,500.
+From M4.11 plus 1 x 1,500 (display watch in the east shop window): total 55,000.
 
 ## 12. Open questions
 
 | # | Question | Decide by |
 | --- | --- | --- |
-| 1 | Guards see through glazing? | M1 |
+| 1 | Guards see through glazing? Decided: yes, guards, cameras and police (M4.15, 13.6) | M4 |
 | 2 | Player light source (torch) and its visibility to AI | M1 |
 | 3 | Silent failure (no HUD meter) on higher difficulty | M9 |
 | 4 | L2 and L3 targets | M7, M8 |
@@ -165,7 +168,7 @@ Loop: day visit, plan board, night run. Retry returns to the night with the same
 | Staff | Corridor, staff room, office, workshop, stairwell, basement, roof | First time: a warning and 10 s to get back to a public zone. Too slow, or seen again later: thrown out |
 | Secure | Stockroom, strong room | Thrown out at once |
 
-Thrown out: the visit ends, intel gathered so far is kept, heat +1 (its night cost is set in M4). Customers never report.
+Thrown out: the visit ends, intel gathered so far is kept, heat +1 (its night cost: 13.8). Customers never report.
 Doors keep their locks by day except the front door, so staff zones are reached by tailgating staff through a door or
 by an unlocked side (the back door and roof hatch open by hand from inside only).
 
@@ -182,14 +185,15 @@ by an unlocked side (the back door and roof hatch open by hand from inside only)
 A subject counts as seen after 0.6 s unbroken in view (60 degree cone, clear line, within its range). Nothing unobserved
 is drawn or selectable. What the day shows is what the night has: same cameras, locks, loot and route (M3.09).
 
-The player scouting sees through glass (shop windows, the basement pane). Guards and cameras do not yet (M4).
+The player scouting sees through glass (shop windows, the basement pane). From M4 guards, cameras and police do too.
 
 | Day preparation | Rule |
 | --- | --- |
 | Unlatch | A mechanical lock opened by hand from inside by day stays open at night, unless staff check it at closing |
-| Checked at closing | Doors (front, back). Not checked: the roof hatch, the basement window |
+| Checked at closing | Doors (front, back). Not checked: the roof hatch, the basement window. From heat 1 every opening is checked (13.8) |
+| Alarm at closing | An opening left unlatched is ajar when the panel is set: its zone is omitted for the night (13.3) |
 | Safe code | Read by day, known at night |
-| Taking things | Not by day: loot, key cards and tools stay untouched until the consequence model exists (M4) |
+| Taking things | Key cards only, from M4 (13.9). Loot and tools stay untouched by day |
 
 | Timing and reach | Value |
 | --- | --- |
@@ -205,3 +209,317 @@ The player scouting sees through glass (shop windows, the basement pane). Guards
 | Loadout | 4 slots (section 8) |
 | Route | Free drawing on the board; a note to self, not enforced |
 | Budget | 4,000: lock pick 400, crowbar 300, glass cutter 600, drill 2,200, plus the getaway spot (L1: street 0, side street 800, alley 1,500) |
+
+## 13. Escalation and failure (M4)
+
+Proposal for M4, designed in M4.01, M4.07 and M4.14 (tickets #53, #59, #137). Numbers live in `EscalationRules`
+(`Scripts/Heist/Escalation.cs`); change them there and here together. Supersedes the M1 police timer (section 7),
+the M1 guard table (section 6) and the alert sketch (section 9). Design rule: every choice follows what a real
+jeweller, guard, alarm installer and police force do (lesson 17); the ones that needed a judgement are in 13.13.
+
+### 13.1 Alert ladder
+
+One building-level value, `HeistState.Alert`, the highest of what the guards and the alarm say. Below Alarm it follows
+the guards and falls back when they do; from Alarm on it only rises (police are not recalled). Lockdown is a flag
+(`LockdownEngaged`) as well as a rung, so a silent alarm can go Alarm to Police 1 without it.
+
+| Level | Means | Player can tell |
+| --- | --- | --- |
+| Unaware | Every guard on patrol or a task, no alarm | Patrol pace, torch sweep |
+| Suspicious | A guard investigates a stimulus | He walks off his route to a point |
+| Search | A guard searches: evidence found, contact lost or an alarm zone reached | Room-by-room sweep, faster walk |
+| Alarm | An alarm signal reached the alarm receiving centre (ARC); the police clock runs | Loud: siren. Silent: nothing |
+| Lockdown | A loud alarm with power: maglocks hold, grilles drop | Siren, doors that will not open |
+| Police 1 | First patrol car on scene | Blue light through the shop windows |
+| Police 2 | Perimeter: every exit in an officer's view | Officers at the exits |
+| Police 3 | Entry team inside, sweeping room by room | Torches inside |
+
+| From | To | Trigger |
+| --- | --- | --- |
+| Unaware | Suspicious | A guard enters Investigate (13.6) |
+| Suspicious | Unaware | No guard investigates or searches any more |
+| Unaware, Suspicious | Search | A guard enters Search or Respond |
+| Search | Suspicious, Unaware | Every searching guard gave up (13.6) |
+| below Alarm | Alarm | Any alarm signal, silent or loud (13.2) |
+| below Lockdown | Lockdown | Loud alarm with the panel powered, or power back during a loud alarm |
+| Alarm | Lockdown | A loud alarm after a silent one (the silent clock keeps running) |
+| Alarm, Lockdown | Police 1 | 60 s after the first alarm signal |
+| Police 1 | Police 2 | 150 s after it |
+| Police 2 | Police 3 | 240 s after it |
+| any | run over | The player drives off (13.8) or is arrested |
+
+Heat 3 or more scales the three police times by 0.75 (45, 112.5, 180 s). There is no timer that ends the night:
+the police end it by arresting the player, and nothing else does.
+
+### 13.2 Alarm kinds
+
+| Kind | Signals | At the building | Guard | Sources (L1) |
+| --- | --- | --- | --- | --- |
+| Loud | ARC and police | Siren; lockdown while powered | Responds to the source (13.6) | Entry contacts, glass-break, forced secure door, the guard seeing the player |
+| Silent | ARC and police | Nothing | Not told (the ARC does not tip off the site) | Safe seismic sensor, camera (remotely monitored CCTV), guard's pendant on evidence |
+
+Silent means no player cue: no HUD line, no sound, no light, no change in any NPC. The camera beam still turns red when
+it has a line to the player (M1 readability tell): it says "seen", not "reported". The first alarm starts the police
+clock; a later alarm of either kind does not restart it. A loud alarm after a silent one adds the siren and lockdown.
+
+### 13.3 Alarm panel and zones
+
+A real intruder alarm: a panel with zones, set at closing by the manager, a keypad inside the entry route, a code.
+With the night guard inside, the panel is set in perimeter mode: openings and the secure wing, no interior motion
+sensors (those are M7).
+
+| Zone | Device | Mode | Kind | Trips when (panel set, powered, zone not omitted) |
+| --- | --- | --- | --- | --- |
+| Z1 Front door | Door contact | Instant | Loud | The leaf opens, by any means |
+| Z2 Back door | Door contact | Entry route, 30 s delay | Loud | The leaf opens, then no code within 30 s |
+| Z3 Roof hatch | Lid contact | Instant | Loud | The lid opens |
+| Z4 Basement window | Window contact | Instant | Loud | The pane opens |
+| Z5 Shop windows | Acoustic glass-break | Instant | Loud | A pane is smashed |
+| Z6 Secure doors | Access contact on stockroom and strong room doors | Instant | Loud | The door opens while its lock was last opened by a tool (picked or forced) |
+| Z7 Safe | Seismic | Instant after 3 s of drilling | Silent | The drill works on the safe for 3 s in total |
+| Z8 Pendant | Guard's panic pendant | Always active, by radio | Silent | The guard finds evidence (13.6) |
+
+| Rule | Value |
+| --- | --- |
+| Valid opening of a Z6 door | A card of its level, or a keyholder (the guard opens it locked). A pick is not a credential |
+| Set at closing | Every zone is set. A zone that is open at that moment is omitted for the night (the panel force-sets, a common installer setting). Doors are closed by staff; an opening left unlatched by day is ajar (the hatch on its gas struts, the window off its seal) and is omitted |
+| Entry delay | 30 s from the back door opening; the keypad beeps the whole time (audible cue; HUD line "The keypad is beeping") |
+| Keypad | Corridor, west wall by the back door (3.6, 1.4, 13.8). The code unsets every zone except Z8. Silent, instant |
+| Code | 2481. Written on the closing checklist on the staff room board (staff open and close the shop). Read by day from 2.5 m. Day only: the closer takes the checklist with him at closing, so it is not in the building at night (13.13 #13) |
+| Panel power | Mains only on L1: the standby battery is dead and the keypad shows BATTERY FAULT (read from 2.5 m by day). Power off: every zone dead, no siren, no lockdown. L2 has a working battery |
+| Power back | The panel resumes set. Any zone that is open at that moment (door or lid standing open, pane smashed, Z6 door standing open after a tool) trips after 1 s; the back door restarts its 30 s delay instead |
+| Not on the panel | The interior card doors (staff, workshop, office): a small shop does not alarm them |
+
+### 13.4 Lockdown
+
+The panel's lockdown output, on a loud alarm while powered. Every exit stays usable by hand from inside (fire code), so
+lockdown never traps the player in the building; it seals the stock.
+
+| Device | Where (L1) | On lockdown | Without power | Override |
+| --- | --- | --- | --- | --- |
+| Maglock | Stockroom door, strong room door | Holds a shut door at once; an open door when it next shuts | Fails open at once; holds again when power returns while lockdown lasts | Green break-glass on the egress side (stockroom side, strong room side) releases it for the run. Cards and tools do nothing on a held door |
+| Grille | Inside each shop window, between glass and display bed | Drops in 3 s | Stays where it is | None |
+
+A door already open when lockdown starts stays passable until something shuts it (the guard shuts doors behind him).
+
+### 13.5 Police response
+
+Times from the first alarm signal of the night (13.1). Officers use the one sight rule (fov 100, range 15 with torches,
+through glass), walk 1.4 m/s, run 5.0 m/s (a sprinting player is 5.5, one bag 4.8, two bags 4.2), arrest at 1.3 m with a
+clear line, and give up a chase after 4 s without sight, back to their post. They hold every key; a held door stops them.
+
+| Stage | Time | Arrives | Officers | Does |
+| --- | ---: | --- | ---: | --- |
+| 1 | 60 s | Patrol car on the street | 2 | One posts at the front door watching the showroom and the street; one walks the side passage to the alley and posts opposite the back door. Look around +-45 deg |
+| 2 | 150 s | Second car, side street | +2 | Posts at the side passage's street mouth and the alley's east end (light-well grate). Every exit is in some officer's view |
+| 3 | 240 s | Van with the keyholder | +3 | Keyholder unsets the panel; entry team goes in by the front door, sweeps rooms in room-graph order from the showroom, checks every hiding spot in each room (1.5 s each), arrests on sight. Perimeter stays |
+
+| Exit (L1) | Stage 1 view | Stage 2 view |
+| --- | --- | --- |
+| Front door, shop windows | Front post | Front post |
+| Back door | Alley post | Alley post |
+| Roof ladder foot | Alley post (in its sweep) | Alley post |
+| Light-well grate | Not covered | Alley east post |
+| Side passage | Walked once by the alley officer | Street-mouth post |
+
+A parked vehicle on a post's stand (L1: the van planned on the alley bay) moves the officer to the nearest free point
+beside it; he keeps the post's yaw and sweep (M4 qa).
+
+Driving off while an officer sees the player is not an arrest (the van is gone) but the outcome is Identified (13.8).
+Exact posts, sweeps and the "every exit in view at stage 2" check are the level package's (`PolicePost`, ESCAPE audit).
+
+### 13.6 Guards (replaces section 6 from M4)
+
+No omniscience: a guard knows the player's position only through `Sight` or `Noise`, and his last known position (LKP)
+changes only when he perceives the player. Guards, cameras and officers see through glass (shop windows, basement pane).
+
+| State | Enter | Behaviour | Exit |
+| --- | --- | --- | --- |
+| Patrol | Start; give-up without alarm | Route at 1.4 m/s, 3 s look-around per waypoint | Any stimulus below |
+| Investigate | Meter >= 0.4 in sight; noise heard; an open door noticed | To the point at 2.2 m/s, look around 5 s, close the door | Timeout: Patrol. Evidence: Search. Meter 1.0: Chase. The player made out (meter >= 0.4) and lost for 2 s: Search, no alarm |
+| Search | Evidence noticed; chase lost for 2 s; Respond arrived with nothing seen; a partial sighting (meter >= 0.4) lost for 2 s, with no alarm (13.13 #14) | LKP at 2.2 m/s (3.2 in an alarm), look 4 s, then up to 3 rooms nearest by room graph, 4 s look-around at each anchor; a hiding spot only if the LKP is within 2 m of its opening | Sweep done or 60 s (90 vigilant): Patrol, or Post during an alarm. Sight: Chase |
+| Respond | Loud alarm from a sensor | To the sensor at 3.2 m/s | Arrived: Search. Sight: Chase |
+| Chase | Meter 1.0 (raises a loud alarm: his pendant to the panel) | Pursue the LKP at 4.3 m/s, repath 0.25 s; LKP follows the player only while seen | Arrest at 1.3 m with a clear line. 2 s unseen: Search |
+| RestorePower | Power cut, not chasing | Fuse box at 2.2 m/s (3.2 in an alarm), repair 4 s | Power on: previous task |
+| Post | Search gave up during an alarm | Waits inside the front door (5, 0, 1.3) facing the street, to let the police in | Sight: Chase |
+
+| Evidence (a strong sign) | Weak sign |
+| --- | --- |
+| Forced lock, missing loot, smashed pane, open safe | Open door |
+
+| Rule | Value |
+| --- | --- |
+| Report | First evidence: Search and his pendant (silent alarm). Three weak signs in one night count as evidence |
+| Vigilant | After any Search, and from heat 2: detection time x 0.75, give-up 90 s |
+| Silent alarm | He is not told and does not change behaviour |
+
+### 13.7 Hiding
+
+| Rule | Value |
+| --- | --- |
+| Hidden | Feet inside the spot's volume; crouching for a crouch spot |
+| Hide pose | A spot lower than the crouch (desk knee-hole, table: 0.72 m) holds the player in its own posture: crouch at the opening, interact, crawl in (1 m/s); no movement until interact crawls him out to the opening (M4 qa) |
+| Found | The occupant is within reach from the opening: the one who found him there can arrest him (M4 qa) |
+| Concealment | No watcher sees a hidden player unless its eye is within 1.0 m of the spot's opening, or it is checking that spot |
+| Check | Stand at the opening 1.5 s; finds the occupant |
+| Who checks | A guard: only the spot whose opening is within 2 m of his LKP (he saw or heard you go in). Police entry team: every spot in each room it sweeps |
+| Line-of-sight break | Ordinary cover keeps working as before: 1.2 m pieces hide a crouched player (section 3) |
+
+| Spot (L1, level package places) | Room | Stance |
+| --- | --- | --- |
+| Office desk knee-hole | Office | Crouch |
+| Staff locker | Staff room | Stand |
+| Consultation table, cloth to the floor | Consultation | Crouch |
+| Storage racking, bottom shelf | Storage | Crouch |
+| Bins | Alley | Crouch |
+
+None in the showroom (open sales floor), corridor, stairwell or the secure wing: the stock is not where you hide.
+
+### 13.8 Outcome and heat
+
+| Outcome | Condition | Payout (M4) | Heat |
+| --- | --- | --- | ---: |
+| Clean | Drove off with a take, no alarm all night | Take | 0 |
+| Hot | Drove off with a take after an alarm, before Police 1 | Take | +1 |
+| Pursued | Drove off with a take after Police 1, unseen by police | Take | +2 |
+| Identified | Drove off while an officer saw the player | Take | +3 |
+| Empty | Drove off with nothing | 0 | As the row it would be with a take |
+| Arrested | Caught by the guard or an officer | 0 | +3 |
+
+Win is any take greater than 0 (a partial win below the level total); Arrested is the only failure. Payout is the loot
+value until the fence rate exists (M5.01). Heat also rises by day: thrown out +1, a key card missing at closing +1.
+Heat is capped at 5 and carries over a retry: a retry is another night at the same shop.
+
+| Heat at night start | Effect on the night (L1; cross-mission modifiers are M5.06) |
+| ---: | --- |
+| 1 | The closing check covers every opening: nothing unlatched by day survives |
+| 2 | Plus: the night guard starts vigilant (13.6) |
+| 3 | Plus: police stages x 0.75 |
+
+### 13.9 Day theft
+
+| Rule | Value |
+| --- | --- |
+| What | Key cards only. Loot, the code notes and tools stay untouched by day |
+| How | Interact on the card in a staff or secure zone while nobody who reports (staff, day guard, camera) has the player in view |
+| Seen taking it | Thrown out at once (heat +1), the card is put back |
+| At night | The card is in his pocket from the start (`Session.DayCards`); the object is gone |
+| Noticed at closing | A spare card (L1: the staff room counter card) is missed when the manager collects the spares: heat +1, so the closing check covers every opening (13.8) |
+| The card | Stays valid: a card is revoked in the access system by its administrator, the next morning |
+
+The trade: the L1 card saves the staff and workshop doors and the showcase lock from a front or back entry, and costs
+the day preparations of the same visit (an unlatched hatch or window is closed again at closing).
+
+### 13.10 What each obstacle yields to
+
+Classes (`ApproachClass`): force (a forcing tool, accept the damage or the alarm), finesse (pick, timing, avoidance),
+access (a credential got at night: card, code, note), preparation (anything carried over from the day), bypass (go
+around it: another way, the power, the break-glass).
+
+| Obstacle | Force | Finesse | Access | Preparation | Bypass |
+| --- | --- | --- | --- | --- | --- |
+| Entry contact (Z1, Z3, Z4) | Open it and take the alarm | | | Leave it ajar by day (omitted) | Another entry; power cut (from inside) |
+| Back door delay (Z2) | Open it and work 30 s | Reach the keypad in time | | Code read by day | Cut the power inside 30 s |
+| Glass-break (Z5) | Smash and grab inside 3 s | | | | Reach the display from inside |
+| Secure door report (Z6) | Crowbar and take the alarm | Pick while unset or unpowered, shut it before power returns | Guard's card | Code by day | Power cut |
+| Seismic (Z7) | Drill and race the silent clock | | Safe code at night | Safe code by day; alarm code | Power cut |
+| Maglock | | | Break-glass from inside | Prevent the loud alarm | Power cut |
+| Grille | Grab inside 3 s | | | | Power cut before lockdown |
+| Camera (silent) | | Time the sweep | | Sweep known from the day | Power cut |
+| Guard | | Avoid, hide | | Route from the rota | Lure with noise; the power cut sends him to the basement |
+| Police perimeter | | Time a sweep, hide | | Getaway spot out of the posts' view, stage times known | Leave before Police 1 |
+
+| Target (L1) | Value | Force | Finesse | Access | Preparation | Classes |
+| --- | ---: | --- | --- | --- | --- | ---: |
+| Window display piece | 1,500 | Smash from the street; crowbar the showcase | Pick the showcase | Kitchen card on the showcase | Card taken by day | 4 |
+| Cash box (office) | 1,500 | Crowbar the office door | Pick it | Guard's card | | 3 |
+| Watch boxes (stockroom) | 8,000 | Crowbar | Pick | Guard's card | | 3 |
+| Gold bar case (strong room) | 8,000 | Crowbar | Pick | Guard's card | | 3 |
+| Jewellery trays (safe) | 36,000 | Drill | | Code note at night | Code by day | 3 |
+
+A target's class is the class of the method that defeats its innermost barrier (its room door or its container).
+The alarm layer adds preparation and bypass around every one of them; the solver counts only the barrier (M4.13).
+
+### 13.11 L1 security pass (M4.11)
+
+| Item | Decision |
+| --- | --- |
+| Armed entries | All four: front door, back door (entry route), roof hatch, basement window. None is silent without a scouted fact |
+| Silent ways in | Back door plus the code (checklist); back door plus a power cut inside 30 s (fuse box, BATTERY FAULT); hatch or window left ajar by day (omitted) |
+| Panel | Box in the utility beside the fuse box; keypad in the corridor by the back door |
+| Smash-and-grab | One display watch, 1,500, left in the east shop window bed behind laminated glass, a grille and a showcase lock (tier 1, card level 1) |
+| Take | 53,500 + 1,500 = 55,000 |
+| Intel by day | Contacts and readers: from 2.5 m on the frame (lock facts gain "contact" / "card reader, alarmed"). Glass-break sensors and grilles: from the showroom. Keypad: zone list and BATTERY FAULT from 2.5 m. Checklist: code and "checked at closing: front door, back door" from 2.5 m. Seismic sensor: on the safe, secure zone |
+
+### 13.12 Gates (M4.12, M4.13)
+
+Blind: no intel, no plan, the level default start on the street, any loadout within budget. Estimates the QA wave
+measures; the cap is 25% of 55,000 = 13,750.
+
+| Blind run | Alarm | What lockdown leaves | Best take | Share |
+| --- | --- | --- | ---: | ---: |
+| Smash-and-grab from the street | Smash (Z5) | The piece, inside 3 s | 1,500 | 3% |
+| Front door, any tool | Door opens (Z1) | Showroom piece and the office cash box | 3,000 | 5% |
+| Hatch or window, any tool | Lid or pane opens | Same | 3,000 | 5% |
+| Back door, crowbar | First secure door forced, or 30 s | Piece, cash box, watch boxes; the strong room is held | 11,000 | 20% |
+| Back door, crowbar, finds the fuse box blind inside 30 s | Power back (guard repair) with a secure door open | Watch boxes before the repair, then held | about 9,500 | 17% |
+
+Margin 2,750: the cap holds while the stockroom shelf is under 10,250 and the stockroom and strong room are behind
+separate maglocked doors.
+
+| Prepared route | Day | Night | Take |
+| --- | --- | --- | ---: |
+| A Code | Checklist (code), safe code note, rota | Pick the back door, code at the keypad, lift the guard's card or pick the secure doors, safe by code | 55,000 |
+| B Hatch ajar | Unlatch the hatch, safe code note, rota | Hatch in silent, lift the guard's card, card through the secure doors, safe by code | 55,000 |
+| C Power | Fuse box, BATTERY FAULT, safe code note | Back door, fuse box inside 30 s, pick the secure doors and shut them before the guard's repair, safe by code | 55,000 |
+
+### 13.13 For sign-off
+
+| # | Decision | Rejected alternative |
+| --- | --- | --- |
+| 1 | Every L1 entry is armed; the silent ways in all need a scouted fact | One entry left unarmed by the installer (a blind player finds it by luck) |
+| 2 | Power cut disarms the panel because L1's standby battery is dead, a fact on the keypad | Power cut always disarms (real panels run on battery) |
+| 3 | An opening left ajar at closing is omitted from the set (force-set) | Panel refuses to set, staff find the open hatch |
+| 4 | Lockdown seals only the secure wing (maglocks) and the windows (grilles); exits stay openable from inside | Maglocks on the exits (illegal under fire code) |
+| 5 | Camera detection is a silent alarm (remote video monitoring) | Loud (M1) |
+| 6 | Guard: evidence is a silent report, sight is a loud alarm | Three anomalies raise a loud alarm (M2) |
+| 7 | No time-out failure; police stages at 60, 150, 240 s; arrest is the only failure | 45 s timer that fails the run |
+| 8 | Retry keeps heat (another night) | Retry resets heat |
+| 9 | A stolen card is noticed at closing but stays valid | Card revoked at closing |
+| 10 | Panic buttons: the guard's pendant only | Fixed buttons at the till and office (nobody presses them at night) |
+| 11 | Smash-and-grab piece left in the window at night | Windows emptied at closing (real practice), no smash-and-grab loot |
+| 12 | Secure-wing forced door is loud | Silent (catch him in the act); kept loud so lockdown seals the strong room |
+| 13 | The closing checklist is day only: the closer takes it at closing (decided by the integrator in the M4 qa wave, pending the owner). Measured cause: read at night inside the entry delay it gave a blind player a quiet full take | Readable at night by interact |
+| 14 | A player made out partly (meter at least 0.4) and then lost for 2 s starts a search without an alarm, which gives up to Patrol (decided by the integrator in the M4 qa wave, pending the owner). Without it every search came with an alarm and "returns to patrol" was unreachable | Every search ends at Post |
+| 15 | The blind cap (13.12) is measured with the building fully live (guard, cameras, panel, police) and a bot that flees what a player perceives; guard-off runs are reported as the upper bound only (decided by the integrator in the M4 qa wave, pending the owner) | Cap measured on the alarm layer alone |
+
+### 13.14 Measured at the M4 gate (QA wave, 26-11-2026)
+
+Everything live (guard, cameras, panel, police). The test bot flees at first notice of the guard, a chase or a siren.
+
+| Blind run | Take, live | Take, guard off duty (upper bound) |
+| --- | ---: | ---: |
+| Smash and grab | 1,500 (2.7%) | 1,500 |
+| Front door, crowbar or pick | 0 | 3,000 |
+| Back door, crowbar | 0 | 11,000 |
+| Back door, crowbar, fuse box found blind | 0 | 19,000 (34.5%) |
+| Back door, safe code note read at night | 0 | 11,000 |
+
+Best blind run live: 1,500, under the cap of 13,750. Quiet full takes without a day resource in the solver: 0.
+
+| Recovery probe | Outcome | Take |
+| --- | --- | ---: |
+| 1 Front door forced | Got away empty | 0 |
+| 2 Seen by the showroom camera | Got away hot | 1,500 |
+| 3 Stockroom forced, out by break-glass | Got away empty | 0 |
+| 4 Drilling the safe | Got away hot | 8,000 |
+| 5 Chased from the far end of the corridor | Got away hot | 4,000 |
+
+No probe ends in an arrest. What is in the bag when the alarm comes gets out; where the alarm comes first (1, 3), a
+player who runs at first notice leaves with nothing.
+
+| Not measured | Why it matters |
+| --- | --- |
+| A prepared route played from the day visit to a clean getaway with guard and cameras live | The routes are proven in the solver and with staged tests only; lifting the guard's card while he walks may be too hard (#148) |
+| A bolder blind player who hides instead of fleeing | The live cap holds for a timid bot only |
+| Every affordable loadout | Representative ones were run |

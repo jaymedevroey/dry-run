@@ -111,6 +111,7 @@ namespace DryRun.EditorTools
                 var loot = level.Find("Loot").GetComponentsInChildren<Loot>();
 
                 AuditRoute(route, start.position, report, problems);
+                AuditRouteAgainstArmedDoors(level, route, report, problems);
                 var lootRooms = AuditLoot(loot, start.position, roomOf, report, problems);
                 AuditPickups(level, start.position, roomOf, report, problems);
                 var permanent = AuditCameras(cameras, doorways, report, problems);
@@ -124,6 +125,8 @@ namespace DryRun.EditorTools
                 List<Stand> stands = Stands(volumes);
                 AuditObservability(SecurityPoints(level), stands, level, openable, report, problems);
                 AuditVantage(SecurityPoints(level), level, openable, report);
+                AuditGlassSightlines(level, cameras, spawn, report, problems);
+                problems.AddRange(EscapeAudit.Run(level, report));
             }
             finally
             {
@@ -164,6 +167,40 @@ namespace DryRun.EditorTools
             }
 
             report.Add($"  loop {total:0.0} m, {total / 1.4f:0} s walking plus dwell");
+            report.Add("");
+        }
+
+        // M4: the night guard must never open a perimeter door that is on a set zone (Z1 to Z4): he would trip the
+        // alarm himself. His legs are walked on the NavMesh, which runs through doors, so every door a leg passes is one
+        // he opens.
+        static void AuditRouteAgainstArmedDoors(Transform level, Vector3[] route, List<string> report, List<string> problems)
+        {
+            var armed = new Dictionary<string, string>();
+            foreach (Sensor sensor in level.GetComponentsInChildren<Sensor>(true))
+                if (sensor.kind == SensorKind.Contact && sensor.door != null) armed[sensor.door.name] = sensor.zone;
+            report.Add("GUARD ROUTE AND ARMED DOORS (contact zones: " + string.Join(", ", System.Linq.Enumerable.Select(armed, kv => $"{kv.Key} {kv.Value}")) + ")");
+            for (int i = 0; i < route.Length; i++)
+            {
+                List<string> doors = EscapeAudit.DoorsOnWalk(level, route[i], route[(i + 1) % route.Length]);
+                if (doors == null) continue;
+                report.Add($"  leg {i} to {(i + 1) % route.Length}: {(doors.Count > 0 ? string.Join(", ", doors) : "no door")}");
+                foreach (string door in doors)
+                    if (armed.TryGetValue(door, out string zone))
+                        problems.Add($"Guard leg {i} opens the {door}, which is on alarm zone {zone}");
+            }
+
+            // RestorePower: from any waypoint to the fuse box.
+            HeistState state = level.GetComponentInChildren<HeistState>(true);
+            for (int i = 0; state != null && i < route.Length; i++)
+            {
+                List<string> doors = EscapeAudit.DoorsOnWalk(level, route[i], state.fuseBoxStand);
+                if (doors == null) { problems.Add($"Guard: no walk from waypoint {i} to the fuse box"); continue; }
+                report.Add($"  waypoint {i} to the fuse box: {(doors.Count > 0 ? string.Join(", ", doors) : "no door")}");
+                foreach (string door in doors)
+                    if (armed.TryGetValue(door, out string zone))
+                        problems.Add($"Guard: the walk from waypoint {i} to the fuse box opens the {door}, on alarm zone {zone}");
+            }
+
             report.Add("");
         }
 
@@ -209,8 +246,8 @@ namespace DryRun.EditorTools
                 Vector3 target = body.ClosestPoint(eye);
                 float distance = Vector3.Distance(eye, target);
                 if (distance > Reach) continue;
-                if (!Physics.Raycast(eye, (target - eye).normalized, out RaycastHit ray, Reach, Sight.Mask,
-                        QueryTriggerInteraction.Collide) || ray.collider != body) continue;
+                // A door in the way (a showcase door) is one the player opens: the first thing that is no door must be it.
+                if (FirstSolid(eye, (target - eye).normalized, Reach) != body) continue;
 
                 standable++;
                 if (distance < best)
@@ -224,6 +261,15 @@ namespace DryRun.EditorTools
                 path.status == NavMeshPathStatus.PathComplete;
             if (!reachable) problems.Add($"{kind} {label} in {room} at {Fmt(b.center)} cannot be reached: no walkable NavMesh point within {Reach} m with a clear line");
             report.Add($"  {label}{(extra.Length > 0 ? " " + extra : "")} in {room} at {Fmt(b.center)}: supported={supported} standingPoints={standable} closest={(standable > 0 ? best.ToString("0.00") : "n/a")} m");
+        }
+
+        static Collider FirstSolid(Vector3 from, Vector3 direction, float distance)
+        {
+            RaycastHit[] hits = Physics.RaycastAll(from, direction, distance, Sight.Mask, QueryTriggerInteraction.Collide);
+            Array.Sort(hits, (p, q) => p.distance.CompareTo(q.distance));
+            foreach (RaycastHit hit in hits)
+                if (hit.collider.GetComponentInParent<Door>() == null) return hit.collider;
+            return null;
         }
 
         // Key cards, the code note, the safe and the guard's belt card: reachable, supported, set up to be found.
@@ -464,11 +510,12 @@ namespace DryRun.EditorTools
             return Visible(eye, forward, fov, chest, ignore) || Visible(eye, forward, fov, head, ignore);
         }
 
+        // The watchers' own mask (Sight.WatcherMask): glass does not block a camera's or a person's eye.
         static bool Visible(Vector3 eye, Vector3 forward, float fov, Vector3 point, Collider ignore)
         {
             if (Vector3.Angle(forward, point - eye) > fov * 0.5f) return false;
             Vector3 d = point - eye;
-            foreach (RaycastHit hit in Physics.RaycastAll(eye, d.normalized, d.magnitude, Sight.Mask, QueryTriggerInteraction.Ignore))
+            foreach (RaycastHit hit in Physics.RaycastAll(eye, d.normalized, d.magnitude, Sight.WatcherMask, QueryTriggerInteraction.Ignore))
                 if (hit.collider != ignore && hit.collider.GetComponentInParent<Door>() == null) return false;
             return true;
         }
@@ -771,6 +818,17 @@ namespace DryRun.EditorTools
             foreach (GetawaySpot spot in level.GetComponentsInChildren<GetawaySpot>(true))
                 points.Add(new AuditPoint { name = "Getaway " + spot.name, kind = "getaway", focus = spot.vanPosition + Vector3.up * 0.05f, range = SubjectRange, mustBeLegitimate = true });
 
+            // M4.11, M4.08: the alarm devices, the closing checklist, the maglocks and the hiding spots, as their
+            // IntelSubjects have them (focus and range), so the audit checks exactly what the Observer looks for.
+            foreach (IntelSubject subject in level.GetComponentsInChildren<IntelSubject>(true))
+            {
+                bool checklist = subject.kind == IntelKind.Note && subject.GetComponent<AlarmCodeNote>() != null;
+                if (!checklist && subject.kind != IntelKind.Sensor && subject.kind != IntelKind.Panel &&
+                    subject.kind != IntelKind.Maglock && subject.kind != IntelKind.HidingSpot) continue;
+                string kind = checklist ? "checklist" : subject.kind == IntelKind.HidingSpot ? "hiding spot" : subject.kind.ToString().ToLowerInvariant();
+                points.Add(new AuditPoint { name = subject.label, kind = kind, focus = subject.Focus, own = subject.GetComponent<Collider>(), range = subject.Range });
+            }
+
             return points;
         }
 
@@ -812,7 +870,8 @@ namespace DryRun.EditorTools
                 if (opening.IntersectRay(ray, out float enter) && enter <= d.magnitude) return false;
             }
 
-            foreach (RaycastHit hit in Physics.RaycastAll(eye, d.normalized, d.magnitude, Sight.Mask, QueryTriggerInteraction.Ignore))
+            // The scouting player sees through glass (Observer), so the audit does too.
+            foreach (RaycastHit hit in Physics.RaycastAll(eye, d.normalized, d.magnitude, Sight.ThroughGlassMask, QueryTriggerInteraction.Ignore))
             {
                 if (hit.collider == own) continue;
                 Door door = hit.collider.GetComponentInParent<Door>();
@@ -950,6 +1009,107 @@ namespace DryRun.EditorTools
             }
 
             report.Add("");
+        }
+
+        // M4.11: once cameras see through glass (M4.15), no camera may see the night spawn or the street walk to any
+        // entry through a shop window. Doors are shut at night, so a leaf blocks here. Also lists, per camera, every
+        // outside stand point it sees through glass at some angle of its sweep.
+        static void AuditGlassSightlines(Transform level, SecurityCamera[] cameras, Vector3 spawn, List<string> report, List<string> problems)
+        {
+            report.Add($"GLASS SIGHTLINES (cameras through glass, M4.15; standing chest {Standing} m or eye {EyeHeight} m; doors shut; {Phases} sweep angles)");
+            var walk = new List<(string entry, Vector3 at)> { ("night spawn", spawn) };
+            Vector3 passage = V(10.85f, 0f, 7f);
+            foreach (RoomVolume v in level.Find("Rooms").GetComponentsInChildren<RoomVolume>(true))
+                if (v.roomName == "Side Passage") passage = v.anchor;
+            var path = new NavMeshPath();
+            foreach (EntryPoint entry in level.GetComponentsInChildren<EntryPoint>(true))
+            {
+                bool alley = entry.spawn.z > 7f;
+                var legs = alley ? new[] { spawn, passage, entry.spawn } : new[] { spawn, entry.spawn };
+                for (int i = 1; i < legs.Length; i++)
+                {
+                    NavMesh.SamplePosition(legs[i - 1], out NavMeshHit a, 1f, NavMesh.AllAreas);
+                    NavMesh.SamplePosition(legs[i], out NavMeshHit b, 1f, NavMesh.AllAreas);
+                    if (!NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete)
+                    {
+                        problems.Add($"Glass sightlines: no street walk to the {entry.name} entry");
+                        continue;
+                    }
+
+                    for (int c = 1; c < path.corners.Length; c++)
+                    {
+                        Vector3 from = path.corners[c - 1], to = path.corners[c];
+                        int steps = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(from, to) / Cell));
+                        for (int k = 0; k <= steps; k++) walk.Add((entry.name, Vector3.Lerp(from, to, k / (float)steps)));
+                    }
+                }
+            }
+
+            foreach (SecurityCamera cam in cameras)
+            {
+                var seenWalk = new List<string>();
+                foreach (var w in walk)
+                    if (CameraSeesThroughGlass(cam, w.at, out _)) seenWalk.Add($"{w.entry} {Fmt(w.at)}");
+                report.Add($"  {cam.name}: street walk points seen {seenWalk.Count} of {walk.Count}");
+                foreach (string p in seenWalk)
+                {
+                    report.Add("    SEEN " + p);
+                    problems.Add($"Glass sightlines: {cam.name} sees the street walk at {p} through glass");
+                }
+
+                var windows = new SortedDictionary<string, int>();
+                int outsideSeen = 0;
+                for (float x = -8f; x <= 18f; x += 0.5f)
+                for (float z = -8f; z <= 18.3f; z += 0.5f)
+                {
+                    var feet = V(x, 0f, z);
+                    if (Vector3.Distance(feet, cam.head.position) > cam.range + 1f) continue;
+                    if (!NavMesh.SamplePosition(feet, out NavMeshHit hit, 0.2f, NavMesh.AllAreas)) continue;
+                    RoomVolume room = null;
+                    foreach (RoomVolume v in level.Find("Rooms").GetComponentsInChildren<RoomVolume>(true))
+                        if (v.bounds.Contains(hit.position + Vector3.up * 0.5f)) { room = v; break; }
+                    if (room == null || (room.roomName != "Street" && room.roomName != "Side Passage" && room.roomName != "Alley")) continue;
+                    if (!CameraSeesThroughGlass(cam, hit.position, out string through)) continue;
+                    outsideSeen++;
+                    windows.TryGetValue(through ?? "open air", out int n);
+                    windows[through ?? "open air"] = n + 1;
+                }
+
+                report.Add($"  {cam.name}: outside points seen (0.5 m grid) {outsideSeen}" +
+                    (windows.Count > 0 ? " through " + string.Join(", ", System.Linq.Enumerable.Select(windows, kv => $"{kv.Key} {kv.Value}")) : ""));
+            }
+
+            report.Add("");
+        }
+
+        static bool CameraSeesThroughGlass(SecurityCamera cam, Vector3 feet, out string through)
+        {
+            through = null;
+            Vector3 eye = cam.head.position;
+            foreach (Vector3 target in new[] { feet + Vector3.up * Standing, feet + Vector3.up * EyeHeight })
+            {
+                if (Vector3.Distance(eye, feet + Vector3.up * Standing) > cam.range) return false;
+                Vector3 d = target - eye;
+                bool clear = true;
+                string glass = null;
+                foreach (RaycastHit hit in Physics.RaycastAll(eye, d.normalized, d.magnitude, Sight.Mask, QueryTriggerInteraction.Ignore))
+                {
+                    if (hit.collider.gameObject.layer == Sight.GlassLayer) { glass = hit.collider.name; continue; }
+                    clear = false;
+                    break;
+                }
+
+                if (!clear) continue;
+                for (int p = 0; p < Phases; p++)
+                {
+                    Vector3 forward = Quaternion.Euler(cam.pitch, cam.baseYaw + Mathf.Sin(p * 2f * Mathf.PI / Phases) * cam.sweep, 0f) * Vector3.forward;
+                    if (Vector3.Angle(forward, d) > cam.fov * 0.5f) continue;
+                    through = glass;
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         static string Fmt(Vector3 v) => $"({v.x:0.00}, {v.y:0.00}, {v.z:0.00})";

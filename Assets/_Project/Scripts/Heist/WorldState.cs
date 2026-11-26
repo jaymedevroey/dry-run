@@ -4,11 +4,12 @@ using UnityEngine;
 
 namespace DryRun.Heist
 {
-    // Scene-level registry of things a guard can find wrong: doors left open, loot spots that were emptied and
-    // locks that were forced. Each anomaly is reported once; a door that changes state again is armed again.
+    // Scene-level registry of things a guard can find wrong (GDD 13.6). Evidence, a strong sign: a forced lock, an
+    // emptied loot spot, a smashed pane, an open safe. A weak sign: a door left open. Each anomaly is noticed once; a
+    // door that changes state again is armed again. What a guard does about it is the guard's call.
     public sealed class WorldState : MonoBehaviour
     {
-        public enum Kind { OpenDoor, MissingLoot, ForcedLock }
+        public enum Kind { OpenDoor, MissingLoot, ForcedLock, SmashedPane, OpenSafe }
 
         public readonly struct Anomaly
         {
@@ -24,7 +25,6 @@ namespace DryRun.Heist
             }
         }
 
-        public const int AlarmThreshold = 3;
         public const string AlarmReason = "The guard found signs of a break-in.";
         const float RefreshSeconds = 0.5f;
 
@@ -33,12 +33,20 @@ namespace DryRun.Heist
         // Anomalies noticed so far, over all guards. A re-armed door that is noticed again counts again.
         public int NoticedCount { get; private set; }
 
+        // Weak signs (open doors) noticed so far tonight, over all guards. EscalationRules.OpenDoorsForReport of them
+        // count as evidence.
+        public int WeakSigns { get; private set; }
+
+        public static bool IsEvidence(Kind kind) => kind != Kind.OpenDoor;
+
         sealed class Tracked
         {
             public Kind kind;
             public Door door;
             public Loot loot;
             public Lock latch;
+            public GlassPane pane;
+            public Safe safe;
             public Vector3 anchor;
             public bool noticed;
             public bool aiHeld;
@@ -74,6 +82,8 @@ namespace DryRun.Heist
             foreach (Door door in FindObjectsByType<Door>()) Register(door);
             foreach (Loot loot in FindObjectsByType<Loot>()) Register(loot);
             foreach (Lock latch in FindObjectsByType<Lock>()) Register(latch);
+            foreach (GlassPane pane in FindObjectsByType<GlassPane>()) Register(pane);
+            foreach (Safe safe in FindObjectsByType<Safe>()) Register(safe);
         }
 
         public void Register(Door door)
@@ -93,10 +103,23 @@ namespace DryRun.Heist
             Add(loot, new Tracked { kind = Kind.MissingLoot, loot = loot, anchor = anchor });
         }
 
+        // A safe's own lock is not tracked: the open safe is the sign, however it was opened.
         public void Register(Lock latch)
         {
-            if (latch == null || lookup.ContainsKey(latch)) return;
+            if (latch == null || lookup.ContainsKey(latch) || latch.GetComponent<Safe>() != null) return;
             Add(latch, new Tracked { kind = Kind.ForcedLock, latch = latch });
+        }
+
+        public void Register(GlassPane pane)
+        {
+            if (pane == null || lookup.ContainsKey(pane)) return;
+            Add(pane, new Tracked { kind = Kind.SmashedPane, pane = pane });
+        }
+
+        public void Register(Safe safe)
+        {
+            if (safe == null || lookup.ContainsKey(safe)) return;
+            Add(safe, new Tracked { kind = Kind.OpenSafe, safe = safe });
         }
 
         // A door a guard opened on its own route is never an anomaly while it is held open.
@@ -125,8 +148,8 @@ namespace DryRun.Heist
 
             best.noticed = true;
             NoticedCount++;
+            if (!IsEvidence(best.kind)) WeakSigns++;
             anomaly = new Anomaly(best.kind, Anchor(best), DoorOf(best));
-            if (NoticedCount >= AlarmThreshold && HeistState.Instance != null) HeistState.Instance.RaiseAlarm(AlarmReason);
             return true;
         }
 
@@ -155,6 +178,10 @@ namespace DryRun.Heist
                     bool missing = t.loot == null || !t.loot.gameObject.activeInHierarchy;
                     if (!missing) t.noticed = false;
                     return missing;
+                case Kind.SmashedPane:
+                    return t.pane != null && t.pane.Broken;
+                case Kind.OpenSafe:
+                    return t.safe != null && t.safe.IsOpen;
                 default:
                     return t.latch != null && t.latch.WasForced;
             }
@@ -169,6 +196,7 @@ namespace DryRun.Heist
         static Vector3 Anchor(Tracked t)
         {
             if (t.kind == Kind.MissingLoot) return t.anchor;
+            if (t.kind == Kind.SmashedPane || t.kind == Kind.OpenSafe) return BodyCentre(t);
             Door door = DoorOf(t);
             if (door != null) return door.DoorwayCenter;
             if (t.latch == null) return t.anchor;
@@ -176,14 +204,30 @@ namespace DryRun.Heist
             return collider != null ? collider.bounds.center : t.latch.transform.position;
         }
 
+        static Collider Body(Tracked t)
+        {
+            if (t.pane != null) return t.pane.pane != null ? t.pane.pane : t.pane.GetComponentInChildren<Collider>();
+            if (t.safe != null) return t.safe.GetComponentInChildren<Collider>();
+            return t.latch != null ? t.latch.GetComponentInChildren<Collider>() : null;
+        }
+
+        static Vector3 BodyCentre(Tracked t)
+        {
+            Collider collider = Body(t);
+            if (collider != null && collider.enabled) return collider.bounds.center;
+            Component owner = t.pane != null ? t.pane : t.safe;
+            return owner != null ? owner.transform.position : t.anchor;
+        }
+
         // Look at the face turned to the guard, a hand's width in front of it, so the object never blocks its own sight.
         static Vector3 ViewPoint(Tracked t, Vector3 eye)
         {
             Vector3 point = Anchor(t);
-            if (t.kind == Kind.ForcedLock && DoorOf(t) == null)
+            bool body = t.kind == Kind.SmashedPane || t.kind == Kind.OpenSafe || (t.kind == Kind.ForcedLock && DoorOf(t) == null);
+            if (body)
             {
-                Collider collider = t.latch.GetComponentInChildren<Collider>();
-                if (collider != null) point = collider.ClosestPoint(eye);
+                Collider collider = Body(t);
+                if (collider != null && collider.enabled) point = collider.ClosestPoint(eye);
             }
 
             Vector3 toEye = eye - point;

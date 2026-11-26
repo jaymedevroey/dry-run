@@ -40,7 +40,8 @@ namespace DryRun.Tests
             // Control: the comparison covers the whole building, not an empty list.
             var kinds = day.Values.Select(r => r.kind).Distinct().ToList();
             foreach (IntelKind kind in new[] { IntelKind.Room, IntelKind.Door, IntelKind.Camera, IntelKind.Guard, IntelKind.Loot,
-                         IntelKind.Safe, IntelKind.KeyCard, IntelKind.FuseBox, IntelKind.Note })
+                         IntelKind.Safe, IntelKind.KeyCard, IntelKind.FuseBox, IntelKind.Note,
+                         IntelKind.Sensor, IntelKind.Panel, IntelKind.Maglock, IntelKind.HidingSpot })
                 CollectionAssert.Contains(kinds, kind, "No " + kind + " subject in the built level");
             TestContext.WriteLine($"{day.Count} records compared, kinds: {string.Join(", ", kinds)}");
         }
@@ -81,6 +82,10 @@ namespace DryRun.Tests
                          "Security/Guard", "Security/Guard/Belt Card",
                          "Loot/gold bar case", "Loot/watch box", "Loot/watch box #2", "Loot/cash box",
                          "Ground/Props/Safe", "Pickups/Key Card L1", "Pickups/Safe Code Note", "Basement/Props/Fuse Box",
+                         // M4.11, M4.08
+                         "Loot/display watch", "Ground/Props/Window East/Showcase East", "Security/Alarm/Keypad",
+                         "Security/Alarm/Closing Checklist", "Security/Alarm/Alarm Panel", "Security/Alarm/Front Door Contact",
+                         "Security/Alarm/Safe Seismic Detector", "Doors/Stockroom Door/Maglock", "Hiding Spots/Bins",
                      })
                 CollectionAssert.Contains(ids, id, "Missing subject " + id);
 

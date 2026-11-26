@@ -26,6 +26,13 @@ namespace DryRun.Tests
             yield return null;
         }
 
+        // M4 contract: unsets every alarm panel in the scene, for suites that test something other than the alarm.
+        public static void DisarmAlarm()
+        {
+            foreach (AlarmPanel panel in Object.FindObjectsByType<AlarmPanel>(FindObjectsInactive.Include))
+                panel.ForceDisarm();
+        }
+
         // Unlocks every Lock in the scene without forcing it, and opens each safe through its own interaction
         // with the code known, so loot inside is active. `openSafes: false` leaves safes closed.
         public static void UnlockAll(bool openSafes = true)

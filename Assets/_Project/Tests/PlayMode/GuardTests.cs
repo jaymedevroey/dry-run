@@ -24,7 +24,8 @@ namespace DryRun.Tests
             SceneManager.LoadScene("Jeweller");
             yield return null;
             yield return null;
-            TestWorld.UnlockAll();
+            TestWorld.UnlockAll(false);
+            TestWorld.DisarmAlarm();
             bot = new Bot(GameObject.Find("Player").GetComponent<FirstPersonController>());
             heist = HeistState.Instance;
             guard = GameObject.Find("Level/Security/Guard").GetComponent<Guard>();
@@ -72,6 +73,10 @@ namespace DryRun.Tests
 
             Assert.AreEqual(HeistState.Phase.Alarm, heist.Current, $"Meter {guard.Meter:0.00}, guard {guard.Current}");
             Assert.AreEqual("The guard saw you.", heist.AlarmReason);
+            Assert.AreEqual(AlarmKind.Loud, heist.Kind, "Sight is a loud alarm: his pendant to the panel");
+            Assert.IsTrue(heist.AlarmSource.HasValue);
+            Assert.Less(Flat(heist.AlarmSource.Value, bot.Player.transform.position), 0.5f, "The source is where he saw the player");
+            Assert.AreEqual(Guard.State.Chase, guard.Current);
         }
 
         [UnityTest]
@@ -168,24 +173,48 @@ namespace DryRun.Tests
             }
         }
 
+        // The alarm does not tell him where the player is: he goes to the source, sees the player on the way, chases.
         [UnityTest]
-        public IEnumerator Guard_Chases_And_Catches_A_Standing_Player_After_The_Alarm()
+        public IEnumerator Guard_Responds_To_A_Loud_Alarm_Then_Sees_Chases_And_Catches_The_Player()
         {
             yield return Place(new Vector3(8.5f, 0.02f, 5.5f), 0f);
-            heist.RaiseAlarm("test");
+            heist.RaiseAlarm(AlarmKind.Loud, "test sensor", new Vector3(8f, 0f, 4.8f));
+            yield return null;
+            Assert.AreEqual(Guard.State.Respond, guard.Current);
 
             float elapsed = 0f;
+            bool chased = false;
             while (heist.Current == HeistState.Phase.Alarm && elapsed < 30f)
             {
                 elapsed += Time.deltaTime;
+                chased |= guard.Current == Guard.State.Chase;
+                if (!chased) Assert.Less(guard.Meter, 1f);
                 yield return null;
             }
 
+            Assert.IsTrue(chased, "He must have seen and chased the player");
             Assert.AreEqual(Guard.State.Chase, guard.Current);
             Assert.AreEqual(HeistState.Phase.Ended, heist.Current, $"Not caught after {elapsed:0}s, guard at {guard.transform.position}");
             Assert.IsFalse(heist.Won);
             Assert.AreEqual("The guard caught you.", heist.Outcome);
             Assert.Less(Flat(guard.transform.position, bot.Player.transform.position), 1.5f);
+        }
+
+        // Before any sighting a loud alarm sends him to the source; the player standing elsewhere is not where he goes.
+        [UnityTest]
+        public IEnumerator Loud_Alarm_Does_Not_Tell_The_Guard_Where_The_Player_Is()
+        {
+            yield return Place(new Vector3(1.7f, 0.02f, 13.3f), 0f);
+            Vector3 source = new Vector3(4.4f, 0f, 13.2f);
+            heist.RaiseAlarm(AlarmKind.Loud, "test sensor", source);
+            for (float t = 0f; t < 2.5f; t += Time.deltaTime)
+            {
+                yield return null;
+                Assert.AreEqual(Guard.State.Respond, guard.Current);
+                Assert.Less(Flat(guard.GetComponent<UnityEngine.AI.NavMeshAgent>().destination, source), 1f, "He is heading somewhere else");
+            }
+
+            Assert.IsFalse(guard.LastKnown.HasValue, "No sighting, no last known position");
         }
 
         IEnumerator Place(Vector3 position, float yaw)

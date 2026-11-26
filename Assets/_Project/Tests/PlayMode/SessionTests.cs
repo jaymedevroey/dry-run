@@ -110,7 +110,7 @@ namespace DryRun.Tests
             heist.RaiseAlarm("test");
             yield return null;
             Assert.AreEqual(HeistState.Phase.Stealth, heist.Current, "Nothing raises an alarm by day");
-            Assert.AreEqual(0f, heist.PoliceTimer);
+            AssertNoPolice(heist);
         }
 
         [UnityTest]
@@ -144,7 +144,15 @@ namespace DryRun.Tests
             Assert.Less(Vector3.Distance(start, player.transform.position), 0.05f, "The player does not move in the Planning phase");
             heist.RaiseAlarm("test");
             Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
-            Assert.AreEqual(0f, heist.PoliceTimer);
+            AssertNoPolice(heist);
+        }
+
+        // GDD 13.5: the police exist only at night; by day and at the plan board nothing of them runs.
+        static void AssertNoPolice(HeistState heist)
+        {
+            Assert.IsNull(heist.Police, "No PoliceResponse outside the night");
+            Assert.IsNull(UnityEngine.Object.FindAnyObjectByType<PoliceResponse>(FindObjectsInactive.Include));
+            Assert.AreEqual(AlertLevel.Unaware, heist.Alert);
         }
 
         // M3.02 cameras by day

@@ -1,3 +1,4 @@
+using System;
 using DryRun.Player;
 using UnityEngine;
 
@@ -11,6 +12,9 @@ namespace DryRun.Heist
         public GameObject[] contents;
 
         public bool IsOpen { get; private set; }
+
+        // M4 contract. Fires every frame the drill works on it, with the frame's seconds; a seismic sensor listens.
+        public event Action<Safe, float> Worked;
 
         readonly LockHold hold = new LockHold();
         Lock safeLock;
@@ -44,8 +48,11 @@ namespace DryRun.Heist
             return LockHold.CanHold(safeLock, by, out seconds, out prompt);
         }
 
-        public void HoldTick(FirstPersonController by, float progress) =>
+        public void HoldTick(FirstPersonController by, float progress)
+        {
             hold.Tick(safeLock, transform.position, by, progress, Time.deltaTime);
+            Worked?.Invoke(this, Time.deltaTime);
+        }
 
         public void HoldComplete(FirstPersonController by)
         {
@@ -56,7 +63,7 @@ namespace DryRun.Heist
         void Open(bool forced)
         {
             IsOpen = true;
-            safeLock.Unlock(forced);
+            safeLock.Unlock(forced, forced ? LockOpener.Tool : LockOpener.Code);
             SetContents(true);
         }
 

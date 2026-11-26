@@ -22,6 +22,8 @@ Load with ToolSearch: `select:mcp__remote-devices__device_bash,mcp__remote-devic
 
 - `device_bash`: Linux shell, repos mounted at `$HOME/mnt/repos/`; your worktree is `$HOME/mnt/repos/dry-run-wt/<wt>`.
   Read and edit files here (python read-modify-write, heredocs with a quoted `'EOF'`). No `rm`, no git (lock files).
+  The Linux `$HOME` is shared with every other session and keeps their scratch folders: use one folder of your own,
+  `$HOME/<wt>-scratch`, and never copy from another.
 - `Windows-MCP__PowerShell` with `timeout: 130`: git, gh, compile check, Unity. A call must return within about
   130 s, so long jobs are started and polled (the `Unity` helper below waits up to 100 s, then returns).
 - To look at an image: `device_stage_files` with its Windows path, then `Read` the returned `stagedPath`.
@@ -52,6 +54,10 @@ Unity "-runTests -testPlatform PlayMode -testResults $wt\results.xml -logFile $w
 $x.SelectNodes('//test-case[@result="Failed"]') | % { "--- " + $_.name; $_.failure.message.'#cdata-section' }
 # no results.xml: look for 'error CS' in test.log
 ```
+
+A worktree whose `Library` was copied in can be corrupt: nearly every test fails with "No room volume" or "The referenced
+script (Unknown) on this Behaviour is missing", and a rebuilt scene holds `m_Script: {fileID: N}` with no guid. Move
+`Library` aside (Unity closed) and let Unity rebuild it on the next run; then rebuild the level.
 
 Snapshots: `Unity "-quit -executeMethod DryRun.EditorTools.LevelSnapshot.Capture -logFile $wt\snap.log"`, output in `Builds\Snapshots`.
 A level change needs a rebuild before tests see it. Runtime-only changes do not.

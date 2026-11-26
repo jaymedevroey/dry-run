@@ -70,9 +70,14 @@ namespace DryRun.Tests
         public IEnumerator Scene_Is_Wired_For_The_Heist()
         {
             Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
-            Assert.AreEqual(45f, heist.policeSeconds, "GDD section 7: police timer is 45 s");
-            Assert.AreEqual(53500, heist.lootTotal, "GDD section 11: L1 take is 53,500");
-            Assert.AreEqual(7, LootItems().Count);
+            // M4: the police are the stage clock on the HeistState object, not a timer (GDD 13.5).
+            PoliceResponse police = heist.GetComponent<PoliceResponse>();
+            Assert.IsNotNull(police, "PoliceResponse must sit on the HeistState object at night");
+            Assert.AreSame(police, heist.Police);
+            Assert.AreEqual(0, police.Stage, "No officers before an alarm");
+            Assert.AreEqual(55000, heist.lootTotal, "GDD 13.11: L1 take is 53,500 + the 1,500 window piece = 55,000");
+            Assert.AreEqual(8, LootItems().Count);
+            Assert.IsNotNull(LootItems().Find(l => l.label == "display watch" && l.value == 1500), "The window display watch");
             int sum = 0;
             foreach (Loot loot in LootItems()) sum += loot.value;
             Assert.AreEqual(heist.lootTotal, sum);
@@ -101,6 +106,10 @@ namespace DryRun.Tests
 
             Assert.AreEqual(HeistState.Phase.Alarm, heist.Current);
             Assert.AreEqual("A camera saw you.", heist.AlarmReason);
+            Assert.AreEqual(AlarmKind.Silent, heist.Kind, "Remotely monitored CCTV: a silent alarm (GDD 13.2)");
+            Assert.IsTrue(heist.AlarmSource.HasValue);
+            Assert.Less(Vector3.Distance(heist.AlarmSource.Value, camera.head.position), 0.01f, "The source is the camera head");
+            Assert.IsFalse(heist.LockdownEngaged, "A silent alarm never locks down");
             Assert.GreaterOrEqual(camera.Meter, 0.99f);
             foreach (string name in new[] { "Camera Corridor", "Camera Strong Room" })
                 Assert.AreEqual(0f, Camera(name).Meter, name + " saw a player it has no line to");
@@ -150,7 +159,7 @@ namespace DryRun.Tests
             // Take the wall away and the same position is seen.
             Vector3 chest = hidden + Vector3.up * 0.95f;
             int removed = 0;
-            while (Physics.Linecast(camera.head.position, chest, out RaycastHit hit, Sight.Mask, QueryTriggerInteraction.Ignore))
+            while (Physics.Linecast(camera.head.position, chest, out RaycastHit hit, Sight.WatcherMask, QueryTriggerInteraction.Ignore))
             {
                 Assert.Less(removed, 4, "Too many obstacles in the way");
                 hit.collider.enabled = false;
@@ -165,21 +174,35 @@ namespace DryRun.Tests
         // M1.05 heist state
 
         [UnityTest]
-        public IEnumerator Alarm_Starts_The_Police_Timer_And_Expiry_Fails_The_Run()
+        public IEnumerator Alarm_Starts_The_Police_Stages_And_Only_An_Arrest_Ends_The_Run()
         {
             DisableGuard();
-            heist.policeSeconds = 4f;
+            PoliceFixture.EnsurePosts();
+            PoliceResponse police = heist.Police;
+            Assert.IsNotNull(police, "GDD 13.5: the night has a PoliceResponse on the HeistState object");
             yield return Place(ShowroomCone, 0f);
             yield return WaitUntil(() => heist.Current == HeistState.Phase.Alarm, 12f, "the alarm");
+            Assert.Less(police.SinceAlarm, 0.5f, "The camera's alarm starts the police clock");
+            Assert.That(police.PoliceTimer, Is.InRange(59f, 60f), "Seconds to the first car");
+            yield return Place(new Vector3(2.4f, 0.02f, 13.3f), 0f);
 
-            Assert.LessOrEqual(heist.PoliceTimer, 4f);
-            Assert.Greater(heist.PoliceTimer, 3f);
-            float started = heist.PoliceTimer;
-            yield return bot.Wait(1f);
-            Assert.Less(heist.PoliceTimer, started - 0.9f, "The police timer must count down");
+            yield return WaitUntil(() => police.SinceAlarm >= 46f, 50f, "46 s after the alarm");
+            Assert.AreEqual(HeistState.Phase.Alarm, heist.Current, "GDD 13.13 #7: no timer ends the run (the M1 45 s)");
+            Assert.AreEqual(0, police.Stage);
+
+            yield return WaitUntil(() => police.Stage == 1, 15f, "police stage 1");
+            Assert.That(police.SinceAlarm, Is.InRange(60f, 60.05f), "Stage 1 at 60 s");
+            Assert.AreEqual(HeistState.Phase.Alarm, heist.Current, "Stage 1 arriving does not end the run");
+
+            PolicePost post = PoliceFixture.FrontPost();
+            PoliceOfficer officer = null;
+            yield return WaitUntil(() => (officer = PoliceFixture.OfficerAt(post)) != null &&
+                officer.Current == PoliceOfficer.State.Watch, 60f, "the front officer at his post");
             Assert.AreEqual(HeistState.Phase.Alarm, heist.Current);
 
-            yield return WaitUntil(() => heist.Current == HeistState.Phase.Ended, 5f, "the police");
+            // The player walks out of the front door into the officer's view: only now does the night end.
+            yield return Place(new Vector3(5f, 0.02f, -0.6f), 180f);
+            yield return WaitUntil(() => heist.Current == HeistState.Phase.Ended, 10f, "the arrest");
             Assert.IsFalse(heist.Won);
             StringAssert.Contains("police", heist.Outcome);
             Assert.IsTrue(bot.Player.Frozen);
@@ -195,11 +218,16 @@ namespace DryRun.Tests
             Assert.AreEqual(12000, heist.Loot);
 
             yield return WaitUntil(() => heist.Current == HeistState.Phase.Alarm, 12f, "the alarm");
+            Assert.AreEqual(0, Session.Heat, "Control: heat is added when the night ends, not at the alarm");
             yield return Place(VanStand, 0f);
             yield return bot.Interact(Van());
 
             Assert.AreEqual(HeistState.Phase.Ended, heist.Current);
-            Assert.IsTrue(heist.Won);
+            Assert.IsTrue(heist.Won, "GDD 13.8: any take is a win, also after an alarm");
+            Assert.IsFalse(heist.Failed);
+            Assert.AreEqual(RunOutcome.Hot, heist.Result, "Drove off with a take after an alarm, before Police 1");
+            Assert.AreEqual(EscalationRules.HeatAlarm, heist.HeatGained);
+            Assert.AreEqual(1, Session.Heat);
         }
 
         // M1.06 objectives
@@ -209,16 +237,29 @@ namespace DryRun.Tests
         {
             DisableSecurity();
             List<Loot> items = LootItems();
+            Assert.AreEqual(8, items.Count);
             int expected = 0;
 
             foreach (Loot item in items)
             {
                 Collider collider = item.GetComponent<Collider>();
-                Vector3 stand = Stand(collider);
-                yield return bot.WalkTo(stand);
+                if (item.label == "display watch")
+                {
+                    // M4.11: the window piece is reached from the showroom through its showcase (unlocked in SetUp).
+                    Door showcase = GameObject.Find("Level/Ground/Props/Window East/Showcase East").GetComponent<Door>();
+                    yield return bot.WalkTo(ShowcaseStand);
+                    Assert.AreEqual("Showroom", bot.Room);
+                    yield return bot.Interact(showcase.leaf);
+                    yield return bot.Wait(0.5f);
+                    Assert.IsTrue(showcase.IsOpen, "The bot opened the showcase");
+                }
+                else
+                {
+                    yield return bot.WalkTo(Stand(collider));
+                    Assert.AreEqual(expected, heist.Loot);
+                    yield return CloseDoorInTheWay(collider);
+                }
 
-                Assert.AreEqual(expected, heist.Loot);
-                yield return CloseDoorInTheWay(collider);
                 yield return bot.Interact(collider);
                 expected += item.value;
 
@@ -227,10 +268,12 @@ namespace DryRun.Tests
             }
 
             Assert.AreEqual(heist.lootTotal, heist.Loot);
-            Assert.AreEqual(53500, heist.Loot);
+            Assert.AreEqual(55000, heist.Loot);
             foreach (Loot item in items) Assert.IsFalse(item.gameObject.activeSelf);
             Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
         }
+
+        static readonly Vector3 ShowcaseStand = new Vector3(7.6f, 0f, 1.75f);
 
         [UnityTest]
         public IEnumerator Taken_Item_Cannot_Be_Taken_Twice()
@@ -260,13 +303,17 @@ namespace DryRun.Tests
 
             Assert.AreEqual(HeistState.Phase.Ended, heist.Current);
             Assert.IsTrue(heist.Won);
+            Assert.AreEqual(RunOutcome.Clean, heist.Result, "No alarm all night");
+            Assert.AreEqual(0, heist.HeatGained);
+            Assert.AreEqual(0, Session.Heat);
             StringAssert.Contains("€12,000", heist.Outcome);
-            StringAssert.Contains("€53,500", heist.Outcome);
+            StringAssert.Contains("€" + heist.lootTotal.ToString("N0", System.Globalization.CultureInfo.InvariantCulture), heist.Outcome);
             Assert.IsTrue(bot.Player.Frozen);
         }
 
+        // M4 (TDD 8d): leaving empty-handed was a failure; now it is Empty, neither a win nor a failure.
         [UnityTest]
-        public IEnumerator Van_Without_Loot_Fails()
+        public IEnumerator Van_Without_Loot_Is_Empty_Neither_A_Win_Nor_A_Failure()
         {
             DisableSecurity();
             yield return Place(VanStand, 0f);
@@ -274,7 +321,10 @@ namespace DryRun.Tests
             yield return bot.Interact(Van());
 
             Assert.AreEqual(HeistState.Phase.Ended, heist.Current);
-            Assert.IsFalse(heist.Won);
+            Assert.AreEqual(RunOutcome.Empty, heist.Result);
+            Assert.IsFalse(heist.Won, "Nothing taken is not a win");
+            Assert.IsFalse(heist.Failed, "Only an arrest is a failure");
+            Assert.AreEqual(0, heist.HeatGained, "Empty with no alarm costs what Clean costs");
             StringAssert.Contains("empty-handed", heist.Outcome);
         }
 
@@ -386,15 +436,20 @@ namespace DryRun.Tests
         [UnityTest]
         public IEnumerator Restart_Reloads_The_Level_Into_Stealth_With_The_Loot_Back()
         {
-            DisableSecurity();
+            // The strong room camera raises the night's alarm, so the night ends Hot and the retry carries heat 1.
+            DisableGuard();
+            int items = LootItems().Count;
             yield return Place(StrongRoomCone, 90f);
             yield return bot.Interact(LootItems()[0].GetComponent<Collider>());
             yield return bot.Interact(LootItems()[1].GetComponent<Collider>());
             Assert.AreEqual(24000, heist.Loot);
+            yield return WaitUntil(() => heist.Current == HeistState.Phase.Alarm, 12f, "the camera's alarm");
             heist.SetPower(false);
             yield return Place(VanStand, 0f);
             yield return bot.Interact(Van());
             Assert.AreEqual(HeistState.Phase.Ended, heist.Current);
+            Assert.AreEqual(RunOutcome.Hot, heist.Result);
+            Assert.AreEqual(1, Session.Heat);
 
             HeistState old = heist;
             yield return bot.Wait(0.5f);
@@ -410,8 +465,13 @@ namespace DryRun.Tests
             Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
             Assert.AreEqual(0, heist.Loot);
             Assert.IsFalse(heist.Won);
+            Assert.AreEqual(RunOutcome.None, heist.Result);
+            Assert.IsNull(heist.Kind, "The new night has no alarm yet");
+            Assert.AreEqual(AlertLevel.Unaware, heist.Alert);
+            Assert.AreEqual(1, Session.Heat, "GDD 13.8: a retry is another night at the same shop; heat carries over");
+            Assert.AreEqual(1, heist.HeatAtStart);
             Assert.IsTrue(heist.PowerOn);
-            Assert.AreEqual(7, LootItems().Count);
+            Assert.AreEqual(items, LootItems().Count);
             TestWorld.UnlockAll();
             foreach (Loot item in LootItems()) Assert.IsTrue(item.gameObject.activeInHierarchy, item.label + " did not come back");
 

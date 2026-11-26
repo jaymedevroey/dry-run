@@ -1,0 +1,71 @@
+# PlayMode tests on every pull request and on main (M2.12).
+# Needs three repository secrets, which only the repository owner can add:
+#   UNITY_LICENSE   the contents of the .ulf licence file of a Unity Personal activation
+#   UNITY_EMAIL     the Unity account's e-mail address
+#   UNITY_PASSWORD  the Unity account's password
+# Without them the job reports a notice and passes, so pull requests are not red for a missing secret.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  playmode:
+    name: PlayMode
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check for the Unity licence
+        id: licence
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::UNITY_LICENSE is not set, so the tests did not run. Add the three Unity secrets to activate CI."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.licence.outputs.present == 'true'
+        with:
+          lfs: true
+
+      - uses: actions/cache@v4
+        if: steps.licence.outputs.present == 'true'
+        with:
+          path: Library
+          key: Library-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: |
+            Library-
+
+      - uses: game-ci/unity-test-runner@v4
+        if: steps.licence.outputs.present == 'true'
+        id: tests
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: auto
+          testMode: PlayMode
+          artifactsPath: playmode-artifacts
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: PlayMode test results
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.licence.outputs.present == 'true'
+        with:
+          name: PlayMode test results
+          path: ${{ steps.tests.outputs.artifactsPath }}

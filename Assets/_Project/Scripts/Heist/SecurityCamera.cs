@@ -2,8 +2,9 @@ using UnityEngine;
 
 namespace DryRun.Heist
 {
-    // Sweeps left and right. The beam is the view cone, so what is lit is what it sees.
-    // Night: making the player out raises the alarm. Day: it reports to the Recon, which decides by the zone he is in.
+    // Sweeps left and right. The beam is the view cone, so what is lit is what it sees; it sees through glass.
+    // Night: making the player out raises a silent alarm (remotely monitored CCTV, GDD 13.2): nothing on site changes,
+    // the beam turning red is the only tell. Day: it reports to the Recon, which decides by the zone he is in.
     // Planning: it does not run.
     public sealed class SecurityCamera : MonoBehaviour, IWatcher
     {
@@ -15,6 +16,8 @@ namespace DryRun.Heist
         public float period = 9f;
         public float fov = 55f;
         public float range = 9f;
+
+        public const string Reason = "A camera saw you.";
 
         public float Meter { get; private set; }
 
@@ -51,7 +54,8 @@ namespace DryRun.Heist
                 return;
             }
 
-            float yaw = baseYaw + Mathf.Sin(Time.time * 2f * Mathf.PI / period) * sweep;
+            // The sweep runs from the scene load, the same in every run (lesson 12), not from the global clock.
+            float yaw = baseYaw + Mathf.Sin(Time.timeSinceLevelLoad * 2f * Mathf.PI / period) * sweep;
             head.rotation = Quaternion.Euler(pitch, yaw, 0f);
 
             bool visible = Sight.CanSee(head.position, head.forward, fov, range, heist.Player, out float distance);
@@ -59,7 +63,7 @@ namespace DryRun.Heist
             beam.color = visible ? Seeing : Idle;
             if (Meter < 1f) return;
 
-            if (Session.Phase == LevelPhase.Night) heist.RaiseAlarm("A camera saw you.");
+            if (Session.Phase == LevelPhase.Night) heist.RaiseAlarm(AlarmKind.Silent, Reason, head.position);
             else if (visible && Recon.Instance != null) Recon.Instance.ReportSeen(Recon.ZoneOf(heist.Player.transform.position), name);
         }
     }

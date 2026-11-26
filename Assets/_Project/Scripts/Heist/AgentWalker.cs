@@ -75,7 +75,7 @@ namespace DryRun.Heist
                 Door door = hit.collider.GetComponentInParent<Door>();
                 if (door != null && door.swingAway)
                 {
-                    if (!door.IsOpen && !MayOpen(door))
+                    if (!door.IsOpen && (!MayOpen(door) || door.HeldShut))
                     {
                         Blocked = door;
                         waiting = true;

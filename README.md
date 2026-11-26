@@ -5,7 +5,7 @@ Systemic first-person stealth heist. Recon the target, author the plan, execute 
 <!-- plan:start -->
 ![Status](docs/roadmap/status.svg)
 
-**Latest build:** [v0.3.0](https://github.com/jaymedevroey/dry-run/releases/tag/v0.3.0) M3 Recon and Planning gate build · [all releases](https://github.com/jaymedevroey/dry-run/releases)
+**Latest build:** [v0.4.0](https://github.com/jaymedevroey/dry-run/releases/tag/v0.4.0) M4 Escalation and Failure gate build · [all releases](https://github.com/jaymedevroey/dry-run/releases)
 
 **[Roadmap](#roadmap)** · **[Milestones](#milestones)** · **[Tickets](#tickets)** · **[Reference](#reference)** · **[GDD](docs/GDD.md)** · **[TDD](docs/TDD.md)**
 
@@ -115,10 +115,10 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 
 <a name="m4"></a>
 <details>
-<summary><b>M4 Escalation and Failure</b> · In progress · 7 d · 15 features</summary>
+<summary><b>M4 Escalation and Failure</b> · At gate · 7.75 d · 16 features</summary>
 
-**Exit:** Alarm at any of 5 probe points is still escapable with a partial take; no blind run takes over 25%  
-**Note:** All five work packages merged on feature/M4-escalation: ladder (#141), alarm (#142), police (#143), guards (#144), level (#145). 257 of 263 PlayMode: six glass and hiding tests meet the level as built. QA wave in flight: those six, the recovery suite, the measured blind-run cap, approach classes.  
+**Exit:** Every alarm probe is escapable and what is in the bag gets out; no blind run takes over 25%; a prepared run takes it all  
+**Note:** Gate build v0.4.0: 294 of 294 PlayMode. Measured live: best blind run 2.7% of the take (cap 25%); all five alarm probes get away, three of them with loot. Open: a prepared route played with guard and cameras live (#148). Gate review pending.  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M4+Escalation+and+Failure%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M4+Escalation+and+Failure%22) · gate [#5](https://github.com/jaymedevroey/dry-run/issues/5)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
@@ -138,6 +138,7 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | M4.13 | QA | Route solver: approach classes (force, finesse, access, preparation, bypass) | 0.5 | 3+ classes per target; no quiet full take without scouted knowledge | [#131](https://github.com/jaymedevroey/dry-run/issues/131) |
 | M4.14 | DES | Day theft: key cards taken by day, noticed at closing, heat | 0.25 | A missing card raises heat and changes the night | [#137](https://github.com/jaymedevroey/dry-run/issues/137) |
 | M4.15 | AI | Guards and cameras see through glass | 0.25 | Seen through the shop window from the street | [#138](https://github.com/jaymedevroey/dry-run/issues/138) |
+| M4.16 | QA | Prepared run, everything live: a bot using only scouted intel takes it all clean | 0.75 | One route from the day visit to a clean getaway with guard and cameras on | [#148](https://github.com/jaymedevroey/dry-run/issues/148) |
 
 </details>
 

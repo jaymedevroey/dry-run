@@ -188,6 +188,8 @@ namespace DryRun.EditorTools
             IntelSubject rota = BuildRota(Group("Notice Board", storeys[1].parent.Find("Props")), paper);
             BuildGetawaySpots(level);
             Transform day = BuildDay(level, guardMaterial);
+            SecurityPass.Apply(level, problems);
+            EscapePass.Apply(level, problems);
             IntelPass.Apply(level, problems);
             WireRota(rota, security);
 
@@ -197,6 +199,7 @@ namespace DryRun.EditorTools
             NavMeshData navMesh = BakeNavMesh(level, doors, traversals, loot, security, pickups, day, player.transform);
             CheckReachability(navMesh, roomVolumes, route, problems);
             List<EncounterAudit.Doorway> doorways = Doorways(rooms, openings, storeys);
+            AddRoomGraph(level, doorways);
             EncounterAudit.Run(navMesh, level, doorways, TraversalLinks, p => RoomName(rooms, p.y < -0.5f ? 0 : 1, p.x, p.z),
                 Spawn, route, Posts(), problems);
             RouteSolver.Run(RouteLayout(doorways, rooms, route, level), problems);
@@ -211,6 +214,20 @@ namespace DryRun.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log($"[DryRun] Jeweller built: {rooms.Count} rooms, {openings.Count} openings, audit clean.");
+        }
+
+        // M4 contract: the room graph the guard search and the police sweep walk, from the doorway and link tables.
+        static void AddRoomGraph(Transform level, List<EncounterAudit.Doorway> doorways)
+        {
+            var links = new List<RoomGraph.Link>();
+            foreach (EncounterAudit.Doorway d in doorways)
+                if (d.from != d.to) links.Add(new RoomGraph.Link { a = d.from, b = d.to, via = d.name });
+            foreach (EncounterAudit.Link l in TraversalLinks)
+                links.Add(new RoomGraph.Link { a = l.from, b = l.to, via = l.name });
+
+            var graph = new GameObject("Room Graph").AddComponent<RoomGraph>();
+            graph.transform.SetParent(level, false);
+            graph.links = links.ToArray();
         }
 
         // The lock pass: one row per lockable door or traversal link. Anything not listed is unlocked.
@@ -233,7 +250,7 @@ namespace DryRun.EditorTools
 
         static readonly string[] EntryGates = { "Front Door", "Back Door", "Roof Hatch", "Basement Window" };
 
-        static Lock AddLock(GameObject target, int tier, int keyLevel, bool glazing)
+        internal static Lock AddLock(GameObject target, int tier, int keyLevel, bool glazing)
         {
             var padlock = target.AddComponent<Lock>();
             padlock.tier = tier;
@@ -299,7 +316,7 @@ namespace DryRun.EditorTools
         // The route solver reads what was actually built: locks from the components, pickups and loot from the scene.
         static RouteSolver.Layout RouteLayout(List<EncounterAudit.Doorway> doorways, List<Room> rooms, Vector3[] route, Transform level)
         {
-            var layout = new RouteSolver.Layout { start = "Street" };
+            var layout = new RouteSolver.Layout { start = "Street", approachChecks = true };
 
             RouteSolver.LockSpec SpecOf(Transform holder)
             {
@@ -327,6 +344,31 @@ namespace DryRun.EditorTools
                     entry = Array.IndexOf(EntryGates, l.name) >= 0,
                 });
 
+            // M4.13: the alarm zone on each gate, from the security pass's zone table.
+            foreach (var row in SecurityPass.ZoneTable)
+            {
+                string gate = row.target.Substring(row.target.LastIndexOf('/') + 1);
+                if (row.target.StartsWith("Traversals/")) gate = row.target.Split('/')[1];
+                RouteSolver.Gate found = layout.gates.Find(x => x.name == gate);
+                if (found == null) continue;
+                found.zone = row.kind == SensorKind.ForcedDoor ? RouteSolver.Zone.ForcedDoor
+                    : row.entryRoute ? RouteSolver.Zone.EntryDelay : RouteSolver.Zone.Contact;
+            }
+
+            // The window displays (M4.11): reached from the street through the laminated pane (crowbar, Z5) or from the
+            // showroom through the showcase lock. Neither is a way on: the sill is too high, the bed is a dead end.
+            foreach (var d in SecurityPass.Displays)
+            {
+                string node = d.name + " Window Display";
+                Transform showcase = level.Find($"Ground/Props/Window {d.name}/Showcase {d.name}");
+                layout.gates.Add(new RouteSolver.Gate
+                {
+                    name = "Shop Window " + d.name, a = "Street", b = node, oneWay = true, zone = RouteSolver.Zone.GlassBreak,
+                    lockSpec = new RouteSolver.LockSpec { glazing = true, laminated = true },
+                });
+                layout.gates.Add(new RouteSolver.Gate { name = "Showcase " + d.name, a = "Showroom", b = node, oneWay = true, lockSpec = SpecOf(showcase) });
+            }
+
             foreach (Vector3 point in route)
             {
                 string room = RoomOf(point);
@@ -338,7 +380,28 @@ namespace DryRun.EditorTools
             foreach (Pickpocket belt in level.GetComponentsInChildren<Pickpocket>())
                 layout.pickups.Add(new RouteSolver.Pickup { name = $"guard card L{belt.level}", onGuard = true, cardLevel = belt.level });
             foreach (SafeCodeNote note in level.GetComponentsInChildren<SafeCodeNote>())
-                layout.pickups.Add(new RouteSolver.Pickup { name = "safe code", room = RoomOf(note.transform.position), grantsCode = true });
+                layout.pickups.Add(new RouteSolver.Pickup { name = "safe code note", room = RoomOf(note.transform.position), grantsCode = true });
+            // The closing checklist is day only (GDD 13.3): the closer takes it at closing, so it is no night pickup.
+
+            // M4.13 day resources (GDD 12, 13.9): what a visit can carry into the night.
+            const RouteSolver.Origin Day = RouteSolver.Origin.Day;
+            if (level.GetComponentInChildren<SafeCodeNote>() != null)
+                layout.pickups.Add(new RouteSolver.Pickup { name = "safe code (day)", grantsCode = true, origin = Day });
+            if (level.GetComponentInChildren<AlarmCodeNote>() != null)
+                layout.pickups.Add(new RouteSolver.Pickup { name = "alarm code (day)", grantsAlarmCode = true, origin = Day });
+            foreach (Lock padlock in level.GetComponentsInChildren<Lock>())
+                if (padlock.oneSided && !padlock.openByDay && !padlock.checkedAtClosing && layout.gates.Exists(x => x.name == padlock.name && x.entry))
+                    layout.pickups.Add(new RouteSolver.Pickup { name = padlock.name.ToLowerInvariant() + " left ajar (day)", unlatches = padlock.name, origin = Day });
+            foreach (KeyCard card in level.GetComponentsInChildren<KeyCard>())
+                layout.pickups.Add(new RouteSolver.Pickup { name = $"key card L{card.level} (day)", cardLevel = card.level, origin = Day });
+            FuseBox fuseBox = level.GetComponentInChildren<FuseBox>();
+            AlarmPanel panel = level.GetComponentInChildren<AlarmPanel>(true);
+            if (fuseBox != null && panel != null && !panel.standbyBattery)
+            {
+                Vector3 f = fuseBox.transform.position;
+                layout.fuseBoxRoom = RoomName(rooms, f.y < -0.5f ? 0 : 1, f.x, f.z);
+                layout.pickups.Add(new RouteSolver.Pickup { name = "battery fault + fuse box (day)", powerRoute = true, origin = Day });
+            }
 
             Safe safe = level.GetComponentInChildren<Safe>();
             var groups = new SortedDictionary<string, RouteSolver.Target>();
@@ -346,8 +409,9 @@ namespace DryRun.EditorTools
             foreach (Loot item in level.Find("Loot").GetComponentsInChildren<Loot>())
             {
                 bool inSafe = safe != null && Array.IndexOf(safe.contents, item.gameObject) >= 0;
+                SecurityPass.Showcased.TryGetValue(item.gameObject, out Lock showcase);
                 string room = RoomOf(item.transform.position);
-                string key = $"{item.label}|{room}|{inSafe}";
+                string key = $"{item.label}|{room}|{inSafe}|{(showcase != null ? showcase.name : "")}";
                 if (!groups.TryGetValue(key, out RouteSolver.Target target))
                 {
                     groups[key] = target = new RouteSolver.Target { room = room };
@@ -357,12 +421,15 @@ namespace DryRun.EditorTools
                         target.containerName = "Safe";
                         target.container = SpecOf(safe.transform);
                         if (target.container != null) target.container.codeOpens = true;
+                        target.seismic = true;
                     }
+                    else if (showcase != null)
+                        target.room = showcase.name.Replace("Showcase ", "") + " Window Display";
                 }
 
                 counts[key]++;
                 target.value += item.value;
-                target.name = $"{counts[key]} x {item.label}{(inSafe ? " in the safe" : "")}";
+                target.name = $"{counts[key]} x {item.label}{(inSafe ? " in the safe" : showcase != null ? " in the " + showcase.name.ToLowerInvariant() : "")}";
             }
 
             layout.targets.AddRange(groups.Values);
@@ -628,8 +695,8 @@ namespace DryRun.EditorTools
             Box("Counter Till", ground, V(5.6f, 0f, 5.4f), V(9f, 0.95f, 6.1f), prop);
             Box("Display Island", ground, V(4f, 0f, 2.8f), V(6f, 1.3f, 4f), prop);
             Box("Display Tower", ground, V(7f, 0f, 3.4f), V(7.6f, 1.5f, 4f), prop);
-            Box("Consultation Table", ground, V(1.2f, 0f, 8.2f), V(2.3f, 0.75f, 9f), prop);
-            Box("Office Desk", ground, V(0.4f, 0f, 10f), V(1.2f, 0.75f, 11.6f), prop);
+            DrapedTable("Consultation Table", ground, prop);
+            PedestalDesk("Office Desk", ground, prop);
             Box("Kitchen Counter", ground, V(1.5f, 0f, 12.1f), V(2.5f, 0.9f, 12.7f), prop);
             Box("Workbench", ground, V(9.2f, 0f, 7.3f), V(9.9f, 0.9f, 9.2f), prop);
             Box("Parts Cabinet", ground, V(6.6f, 0f, 7.1f), V(7.6f, 1.8f, 7.6f), prop);
@@ -638,9 +705,45 @@ namespace DryRun.EditorTools
             Box("Safe", ground, V(9f, 0f, 12.8f), V(9.8f, 1.6f, 13.8f), safe);
             Box("Safe Tray Stand", ground, V(8.8f, 0f, 12.85f), V(9f, 0.9f, 13.75f), safe);
 
-            Box("Storage Shelves", basement, V(3.7f, BasementY, 5.4f), V(4.2f, BasementY + 2f, 9f), prop);
+            Racking("Storage Shelves", basement, prop);
             Box("Storage Crates", basement, V(8.5f, BasementY, 5.3f), V(9.5f, BasementY + 1f, 6.3f), prop);
             Box("Fuse Box", basement, V(9.75f, BasementY + 1.1f, 11f), V(9.9f, BasementY + 1.9f, 11.6f), safe);
+        }
+
+        // The manager's pedestal desk (GDD 13.7 hiding spot): top 0.75 m, a pedestal at the north end, a modesty panel
+        // on the wall side and an end panel at the south, so the knee-hole opens east, towards his chair.
+        static void PedestalDesk(string name, Transform parent, Material material)
+        {
+            Transform desk = Group(name, parent);
+            Box("Top", desk, V(0.4f, 0.72f, 10f), V(1.2f, 0.75f, 11.6f), material);
+            Box("Pedestal", desk, V(0.4f, 0f, 11f), V(1.2f, 0.72f, 11.6f), material);
+            Box("Modesty Panel", desk, V(0.4f, 0.1f, 10.03f), V(0.43f, 0.72f, 11f), material);
+            Box("End Panel", desk, V(0.4f, 0f, 10f), V(1.2f, 0.72f, 10.03f), material);
+        }
+
+        // The consultation table with its cloth to the floor on the door side, the west and the north; the east side
+        // (the assistant's chair) is where the cloth is lifted, so it has no collider.
+        static void DrapedTable(string name, Transform parent, Material material)
+        {
+            Transform table = Group(name, parent);
+            Box("Top", table, V(1.2f, 0.72f, 8.2f), V(2.3f, 0.75f, 9f), material);
+            Box("Cloth South", table, V(1.2f, 0.02f, 8.2f), V(2.3f, 0.72f, 8.21f), material);
+            Box("Cloth West", table, V(1.2f, 0.02f, 8.21f), V(1.21f, 0.72f, 8.99f), material);
+            Box("Cloth North", table, V(1.2f, 0.02f, 8.99f), V(2.3f, 0.72f, 9f), material);
+            Box("Cloth East", table, V(2.29f, 0.3f, 8.21f), V(2.3f, 0.72f, 8.99f), material, false);
+        }
+
+        // Pallet-style storage racking against the storage room's west wall: two bays, the bottom board 1.2 m up, so the
+        // bottom of the north bay takes a crouching body (GDD 13.7 hiding spot).
+        static void Racking(string name, Transform parent, Material material)
+        {
+            Transform rack = Group(name, parent);
+            const float x0 = 3.6f, x1 = 4.45f, z0 = 5.4f, z1 = 9f, post = 0.05f;
+            foreach (float z in new[] { z0, 7.175f, z1 - post })
+            foreach (float x in new[] { x0, x1 - post })
+                Box("Upright", rack, V(x, BasementY, z), V(x + post, BasementY + 2.4f, z + post), material);
+            foreach (float top in new[] { 1.24f, 1.79f, 2.34f })
+                Box("Board", rack, V(x0, BasementY + top - 0.04f, z0), V(x1, BasementY + top, z1), material);
         }
 
         // An open-fronted shelf unit with boards every 0.45 m, backed against the west wall. Loot sits on the 0.9 m board.

@@ -1,7 +1,7 @@
 # Handoff
 
 For a session that starts cold on this project, also a scheduled one. Keep this file true: update it at every state
-change, together with the README. Last update: 26-11-2026 02:55 (Europe/Brussels).
+change, together with the README. Last update: 26-11-2026 04:40 (Europe/Brussels).
 
 ## 1. Is someone working? Check before touching anything
 
@@ -33,35 +33,38 @@ while a Unity process has it open; remove the worktree when no process uses it.
 
 | | |
 | --- | --- |
-| Released | v0.3.0 (M3 gate build). M1, M2, M3 at gate, reviews deferred by Jayme |
-| In progress | M4 Escalation and Failure on `feature/M4-escalation`: design (GDD 13), contract and all five packages merged (#140 to #145). 257 of 263 PlayMode at the last full run |
-| In flight | QA wave: Opus agent in `dry-run-wt\qa`, branch `feature/M4-qa`, brief `docs/briefs/M4-qa.md`. It fixes the six failing glass and hiding tests, then M4.09, M4.12, M4.13. Its PR targets `feature/M4-escalation` |
-| Order after M4 | M6 Vertical Slice next, then M5 (Jayme, 26-11-2026). L1, the jeweller, is the tutorial level |
+| Released | v0.4.0 (M4 gate build), 294 of 294 PlayMode. M1 to M4 at gate, reviews deferred by Jayme |
+| Measured at the M4 gate | GDD 13.14: best blind run 2.7% of the take with everything live; all five alarm probes get away, three with loot |
+| Open from M4 | #148 prepared run with guard and cameras live (never played; lifting the guard's card while he walks may be too hard). #130 stays open until #148 is done. #43 CI needs Jayme's secrets |
+| Order | M6 Vertical Slice next, then M5 (Jayme, 26-11-2026). L1, the jeweller, is the tutorial level |
+| In flight | See `Builds\session.lock` and the open pull requests; nothing else is assumed |
 
-If the QA worktree has changes, no PR is open and nothing is working (section 1), the agent died with its session:
-start a new Opus agent on the same worktree from the same brief, telling it to keep what compiles.
+A worktree with changes, no open PR and nothing working (section 1) means its agent died with its session: start a new
+Opus agent on the same worktree from the same brief, telling it to keep what compiles.
 
 ## 4. Next steps
 
-1. Merge the QA PR into `feature/M4-escalation`. Rebuild the level, run the full suite on the branch. Fix what fails.
-2. Read the QA report's measured tables. Blind run over 25% of the take, or a prepared route short of the full take:
-   that is a design finding; fix level data or a rule only where GDD 13 is clear, otherwise section 5.
-3. M4 gate build v0.4.0: `bundleVersion` 0.4.0; full suite green; `BuildScript.BuildWindows`; `-smoke` capture and
-   look at the frames; zip `Builds\Windows` without the `DoNotShip` folder; plan.py (M4 `gate`, note, `LATEST_BUILD`);
-   PR to `main`, merge; `gh release create v0.4.0 --prerelease` with the zip; close #53 to #61, #128 to #131, #137,
-   #138; comment on gate issue #5; remove worktrees and merged branches. Add to GDD section 11 that L1 is the
-   tutorial level, and to TDD section 10 that the plan board's look was rejected as a placeholder.
-4. M6 Vertical Slice (README has the tickets; #146 is L1 as the tutorial heist). Same process: an Opus design agent
-   writes the art bible, the UI style guide, the contract and the briefs first. Start with what needs nothing from
-   outside the repo: UI Toolkit screens replacing IMGUI (M6.08), lighting and post (M6.04), feedback (M6.09),
-   performance (M6.10), the tutorial design (#146). Anything that needs assets from outside goes to section 5 first.
-5. M5 Meta Loop after the slice.
+1. #148: an Opus QA agent builds a bot that plays one prepared route (A or C first) from the day visit through the
+   plan board to a clean getaway with the full take, guard and cameras live, using only scouted intel (rota route,
+   camera sweeps, codes). If no route can be played clean, that is a design finding for L1 as the tutorial level:
+   report the blocker (the card lift, the strong-room camera over the safe) and fix by the fiction where GDD 13 is
+   clear. Close #130 and #148 when it passes; tag v0.4.1 if the game changed.
+2. M6 Vertical Slice, in parallel with step 1 (README has the tickets; #146 is L1 as the tutorial heist). An Opus
+   design agent first: art bible, UI style guide, contract, briefs under `docs/briefs/M6-*.md`. Start with what needs
+   nothing from outside the repo: UI Toolkit screens replacing IMGUI (M6.08), lighting and post (M6.04), feedback
+   (M6.09), performance (M6.10), the tutorial design (#146). Art that needs files from outside waits for section 5.
+3. M5 Meta Loop after the slice.
 
-## 5. Waiting for Jayme (none of these blocks M4)
+For a gate build: `bundleVersion`; full suite green on the rebuilt level; `BuildScript.BuildWindows`; `-smoke` capture
+and look at the frames; zip `Builds\Windows` without the `DoNotShip` folder; plan.py (status `gate`, note,
+`LATEST_BUILD`); PR to `main`, merge; `gh release create vX.Y.Z --prerelease` with the zip; close the milestone's
+feature issues, comment on its gate issue; remove worktrees and merged branches.
+
+## 5. Waiting for Jayme (none of these blocks the next steps)
 
 | Item | What he has to do or decide |
 | --- | --- |
-| M6 art source | How the slice gets its art: built in-engine from primitives and shaders only, free asset packs he approves for download, or paid packs or generation credits. Nothing is downloaded or bought before he answers |
-| GDD 13.13 | Twelve M4 design defaults, built on unless he objects |
+| M6 art source | Proposed to him on 26-11-2026: CC0 material from Poly Haven, ambientCG, Kenney and Quaternius plus what is built in Unity, nothing paid. Waiting for his yes; nothing is downloaded or bought before it |
+| GDD 13.13 | Fifteen M4 design decisions, built on unless he objects |
 | CI (#43) | Workflow is on the branch and passes with a notice. Needs UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD as repository secrets; this PC has no `.ulf` at `C:\ProgramData\Unity\Unity_lic.ulf` |
 | Projects board | `gh auth refresh -h github.com -s project`, or drop the board |
