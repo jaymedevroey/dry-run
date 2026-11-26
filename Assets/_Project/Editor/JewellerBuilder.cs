@@ -170,6 +170,7 @@ namespace DryRun.EditorTools
                 if (!opening.placed) problems.Add($"{opening.name}: no wall found on its line");
                 if (opening.kind == Kind.Door) BuildDoor(opening, storeys[opening.storey], doors, doorMaterial);
             }
+            DoorRefit.Hang(doors, problems);
 
             BuildStairs(storeys[0].parent, storeys[1].parent, floorStaff, stairs);
             BuildRoof(roof, wall);

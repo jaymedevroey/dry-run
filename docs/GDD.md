@@ -284,7 +284,7 @@ sensors (those are M7).
 | Valid opening of a Z6 door | A card of its level, or a keyholder (the guard opens it locked). A pick is not a credential |
 | Set at closing | Every zone is set. A zone that is open at that moment is omitted for the night (the panel force-sets, a common installer setting). Doors are closed by staff; an opening left unlatched by day is ajar (the hatch on its gas struts, the window off its seal) and is omitted |
 | Entry delay | 30 s from the back door opening; the keypad beeps the whole time (audible cue; HUD line "The keypad is beeping") |
-| Keypad | Corridor, west wall by the back door (3.6, 1.4, 13.8). The code unsets every zone except Z8. Silent, instant |
+| Keypad | Corridor, north wall, east of the back door, on its latch side (5.08, 1.4, 13.88; the built position). The hinge (west) side is where the leaf, opened into the corridor, stands. The code unsets every zone except Z8. Silent, instant |
 | Code | 2481. Written on the closing checklist on the staff room board (staff open and close the shop). Read by day from 2.5 m. Day only: the closer takes the checklist with him at closing, so it is not in the building at night (13.13 #13) |
 | Panel power | Mains only on L1: the standby battery is dead and the keypad shows BATTERY FAULT (read from 2.5 m by day). Power off: every zone dead, no siren, no lockdown. L2 has a working battery |
 | Power back | The panel resumes set. Any zone that is open at that moment (door or lid standing open, pane smashed, Z6 door standing open after a tool) trips after 1 s; the back door restarts its 30 s delay instead |
@@ -701,3 +701,6 @@ does not render the world behind the opaque board.
 | 25 | GPU budget checked on the PC's integrated GPU as a weaker-than-min-spec proxy, CPU budget scaled from the measured main thread | Measuring only on the RTX 4090 (says nothing about min spec) |
 | 26 | A contract-stubs step lands the shared hooks before the packages start | Packages editing the hot files in parallel |
 | 27 | A "Staff only" sign on the staff door | Unsigned staff door (real shops sign it; it teaches the zone) |
+| 28 | Doors open one way, against their stops: pushed from the stop side, pulled from the other; whoever pulls stands clear of the leaf (NPCs step back, the player is moved back by the leaf) | Doors that swing away from whoever opens them (no real door with stops does; the leaf runs through its own frame) |
+| 29 | The staff room door opens into the staff room, hinged at its north end | Into the corridor (it met the open back door, batch 02 review); hinged at the south end into the staff room (the leaf sweeps the kitchen counter) |
+| 30 | Alarm contacts, maglocks and the keypad sit where the installed hardware is: contacts on the frame beside their magnets, the magnet under the head on the secure (push) side; the maglock is read from its approach side at the armature's bolt caps | Boxes where the old level put them (on the wall face 75 to 105 mm from the leaf, beyond a reed switch's reach; a magnet on the approach side, where no armature can reach) |

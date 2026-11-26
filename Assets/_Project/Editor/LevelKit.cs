@@ -105,6 +105,7 @@ namespace DryRun.EditorTools
             door.axis = axis;
             door.openAngle = angle;
             door.swingAway = swingAway;
+            door.doorway = swingAway;   // the builder's doorway doors are the ones it made two-way; DoorRefit makes them one-way
             door.label = name.ToLowerInvariant();
             return door;
         }

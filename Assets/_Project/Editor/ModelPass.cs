@@ -25,6 +25,7 @@ namespace DryRun.EditorTools
         public const string ReportPath = "Builds/art-import.txt";
         public const float BoxTolerance = 0.0015f;   // ART_PIPELINE 2: core parts meet each box face within 1.5 mm
         public const float ClashTolerance = 0.0005f; // a swing clash is a penetration deeper than 0.5 mm
+        public const float SwingStep = 10f;          // degrees between the checked angles of a one-way door
 
         public sealed class Row
         {
@@ -36,6 +37,9 @@ namespace DryRun.EditorTools
             public Vector3 at;            // world position of the model's pivot as built
             public float yaw;
             public float beyond;          // metres the model's real hardware may project beyond what it replaces (metrics beyond_footprint_mm)
+            public string door;           // the door of the refit file the row comes from (null: batch 01 table row)
+            public bool hasWorld;         // the refit file gives the model's world bounds as built (doors closed)
+            public Bounds world;
         }
 
         static Row R(string model, string piece, string parent, string[] replaces, Vector3 at, float yaw, float beyondMm, params string[] shadowOnly) =>
@@ -48,7 +52,7 @@ namespace DryRun.EditorTools
         static readonly string[] TableBoxes = { "Top", "Cloth South", "Cloth West", "Cloth North", "Cloth East" };
 
         // Batch 01, showroom fit-out (Builds/art-review/Batch01_ShowroomFitout/round2/metrics.json, approved in round 2).
-        public static readonly Row[] Table =
+        static readonly Row[] Showroom =
         {
             R("SM_Case_Counter_A", "Ground/Props/Counter West", "Ground/Props", Self, V(0.95f, 0f, 3.5f), 0f, 0f),
             R("SM_Case_Counter_A", "Ground/Props/Counter East", "Ground/Props", Self, V(9.05f, 0f, 3.5f), 180f, 0f),
@@ -67,14 +71,92 @@ namespace DryRun.EditorTools
             // Render only, at the day routines' stops (no builder box).
             R("SM_Prop_Chair_Consultation_A", null, "Ground/Props", None, V(0.7f, 0f, 8.6f), 90f, 0f),
             R("SM_Prop_Chair_Consultation_A", null, "Ground/Props", None, V(2.8f, 0f, 8.6f), 270f, 0f),
-            R("SM_Door_Leaf_Front_A", "Doors/Front Door", "Doors/Front Door/Pivot", Leaf, V(4.47f, 0f, 0f), 0f, 77.5f),
-            // The frame renders the light-seal stops LightingPass built for the front door: those stay as shadow casters only.
-            R("SM_Door_Frame_Front_A", "Doors/Front Door", "Lighting/Door Frames/Front Door", None, V(4.47f, 0f, 0f), 0f, 138f,
-                "Lighting/Door Frames/Front Door/Stop Hinge", "Lighting/Door Frames/Front Door/Stop Latch", "Lighting/Door Frames/Front Door/Stop Head"),
         };
 
-        // The hinged leaves that carry a model, opened to their full swing by the clearance check (both ways if they swing away).
-        public static readonly string[] SwingDoors = { "Doors/Front Door", "Ground/Props/Window West/Showcase West", "Ground/Props/Window East/Showcase East" };
+        // What each door model replaces, and how far its real hardware may stand beyond that (metrics projection, mm).
+        static readonly Dictionary<string, float> Beyond = new Dictionary<string, float>
+        {
+            ["SM_Door_Leaf_Front_A"] = 77.5f,
+            ["SM_Door_Frame_Front_A"] = 138f,
+            ["SM_Door_Leaf_Security_A"] = 2f,
+            ["SM_Door_Frame_Timber_A"] = 143f,
+            ["SM_Door_Frame_Steel_A"] = 138f,
+            ["SM_Door_Frame_Security_A"] = 145f,
+            ["SM_Device_BreakGlass_A"] = 3.5f,
+        };
+
+        // Every row: batch 01's showroom rows, then the eleven doors of the refit file (the front door's leaf and frame from
+        // batch 01, the other ten from batch 02), composed of the file's models where the file says, under the door's
+        // Pivot or its root. Generated from Art/Export/level_door_refit.json at every build: the file is the one place
+        // the placements live.
+        public static readonly Row[] Table = Rows();
+
+        // The hinged leaves that carry a model, opened through their swing by the clearance check (both ways if they swing away).
+        public static readonly string[] SwingDoors = SwingPaths();
+
+        static string[] SwingPaths()
+        {
+            var paths = new List<string> { "Ground/Props/Window West/Showcase West", "Ground/Props/Window East/Showcase East" };
+            foreach (DoorRefit.Entry e in DoorRefit.Doors) paths.Add(e.Path);
+            return paths.ToArray();
+        }
+
+        static Row[] Rows()
+        {
+            var rows = new List<Row>(Showroom);
+            foreach (DoorRefit.Entry e in DoorRefit.Doors)
+                foreach (DoorRefit.Instance i in e.instances)
+                {
+                    var row = new Row
+                    {
+                        model = i.model,
+                        parent = i.onPivot ? e.Path + "/Pivot" : e.Path,
+                        at = e.World(i.local),
+                        yaw = Mathf.Repeat(e.yaw + i.localYaw + 180f, 360f) - 180f,
+                        replaces = None,
+                        shadowOnly = None,
+                        beyond = (Beyond.TryGetValue(i.model, out float mm) ? mm : 0f) / 1000f,
+                        door = e.name,
+                        hasWorld = i.hasWorld,
+                        world = i.world,
+                    };
+
+                    if (i.model.StartsWith("SM_Door_Leaf_", StringComparison.Ordinal))
+                    {
+                        row.piece = e.Path;
+                        row.replaces = Leaf;
+                    }
+                    else if (i.model.StartsWith("SM_Door_Frame_", StringComparison.Ordinal))
+                    {
+                        // The frame renders the light-seal stops LightingPass built from the same file: those stay as
+                        // shadow casters only (the leak rule still sees them), so no two coplanar stops flicker.
+                        row.piece = e.Path;
+                        var stops = new List<string>();
+                        foreach (string stop in e.stops.Keys) stops.Add("Lighting/Door Frames/" + e.name + "/" + stop);
+                        row.shadowOnly = stops.ToArray();
+                    }
+                    else if (i.builderObject != null)
+                    {
+                        // A device that replaces a SecurityPass box (moved to the model's bounds by the same file).
+                        string path = i.builderObject.StartsWith("Level/", StringComparison.Ordinal) ? i.builderObject.Substring(6) : i.builderObject;
+                        int cut = path.LastIndexOf('/');
+                        if (path.StartsWith("Doors/", StringComparison.Ordinal))
+                        {
+                            row.piece = path.Substring(0, cut);
+                            row.replaces = new[] { path.Substring(cut + 1) };
+                        }
+                        else
+                        {
+                            row.piece = path;
+                            row.replaces = Self;
+                        }
+                    }
+
+                    rows.Add(row);
+                }
+
+            return rows.ToArray();
+        }
 
         public static void Apply(Transform level, List<string> problems)
         {
@@ -144,7 +226,10 @@ namespace DryRun.EditorTools
             renderer.receiveShadows = true;
             renderer.receiveGI = ReceiveGI.LightProbes;
             GameObject like = replaced.Count > 0 ? replaced[0] : null;
-            model.isStatic = like == null || like.isStatic;
+            // Static only where nothing moves it: a model under a door's pivot turns with the leaf and is never batched.
+            Door moving = parent.GetComponentInParent<Door>();
+            bool onLeaf = moving != null && moving.pivot != null && parent.IsChildOf(moving.pivot);
+            model.isStatic = !onLeaf && (like == null || like.isStatic);
             model.layer = like != null ? like.layer : 0;
 
             foreach (GameObject box in replaced)
@@ -161,12 +246,61 @@ namespace DryRun.EditorTools
                 r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
             }
 
+            if (row.hasWorld)
+            {
+                Bounds b = renderer.bounds;
+                float off = Mathf.Max((b.min - row.world.min).magnitude, (b.max - row.world.max).magnitude);
+                if (off > DoorRefit.Tolerance)
+                    problems.Add($"Model pass: {row.model} on {row.door} renders at {b.min:F4}..{b.max:F4}, the refit file has {row.world.min:F4}..{row.world.max:F4}");
+            }
+
+            if (row.model.StartsWith("SM_Door_Reader_", StringComparison.Ordinal)) ReaderLed(level, row, model.transform, sourceFilter.sharedMesh, slots, problems, report);
+            if (row.model.StartsWith("SM_Door_Leaf_", StringComparison.Ordinal)) LiftMarks(level.Find(row.piece).GetComponent<Door>(), sourceFilter.sharedMesh);
+
             var cutLines = new List<string>();
             int cut = GiveWay(level, renderer.bounds, cutLines);
             report.Add(string.Format(CultureInfo.InvariantCulture, "{0} at {1} yaw {2} under {3}: replaces {4} renderers; slots {5}{6}",
                 row.model, row.at.ToString("F3"), row.yaw, row.parent, replaced.Count, string.Join(", ", names),
                 cut > 0 ? $"; {cut} trim strips cut back" : ""));
             report.AddRange(cutLines);
+        }
+
+        // The standby LED of a card reader (batch 02 review, remaining point 2), behind the reader's own lens (its
+        // Glass_Laminated part): standby-red, emissive only, under the door root. The lens is the model's, so the LED
+        // follows the art; it sits inside the lens, behind its front face, so no two faces share a plane.
+        static void ReaderLed(Transform level, Row row, Transform model, Mesh mesh, Material[] slots, List<string> problems, List<string> report)
+        {
+            int lens = -1;
+            for (int i = 0; i < slots.Length; i++)
+                if (slots[i] != null && slots[i].name == "Glass_Laminated") lens = i;
+            if (lens < 0) { problems.Add($"Model pass: {row.model} has no lens for its standby LED"); return; }
+            Read(mesh, out Vector3[] v, out int[][] indices);
+            var b = new Bounds(v[indices[lens][0]], Vector3.zero);
+            foreach (int i in indices[lens]) b.Encapsulate(v[i]);
+            Vector3 min = new Vector3(b.center.x - b.extents.x * 0.6f, b.center.y - b.extents.y * 0.6f, b.min.z + 0.0001f);
+            Vector3 max = new Vector3(b.center.x + b.extents.x * 0.6f, b.center.y + b.extents.y * 0.6f, Mathf.Max(b.min.z + 0.0002f, b.max.z - 0.0003f));
+            Vector3 a = model.TransformPoint(min), c = model.TransformPoint(max);
+            Transform door = level.Find("Doors/" + row.door);
+            GameObject led = LightingPass.ReaderLed("Reader LED", door, Vector3.Min(a, c), Vector3.Max(a, c));
+            led.isStatic = true;
+            report.Add(string.Format(CultureInfo.InvariantCulture, "  standby LED {0} {1}..{2} (lens {3}..{4} model-local)", row.door,
+                Vector3.Min(a, c).ToString("F4"), Vector3.Max(a, c).ToString("F4"), b.min.ToString("F4"), b.max.ToString("F4")));
+        }
+
+        // ArtPass's damage marks (splintered latch edge) lie 2 mm off the builder leaf's faces; a model leaf can be thicker
+        // (the security leaf's plates, 54 mm): they move out to 2 mm off the model's own faces, so they never z-fight.
+        static void LiftMarks(Door door, Mesh leafMesh)
+        {
+            if (door == null) return;
+            float half = Mathf.Max(Mathf.Abs(leafMesh.bounds.min.z), Mathf.Abs(leafMesh.bounds.max.z));
+            foreach (Transform t in door.pivot)
+            {
+                if (t.name != "Damage Mark") continue;
+                Vector3 p = t.localPosition;
+                if (Mathf.Abs(p.z) < 0.01f) continue;
+                p.z = Mathf.Sign(p.z) * (half + 0.002f);
+                t.localPosition = p;
+            }
         }
 
         // A trim (ArtPass skirting and cornice) gives way to a model as it gives way to a collider: a strip that runs more
@@ -277,25 +411,37 @@ namespace DryRun.EditorTools
         {
             var clashes = new List<string>();
             checkedLines = new List<string>();
+            var geometry = new Dictionary<MeshRenderer, List<Tri>>();
             foreach (string path in SwingDoors)
             {
                 Transform holder = level.Find(path);
                 Door door = holder != null ? holder.GetComponent<Door>() : null;
-                MeshFilter model = null;
+                var models = new List<MeshFilter>();
                 if (door != null)
                     foreach (MeshFilter f in door.pivot.GetComponentsInChildren<MeshFilter>(true))
-                        if (f.name.StartsWith("SM_", StringComparison.Ordinal)) { model = f; break; }
-                if (door == null || model == null) { clashes.Add($"HARDWARE {path}: no door with a model to swing"); continue; }
+                        if (f.name.StartsWith("SM_", StringComparison.Ordinal)) models.Add(f);
+                if (door == null || models.Count == 0) { clashes.Add($"HARDWARE {path}: no door with a model to swing"); continue; }
 
                 Bounds leafBox = new Bounds(door.leaf.transform.localPosition, door.leaf.transform.localScale);
                 leafBox.Expand(2f * BoxTolerance);
-                Mesh mesh = MeshOf(model.name) ?? model.sharedMesh;
                 Quaternion closed = door.pivot.localRotation;
-                foreach (float angle in door.swingAway ? new[] { door.openAngle, -door.openAngle } : new[] { door.openAngle })
+                // A one-way door is checked through its swing, every SwingStep degrees to its open angle; a door that swings
+                // away from the player at its full angle both ways (the batch 01 rule).
+                var angles = new List<float>();
+                if (door.swingAway) angles.AddRange(new[] { door.openAngle, -door.openAngle });
+                else
+                {
+                    for (float a = SwingStep; a < door.openAngle - 0.01f; a += SwingStep) angles.Add(a);
+                    angles.Add(door.openAngle);
+                }
+
+                foreach (float angle in angles)
                 {
                     door.pivot.localRotation = Quaternion.AngleAxis(angle, door.axis);
                     Matrix4x4 toPivot = door.pivot.worldToLocalMatrix;
-                    List<Tri> leaf = Tris(mesh, model.transform.localToWorldMatrix, v => !leafBox.Contains(toPivot.MultiplyPoint3x4(v)));
+                    var leaf = new List<Tri>();
+                    foreach (MeshFilter model in models)
+                        leaf.AddRange(Tris(MeshOf(model.name) ?? model.sharedMesh, model.transform.localToWorldMatrix, v => !leafBox.Contains(toPivot.MultiplyPoint3x4(v))));
                     Bounds swept = Envelope(leaf);
                     swept.Expand(0.01f);
                     var worst = new Dictionary<string, float>();
@@ -304,7 +450,7 @@ namespace DryRun.EditorTools
                     {
                         if (!r.enabled || r.shadowCastingMode == ShadowCastingMode.ShadowsOnly) continue;
                         if (r.transform.IsChildOf(door.pivot) || !r.bounds.Intersects(swept)) continue;
-                        List<Tri> other = Geometry(r);
+                        if (!geometry.TryGetValue(r, out List<Tri> other)) geometry[r] = other = Geometry(r);
                         if (other == null) continue;
                         obstacles++;
                         Bounds near = r.bounds;
@@ -328,8 +474,8 @@ namespace DryRun.EditorTools
                             }
                     }
 
-                    checkedLines.Add(string.Format(CultureInfo.InvariantCulture, "checked {0} at {1:0} deg: {2} leaf triangles ({3} hardware) against {4} meshes",
-                        path, angle, leaf.Count, leaf.FindAll(t => t.hardware).Count, obstacles));
+                    checkedLines.Add(string.Format(CultureInfo.InvariantCulture, "checked {0} at {1:0} deg: {2} leaf triangles ({3} hardware) of {4} models against {5} meshes",
+                        path, angle, leaf.Count, leaf.FindAll(t => t.hardware).Count, models.Count, obstacles));
                     foreach (var pair in worst)
                     {
                         string[] parts = pair.Key.Split(new[] { ' ' }, 2);

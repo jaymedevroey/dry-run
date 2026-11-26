@@ -137,8 +137,11 @@ namespace DryRun.EditorTools
             Led("Standby LED Kettle", parent, V(2.3f, 0.9f, 12.38f), V(2.34f, 0.92f, 12.42f), Practical.Kind.Standby, fit.red, fit);
             Led("Standby LED Monitor", parent, V(0.6f, 0.75f, 10.62f), V(0.64f, 0.77f, 10.66f), Practical.Kind.Standby, fit.red, fit);
             Led("Panel LED", parent, V(9.714f, -1.21f, 12.09f), V(9.72f, -1.19f, 12.11f), Practical.Kind.PanelLed, fit.red, fit);
+            // In the keypad model's LED bezel, where the door refit measured it (Art/Export/level_door_refit.json).
             Vector3 k = SecurityPass.KeypadCentre;
-            Led("Keypad LED", parent, k + V(0.04f, 0.05f, -0.026f), k + V(0.06f, 0.07f, -0.02f), Practical.Kind.KeypadLed, fit.amber, fit);
+            Bounds keypadLed = new Bounds();
+            if (!DoorRefit.Device("Keypad LED", out keypadLed)) keypadLed.SetMinMax(k + V(0.04f, 0.05f, -0.026f), k + V(0.06f, 0.07f, -0.02f));
+            Led("Keypad LED", parent, keypadLed.min, keypadLed.max, Practical.Kind.KeypadLed, fit.amber, fit);
         }
 
         // The loud alarm's bell box strobe on the fascia and the stage 1 patrol car's light bar.
@@ -290,6 +293,16 @@ namespace DryRun.EditorTools
             foreach (Door door in level.Find("Doors").GetComponentsInChildren<Door>(true))
             {
                 Transform frame = Group(door.name, parent);
+                // A door of the refit: the stops the frame model renders, hinge stop from the hinge jamb, latch stop to the
+                // latch jamb (Art/Export/level_door_refit.json), still overlapping the leaf edges by 15 mm.
+                DoorRefit.Entry refit = DoorRefit.Of(door.name);
+                if (refit != null && refit.stops.Count == 3)
+                {
+                    foreach (var stop in refit.stops)
+                        StopBox(stop.Key, frame, door.transform, stop.Value.min, stop.Value.max, material);
+                    continue;
+                }
+
                 Bounds leaf = LeafLocal(door);
                 float x0 = leaf.min.x, x1 = leaf.max.x, y0 = leaf.min.y, y1 = leaf.max.y, z = leaf.max.z;
                 float head = y1 + LeafGap;
@@ -1050,10 +1063,19 @@ namespace DryRun.EditorTools
             AddPractical(sign, Practical.Kind.ExitSign, fit.green, fit.green, new[] { glow }, new[] { sign.GetComponent<Renderer>() }, true, true);
         }
 
-        static void Led(string name, Transform parent, Vector3 min, Vector3 max, Practical.Kind kind, Material on, Fittings fit)
+        // A card reader's standby LED (batch 02 review, remaining point 2): standby-red, emissive only, behind the reader's
+        // lens, on while the power is on, so the reader is found at night. Placed by ModelPass, which knows the lens.
+        public static GameObject ReaderLed(string name, Transform parent, Vector3 min, Vector3 max)
+        {
+            Fittings fit = Fittings.Load();
+            return Led(name, parent, min, max, Practical.Kind.Standby, fit.red, fit);
+        }
+
+        static GameObject Led(string name, Transform parent, Vector3 min, Vector3 max, Practical.Kind kind, Material on, Fittings fit)
         {
             GameObject led = Emitter(name, parent, min, max, on);
             AddPractical(led, kind, on, fit.dark, new Light[0], new[] { led.GetComponent<Renderer>() }, true, true);
+            return led;
         }
 
         static void AddPractical(GameObject on, Practical.Kind kind, Material lit, Material dark, Light[] lights, Renderer[] emitters,

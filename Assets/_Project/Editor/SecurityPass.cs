@@ -53,9 +53,26 @@ namespace DryRun.EditorTools
             ("East", 6.75f, 9.9f, 6.7f, 6.75f, 7.4f, 8.2f, 6.75f, 9.2f),
         };
 
-        // On the north wall, on the latch side of the back door: GDD 13.3 put it on the west wall at (3.6, 1.4, 13.8),
-        // where the back door leaf, opened into the corridor, stands in front of it.
-        public static readonly Vector3 KeypadCentre = V(5.08f, 1.4f, 13.88f);
+        // On the north wall, on the latch side of the back door (GDD 13.3): the hinge side is where the leaf, opened into
+        // the corridor, stands. The box is the keypad model's, as the door refit measured it.
+        public static readonly Vector3 KeypadCentre = Refit("Level/Security/Alarm/Keypad", V(5.08f, 1.4f, 13.88f));
+
+        // The centre of a device box the door refit gives (Art/Export/level_door_refit.json), else the table's.
+        static Vector3 Refit(string path, Vector3 fallback) => DoorRefit.Device(path, out Bounds box) ? box.center : fallback;
+
+        // The device boxes sit where the installed hardware is (the batch 02 models): the door contacts on the frame next
+        // to their magnets, the maglocks under the head on the secure (push) side, the keypad on the wall. Read from the
+        // door refit file at every build, so the level and the art cannot drift apart.
+        static void Refit(string path, ref Vector3 min, ref Vector3 max)
+        {
+            if (!DoorRefit.Device(path, out Bounds box)) return;
+            min = box.min;
+            max = box.max;
+        }
+
+        // The point the maglock is read at from its approach (pull) side: the armature's two bolt caps on the leaf face,
+        // the only part of a maglock a real installation shows on that side (batch 02 review, Secure change 4).
+        static readonly Vector3 BoltCapsLocal = V(0.8f, 2.02f, -0.045f);
         public const int DisplayWatchValue = 1500;
 
         // Loot that sits behind a showcase lock, for the route solver (filled by Apply, read in the same build).
@@ -116,7 +133,9 @@ namespace DryRun.EditorTools
 
             foreach (var row in ZoneTable)
             {
-                GameObject box = Box(row.obj, alarm, row.min, row.max, contact, true, false);
+                Vector3 min = row.min, max = row.max;
+                Refit("Level/Security/Alarm/" + row.obj, ref min, ref max);
+                GameObject box = Box(row.obj, alarm, min, max, contact, true, false);
                 var sensor = box.AddComponent<Sensor>();
                 sensor.zone = row.zone;
                 sensor.kind = row.kind;
@@ -142,8 +161,9 @@ namespace DryRun.EditorTools
                 }
             }
 
-            Vector3 k = KeypadCentre;
-            var keypad = Box("Keypad", alarm, k + V(-0.08f, -0.08f, -0.02f), k + V(0.08f, 0.08f, 0.02f), device, true, false).AddComponent<Keypad>();
+            Vector3 k = KeypadCentre, keyMin = k + V(-0.08f, -0.08f, -0.02f), keyMax = k + V(0.08f, 0.08f, 0.02f);
+            Refit("Level/Security/Alarm/Keypad", ref keyMin, ref keyMax);
+            var keypad = Box("Keypad", alarm, keyMin, keyMax, device, true, false).AddComponent<Keypad>();
             keypad.panel = panel;
 
             // On the staff room notice board, beside the rota (x 1.95..2.16).
@@ -157,8 +177,14 @@ namespace DryRun.EditorTools
                 var maglock = holder.gameObject.AddComponent<Maglock>();
                 maglock.door = door;
                 // The magnet is fixed to the frame, so it is a child of the door root, not of the swinging leaf.
-                Box("Maglock", holder, row.magnetMin, row.magnetMax, device, false, false);
+                Vector3 magnetMin = row.magnetMin, magnetMax = row.magnetMax;
+                Refit("Doors/" + row.door + "/Maglock", ref magnetMin, ref magnetMax);
+                GameObject magnet = Box("Maglock", holder, magnetMin, magnetMax, device, false, false);
+                var focus = new GameObject(IntelPlacement.FocusName).transform;
+                focus.SetParent(magnet.transform, true);
+                focus.position = holder.TransformPoint(BoltCapsLocal);
 
+                // The break-glass box stays where it was (the file: "unchanged"); its model projects 3.5 mm proud of it.
                 var glass = Box(row.breakGlass, alarm, row.glassMin, row.glassMax, release, true, false).AddComponent<BreakGlass>();
                 glass.maglock = maglock;
             }

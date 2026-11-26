@@ -865,8 +865,13 @@ namespace DryRun.EditorTools
             {
                 Door shut = child.GetComponent<Door>();
                 if (shut == null || shut.leaf == own || (openDoors != null && openDoors.Contains(shut.name))) continue;
+                // Grown in its own plane only (the gaps at the jambs and head): hardware mounted on a face of the leaf or its
+                // frame, a contact or a maglock's bolt caps (batch 02), is seen from that face's side.
                 Bounds opening = shut.leaf.bounds;
-                opening.Expand(0.1f);
+                Vector3 grow = Vector3.one * 0.1f;
+                Vector3 size = opening.size;
+                grow[size.x <= size.y && size.x <= size.z ? 0 : size.y <= size.z ? 1 : 2] = 0f;
+                opening.Expand(grow);
                 if (opening.IntersectRay(ray, out float enter) && enter <= d.magnitude) return false;
             }
 
