@@ -374,6 +374,78 @@ def build_standins(coll, materials):
     for z0, z1 in ((10.18, 10.22), (11.28, 11.32)):
         stand_box(m, (3.40, 0.0, z0), (3.62, 2.10, z1), "Wood_Veneer")
     fin(m)
+    # round 2: the office door with its leaf sprung 8 mm at the latch by the crowbar, splinters at the bite
+    MAT.SET["SET_RawWood"] = dict(albedo="#B89A72", smooth=0.25, kind="plain")
+    materials["SET_RawWood"] = MAT.build("SET_RawWood", MAT.SET["SET_RawWood"])
+    m = geo.Model("STAND_OfficeDoorPry", kind="architecture")
+    hinge = Vector((3.52, 10.22, 0.0))
+    m.push(Matrix.Translation(hinge) @ Matrix.Rotation(math.radians(-0.43), 4, "Z") @ Matrix.Translation(-hinge))
+    stand_box(m, (3.48, 0.01, 10.22), (3.52, 2.07, 11.28), "Wood_Veneer", bevel=0.002)
+    m.pop()
+    for z0, z1 in ((10.18, 10.22), (11.285, 11.32)):
+        stand_box(m, (3.40, 0.0, z0), (3.62, 2.10, z1), "Wood_Veneer")
+    stand_box(m, (3.40, 2.07, 10.18), (3.62, 2.12, 11.32), "Wood_Veneer")
+    for k, (dx, dy, dz, sx, sy, sz, a) in enumerate(((0.004, 0.012, 0.000, 0.006, 0.0020, 0.010, 25), (0.009, -0.020, 0.002, 0.004, 0.0015, 0.007, -40),
+                                                       (0.002, 0.030, 0.004, 0.005, 0.0015, 0.009, 60), (0.012, 0.003, -0.002, 0.003, 0.0012, 0.006, 10),
+                                                       (0.006, -0.035, 0.003, 0.003, 0.0010, 0.005, -70))):
+        c = Vector(B(3.525 + dx, 1.0 + dy, 11.283 + dz))
+        m.push(Matrix.Translation(c) @ Matrix.Rotation(math.radians(a), 4, "X") @ Matrix.Rotation(math.radians(a * 0.7), 4, "Z"))
+        m.box((-sx / 2, -sz / 2, -sy / 2), (sx / 2, sz / 2, sy / 2), "SET_RawWood")
+        m.pop()
+    stand_box(m, (3.5195, 0.94, 11.281), (3.5225, 1.06, 11.2855), "SET_RawWood")     # crushed arris at the bite
+    fin(m)
+    # the workshop door from the corridor with its level 1 reader A (Batch02: mullion reader on the wall at the latch)
+    m = geo.Model("STAND_WorkshopReaderA", kind="architecture")
+    stand_box(m, (5.28, 0.01, 7.74), (5.32, 2.07, 8.78), "Steel_Painted", bevel=0.002)
+    for z0, z1 in ((7.70, 7.74), (8.78, 8.82)):
+        stand_box(m, (5.24, 0.0, z0), (5.36, 2.10, z1), "Steel_Painted")
+    stand_box(m, (5.24, 2.07, 7.70), (5.36, 2.12, 8.82), "Steel_Painted")
+    rx, rz = 5.20, 8.876
+    stand_box(m, (rx - 0.002, 0.919, rz - 0.024), (rx, 1.081, rz + 0.024), "Stainless_Brushed", bevel=0.0006)
+    stand_box(m, (rx - 0.022, 0.925, rz - 0.021), (rx - 0.002, 1.075, rz + 0.021), "Plastic_Dark", bevel=0.004)
+    for (y0, z0, y1, z1) in ((0.980, rz - 0.013, 0.9815, rz + 0.013), (1.0135, rz - 0.013, 1.015, rz + 0.013),
+                             (0.9815, rz - 0.013, 1.0135, rz - 0.0115), (0.9815, rz + 0.0115, 1.0135, rz + 0.013)):
+        stand_box(m, (rx - 0.0224, y0, z0), (rx - 0.022, y1, z1), "Plastic_White")
+    stand_box(m, (rx - 0.0236, 1.052, rz - 0.003), (rx - 0.021, 1.058, rz + 0.003), "Card_Print_Green")      # LED
+    fin(m)
+    # the drill set: a fresh hole with its burr, swarf curling off the bit, chips held by the magnetised door, the strap
+    m = geo.Model("STAND_DrillWork", kind="architecture")
+    hx, hy, hz = 8.990, 1.32, 13.17
+    S.lathe(m, [(0.0040, 0.0), (0.0052, 0.0), (0.0050, 0.0004), (0.0042, 0.0005)], "Stainless_Brushed", segs=24,
+            at=S.axis_frame(B(hx, hy, hz), B(hx - 1.0, hy, hz)))
+    sw = []
+    for i in range(22):
+        f = i / 21
+        a = f * math.pi * 2 * 2.6
+        r = 0.0046 + 0.010 * f
+        sw.append(B(hx - 0.0008 - 0.018 * f, hy + r * math.sin(a) - 0.010 * f * f, hz + r * math.cos(a)))
+    S.sweep(m, sw, S.rect(0.0020, 0.00025), "Stainless_Brushed", up=(1, 0, 0))
+    import random
+    rng = random.Random(8)
+    for i in range(26):                                # chips: a ring below the hole, clinging to the door
+        a = math.radians(rng.uniform(200, 340))
+        rr = rng.uniform(0.010, 0.032)
+        c = Vector(B(hx - 0.0006, hy + rr * math.sin(a) - 0.006, hz + rr * math.cos(a)))
+        m.push(Matrix.Translation(c) @ Matrix.Rotation(rng.uniform(0, 6.28), 4, "X"))
+        m.box((-0.0004, -0.0018, -0.0004), (0.0004, 0.0018, 0.0004), "Stainless_Brushed")
+        m.pop()
+    for i in range(30):                                # and the ones that fell, on the floor below
+        c = Vector(B(hx - rng.uniform(0.01, 0.12), 0.0004, hz + rng.uniform(-0.06, 0.06)))
+        m.push(Matrix.Translation(c) @ Matrix.Rotation(rng.uniform(0, 6.28), 4, "Z"))
+        m.box((-0.0018, -0.0004, 0.0), (0.0018, 0.0004, 0.0008), "Stainless_Brushed")
+        m.pop()
+    # 25 mm ratchet strap through the base's strap eye, round the safe at about 1.03 m
+    eye = Vector(B(hx - 0.036, hy - 0.248, hz))
+    for side in (1, -1):
+        zf = 13.805 if side > 0 else 12.795
+        pts = [tuple(eye), B(hx - 0.018, 1.045, hz + side * 0.06), B(hx - 0.004, 1.032, hz + side * 0.25),
+               B(hx - 0.003, 1.03, zf - side * 0.02), B(hx + 0.012, 1.03, zf + side * 0.002), B(9.40, 1.03, zf + side * 0.003),
+               B(9.79, 1.03, zf + side * 0.003), B(9.805, 1.03, zf - side * 0.02)]
+        S.sweep(m, pts, S.rect(0.0016, 0.025), "Nylon_Webbing", up=(0, 0, 1))
+    stand_box(m, (8.958, 1.012, 13.52), (8.982, 1.048, 13.60), "Tool_Steel_Dark", bevel=0.003)      # the ratchet
+    stand_box(m, (8.952, 1.022, 13.53), (8.960, 1.038, 13.62), "Rubber_Grip", bevel=0.002)
+    fin(m)
+    # a stand-in L2 reel cord and an L1 lanyard leaving the frame toward the hand (the reel and loop are off frame)
     # office desk note, loot stand-ins for the bag
     m = geo.Model("STAND_Note", kind="architecture")
     stand_box(m, (0.52, 0.7505, 11.22), (0.68, 0.7515, 11.38), "SET_Plaster")
@@ -490,6 +562,32 @@ def torch_light(scene, coll, name, t, power, angle=24.0):
     return lt
 
 
+def beam_haze(scene, coll, t, length=1.5, angle=22.0):
+    """Review only: a cone of thin haze along the torch beam so the beam reads leaving the lens."""
+    p = world_point(t, "Use_Point")
+    fwd = (t.root.matrix_world.to_3x3() @ Vector((0, 1, 0))).normalized()
+    bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.012, radius2=0.012 + length * math.tan(math.radians(angle / 2)),
+                                    depth=length, location=(0, 0, 0))
+    cone = bpy.context.active_object
+    cone.name = "REVIEW_BeamHaze"
+    for c in list(cone.users_collection):
+        c.objects.unlink(cone)
+    coll.objects.link(cone)
+    rotq = Vector((0, 0, 1)).rotation_difference(fwd)
+    cone.matrix_world = Matrix.Translation(p + fwd * (length / 2 + 0.004)) @ rotq.to_matrix().to_4x4()
+    mat = bpy.data.materials.new("REVIEW_Haze")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    vol = nt.nodes.new("ShaderNodeVolumeScatter")
+    vol.inputs["Density"].default_value = 0.35
+    nt.links.new(vol.outputs["Volume"], out.inputs["Volume"])
+    cone.data.materials.append(mat)
+    return cone
+
+
 def aim(t, grip_name, at_point, fwd, up, offset=None):
     """World matrix for tool t: its +y along fwd, +z near up; the named empty at at_point."""
     f = Vector(fwd).normalized()
@@ -509,8 +607,8 @@ def set_matrix(obj, mw):
 
 USE_FOV = 50.0           # in-use shots: a close-up lens on the work (the player's 75 degree view is the _fp images)
 HOLE = (8.56, -0.69)      # cut hole centre on the basement casement (Unity x, y), beside its handle
-USE = ["use_lockpick_back_door", "use_crowbar_stockroom_door", "use_drill_safe", "use_cutter_basement_window",
-       "use_card_office_reader", "use_bag_strong_room", "use_torch_office"]
+USE = ["use_lockpick_back_door", "use_crowbar_office_door", "use_drill_safe", "use_cutter_basement_window",
+       "use_card_l2_office_reader", "use_card_l1_workshop_reader", "use_bag_strong_room", "use_torch_office"]
 
 
 def render_use(scene, tools, materials, out, log, only=None):
@@ -530,10 +628,12 @@ def render_use(scene, tools, materials, out, log, only=None):
     scene.view_settings.exposure = EXPOSURE["night"]
     results = {}
 
-    def shot(name, visible_tools, visible_stands, cam, target, fov=USE_FOV, note=""):
+    def shot(name, visible_tools, visible_stands, cam, target, fov=USE_FOV, note="", hide_parts=()):
         if only and name not in only:
             return
         show(tools, visible_tools)
+        for hp in hide_parts:
+            hp.obj.hide_render = True
         for k, o in stands.items():
             o.hide_render = k not in visible_stands
         c = R.camera(scene, "Cam", B(*cam), B(*target), fov=fov)
@@ -547,7 +647,8 @@ def render_use(scene, tools, materials, out, log, only=None):
         for o in list(lights.objects):
             bpy.data.objects.remove(o, do_unlink=True)
 
-    # 1 lock pick in the back door's euro cylinder, from the alley under the flood
+    # 1 lock pick in the back door's euro cylinder, from the alley under the flood (re-keyed into the night band by
+    # framing more of the dark alley: the key itself is the art bible's)
     t = by["LockPick"]
     pose(t, "use")
     place(t, Matrix.Translation(B(4.52, 0.0, 14.42)) @ Matrix.Rotation(math.radians(200), 4, "Z"))
@@ -559,75 +660,122 @@ def render_use(scene, tools, materials, out, log, only=None):
     rotb = Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Rotation(math.radians(14), 4, "Y")
     kb = Vector(B(4.85, 0.928 - 0.0042, 14.026))
     set_matrix(bok.obj, Matrix.Translation(kb - (rotb.to_3x3() @ Vector((0, 0.011, 0)))) @ rotb)
-    shot("use_lockpick_back_door", [t], ["STAND_BackDoor", "STAND_Keyway"], (4.70, 1.07, 14.30), (4.845, 0.925, 14.03), fov=32.0,
-         note="hook pick and BOK tension tool in the euro cylinder of the back door (alley face), case open on the "
-              "paving; lit by the alley flood only")
-    # 2 crowbar in the stockroom door edge, torch on the floor
+    occ = geo.Model("REVIEW_PlayerShadow", kind="architecture")      # the crouching player between the flood and the lock
+    stand_box(occ, (4.45, 0.0, 14.20), (5.05, 1.70, 14.52), "SET_Dark")
+    X.finish(occ, set_coll, materials)
+    occ.obj.visible_camera = False
+    occ.obj.visible_glossy = False
+    stands["REVIEW_PlayerShadow"] = occ.obj
+    shot("use_lockpick_back_door", [t], ["STAND_BackDoor", "STAND_Keyway", "REVIEW_PlayerShadow"], (4.50, 1.30, 14.95), (4.83, 0.90, 14.03),
+         fov=36.0, note="hook pick and BOK tension tool in the euro cylinder of the back door (alley face), case open on "
+                        "the paving; lit by the alley flood only, the crouching player's shadow on the lock (a shadow-only "
+                        "stand-in for the body): into the outside night band")
+    # 2 crowbar biting in the latch gap of the office door (veneer, no latch-edge guard), levering: bar 30 degrees off
+    # the leaf face, leaf sprung 8 mm, splinters at the bite; the player's torch from beside the camera
     t, tt = by["Crowbar"], by["Torch"]
     pose(t, "rest")
-    f = Vector((-math.sin(math.radians(18)), math.cos(math.radians(18)), 0.10))
-    aim(t, "Use_Point", B(8.886, 1.00, 9.490), f, (1, 0, 0))
-    pose(tt, "rest")
-    aim(tt, "Grip_R", B(8.30, 0.013, 8.95), Vector(B(8.88, 0.95, 9.46)) - Vector(B(8.30, 0.013, 8.95)), (0, 0, 1))
+    tip = Vector(B(3.531, 1.0, 11.282))
+    d_in = Vector(B(-math.sin(math.radians(30)), 0.02, math.cos(math.radians(30))))
+    aim(t, "Use_Point", tuple(tip), d_in, (0, 0, 1))
     clear_lights()
-    torch_light(scene, lights, "Torch Beam", tt, 6.0, angle=24)
-    shot("use_crowbar_stockroom_door", [t, tt], ["STAND_StockroomDoor"], (8.02, 1.45, 8.45), (8.78, 0.98, 9.47), fov=55.0,
-         note="chisel in the latch-side gap of the stockroom door at 1.0 m, workshop side; torch set down on the floor")
-    # 3 drill rig on the safe door, fed 40 mm; torch propped on the tray stand; bit case open on the floor
+    R.light(scene, lights, "Torch Beam", "SPOT", B(4.00, 1.50, 10.60), B(3.55, 1.0, 11.20), power=3.0, colour="#FFF4E0",
+            angle=26, blend=0.5, radius=0.008)
+    shot("use_crowbar_office_door", [t], ["STAND_OfficeDoorPry"], (4.08, 1.58, 10.50), (3.62, 0.98, 11.12), fov=44.0,
+         note="chisel in the latch gap of the office door at 1.0 m from the corridor, bar swung 30 degrees off the leaf "
+              "face, leaf edge sprung 8 mm, splinters and a crushed arris at the bite; the office door has no latch-edge "
+              "guard (the stockroom's guard, Batch02 Secure #2, would stop this); torch light only")
+    # 3 drill on the safe door: point on the lock side 81 mm from the dial; bit fed 40 mm into the plate with swarf,
+    # chips on the door and the floor; a 25 mm ratchet strap round the safe through the base's strap eye
     t, tb = by["Drill"], by["Bits"]
     pose(t, "use")
-    rd = C.basis((0, 1, 0), (0, 0, -1), (-1, 0, 0)).to_4x4()
-    place(t, Matrix.Translation(B(8.990, 1.25, 13.30)) @ rd)
+    rd = C.basis((0, -1, 0), (0, 0, 1), (-1, 0, 0)).to_4x4()
+    place(t, Matrix.Translation(B(8.990, 1.32, 13.17)) @ rd)
     pose(tb, "use")
-    place(tb, Matrix.Translation(B(8.45, 0.0, 13.05)) @ Matrix.Rotation(math.radians(70), 4, "Z"))
-    pose(tt, "rest")
-    aim(tt, "Grip_R", B(8.86, 0.9135, 13.00), Vector(B(8.99, 1.00, 13.30)) - Vector(B(8.86, 0.9135, 13.00)), (0, 0, 1))
+    place(tb, Matrix.Translation(B(8.55, 0.0, 13.55)) @ Matrix.Rotation(math.radians(70), 4, "Z"))
     clear_lights()
-    torch_light(scene, lights, "Torch Beam", tt, 3.0, angle=40)
-    shot("use_drill_safe", [t, tb, tt], ["STAND_Safe"], (8.05, 1.55, 12.80), (8.80, 1.22, 13.28), fov=55.0,
-         note="magnetic base on the safe door, bit fed 40 mm at the drill point (ArtPass DrillScars: face centre, 1.25 m); "
-              "torch propped on the tray stand")
-    # 4 glass cutter at the basement window, disc out on the cup; torch on the pit floor
+    R.light(scene, lights, "Torch Beam", "SPOT", B(8.45, 1.55, 13.55), B(8.97, 1.22, 13.17), power=5.0, colour="#FFF4E0",
+            angle=42, blend=0.45, radius=0.008)
+    shot("use_drill_safe", [t, tb], ["STAND_Safe", "STAND_DrillWork"], (8.42, 1.40, 13.66), (8.93, 1.22, 13.16), fov=50.0,
+         note="magnetic base on the safe door below the drill point, bit fed 40 mm into the plate at Unity (y 1.32, "
+              "z 13.17): lock side, 81 mm from the dial centre, as a real safe is drilled (level ticket: move "
+              "ArtPass.DrillScars there from the face centre, 1.25 m); swarf curling off the bit, chips held by the "
+              "magnetised door and on the floor, ratchet strap round the safe through the strap eye; torch light only")
+    # 4 glass cutter at the basement window: disc lifted out on the cup and held clear of the hole
     t = by["Cutter"]
     pose(t, "use")
     C.move(t.get("Arm"), axis=(0, 0, 1), deg=-25)
     rc = C.basis((1, 0, 0), (0, 0, -1), (0, 1, 0)).to_4x4()
-    place(t, Matrix.Translation(B(HOLE[0] + 0.03, HOLE[1] - 0.02, 14.072 + 0.004 + 0.13)) @
-          Matrix.Rotation(math.radians(-12), 4, "X") @ Matrix.Rotation(math.radians(10), 4, "Z") @ rc)
-    pose(tt, "rest")
-    aim(tt, "Grip_R", B(8.25, -1.388, 14.55), Vector(B(8.6, -0.7, 14.07)) - Vector(B(8.25, -1.388, 14.55)), (0, 0, 1))
+    place(t, Matrix.Translation(B(HOLE[0] - 0.20, HOLE[1] + 0.06, 14.072 + 0.004 + 0.15)) @
+          Matrix.Rotation(math.radians(-20), 4, "X") @ Matrix.Rotation(math.radians(25), 4, "Z") @ rc)
     clear_lights()
-    torch_light(scene, lights, "Torch Beam", tt, 3.0, angle=30)
-    shot("use_cutter_basement_window", [t, tt], ["STAND_LightWell", "STAND_Pane"], (8.30, -0.55, 14.72),
-         (8.57, -0.70, 14.10), fov=55.0, note="180 mm disc lifted out on the suction cup, hole beside the casement handle; grate "
-                                    "lifted off the light well; torch on the pit floor")
-    # 5 level 2 card at the office reader (corridor face)
+    R.light(scene, lights, "Torch Beam", "SPOT", B(8.20, -0.45, 14.75), B(8.50, -0.70, 14.08), power=13.0, colour="#FFF4E0",
+            angle=38, blend=0.45, radius=0.008)
+    shot("use_cutter_basement_window", [t], ["STAND_LightWell", "STAND_Pane"], (8.28, -0.50, 14.80),
+         (8.50, -0.71, 14.10), fov=50.0, note="180 mm disc lifted out on the suction cup and held clear beside the hole; "
+                                              "the hole's 4 mm edge and the disc's edge carry the green edge tint; grate "
+                                              "lifted off the light well; torch light only")
+    # 5 level 2 card at the office door's square reader B, face flat to the card target; the reel cord runs out of frame
     t = by["CardL2"]
     pose(t, "rest")
-    rk = C.basis((0, 1, 0), (0, 0, 1), (1, 0, 0))     # card face to the player (+x), reel up
+    rk = C.basis((0, 1, 0), (0, 0, 1), (1, 0, 0))     # card face to the reader (-x), holder clip up
     place(t, rk.to_4x4())
     u = world_point(t, "Use_Point")
-    place(t, Matrix.Translation(Vector(B(3.680, 1.0, 11.40)) - u) @ Matrix.Rotation(math.radians(8), 4, "Y") @ rk.to_4x4())
-    pose(tt, "rest")
-    aim(tt, "Grip_R", B(4.05, 1.25, 10.80), Vector(B(3.62, 1.0, 11.40)) - Vector(B(4.05, 1.25, 10.80)), (0, 0, 1))
+    place(t, Matrix.Translation(Vector(B(3.645, 1.0, 11.40)) - u) @ rk.to_4x4())
+    clip = t.get("CardHolder").obj.matrix_world @ Vector((0, -0.006, 0))
+    cord = geo.Model("STAND_Cord", kind="architecture")
+    pts = [tuple(clip)]
+    for i in range(1, 9):
+        f = i / 8
+        pts.append(tuple(Vector(clip) + Vector(B(0.08 * f + 0.10 * f * f, 0.03 * f - 0.25 * f * f, -0.05 * f - 0.18 * f * f))))
+    S.sweep(cord, pts, S.circle(0.00045, 6), "Nylon_Webbing", up=(0, 0, 1))
+    X.finish(cord, set_coll, materials)
+    stands["STAND_Cord"] = cord.obj
     clear_lights()
-    torch_light(scene, lights, "Torch Beam", tt, 2.0, angle=26)
-    shot("use_card_office_reader", [t], ["STAND_ReaderB"], (4.05, 1.30, 11.05), (3.64, 1.0, 11.40), fov=45.0,
-         note="the guard's level 2 card (holder and reel) presented to the office door's square reader; torch in the "
-              "other hand (light only)")
-    # 6 the open bag in the strong room, a tray going in
+    R.light(scene, lights, "Torch Beam", "SPOT", B(4.05, 1.25, 10.85), B(3.62, 1.0, 11.40), power=2.0, colour="#FFF4E0",
+            angle=26, blend=0.45, radius=0.008)
+    shot("use_card_l2_office_reader", [t], ["STAND_ReaderB", "STAND_Cord"], (4.02, 1.28, 11.08), (3.64, 1.0, 11.40), fov=45.0,
+         hide_parts=(t.get("Reel"), t.get("Cord")),
+         note="the guard's level 2 card in its holder flat to the office door's square reader B; the reel's cord runs "
+              "out of frame to the hand (reel off frame); torch light only")
+    # 6 level 1 card at the workshop door's slim reader A (corridor face); the lanyard runs out of frame to the hand
+    t = by["CardL1"]
+    pose(t, "rest")
+    rk1 = C.basis((0, -1, 0), (0, 0, 1), (-1, 0, 0))   # card face to the reader (+x is into the wall), slot up
+    place(t, rk1.to_4x4())
+    u = world_point(t, "Use_Point")
+    place(t, Matrix.Translation(Vector(B(5.170, 1.0, 8.876)) - u) @ rk1.to_4x4())
+    hk = t.get("Hook").obj.matrix_world @ Vector((0, tools_a.CARD_H / 2 - 0.0065 + 0.040 - 0.006, 0.002))
+    lan = geo.Model("STAND_Lanyard", kind="architecture")
+    pts, ups = [tuple(hk)], [(1, 0, 0)]
+    for i in range(1, 10):
+        f = i / 9
+        pts.append(tuple(Vector(hk) + Vector(B(-0.10 * f - 0.20 * f * f, 0.10 * f + 0.15 * f * f, -0.03 * f - 0.08 * f * f))))
+        ups.append((1, 0, 0))
+    S.sweep(lan, pts, S.rect(0.020, 0.0009), "Nylon_Webbing", up=ups)
+    X.finish(lan, set_coll, materials)
+    stands["STAND_Lanyard"] = lan.obj
+    clear_lights()
+    R.light(scene, lights, "Torch Beam", "SPOT", B(4.55, 1.30, 8.55), B(5.18, 1.0, 8.88), power=2.0, colour="#FFF4E0",
+            angle=26, blend=0.45, radius=0.008)
+    shot("use_card_l1_workshop_reader", [t], ["STAND_WorkshopReaderA", "STAND_Lanyard"], (4.62, 1.28, 8.58),
+         (5.17, 1.0, 8.88), fov=40.0, hide_parts=(t.get("Lanyard"),), note="the spare level 1 card on its lanyard flat to the workshop door's slim reader "
+                                           "A (corridor face, Batch02 SM_Door_Reader_A at the latch, 1.0 m); the "
+                                           "lanyard runs out of frame to the hand; torch light only")
+    # 7 the open bag in the strong room, a tray going in
     t = by["BagOpen"]
     pose(t, "rest")
     place(t, Matrix.Translation(B(8.15, 0.0, 13.20)) @ Matrix.Rotation(math.radians(-8), 4, "Z"))
     set_matrix(stands["STAND_Loot"], Matrix.Translation(B(8.10, 0.03, 13.18)) @ Matrix.Rotation(math.radians(90), 4, "X") @ Matrix.Rotation(math.radians(5), 4, "Y"))
     set_matrix(stands["STAND_Tray"], Matrix.Translation(B(8.16, 0.52, 13.25)) @ Matrix.Rotation(math.radians(90), 4, "X") @ Matrix.Rotation(math.radians(-20), 4, "Z"))
     clear_lights()
-    # the player's torch, held in the other hand beside the camera (light only)
     R.light(scene, lights, "Torch Beam", "SPOT", B(7.62, 1.05, 12.62), B(8.15, 0.12, 13.22), power=7.0, colour="#FFF4E0",
             angle=38, blend=0.45, radius=0.008)
     shot("use_bag_strong_room", [t], ["STAND_Safe", "STAND_Loot", "STAND_Tray"], (7.50, 1.15, 12.70), (8.15, 0.22, 13.20), fov=55.0,
-         note="open bag on the strong room floor by the safe, a jewellery tray going in; lit by the player's torch (light only)")
-    # 7 torch in use in the office: held at 0.5 m, beam on the desk and the note
+         note="open bag on the strong room floor by the safe, a jewellery tray going in; the lining reads lighter than "
+              "the shell; lit by the player's torch (light only)")
+    # 8 torch in use in the office: held at 0.4 m; seen from beside the hand so the lit lens and the beam leaving it
+    # read (a thin haze in the beam only), beam pool on the desk and the note
+    tt = by["Torch"]
     pose(tt, "rest")
     eye = Vector(B(2.25, 1.60, 10.85))
     tgt = Vector(B(0.62, 0.75, 11.30))
@@ -637,8 +785,16 @@ def render_use(scene, tools, materials, out, log, only=None):
     aim(tt, "Grip_R", tuple(grip), tgt - grip, (0, 0, 1))
     clear_lights()
     torch_light(scene, lights, "Torch Beam", tt, 3.0, angle=22)
-    shot("use_torch_office", [tt], ["STAND_Note"], (2.25, 1.60, 10.85), (0.85, 0.85, 11.20), fov=R.PLAYER_FOV,
-         note="torch held at about 0.5 m, beam on the office desk and the safe code note")
+    MAT.set_emission(materials, 6.0)
+    haze = beam_haze(scene, set_coll, tt, length=1.6, angle=22)
+    lens = world_point(tt, "Use_Point")
+    cam_pos = lens + d * 0.26 - side * 0.26 + Vector((0, 0, 0.06))
+    cam_tgt = lens + d * 0.10 + side * 0.02
+    shot("use_torch_office", [tt], ["STAND_Note"], tuple(geo.blender_to_unity(cam_pos)), tuple(geo.blender_to_unity(cam_tgt)),
+         fov=62.0, note="torch held at 0.4 m in the office, seen from beside the hand: the lit lens and the beam leaving "
+                        "it (review haze in the cone only), the pool on the desk and the safe code note")
+    bpy.data.objects.remove(haze, do_unlink=True)
+    MAT.set_emission(materials, 0.0)
     clear_lights()
     for t in tools:
         C.reset(t)
@@ -668,10 +824,10 @@ LAYOUT = [
     ("Crowbar", "rest", (0.0, -0.31), 90.0),
     ("LockPick", "open", (-0.08, 0.20), 0.0),
     ("Bits", "open", (0.16, 0.21), 0.0),
-    ("Cutter", "rest", (-0.30, -0.09), 30.0),
+    ("Cutter", "rest", (-0.30, -0.14), 90.0),
     ("CardL1", "rest", (0.10, -0.05), -90.0),
     ("CardL2", "rest", (0.43, -0.10), 10.0),
-    ("Torch", "rest", (-0.52, -0.11), 80.0),
+    ("Torch", "rest", (-0.56, -0.22), 80.0),
 ]
 
 
@@ -955,61 +1111,74 @@ DECISIONS = [
     "Tool list from the code, not the brief: ToolCatalog has LockPick, Crowbar, Drill, GlassCutter; Inventory adds key "
     "cards (levels), the safe code (knowledge) and load (bags, Loot.load). Built: those four tools, the drill's bit case, "
     "both key cards, the loot bag in three states, and the torch (ART_PIPELINE batch 8 lists it; the code has no player "
-    "torch, GDD 12 question 2 is open). Left out: gloves (nothing in the GDD or code), a safe-code object (knowledge; the "
-    "note is a batch 05 / ArtPass paper prop).",
+    "torch, GDD 12 question 2 is open). Left out: gloves (nothing in the GDD or code; ruled right, they belong to the "
+    "first-person arms), a safe-code object (knowledge; the note is a batch 05 / ArtPass paper prop).",
+    "Round 2 (review of round 1, docs/art-review/Batch08_ToolsGear.md): detail and finish reworked on every model but the "
+    "approved torch; the concept choices (pick profiles, magnetic drill, compass cutter, key card system, bag size) kept.",
+    "A working crew's kit: wear is a vertex colour mask 'Wear' exported with each FBX (R chips and scuffs on struck, "
+    "levered and dropped edges, G hand polish where the grips are, B dust and swarf), written per tool from where hands "
+    "and work put it; the Unity materials read it over a tiling chip texture, the review materials show it (with a "
+    "bevel edge mask standing in for the curvature map). The torch is approved and has no wear (not touched).",
+    "Forms from real outlines and sections: the crowbar is one forged sweep (hex, gooseneck, claw lens, chisel wedge) "
+    "with the nail slot and the 600 stamp cut by booleans; twist drills from a two-flute section with margins and web; "
+    "the bag a shell on a superellipse section with sewn webbing; the pick handles a ribbed rounded section.",
     "Lock pick set: four handled picks (short hook, deep hook, half diamond, city rake) and two tension tools (bottom-of-"
-    "keyway L, top-of-keyway flat bar), the euro-profile shank a professional uses on euro cylinders; a padded zip "
-    "wallet, picks under two elastic loop rows, tension tools in a mesh pocket in the lid.",
-    "Crowbar: a 600 mm forged hex wrecking bar: the tool that forces a 20 mm door gap at the latch and smashes laminated "
-    "glazing (GlassPane: crowbar only). Black powder coat with ground chisel and claw, as sold.",
-    "Safe drill: a cordless magnetic core drill, not a hand drill in a bracket. A permanent-magnet base (switched by a "
-    "lever, no power needed to hold) clamps to the safe's steel door; rack-and-pinion feed by a three-spoke capstan; "
-    "13 mm keyed chuck on a Weldon adaptor; carbide-tipped 8 mm twist drill for hard plate; slide-on 18 V pack. The rig "
-    "is the drill's own base: it mounts on the L1 safe's west face (builder box 0.8 x 1.6 x 1.0 m) with the bit at the "
-    "drill-scar point (ArtPass.DrillScars: face centre, 1.25 m), base above the point, inside the door. No safety strap "
-    "is modelled round the safe (a real job would use one); the base has its strap eye.",
-    "Glass cutter: a compass circle cutter, the real tool for a round hole: the suction cup is the centre and lifts the "
-    "disc out. Code: GlassPane (the laminated shop windows) yields only to the crowbar ('a glass cutter cannot cut "
-    "laminated glass'); the cutter's 8 s glazing time applies to glazing locks, in L1 the basement window "
-    "(LockTable 'Basement Window', glazing). So the cutter is shown on the basement window's 4 mm float pane, not on the "
-    "laminated shop glazing the brief names: a one-sided circle cut cannot release a laminated (PVB) pane, and the code "
-    "agrees. Hole 180 mm, beside the casement handle.",
-    "Key cards: ISO ID-1 white PVC proximity cards told apart at a glance by colour band (KeyCard1 green, KeyCard2 red, "
-    "the builder's material keys), a 26 mm level numeral, the word STAFF and 'ACCESS LEVEL n', and by how they are carried: "
-    "level 1 slot-punched on a 20 mm staff lanyard (the spare on the staff room counter), level 2 in a rigid black "
-    "holder on a retractable belt reel (the night guard's card, Pickpocket 'on a belt'). Never colour alone (UI rule 8). "
-    "No company name or logo.",
-    "Loot bag: a 95 L duffel holdall (711 x 406 x 406 mm class). GDD 13.13 #17 makes the whole L1 take one bag; the "
-    "builder's loot boxes add up to 79.5 L, so a 95 L bag is the smallest real size that holds them. Mouth = two flaps on "
-    "the shoulder seams (straight hinges along the piping) opened by the coil zip's double slider.",
-    "Torch: a compact single-18650 LED torch (134 mm), hard-anodised, knurled; tail switch and side mode button as "
-    "moving parts. Its beam (palette 'torch' #FFF4E0) is the extra light in the in-use shots.",
-    "Grips and working ends are empties named Grip_R, Grip_L, Use_Point; in the pick set, which holds several hand "
-    "tools in one FBX, each empty carries the part's name (Grip_R_HookShort, Use_Point_BOK...). Extra empties where "
-    "the game needs them: Mount_Point (drill magnet face), Pivot (cutter cup centre), Use_Point_Claw (crowbar), "
-    "Belt_Clip (level 2 reel), Strap_Ring_* (bag D-rings).",
-    "Material classes added for the tools (drylib/materials.py TOOL_CLASSES; the art bible needs the rows): Tool_Steel, "
-    "Tool_Steel_Dark, Paint_Tool_Black, Rubber_Grip, Anodised_Black (dielectric: the anodic dye carries the colour), "
-    "Aluminium_Cast, Plastic_Mid, Nylon_Webbing, Fabric_Nylon, Card_PVC, Card_Print_Green (= M_KeyCard1), "
-    "Card_Print_Red (= M_KeyCard2), Card_Print_Ink, Led_Phosphor. Lens and cut disc use Glass_Laminated (the one glass "
-    "class; Unity M_Glass).",
-    "Print and lettering (cards, rating plate, battery, size marks) are raised geometry 0.04 to 0.3 mm proud, as the "
-    "batch 02 signs: the pipeline has no texture step yet. Move them to a decal or texture in Unity if view budgets need it.",
+    "keyway L, top-of-keyway flat bar) in a soft zip wallet.",
+    "Crowbar: a 600 mm forged hex wrecking bar: forces a door's latch gap and smashes laminated glazing (GlassPane: "
+    "crowbar only). The review's V slot ('2 to 3 mm at the tips, opening to 10 mm over 35 mm') is read as a real nail "
+    "slot: 10 mm at the tips narrowing to a 2.5 mm throat 35 mm back.",
+    "Safe drill: a cordless magnetic drill on its own permanent-magnet base, rack-and-pinion feed, 13 mm keyed chuck, "
+    "carbide-tipped 8 mm twist drill, slide-on 18 V pack. In the in-use set it drills on the lock side 81 mm from the dial "
+    "(Unity y 1.32, z 13.17), not at ArtPass.DrillScars (face centre, 1.25 m): level ticket to move that point there. A "
+    "25 mm ratchet strap round the safe through the base's strap eye is set dressing of the in-use set, not part of the "
+    "drill model.",
+    "Glass cutter: a compass circle cutter, shown on the basement window's 4 mm float pane: a one-sided circle cut "
+    "cannot release a laminated (PVB) pane and GlassPane refuses the cutter there (design ticket from the review: GDD 8 "
+    "and the loadout tooltip must say 'not laminated glass', or the panes change). Hole 180 mm beside the casement handle.",
+    "Key cards: ISO ID-1 PVC cards told apart by band colour (KeyCard1 green, KeyCard2 red), the numeral, and carrier "
+    "(level 1 slot-punched on a lanyard with a breakaway clip; level 2 in a rigid holder on a belt reel). Never colour "
+    "alone (UI rule 8). No company name or logo. Print at 16 or more segments per curve.",
+    "Loot bag: a 95 L duffel holdall (711 x 406 x 406 mm class); one pattern in three states. The whole L1 take (79.5 L "
+    "of loot boxes) fits.",
+    "Torch: approved in round 1 and not touched in round 2 apart from its Use_Point note and the material renames the "
+    "class rulings force on its slots (Tool_Steel to Stainless_Brushed, Led_Phosphor to Emissive). The optional worn "
+    "anodising was not done (instruction: do not touch the torch).",
+    "Grips and working ends are empties named Grip_R, Grip_L, Use_Point; in the pick set each carries its part's name "
+    "(Grip_R_HookShort, Use_Point_BOK...). Extra empties: Mount_Point (drill magnet face: Unity -y normal), Pivot (cutter "
+    "cup centre), Use_Point_Claw (crowbar), Belt_Clip (level 2 reel), Strap_Ring_* (bag D-rings).",
+    "Materials, as ruled: kept Paint_Tool_Black (+ Paint_Tool_Black_Worn), Anodised_Black, Aluminium_Cast, Plastic_Mid, "
+    "Card_PVC, Rubber_Grip (stipple), Nylon_Webbing (1 mm rib, lifted to charcoal), Fabric_Nylon (0.5 mm basket weave); "
+    "Tool_Steel_Dark now a dielectric coating; Tool_Steel merged into Stainless_Brushed, Card_Print_Ink into "
+    "Plastic_Dark, Led_Phosphor into the ART_BIBLE 4 Emissive class; Card_Print_Green / _Red map to M_KeyCard1 / 2. New: "
+    "Fabric_Ballistic (base panel, a step darker) and Fabric_Lining (a step lighter). Lens and disc use Glass_Laminated.",
+    "Print and lettering (cards, rod scale, bit sizes, rating lines) are geometry: raised 0.1 mm or sunk by booleans; "
+    "the pipeline has no texture step yet.",
+    "FBX: nested hierarchy (each part under the part it rides on) without bake_space_transform: the axis conversion "
+    "sits on the root object only. The round trip re-imports every model and checks mesh bounds, empties, part pivots, "
+    "rotations and parents: all 11 pass at 0.0 mm, so the flat export of round 1 is gone.",
+    "LODs (ART_BIBLE 7) for the models above 0.3 m: crowbar, drill, the three bags and the level 1 card with its "
+    "lanyard: <name>_LOD1.fbx (50 %) and _LOD2.fbx (25 %), the visible parts joined in the rest pose and decimated.",
+    "Views: _fp keeps the player camera (1.65 m eye, 75 degree vertical field, true size); _vm is a viewmodel camera "
+    "proposal (grip 0.32 m from the eye, 52 degree vertical field, the same hold): design ticket, the numbers are not "
+    "fixed. _detail views at 0.3 m (0.11 to 0.4 m for the extra details).",
     "Night in-use shots: the L1 building with the review night key (ART_BIBLE 5.2 via drylib.level_l1) at the fixed night "
-    "exposure +3.42; where a real burglar would have no other light the torch model lies beside the work and adds its "
-    "beam. The cutter shot lifts the light-well grate (removed from the review building mesh) and adds the pit walls "
-    "and floor the review building does not model.",
+    "exposure +3.42; where a burglar would have no other light the player's torch adds a spot from beside the camera "
+    "(the torch is not in the code: these shots assume a design decision not yet made).",
 ]
 
 INTEGRATION = [
-    "FBX per model with its hierarchy: root empty (the model name), parts as child meshes with their pivots on the real "
-    "axes, empties for grips and working ends. Import with the batch 01/02 axis settings; motion axes in metrics.json "
+    "FBX per model with its hierarchy kept: root empty (the model name), each part under the part it rides on (as in "
+    "metrics.json 'parent'), pivots on the real axes, empties for grips and working ends. Import with the batch 01/02 "
+    "axis settings and Unity's 'Bake Axis Conversion' off (the conversion is on the root). Motion axes in metrics.json "
     "are Unity root-local, positive by Unity's left-hand rule.",
-    "GlassCutter_A: the Disc part is hidden in the rest pose; show it when the cut completes and move it with the cup.",
+    "Vertex colours 'Wear' (R chips, G polish, B dust) on every exported mesh: keep 'Import vertex colours' on.",
+    "LOD1 and LOD2 are separate FBX files of one static mesh each: put them in the LODGroup under the model's root.",
+    "GlassCutter_A: Disc is hidden in the rest pose; show it when the cut completes and move it with the cup. Cup_Lever "
+    "is the vacuum cam (0 holding, 95 released).",
     "KeyCard_L2: Cord scales along its axis with CardHolder's translation (0.02 to 0.60 m).",
-    "Bag_Open / Bag_Full share the pattern; Bag_Folded is the loadout form. Encumbrance stays in code (Inventory.Load).",
-    "LoadoutScreen / plan board: the loadout layout image is the reference for a 3D kit view if the UI pass wants one.",
-    "Torch: not in ToolCatalog. If the player gets a torch (GDD 12 question 2), Use_Point is the spot light origin.",
+    "Bag_Open / Bag_Full / Bag_Folded share one pattern; encumbrance stays in code (Inventory.Load).",
+    "Torch: not in ToolCatalog. If the player gets a torch (GDD 12 question 2), Use_Point is the spot light origin, the "
+    "beam along Unity +z; the Emissive slot is the LED, on with the torch.",
 ]
 
 

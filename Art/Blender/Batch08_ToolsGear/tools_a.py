@@ -705,6 +705,7 @@ def key_card_l1():
     t.checks["card"] = (CARD_W, CARD_H, CARD_T)
     t.front = Vector((0, -0.6, 1))
     t.wear = card_wear
+    t.lods = True                                    # 0.40 m with its lanyard laid out
     return t
 
 
