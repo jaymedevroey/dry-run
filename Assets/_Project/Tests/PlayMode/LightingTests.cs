@@ -27,11 +27,19 @@ namespace DryRun.Tests
         [TearDown]
         public void TearDown() => Time.captureFramerate = 0;
 
+        // A batch-mode editor renders no game view on its own; one render brings the pipeline (and the probe volume
+        // system it starts) up, as the first frame of the player does, before the probe data is read.
         static IEnumerator Load(LevelPhase phase, int settle = 12)
         {
             Session.Begin(phase);
             SceneManager.LoadScene(Session.Level);
-            for (int i = 0; i < settle; i++) yield return null;
+            yield return null;
+            StandPoints.Render(PlayerCamera(), 64, 36);
+            for (int i = 0; i < settle; i++)
+            {
+                yield return null;
+                if (i % 4 == 0) StandPoints.Render(PlayerCamera(), 64, 36);
+            }
         }
 
         static PhaseLighting Lighting() => UnityEngine.Object.FindAnyObjectByType<PhaseLighting>();
@@ -64,9 +72,11 @@ namespace DryRun.Tests
             var report = new StringBuilder();
             foreach (LevelPhase phase in new[] { LevelPhase.Day, LevelPhase.Night })
             {
-                yield return Load(phase, 30);
+                yield return Load(phase, 40);
                 bool day = phase == LevelPhase.Day;
                 Unwatched();
+                yield return null;   // the beam cones follow their lights in Update
+                report.AppendLine($"[DryRun] Exposure {phase}: probe scenario {PhaseLighting.LoadedScenario}");
                 StandPoints stands = StandPoints.Find();
                 Assert.IsNotNull(stands, "The level has no StandPoints");
                 Assert.AreEqual(16, stands.points.Length, "One stand point per room plus street, side passage, alley, roof");
@@ -74,7 +84,9 @@ namespace DryRun.Tests
                 foreach (StandPoints.Point point in stands.points)
                 {
                     Pose(camera, point);
-                    float value = StandPoints.MeanLogLuminance(camera, Width, Height);
+                    Color[] pixels = StandPoints.Render(camera, Width, Height);
+                    float value = StandPoints.MeanLogLuminance(pixels);
+                    Save($"{phase}_{point.name}", pixels);
                     (float min, float max) = Target(day, point);
                     report.AppendLine($"[DryRun] Exposure {phase} {point.name}: {value:F4} (target {min:F2}..{max:F2})");
                     if (!day && value < 0.02f) misses.Add($"{phase} {point.name}: {value:F4} is below the 0.02 floor");
@@ -84,6 +96,19 @@ namespace DryRun.Tests
 
             Debug.Log(report.ToString());
             Assert.IsEmpty(misses, string.Join("\n", misses));
+        }
+
+        // The view as the player sees it (sRGB), to Builds/Exposure, for the lighting review.
+        static void Save(string name, Color[] pixels)
+        {
+            var image = new Texture2D(Width, Height, TextureFormat.RGB24, false);
+            var srgb = new Color[pixels.Length];
+            for (int i = 0; i < pixels.Length; i++) srgb[i] = pixels[i].gamma;
+            image.SetPixels(srgb);
+            image.Apply();
+            System.IO.Directory.CreateDirectory("Builds/Exposure");
+            System.IO.File.WriteAllBytes($"Builds/Exposure/{name.Replace(' ', '_').ToLowerInvariant()}.jpg", image.EncodeToJPG(85));
+            UnityEngine.Object.Destroy(image);
         }
 
         // The key light of the place, not the watchers: camera beams and torches are accents that sweep and walk through

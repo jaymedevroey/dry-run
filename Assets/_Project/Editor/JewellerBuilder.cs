@@ -872,8 +872,8 @@ namespace DryRun.EditorTools
         public static readonly Color NightSky = new Color(0.039f, 0.051f, 0.086f);
         public static readonly Color NightAmbient = new Color(0.102f, 0.125f, 0.188f);
         public static readonly Color DaySky = new Color(0.62f, 0.678f, 0.741f);
-        public static readonly Color DayAmbient = new Color(1.2f, 1.25f, 1.3f);
-        public const float DaySunIntensity = 1.4f;
+        public static readonly Color DayAmbient = new Color(0.6f, 0.62f, 0.65f);
+        public const float DaySunIntensity = 0.55f;
 
         // Interior lights while the shop is open (ART_BIBLE 5.3): six showroom downlights at 2.9 m (the two over the
         // counters real-time with shadows, four baked) and one fluorescent batten per staff room, baked. The stockroom,
@@ -882,13 +882,13 @@ namespace DryRun.EditorTools
         {
             ("Showroom Counter West", V(1.9f, 2.9f, 3.5f), 12f, 6f, true, true),
             ("Showroom Counter East", V(8.4f, 2.9f, 3.5f), 12f, 6f, true, true),
-            ("Showroom South West", V(3.6f, 2.9f, 1.9f), 12f, 6f, true, false),
-            ("Showroom South East", V(6.4f, 2.9f, 1.9f), 12f, 6f, true, false),
-            ("Showroom North West", V(3.6f, 2.9f, 5.3f), 12f, 6f, true, false),
-            ("Showroom North East", V(6.4f, 2.9f, 5.3f), 12f, 6f, true, false),
+            ("Showroom South West", V(3.6f, 2.6f, 1.9f), 2.8f, 6f, false, false),
+            ("Showroom South East", V(6.4f, 2.6f, 1.9f), 2.8f, 6f, false, false),
+            ("Showroom North West", V(3.6f, 2.6f, 5.3f), 2.8f, 6f, false, false),
+            ("Showroom North East", V(6.4f, 2.6f, 5.3f), 2.8f, 6f, false, false),
             ("Consultation", V(1.75f, 2.8f, 8.25f), 1.8f, 5f, false, false),
-            ("Corridor South", V(4.4f, 2.8f, 8.8f), 1.1f, 5f, false, false),
-            ("Corridor North", V(4.4f, 2.8f, 12.2f), 1.1f, 5f, false, false),
+            ("Corridor South", V(4.4f, 2.8f, 8.8f), 0.75f, 5f, false, false),
+            ("Corridor North", V(4.4f, 2.8f, 12.2f), 0.75f, 5f, false, false),
             ("Office", V(1.75f, 2.8f, 10.75f), 1.5f, 5f, false, false),
             ("Staff Room", V(2.4f, 2.8f, 13f), 1.4f, 5f, false, false),
             ("Workshop", V(7.65f, 2.8f, 8.25f), 2.8f, 6f, false, false),

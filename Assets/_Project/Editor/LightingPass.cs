@@ -61,7 +61,7 @@ namespace DryRun.EditorTools
 
         // Intensities (URP units), tuned against ART_BIBLE 5.1 with the exposure test.
         public static float NightFill = 0.6f, DayDarkFill = 0.4f;
-        public static float StreetLamp = 12f, StreetLampMiddle = 30f, AlleyFlood = 12f, SecurityDownlight = 8f;
+        public static float StreetLamp = 12f, StreetLampMiddle = 45f, AlleyFlood = 12f, SecurityDownlight = 8f;
         public static float ExitSignLight = 0.4f, DisplayStrip = 0.6f, IslandStrip = 1.2f;
 
         public static void Apply(Transform level, List<string> problems)
@@ -209,17 +209,17 @@ namespace DryRun.EditorTools
         // area inside), tuned against ART_BIBLE 5.1.
         public static readonly Dictionary<string, (float night, float day)> FillTable = new Dictionary<string, (float, float)>
         {
-            { "Showroom", (0.4f, 0f) }, { "Consultation", (0.4f, 0f) }, { "Office", (0.1f, 0f) }, { "Staff Room", (0.28f, 0f) },
-            { "Corridor", (0.27f, 0f) }, { "Workshop", (0.5f, 0f) }, { "Stairwell", (0.19f, 0f) }, { "Stockroom", (0.16f, 0.9f) },
-            { "Strong Room", (0.09f, 1.5f) }, { "Basement Stairs", (1.7f, 4.5f) }, { "Storage", (0.45f, 2.5f) }, { "Utility", (0.23f, 1.7f) },
+            { "Showroom", (0.8f, 0f) }, { "Consultation", (0.75f, 0f) }, { "Office", (0.31f, 0f) }, { "Staff Room", (0.45f, 0f) },
+            { "Corridor", (0.6f, 0f) }, { "Workshop", (1.0f, 0f) }, { "Stairwell", (0.55f, 0f) }, { "Stockroom", (0.48f, 0.9f) },
+            { "Strong Room", (0.8f, 1.5f) }, { "Basement Stairs", (0.035f, 0.07f) }, { "Storage", (1.05f, 2.5f) }, { "Utility", (0.72f, 1.7f) },
         };
 
         static readonly (string name, Vector3 at, float range, float night, float day)[] OutsideFills =
         {
-            ("Street", V(5f, 6f, -4f), 14f, 4f, 1.2f),
-            ("Side Passage", V(10.8f, 4.5f, 7f), 9f, 12f, 2.5f),
-            ("Alley", V(5f, 5f, 16.2f), 14f, 14f, 2.2f),
-            ("Roof", V(5f, 6.5f, 7f), 10f, 3.3f, 0f),
+            ("Street", V(5f, 2.8f, -4f), 14f, 9f, 5.5f),
+            ("Side Passage", V(10.8f, 2.6f, 7f), 9f, 8f, 4.5f),
+            ("Alley", V(5f, 2.8f, 16.2f), 14f, 24f, 12f),
+            ("Roof", V(5f, 6.5f, 7f), 10f, 6.5f, 0f),
         };
 
         public static float OutsideNightFill = 4f, OutsideDayFill = 16f;
@@ -230,7 +230,8 @@ namespace DryRun.EditorTools
             {
                 if (Array.IndexOf(OutsideAreas, room.roomName) >= 0 || !FillTable.TryGetValue(room.roomName, out var strength)) continue;
                 Bounds box = RoomBox(room);
-                Vector3 centre = V(box.center.x, box.min.y + 1.6f, box.center.z);
+                // The basement flight fills the middle of its shaft: that fill hangs over the foot of the stairs instead.
+                Vector3 centre = V(box.center.x, box.min.y + 1.6f, room.roomName == "Basement Stairs" ? box.min.z + 0.9f : box.center.z);
                 float range = Mathf.Max(box.size.x, box.size.z) * 0.9f + 1.5f;
                 float area = Mathf.Max(1f, box.size.x * box.size.z / 8.75f);
                 if (strength.night > 0f) Fill("Fill " + room.roomName, night, centre, range, NightFill * area * strength.night, Hex("#8FA3CF"));
@@ -306,8 +307,11 @@ namespace DryRun.EditorTools
         }
         // A shadow-only twin of every wall, post, lintel, sill and slab, grown 20 mm past each in-plane edge, so every
         // junction overlaps by at least 20 mm in the shadow maps and in the bake (ART_BIBLE 5.4). No collider.
+        public static bool Seals = true;
+
         static void BuildSeals(Transform level, Transform parent)
         {
+            if (!Seals) return;
             Mesh cube = CubeMesh();
             foreach (BoxCollider piece in Structure(level))
             {
@@ -384,6 +388,9 @@ namespace DryRun.EditorTools
             interior.mode = ProbeVolume.Mode.Local;
             interior.size = V(10.4f, 6.2f, 14.4f);
             interior.fillEmptySpaces = true;
+            interior.overridesSubdivLevels = true;
+            interior.lowestSubdivLevelOverride = 0;
+            interior.highestSubdivLevelOverride = 0;
 
             Transform parent = Group("Reflection Probes", group);
             var probes = new List<ReflectionProbe>();
@@ -401,8 +408,24 @@ namespace DryRun.EditorTools
                 probe.resolution = 128;
                 probe.blendDistance = 0.2f;
                 probe.hdr = true;
+                probe.importance = 2;
                 probes.Add(probe);
             }
+
+            // Outside, one probe over the roof for the street, the passages and the roof: without it they reflect the
+            // default environment, which is neither the day nor the night sky.
+            var outside = new GameObject("Reflection Outside").AddComponent<ReflectionProbe>();
+            outside.transform.SetParent(parent, false);
+            outside.transform.position = V(5f, 4.85f, 7f);
+            outside.mode = ReflectionProbeMode.Custom;
+            outside.boxProjection = false;
+            outside.size = V(44f, 16f, 46f);
+            outside.center = V(0f, -1.85f, 0f);
+            outside.resolution = 128;
+            outside.blendDistance = 1f;
+            outside.hdr = true;
+            outside.importance = 1;
+            probes.Add(outside);
 
             phase.reflectionProbes = probes.ToArray();
         }
@@ -440,7 +463,7 @@ namespace DryRun.EditorTools
                     litByDay = Array.IndexOf(DarkByDay, row.name) < 0,
                     eye = row.eye,
                     yaw = yaw,
-                    pitch = row.name == "Roof" ? 0f : outside ? 12f : 0f,
+                    pitch = outside ? 12f : 0f,
                 });
             }
 
@@ -585,11 +608,12 @@ namespace DryRun.EditorTools
                 }
 
             Transform seals = level.Find("Lighting/Seals");
+            if (!Seals) seals = null;
             var sealBounds = new List<Bounds>();
             if (seals != null)
                 foreach (MeshRenderer seal in seals.GetComponentsInChildren<MeshRenderer>(true))
                     if (seal.shadowCastingMode != ShadowCastingMode.Off) sealBounds.Add(seal.bounds);
-            foreach (BoxCollider piece in Structure(level))
+            foreach (BoxCollider piece in Seals ? Structure(level) : new List<BoxCollider>())
             {
                 Bounds need = SealBounds(piece.bounds);
                 need.Expand(-0.002f);
@@ -721,6 +745,9 @@ namespace DryRun.EditorTools
             EditorUtility.SetDirty(settings);
             Lightmapping.lightingSettings = settings;
 
+            // A fresh baking set every build: no probe data from an older layout survives into this one.
+            foreach (string stale in Directory.GetFiles(Generated, "Jeweller APV*"))
+                if (!stale.EndsWith(".meta")) AssetDatabase.DeleteAsset(stale.Replace('\\', '/'));
             var set = AssetDatabase.LoadAssetAtPath<ProbeVolumeBakingSet>(BakingSetPath);
             if (set == null)
             {
@@ -761,7 +788,6 @@ namespace DryRun.EditorTools
                 SetEnabled(bakedNight, !day);
                 SetEnabled(bakedDay, day);
                 SetScenario(set, scenario);
-                FreezePlacement(set, day);   // the second scenario keeps the first one's probe positions (data stay compatible)
                 if (!Lightmapping.Bake()) problems.Add($"Lighting bake: the {scenario} probe bake did not complete");
                 if (!set.HasBakedData(scenario)) problems.Add($"Lighting bake: the {scenario} scenario has no probe data after its bake");
 
@@ -780,7 +806,6 @@ namespace DryRun.EditorTools
 
             // The scene is saved in its night state. Baked-only lights are off (the probes carry them) and drop their
             // shadow flag, so nothing counts them as real-time shadow casters.
-            FreezePlacement(set, false);
             phase.dayReflections = dayTextures;
             phase.nightReflections = nightTextures;
             phase.ApplyLights(false);
@@ -814,13 +839,17 @@ namespace DryRun.EditorTools
             foreach (Light light in group.GetComponentsInChildren<Light>(true)) light.enabled = on;
         }
 
-        // The baking set's own switch, quiet about a scenario that has no data yet; the public setter otherwise.
+        // The switch the Lighting window uses: the baking set and the loaded probe data both follow. (A scenario that has
+        // never been baked logs one error on the first build.)
         static void SetScenario(ProbeVolumeBakingSet set, string scenario)
         {
-            MethodInfo quiet = typeof(ProbeVolumeBakingSet).GetMethod("SetActiveScenario", BindingFlags.Instance | BindingFlags.NonPublic,
+            // The baking set's own field decides where a bake writes; the reference volume's decides what is loaded.
+            MethodInfo own = typeof(ProbeVolumeBakingSet).GetMethod("SetActiveScenario", BindingFlags.Instance | BindingFlags.NonPublic,
                 null, new[] { typeof(string), typeof(bool) }, null);
-            if (quiet != null) quiet.Invoke(set, new object[] { scenario, false });
-            else ProbeReferenceVolume.instance.lightingScenario = scenario;
+            own?.Invoke(set, new object[] { scenario, false });
+            if (ProbeReferenceVolume.instance.currentBakingSet == set) ProbeReferenceVolume.instance.lightingScenario = scenario;
+            if (ProbeReferenceVolume.instance.lightingScenario != scenario)
+                Debug.LogWarning($"[DryRun] Lighting bake: the probes are on {ProbeReferenceVolume.instance.lightingScenario}, not {scenario}");
         }
         // ---- Fittings ----
 

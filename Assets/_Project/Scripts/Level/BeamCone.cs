@@ -14,7 +14,7 @@ namespace DryRun.Level
 
         public Light source;
         public Material template;
-        public float strength = 0.035f;
+        public float strength = 0.01f;
 
         public Color Color { get; private set; }
         public bool Visible => cone != null && cone.enabled;

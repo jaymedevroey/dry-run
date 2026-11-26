@@ -40,7 +40,27 @@ namespace DryRun.Level
 
         // Lights, ambient and post before anything renders; probe data and cameras once every object is awake (the
         // probe volume's scene data and the player are registered by then).
-        void Awake() => ApplyLights();
+        void Awake()
+        {
+            ApplyLights();
+            SelectScenarioBeforeLoad();
+        }
+
+        // Probe cells load with the scenario the baking set is on when the scene's probe data registers (after this
+        // Awake): switching once they are resident does not reliably replace them, so the phase's scenario is chosen
+        // first. Each phase is its own scene load, so this is the only switch a run makes.
+        void SelectScenarioBeforeLoad()
+        {
+            ProbeVolumePerSceneData data = FindAnyObjectByType<ProbeVolumePerSceneData>();
+            ProbeVolumeBakingSet set = data != null ? data.bakingSet : null;
+            if (set == null || !set.HasBakedData(Scenario)) return;
+            // Still resident from the previous load: release it so its cells are resolved again for this scenario.
+            if (ProbeReferenceVolume.instance.currentBakingSet == set) ProbeReferenceVolume.instance.SetActiveBakingSet(null);
+
+            System.Reflection.MethodInfo select = typeof(ProbeVolumeBakingSet).GetMethod("SetActiveScenario",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, new[] { typeof(string), typeof(bool) }, null);
+            select?.Invoke(set, new object[] { Scenario, false });
+        }
 
         void Start()
         {
@@ -53,6 +73,14 @@ namespace DryRun.Level
         void Update()
         {
             ProbeVolumeBakingSet set = ProbeReferenceVolume.instance.currentBakingSet;
+            if (set == null && ProbeReferenceVolume.instance.isInitialized)
+            {
+                // The scene's probe data registered before the probe system was up: hand it the level's baking set.
+                ProbeVolumePerSceneData data = FindAnyObjectByType<ProbeVolumePerSceneData>();
+                if (data != null && data.bakingSet != null) ProbeReferenceVolume.instance.SetActiveBakingSet(data.bakingSet);
+                set = ProbeReferenceVolume.instance.currentBakingSet;
+            }
+
             if (set != null && ProbeReferenceVolume.instance.lightingScenario != Scenario && set.HasBakedData(Scenario))
                 ProbeReferenceVolume.instance.lightingScenario = Scenario;
         }
