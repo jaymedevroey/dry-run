@@ -153,7 +153,7 @@ namespace DryRun.Tests
             // A door that opens towards him (batch 02: one way, against its stops) is pulled from clear of the leaf.
             // Where no clear stand is in reach (the stairwell landing), he pulls where he is and the leaf moves him back.
             if (!door.IsOpen && door.OpensTowards(Bot.Player.transform.position) && InSweep(door, Bot.Player.transform.position) &&
-                PullStand(door) is Vector3 stand && PatrolModel.Flat(stand, Bot.Player.transform.position) < 1.5f)
+                PullStand(door, Bot.Player.transform.position) is Vector3 stand && PatrolModel.Flat(stand, Bot.Player.transform.position) < 1.5f)
                 yield return StepTo(stand, Bot.Player.IsCrouching);
 
             if (!door.IsOpen)
@@ -179,19 +179,21 @@ namespace DryRun.Tests
             return p.z < BodyClear && p.x > -BodyClear && new Vector2(p.x, p.z).magnitude < door.LeafReach + BodyClear;
         }
 
-        // Where a player stands to pull a door: beside the latch, clear of the leaf's sweep; straight back from the
-        // doorway where the latch side is a wall; null where neither is on the floor.
-        static Vector3? PullStand(Door door)
+        // Where a player stands to pull a door: the nearest floor clear of the leaf's sweep, beside the latch or straight
+        // back from the doorway; null where neither is on the floor.
+        static Vector3? PullStand(Door door, Vector3 from)
         {
             float r = door.LeafReach + BodyClear + 0.05f;
+            Vector3? best = null;
             foreach (Vector3 local in new[] { new Vector3(r, 0f, -0.35f), new Vector3(0.6f, 0f, -Mathf.Sqrt(r * r - 0.36f)) })
             {
                 Vector3 at = door.transform.TransformPoint(local);
-                if (NavMesh.SamplePosition(at, out NavMeshHit hit, 0.15f, NavMesh.AllAreas) && PatrolModel.Flat(hit.position, at) < 0.1f)
-                    return new Vector3(at.x, hit.position.y + 0.03f, at.z);
+                if (!NavMesh.SamplePosition(at, out NavMeshHit hit, 0.15f, NavMesh.AllAreas) || PatrolModel.Flat(hit.position, at) >= 0.1f) continue;
+                var stand = new Vector3(at.x, hit.position.y + 0.03f, at.z);
+                if (best == null || PatrolModel.Flat(stand, from) < PatrolModel.Flat(best.Value, from)) best = stand;
             }
 
-            return null;
+            return best;
         }
 
         IEnumerator Shut(Door door)
@@ -604,6 +606,8 @@ namespace DryRun.Tests
                 for (int j = i + 1; j < departures.Count; j++)
                 {
                     if (departures[i].index != departures[j].index) continue;
+                    // A stop seen for a moment only (he crossed the view on his way out) says nothing of his dwell there.
+                    if (departures[j].dwell < 0.5f) continue;
                     float lap = departures[j].t - departures[i].t;
                     paces.Sort();
                     float pace = paces.Count > 0 ? paces[paces.Count / 2] : 1.4f;

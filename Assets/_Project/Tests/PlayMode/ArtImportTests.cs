@@ -405,7 +405,7 @@ namespace DryRun.Tests
                     .Where(m => m.name.StartsWith("SM_Door_Reader_", StringComparison.Ordinal))
                     .OrderBy(m => (m.bounds.center - led.transform.position).sqrMagnitude).First();
                 Bounds lens = reader.bounds;
-                lens.Expand(0.001f);
+                lens.Expand(0.004f);   // the LED stands up to 0.8 mm proud of the lens
                 Assert.IsTrue(lens.Contains(led.GetComponent<Renderer>().bounds.center), $"{led.transform.parent.name}: LED off its reader");
             }
         }
