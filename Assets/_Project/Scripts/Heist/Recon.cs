@@ -19,6 +19,9 @@ namespace DryRun.Heist
         public State Current { get; private set; }
         public float WarnTimer { get; private set; }
         public string LastWitness { get; private set; }
+        public string EjectReason { get; private set; }   // null, EjectedForZone or EjectedForTheft
+        public const string EjectedForZone = "zone";
+        public const string EjectedForTheft = "theft";
         public bool Over => Current == State.Ejected || Current == State.Left;
 
         public event Action<State> Changed;
@@ -48,7 +51,7 @@ namespace DryRun.Heist
             LastWitness = by;
             if (zone == ZoneAccess.Secure || (warnedBefore && Current == State.Visiting))
             {
-                Eject();
+                Eject(by, EjectedForZone);
                 return;
             }
 
@@ -75,12 +78,16 @@ namespace DryRun.Heist
             }
 
             WarnTimer -= Time.deltaTime;
-            if (WarnTimer <= 0f) Eject();
+            if (WarnTimer <= 0f) Eject(LastWitness, EjectedForZone);
         }
 
-        void Eject()
+        // Thrown out at once: the visit ends, intel is kept, heat +1 (GDD 12). Also called for a theft seen (13.9).
+        public void Eject(string by, string reason)
         {
-            Session.Heat++;
+            if (Over) return;
+            if (!string.IsNullOrEmpty(by)) LastWitness = by;
+            EjectReason = reason;
+            Session.AddHeat(1);
             Set(State.Ejected);
         }
 

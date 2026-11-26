@@ -44,22 +44,37 @@ namespace DryRun.Heist
         }
         public float PoliceTimer => police != null ? police.PoliceTimer : 0f;
 
-        // M4 contract. The first alarm's kind and where it came from (a sensor, the guard); null before any alarm or
-        // when the source is unknown. Escalation package: a loud alarm after a silent one raises Kind to Loud.
+        // The night's alarm kind and where its latest accepted signal came from (a sensor, the guard); null before any
+        // alarm or when the source is unknown. A loud alarm after a silent one raises Kind to Loud (GDD 13.2).
         public AlarmKind? Kind { get; private set; }
         public Vector3? AlarmSource { get; private set; }
 
-        // M4 contract stub, escalation package: the building's alert ladder (GDD 13.1). Until then it only tells
-        // Unaware from Alarm.
-        public AlertLevel Alert => Current == Phase.Alarm ? AlertLevel.Alarm : AlertLevel.Unaware;
+        // The building's alert ladder (GDD 13.1): the highest of what the guards and the alarm say. Below Alarm it
+        // follows the guards and falls back when they do; from the first alarm on it only rises.
+        public AlertLevel Alert
+        {
+            get
+            {
+                alertPeak = NextAlert(alertPeak, GuardAlert(), Current != Phase.Stealth && Kind.HasValue, LockdownEngaged,
+                    police != null ? police.Stage : 0);
+                return alertPeak;
+            }
+        }
 
         // M4 contract. Lockdown commanded by the alarm panel (AlarmPanel calls SetLockdown on a loud alarm with power).
         public bool LockdownEngaged { get; private set; }
 
-        // M4 contract stub, escalation package: how the night ended (GDD 13.8). None until then.
+        // How the night ended (GDD 13.8); None while it runs. Any take is a win, Arrested is the only failure, and
+        // Empty is neither.
         public RunOutcome Result { get; private set; }
+        public bool Failed => Result == RunOutcome.Arrested;
 
-        // M4 contract events. AlarmRaised: every alarm that is accepted (now: the first of the night only).
+        // Heat this night added to Session.Heat when it ended (after the cap), and the heat it started with.
+        public int HeatGained { get; private set; }
+        public int HeatAtStart { get; private set; }
+
+        // M4 contract events. AlarmRaised: every alarm that is accepted: the first of the night, and a loud one after a
+        // silent one.
         // PowerChanged: the grid switched. RunEnded: the night is over (Won and Outcome are set).
         public event Action<AlarmKind, string> AlarmRaised;
         public event Action<bool> PowerChanged;
@@ -77,6 +92,7 @@ namespace DryRun.Heist
         FirstPersonController player;
         Recon recon;
         PoliceResponse police;
+        AlertLevel alertPeak;
 
         public FirstPersonController Player
         {
@@ -105,6 +121,7 @@ namespace DryRun.Heist
         void Awake()
         {
             Instance = this;
+            HeatAtStart = Session.Heat;
             if (Session.Phase == LevelPhase.Night)
             {
                 police = GetComponent<PoliceResponse>();
@@ -126,6 +143,7 @@ namespace DryRun.Heist
         void Start()
         {
             FirstPersonController body = Player;
+            ApplyDayCards(body);
             if (body == null) return;
 
             if (Session.Phase == LevelPhase.Planning)
@@ -149,6 +167,7 @@ namespace DryRun.Heist
                     UpdateDay();
                     break;
                 case LevelPhase.Night:
+                    _ = Alert;
                     UpdateNight();
                     break;
             }
@@ -188,21 +207,68 @@ namespace DryRun.Heist
         // Only the night has an alarm. By day whoever makes the player out reports to the Recon instead.
         public void RaiseAlarm(string reason) => RaiseAlarm(AlarmKind.Loud, reason, null);
 
-        // M4 contract. Every alarm input calls this: sensors and panic buttons (alarm package), the guard and the
-        // camera (guards package). Now it behaves as M1: the first alarm of the night counts, whatever its kind.
-        // Escalation package: silent and loud, a loud one after a silent one, and the ladder.
+        // Every alarm input calls this: sensors and panic buttons, the guard and the camera (GDD 13.2).
+        // The first alarm of either kind starts the night's alarm. A loud one after a silent one turns it loud and is
+        // announced again (siren, lockdown, the guard responds); the police clock keeps running from the first.
+        // Any other later alarm, of the same or a lower kind, changes nothing.
         public void RaiseAlarm(AlarmKind kind, string reason, Vector3? source)
         {
-            if (Session.Phase != LevelPhase.Night || Current != Phase.Stealth) return;
+            if (Session.Phase != LevelPhase.Night || Current == Phase.Ended) return;
+            if (Current == Phase.Alarm && !(kind == AlarmKind.Loud && Kind == AlarmKind.Silent)) return;
             Current = Phase.Alarm;
             AlarmReason = reason;
             Kind = kind;
             AlarmSource = source;
+            _ = Alert;
             AlarmRaised?.Invoke(kind, reason);
         }
 
         // M4 contract. The alarm panel commands lockdown on and off; maglocks and grilles read LockdownEngaged.
-        public void SetLockdown(bool on) => LockdownEngaged = on;
+        public void SetLockdown(bool on)
+        {
+            LockdownEngaged = on;
+            _ = Alert;
+        }
+
+        // GDD 13.1, one step of the ladder. peak: the level so far; guards: the highest any guard says (Unaware,
+        // Suspicious or Search). Below Alarm the guards decide alone and the level can fall; from the first alarm the
+        // alarm side (Alarm, Lockdown, Police 1..3) applies and the result never falls below the peak.
+        public static AlertLevel NextAlert(AlertLevel peak, AlertLevel guards, bool alarmed, bool lockdown, int policeStage)
+        {
+            if (!alarmed && peak < AlertLevel.Alarm) return guards < AlertLevel.Alarm ? guards : AlertLevel.Search;
+            AlertLevel alarm = AlertLevel.Alarm;
+            if (lockdown) alarm = AlertLevel.Lockdown;
+            if (policeStage >= 1) alarm = (AlertLevel)Mathf.Max((int)alarm, (int)AlertLevel.Police1 + Mathf.Min(policeStage, 3) - 1);
+            AlertLevel now = (AlertLevel)Mathf.Max((int)alarm, (int)guards);
+            return now > peak ? now : peak;
+        }
+
+        // What the guards say (GDD 13.1): investigating is Suspicious; searching, responding or chasing is Search.
+        // Patrol, a task (power) and the post during an alarm say nothing.
+        public AlertLevel GuardAlert()
+        {
+            AlertLevel highest = AlertLevel.Unaware;
+            foreach (Guard guard in Guards)
+            {
+                if (guard == null || !guard.isActiveAndEnabled) continue;
+                AlertLevel says = GuardSays(guard.Current);
+                if (says > highest) highest = says;
+            }
+
+            return highest;
+        }
+
+        public static AlertLevel GuardSays(Guard.State state)
+        {
+            switch (state)
+            {
+                case Guard.State.Investigate: return AlertLevel.Suspicious;
+                case Guard.State.Search:
+                case Guard.State.Respond:
+                case Guard.State.Chase: return AlertLevel.Search;
+                default: return AlertLevel.Unaware;
+            }
+        }
 
         public void AddLoot(int value) => Loot += value;
 
@@ -215,27 +281,68 @@ namespace DryRun.Heist
             foreach (Guard guard in Guards) guard.OnPowerCut(fuseBoxStand);
         }
 
+        // Driving off. What the police know is read at this moment: on scene (stage 1 or more), and whether an officer
+        // sees the player right now.
         public void Leave()
         {
-            if (Loot > 0) End(true, $"You got away with {Money(Loot)} of {Money(lootTotal)}.");
+            if (Loot > 0) End(false, $"You got away with {Money(Loot)} of {Money(lootTotal)}.");
             else End(false, "You left empty-handed.");
         }
 
-        public void Fail(string outcome) => End(false, outcome);
+        // Legacy entry point of M1 to M3 (the guard's catch, the M1 police timer). In M4 the only way a night fails is
+        // an arrest, so every failure is one.
+        public void Fail(string outcome) => End(true, outcome);
 
-        // M4 contract. The only failure: caught by the guard or an officer. Escalation package: Result Arrested and heat.
-        public void Arrest(string by) => End(false, $"{by} caught you.");
+        // The only failure: caught by the guard or an officer.
+        public void Arrest(string by) => End(true, $"{by} caught you.");
 
         public static string Money(int value) => "€" + value.ToString("N0", CultureInfo.InvariantCulture);
 
-        void End(bool won, string outcome)
+        // GDD 13.8, outcome table. Empty is checked before the police rows: driving off with nothing is Empty
+        // whatever the police saw; its heat is the row it would have been with a take (EscalationRules.HeatFor).
+        public static RunOutcome OutcomeFor(int take, bool alarmed, int policeStage, bool seenByPolice, bool arrested)
+        {
+            if (arrested) return RunOutcome.Arrested;
+            if (take <= 0) return RunOutcome.Empty;
+            if (seenByPolice) return RunOutcome.Identified;
+            if (policeStage > 0) return RunOutcome.Pursued;
+            return alarmed ? RunOutcome.Hot : RunOutcome.Clean;
+        }
+
+        void End(bool arrested, string outcome)
         {
             if (Current == Phase.Ended) return;
+            bool alarmed = Current == Phase.Alarm;
+            int stage = police != null ? police.Stage : 0;
+            bool seen = police != null && police.PlayerSeen;
+            _ = Alert;
             Current = Phase.Ended;
-            Won = won;
+            Result = OutcomeFor(Loot, alarmed, stage, seen, arrested);
+            Won = Result != RunOutcome.Arrested && Result != RunOutcome.Empty;
             Outcome = outcome;
+            if (Session.Phase == LevelPhase.Night)
+            {
+                int before = Session.Heat;
+                Session.AddHeat(EscalationRules.HeatFor(alarmed, stage > 0, seen, arrested));
+                HeatGained = Session.Heat - before;
+            }
+
             if (Player != null) Player.Frozen = true;
             RunEnded?.Invoke();
+        }
+
+        // GDD 13.9. A key card taken by day is gone from where it lay, the next day visit included; at night it is in
+        // the player's pocket from the start, with or without a plan.
+        static void ApplyDayCards(FirstPersonController body)
+        {
+            if (Session.DayCards.Count == 0 || Session.Phase == LevelPhase.Planning) return;
+            Inventory inventory = body != null ? Inventory.Of(body) : null;
+            foreach (KeyCard card in FindObjectsByType<KeyCard>(FindObjectsInactive.Include))
+            {
+                if (!Session.DayCards.Contains(card.Id)) continue;
+                card.gameObject.SetActive(false);
+                if (Session.Phase == LevelPhase.Night && inventory != null) inventory.AddKeyCard(card.level);
+            }
         }
 
         // GDD section 12: a safe code note read by day means the code is known at night.
