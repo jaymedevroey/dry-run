@@ -767,5 +767,119 @@ namespace DryRun.Tests
             Assert.Greater(mean, 0, "The marker recorded nothing: the measurement did not run");
             Assert.Less(mean / 1e6, 0.5, "The feedback layer costs more than 0.5 ms a frame on the main thread");
         }
+        // Not part of the suite (Explicit): run by name to write a PNG of each state to Builds/FeedbackCaptures, the
+        // world camera and the feedback panel composited (the brief's report). The HUD is not in the pictures.
+        [UnityTest, Explicit("Writes captures for the report; run by name")]
+        public IEnumerator Capture_Feedback_States()
+        {
+            const int width = 1280, height = 720;
+            string folder = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Builds", "FeedbackCaptures"));
+            System.IO.Directory.CreateDirectory(folder);
+            var world = new RenderTexture(width, height, 24);
+            var ui = new RenderTexture(width, height, 0);
+            PanelSettings settings = UiPanels.Get(UiLayer.Feedback);
+            try
+            {
+                yield return Load(LevelPhase.Night);
+                Quiet(true, "Camera Corridor");
+                TestWorld.DisarmAlarm();
+                Aim(world, ui, settings);
+                SecurityCamera camera = SecurityCam("Camera Corridor");
+                player.Teleport(CorridorStand, 270f);
+                yield return Until(() => camera.Meter > 0.25f, 12f, "camera meter");
+                yield return Shot(folder, "1-camera-meter-outline", world, ui);
+                yield return Until(() => camera.Meter > 0.6f, 12f, "camera meter");
+                yield return Shot(folder, "2-camera-meter-suspicious", world, ui);
+                camera.gameObject.SetActive(false);
+                player.Teleport(StreetSpot, 90f);
+                yield return bot.Wait(1f);
+
+                Guard guard = NightGuard();
+                Noise.Emit(guard.transform.position + Vector3.up * 0.1f, 9f);
+                yield return Shot(folder, "3-guard-investigate-and-ring", world, ui);
+
+                Door door = DoorNamed("Office Door");
+                yield return FaceDoor(door, 2f);
+                yield return Shot(folder, "4-brackets", world, ui);
+                AddLock(door.gameObject, 1);
+                Inventory.Of(player).SetLoadout(new[] { ToolId.LockPick });
+                yield return FaceDoor(door, 1f);
+                bot.Input.frame.interactHeld = true;
+                yield return bot.Wait(0.3f);
+                yield return Shot(folder, "5-brackets-holding", world, ui);
+                bot.Input.frame.interactHeld = false;
+
+                yield return Load(LevelPhase.Night);
+                Quiet(true);
+                TestWorld.DisarmAlarm();
+                Aim(world, ui, settings);
+                guard = NightGuard();
+                yield return null;
+                WorldState state = WorldState.Ensure();
+                var thing = new GameObject("Test Loot");
+                thing.transform.position = new Vector3(3f, 0.9f, 5.5f);
+                state.Register(thing.AddComponent<Loot>());
+                NavMeshAgent agent = guard.GetComponent<NavMeshAgent>();
+                agent.Warp(new Vector3(3f, 0f, 1.4f));
+                guard.transform.rotation = Quaternion.identity;
+                agent.SetDestination(new Vector3(3f, 0f, 1.4f));
+                yield return bot.Wait(0.5f);
+                thing.SetActive(false);
+                yield return Until(() => guard.Current == Guard.State.Search, 2f, "search");
+                yield return bot.Wait(0.3f);
+                yield return Shot(folder, "6-guard-search", world, ui);
+                yield return PlaceInFrontOf(guard);
+                player.SetLook(player.Yaw + 150f, 0f);
+                yield return Until(() => guard.Current == Guard.State.Chase, 5f, "chase");
+                yield return Shot(folder, "7-guard-chase-and-alarm-edge", world, ui);
+                Debug.Log("[DryRun] Feedback captures written to " + folder);
+            }
+            finally
+            {
+                settings.targetTexture = null;
+                settings.clearColor = false;
+                if (player != null) player.cameraPivot.GetComponent<UnityEngine.Camera>().targetTexture = null;
+                world.Release();
+                ui.Release();
+            }
+        }
+
+        void Aim(RenderTexture world, RenderTexture ui, PanelSettings settings)
+        {
+            player.cameraPivot.GetComponent<UnityEngine.Camera>().targetTexture = world;
+            settings.targetTexture = ui;
+            settings.clearColor = true;
+            settings.colorClearValue = Color.clear;
+        }
+
+        static IEnumerator Shot(string folder, string name, RenderTexture world, RenderTexture ui)
+        {
+            yield return null;
+            yield return null;
+            Texture2D a = Read(world), b = Read(ui);
+            Color[] w = a.GetPixels(), u = b.GetPixels();
+            for (int i = 0; i < w.Length; i++)
+            {
+                Color c = u[i];
+                w[i] = new Color(c.r + w[i].r * (1f - c.a), c.g + w[i].g * (1f - c.a), c.b + w[i].b * (1f - c.a), 1f);
+            }
+
+            a.SetPixels(w);
+            a.Apply();
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, name + ".png"), a.EncodeToPNG());
+            Object.Destroy(a);
+            Object.Destroy(b);
+        }
+
+        static Texture2D Read(RenderTexture source)
+        {
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture.active = source;
+            var texture = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false);
+            texture.ReadPixels(new Rect(0, 0, source.width, source.height), 0, 0);
+            texture.Apply();
+            RenderTexture.active = previous;
+            return texture;
+        }
     }
 }
