@@ -145,10 +145,10 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 
 <a name="m6"></a>
 <details>
-<summary><b>M6 Vertical Slice</b> · In progress · 13.25 d · 13 features · gate: Greenlight</summary>
+<summary><b>M6 Vertical Slice</b> · In progress · 13.5 d · 13 features · gate: Greenlight</summary>
 
 **Exit:** L1, the tutorial heist, at ship quality (art, audio, UI) at 60 fps on min spec; production approved  
-**Note:** L1, the jeweller, is the tutorial level (Jayme, 26-11-2026). On feature/M6-slice: design and contract (art bible, UI style guide, tutorial design, GDD 14, TDD 8e, briefs; PR #150) and the shared hooks (PR #152). Wave 1 is merged: UI Toolkit screens (PR #155), procedural materials (#156), lighting and post (#158), synthesised audio (#153), feedback (#154) and tutorial guidance (#157), with the lights re-keyed on the art materials (#159), a reproducible level rebuild (#160) and one integration fix (guidance log). The integration branch is green on the rebuilt level: 393 of 394 PlayMode, 0 failed, 1 explicit capture test skipped. Jayme said no to downloaded assets (26-11-2026): the game's own assets are made in Blender by script, in batches, each judged by a separate reviewer agent before he sees the pictures and the verdict; animation and audio assets later. Batch 01, the showroom fit-out (12 models), is approved and in the level (PR #161 merged, 399 of 400 PlayMode, gameplay unchanged). Batch 02, the doors, was sent back in round 1 and is being reworked. More batches follow for the rest of the building and for tools, vehicles and characters. Weapons with modifications (Jayme, 26-11-2026) are milestone M12; because the tutorial heist shows everything the player has, the slice shows M12's steps 1 to 4 on L1 (M6.13) and its gate waits for them. Performance (M6.10) waits until the models are in the level, then QA (M6.11).  
+**Note:** L1, the jeweller, is the tutorial level (Jayme, 26-11-2026). On feature/M6-slice: design and contract (art bible, UI style guide, tutorial design, GDD 14, TDD 8e, briefs; PR #150) and the shared hooks (PR #152). Wave 1 is merged: UI Toolkit screens (PR #155), procedural materials (#156), lighting and post (#158), synthesised audio (#153), feedback (#154) and tutorial guidance (#157), with the lights re-keyed on the art materials (#159), a reproducible level rebuild (#160) and one integration fix (guidance log). The integration branch is green on the rebuilt level: 393 of 394 PlayMode, 0 failed, 1 explicit capture test skipped. Jayme said no to downloaded assets (26-11-2026): the game's own assets are made in Blender by script, in batches, each judged by a separate reviewer agent before he sees the pictures and the verdict; animation and audio assets later. Batch 01, the showroom fit-out (12 models), is approved and in the level (PR #161 merged, 399 of 400 PlayMode, gameplay unchanged). Batch 02, the doors, was sent back in round 1 and is being reworked. More batches follow for the rest of the building and for tools, vehicles and characters. Weapons with modifications (Jayme, 26-11-2026) are milestone M12; because the tutorial heist shows everything the player has, the slice shows M12's steps 1 to 5 on L1 (M6.13: weapons, blows, knock-outs, bodies and blood) and its gate waits for them. Performance (M6.10) waits until the models are in the level, then QA (M6.11).  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M6+Vertical+Slice%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M6+Vertical+Slice%22) · gate [#7](https://github.com/jaymedevroey/dry-run/issues/7)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
@@ -165,36 +165,42 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | M6.10 | ENG | Performance pass to budget | 0.5 | 16.6 ms on min spec | [#78](https://github.com/jaymedevroey/dry-run/issues/78) |
 | M6.11 | QA | Slice regression; capture footage | 0.5 | All suites green | [#79](https://github.com/jaymedevroey/dry-run/issues/79) |
 | M6.12 | DES | L1 as the tutorial heist: guided first visit, plan and night | 0.75 | A first-time player completes the loop on L1 without outside help | [#146](https://github.com/jaymedevroey/dry-run/issues/146) |
-| M6.13 | DES | Weapons in the tutorial heist: every weapon and modification on L1 with its own model, carried, fired and judged | 0.5 | Every M12 catalogue item buyable, fitted, drawn and fired on L1; tutorial T1 unchanged |  |
+| M6.13 | DES | Weapons in the tutorial heist: every weapon and modification on L1 with its own model, carried, fired and judged; blows, knock-outs, bodies and blood | 0.75 | Every M12 catalogue item buyable, fitted, drawn and fired on L1; the guard can be knocked out, carried and hidden; tutorial T1 unchanged |  |
 
 </details>
 
 <a name="m12"></a>
 <details>
-<summary><b>M12 Weapons and Force</b> · Next · 19.75 d · 16 features</summary>
+<summary><b>M12 Weapons and Force</b> · Next · 28.25 d · 22 features</summary>
 
-**Exit:** GDD 15.17 gates W1 to W10 pass with everything live: an unplanned armed run takes at most 25% and ends worse than the quiet plan; a planned armed robbery works and costs heat and 40% of the take; one shot at night changes the police response as designed  
-**Note:** Decided by Jayme on 26-11-2026: weapons with modifications, the whole system. Nine weapons (a blank replica, a 9 mm pistol, a revolver, a sawn-off shotgun, an SMG, a folding-stock rifle, pepper spray, a stun gun, a club hammer) and 25 modifications share the 4 loadout slots with the tools. A shot is heard across the street and brings armed police in 45 s; a seen weapon makes the guard run and call it in instead of chasing; staff press hold-up buttons; armed police shoot an armed player who threatens them and never an unarmed one. Weapons add a second way to rob L1, the daytime armed robbery, and every armed act costs heat and 40% of the take; a death fails the night. Design on feature/M7-weapons-design: GDD 15, TDD 8f, six wave 1 briefs, six art batches. The expensive parts are people under a gun and armed police (combat AI) and the first-person animation, which waits for Jayme's animation decision. Playable in steps: 1 carry and fire, 2 people react, 3 armed police and outcomes, 4 HUD, bench and viewmodel (the slice shows 1 to 4), 5 the day robbery, 6 tutorial lines and the pillar gates.  
+**Exit:** GDD 15.17 gates W1 to W17 pass with everything live: an unplanned armed, knock-out or hostage run takes at most 25% and ends worse than the quiet plan; a planned armed robbery or knock-out works and costs heat and 40% of the take; one shot at night and one missed check change the response as designed  
+**Note:** Decided by Jayme on 26-11-2026: weapons with modifications, the whole system; on his answers the same day also hostages, blows and knock-outs, blood, and guards on a check net. Nine weapons and 25 modifications share the 4 loadout slots with the tools. A shot is heard across the street and brings armed police in 45 s; a seen weapon makes the guard run and call it in; staff press hold-up buttons; police never shoot an unarmed player, nor through a bystander, which is what makes a hostage a shield. A knock-out works only from behind on someone unaware, lasts 30 to 120 s by what you hit with, and is found: a person lying is seen at once, and the guard's lone-worker device is checked every 2 minutes, so a missed check raises the alarm. Hostages buy time, never a way out: the police contain, negotiate and close the roads. Blood is a physical consequence and evidence. Armed guards exist from L2 (the cash-in-transit crew), not in L1. Every violent or armed act costs heat and 40% of the take; a death fails the night. Design on feature/M7-weapons-design (PR #162): GDD 15, TDD 8f, nine briefs, seven art batches. Playable in steps: 1 carry and fire, 2 people react and the checks, 3 armed police, 4 HUD, bench, viewmodel, 5 blows, knock-outs, bodies and blood (the slice shows 1 to 5), 6 hostages, 7 the day robbery, 8 tutorial lines and the pillar gates. Waits for the characters and animation Jayme placed later: takedown and fall animations, carrying a body, a hostage walking in front, first-person arms (capsules moved by code until then).  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M12+Weapons+and+Force%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M12+Weapons+and+Force%22) · gate 
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
 | --- | --- | --- | ---: | --- | --- |
-| M12.01 | DES | Weapons and force design: GDD 15, TDD 8f, briefs, art batches | 0.5 | Sign-off list GDD 15.19 answered by Jayme |  |
-| M12.02 | ENG | Contract step: weapon, modification, wound, incident and ledger types | 0.5 | Contract tests green; every existing test unchanged |  |
+| M12.01 | DES | Weapons and force design: GDD 15, TDD 8f, briefs, art batches | 0.5 | Tone lines decided by Jayme; the rest built on unless he objects |  |
+| M12.02 | ENG | Contract step: weapon, modification, wound, knock-out, incident, barricade and ledger types | 0.75 | Contract tests green; every existing test unchanged |  |
 | M12.03 | ENG | Weapon handling: carry rule, draw, aim, fire, reload, modes, deterministic spread, modification stats | 1.5 | Every legal build fires and reloads at the GDD 15.2 times |  |
 | M12.04 | ENG | Ballistics: hitscan, penetration by surface, laminated glass holes and sight, wounds, evidence | 1.25 | Every GDD 15.6 surface row holds on a test wall |  |
-| M12.05 | AI | People under a gun: recognition, cover, command, flight, hold-up buttons, pendant man-down, restraints, less-lethal | 2 | Every cell of the GDD 15.8 role table; nothing changes without a weapon |  |
-| M12.06 | AI | Armed police: incident class, stage table, contain, challenge, engage, entry team, surrender | 2.5 | Never shoots an unarmed or surrendered player; answers a threat within 0.6 s |  |
-| M12.07 | LD | L1 weapons pass: surfaces, hold-up buttons, lone-worker card, cover points, day stock | 0.75 | Every collider classified; the night's fingerprint unchanged |  |
+| M12.05 | AI | People under a gun: recognition, cover, command, flight, hold-up buttons, restraints and gag, less-lethal, a person lying seen at once, the pendant and the check net | 2.5 | Every cell of the GDD 15.8 role table and 15.8d; nothing changes without a weapon or a blow |  |
+| M12.06 | AI | Armed police: incident class, stage table, contain, challenge, engage, entry team, surrender, no shot through a bystander | 2.5 | Never shoots an unarmed or surrendered player or through a bystander; answers a threat within 0.6 s |  |
+| M12.07 | LD | L1 weapons pass: surfaces, hold-up buttons, lone-worker card, shop phone, cover points, day stock | 0.75 | Every collider classified; the night's fingerprint unchanged |  |
 | M12.08 | DES | Daytime armed robbery: day approach, day run, staff under a gun, mask and identity | 1.5 | A day run plays from the plan board to a drive-off or an arrest |  |
-| M12.09 | UI | Weapon HUD, modification bench, plan board armed approach and risk panel | 1.25 | Every element of UI_STYLE_GUIDE 6.10 to 6.12, driven through scripted input |  |
+| M12.09 | UI | Weapon HUD, modification bench, plan board armed approach and risk panel, prompts for blows, carrying and hostages | 1.5 | Every element of UI_STYLE_GUIDE 6.10 to 6.12, driven through scripted input |  |
 | M12.10 | ENG | Procedural viewmodel, synthesised gunfire, wound feedback | 0.75 | Every weapon drawn and fired on its model; audible 1:1 |  |
-| M12.11 | ART | Weapon art in Blender: weapons, modifications on real mount points, ammunition and evidence, carry kit, police gear (batches W1 to W6) | 3 | Every model approved by the reviewer; modifications seat within 0.5 mm |  |
-| M12.12 | ART | First-person arms and weapon animation set (waits for the animation decision) | 2 | Every weapon has draw, aim, fire, reload, holster |  |
-| M12.13 | DES | Tutorial: weapon lines in the L1 guidance | 0.25 | Tutorial T9 to T12 green; T1 unchanged |  |
+| M12.11 | ART | Weapon art in Blender: weapons, modifications on real mount points, ammunition, evidence and the blood set, restraints, carry kit, police gear (batches W1 to W6) | 3.5 | Every model approved by the reviewer; modifications seat within 0.5 mm |  |
+| M12.12 | ART | First-person arms and animation for weapons, blows, carrying and hostages (waits for the characters) | 3 | Every weapon has draw, aim, fire, reload, holster; every blow, carry and hold has its set |  |
+| M12.13 | DES | Tutorial: weapon, knock-out and hostage lines in the L1 guidance | 0.5 | Tutorial T9 to T12 green; T1 unchanged |  |
 | M12.14 | QA | Pillar gates: blind armed runs, unplanned day robbery, one shot at night, rules of engagement | 1 | GDD 15.17 W1, W2 and W5 to W10 pass, measured live |  |
-| M12.15 | QA | Planned armed runs played end to end: the day robbery and the restrained guard | 0.75 | W3 and W4 possible, with heat +2 or more and the take paid at 0.6 |  |
+| M12.15 | QA | Planned runs played end to end: the day robbery, the restrained guard, the planned knock-out | 1 | W3, W4 and W14 possible, with heat gained and the take paid at 0.6 |  |
 | M12.16 | DES | Economy hooks before M5: weapon prices in the plan budget, hot weapons, armed payout | 0.25 | The plan budget buys builds; an armed take pays 0.6 |  |
+| M12.17 | AI | Melee and knock-outs: blows, the unaware test, the waking clock, injuries and death by blows | 1.25 | Every GDD 15.8b row; never a knock-out face to face |  |
+| M12.18 | AI | Hostages: take, hold, secure, release; the shield by the line-of-fire rule; barricade, negotiator, roadblocks | 1.75 | Every GDD 15.8a row; harm ends the waiting within 10 s |  |
+| M12.19 | ENG | Bodies: lift, carry, put down and hide a person; found on sight or by a check | 0.75 | Hidden only by the 13.7 rule; the entry team finds every one |  |
+| M12.20 | ENG | Blood: spatter, pools, trails, smears, footprints, the bloodied player, DNA | 0.75 | Every GDD 15.8c row noticed at its distance |  |
+| M12.21 | DES | Armed guards as a level property: none in L1, cash-in-transit crew in L2, close protection in L3 | 0.25 | GDD 15.9a; the engage code shared with the police |  |
+| M12.22 | QA | Hostage, knock-out and check gates | 0.75 | GDD 15.17 W11 to W13 and W15 to W17 pass, measured live |  |
 
 </details>
 
@@ -221,7 +227,7 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 
 <a name="m7"></a>
 <details>
-<summary><b>M7 L2 Private Bank</b> · Planned · 8.25 d · 9 features</summary>
+<summary><b>M7 L2 Private Bank</b> · Planned · 9 d · 10 features</summary>
 
 **Exit:** L2 solvable 3+ ways; regression green  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M7+L2+Private+Bank%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M7+L2+Private+Bank%22) · gate [#8](https://github.com/jaymedevroey/dry-run/issues/8)
@@ -237,12 +243,13 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | M7.07 | ART | Art pass with slice kit plus bank set | 2 | Matches art bible | [#86](https://github.com/jaymedevroey/dry-run/issues/86) |
 | M7.08 | AUD | Level audio pass | 0.5 | Zones and occlusion set | [#87](https://github.com/jaymedevroey/dry-run/issues/87) |
 | M7.09 | QA | Solvability and regression | 0.5 | Green | [#88](https://github.com/jaymedevroey/dry-run/issues/88) |
+| M7.10 | AI | Armed cash-in-transit crew in the delivery window (GDD 15.9a), on the M12 check net and engage code | 0.75 | Fires only when threatened; never at a fleeing player |  |
 
 </details>
 
 <a name="m8"></a>
 <details>
-<summary><b>M8 L3 Auction House</b> · Planned · 8 d · 8 features</summary>
+<summary><b>M8 L3 Auction House</b> · Planned · 8.5 d · 9 features</summary>
 
 **Exit:** Full run hideout to debrief on L3; regression green  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M8+L3+Auction+House%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M8+L3+Auction+House%22) · gate [#9](https://github.com/jaymedevroey/dry-run/issues/9)
@@ -257,6 +264,7 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | M8.06 | ART | Art pass with slice kit plus auction set | 2.5 | Matches art bible | [#94](https://github.com/jaymedevroey/dry-run/issues/94) |
 | M8.07 | AUD | Level audio pass | 0.5 | Zones and occlusion set | [#95](https://github.com/jaymedevroey/dry-run/issues/95) |
 | M8.08 | QA | Solvability and regression | 0.5 | Green | [#96](https://github.com/jaymedevroey/dry-run/issues/96) |
+| M8.09 | AI | Armed close protection for the top lot (GDD 15.9a) | 0.5 | Stays with the lot; fires only when threatened |  |
 
 </details>
 
@@ -340,8 +348,8 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 
 | Scope | |
 | --- | --- |
-| **In** | Stealth, locks and tools, recon, planning, escalation, weapons and force with consequences, economy, crew abilities, 3 levels |
-| **Out** | Combat as the goal, melee takedowns, co-op, open world, procedural levels, controller support, localisation beyond EN |
+| **In** | Stealth, locks and tools, recon, planning, escalation, weapons, blows, knock-outs and hostages with consequences, economy, crew abilities, 3 levels |
+| **Out** | Combat as the goal, co-op, open world, procedural levels, controller support, localisation beyond EN |
 | **Cut line** | L3 Auction House, then crew abilities, then daytime NPC routines |
 
 | Genre | Camera | Players | Engine | Platform | Scope | Release |
@@ -415,8 +423,8 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | Planning UI cost | M | M | Greybox in M3, final only in M6 |
 | Asset licences and AI disclosure | L | M | Licence audit per asset; credits file from M6 |
 | Unity licence and CI | L | L | Local batch pipeline remains the fallback |
-| Weapons become the easy way round planning | M | H | Pillar gates in M12: blind armed runs capped at 25%, unplanned robbery identified, armed take paid at 0.6 |
-| Combat AI and first-person animation cost | H | M | Weapons playable in steps; animation parked; viewmodel by code until then |
+| Weapons, knock-outs or hostages become the easy way round planning | M | H | Pillar gates in M12: blind armed and knock-out runs capped at 25%, a hostage never a way out, guards seen lying and checked every 2 minutes, violent take paid at 0.6 |
+| Combat AI and animation cost | H | M | Playable in eight steps; animation and characters parked; capsules and viewmodel moved by code until then |
 
 </details>
 <!-- plan:end -->
