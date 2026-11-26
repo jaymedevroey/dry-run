@@ -183,7 +183,7 @@ namespace DryRun.Tests
             yield return Place(ShowroomCone, 0f);
             yield return WaitUntil(() => heist.Current == HeistState.Phase.Alarm, 12f, "the alarm");
             Assert.Less(police.SinceAlarm, 0.5f, "The camera's alarm starts the police clock");
-            Assert.That(heist.PoliceTimer, Is.InRange(59f, 60f), "Seconds to the first car");
+            Assert.That(police.PoliceTimer, Is.InRange(59f, 60f), "Seconds to the first car");
             yield return Place(new Vector3(2.4f, 0.02f, 13.3f), 0f);
 
             yield return WaitUntil(() => police.SinceAlarm >= 46f, 50f, "46 s after the alarm");

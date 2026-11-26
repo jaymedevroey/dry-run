@@ -76,6 +76,7 @@ namespace DryRun.Heist
         float unseen;
         float blocked;
         bool reported;
+        PanicButton pendant;
         readonly List<Step> steps = new List<Step>();
         readonly List<string> searchRooms = new List<string>();
         int step;
@@ -230,13 +231,15 @@ namespace DryRun.Heist
                 InvestigateAt(spot, anomaly.door);
         }
 
-        // His panic pendant: a silent alarm. He knows he pressed it; nothing on site tells the player.
+        // His panic pendant (Z8, PanicButton): a silent alarm by radio, the one path for his report. He knows he pressed
+        // it; nothing on site tells the player. A guard without a pendant has nothing to report with.
         void Report(Vector3 where)
         {
             KnowsAlarm = true;
             if (reported) return;
             reported = true;
-            heist.RaiseAlarm(AlarmKind.Silent, WorldState.AlarmReason, where);
+            if (pendant == null) pendant = GetComponentInChildren<PanicButton>(true);
+            if (pendant != null) pendant.Press(WorldState.AlarmReason);
         }
 
         // A loud alarm with a source: he responds to it. Without a source: he searches from where he is.

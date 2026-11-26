@@ -152,7 +152,6 @@ namespace DryRun.Tests
         {
             Assert.IsNull(heist.Police, "No PoliceResponse outside the night");
             Assert.IsNull(UnityEngine.Object.FindAnyObjectByType<PoliceResponse>(FindObjectsInactive.Include));
-            Assert.AreEqual(0f, heist.PoliceTimer);
             Assert.AreEqual(AlertLevel.Unaware, heist.Alert);
         }
 

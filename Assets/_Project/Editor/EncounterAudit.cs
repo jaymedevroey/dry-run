@@ -510,11 +510,12 @@ namespace DryRun.EditorTools
             return Visible(eye, forward, fov, chest, ignore) || Visible(eye, forward, fov, head, ignore);
         }
 
+        // The watchers' own mask (Sight.WatcherMask): glass does not block a camera's or a person's eye.
         static bool Visible(Vector3 eye, Vector3 forward, float fov, Vector3 point, Collider ignore)
         {
             if (Vector3.Angle(forward, point - eye) > fov * 0.5f) return false;
             Vector3 d = point - eye;
-            foreach (RaycastHit hit in Physics.RaycastAll(eye, d.normalized, d.magnitude, Sight.Mask, QueryTriggerInteraction.Ignore))
+            foreach (RaycastHit hit in Physics.RaycastAll(eye, d.normalized, d.magnitude, Sight.WatcherMask, QueryTriggerInteraction.Ignore))
                 if (hit.collider != ignore && hit.collider.GetComponentInParent<Door>() == null) return false;
             return true;
         }
