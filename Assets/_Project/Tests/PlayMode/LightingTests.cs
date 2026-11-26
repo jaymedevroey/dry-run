@@ -112,7 +112,9 @@ namespace DryRun.Tests
         }
 
         // The key light of the place, not the watchers: camera beams and torches are accents that sweep and walk through
-        // the views (ART_BIBLE 5.2), so they are switched off for the exposure reading.
+        // the views (ART_BIBLE 5.2), so they are switched off for the exposure reading. The day staff and customers are
+        // watchers too and walk through the views (a dark figure in front of a stand point moved a reading by 0.03), so
+        // they are taken out as well: the reading is the place, not who happens to stand in it.
         static void Unwatched()
         {
             foreach (SecurityCamera watcher in UnityEngine.Object.FindObjectsByType<SecurityCamera>(FindObjectsInactive.Exclude))
@@ -122,6 +124,7 @@ namespace DryRun.Tests
             }
 
             foreach (Guard guard in UnityEngine.Object.FindObjectsByType<Guard>(FindObjectsInactive.Exclude)) guard.gameObject.SetActive(false);
+            foreach (Civilian civilian in UnityEngine.Object.FindObjectsByType<Civilian>(FindObjectsInactive.Exclude)) civilian.gameObject.SetActive(false);
         }
 
         // ---- Leaks ----

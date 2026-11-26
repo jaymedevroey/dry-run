@@ -209,17 +209,19 @@ namespace DryRun.EditorTools
         // area inside), tuned against ART_BIBLE 5.1.
         public static readonly Dictionary<string, (float night, float day)> FillTable = new Dictionary<string, (float, float)>
         {
-            { "Showroom", (0.8f, 0f) }, { "Consultation", (0.75f, 0f) }, { "Office", (0.31f, 0f) }, { "Staff Room", (0.45f, 0f) },
-            { "Corridor", (0.6f, 0f) }, { "Workshop", (1.0f, 0f) }, { "Stairwell", (0.55f, 0f) }, { "Stockroom", (0.48f, 0.9f) },
-            { "Strong Room", (0.8f, 1.5f) }, { "Basement Stairs", (0.035f, 0.07f) }, { "Storage", (1.05f, 2.5f) }, { "Utility", (0.72f, 1.7f) },
+            { "Showroom", (0.8f, 0f) }, { "Consultation", (0.75f, 0f) }, { "Office", (0.42f, 0f) }, { "Staff Room", (0.6f, 0f) },
+            { "Corridor", (0.9f, 0f) }, { "Workshop", (1.0f, 0f) }, { "Stairwell", (0.6f, 0f) }, { "Stockroom", (0.55f, 1.2f) },
+            { "Strong Room", (0.8f, 1.2f) }, { "Basement Stairs", (0.06f, 0.13f) }, { "Storage", (1.25f, 2.5f) }, { "Utility", (0.85f, 1.7f) },
         };
 
-        static readonly (string name, Vector3 at, float range, float night, float day)[] OutsideFills =
+        // Outside: the strength of a place is shared by `count` fills spaced evenly from `from` to `to`, so a long, narrow
+        // passage is lit along its length instead of from one hot spot between its walls.
+        static readonly (string name, Vector3 from, Vector3 to, int count, float range, float night, float day)[] OutsideFills =
         {
-            ("Street", V(5f, 2.8f, -4f), 14f, 9f, 5.5f),
-            ("Side Passage", V(10.8f, 2.6f, 7f), 9f, 8f, 4.5f),
-            ("Alley", V(5f, 2.8f, 16.2f), 14f, 24f, 12f),
-            ("Roof", V(5f, 6.5f, 7f), 10f, 6.5f, 0f),
+            ("Street", V(5f, 2.8f, -4f), V(5f, 2.8f, -4f), 1, 14f, 3f, 0.3f),
+            ("Side Passage", V(10.8f, 4f, 1.5f), V(10.8f, 4f, 12.5f), 3, 8f, 23f, 11f),
+            ("Alley", V(-2f, 4f, 16.2f), V(14f, 4f, 16.2f), 3, 10f, 46f, 17f),
+            ("Roof", V(5f, 6.5f, 7f), V(5f, 6.5f, 7f), 1, 10f, 60f, 5f),
         };
 
         public static float OutsideNightFill = 4f, OutsideDayFill = 16f;
@@ -240,8 +242,13 @@ namespace DryRun.EditorTools
 
             foreach (var row in OutsideFills)
             {
-                Fill("Sky " + row.name, night, row.at, row.range, OutsideNightFill * row.night, Hex("#6E86B8"));
-                if (row.day > 0f) Fill("Sky " + row.name, day, row.at, row.range, OutsideDayFill * row.day, Hex("#DDE3EA"));
+                for (int i = 0; i < row.count; i++)
+                {
+                    Vector3 at = row.count == 1 ? row.from : Vector3.Lerp(row.from, row.to, i / (row.count - 1f));
+                    string name = "Sky " + row.name + (row.count == 1 ? "" : " " + (i + 1));
+                    Fill(name, night, at, row.range, OutsideNightFill * row.night / row.count, Hex("#6E86B8"));
+                    if (row.day > 0f) Fill(name, day, at, row.range, OutsideDayFill * row.day / row.count, Hex("#DDE3EA"));
+                }
             }
         }
 
@@ -742,6 +749,11 @@ namespace DryRun.EditorTools
             settings.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU;
             settings.mixedBakeMode = MixedLightingMode.IndirectOnly;
             settings.ao = false;
+            // Probe-only bake: more samples than the defaults (32 direct, 512 indirect, 256 environment) cost seconds and
+            // keep the bake noise between two rebuilds well inside the exposure bands (ART_BIBLE 5.1).
+            settings.directSampleCount = 128;
+            settings.indirectSampleCount = 1024;
+            settings.environmentSampleCount = 512;
             EditorUtility.SetDirty(settings);
             Lightmapping.lightingSettings = settings;
 
