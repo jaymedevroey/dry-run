@@ -2,6 +2,9 @@
 
 Read this before changing anything. It is written for AI assistants and for Jayme.
 
+Starting cold, also from a schedule: read `tasks/HANDOFF.md` first. Its section 1 says how to tell whether another
+session is already working; if one is, stop.
+
 ## Project
 
 Dry Run (working title) is a serious, first-person, single-player heist game. You case a building,
