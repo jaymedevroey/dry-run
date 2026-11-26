@@ -506,9 +506,19 @@ namespace DryRun.Tests
                 $"The brackets {brackets.Box} miss the door at the screen centre {panelRect.center}");
             Assert.IsFalse(brackets.Frame.ClassListContains(InteractBrackets.HoldingClass));
 
-            player.SetLook(player.Yaw + 180f, 0f);
-            yield return null;
-            Assert.IsNull(interactor.Current, "Control: nothing in focus after turning round");
+            // Look a little aside: the door stays on screen but is no longer in focus.
+            float yaw = player.Yaw;
+            UnityEngine.Camera view = player.cameraPivot.GetComponent<UnityEngine.Camera>();
+            bool aside = false;
+            foreach (float turn in new[] { 30f, -30f, 40f, -40f, 50f, -50f })
+            {
+                player.SetLook(yaw + turn, player.Pitch);
+                yield return null;
+                Vector3 onScreen = view.WorldToViewportPoint(door.leaf.bounds.center);
+                if (interactor.Current == null && onScreen.z > 0f && onScreen.x > 0.05f && onScreen.x < 0.95f) { aside = true; break; }
+            }
+
+            Assert.IsTrue(aside, "Control: no view with the door on screen and out of focus");
             Assert.IsNull(brackets.Target, "Brackets left on the door after looking away");
             Assert.AreEqual(DisplayStyle.None, brackets.Frame.style.display.value);
 
