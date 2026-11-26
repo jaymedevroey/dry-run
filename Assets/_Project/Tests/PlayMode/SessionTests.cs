@@ -513,6 +513,11 @@ namespace DryRun.Tests
                 AssertColor(day ? lighting.daySky : lighting.nightSky, Player().GetComponentInChildren<Camera>().backgroundColor, "Sky in the " + phase + " phase");
                 Assert.AreEqual(day, lighting.dayOnly[0].enabled, "Day-only light in the " + phase + " phase");
                 Assert.AreEqual(!day, lighting.nightOnly[0].enabled, "Night-only light in the " + phase + " phase");
+                Assert.AreEqual(day ? PhaseLighting.DayScenario : PhaseLighting.NightScenario, lighting.Scenario, "Probe scenario in the " + phase + " phase");
+                // The volume types live in the render pipeline assemblies, which this test assembly does not reference.
+                object expected = typeof(PhaseLighting).GetField(day ? "dayProfile" : "nightProfile").GetValue(lighting);
+                Assert.IsNotNull(expected, "Profile for the " + phase + " phase");
+                Assert.AreSame(expected, typeof(PhaseLighting).GetProperty("ActiveProfile").GetValue(lighting), "Post profile in the " + phase + " phase");
             }
         }
 
@@ -612,6 +617,11 @@ namespace DryRun.Tests
             lighting.nightSky = new Color(0.01f, 0.02f, 0.04f);
             lighting.dayOnly = new[] { dayLamp };
             lighting.nightOnly = new[] { nightLamp };
+            Type volume = Type.GetType("UnityEngine.Rendering.Volume, Unity.RenderPipelines.Core.Runtime");
+            Type profile = Type.GetType("UnityEngine.Rendering.VolumeProfile, Unity.RenderPipelines.Core.Runtime");
+            typeof(PhaseLighting).GetField("volume").SetValue(lighting, root.AddComponent(volume));
+            typeof(PhaseLighting).GetField("dayProfile").SetValue(lighting, ScriptableObject.CreateInstance(profile));
+            typeof(PhaseLighting).GetField("nightProfile").SetValue(lighting, ScriptableObject.CreateInstance(profile));
             root.SetActive(true);
             return lighting;
         }
