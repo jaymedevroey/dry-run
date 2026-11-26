@@ -128,8 +128,8 @@ namespace DryRun.Tests
         static void AssertSameSecurity(Transform level)
         {
             Assert.AreEqual(3, level.Find("Security").GetComponentsInChildren<SecurityCamera>().Length, "cameras");
-            Assert.AreEqual(10, level.GetComponentsInChildren<Lock>().Length, "locks (nine doors and links, the safe)");
-            Assert.AreEqual(7, level.Find("Loot").GetComponentsInChildren<Loot>(true).Length, "loot");
+            Assert.AreEqual(12, level.GetComponentsInChildren<Lock>().Length, "locks (nine doors and links, the safe, two showcases)");
+            Assert.AreEqual(8, level.Find("Loot").GetComponentsInChildren<Loot>(true).Length, "loot (with the M4.11 window piece)");
             Assert.AreEqual(1, level.GetComponentsInChildren<KeyCard>().Length, "key card");
             Assert.AreEqual(1, level.GetComponentsInChildren<SafeCodeNote>().Length, "code note");
             Assert.AreEqual(1, level.GetComponentsInChildren<FuseBox>().Length, "fuse box");
@@ -311,7 +311,7 @@ namespace DryRun.Tests
                 { "Front Door", (2, 0, false) }, { "Back Door", (2, 0, false) }, { "Roof Hatch", (1, 0, false) },
                 { "Basement Window", (1, 0, true) }, { "Staff Door", (1, 1, false) }, { "Office Door", (1, 2, false) },
                 { "Workshop Door", (1, 1, false) }, { "Stockroom Door", (2, 2, false) }, { "Strong Room Door", (2, 2, false) },
-                { "Safe", (3, 0, false) },
+                { "Safe", (3, 0, false) }, { "Showcase West", (1, 1, false) }, { "Showcase East", (1, 1, false) },
             };
             foreach (Lock padlock in Object.FindObjectsByType<Lock>())
             {
@@ -320,7 +320,7 @@ namespace DryRun.Tests
                 Assert.IsTrue(padlock.IsLocked, padlock.name + " open at night");
             }
 
-            Assert.AreEqual(53500, HeistState.Instance.lootTotal);
+            Assert.AreEqual(55000, HeistState.Instance.lootTotal, "GDD 13.11: 53,500 plus the 1,500 window piece");
 
             Assert.IsTrue(NavMesh.SamplePosition(new Vector3(5f, 0.02f, -3f), out NavMeshHit start, 1f, NavMesh.AllAreas));
             var path = new NavMeshPath();
