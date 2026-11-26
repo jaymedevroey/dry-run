@@ -194,6 +194,7 @@ namespace DryRun.EditorTools
             WireRota(rota, security);
             ArtPass.Apply(level, problems);
             LightingPass.Apply(level, problems);
+            ModelPass.Apply(level, problems);
 
             FirstPersonController player = PlayerFactory.Create(Spawn, 0f);
             player.GetComponentInChildren<Camera>().backgroundColor = NightSky;

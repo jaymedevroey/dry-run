@@ -197,7 +197,8 @@ namespace DryRun.EditorTools
                 AddPractical(strip, Practical.Kind.Mains, fit.display, fit.dark, new[] { light }, new[] { strip.GetComponent<Renderer>() }, true, false);
             }
 
-            GameObject island = Emitter("Display Strip Island", parent, V(4.1f, 1.3f, 2.9f), V(5.9f, 1.31f, 2.92f), fit.display);
+            // In the LED profile under the south top rail of SM_Case_Island_A (batch 01 metrics, integration point 3).
+            GameObject island = Emitter("Display Strip Island", parent, V(4.03f, 1.255f, 2.822f), V(5.97f, 1.27f, 2.836f), fit.display);
             Light islandLight = Point("Display Light Island", parent, V(5f, 1.5f, 3.4f), 1.2f, IslandStrip, Hex("#FFF6E8"));
             islandLight.enabled = false;
             day.Add(islandLight);
