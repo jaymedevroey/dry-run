@@ -26,6 +26,7 @@ namespace DryRun.Tutorial
         public bool VisitedStaff, VisitedShowroom;
         public float ShowroomSeconds;          // by day, in the showroom
         public float WatchSeconds;             // at night, standing still on the street after the way in is open
+        public float LastProgressAt;           // run clock of the last progress (the director's stall clock)
     }
 
     // A person Oskar sees through the shop window by day (TUTORIAL_L1 2).
@@ -255,6 +256,9 @@ namespace DryRun.Tutorial
 
         public bool Outside => HasPlayer && (Room == "Street" || Room == "Side Passage" || Room == "Alley");
 
+        // Seconds since the player last made progress (the stall clock).
+        public float SinceProgress => Store != null ? Clock - Store.LastProgressAt : 0f;
+
         public float FlatDistance(Vector3 point)
         {
             Vector3 a = PlayerPosition, b = point;
@@ -304,6 +308,7 @@ namespace DryRun.Tutorial
                 h = h * 31 + KeyLevel;
                 h = h * 31 + (KnowsSafeCode ? 1 : 0);
                 h = h * 31 + (PanelSet ? 1 : 0);
+                h = h * 31 + (EntryDelay > 0f ? 1 : 0);
                 h = h * 31 + (PowerOn ? 1 : 0);
                 if (Intel != null)
                     foreach (IntelRecord record in Intel.Records)

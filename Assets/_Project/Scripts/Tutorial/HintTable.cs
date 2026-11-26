@@ -200,7 +200,7 @@ namespace DryRun.Tutorial
             yield return new HintRule
             {
                 Id = "D7d", Phase = day, Beat = 8, Stall = 0.5f,
-                When = v => v.Zone != ZoneAccess.Public && GuardRecord(v) == null && !v.Knows(StaffRoomDoor) && Room(v, "Staff Room") == null && v.Knows(BackDoor),
+                When = v => v.Zone != ZoneAccess.Public && v.Speed < 0.3f && GuardRecord(v) == null && !v.Knows(StaffRoomDoor) && Room(v, "Staff Room") == null && v.Knows(BackDoor),
                 Done = v => v.Knows(StaffRoomDoor) || Room(v, "Staff Room") != null || GuardRecord(v) != null,
                 Requires = _ => new[] { BackDoor },
                 Line = _ => "Staff rooms are at the back, by the back door. Find it, quick.",
@@ -209,7 +209,7 @@ namespace DryRun.Tutorial
             yield return new HintRule
             {
                 Id = "D7r", Phase = day, Beat = 9, Stall = 0.5f,
-                When = v => v.Zone != ZoneAccess.Public && GuardRecord(v) == null,
+                When = v => v.Zone != ZoneAccess.Public && v.Speed < 0.3f && GuardRecord(v) == null,
                 Done = v => GuardRecord(v) != null,
                 Requires = v => v.Knows(Rota) ? new[] { Rota } : None,
                 Line = _ => "Staff rooms have a board. Rotas, notes. Read it from close.",
@@ -257,7 +257,7 @@ namespace DryRun.Tutorial
             yield return new HintRule
             {
                 Id = "DX1", Phase = day, Beat = 20, Stall = 0f, Danger = true,
-                When = v => v.ReconState == Recon.State.Warned && (v.WarnTimer <= 4f || RouteFacts(v)),
+                When = v => v.ReconState == Recon.State.Warned && (v.WarnTimer <= 2.5f || (RouteFacts(v) && v.SinceProgress >= 1.5f && v.Speed < 0.3f)),
                 Done = v => v.ReconState != Recon.State.Warned,
                 Requires = v => Ids(NearestWayOut(v)),
                 Line = _ => "They've seen you. Out to a public place, now: the nearest door out.",
@@ -465,7 +465,7 @@ namespace DryRun.Tutorial
                 Id = "N2", Phase = night, Beat = 2, Stall = 6f,
                 When = v => Stealth(v) && v.Outside && GuardRecord(v) != null && v.Unlocked(Entry(v)) &&
                             (WindowPiece(v) == null || !v.Locked(FrontDoor).GetValueOrDefault()) && v.FlatDistance(WindowVantage) > 1.5f,
-                Done = Inside,
+                Done = v => Inside(v) || v.Store.WatchSeconds >= 50f,
                 Requires = v => Ids(GuardRecord(v)),
                 Line = _ => "He walks a loop. Watch him through the shop window till you've seen him leave the same spot twice. Then you know his lap.",
                 Action = v => new GuidanceAction(GuidanceVerb.Study, GuardRecord(v).id, WindowVantage),
@@ -521,7 +521,7 @@ namespace DryRun.Tutorial
                 Action = v => new GuidanceAction(GuidanceVerb.Use, (BeltCard(v) ?? GuardRecord(v)).id, UnderBracket(CorridorCam(v), 1.25f)),
             };            yield return new HintRule
             {
-                Id = "N5", Phase = night, Beat = 7, Stall = 4f,
+                Id = "N5", Phase = night, Beat = 7, Stall = 6f,
                 When = v => Stealth(v) && WingOpen(v) && !v.KnowsSafeCode && v.InRoom("Corridor", "Stairwell", "Staff Room") && v.Knows(OfficeDoor) && !v.IsOpen(OfficeDoor),
                 Done = v => v.KnowsSafeCode || v.InRoom("Stockroom"),
                 Requires = v => Ids(v.Record(OfficeDoor)),

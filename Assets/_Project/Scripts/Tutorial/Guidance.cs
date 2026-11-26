@@ -129,6 +129,7 @@ namespace DryRun.Tutorial
             {
                 lastSignature = signature;
                 lastProgressAt = now;
+                store.LastProgressAt = now;
             }
 
             float stalled = now - lastProgressAt;
@@ -148,7 +149,7 @@ namespace DryRun.Tutorial
             // The line on screen: withdrawn when its goal is met, when a timed cue no longer holds, or after 6 s.
             if (Current != null)
             {
-                bool done = currentRule != null && (currentRule.Danger ? currentRule.Done(view) : store.Done.Contains(currentRule.Id));
+                bool done = currentRule != null && !currentRule.DoneOnShow && (currentRule.Danger ? currentRule.Done(view) : store.Done.Contains(currentRule.Id));
                 bool cueGone = currentRule != null && currentRule.Transient && !currentRule.When(view);
                 if (done || cueGone || now - Current.ShownAt >= DisplaySeconds) Clear();
             }

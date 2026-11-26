@@ -821,7 +821,8 @@ namespace DryRun.Tests
                 if (!NavMesh.CalculatePath(from.position, hit.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
                 float length = 0f;
                 for (int k = 1; k < path.corners.Length; k++) length += Vector3.Distance(path.corners[k - 1], path.corners[k]);
-                float score = length + (RoomOf(hit.position) == room ? 0f : 50f);
+                if (RoomOf(hit.position) != room) continue;   // he studies it from where he is, never through a door
+                float score = length;
                 if (score < bestScore)
                 {
                     bestScore = score;
