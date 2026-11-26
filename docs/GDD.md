@@ -492,6 +492,8 @@ separate maglocked doors.
 | 13 | The closing checklist is day only: the closer takes it at closing (decided by the integrator in the M4 qa wave, pending the owner). Measured cause: read at night inside the entry delay it gave a blind player a quiet full take | Readable at night by interact |
 | 14 | A player made out partly (meter at least 0.4) and then lost for 2 s starts a search without an alarm, which gives up to Patrol (decided by the integrator in the M4 qa wave, pending the owner). Without it every search came with an alarm and "returns to patrol" was unreachable | Every search ends at Post |
 | 15 | The blind cap (13.12) is measured with the building fully live (guard, cameras, panel, police) and a bot that flees what a player perceives; guard-off runs are reported as the upper bound only (decided by the integrator in the M4 qa wave, pending the owner) | Cap measured on the alarm layer alone |
+| 16 | The night guard never opens an exterior door (an entry) on his round, an investigation or a search; only a chase, already loud, takes him through one (decided in #148, pending the owner). Measured cause: his wp4 (4.4, 13.0) is 1.0 m from the back door; his door probe opened it every lap (t=28.5 s) and the Z2 entry delay he started ended in a loud alarm at t=58.5 s with nobody in the building, so no night with the panel set (routes B and C, every blind run) stayed quiet past its first minute | He keeps opening it and sets off his own alarm (as built); he carries the code and unsets the panel |
+| 17 | Load counts bags (GDD 8): every L1 piece (tray, watch box, gold bar case, cash box, display watch) is a small valuable, an eighth of a bag, so the full take of 55,000 is one bag: speed x 0.88, stride noise + 1.5 m (decided in #148, pending the owner). Measured cause: at one bag a piece the prepared run left the strong room carrying six bags (speed x 0.4, crouched stride 9 m); the best expected strong-room camera meter on the way back to the door was 0.92 crouched and 1.00 on foot (alarm at 1.0) | Every piece a bag (load 1, the code default): the full take is eight bags |
 
 ### 13.14 Measured at the M4 gate (QA wave, 26-11-2026)
 
@@ -511,18 +513,68 @@ Best blind run live: 1,500, under the cap of 13,750. Quiet full takes without a 
 | --- | --- | ---: |
 | 1 Front door forced | Got away empty | 0 |
 | 2 Seen by the showroom camera | Got away hot | 1,500 |
-| 3 Stockroom forced, out by break-glass | Got away empty | 0 |
+| 3 Stockroom forced, out by break-glass | Got away hot | 4,000 |
 | 4 Drilling the safe | Got away hot | 8,000 |
 | 5 Chased from the far end of the corridor | Got away hot | 4,000 |
 
-No probe ends in an arrest. What is in the bag when the alarm comes gets out; where the alarm comes first (1, 3), a
-player who runs at first notice leaves with nothing.
+No probe ends in an arrest. What is in the bag when the alarm comes gets out; where the alarm comes first (1), a player
+who runs at first notice leaves with nothing. Probe 3 measured again after 13.13 #16 and #17 (#148): 4,000, was 0.
 
 | Not measured | Why it matters |
 | --- | --- |
-| A prepared route played from the day visit to a clean getaway with guard and cameras live | The routes are proven in the solver and with staged tests only; lifting the guard's card while he walks may be too hard (#148) |
+| Routes B (hatch ajar) and C (power) played from the day visit with everything live | Only route A is (below); B and C are proven in the solver and with staged tests |
 | A bolder blind player who hides instead of fleeing | The live cap holds for a timid bot only |
 | Every affordable loadout | Representative ones were run |
+
+Prepared route A, played from the day visit to the drive-off with guard, cameras, panel and police live (#148,
+`PreparedRunTests`, after 13.13 #16 and #17). Outcome Clean, take 55,000, no alarm of either kind, the guard's meter
+0.00 all night. The bot decides only from its own intel and what a player perceives (`PlayerSenses`); it times the
+guard by watching him through the shop window and each camera by its beam.
+
+| Day (s from opening) | What | Result |
+| --- | --- | --- |
+| 0 to 15 | Showroom; the showroom camera's sweep watched from the floor | Period 9.0 s |
+| 15 to 125 | Waits by the staff door; through behind the manager on his way out | 1.96 s after the door opened for him |
+| 125 to 131 | Corridor to the staff room: the rota and the closing checklist | Warned by the corridor camera; read both |
+| 131 to 144 | Out by the back door (by hand from inside) to the alley inside the 10 s; the van | Heat 0 |
+| Plan | Back door, lock pick, van on the street | 400 of 4,000 |
+
+| Night leg | s from night start | Seconds |
+| --- | --- | ---: |
+| Pick the back door from the alley | 0 to 14 | 14.3 |
+| Round to the street, pick the front door (the window piece goes out that way) | 14 to 37 | 23.0 |
+| Time the guard through the shop window: two departures from rota point 1 | 37 to 102 | 64.5 |
+| In by the back door, the code, read the corridor camera under its bracket, into the stairwell | 102 to 146 | 43.6 |
+| Wait in the stairwell; out to the lift spot under the corridor camera's bracket | 146 to 175 | 29.2 |
+| Lift the guard's card as he walks away from his office stop | 175 to 177 | 2.3 |
+| Office (safe code note, read at night), workshop and stockroom by card | 177 to 191 | 13.9 |
+| Stockroom shelf | 191 | 0.3 |
+| Strong room: its camera read through the open door, safe by code, trays, gold bar case | 191 to 220 | 28.3 |
+| Stockroom to the workshop door while he walks down to the shop floor | 220 to 227 | 7.5 |
+| Cash box, out by the back door | 227 to 239 | 12.4 |
+| Round to the front door, the window piece through it | 239 to 256 | 16.6 |
+| To the van, drive off | 256 to 259 | 2.5 |
+
+| Window | Length | Used | Margin |
+| --- | --- | --- | --- |
+| Guard's lap, measured from the street | 45.94 s (dwell 3.38 s within 0.35 m of a point) | Two laps watched from a 0.25 m slot at x 4.0, z -3.25 to -1.5 | |
+| Shop floor: staff door south to staff door north | 15.9 s | In 2.5 s after he passed; code in 1.9 s of the 30 s delay | In the stairwell 3.65 s before he came back up |
+| Office stop, his door shut | 5.5 s | Out of the stairwell 1.2 s after he went in | At the lift spot 2.3 s before he came out |
+| Card lift behind the walking guard | About 1 s while he is within reach (2.5 m) and walking away | Lifted 0.94 s after he came into sight, from 2.21 m | |
+| Corridor camera, six crossings | Sweep 9 s; every point south of z 12 m is in it 50 to 60% of the time | Expected meter 0.27 to 0.47, measured 0.32 to 0.49 | 0.51 to the alarm at worst |
+| Strong room camera over the safe | Safe opened from the corner under the bracket (9.5, 12.3; 0 to 5% of the sweep); the trays reach only from (8.38, 13.38), 5% | Crossings measured 0.46 to 0.49; at the tray stand 0.58 | 0.42 |
+| Secure doors | Opened by the lifted card; the panel unset by the code, so Z6 never armed | No pick time | |
+| Cash box to the drive-off | He misses the cash box at his next office stop | Taken at 234.3 s, drove off at 258.5 s | 4.41 s |
+| Showroom camera, the window piece | Expected 0.42 | Measured 0.40 (0.44 at the doorway while reading it) | 0.56 |
+
+What a player needs to know to do the same: the rota (his round) and the checklist (the code); that the guard can be
+timed from one pavement slot; that both corridor and strong-room cameras are blind under their own brackets; that the
+card comes off his belt as he walks away from the office; that the cash box and the window piece are on his round and
+go last, in one lap; that the safe code note is read at night (by day it is behind the manager's card door).
+
+Controls (each a test of its own): the same night without the day visit cannot start, and played anyway ends in a loud
+alarm; with the rota's records taken out of the intel the run aborts before it goes in; with the guard's dwell cut from
+3 s to 2 s (day and night) the run aborts when the corridor window before the back door closes.
 
 ## 14. Vertical slice (M6)
 
