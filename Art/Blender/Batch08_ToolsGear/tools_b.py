@@ -5,7 +5,7 @@ import math
 from mathutils import Matrix, Vector
 
 import common as C
-from common import (AB, AC, CI, GL, NW, PD, PM, PTBW, PW, RG, S, SS, TS, TSD, Tool, basis, rot)
+from common import (AB, AC, CI, GL, NW, PD, PM, PTBW, PW, RG, RS, S, SS, TS, TSD, Tool, basis, rot)
 
 # DIN 338 jobber drills: diameter -> (overall length, flute length), metres
 DIN338 = {0.006: (0.093, 0.057), 0.008: (0.117, 0.075), 0.010: (0.133, 0.087), 0.013: (0.151, 0.101)}
@@ -403,7 +403,7 @@ def glass_cutter():
              "L1 the basement window)", ref)
     cup = t.part("Cup", note="60 mm rubber suction cup with its aluminium boss and pivot pin")
     S.lathe(cup, [(0.0, 0.0040), (0.0270, 0.0006), (0.0295, 0.0), (0.0305, 0.0006), (0.0300, 0.0018), (0.0240, 0.0055),
-                  (0.0140, 0.0105), (0.0115, 0.0120), (0.0, 0.0122)], RG, segs=32)
+                  (0.0140, 0.0105), (0.0115, 0.0120), (0.0, 0.0122)], RS, segs=32)    # round 3: smooth rubber, own slot
     S.lathe(cup, [(0.0, 0.0115), (0.0110, 0.0115), (0.0110, 0.0240), (0.0100, 0.0255), (0.0, 0.0255)], AB, segs=24)
     S.lathe(cup, [(0.0, 0.0250), (0.0030, 0.0250), (0.0030, 0.0285), (0.0025, 0.0290), (0.0, 0.0290)], TS, segs=12)
     for sx in (-1, 1):                                  # lever pin lugs on the boss
@@ -463,8 +463,10 @@ def glass_cutter():
             at=S.axis_frame((0.0, -0.0044, 0.0099), (0.0, 1.0, 0.0099)) @ Matrix.Translation((0, 0, 0.0044)))   # turret axle
     # stem and the rubber mushroom push knob (25 mm)
     S.lathe(head, [(0.0, zr + 0.0070), (0.0040, zr + 0.0070), (0.0040, 0.0560), (0.0, 0.0560)], TS, segs=12)
-    S.lathe(head, [(0.0, 0.0540), (0.0060, 0.0540), (0.0085, 0.0560), (0.0115, 0.0590), (0.0125, 0.0625),
-                   (0.0118, 0.0665), (0.0090, 0.0700), (0.0045, 0.0718), (0.0, 0.0722)], RG, segs=24)
+    # round 3: 28 segments round and 12 rings on the profile (it showed its facets at 24 by 7); still 25 mm across
+    S.lathe(head, [(0.0, 0.0540), (0.0050, 0.0540), (0.0066, 0.0546), (0.0086, 0.0560), (0.0104, 0.0578),
+                   (0.0117, 0.0598), (0.0124, 0.0620), (0.0125, 0.0640), (0.0120, 0.0662), (0.0108, 0.0682),
+                   (0.0088, 0.0700), (0.0060, 0.0714), (0.0030, 0.0721), (0.0, 0.0722)], RG, segs=28)
     turret = t.part("Turret", parent=head, loc=(0, 0.0, 0.0099),
                     motion=dict(kind="rotate", axis=(0, 1, 0), travel_deg=[0, 60, 120, 180, 240, 300],
                                 note="index a fresh wheel down in 60 degree steps; the working wheel is the lowest"))
@@ -502,7 +504,9 @@ def glass_cutter():
     def wear(part, p, n, conv):
         if part == "Head":
             return (0.3 * conv, 0.7 if p.z > 0.05 else 0.0, 0.0)
-        if part in ("Cup", "Cup_Lever"):
+        if part == "Cup":            # round 3: the cup carries a fifth of the dust it had and fewer scuffs
+            return (0.15 * conv, 0.5 * C.zone(p, (0, 0.02, 0.026), 0.012, 1.0), 0.03)
+        if part == "Cup_Lever":
             return (0.35 * conv, 0.5 * C.zone(p, (0, 0.02, 0.026), 0.012, 1.0), 0.15)
         if part == "Arm":
             return (0.3 * conv, 0.3, 0.0)

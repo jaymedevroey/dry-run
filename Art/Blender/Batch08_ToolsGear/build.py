@@ -297,9 +297,11 @@ def fix_views(scene, t, tools, out, log, cove, lights):
     show(tools, [t])
     v = {}
 
-    def tq(tag, state, **kw):
+    def tq(tag, state, lift=0.0, **kw):
         pose(t, state)
         studio_place(t)
+        if lift:
+            place(t, Matrix.Translation((0, 0, lift)) @ t.root.matrix_world)
         v["three_quarter" + tag] = three_quarter(scene, t, out, log, cove, lights, tag, **kw)
         place(t, Matrix.Identity(4))
 
@@ -319,7 +321,9 @@ def fix_views(scene, t, tools, out, log, cove, lights):
         dt("detail")
     elif t.tag == "Cutter":
         tq("", "rest")
-        tq("_cut", "use", el=50.0)       # a steeper view: the disc shows the floor through it, not the cove's glare
+        # round 3: the disc lay in the plane of the studio floor, so a ray leaving its underside started below the
+        # floor and saw the grey void: that was the grey of round 2's disc. Raised 1 mm, the floor shows through it
+        tq("_cut", "use", lift=0.001)
         dt("detail")
     elif t.tag == "Drill":
         tq("", "rest")
