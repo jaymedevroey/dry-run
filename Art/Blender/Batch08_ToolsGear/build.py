@@ -70,7 +70,7 @@ def pose(t, state):
         if state in ("open", "use"):
             C.move(t.lid, axis=(0, -1, 0), deg=180)
         else:
-            C.move(t.slider, translate=(0, -(0.150 - 0.006), 0), axis=(0, 0, 1), deg=180)
+            C.move(t.slider, translate=t.slider_closed, axis=(0, 0, 1), deg=180)
     elif t.tag == "Bits" and state in ("open", "use"):
         C.move(t.get("Case_Lid"), axis=(-1, 0, 0), deg=110)
     elif t.tag == "Drill" and state in ("fed", "use"):
@@ -1084,6 +1084,8 @@ def measure(t, mn, mx):
         pose(t, "closed")
         cmn, cmx = C.bounds(C.meshes(t))
         m["case"] = r4((cmx.x - cmn.x, cmx.y - cmn.y, cmx.z - cmn.z))
+        smn, smx = C.bounds([t.body.obj, t.lid.obj])
+        m["case_shell"] = r4((smx.x - smn.x, smx.y - smn.y, smx.z - smn.z))
         pose(t, "rest")
     elif t.tag == "Crowbar":
         m["length"] = round(size.y, 4)

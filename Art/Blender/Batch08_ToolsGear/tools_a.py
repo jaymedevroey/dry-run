@@ -5,7 +5,8 @@ import math
 from mathutils import Matrix, Vector
 
 import common as C
-from common import (AB, CG, CI, CPVC, CR, FL, FN, GL, LED, MM, NW, PD, PM, PTB, PTBW, PW, RG, S, TS, TSD, Tool, basis, rot)
+from common import (AB, CG, CI, CPVC, CR, FL, FN, GL, LED, MM, NW, PD, PM, PTB, PTBW, PW, RG, S, TS, TSD, Tool, ZC, basis,
+                    rot)
 
 PLANE_YZ = S.frame((0, 0, 0), (0, 1, 0), (0, 0, 1))     # plate coords (u, w, t) -> part (y, z, x)
 
@@ -70,15 +71,17 @@ HANDLE_UPPER = [(-0.0475, 0.0046), (-0.042, 0.0046), (-0.030, 0.0044), (-0.010, 
 
 
 def build_pick(p, kind):
-    """Steel blade (0.025 in) in a moulded handle of rounded section; the thumb area carries eight grip ribs."""
+    """Steel blade (0.025 in) in a moulded handle of rounded section; the thumb area carries eight grip ribs, 0.5 mm
+    deep at a 3 mm pitch (round 3: each rib has its valley ring; before, crest met crest and no rib stood)."""
     S.plate(p, pick_outline(kind), -PICK_T / 2, PICK_T / 2, TS, at=PLANE_YZ)
     us = [HANDLE_U0 + 0.0003, HANDLE_U0 + 0.0013, HANDLE_U0 + 0.0030, HANDLE_U0 + 0.0046]
     crests = []
-    u = -0.0420
-    while u < -0.0105:
-        us += [u, u + 0.0012]
+    u = -0.0330                                       # the ribs sit where thumb and finger pinch (Grip_R, u -21 mm)
+    us.append(u - 0.0009)                             # the valley before the first rib
+    for _ in range(8):
+        us += [u, u + 0.0012, u + 0.0021]             # crest, crest, the valley after it
         crests.append(u + 0.0006)
-        u += 0.0036
+        u += 0.0030
     us += [-0.006, 0.000, 0.0050, 0.0095]
     us = sorted(set(round(x, 5) for x in us if x > HANDLE_U0))
     nr = len(us)
@@ -94,7 +97,7 @@ def build_pick(p, kind):
             b *= max(0.15, s_)
             a *= max(0.35, s_ ** 0.5)
         if any(abs(uu - (cr - 0.0006)) < 1e-6 or abs(uu - (cr + 0.0006)) < 1e-6 for cr in crests):
-            a *= 1.16                                 # grip rib crest
+            a *= 1.0 + 0.0005 / (HANDLE_T / 2)        # grip rib crest, 0.5 mm proud
         th = 2 * math.pi * k / 10
         se = 2.6
         cx, sy = math.cos(th), math.sin(th)
@@ -105,73 +108,79 @@ def build_pick(p, kind):
     S.tube(p, point, 10, nr, RG)
 
 
-def soft_half(m, outline, z_face, z_seam, lining_z):
-    """One half of the soft zip case: a crowned 1000D panel (2.5 mm crown) at z_face, a soft gusset up to the seam,
-    an 8 mm binding round the panel edge, the lining inside."""
-    sgn = 1.0 if z_seam > z_face else -1.0          # +1: lower half (panel at the bottom), -1: lid
-    n = len(outline)
-    cx = sum(p[0] for p in outline) / n
-    cy = sum(p[1] for p in outline) / n
-    rings = [(1.0, 0.0), (0.92, 0.0012), (0.72, 0.0021), (0.42, 0.0025)]
+# The soft zip wallet (round 3): each half is one closed soft shell, no tray walls and no rim round the panel.
+LP_W, LP_L, LP_R, LP_T, LP_SEG = 0.084, 0.156, 0.013, 0.023, 8     # outline, corner radius, closed thickness, corner segments
+LP_SEAM = LP_T / 2                                                  # the zip seam, mid height
+LP_FLOOR = 0.0043                                                   # lining floor above the centre of the outer panel
+# Profile of the lower half from the middle of its lining to the middle of its outer panel: (inset from the outline,
+# z, slot of the band that follows). The lid is the same profile mirrored about the seam.
+LP_PROFILE = [
+    (0.0300, 0.00430, FL),       # lining floor
+    (0.0048, 0.00430, FL),
+    (0.0040, 0.00500, FL),       # inner wall
+    (0.0037, 0.01090, FL),
+    (0.0033, 0.01120, NW),       # the rim: the zip tape sewn along it
+    (0.0005, 0.01120, FN),
+    (0.0000, 0.01070, FN),       # the side wall, convex: 1.2 mm of belly
+    (-0.0008, 0.00900, FN),
+    (-0.0012, 0.00700, FN),
+    (-0.00095, 0.00540, FN),
+    (-0.0003, 0.00440, NW),      # the 8 mm binding over the shoulder, 0.45 mm proud
+    (-0.00075, 0.00425, NW),
+    (0.0003, 0.00310, NW),
+    (0.0022, 0.00260, NW),
+    (0.0046, 0.00260, NW),
+    (0.0049, 0.00305, FN),       # the panel, crowned: its centre stands 2.6 mm above the binding
+    (0.0080, 0.00215, FN),
+    (0.0125, 0.00120, FN),
+    (0.0180, 0.00050, FN),
+    (0.0250, 0.00012, FN),
+    (0.0330, 0.00000, FN),
+]
 
-    def ppoint(i, k):
-        s_, crown = rings[i]
-        x, y = outline[k]
-        return Vector((cx + (x - cx) * s_, cy + (y - cy) * s_, z_face - sgn * crown))
 
-    if sgn > 0:
-        S.tube(m, lambda i, k: ppoint(i, n - 1 - k), n, len(rings), FN, caps=(True, True))
-    else:
-        S.tube(m, ppoint, n, len(rings), FN, caps=(True, True))
-    h = abs(z_seam - z_face)
-    path = [(x, y, z_face) for x, y in outline] + [(outline[0][0], outline[0][1], z_face)]
-    sec = [(0.0, 0.0), (-0.0040, 0.0), (-0.0040, sgn * h), (0.0, sgn * h), (0.0012, sgn * h * 0.5)]
-    if sgn < 0:
-        sec = sec[::-1]
-    S.sweep(m, path, sec, FN, up=(0, 0, 1))
-    S.sweep(m, path, S.rounded_rect(0.0034, 0.0080, 0.0012, seg=1, cx=-0.0005, cy=sgn * 0.0010), NW, up=(0, 0, 1))
-    S.plate(m, S.rounded_rect(_w(outline) - 0.010, _l(outline) - 0.010, 0.007, seg=2, cx=cx, cy=cy),
-            min(z_face + sgn * 0.0005, lining_z), max(z_face + sgn * 0.0005, lining_z), FL)
+def soft_shell(m, lid=False):
+    """One half of the wallet as a single closed shell: lining floor, inner wall, rim with the zip tape, convex side
+    wall, binding over the shoulder, crowned outer panel. Corners keep a 13 mm radius at the outline (8 segments)."""
+    def ring(d):
+        return S.rounded_rect(LP_W - 2 * d, LP_L - 2 * d, max(LP_R - d, 0.24 * (LP_W / 2 - d)), seg=LP_SEG)
+
+    rings = [ring(d) for d, _, _ in LP_PROFILE]
+    n = len(rings[0])
+
+    def point(i, k):
+        z = LP_PROFILE[i][1]
+        x, y = rings[i][k if lid else n - 1 - k]
+        return Vector((x, y, LP_T - z if lid else z))
+
+    S.tube(m, point, n, len(LP_PROFILE), FN, slot_fn=lambda i, k: LP_PROFILE[i][2], cap_slots=(FL, FN))
 
 
-def coil_zip(m, outline, z_seam, phase, slot_tape=NW, slot_teeth=PD):
-    """Coil zip on the three free edges (the spine at x min has none): a 6 mm tape on the seam and coil elements every
-    2.4 mm, the two halves' elements interleaved (phase 0 or 1)."""
-    xmin = min(p[0] for p in outline)
-    ring = outline + [outline[0]]
-    dense = []
-    for i in range(len(outline)):
-        a, b = Vector((*ring[i], 0)), Vector((*ring[i + 1], 0))
-        steps = max(1, int((b - a).length / 0.0012))
-        for s_ in range(steps):
-            dense.append(a.lerp(b, s_ / steps))
-    keep = [p for p in dense if p.x > xmin + 0.006]
-    gaps = [(keep[(i + 1) % len(keep)] - keep[i]).length for i in range(len(keep))]
-    br = max(range(len(keep)), key=lambda i: gaps[i])
-    keep = keep[br + 1:] + keep[:br + 1]
-    cx0 = (max(p[0] for p in outline) + xmin) / 2
-    cy0 = sum(p[1] for p in outline) / len(outline)
-    keep2 = []
-    for i_, p in enumerate(keep):                       # the zip sits on the outside of the seam
-        a3 = keep[max(i_ - 1, 0)]
-        b3 = keep[min(i_ + 1, len(keep) - 1)]
-        tt = (b3 - a3).normalized()
-        nn = Vector((tt.y, -tt.x, 0))
-        if nn.dot(Vector((p.x - cx0, p.y - cy0, 0))) < 0:
-            nn = -nn
-        keep2.append(p + nn * 0.0022)
-    keep = keep2
-    tape = [(p.x, p.y, z_seam) for p in keep[::4]]
-    S.sweep(m, tape, S.rect(0.0060, 0.0008), slot_tape, up=(0, 0, 1))
-    for idx in range(0, len(keep) - 3, 4):
-        q = keep[idx + 2 * phase]
-        nxt = keep[idx + 2 * phase + 1]
-        t_ = (nxt - q).normalized() if (nxt - q).length > 1e-9 else Vector((1, 0, 0))
-        nrm = Vector((-t_.y, t_.x, 0))
-        m.push(S.frame((q.x, q.y, z_seam), tuple(t_), tuple(nrm)))
-        m.box((-0.0005, -0.0016, 0.0002), (0.0005, 0.0016, 0.0011), slot_teeth)
-        m.pop()
-    return [(p.x, p.y, z_seam) for p in keep]
+def zip_path(off=0.0002):
+    """The coil chain's run round the three free edges, from the corner by the spine at y- to the one at y+."""
+    out = S.rounded_rect(LP_W + 2 * off, LP_L + 2 * off, LP_R + off, seg=LP_SEG)
+    k = 2 * (LP_SEG + 1)
+    return [out[-1]] + out[:k] + [out[k]]
+
+
+def zip_bead(m, lid=False):
+    """Half of the coil zip: a half-round bead 2.5 mm wide just outside the seam edge (the two halves' beads meet as
+    a 5 mm chain). The coils are normal detail: slot Zip_Coil, a rib every 1.25 mm along U, and these faces carry
+    UVs that run along the chain (vertex layers u_run / v_run, common.run_uvs)."""
+    zc = (LP_T - (LP_SEAM - 0.0013)) if lid else (LP_SEAM - 0.0013)
+    path = [(x, y, zc) for x, y in zip_path()]
+    sec = [(0.0, -0.00125), (0.0006, 0.0), (0.0, 0.00125), (-0.0009, 0.00095), (-0.00135, 0.0), (-0.0009, -0.00095)]
+    lu = m.bm.verts.layers.float.get("u_run") or m.bm.verts.layers.float.new("u_run")     # before the vertices:
+    lv = m.bm.verts.layers.float.get("v_run") or m.bm.verts.layers.float.new("v_run")     # a new layer drops them
+    rings = S.sweep(m, path, sec, ZC, up=(0, 0, 1))
+    run = 0.0
+    for i, ring in enumerate(rings):
+        if i:
+            run += (Vector(path[i]) - Vector(path[i - 1])).length
+        for k, v in enumerate(ring):
+            v[lu] = run
+            v[lv] = 0.0008 * k
+    return run
 
 
 def tray(m, outline, z0, z1, wall, floor_up, slot, lining_slot, lining_z):
@@ -201,34 +210,6 @@ def _l(o):
     return max(p[1] for p in o) - min(p[1] for p in o)
 
 
-def zip_coil(m, outline, zc, inset=0.0012):
-    """Coil zip on the three free edges of a case half, one tooth per 2.5 mm; the spine (x = min) is sewn, no zip."""
-    xmin = min(p[0] for p in outline)
-    n = len(outline)
-    ring = outline + [outline[0]]
-    dense = []
-    for i in range(n):
-        a, b = Vector((*ring[i], 0)), Vector((*ring[i + 1], 0))
-        steps = max(1, int((b - a).length / 0.0025))
-        for s in range(steps):
-            dense.append(a.lerp(b, s / steps))
-    cx = (max(p[0] for p in outline) + xmin) / 2
-    keep = [p for p in dense if p.x > xmin + 0.006]
-    gaps = [(keep[(i + 1) % len(keep)] - keep[i]).length for i in range(len(keep))]
-    br = max(range(len(keep)), key=lambda i: gaps[i])
-    keep = keep[br + 1:] + keep[:br + 1]
-    path = []
-    for p in keep:
-        d = Vector((p.x - cx, p.y, 0)).normalized()
-        path.append((p.x - d.x * inset, p.y - d.y * inset, zc))
-    secs = []
-    for i in range(len(path)):
-        k = 1.0 if i % 2 == 0 else 0.6
-        secs.append([(x * k, y) for x, y in S.rect(0.0026, 0.0016)])
-    S.sweep(m, path, secs, PD, up=(0, 0, 1))
-    return path
-
-
 def lock_pick_set():
     ref = [
         dict(what="pick steel thickness", ref_m=0.000635, source="0.025 in: Sparrows 'Hooker' set page (301 steel); "
@@ -237,21 +218,25 @@ def lock_pick_set():
         dict(what="tension tool (BOK) width", ref_m=0.00254, source="0.100 in, Falle-Safe bent torque tools (Blaze)", key="bok_w"),
         dict(what="pick overall length", ref_m=None, source="estimate 108 mm: the maker pages fetched give no length "
              "(a 4 to 4.5 in handled hook)", key="pick_l", estimate=True),
-        dict(what="case closed, W x L x D", ref_m=None, source="estimate: zip wallet sized to its contents", key="case",
-             estimate=True),
+        dict(what="case closed with its slider and pull, W x L x D", ref_m=None, source="estimate: zip wallet sized "
+             "to its contents", key="case", estimate=True),
+        dict(what="case shell closed (both halves, no slider), W x L x D", ref_m=None, source="estimate; round 2 "
+             "review: closed thickness 24 mm or less", key="case_shell", estimate=True),
     ]
     t = Tool("SM_Tool_LockPick_Set", "LockPick", "Lock pick set: four handled picks (short hook, deep hook, half "
              "diamond, city rake) with ribbed rounded handles, two tension tools (bottom and top of keyway), in a soft "
-             "zip wallet: crowned 1000D panels, 8 mm binding, 5 mm coil zip with a slider and rubber pull, 15 mm "
-             "elastic loops with stitch bars. GDD 8 lock pick: 1 slot, tier 1 6 s, tier 2 14 s, 1 m noise, no damage", ref)
-    L, W, R = 0.150, 0.085, 0.012
+             "zip wallet: crowned 1000D panels, convex side walls, 8 mm binding, a 5 mm coil zip (a 2.5 mm coil bead on "
+             "each tape) with a slider and rubber pull, 15 mm elastic loops with stitch bars, rubbed corners. GDD 8 "
+             "lock pick: 1 slot, tier 1 6 s, tier 2 14 s, 1 m noise, no damage", ref)
+    L, W = LP_L, LP_W
     spine_x = -W / 2
-    outline = S.rounded_rect(W, L, R, seg=4)
-    body = t.part("Case_Body", note="case, lower half: crowned panel, gusset, binding, lining, coil zip half, elastic rows")
-    soft_half(body, outline, 0.0, 0.0114, 0.0043)
-    coil_zip(body, outline, 0.0114, 0)
+    body = t.part("Case_Body", note="case, lower half: soft shell (crowned panel, convex wall, binding, lining), zip "
+                                    "tape and coil bead, elastic rows")
+    soft_shell(body)
+    zip_len = zip_bead(body)
     xs = [-0.026, -0.013, 0.000, 0.013]
-    for row_y, hgt, wid in ((-0.034, HANDLE_T * 1.18, 0.015), (0.022, PICK_T * 1.5, 0.010)):
+    # round 3: the handle loops sit over the smooth tail of the handles (they covered the grip ribs)
+    for row_y, hgt, wid in ((-0.047, HANDLE_T * 1.18, 0.015), (0.022, PICK_T * 1.5, 0.010)):
         path = [(-0.034, row_y, 0.0045)]
         for x in xs:
             hz = 0.0043 + hgt + 0.0006
@@ -261,22 +246,28 @@ def lock_pick_set():
         S.sweep(body, path, S.rect(0.0011, wid), NW, up=(0, 1, 0))
         for x in [-0.034, 0.027] + [x_ + 0.0065 for x_ in xs[:-1]]:     # stitch bars between the picks
             body.box((x - 0.0008, row_y - wid / 2, 0.0043), (x + 0.0008, row_y + wid / 2, 0.0059), FL)
-    slider = t.part("Case_Slider", parent=body, loc=(spine_x + 0.0075, L / 2 - 0.0030, 0.0122), rot3=rot("Z", 180),
-                    motion=dict(kind="path", travel_m=[0.0, 0.385], note="along the zip round the three free edges: "
-                                "0 at the spine end y+ (case open, as exported), 0.385 at the spine end y- (closed, the "
-                                "pull hanging over the front end)"))
-    slider.box((-0.0036, -0.0055, -0.0020), (0.0036, 0.0055, 0.0020), TSD, bevel=0.0007)
-    slider.box((-0.0013, -0.0115, 0.0006), (0.0013, -0.0040, 0.0020), TSD, bevel=0.0004)     # pull tab
-    S.sweep(slider, [(0.0, -0.0115, 0.0012), (0.0, -0.0160, -0.0010), (0.0, -0.0185, -0.0080), (0.0, -0.0190, -0.0150)],
+    # slider: rides the chain, nose along +x at the start of the run on the y+ edge (the wallet open); pull outward
+    sy = L / 2 + 0.0009
+    slider = t.part("Case_Slider", parent=body, loc=(spine_x + LP_R + 0.008, sy, LP_SEAM),
+                    motion=dict(kind="path", travel_m=[0.0, round(zip_len - 0.016, 3)], note="along the coil chain round "
+                                "the three free edges: 0 at the corner by the spine on the y+ edge (wallet open, as "
+                                "exported), full travel at the corner by the spine on the y- edge (closed, turned half a "
+                                "turn, the pull hanging off that end)"))
+    slider.box((-0.0055, -0.0030, -0.0022), (0.0055, 0.0030, 0.0022), TSD, bevel=0.0007)
+    slider.box((-0.0020, 0.0028, -0.0012), (0.0020, 0.0046, 0.0012), TSD, bevel=0.0004)     # pull bridge
+    S.sweep(slider, [(0.0, 0.0040, 0.0), (0.0, 0.0075, -0.0008), (0.0, 0.0105, -0.0028)], S.rect(0.0026, 0.0011),
+            TSD, up=(1, 0, 0))                                                              # pull tab
+    S.sweep(slider, [(0.0, 0.0095, -0.0018), (0.0, 0.0130, -0.0040), (0.0, 0.0150, -0.0070), (0.0, 0.0156, -0.0092)],
             S.rounded_rect(0.0060, 0.0030, 0.0012, seg=1), RG, up=(1, 0, 0))                # rubber pull
-    lid = t.part("Case_Lid", parent=body, loc=(spine_x, 0, 0.0122),
+    lid = t.part("Case_Lid", parent=body, loc=(spine_x, 0, LP_SEAM),
                  motion=dict(kind="rotate", axis=(0, -1, 0), travel_deg=[0, 180], note="0 closed (as exported), 180 open flat"))
-    lid.push(Matrix.Translation((-spine_x, 0, -0.0122)))           # author the closed lid in root coordinates
-    soft_half(lid, outline, 0.0240, 0.0122, 0.0240 - 0.0043)
-    coil_zip(lid, outline, 0.0122, 1)
+    lid.push(Matrix.Translation((-spine_x, 0, -LP_SEAM)))           # author the closed lid in root coordinates
+    soft_shell(lid, lid=True)
+    zip_bead(lid, lid=True)
     lid.pop()
-    lid.box((0.050, -0.064, 0.0038), (0.079, 0.000, 0.0044), NW)   # mesh pocket for the tension tools (lid frame)
-    lid.box((0.050, -0.002, 0.0038), (0.079, 0.000, 0.0075), NW)
+    lz = LP_T - LP_FLOOR - LP_SEAM                                  # the lid's lining, in the lid frame
+    lid.box((0.050, -0.064, lz - 0.0037), (0.078, 0.000, lz - 0.0031), NW)   # mesh pocket for the tension tools
+    lid.box((0.050, -0.002, lz - 0.0037), (0.078, 0.000, lz), NW)
     flat = basis((0, 0, 1), (0, 1, 0), (-1, 0, 0))     # pick thickness -> +z, length +y, height -> -x
     names = (("HookShort", "hook_short"), ("HookDeep", "hook_deep"), ("HalfDiamond", "half_diamond"), ("Rake", "city_rake"))
     picks = []
@@ -289,11 +280,11 @@ def lock_pick_set():
         local_empty(t, f"Use_Point_{name}", p, (0, PICK_UT, 0.0006), "tip")
         picks.append(p)
     edge = basis((0, 0, -1), (1, 0, 0), (0, -1, 0))
-    bok = t.part("Wrench_BOK", parent=lid, loc=(0.058, -0.040, 0.0075 - 0.00135), rot3=edge,
+    bok = t.part("Wrench_BOK", parent=lid, loc=(0.058, -0.040, lz - 0.00135), rot3=edge,
                  note="tension tool, bottom of keyway: 0.033 x 0.100 in flat stock folded to an L",
                  motion=dict(kind="free", note="held at Grip_L_BOK"))
     _bok(bok)
-    tok = t.part("Wrench_TOK", parent=lid, loc=(0.068, -0.052, 0.0075 - 0.0017), rot3=edge,
+    tok = t.part("Wrench_TOK", parent=lid, loc=(0.068, -0.052, lz - 0.0017), rot3=edge,
                  note="tension tool, top of keyway: 0.050 in flat bar, serrated tip",
                  motion=dict(kind="free", note="held at Grip_L_TOK"))
     _tok(tok)
@@ -301,17 +292,21 @@ def lock_pick_set():
     local_empty(t, "Use_Point_BOK", bok, (0, 0.011, 0), "short leg tip")
     local_empty(t, "Grip_L_TOK", tok, (0, 0, -0.055), "left index finger on the bar")
     local_empty(t, "Use_Point_TOK", tok, (0, 0.009, 0), "tip")
-    t.checks.update(pick_t=PICK_T, bok_t=0.000838, bok_w=0.00254, pick_l=PICK_UT - HANDLE_U0 + 0.0002, case=(W, L, 0.0240))
+    t.checks.update(pick_t=PICK_T, bok_t=0.000838, bok_w=0.00254, pick_l=PICK_UT - HANDLE_U0 + 0.0002, case=(W, L, LP_T))
     t.picks, t.lid, t.body, t.slider = picks, lid, body, slider
+    t.slider_closed = (0.0, -2 * sy, 0.0)
     t.front = Vector((0.2, -1, 0))
-    corners = [Vector((sx * (W / 2 - 0.004), sy * (L / 2 - 0.004), 0.012)) for sx in (-1, 1) for sy in (-1, 1)]
+    # rubbed corners: a patch of 8 to 10 mm on the shoulder of each outer corner, on both halves ('worn through')
+    k = LP_R * (1 - math.sqrt(0.5))
+    corners = [Vector((sx * (W / 2 - k), sy_ * (L / 2 - k), z)) for sx in (-1, 1) for sy_ in (-1, 1)
+               for z in (0.0036, LP_T - 0.0036)]
 
     def wear(part, p, n, conv):
         if part.startswith("Pick"):
             return (0.0, 0.8, 0.0)                       # blade tips and the thumb area polished by use
-        if part.startswith("Case"):
-            r = max(C.zone(Vector((p.x, p.y, 0.012)), c, 0.010, 1.2) for c in corners) * (0.4 + 0.6 * conv)
-            return (r, 0.0, 0.1 if part == "Case_Body" else 0.0)
+        if part in ("Case_Body", "Case_Lid"):
+            rub = max(C.zone(p, c, 0.0020, 2.0) for c in corners)
+            return (0.15 * rub * conv, 0.0, 0.1 if part == "Case_Body" else 0.0, 0.75 * rub)
         return (0.2 * conv, 0.5, 0.0)
 
     t.wear = wear
