@@ -1,0 +1,27 @@
+/* M6.12 guidance line (UI_STYLE_GUIDE 6.8). Tokens with the style guide's hex as fallback until the theme merges. */
+.dr-guidance {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 160px;   /* 96 px above the slot strip (64 px high, UI_STYLE_GUIDE 6.1) */
+    align-items: center;
+}
+
+.dr-guidance__speaker {
+    color: var(--dr-brass, #D9B36C);
+    font-size: 14px;
+    letter-spacing: 8%;
+    -unity-font-style: bold;
+    margin-bottom: 4px;
+}
+
+.dr-guidance__line {
+    color: var(--dr-paper-100, #ECE8DF);
+    font-size: 18px;
+    -unity-font-style: italic;
+    max-width: 900px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    padding: 8px 16px;
+    background-color: rgba(11, 13, 16, 0.55);
+}
