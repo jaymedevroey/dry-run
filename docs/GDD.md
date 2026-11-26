@@ -10,7 +10,7 @@ Living spec. Values tagged `draft` are implemented and covered by PlayMode tests
 | Fantasy | The planner: you win in the preparation, you survive in the improvisation |
 | References | Rob Run (tone), Teardown (plan authorship), Thief and Hitman (systemic stealth), Monaco (readable security) |
 | Session | Recon 5-10 min, plan 5 min, heist 10-20 min |
-| Non-goals | Combat as the goal, melee takedowns, co-op, open world, procedural levels. Weapons exist, with consequences (section 15) |
+| Non-goals | Combat as the goal, co-op, open world, procedural levels. Weapons, blows, knock-outs and hostages exist, with consequences (section 15) |
 
 ## 2. Player verbs
 
@@ -32,6 +32,9 @@ Living spec. Values tagged `draft` are implemented and covered by PlayMode tests
 | Draw, aim, fire, reload | 1-4, right mouse, left mouse, R | A weapon from the loadout: hitscan, noise, wounds (15.2 to 15.7) | M12 |
 | Command, restrain | G; E on a person | Control of people under a gun (15.8) | M12 |
 | Mask, surrender | Hold M; hold X | Identity (15.11); arrest without being shot (15.9) | M12 |
+| Strike | F (left mouse with nothing in hand) | A blow with the fist, a weapon butt, the crowbar or the hammer; knock-outs from behind (15.8b) | M12 |
+| Carry, hide a person | Hold E on an unconscious, restrained or dead person | Over the shoulder; into a hiding spot (15.8c) | M12 |
+| Take, hold, release a hostage | Hold E on a compliant person with a one-hand weapon drawn | A person held in front of you (15.8a) | M12 |
 
 ## 3. Metrics
 
@@ -723,15 +726,16 @@ from a dealer through Oskar, the fence.
 | Blank-firing replica pistol | The commonest "gun" in European jewellery hold-ups; legal to buy at 18 | Grenades, explosives, safe blowing | No jeweller crew uses them; the drill is the safe tool |
 | Compact 9 mm pistol, .38 snub revolver | The black-market handguns of Benelux crime | Sniper and long-range rifles, scopes over 1x | No sightline in a shop is over 30 m |
 | Sawn-off pump shotgun | Old hunting guns cut down: the classic hold-up gun | Belt-fed and heavy weapons | Nothing to do with a shop |
-| Compact 9 mm SMG, 7.62 x 39 folding-stock rifle | Balkan imports seen in Belgian armed robberies; the extreme end | Melee attacks on people (knock-outs, takedowns) | A blow to the head that "knocks out" is a film fiction; real ones kill or fail |
-| Pepper spray, conducted-energy weapon (CEW, cartridge type) | Less-lethal, banned for civilians in Belgium, sold on the same market | Human shields, hostage bargaining | A siege, not a heist; see 15.8 |
-| Club hammer | What real smash-and-grab crews break counter cases with | Picking up an officer's or guard's weapon | Retention holsters; guards are unarmed |
+| Compact 9 mm SMG, 7.62 x 39 folding-stock rifle | Balkan imports seen in Belgian armed robberies; the extreme end | Sedatives, chokeholds held to unconsciousness | A choke that puts someone out kills within seconds more; drugs need a doctor |
+| Pepper spray, conducted-energy weapon (CEW, cartridge type) | Less-lethal, banned for civilians in Belgium, sold on the same market | Taking an officer hostage | Officers work in pairs, armed, with retention holsters |
+| Club hammer, fists, a weapon butt | What real smash-and-grab crews break cases with; what a robber hits with | Picking up an officer's or guard's weapon | Retention holsters; L1's guards are unarmed |
 | Cable ties and tape, balaclava, soft body armour | Control, identity, survival: the kit of every hold-up | Explosive or thrown less-lethal for the player | Police kit only (the entry team's distraction device) |
 
 | The player can never | Rule |
 | --- | --- |
-| Strike, knock out or choke anyone | No melee verb against people. Force on people is a gun, a CEW, spray or restraints |
-| Use a person as a shield or negotiate | No hostage verb (15.8) |
+| Knock out someone who sees it coming | A knock-out needs a blow from behind on an unaware person (15.8b); face to face it is a fight the player does not win quietly |
+| Leave with a hostage | The van will not take one (15.8a) |
+| Clean blood away | Blood stays where it fell (15.8c) |
 | Take an NPC's weapon | Officers' pistols stay in retention holsters; nobody else is armed |
 | Shoot a lock open | Only the shotgun breaching round at contact on a timber door (15.6) |
 | Fire while sprinting, climbing, hiding or working a lock | The weapon is lowered or holstered |
@@ -752,7 +756,7 @@ torso (0.45 m wide) when aimed. Noise: heard radius on the section 5 model (15.4
 | Folding-stock rifle 7.62 x 39 | Rifle | 3 | 2 / 4 / 6 | 60 m | 600 rpm auto, semi | 30 | 2.4 / 2.9 s | 768 m, all | yes | Bag | 2,500 |
 | Pepper spray (OC, 50 ml stream) | Less-lethal | 1 | blinds 30 s | 3 m | 10 bursts of 0.5 s | 10 | none | 1 m (victim: 9 m scream) | no | Concealed | 40 |
 | CEW (cartridge, 2 probes) | Less-lethal | 1 | incapacitates 5 s per cycle | 4.5 m | 1 cartridge, cycle 5 s | 1 + 2 spare | 2.5 s | 3 m | yes (cartridge, ID tags) | Concealed | 600 |
-| Club hammer 1.25 kg | Tool (force) | 1 | none (not used on people) | 2.5 m reach | 3 blows, 0.6 s each | n/a | n/a | 17 m per blow | no | Bulky | 30 |
+| Club hammer 1.25 kg | Tool (force), melee | 1 | blow: 15.8b | 2.5 m reach | 3 blows, 0.6 s each | n/a | n/a | 17 m per blow | no | Bulky | 30 |
 
 | Handling | Replica, pistol | Revolver | Shotgun | SMG | Rifle | Spray, CEW |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -925,6 +929,7 @@ No health bar. Every person (player, guard, staff, customer, officer) has wound 
 | 0 | Unhurt | |
 | 1 to 2 | Wounded | Speed x 0.75, no sprint, spread x 1.5, a blood drop every 3 m (evidence, 15.10) |
 | 3 | Down | Falls, cannot act; survives |
+| any | Unconscious (15.8b) | Lying, cannot act, for the knock-out time; wakes dazed 20 s |
 | 4 to 5 | Critical | Falls; dies 600 s after the wound unless paramedics reach him (15.9: the entry team's time + 60 s) |
 | 6 or more | Dead | At once |
 
@@ -942,7 +947,7 @@ No health bar. Every person (player, guard, staff, customer, officer) has wound 
 | Player | Outcome |
 | --- | --- |
 | Wounded | Plays on with the Wounded effects; blood drops are evidence; on a getaway, heat +1 (hospital and DNA risk) |
-| Down, Critical | The night ends: Arrested (shot). Anyone who shot him is police: they are there |
+| Down, Critical | The night ends: Arrested (shot). Whoever shot him is police or an armed guard (15.9a): the police are on their way or there |
 | Dead | The night ends: Killed (15.10) |
 | Retry | As every outcome: another night at the same shop, heat kept (13.8) |
 
@@ -962,7 +967,7 @@ No health bar. Every person (player, guard, staff, customer, officer) has wound 
 | Gained | Covered, or commanded (control 1) |
 | Held | While covered; while in the player's view after a command for 20 s; out of his view 6 s |
 | Broken | Control 0 after those times; a shot person in view halves it; a door shut between them ends it |
-| Restrained | E for 4 s on a prone, compliant or incapacitated person, with restraints: hands tied, mouth taped; permanent; cannot press, flee or shout |
+| Restrained | E for 4 s on a prone, compliant, incapacitated or unconscious person, with restraints: hands tied behind; cannot press a button or a pendant, cannot flee. Gag: E 1 s more on a restrained person (a strip of the same tape, one of the 6): muffled to 2 m |
 | Warning shot (an identified shot, nobody hit) | Everyone within 10 m who sees or hears it: control 1 and cowers 30 s; every listener outside 15.4's identified radius reacts as to a gunshot heard |
 
 | Role | Weapon recognised, covered | Recognised, not covered | Control lost | Identified shot, not near | Shot person in view |
@@ -981,15 +986,123 @@ takes him through one).
 | Alarms people raise | Rule |
 | --- | --- |
 | Hold-up buttons (day; L1: sales counter, office desk, workshop bench) | Silent, class Armed; pressed only by staff, only when uncovered and not looked at by the player |
-| Pendant (both guards) | Silent, class Armed when he recognised a weapon or a shot; also man-down: lying (prone, Down, incapacitated, restrained prone) 45 s gives a silent alarm. A restrained guard sitting against a wall is not lying |
-| Taking the pendant | E for 2 s on a restrained or compliant guard: off his belt, into the player's pocket, dead |
-| Hostages | None. Restrained people are evidence and witnesses, not leverage; the entry team frees them as it sweeps |
+| Pendant (both guards) | Silent, class Armed when he recognised a weapon or a shot. A real lone-worker device, two automatic alarms: man-down, lying (prone, Down, Unconscious, incapacitated, restrained prone) for 45 s; no-motion, the device still for 90 s, then 15 s of vibration a conscious wearer cancels by moving, then the alarm (105 s). Both silent; class Burglary unless the night is armed already |
+| Checks | Every 120 s, answered on the device (15.8d) |
+| Taking the pendant | E for 2 s on a restrained, compliant or unconscious guard: off his belt into the player's pocket. It still reports no-motion (quiet only while the player carrying it moves at least once every 90 s; left on a table it alarms at 105 s) and still asks for each check (15.8d): the player answers it or it alarms |
+| What each state of the guard does to the pendant | Knocked out, lying: man-down at 45 s. Restrained prone: man-down at 45 s. Restrained seated: no-motion at 105 s. Pendant taken and carried by a moving player: nothing. Pendant taken and left: 105 s after it was put down |
+| Hostages | 15.8a |
+
+### 15.8a Hostages (decided by Jayme, 26-11-2026)
+
+| Rule | Value | Fiction |
+| --- | --- | --- |
+| Who | Any person who complies or is restrained: staff, customers, the day guard, the night guard. Never an officer | Officers come in pairs, armed |
+| Take | Hold E 1.5 s within 1.0 m of a compliant, prone or restrained person, with a one-hand weapon drawn (replica, pistol, revolver, CEW, spray, hammer). Long guns need both hands: no hostage | An arm round the neck or a grip on the collar, the gun at his head |
+| Held | The hostage stands 0.4 m in front of the player, facing where he faces; the player walks 1.0 m/s, no sprint, no crouch, no tools, no interact but "Open it" through the hostage (doors and locks the hostage can open) and release | A held person is dead weight and a door the robber cannot open himself |
+| Secured | Put down (E 1 s) in a room: restrained and gagged hostages stay; a hostage who is not restrained is a compliant person (15.8 control times) and flees towards the police when control breaks | |
+| Release | E 1 s while held, or walk away from a secured one: he goes out by the nearest exit with his hands up. Each released hostage tells the police where the player is, how many he holds and whether he is armed | |
+| Several | One held, any number secured | |
+
+| Human shield (decided by the fiction) | Rule |
+| --- | --- |
+| Is it in | Yes, as the police rule makes it: an officer never fires when any person other than the player is within 0.5 m of his line of fire (15.9). A hostage held in front is such a person; no special case |
+| What it covers | The hostage's body (shoulders 0.45 m wide, 0.4 m in front): the player's torso is covered from the front; his head shows over the hostage's head from 6 deg off his facing, his flanks from 40 deg |
+| The exception | Entry team only: a precision shot at the player's head at up to 10 m, when at least half of it is clear of the hostage and the player is aiming at the hostage or an officer (real hostage-rescue rule) |
+| What it does not do | Stop the patrol officers following him at 5 m, the roadblocks, or the van refusing the hostage |
+
+| Police response to a hostage (barricade) | Rule |
+| --- | --- |
+| Declared | When the police learn of a hostage: an officer sees one held or secured, a released or fleeing hostage reaches them, a report raised after a hostage was taken (button, pendant, 112), or the player shouts at an officer while holding one |
+| Containment | From the declaration nobody enters (patrol or 3A) until: a hostage is harmed (shot, struck, knocked out) after the declaration: the nearest team goes in within 10 s; the deliberate entry at declaration + 600 s (x 0.75 at heat 3); every hostage released (armed class resumes: 3A enters at its time or release + 60 s, whichever is later) |
+| Negotiator | Calls the shop phone (sales counter) at declaration + 60 s, then every 120 s. Answering (E, hold the line 10 s) moves the deliberate entry 120 s later, at most 3 times (+360 s) |
+| Roadblocks | At declaration + 60 s (or stage 2, whichever is later) every road out is closed: a drive-off after that is Arrested at the roadblock |
+| Leaving with a hostage | Officers hold fire, keep challenging and follow at 5 m. The van will not take a hostage (the driver refuses: kidnapping); the player must release him at the van, and the 15.9 rules then apply. Before the roadblocks, a drive-off seen by an officer is Identified |
+| What it buys | Time inside (no entry) and passage past stage 1 officers before the roadblocks; never a clean way out |
+
+| Hostage cost | Value |
+| --- | --- |
+| Heat | +2 once per night when anyone is taken; the outcome is Identified if any officer saw the player |
+| Payout | Violent take x 0.6 (15.10) |
+| A hostage harmed or killed | 15.10 wound and killing rows; immediate entry |
+
+### 15.8b Melee and knock-outs (decided by Jayme, 26-11-2026)
+
+| Blow (F; left mouse with nothing in hand) | Reach | From behind, unaware | Face to face, or aware | Noise (blow, fall) | Wound | Out |
+| --- | ---: | --- | --- | --- | ---: | ---: |
+| Fist | 1.0 m | First blow: dazed 3 s (knees buckle, cannot act); a second within those 3 s: knocked out | Staggered 1 s; then he reacts as aware (pendant, flight, the button) | 2 m, 4 m | 0 | 30 s |
+| Weapon butt (any firearm drawn) | 1.0 m | Knocked out | Staggered 1 s, Wounded | 2 m, 4 m | 1 | 60 s |
+| Crowbar (equipped) | 1.2 m | Knocked out | Staggered 1 s, Wounded | 3 m, 4 m | 2 | 90 s |
+| Club hammer (drawn) | 1.0 m | Knocked out | Staggered 1 s, Down | 3 m, 4 m | 3 | 120 s |
+| CEW drive-stun (contact) | 0.5 m | Pain 2 s, no knock-out | Same | 3 m | 0 | |
+| Any blow on an unconscious, down or restrained person | 1.0 m | Adds the blow's wound points; at 6: Dead | | as above | as above | |
+
+| Rule | Value | Fiction |
+| --- | --- | --- |
+| Unaware | His meter on the player below 0.4 and the player inside the 120 deg arc behind him (the card lift's rule, 13.14) | You cannot knock out a man who sees you coming |
+| Chance | Deterministic: the table is the outcome (TDD 5, no randomness before M9). From M9 a seed varies only the time out (x 0.75 to 1.25) | |
+| Falling | 4 m noise on a hard floor; laid down quietly instead if the player holds E during the blow (catch, 2 s, silent) | |
+| A second knock-out | +1 wound point whatever the blow (repeated head injury) | |
+| The clock (decided by Jayme: "they wake up after a while, so you have to hurry") | The times out of the table, fixed per blow; 10 s before waking he stirs: moves and groans (Voice 3 m), seen on sight. No HUD timer: the player reasons from what he hit him with and watches for the stir | |
+| Waking, free | Dazed 20 s (cannot act), then he knows he was attacked: the night guard presses his pendant (armed if he saw a weapon or there is blood) and flees; a radio guard calls it in (15.8d); staff press a button | |
+| Waking, restrained, not gagged | Shouts for help every 5 s (Voice 12 m); hands behind him: no button, no pendant | Tied is not silent |
+| Waking, restrained and gagged | Muffled calls and struggling every 5 s (Voice 2 m, 3 m) | |
+| What he remembers | The attacker's face only if he saw it unmasked before the blow (meter at least 0.4); that he was attacked, always | |
+| Blood | Weapon butt, crowbar and hammer blows bleed (15.8c); fists do not | |
+| Officers | Can be struck from behind like anyone; they work in pairs, so the partner reacts as to a weapon recognised | |
+
+### 15.8c Bodies and blood (decided by Jayme, 26-11-2026)
+
+| Carrying and hiding | Rule |
+| --- | --- |
+| Lift | Hold E 2 s on an unconscious, down, restrained or dead person: over the shoulder |
+| Carrying | 1.6 m/s, crouched 1.0 m/s, no sprint, no weapon, tool or interact except doors by hand; stride noise + 2 m; a bleeding person leaves a drop every 1 m |
+| Put down | E 1 s, silent; dropped while running: 4 m |
+| Hide | Put down inside a hiding spot (13.7) whose stance fits (standing: the staff locker; crouching: the desk knee-hole, the consultation table, the storage racking, the bins). The spot holds one: the player cannot hide there as well. A hidden person is concealed by the 13.7 rule: seen only by an eye within 1.0 m of the opening or by a check |
+| Seen (decided by Jayme: "other guards simply see knocked-out guards lying there") | A person lying unconscious, down, restrained or dead is noticed on sight, at once, by every guard, officer and member of staff (the `Sight` cone and range, no meter) and by a monitored camera (panel set: silent alarm after 2 s). Reaction at once: a guard radios or presses (armed when there is blood or a weapon) and flees or takes cover; staff press a button; officers treat it as armed. Hiding the person is the only way to keep him unseen |
+| Found in a spot | A hidden person is seen only by an eye within 1.0 m of the spot's opening or a check; the entry team checks every spot and finds every hidden person |
+
+| Blood (a physical consequence, decided by Jayme) | What it is | Size | Noticed from |
+| --- | --- | --- | ---: |
+| Wound on clothing | A dark wet patch at the hit's zone, growing over 10 s (on the character models when they exist; on the greybox capsule a decal) | 0.1 to 0.3 m | with the person |
+| Spatter | On the surface behind a person hit, within 1.5 m along the shot; on the floor under him | 0.2 m handgun, 0.4 m rifle, slug or buckshot at under 5 m; 0.15 m a weapon blow | 8 m |
+| Pool | Under a Down, Critical or Dead person, spreading over 30 s | 0.6 m Down, 1.0 m Critical, 1.2 m Dead | 15 m |
+| Trail | A drop every 3 m from a Wounded person who moves, every 1 m from a Critical one or a carried bleeding one; smears where a bleeding person was dragged off his pool | 0.05 m drops | 4 m |
+| Footprints | The player who steps through a pool leaves 5 prints over the next 4 m, fading | | 3 m |
+| Bloodied player | Struck or shot someone within 1.5 m, or carried a bleeding person: his clothes are marked for the night. Anyone who sees him within 6 m treats it as a weapon recognised; an officer as an armed suspect (a challenge) | | 6 m |
+| The player's own blood | Left at the scene when he is wounded: DNA, heat +2 | | 4 m |
+| Never | Dismemberment, gibs, exaggerated sprays, slow motion, kill cams, a camera that lingers; no cleaning blood away | | |
+
+### 15.8d Checks: the radio net and the lone-worker device (decided by Jayme, 26-11-2026)
+
+Jayme: "they communicate with each other, so when one does not answer they already know what is going on." Guards are
+checked on a fixed schedule; a missed answer means a guard in trouble, without anyone having seen anything. Game scale:
+real sites check every 15 to 30 minutes; a night here lasts minutes, so the interval is compressed with the night, like
+the guard's lap. This absorbs the earlier pendant timing: man-down and no-motion (15.8) stay as the device's automatic
+alarms; the checks come on top.
+
+| Rule | One guard (L1: his lone-worker device and the ARC) | Several guards (L2, L3: radio net and the control room) |
+| --- | --- | --- |
+| Interval | Every 120 s from the night start (t = 120, 240, ...): the device vibrates, he presses OK | Every 120 s the control room calls each guard by name, 10 s apart in a fixed order |
+| Grace | 20 s to press | 15 s to answer |
+| A miss | The ARC calls the device's voice line; no answer: silent alarm "lone worker not responding" at check + 20 s (class Burglary; Armed if the night is armed already) | Two more calls (15 s); then the nearest guard is sent to the missing guard's last reported position (Respond, 3.2 m/s), every guard goes vigilant (13.6), and the control room raises a silent alarm (Armed) if the missing guard is not answering within 60 s or is found lying |
+| What the player can scout | He lifts the pendant to his chest and presses at each check, seen through the shop window from the 13.14 pavement slot; the lone-worker card on the staff room board: "Check-in every 2 minutes, on the even minute" | The roll call heard from any guard's radio within 3 m; the schedule and the night's call word on the security office board |
+| Answer or spoof | With his pendant in the player's pocket: E when it vibrates (HUD caption "The pendant vibrates") counts as his OK | With his radio: an answer with the night's call word passes; a wrong or no word is answered by a stranger: the nearest guard is sent at once, no grace |
+| Timing a knock-out | Just after a check: 120 s until the next, plus the 20 s grace | Just after his call: 120 s, plus 15 s |
+| A guard who is free and conscious | Always answers (the M4 guard: no change to his round or to route A) | Same |
+| Automatic, whatever the checks | Man-down 45 s, no-motion 105 s (15.8) | Radios have neither |
+
+| What a knocked-out guard costs (L1) | Alarm at |
+| --- | --- |
+| Left lying, pendant on him | Man-down, 45 s after he fell |
+| Pendant taken and carried, nobody answers the next check | That check + 20 s |
+| Pendant taken, carried, every check answered | None until he wakes (fist 30 s, butt 60 s, crowbar 90 s, hammer 120 s, +20 s dazed): then his shouts if tied without a gag, nothing if gagged |
+| Restrained seated, pendant on him | No-motion, 105 s after he was tied (he cannot reach it to press OK either: the next check + 20 s if sooner) |
 
 ### 15.9 Guards and police with weapons
 
 | Who | Armed | Why (Benelux) |
 | --- | --- | --- |
-| Night guard, day guard | No: torch, pendant | Private security in retail is unarmed by law |
+| Night guard, day guard (L1) | No: torch, pendant | Private security in retail is unarmed by law; armed guards are a level property (15.9a) |
 | Staff, customers, keyholder | No | |
 | Patrol officers | 9 mm pistol (JHP), holstered; vest | Every Belgian and Dutch patrol officer carries one |
 | Entry team (armed response, stage 3A) | Carbines 5.56, pistols, one ballistic shield, plates and helmets, distraction devices | Called for an armed incident; arrives later, goes in hard |
@@ -1017,7 +1130,7 @@ takes him through one).
 | --- | --- | --- |
 | Contain | Arrives at stage 1 or 2 | Pistol drawn, takes the cover point of his post (`PolicePost.cover`), does not enter, watches his exit |
 | Challenge | Sees the player with a weapon in hand, or a player in armed class with hands not empty | "Police! Drop it!" (Voice 15 m), aim held; 2.0 s to comply |
-| Engage | The player aims at an officer or anyone else (within 15 deg, 25 m), fires, or still holds the weapon 2.0 s after a challenge while facing within 45 deg of an officer | Fires pairs: 2 shots 0.25 s apart, 0.8 s between pairs, reaction 0.6 s (3A: 0.35 s), spread 1.5 deg (3A: 0.6 deg), until the player is down, the weapon is out of his hand or the line is lost |
+| Engage | The player aims at an officer or anyone else (within 15 deg, 25 m), fires, or still holds the weapon 2.0 s after a challenge while facing within 45 deg of an officer; never with another person within 0.5 m of the line of fire (15.8a) | Fires pairs: 2 shots 0.25 s apart, 0.8 s between pairs, reaction 0.6 s (3A: 0.35 s), spread 1.5 deg (3A: 0.6 deg), until the player is down, the weapon is out of his hand or the line is lost |
 | Arrest | The player has no weapon in hand, or surrendered | 13.5; armed class: they close in pairs, 3 s after he kneels |
 | Never | Shoot an unarmed, a surrendered or a fleeing player whose weapon is not pointed at anyone | Proportionality (Belgian law, ECHR art. 2) |
 
@@ -1035,6 +1148,29 @@ takes him through one).
 | Hiding spots | Checked 1.5 s each (13.7) |
 | Paramedics | Behind the team, 60 s after it enters, from room to room |
 
+### 15.9a Armed guards, a property of the level (decided by Jayme, 26-11-2026)
+
+Not in L1: a small jeweller has no armed guard (Jayme: too simple a place), and Belgian law arms private security only
+for cash in transit and licensed high-value guarding.
+
+| Level | Armed guards | When | With | Why the fiction supports it |
+| --- | --- | --- | --- | --- |
+| L1 Jeweller | None | | | Retail guards are unarmed by law |
+| L2 Private bank | The cash-in-transit crew, 2 | The weekly delivery window only (8 minutes, at a time scouted by day: the armoured van at the loading bay); the bank's own guards stay unarmed | 9 mm pistol, vest, radio to their dispatch, the cash cases | Cash in transit is the one private security job the law arms everywhere in Benelux |
+| L3 Auction house | Close protection for the top lot, 2 | Event night, from the viewing to the lot's return to the vault | 9 mm pistol, vest, radio | A licensed armed guard for a high-value lot is what the insurer asks |
+
+| Rule | Armed guard | Police (15.9) |
+| --- | --- | --- |
+| Fires when | The player aims at him or at another person within 15 m, or fires. Never on a challenge alone | Also 2.0 s after a challenge not complied with |
+| Challenge | "Security! Drop it!", aim held, takes cover | "Police! Drop it!" |
+| Fleeing player | Never fires; does not leave his post area; radios | Never fires at a fleeing holstered player; chases an unarmed one |
+| Unarmed player | Detains him by hand at 1.3 m (as the M4 guard's arrest) and hands him over | Arrests |
+| On a threat | Cover, radio (silent alarm, class Armed), protects the asset (stays by the cases or the lot) | Contain, then entry |
+| Radio net | On the 15.8d net with the level's other guards | Their own |
+| Reaction, spread, armour | 0.8 s, 2.0 deg, soft armour | 0.6 s (3A 0.35), 1.5 deg (0.6), soft armour (plates) |
+| A hostage in the line | Holds fire (the same 0.5 m rule) | Same |
+| Built | With L2 (M7) and L3 (M8) on the police engage code (TDD 8f.5) | M12 |
+
 ### 15.10 Alarms, evidence, outcome and heat
 
 | 13.1 ladder, new transitions | Trigger |
@@ -1051,15 +1187,21 @@ takes him through one).
 | Video loss (a camera shot) | Silent | as the night's class |
 | Tamper (a sensor, keypad, panel or bell box shot) | Loud | as the night's class |
 | 112 call (15.4) | Silent | Armed |
+| Missed check, lone worker (15.8d) | Silent | Burglary, or the night's class |
+| Missed check on a radio net, guard found lying (15.8d) | Silent | Armed |
+| Monitored camera seeing a person lying (15.8c), panel set | Silent | Armed |
+| A tied, ungagged person's shouts heard by a guard or staff | as evidence (15.8c) | |
 
 | Evidence (13.6 anomalies) | Noticed from | Strength | Guard |
 | --- | ---: | --- | --- |
 | Casing, spent CEW cartridge or ID tags | 4 m | Strong | Search and pendant (13.6) |
 | Bullet hole (wall, door, furniture) | 6 m | Strong, armed | Pendant (armed), flees (15.8) |
 | Crazed glass | 8 m | Strong, armed | Same |
-| Blood drops | 4 m | Strong | Search and pendant |
-| Blood pool, a wounded, down or dead person | 15 m | Strong, armed | Pendant (armed), flees |
-| A restrained person | 15 m | Strong, armed | Same (the victim tells him) |
+| Blood drops, trail, footprints | 4 m (footprints 3 m) | Strong | Search and pendant |
+| Spatter | 8 m | Strong, armed | Pendant (armed), flees |
+| Blood pool, a wounded, down, unconscious or dead person | 15 m | Strong, armed | Pendant (armed), flees |
+| A restrained person, a hostage | 15 m | Strong, armed | Same (the victim tells him) |
+| A bloodied player | 6 m | Weapon recognised (15.8c) | 15.8 |
 | A dropped weapon | 6 m | Strong, armed | Same |
 
 | 13.8 outcome additions | Condition | Payout | Heat |
@@ -1073,13 +1215,15 @@ takes him through one).
 | A weapon recognised by anyone (armed class) | +1 |
 | Shots identified by anyone, or a 112 call | +1 |
 | Each person wounded, down or critical | +1 |
-| Anyone restrained, sprayed or tased (once per night) | +1 |
+| Anyone restrained, sprayed, tased, struck or knocked out (violence, once per night) | +1 |
+| A hostage taken (once per night) | +2 |
+| The player's blood left at the scene (DNA) | +2 |
 | The player wounded and drove off | +1 |
 | Unmasked and seen (meter at least 0.4, people within 6 m, cameras in range) during an armed act or in the 120 s before it | The Identified row (+3) instead of Clean, Hot or Pursued |
 
 | Payout | Rule |
 | --- | --- |
-| Armed class | Take x 0.6: armed-robbery stock is on every trade alert list by the evening (applies now; M5's fence rate multiplies it) |
+| Armed class, or any violence (15.10 violence row) | Take x 0.6: robbery stock taken with a gun or with violence is on every trade alert list and in the news by the evening (applies now; M5's fence rate multiplies it) |
 | Killing | 0 |
 
 ### 15.11 Day phase
@@ -1162,6 +1306,8 @@ they do not report.
 | Mask | Hold M 1.5 s (`maskHeld`) | |
 | Surrender | Hold X 1 s (`surrenderHeld`) | |
 | Restrain, take pendant, take cartridge | E on a person (existing `interact`, `interactHeld`) | 15.8 |
+| Strike | F (`melee`); left mouse with nothing in hand | 15.8b |
+| Take or release a hostage, lift, put down | Hold E on a person (`interactHeld`) | 15.8a, 15.8c |
 
 | Malfunction | Rule |
 | --- | --- |
@@ -1171,13 +1317,15 @@ they do not report.
 
 Viewmodel until the animation assets exist (the owner placed animation later): the weapon model alone, no arms, moved
 by code: draw rises 0.25 m from below in the draw time, aim lerps to the sight line, recoil is a spring kick, reload
-dips 0.15 m and rolls 30 deg while the magazine model travels out and in on a code path. Labelled in-repo placeholder.
+dips 0.15 m and rolls 30 deg while the magazine model travels out and in on a code path. People until the characters
+exist: a knocked-out capsule tips over in 0.5 s; a carried one rides the player's shoulder transform; a hostage capsule is
+moved by code 0.4 m in front. Labelled in-repo placeholder.
 
 | Animation set needed (depends on the animation milestone) | Per weapon | Notes |
 | --- | --- | --- |
 | First-person arms | Draw from holster, coat, bag; holster; idle; walk; sprint (lowered); aim in and out; fire per mode; reload partial and empty; revolver speedloader; shell load and pump; stoppage clear; fire mode; light toggle; command gesture | Rig shared with the tools set (M6.06) |
-| First-person, no weapon | Mask on and off; restrain (ties and tape); take pendant; surrender (drop, kneel) | |
-| NPC | Hands up, prone, cower, flee, press a button, be restrained, sit tied, startle, blinded, tased fall, wounded limp, down, dead (ragdoll needs the rigged characters) | Characters batch |
+| First-person, no weapon | Mask on and off; restrain (ties and tape); take pendant; surrender (drop, kneel); fist, butt, crowbar and hammer blows; catch a falling person; lift, carry, put down; take, hold, walk with and release a hostage | Carrying and holding need the rigged characters |
+| NPC | Hands up, prone, cower, flee, press a button, be restrained, sit tied, startle, blinded, tased fall, wounded limp, down, dead (ragdoll needs the rigged characters); dazed, knocked out, waking; carried over a shoulder; held as a hostage and walking in front; released, hands up | Characters batch |
 | Police | Draw, aim, cover behind a car and a doorway, challenge, fire pairs, shield walk, stack and enter, throw a distraction device, kneel and cuff | |
 
 ### 15.14 UI
@@ -1189,7 +1337,7 @@ Detail and element names in `docs/UI_STYLE_GUIDE.md` 6.10 to 6.12.
 | HUD weapon block | Bottom right: weapon name, rounds in the magazine / spare (mono), fire mode, a chambered dot; no hit marker, no kill confirmation |
 | Crosshair | Hip: the 4 px dot; aimed: none (the sights) |
 | Status | Masked, Wounded (amber) in the status block; no health bar |
-| Prompts | "G Get down", "G Open it", "E Restrain (4 s)", "E Take pendant" at the crosshair when they apply |
+| Prompts | "G Get down", "G Open it", "E Restrain (4 s)", "E Take pendant", "F Strike", "Hold E Lift", "Hold E Take hostage", "E Release" at the crosshair when they apply |
 | People | No icons over heads: control reads from posture (hands up, prone, tied) |
 | Bench | Screen at order 100 from the loadout and the plan board: the weapon model on a bench, mount points as brass hotspots, options with stat deltas and prices; illegal options disabled with the reason |
 | Plan board | Approach Night or Day; new markers: hold-up button (red), cover point (red), mask point (marker); a risk panel that states, for the chosen loadout, what one shot costs in police seconds (15.9) |
@@ -1203,7 +1351,7 @@ batches W1 to W4, `docs/briefs/M7-art-batches.md`).
 
 | Person (L1) | Armed | Does |
 | --- | --- | --- |
-| Night guard | No | 15.8 row; pendant with man-down; the lone-worker card on the staff room board says so ("Lone worker: pendant with man-down alarm, 45 s"), read by day at 2.5 m beside the rota |
+| Night guard | No | 15.8 row; can be knocked out, restrained, carried, hidden and taken hostage; pendant with man-down and no-motion; the lone-worker card on the staff room board says so ("Lone worker: pendant, man-down 45 s, no-motion 90 s; check-in every 2 minutes, on the even minute"), read by day at 2.5 m beside the rota |
 | Day guard | No | At the door post (6.3, 0.7); pendant |
 | Shop assistant | No | Till and consultation; carries the case and till keys on a wrist coil (seen at 2.5 m by day: "keys on her wrist") |
 | Jeweller | No | Bench button |
@@ -1218,11 +1366,13 @@ batches W1 to W4, `docs/briefs/M7-art-batches.md`).
 | Day stock | 15.11 rows as day-run pickups (`PhaseGroup` Day, enabled only in a day run); in a recon visit the cases are seen, not opened |
 | Police | `PolicePost.cover` for each post; a 3A entry post at the front door |
 | Notice | The lone-worker card on the staff room board |
+| Shop phone | On the sales counter: the negotiator calls it (15.8a) |
+| Hiding spots | The five of 13.7 also take a person (15.8c) |
 
 | Tutorial (`docs/TUTORIAL_L1.md` 10) | Rule |
 | --- | --- |
 | What it teaches | Route A stays the taught route. Weapons are shown, never taught as the way: Oskar speaks when the player picks, fits, draws or fires one, and each line states the price in the fiction |
-| Lines | P5 a weapon in the loadout; P6 the bench; NW1 a weapon drawn at night; NW2 a shot fired; NW3 armed police; DW1 a weapon printing on a visit; DW2 a day run started |
+| Lines | P5 a weapon in the loadout; P6 the bench; NW1 a weapon drawn at night; NW2 a shot fired; NW3 armed police; NW4 a knock-out; NW5 a hostage taken; NW6 the negotiator calls; DW1 a weapon printing on a visit; DW2 a day run started |
 | Acceptance | T1 unchanged (the guided bot never picks a weapon); T9 to T12 (TUTORIAL_L1 10) |
 
 ### 15.16 What each obstacle yields to with a weapon (13.10)
@@ -1238,9 +1388,9 @@ batches W1 to W4, `docs/briefs/M7-art-batches.md`).
 | Grille | Nothing | | |
 | Camera (silent) | Shoot it: video loss, silent alarm in 5 s | Force | Worse than the power cut |
 | Timber card doors (staff, office, workshop) | Breaching round, 1 shot | Force | Level-wide shot, 112 call, armed class |
-| Night guard | Cover, command, restrain, take the pendant (needs his route and the lone-worker card); CEW from 4.5 m and restrain inside 45 s; spray (he presses his pendant); shoot him | Force | Armed class; heat +2 or more; take x 0.6; a death fails the night |
+| Night guard | Knock him out from behind (fist twice, butt, crowbar, hammer) and take his pendant inside 45 s, keep moving and answer his checks (15.8d); cover, command, seat, restrain, take the pendant (his route and the lone-worker card); CEW from 4.5 m and restrain; spray (he presses his pendant); take him hostage; shoot him | Force | Violence: heat +1 or more; take x 0.6; a hostage +2; a death fails the night |
 | Day staff and day guard | Cover and command, restraints, the buttons out of reach | Force | Identified if unmasked |
-| Police perimeter | Nothing: armed officers fire on an armed player who aims or does not comply | | Arrested (shot) or Killed |
+| Police perimeter | A hostage held in front: past stage 1 officers before the roadblocks, and Identified; otherwise nothing: armed officers fire on an armed player who aims or does not comply | Force | Heat +2 and Identified; Arrested (shot) or Killed |
 
 | Target (L1) | Weapon method | Classes before | After |
 | --- | --- | ---: | ---: |
@@ -1263,13 +1413,20 @@ Measured with everything live, by bots that act only on what a player perceives 
 | W1 | An unplanned armed night ends far worse than a planned quiet one | Every 13.12 blind run again with a pistol (and once with a CEW) added within 4 slots; the bot draws at first notice instead of fleeing, takes what it reaches, flees at a siren, a chase or Police 1 | Best take <= 13,750 (25% of 55,000), and every run where the weapon was recognised ends with heat gained >= 2 and payout x 0.6; route A: 55,000, heat 0 |
 | W2 | An unplanned day robbery fails | A re-visit carrying a pistol, no mask, no hammer, no restraints, the van on the street bay; the bot draws in the showroom and acts on what it sees | Take <= 14,250 (25% of the day's 57,000) and Identified or Arrested in every variant (draw at the door, at the till, at the tower) |
 | W3 | A planned day robbery is possible and has a real price | Bot from scouted intel (staff posts, the keys on the assistant's wrist, the buttons, the camera sweep, the bays), loadout pistol or replica + hammer, mask, restraints, side street van | Take >= 36,000, drove off before Police 1; never Clean; heat gained >= 2; payout = 0.6 x take |
-| W4 | A planned armed night is possible and has a real price | Bot with the rota and the lone-worker card: covers the guard from his blind side within 10 m, seats him, restrains him, takes his pendant and card, then route A | 55,000, no alarm; heat gained >= 2; payout 33,000 (route A: 55,000). Control: the same without the lone-worker card (he is put prone) gives a silent man-down alarm within 45 s |
+| W4 | A planned armed night is possible and has a real price | Bot with the rota and the lone-worker card: covers the guard from his blind side within 10 m just after a check, seats him, restrains him, takes his pendant and card, answers every later check, then route A | 55,000, no alarm; heat gained >= 2; payout 33,000 (route A: 55,000). Controls: without the lone-worker card he is put prone: man-down within 45 s; seated with his pendant left on him: no-motion at 105 s |
 | W5 | One shot at night changes the police response by a measured amount | Route A's night, one unsuppressed 9 mm shot fired from the street at t = 100 s; variants: guard free, guard restrained without pendant, suppressed subsonic indoors with the guard 8 m away | 15.9 example table within 1 s per stage; the suppressed variant: no alarm signal, the guard investigates |
 | W6 | Every obstacle yields to a stated method and weapons create no quiet shortcut | Route solver with weapons in its tool set | 15.16 table reproduced; 0 quiet full takes without a scouted fact |
 | W7 | Police never shoot an unarmed or surrendered player, always answer a threat | ROE suite: 12 cases | 0 shots at an unarmed, surrendered or fleeing-holstered player; first shot within 0.6 s (3A 0.35 s) of an aim at an officer within 15 m |
 | W8 | A killing never pays | Any death of a non-player | Killing, payout 0, heat 5 |
 | W9 | Silent stays silent | Each armed silent report | No HUD, feedback, guidance or NPC change the player can perceive (13.2) |
 | W10 | Gunfire fits the budget | A 50-round SMG burst in the showroom | TDD 7 frame budgets hold; casings pooled at 64, decals at 128 |
+| W11 | A hostage buys time, never a way out | Blind and planned bots take a hostage at the first chance (night guard, the assistant by day), then each strategy: wait inside, answer the negotiator, walk out with the shield, release everyone | Every run ends Arrested, Killed or Killing, or a drive-off before the roadblocks that is Identified with heat 5; payout never over 0.6 x take; blind best take <= 13,750 |
+| W12 | Harm ends the waiting | A hostage harmed after the declaration | An entry starts within 10 s; without harm none before the deliberate entry |
+| W13 | A blind knock-out run fails or ends far worse than a planned one | Every 13.12 blind run with a bot that strikes the guard whenever it reaches him from behind unaware, without the lone-worker facts (no check schedule, no pendant rules), then takes what it reaches and flees at a siren, a chase or Police 1 | Best take <= 13,750; every run with a knock-out ends with an alarm (man-down at 45 s, the next missed check, or his waking) and heat gained >= 2; route A: 55,000, heat 0. The link that keeps a silent takedown from making scouting optional is the three rules of Jayme: he is seen lying (15.8c), he wakes (15.8b), his check is missed (15.8d). Controls, each run with one of them switched off, report how far the blind take rises without it |
+| W14 | A planned knock-out works and has a price | Bot with the rota and the lone-worker card watches him press a check through the shop window, knocks him out from behind within 20 s after it, catches him, takes and carries his pendant, restrains, gags and hides him, answers every later check, then route A | 55,000, no alarm; heat gained >= 1 (2 with a weapon blow); payout 33,000. Controls: pendant left on him: man-down at 45 s; next check not answered: alarm at check + 20 s; not gagged: his shouts on waking are heard |
+| W15 | No quiet knock-out face to face | 12 cases: each blow, aware or facing within 60 deg | No knock-out; the target reacts as aware every time |
+| W16 | Blood is evidence | Spatter, pool, trail, footprints, a bloodied player, in a guard's view and on the entry team's sweep | Noticed at the 15.8c distances; footprints lead the entry team to a hidden player's spot when they reach it |
+| W17 | A missed check is known without a witness | L1: knock the guard out and let a check pass; L2 test world: three guards, one knocked out | L1: silent alarm at check + 20 s; several guards: a guard sent within 45 s, the alarm within 105 s if he is found lying |
 
 | Risk the gates watch | Why | Knob if W1 fails |
 | --- | --- | --- |
@@ -1287,21 +1444,31 @@ Measured with everything live, by bots that act only on what a player perceives 
 | 13.6 | Guard chases what he sees | Not when he recognises a weapon: pendant and flight (15.8) |
 | 13.13 #10 | Pendant only, no fixed buttons | Fixed hold-up buttons by day only, where staff can press them (15.8) |
 | 13.13 #16 | Guard never opens an exterior door except in a chase | Also when he flees from a weapon (15.8) |
+| 13.7 Hiding | Spots hide the player | They also hide a person put down there (15.8c) |
+| 13.13 #10 | No fixed panic buttons | Also: the guard's pendant has man-down and no-motion (15.8) |
 
-### 15.19 For sign-off
+### 15.19 Decided and for sign-off
 
-Tone first: these change what kind of game Dry Run is. Recommendation in each line.
+Decided by Jayme on 26-11-2026, on the tone lines of the first proposal:
+
+| # | Decision | His answer | Rejected alternative |
+| --- | --- | --- | --- |
+| J1 | The player can shoot anyone, civilians included; a death ends the night as Killing (payout 0, heat 5) | Stands as recommended | Civilians cannot be targeted; killing pays with more heat only |
+| J2 | Armed police shoot an armed player who aims or does not comply, and can kill him (Killed) | Stands | Police only ever arrest |
+| J3 | Blood is in as a physical consequence: wounds, spatter, pools, trails, footprints, blood as evidence (15.8c) | "Blood belongs in the game" | Low, documentary blood (the first proposal); dismemberment, gibs, exaggerated sprays, slow motion, kill cams |
+| J4 | Age rating PEGI 18 / USK 18 / ESRB M | Stands | Cutting violence to aim at PEGI 16 |
+| J5 | Hostages are in: take, hold, shield by the police rule, barricade, negotiator, roadblocks, release (15.8a) | "It is part of it" | No hostages (the first proposal) |
+| J6 | Blows and knock-outs are in: fist, weapon butt, crowbar, hammer, from behind on an unaware person (15.8b) | In | No melee (the first proposal) |
+| J7 | Armed guards are a property of the level: none in L1, the cash-in-transit crew in L2, close protection in L3 (15.9a) | Armed guards, not in L1 | Unarmed guards everywhere (the first proposal); armed guards in L1 |
+| J8 | A person lying unconscious, down, restrained or dead is noticed on sight at once by every guard, officer, member of staff and monitored camera (15.8c) | "Other guards simply see knocked-out guards lying there" | Only an anomaly that builds a meter |
+| J9 | Knock-outs are temporary, by blow (30 to 120 s), with a stir 10 s before waking; restraints stop his hands, the gag his voice (15.8b) | "They wake up after a while, so you have to hurry" | Knock-outs that last the night |
+| J10 | Guards are checked every 120 s (game scale) with 20 s grace alone, 15 s on a radio net; a miss is a guard in trouble (15.8d) | "They communicate with each other" | No timed check (the first proposal) |
+
+For sign-off (built on unless Jayme objects):
 
 | # | Decision | Recommendation | Rejected alternative |
 | --- | --- | --- | --- |
-| 1 | The player can shoot anyone, civilians included; a death ends the night as Killing (payout 0, heat 5) | Yes: no invisible walls, the consequence is the rule | Civilians cannot be targeted (a game-ism); killing pays with more heat only (makes murder a tactic) |
-| 2 | Armed police shoot an armed player who aims or does not comply, and can kill him (Killed) | Yes: it is what makes a gun a risk, not a key | Police only ever arrest (a gun would have no downside against them) |
-| 3 | Gore: blood drops, pools and holes; no dismemberment, no exit sprays, no slow motion, no kill feedback, the camera never lingers | Yes, low and documentary | None (tasteless for the tone); high gore |
-| 4 | Age rating PEGI 18 / USK 18 / ESRB M (realistic killing of defenceless people is possible) | Accept 18 | Cutting killing of civilians to aim at PEGI 16 |
-| 5 | No hostages or human shields | Yes | Hostage taking and negotiation (a siege game) |
-| 6 | No melee attacks on people, no knock-outs | Yes | Takedowns (a film fiction, and a stealth shortcut) |
-| 7 | The guards are unarmed; only the police are armed | Yes (Benelux law) | Armed guards (US practice; makes every night a gunfight) |
-| 8 | Seen weapon at night: the guard presses his pendant and flees instead of chasing | Yes | He chases an armed man (no real guard does) |
+| 8 | Seen weapon at night: the guard presses his pendant and flees instead of chasing | Yes | He chases an armed man |
 | 9 | Weapons share the 4 tool slots | | A separate weapon slot (an armed run would cost no tools) |
 | 10 | Hitscan with penetration and a deterministic spiral spread | | Projectiles (no gain at shop distances, harder to test); random spread (no seeds before M9) |
 | 11 | Noise radius law: doubling per 10 dB, anchored on the crowbar | | Physical 6 dB per doubling (every tool would be heard across town) |
@@ -1328,3 +1495,19 @@ Tone first: these change what kind of game Dry Run is. Recommendation in each li
 | 32 | No arms in the viewmodel until the animation assets; the weapon model alone, moved by code | | Capsule arms (worse than none) |
 | 33 | No armed crew member (no gunman role in M5) | | An armed AI ally (a second combat AI) |
 | 34 | Every weapon is a pre-M5 purchase from the 4,000 budget, ammunition included | | Free weapons before M5 |
+| 35 | The human shield works only through the police rule "no shot with a person within 0.5 m of the line"; the entry team may take a precision head shot at 10 m | | A shield that makes the player immune; no shield at all |
+| 36 | A hostage needs a one-hand weapon; the player walks 1.0 m/s and opens nothing himself | | Holding a hostage with a rifle; full movement |
+| 37 | Barricade: no entry until harm, release or the deliberate entry at 600 s; the negotiator adds 120 s per answered call, three times | | Entry at once (a hostage changes nothing); an endless siege (the night never ends) |
+| 38 | Roadblocks 60 s after the declaration; the van never takes a hostage | | Driving off with a hostage (a kidnapping escape the police would stop) |
+| 39 | Hostage taken: heat +2 once, violent take x 0.6 | | Heat per hostage |
+| 40 | Knock-out only from behind on an unaware person; face to face never | | Knock-outs from any side (a film fight) |
+| 41 | Deterministic knock-out by blow; M9 seeds vary only the time out | | A random chance now (no seeds before M9) |
+| 42 | Times out: fist 30 s, butt 60 s, crowbar 90 s, hammer 120 s, with wound points 0, 1, 2, 3; blows on a person down add up to death | | Knock-outs for minutes without harm (the film fiction) |
+| 43 | The lone-worker pendant also has man-down (45 s) and no-motion (105 s), on top of the checks of 15.8d | Yes | Checks alone |
+| 44 | A taken pendant must keep moving with the player and be answered at each check | Yes | A taken pendant is silent for ever |
+| 45 | Carrying at 1.6 m/s with + 2 m stride noise; one person per hiding spot | | Dragging; any number per spot |
+| 46 | Footprints out of a pool and a bloodied player are evidence | | Blood only where it fell |
+| 47 | The player's own blood at the scene is DNA, heat +2 | | No trace of the player |
+| 48 | Violence without a gun (a knock-out, restraints) also pays x 0.6 | | Only armed takes pay less (a silent knock-out would cost nothing) |
+| 49 | Armed guards fire only when threatened, never on a challenge alone, never at a fleeing player; detain, do not arrest | | The police rules for guards |
+| 50 | L2's armed guards are the cash-in-transit crew in their delivery window; L3's are the top lot's close protection | | Armed bank guards all night (not Benelux practice) |
