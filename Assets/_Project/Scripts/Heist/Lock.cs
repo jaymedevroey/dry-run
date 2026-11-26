@@ -4,6 +4,9 @@ using UnityEngine;
 
 namespace DryRun.Heist
 {
+    // M4 contract: what last unlocked a lock. A forced-door sensor trips on Tool; Card, Code and Hand are valid openings.
+    public enum LockOpener { None, Hand, Card, Tool, Code }
+
     // Sits on anything that can be locked: a door root, a hatch, a window, the safe.
     public sealed class Lock : MonoBehaviour
     {
@@ -21,6 +24,7 @@ namespace DryRun.Heist
 
         public bool IsLocked { get; private set; }
         public bool WasForced { get; private set; }
+        public LockOpener UnlockedBy { get; private set; }
 
         public string LockedLabel => glazing ? "Locked (glazing)" : $"Locked (tier {tier})";
 
@@ -43,6 +47,7 @@ namespace DryRun.Heist
             bool openShop = openByDay && Session.Phase == LevelPhase.Day;
             bool leftOpen = Session.Phase == LevelPhase.Night && Session.Unlatched.Contains(Id);
             IsLocked = startsLocked && !openShop && !leftOpen;
+            if (leftOpen) UnlockedBy = LockOpener.Hand;
         }
 
         public float SecondsWith(ToolDef tool)
@@ -58,10 +63,13 @@ namespace DryRun.Heist
             oneSided && (position - insidePoint).sqrMagnitude < (position - outsidePoint).sqrMagnitude;
 
         // Forced means it leaves visible damage that security can notice.
-        public void Unlock(bool forced)
+        public void Unlock(bool forced) => Unlock(forced, forced ? LockOpener.Tool : LockOpener.Hand);
+
+        public void Unlock(bool forced, LockOpener by)
         {
             IsLocked = false;
             WasForced |= forced;
+            UnlockedBy = by;
         }
 
         // Back to a fresh locked lock: for tests and for a run restart that keeps the object.
@@ -69,6 +77,7 @@ namespace DryRun.Heist
         {
             IsLocked = true;
             WasForced = false;
+            UnlockedBy = LockOpener.None;
         }
     }
 
@@ -115,7 +124,7 @@ namespace DryRun.Heist
             lastProgress = 1f;
             if (target == null || target.SecondsWith(tool) <= 0f) return false;
 
-            target.Unlock(tool.forces);
+            target.Unlock(tool.forces, LockOpener.Tool);
             if (!tool.continuousNoise) Noise.Emit(at, tool.noiseRadius);
             return true;
         }

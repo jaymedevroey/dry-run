@@ -20,6 +20,10 @@ namespace DryRun
         // Day preparations: ids of the locks the player left unlatched on his last visit and nobody locks at closing.
         public static readonly HashSet<string> Unlatched = new HashSet<string>();
 
+        // M4 contract (M4.14, escalation package): ids of key cards the player took by day. They are in his pocket at
+        // night; staff notice the ones marked noticedAtClosing at closing (GDD 13.9).
+        public static readonly HashSet<string> DayCards = new HashSet<string>();
+
         // A fresh game starts with the day visit, also when the editor enters play mode without a domain reload.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void FreshGame() => Begin(LevelPhase.Day);
@@ -32,6 +36,7 @@ namespace DryRun
             Plan = null;
             Heat = 0;
             Unlatched.Clear();
+            DayCards.Clear();
         }
 
         // Loads the level in the given phase. Intel, plan and heat carry over.

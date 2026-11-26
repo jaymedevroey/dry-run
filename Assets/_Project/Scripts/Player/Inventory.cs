@@ -13,6 +13,7 @@ namespace DryRun.Player
         public ToolDef Equipped { get; private set; }
         public int KeyLevel { get; private set; }
         public bool KnowsSafeCode { get; set; }
+        public bool KnowsAlarmCode { get; set; }   // M4 contract: the keypad disarms the panel
         public float Load { get; private set; }
 
         public float SpeedMultiplier => Mathf.Max(0.4f, 1f - 0.12f * Load);

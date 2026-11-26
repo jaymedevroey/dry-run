@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace DryRun.Heist
 {
-    public enum IntelKind { Room, Door, Entry, Camera, Guard, Loot, Safe, KeyCard, FuseBox, Note, Getaway }
+    // Sensor, Panel, Maglock and HidingSpot: M4 contract, placed and described by the level package.
+    public enum IntelKind { Room, Door, Entry, Camera, Guard, Loot, Safe, KeyCard, FuseBox, Note, Getaway, Sensor, Panel, Maglock, HidingSpot }
 
     // One thing the player has learned. Everything the plan board draws comes from these and from nothing else.
     [Serializable]
