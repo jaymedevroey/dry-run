@@ -165,21 +165,35 @@ namespace DryRun.Tests
         // M1.05 heist state
 
         [UnityTest]
-        public IEnumerator Alarm_Starts_The_Police_Timer_And_Expiry_Fails_The_Run()
+        public IEnumerator Alarm_Starts_The_Police_Stages_And_Only_An_Arrest_Ends_The_Run()
         {
             DisableGuard();
-            heist.policeSeconds = 4f;
+            PoliceFixture.EnsurePosts();
+            PoliceResponse police = heist.Police;
+            Assert.IsNotNull(police, "GDD 13.5: the night has a PoliceResponse on the HeistState object");
             yield return Place(ShowroomCone, 0f);
             yield return WaitUntil(() => heist.Current == HeistState.Phase.Alarm, 12f, "the alarm");
+            Assert.Less(police.SinceAlarm, 0.5f, "The camera's alarm starts the police clock");
+            Assert.That(heist.PoliceTimer, Is.InRange(59f, 60f), "Seconds to the first car");
+            yield return Place(new Vector3(2.4f, 0.02f, 13.3f), 0f);
 
-            Assert.LessOrEqual(heist.PoliceTimer, 4f);
-            Assert.Greater(heist.PoliceTimer, 3f);
-            float started = heist.PoliceTimer;
-            yield return bot.Wait(1f);
-            Assert.Less(heist.PoliceTimer, started - 0.9f, "The police timer must count down");
+            yield return WaitUntil(() => police.SinceAlarm >= 46f, 50f, "46 s after the alarm");
+            Assert.AreEqual(HeistState.Phase.Alarm, heist.Current, "GDD 13.13 #7: no timer ends the run (the M1 45 s)");
+            Assert.AreEqual(0, police.Stage);
+
+            yield return WaitUntil(() => police.Stage == 1, 15f, "police stage 1");
+            Assert.That(police.SinceAlarm, Is.InRange(60f, 60.05f), "Stage 1 at 60 s");
+            Assert.AreEqual(HeistState.Phase.Alarm, heist.Current, "Stage 1 arriving does not end the run");
+
+            PolicePost post = PoliceFixture.FrontPost();
+            PoliceOfficer officer = null;
+            yield return WaitUntil(() => (officer = PoliceFixture.OfficerAt(post)) != null &&
+                officer.Current == PoliceOfficer.State.Watch, 60f, "the front officer at his post");
             Assert.AreEqual(HeistState.Phase.Alarm, heist.Current);
 
-            yield return WaitUntil(() => heist.Current == HeistState.Phase.Ended, 5f, "the police");
+            // The player walks out of the front door into the officer's view: only now does the night end.
+            yield return Place(new Vector3(5f, 0.02f, -0.6f), 180f);
+            yield return WaitUntil(() => heist.Current == HeistState.Phase.Ended, 10f, "the arrest");
             Assert.IsFalse(heist.Won);
             StringAssert.Contains("police", heist.Outcome);
             Assert.IsTrue(bot.Player.Frozen);
