@@ -60,3 +60,8 @@ Rules learned from corrections. Read these at the start of every session.
     good: many real ways in, and a building that beats an unprepared player. At v0.2.0 neither was
     measured, and a blind crowbar run took everything. Rule: every pillar gets an automated check
     (approach classes per target, blind-run cap) and a gate that fails without it.
+19. **No questions about look or feel before the art and UI pass (26-11-2026).** Asked whether the plan
+    board felt pleasant, Jayme answered that it looked like AI slop, that making things pretty is for
+    later, and not to ask yet. Rule: until the UI and art milestones, ask him only what blocks the
+    work or what only he can do; placeholder screens are judged on function, and their look goes on
+    the debt list, not into a question.
