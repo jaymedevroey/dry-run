@@ -65,3 +65,8 @@ Rules learned from corrections. Read these at the start of every session.
     later, and not to ask yet. Rule: until the UI and art milestones, ask him only what blocks the
     work or what only he can do; placeholder screens are judged on function, and their look goes on
     the debt list, not into a question.
+20. **Greybox proves rules, not a game (26-11-2026).** Shown the M4 state in the editor, Jayme saw "a few
+    figures and some text" and nothing to test: four milestones of systems had no visible layer.
+    He moved the vertical slice ahead of the meta loop and made L1 the tutorial level. Rule: once the
+    core loop exists, the next milestone makes one level look and sound like the game; no builds go
+    to him for a look before that.
