@@ -15,7 +15,8 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 ROUND = int(sys.argv[sys.argv.index("--round") + 1]) if "--round" in sys.argv else 1
-OUT = os.path.join(REPO, "Builds", "art-review", "Batch02_Doors", f"round{ROUND}")
+DIR = sys.argv[sys.argv.index("--dir") + 1] if "--dir" in sys.argv else f"round{ROUND}"
+OUT = os.path.join(REPO, "Builds", "art-review", "Batch02_Doors", DIR)
 
 
 def rooms():
@@ -119,10 +120,10 @@ def main():
     json.dump(data, open(mpath, "w", encoding="utf-8"), indent=2)
     sched, swing = data["door_schedule"], data["swing_check"]
     W, S = 2400, 62
-    img = Image.new("RGB", (W, 2350), (245, 244, 240))
+    img = Image.new("RGB", (W, 2440), (245, 244, 240))
     g = ImageDraw.Draw(img)
     f_title, f, fs, fb = font(34, True), font(20), font(17), font(20, True)
-    g.text((40, 25), "Batch02_Doors round %d: door schedule (L1, the jeweller)" % ROUND, fill=(20, 20, 20), font=f_title)
+    g.text((40, 25), "Batch02_Doors %s: door schedule (L1, the jeweller)" % DIR, fill=(20, 20, 20), font=f_title)
     g.text((40, 70), "Plan from JewellerBuilder: every door's hinge, leaf open at the builder's 90 degrees (arc), the side "
                      "its lock blocks, readers (small squares) and alarm (A). North up.", fill=(60, 60, 60), font=fs)
     plans = [("Ground floor", 0.0, (60, 130), (-0.6, -1.0, 10.8, 18.4)), ("Basement", -2.6, (1000, 130), (3.2, 4.6, 10.4, 14.6))]
@@ -224,10 +225,12 @@ def main():
             g.rectangle([30, y - 6, W - 30, y + 80], fill=(232, 231, 226))
         sw = swing[row["door"]]["summary"]
         check = ("Hardware clear to 90." if sw["hardware_clear_to_90"] else "HARDWARE HITS.") + \
-                f" Leaf body into hinge reveal from {sw['leaf_first_hit_angle']} deg, max {sw['leaf_max_depth_mm']} mm." + \
-                f" Reverse: stops at {sw['reverse_blocked_at']} deg."
+                (" Leaf body clear to 90." if sw["leaf_first_hit_angle"] is None else
+                 f" Leaf body into hinge reveal from {sw['leaf_first_hit_angle']} deg, max {sw['leaf_max_depth_mm']} mm.") + \
+                f" Other way: stops at {sw['reverse_blocked_at']} deg."
         cells = [str(i), row["door"],
-                 f"{row['leaf'][8:]} / {row['frame'][8:]} / {row['ironmongery'][8:]}" +
+                 f"{row['leaf'][8:]} / {row['frame'][8:]} / " +
+                 (row['ironmongery'][8:] if row['ironmongery'].startswith("SM_") else row['ironmongery']) +
                  ("\n+ " + ", ".join(sorted({d[3:] for d in row["devices"]})) if row["devices"] else ""),
                  row["lock"], row["blocks"], row["alarmed"], row["swings_into"], check]
         x = 40

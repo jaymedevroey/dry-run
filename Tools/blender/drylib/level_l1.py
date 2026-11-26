@@ -16,6 +16,12 @@ from .render import light, world
 
 T = 0.1   # half wall thickness (JewellerBuilder.Half)
 
+# Door hinge roots (level ticket of the batch 02 review, 26-11-2026): JewellerBuilder.BuildDoor puts the hinge axis 20 mm
+# from the hinge jamb (a + 0.02), so a 50 mm leaf turning on its centre line cuts 5 mm into the reveal past 53 degrees.
+# The art and the level both use this one setting: the root moves this far into the opening (axis 30 mm from the hinge
+# jamb, latch gap 10 mm, leaf unchanged at 1.06 m). 0.0 gives the builder's original roots.
+HINGE_ROOT_OFFSET = 0.010
+
 
 def B(x, y, z):
     return (x, z, y)

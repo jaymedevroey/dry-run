@@ -41,11 +41,17 @@ SPS, SB, GV = "Steel_Painted_Secure", "Sign_Blue", "Galvanised"
 # JewellerBuilder.BuildDoor: opening 1.1 x 2.1, leaf 1.06 x 2.06 x 0.05 centred on the hinge axis, 20 mm from each jamb.
 LW, LZ0, LZ1, H = 1.06, 0.01, 2.07, 0.025
 HB = 0.0235                       # leaf body face; plates and straps make up the last 1.5 mm to the slab face
+BOLT = 0.0075                      # latch tongue, deadbolt and hook bolts: reach from the leaf edge (refit)
 XL, ZL, ZC = 1.0, 1.0, 0.928      # lever spindle: 60 mm backset, 1.0 m; euro cylinder 72 mm below (EN 12209 sashlock)
-JH, JL, HEAD = -0.0195, 1.0795, 2.09   # lining faces: hinge jamb, latch jamb, head soffit (0.5 mm proud of the reveal)
+# Refit of 26-11-2026: the Door root sits L1.HINGE_ROOT_OFFSET into the opening (axis 30 mm from the hinge jamb, latch
+# gap 10 mm). Everything fixed to the wall is authored that much further from the root; the leaf, the sets on it, the
+# floor spring and the top pivot keep their place about the axis.
+OFF = L1.HINGE_ROOT_OFFSET
+JAMB_H, JAMB_L = -0.02 - OFF, 1.08 - OFF   # the builder's reveal faces in door-local x
+JH, JL, HEAD = JAMB_H + 0.0005, JAMB_L - 0.0005, 2.09   # lining faces: 0.5 mm proud of the reveal; head soffit
 STOP_IN, STOP_OUT = 0.025, 0.055       # LightingPass stops: against the +y face, 30 mm deep
-READER_X, READER_Z = 1.156, 1.0        # card readers: on the wall beside the latch architrave, centre 1.0 m
-READER_B_X = {"Steel": 1.1745, "Security": 1.1795, "Timber": 1.1745}   # square level 2 reader: 86 mm, 7 mm off the architrave
+READER_X, READER_Z = 1.156 - OFF, 1.0  # card readers: on the wall beside the latch architrave, centre 1.0 m
+READER_B_X = {k: v - OFF for k, v in {"Steel": 1.1745, "Security": 1.1795, "Timber": 1.1745}.items()}   # 86 mm, 7 mm off
 
 
 class DModel(geo.Model):
@@ -267,12 +273,13 @@ def latch_edge(m, bolts):
     if "multipoint" in bolts:
         m.box((LW, -0.012, 0.15), (LW + 0.003, 0.012, 1.95), SS, core=False)
         for z in (0.35, 1.75):
-            m.box((LW + 0.003, -0.006, z - 0.015), (LW + 0.015, 0.006, z + 0.015), SS, bevel=0.001, core=False)
+            m.box((LW + 0.003, -0.006, z - 0.015), (LW + BOLT, 0.006, z + 0.015), SS, bevel=0.001, core=False)
     else:
         m.box((LW, -0.012, ZC - 0.06), (LW + 0.003, 0.012, ZL + 0.06), SS, core=False)
-    m.box((LW + 0.003, -0.0085, ZL - 0.011), (LW + 0.0145, 0.0085, ZL + 0.011), SS, bevel=0.0008, core=False)
+    # Refit: with a 10 mm latch gap the tongue and bolts stand 7.5 mm off the leaf edge, 0.5 mm short of the keeps.
+    m.box((LW + 0.003, -0.0085, ZL - 0.011), (LW + BOLT, 0.0085, ZL + 0.011), SS, bevel=0.0008, core=False)
     if "deadbolt" in bolts:
-        m.box((LW + 0.003, -0.007, ZC - 0.0125), (LW + 0.016, 0.007, ZC + 0.0125), SS, bevel=0.0008, core=False)
+        m.box((LW + 0.003, -0.007, ZC - 0.0125), (LW + BOLT, 0.007, ZC + 0.0125), SS, bevel=0.0008, core=False)
 
 
 def iron_model(name, role):
@@ -337,7 +344,7 @@ def iron_secure():
         m.cyl((x, -H - 0.003, 2.021), (x, -H - 0.0045, 2.021), 0.013, SS, segs=20, core=False)
     # Latch-edge guard (anti-jemmy): stainless angle 40 x 2 mm on the pull face, 100 mm short of the leaf, lapping the
     # latch gap to 4.5 mm off the jamb lining, its return leg on the leaf edge clear of the forend.
-    m.box((1.035, -H - 0.002, 0.06), (1.075, -H, 2.02), SS, bevel=0.0006, core=False)
+    m.box((1.035, -H - 0.002, 0.06), (JL - 0.0045, -H, 2.02), SS, bevel=0.0006, core=False)
     m.box((LW, -H, 0.06), (LW + 0.002, -0.013, 2.02), SS, core=False)
     # Door-contact magnet (pairs with SM_Door_Contact_A under the head stop).
     m.box((0.506, H, 2.028), (0.554, H + 0.012, 2.0415), PW, bevel=0.0015, core=False)
@@ -377,8 +384,9 @@ def iron_exit():
 
 # ---------------------------------------------------------------- frames (static, under the Door root)
 
-FRAME_FOOT = ((-0.02, STOP_IN, 0.0), (1.08, STOP_OUT, HEAD))
-FRAME_BUILDER = "LightingPass.BuildFrames: Stop Hinge/Latch/Head, 30 mm deep on the leaf's +y face, 15 mm over the leaf"
+FRAME_FOOT = ((JAMB_H, STOP_IN, 0.0), (JAMB_L, STOP_OUT, HEAD))
+FRAME_BUILDER = ("LightingPass.BuildFrames at the refitted root: Stop Hinge from the hinge jamb, Stop Latch to the latch "
+                 "jamb, Stop Head across, 30 mm deep on the leaf's +y face, 15 mm over the leaf (level_door_refit.json)")
 
 
 def frame_model(kind):
@@ -391,17 +399,17 @@ def frame_model(kind):
                       role="Back-of-house pressed-steel frame: soffit, returns both faces, formed stops, strike, "
                            "stainless threshold plate, floor spring and top pivot; worn paint"),
         "Security": dict(mat=SP, arch_w=0.05, arch_d=0.02, bevel=0.0015, sill="plate",
-                         role="Security frame: 3 mm welded steel with 20 mm returns, formed stops, three keeps for the "
-                              "three-point lock, anchor bolts through the soffit into the wall, threshold, floor spring "
+                         role="Security frame: 3 mm welded steel with 20 mm returns, formed stops, three flush keeps for "
+                              "the three-point lock, anchor bolts through the soffit into the wall, threshold, floor spring "
                               "and top pivot"),
     }[kind]
     mat = spec["mat"]
     m = DModel(f"SM_Door_Frame_{kind}_A", kind="prop", footprint=FRAME_FOOT, builder=FRAME_BUILDER, tag="frame",
                role=spec["role"])
     # Linings (soffit of the opening), 12.5 mm, set 10 mm into the wall reveal and 0.5 mm proud of it.
-    m.box((-0.032, -0.1, 0.0), (JH, 0.1, HEAD), mat, bevel=0.001, skip=("-z",), core=False)
-    m.box((JL, -0.1, 0.0), (1.092, 0.1, HEAD), mat, bevel=0.001, skip=("-z",), core=False)
-    m.box((-0.032, -0.1, HEAD), (1.092, 0.1, 2.102), mat, bevel=0.001, core=False)
+    m.box((JAMB_H - 0.012, -0.1, 0.0), (JH, 0.1, HEAD), mat, bevel=0.001, skip=("-z",), core=False)
+    m.box((JL, -0.1, 0.0), (JAMB_L + 0.012, 0.1, HEAD), mat, bevel=0.001, skip=("-z",), core=False)
+    m.box((JAMB_H - 0.012, -0.1, HEAD), (JAMB_L + 0.012, 0.1, 2.102), mat, bevel=0.001, core=False)
     # Architraves (returns) on both wall faces; the head runs over the jambs.
     w, d, bv = spec["arch_w"], spec["arch_d"], spec["bevel"]
     for s in (-1, 1):
@@ -410,14 +418,14 @@ def frame_model(kind):
         m.box((JL, y0, 0.0), (JL + w, y1, HEAD), mat, bevel=bv, skip=("-z",), core=False)
         m.box((JH - w, y0, HEAD), (JL + w, y1, HEAD + w), mat, bevel=bv, core=False)
     # Stops: exactly LightingPass.BuildFrames (the core of this model).
-    m.box((-0.02, STOP_IN, 0.0), (0.015, STOP_OUT, 2.055), mat, bevel=0.001, skip=("-z",))
-    m.box((1.045, STOP_IN, 0.0), (1.08, STOP_OUT, 2.055), mat, bevel=0.001, skip=("-z",))
-    m.box((-0.02, STOP_IN, 2.055), (1.08, STOP_OUT, HEAD), mat, bevel=0.001)
+    m.box((JAMB_H, STOP_IN, 0.0), (0.015, STOP_OUT, 2.055), mat, bevel=0.001, skip=("-z",))
+    m.box((1.045, STOP_IN, 0.0), (JAMB_L, STOP_OUT, 2.055), mat, bevel=0.001, skip=("-z",))
+    m.box((JAMB_H, STOP_IN, 2.055), (JAMB_L, STOP_OUT, HEAD), mat, bevel=0.001)
     # Keeps on the latch lining face.
     if kind == "Security":
         for z0, z1 in ((0.31, 0.39), (ZC - 0.04, ZL + 0.06), (1.71, 1.79)):
-            m.box((JL - 0.003, -0.012, z0), (JL, 0.012, z1), SS, bevel=0.0006, core=False)
-            m.box((JL - 0.0031, -0.008, (z0 + z1) / 2 - 0.016), (JL - 0.0029, 0.008, (z0 + z1) / 2 + 0.016), PD,
+            m.box((JL - 0.0015, -0.012, z0), (JL, 0.012, z1), SS, bevel=0.0005, core=False)
+            m.box((JL - 0.0016, -0.008, (z0 + z1) / 2 - 0.016), (JL - 0.0014, 0.008, (z0 + z1) / 2 + 0.016), PD,
                   core=False)
         # Anchor bolts through the soffit: both halves of the latch jamb, the stop half of the hinge jamb, the head.
         for z in (0.3, 1.05, 1.8):
@@ -619,6 +627,25 @@ def sign_fire_door():
     return m
 
 
+def batch01_front_models():
+    """Batch 01's front door leaf and (refitted) frame, built by its own script, with this batch's part boxes kept for
+    the swing check. Not exported here: Batch01_ShowroomFitout/build.py exports them."""
+    import importlib.util
+    import types
+    spec = importlib.util.spec_from_file_location(
+        "batch01_build", os.path.join(REPO, "Art", "Blender", "Batch01_ShowroomFitout", "build.py"))
+    b1 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(b1)
+    out = []
+    for fn, tag in ((b1.front_door_leaf, "leaf"), (b1.front_door_frame, "frame")):
+        shim = types.SimpleNamespace(**{k: getattr(geo, k) for k in dir(geo) if not k.startswith("__")})
+        shim.Model = lambda *a, _t=tag, **k: DModel(*a, tag=_t, **k)
+        b1.geo = shim
+        out.append(fn())
+    b1.geo = geo
+    return out
+
+
 def build_models():
     return [leaf_veneer(), leaf_steel(), leaf_security(), iron_passage(), iron_push(), iron_card(), iron_secure(), iron_exit(),
             frame_model("Timber"), frame_model("Steel"), frame_model("Security"), reader(), maglock(), contact(),
@@ -631,6 +658,11 @@ def build_models():
 
 # name, storey floor, along X, wall line, opening centre, leaf, iron set, frame, lock (LockTable), faces (-y room, +y room)
 DOORS = [
+    # Batch 01's front door, refitted with the others (its models come from Batch01_ShowroomFitout/build.py).
+    dict(name="Front Door", fy=0.0, along_x=True, line=0.0, centre=5.0, leaf="Front", iron=None, frame="Front",
+         lock="Mechanical, key (tier 2); unlocked by day (openByDay)",
+         blocks="Outside only: key or tool from the street; thumb turn by hand inside", faces=("Street", "Showroom"),
+         alarmed="Yes: Z1 contact, instant", batch01=True),
     dict(name="Staff Door", fy=0.0, along_x=True, line=7.0, centre=4.4, leaf="Veneer", iron="Card", frame="Timber",
          lock="Card, key level 1 (tier 1)", blocks="Both sides: card or tool", faces=("Showroom", "Corridor"),
          alarmed="No (not on the panel, GDD 13.3)", readers=True, signs=(("SM_Door_Sign_StaffOnly_A", -1),)),
@@ -643,7 +675,8 @@ DOORS = [
          lock="Card, key level 2 (tier 1)", blocks="Both sides: card or tool", faces=("Corridor", "Office"),
          alarmed="No (not on the panel)", readers=True, signs=(("SM_Door_Sign_Private_A", -1),)),
     dict(name="Staff Room Door", fy=0.0, along_x=False, line=3.5, centre=13.0, leaf="Steel", iron="Push",
-         frame="Steel", lock="None", blocks="Nothing: always open", faces=("Corridor", "Staff Room"), alarmed="No"),
+         frame="Steel", lock="None", blocks="Nothing: always open", faces=("Staff Room", "Corridor"), alarmed="No",
+         rehung=True),
     dict(name="Stair Door", fy=0.0, along_x=False, line=5.3, centre=13.3, leaf="Steel", iron="Push", frame="Steel",
          lock="None", blocks="Nothing: always open", faces=("Stairwell", "Corridor"), alarmed="No",
          signs=(("SM_Door_Sign_FireDoor_A", 1), ("SM_Door_Sign_FireDoor_A", -1))),
@@ -670,11 +703,18 @@ KEYPAD_AT = (5.08, 1.40, 13.90)       # SecurityPass.KeypadCentre on its wall fa
 ROT180 = Matrix.Rotation(math.pi, 4, "Z")
 
 
-def door_hinge(d):
-    a = d["centre"] - 0.55
+def door_hinge(d, offset=None):
+    """The Door root in Unity world (position, yaw). JewellerBuilder.BuildDoor puts it at a + 0.02; the refit adds
+    L1.HINGE_ROOT_OFFSET. A rehung door (hinge at the far end, yaw turned 180) hangs from b - 0.02 - offset."""
+    o = OFF if offset is None else offset
+    a, b = d["centre"] - 0.55, d["centre"] + 0.55
+    if d.get("rehung"):
+        if d["along_x"]:
+            return (b - 0.02 - o, d["fy"], d["line"]), 180.0
+        return (d["line"], d["fy"], b - 0.02 - o), 90.0
     if d["along_x"]:
-        return (a + 0.02, d["fy"], d["line"]), 0.0
-    return (d["line"], d["fy"], a + 0.02), -90.0
+        return (a + 0.02 + o, d["fy"], d["line"]), 0.0
+    return (d["line"], d["fy"], a + 0.02 + o), -90.0
 
 
 def door_matrix(d):
@@ -685,9 +725,10 @@ def door_matrix(d):
 def door_parts(d, models):
     """(model, matrix relative to the Door root, builder parent) for every piece of a door."""
     by = {m.name: m for m in models}
-    parts = [(by[f"SM_Door_Leaf_{d['leaf']}_A"], Matrix.Identity(4), "Pivot"),
-             (by[f"SM_Door_Iron_{d['iron']}_A"], Matrix.Identity(4), "Pivot"),
-             (by[f"SM_Door_Frame_{d['frame']}_A"], Matrix.Identity(4), "root")]
+    parts = [(by[f"SM_Door_Leaf_{d['leaf']}_A"], Matrix.Identity(4), "Pivot")]
+    if d.get("iron"):
+        parts.append((by[f"SM_Door_Iron_{d['iron']}_A"], Matrix.Identity(4), "Pivot"))
+    parts.append((by[f"SM_Door_Frame_{d['frame']}_A"], Matrix.Identity(4), "root"))
     for sign, side in d.get("signs", ()):
         mt = Matrix.Translation((0.53, side * H, 1.6))
         parts.append((by[sign], mt if side > 0 else mt @ ROT180, "Pivot"))
@@ -742,7 +783,7 @@ def _aabb(mn, mx, mat):
             Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts))))
 
 
-def swing_check(models, building_boxes, step=2.5, tol=0.0003):
+def swing_check(models, building_boxes, step=1.0, tol=0.0003):
     """Turn the leaf and everything hung on it about the hinge axis to the builder's 90 degrees, both ways
     (Door.swingAway opens away from the user), and test it against the frame, the devices, the walls and the props."""
     import numpy as np
@@ -762,6 +803,19 @@ def swing_check(models, building_boxes, step=2.5, tol=0.0003):
             else:
                 sta_v += [(p, tag) for p in pts]
                 sta_b += boxes
+        # The fixed parts of the neighbouring doors (frames, readers, devices) within reach of this leaf.
+        h0 = door_hinge(d)[0]
+        for d2 in DOORS:
+            h2 = door_hinge(d2)[0]
+            if d2 is d or abs(h2[1] - h0[1]) > 0.5 or math.hypot(h2[0] - h0[0], h2[2] - h0[2]) > 3.0:
+                continue
+            rel = inv @ door_matrix(d2)
+            for model, local, parent in door_parts(d2, models):
+                if parent == "Pivot":
+                    continue
+                tag = f"{d2['name']}: {model.name.replace('SM_', '')}"
+                sta_v += [(p, tag) for p in _mesh_points(model, rel @ local)]
+                sta_b += [(*_aabb(mn, mx, rel @ local), tag) for mn, mx, _ in model.boxes]
         hinge = Vector(geo.unity_to_blender(door_hinge(d)[0]))
         for name, umn, umx in building_boxes:
             bmn, bmx = Vector(geo.unity_to_blender(umn)), Vector(geo.unity_to_blender(umx))
@@ -872,7 +926,7 @@ def projections(m, ref):
 
 
 def zone_of(room):
-    return {"Showroom": "public", "Consultation": "public", "Alley": "outside"}.get(
+    return {"Showroom": "public", "Consultation": "public", "Alley": "outside", "Street": "outside"}.get(
         room, "secure" if room in ("Stockroom", "Strong Room") else "basement" if room in ("Storage", "Utility")
         else "staff")
 
@@ -892,12 +946,15 @@ def instance(coll, model, name, mw):
 
 # ---------------------------------------------------------------- door types: the assembled doors, both faces
 
-TYPES = [("Passage_FOH", "Consultation Door"), ("Card_FOH", "Staff Door"), ("Card_BOH", "Office Door"),
+TYPES = [("Front", "Front Door"), ("Passage_FOH", "Consultation Door"), ("Card_FOH", "Staff Door"), ("Card_BOH", "Office Door"),
          ("Card_BOH_L1", "Workshop Door"), ("Passage_BOH", "Staff Room Door"), ("Passage_BOH_Fire", "Stair Door"),
          ("Secure", "Stockroom Door"), ("Exit", "Back Door")]
+# Refit review (round3_refit): one player view per type, from the face it is approached from.
+REFIT_FACE = {"Front": -1, "Passage_FOH": -1, "Card_FOH": -1, "Card_BOH": -1, "Card_BOH_L1": 1, "Passage_BOH": 1,
+              "Passage_BOH_Fire": 1, "Secure": -1, "Exit": 1}
 DETAIL_FOV = 28.0   # 1 m detail views: the eye 1 m off the face with a 28 degree lens (about 0.5 m of door in frame)
 # The four back-of-house security levels, each from the face it is approached from (main session, round 2).
-COMPARE = [("Passage", "Staff Room Door", -1), ("Card level 1", "Workshop Door", 1), ("Card level 2", "Office Door", -1),
+COMPARE = [("Passage", "Staff Room Door", 1), ("Card level 1", "Workshop Door", 1), ("Card level 2", "Office Door", -1),
            ("Secure", "Stockroom Door", -1)]
 
 
@@ -952,7 +1009,7 @@ def _details(d, models):
     return out
 
 
-def render_types(scene, models, materials, out, log, cove, lights):
+def render_types(scene, models, materials, out, log, cove, lights, refit=False):
     coll = bpy.data.collections.new("Types")
     scene.collection.children.link(coll)
     for m in models:
@@ -967,18 +1024,21 @@ def render_types(scene, models, materials, out, log, cove, lights):
         objs = _stub_scene(coll, d, models, materials, tname)
         entry = {"door": door, "parts": [p[0].name for p in door_parts(d, models)], "details": {}}
         for s, room in ((-1, d["faces"][0]), (1, d["faces"][1])):
+            if refit and s != REFIT_FACE[tname]:
+                continue
             slug = room.lower().replace(" ", "")
             f = Vector((0, s, 0))
             dd = Vector((math.sin(math.radians(32)) * (1 if s < 0 else -1), s * math.cos(math.radians(32)), 0))
             dist = R.fit_distance(1.45, R.STUDIO_FOV, aspect)
             e = math.radians(14)
             loc = centre + Vector((dd.x * math.cos(e) * dist, dd.y * math.cos(e) * dist, math.sin(e) * dist))
-            R.camera(scene, "Cam", loc, centre, fov=R.STUDIO_FOV)
-            RV._place_studio(cove, lights, centre, dd, 1.5)
-            cove.location.z = -0.003
             name = f"door_{tname}_{slug}"
-            stats = R.render(scene, os.path.join(out, name + "_34.png"), log)
-            entry[f"{slug}_three_quarter"] = {"file": name + "_34.png", "stats": stats}
+            if not refit:
+                R.camera(scene, "Cam", loc, centre, fov=R.STUDIO_FOV)
+                RV._place_studio(cove, lights, centre, dd, 1.5)
+                cove.location.z = -0.003
+                stats = R.render(scene, os.path.join(out, name + "_34.png"), log)
+                entry[f"{slug}_three_quarter"] = {"file": name + "_34.png", "stats": stats}
             loc = Vector((0.53, s * (H + R.REACH), R.EYE))
             R.camera(scene, "Cam", loc, Vector((0.53, s * H, 1.05)), fov=R.PLAYER_FOV)
             RV._place_studio(cove, lights, centre, f, 1.5)
@@ -987,7 +1047,7 @@ def render_types(scene, models, materials, out, log, cove, lights):
             entry[f"{slug}_player_2_5m"] = {"file": name + "_close.png", "camera_door_local": [0.53, round(loc.y, 3), R.EYE],
                                             "stats": stats}
         # 1 m detail views of every handle set face and device in place (eye on the item, 1 m off its face).
-        for key, c, s in _details(d, models):
+        for key, c, s in ([] if refit else _details(d, models)):
             room = d["faces"][0 if s < 0 else 1].lower().replace(" ", "")
             loc = Vector((c.x + 0.12, c.y + s * 1.0, c.z + 0.12))
             R.camera(scene, "Cam", loc, c, fov=DETAIL_FOV)
@@ -1032,7 +1092,7 @@ def import_batch01(coll, materials, log):
     grilles = []
     for name, entry in data.items():
         path = os.path.join(folder, name + ".fbx")
-        if not os.path.isfile(path):
+        if name in ("SM_Door_Leaf_Front_A", "SM_Door_Frame_Front_A") or not os.path.isfile(path):
             continue
         before = set(bpy.data.objects)
         bpy.ops.import_scene.fbx(filepath=path, use_manual_orientation=True, axis_forward="Z", axis_up="Y",
@@ -1132,20 +1192,27 @@ def schedule(models):
         pos, yaw = door_hinge(d)
         rows.append({
             "door": d["name"], "hinge_unity": list(pos), "yaw": yaw,
-            "type": {"Veneer": "Veneer", "Steel": "Painted steel", "Security": "Secure (sheeted)"}[d["leaf"]] +
-                    f" / {d['iron']}",
+            "type": {"Veneer": "Veneer", "Steel": "Painted steel", "Security": "Secure (sheeted)",
+                     "Front": "Shop entrance (batch 01)"}[d["leaf"]] + (f" / {d['iron']}" if d.get("iron") else ""),
             "leaf": f"SM_Door_Leaf_{d['leaf']}_A", "frame": f"SM_Door_Frame_{d['frame']}_A",
-            "ironmongery": f"SM_Door_Iron_{d['iron']}_A",
-            "devices": [p[0].name for p in door_parts(d, models)[3:]],
+            "ironmongery": f"SM_Door_Iron_{d['iron']}_A" if d.get("iron") else "on the leaf (batch 01)",
+            "devices": [p[0].name for p in door_parts(d, models)
+                        if not p[0].name.startswith(("SM_Door_Leaf", "SM_Door_Iron", "SM_Door_Frame"))],
             "lock": d["lock"], "blocks": d["blocks"], "alarmed": d["alarmed"],
             "face_minus_y": d["faces"][0], "face_plus_y": d["faces"][1],
-            "swings_into": d["faces"][0], "hinge_side": "west end" if d["along_x"] else "south end",
+            "swings_into": d["faces"][0],
+            "hinge_side": {0.0: "west end", -90.0: "south end", 90.0: "north end", 180.0: "east end"}[yaw],
             "closer": "floor spring (self-closing)",
         })
     return rows
 
 
 INTEGRATION = [
+    "Refit of 26-11-2026 (applied): Art/Export/level_door_refit.json is what the level package applies: every door's new "
+    "hinge root (drylib.level_l1.HINGE_ROOT_OFFSET = 10 mm into the opening), yaw, one-way swing (openAngle 90, "
+    "swingAway false, towards local -z), the LightingPass stop boxes, the model placements and every device's world "
+    "box. The staff room door is rehung (hinge at the north end, yaw 90, opens into the staff room). The ticket notes "
+    "below are from round 2 and are all covered by that file.",
     "Hierarchy per door (Doors/<name>): leaf, iron set and the staff sign under Pivot (they turn with the leaf); frame, "
     "maglock, contact switch and readers under the Door root; keypad and break-glass replace their SecurityPass boxes "
     "at the same transforms. Render-only parts get no collider; the builder's leaf collider and boxes stay the truth.",
@@ -1213,6 +1280,143 @@ DECISIONS = [
 ]
 
 
+# ---------------------------------------------------------------- refit: doors against each other, the level data file
+
+def _moving(d, models):
+    pts, boxes = [], []
+    for model, local, parent in door_parts(d, models):
+        if parent != "Pivot":
+            continue
+        pts += [local @ v.co for v in model.obj.data.vertices]
+        boxes += [_aabb(mn, mx, local) for mn, mx, _ in model.boxes]
+    return pts, boxes
+
+
+def pair_check(models, step=5.0, tol=0.0003):
+    """Every two doors whose swings can reach each other, every pair of angles 0..90: the moving parts of one against
+    the moving parts of the other (the staff room door against the back door is the case the review found)."""
+    import numpy as np
+    data = {d["name"]: (d, _moving(d, models)) for d in DOORS}
+    out = []
+    names = list(data)
+    angles = [step * k for k in range(int(round(90 / step)) + 1)]
+    for i, na in enumerate(names):
+        for nb in names[i + 1:]:
+            da, (pa, ba) = data[na]
+            db, (pb, bb) = data[nb]
+            ha, hb = door_hinge(da)[0], door_hinge(db)[0]
+            if abs(ha[1] - hb[1]) > 0.5 or math.hypot(ha[0] - hb[0], ha[2] - hb[2]) > 2.4:
+                continue
+            worst = 0.0
+            PA = np.array([[p.x, p.y, p.z, 1.0] for p in pa])
+            PB = np.array([[p.x, p.y, p.z, 1.0] for p in pb])
+            for a in angles:
+                MA = door_matrix(da) @ Matrix.Rotation(-math.radians(a), 4, "Z")
+                for b in angles:
+                    MB = door_matrix(db) @ Matrix.Rotation(-math.radians(b), 4, "Z")
+                    for P, M1, M2, boxes in ((PA, MA, MB, bb), (PB, MB, MA, ba)):
+                        T = np.array(M2.inverted() @ M1)
+                        Q = (P @ T.T)[:, :3]
+                        for mn, mx in boxes:
+                            lo = np.array(mn) + tol
+                            hi = np.array(mx) - tol
+                            inside = np.all((Q > lo) & (Q < hi), axis=1)
+                            if inside.any():
+                                q = Q[inside]
+                                depth = float(np.minimum(q - lo, hi - q).min(axis=1).max())
+                                worst = max(worst, depth)
+            out.append({"doors": [na, nb], "angles": "0 to 90 each, every 5 deg", "max_depth_mm": round(worst * 1000, 1),
+                        "clear": worst == 0.0})
+    return out
+
+
+def _ulocal(mt):
+    t = mt.to_translation()
+    yaw = round(-math.degrees(mt.to_euler().z), 1)
+    return [round(v, 4) for v in geo.blender_to_unity(t)], ((yaw + 180.0) % 360.0) - 180.0
+
+
+DEVICE_BUILDER = {
+    "SM_Door_Maglock_A": "Doors/{door}/Maglock (SecurityPass.MaglockTable magnet box)",
+    "SM_Door_Contact_A": "Level/Security/Alarm/{door} Contact (SecurityPass.ZoneTable box)",
+    "SM_Device_Keypad_Alarm_A": "Level/Security/Alarm/Keypad (SecurityPass.KeypadCentre box)",
+    "SM_Device_BreakGlass_A": "Level/Security/Alarm/Break Glass {room} (SecurityPass.MaglockTable, unchanged)",
+    "SM_Door_Sign_StaffOnly_A": "Staff Only Sign (ArtPass.StaffSign; remove the printed box)",
+}
+
+
+def write_refit_json(models, swing, pairs, path):
+    doors = []
+    for d in DOORS:
+        dm = door_matrix(d)
+        pos, yaw = door_hinge(d)
+        pos0, yaw0 = door_hinge({**d, "rehung": False}, offset=0.0)
+        a, b = d["centre"] - 0.55, d["centre"] + 0.55
+        entry = {
+            "name": d["name"], "builder_object": f"Level/Doors/{d['name']}",
+            "opening": {"storey_floor_y": d["fy"], "wall_along": "x" if d["along_x"] else "z", "wall_line": d["line"],
+                        "from": round(a, 4), "to": round(b, 4), "head": 2.1},
+            "hinge_root_builder": [round(v, 4) for v in pos0], "yaw_builder": yaw0,
+            "hinge_root": [round(v, 4) for v in pos], "yaw": yaw,
+            "rehung": bool(d.get("rehung")),
+            "leaf_collider": {"center_local": [0.53, 1.04, 0.0], "size": [1.06, 2.06, 0.05], "note": "as BuildDoor"},
+            "swing": {"open_angle": 90.0, "swing_away": False, "opens_into": d["faces"][0],
+                      "stop_side_room": d["faces"][1],
+                      "rule": "Door.Open always targets +openAngle: the leaf turns about the root's up axis from local "
+                              "+x towards local -z, away from the stops; it never opens the other way"},
+            "stops_local": {"Stop Hinge": {"min": [JAMB_H, 0.0, STOP_IN], "max": [0.015, 2.055, STOP_OUT]},
+                            "Stop Latch": {"min": [1.045, 0.0, STOP_IN], "max": [JAMB_L, 2.055, STOP_OUT]},
+                            "Stop Head": {"min": [JAMB_H, 2.055, STOP_IN], "max": [JAMB_L, HEAD, STOP_OUT]}},
+            "lock": d["lock"], "alarmed": d["alarmed"], "models": [], "devices": [],
+            "swing_check": swing[d["name"]]["summary"],
+        }
+        for model, local, parent in door_parts(d, models):
+            lp, ly = _ulocal(local)
+            wp, wy = unity_pose(dm @ local)
+            rec = {"model": model.name, "parent": "Pivot" if parent == "Pivot" else "root",
+                   "local_position": lp, "local_yaw": ly, "world_position": list(wp), "world_yaw": wy}
+            if model.name.startswith(("SM_Door_Leaf", "SM_Door_Iron", "SM_Door_Frame")) or parent == "Pivot":
+                entry["models"].append(rec)
+            if not model.name.startswith(("SM_Door_Leaf", "SM_Door_Iron", "SM_Door_Frame")):
+                pts = [geo.blender_to_unity(tuple(dm @ local @ v.co)) for v in model.obj.data.vertices]
+                rec["world_min"] = [round(min(p[i] for p in pts), 4) for i in range(3)]
+                rec["world_max"] = [round(max(p[i] for p in pts), 4) for i in range(3)]
+                room = d["faces"][1]
+                rec["builder_object"] = DEVICE_BUILDER.get(model.name, "none: render only, new").format(
+                    door=d["name"], room=room)
+                entry["devices"].append(rec)
+        if d.get("keypad"):
+            entry["devices"].append({"name": "Keypad LED", "builder_object": "LightingPass 'Keypad LED' emitter",
+                                     "world_min": [5.02, 1.464, 13.859], "world_max": [5.04, 1.474, 13.8595],
+                                     "note": "in front of the keypad model's LED bezel (it was 6 mm proud, at x 5.12)"})
+        if d["name"] == "Front Door":
+            entry["devices"].append({"name": "Front Door Contact", "builder_object": "Level/Security/Alarm/Front Door "
+                                     "Contact", "world_min": [4.9, 2.13, 0.1], "world_max": [5.1, 2.19, 0.13],
+                                     "note": "unchanged: sits on the refitted head architrave (top 2.13)"})
+        doors.append(entry)
+    data = {
+        "file": "Art/Export/level_door_refit.json, written by Art/Blender/Batch02_Doors/build.py (refit of 26-11-2026)",
+        "convention": "Unity world metres: x east, y up, z north. yaw = the Door root's Quaternion.Euler(0, yaw, 0) in "
+                      "degrees. Door-local axes as JewellerBuilder.BuildDoor/LevelKit.Flap: origin on the hinge axis at "
+                      "floor level, x along the closed leaf from the hinge, y up, z through the leaf; the stops lie on "
+                      "the leaf's +z face and the leaf opens towards -z. Models: parent 'Pivot' turns with the leaf, "
+                      "'root' is fixed to the Door root; local_position and local_yaw are in the Door root's space. "
+                      "Devices give their world bounds; builder_object names the box they replace.",
+        "hinge_root_offset": OFF,
+        "hinge_root_rule": "hinge_root = BuildDoor's root (a + 0.02 along the wall) moved hinge_root_offset into the "
+                           "opening: the axis is 30 mm from the hinge jamb, the latch gap 10 mm; the leaf collider is "
+                           "unchanged. LightingPass stops: hinge stop from the hinge jamb, latch stop to the latch jamb "
+                           "(stops_local), no longer LeafGap 0.02 on both sides.",
+        "staff_room_door": "Rehung into the staff room: hinge root at the north end of its opening (3.5, 0, 13.52), "
+                           "yaw 90, opens west into the staff room, stops on the corridor face. Clear of the kitchen "
+                           "counter and the back door at every angle (pair_check).",
+        "doors": doors,
+        "pair_check": pairs,
+    }
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(data, fh, indent=2)
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -1223,7 +1427,8 @@ def main():
     sets_only = "--sets-only" in argv
     types_only = "--types-only" in argv
     views_only = argv[argv.index("--views") + 1].split(",") if "--views" in argv else None
-    out = os.path.join(REPO, "Builds", "art-review", BATCH, f"round{round_no}")
+    refit = "--refit" in argv
+    out = os.path.join(REPO, "Builds", "art-review", BATCH, "round3_refit" if refit else f"round{round_no}")
     os.makedirs(out, exist_ok=True)
     logf = open(os.path.join(out, "build.log"), "a", encoding="utf-8")
     t0 = time.time()
@@ -1247,7 +1452,9 @@ def main():
     coll = bpy.data.collections.new("Models")
     scene.collection.children.link(coll)
     models = build_models()
-    record_placements(models)
+    b01 = batch01_front_models()
+    all_models = models + b01
+    record_placements(all_models)
     export_dir = os.path.join(REPO, "Art", "Export", BATCH)
     metrics = {}
     for m in models:
@@ -1264,17 +1471,27 @@ def main():
         log(f"{m.name}: {e['triangles']} tris, slots {e['material_slots']}, size {e['bounds_unity']['size']}, "
             f"footprint {e['footprint'].get('match')} (core dev {e['footprint'].get('core_max_deviation_mm')} mm), "
             f"open edges {e['open_edges']}, placements {len(e['placements'])}")
-    swing = swing_check(models, building_boxes)
+    for m in b01:
+        X.finish(m, coll, materials)
+        m.obj.hide_render = True
+    swing = swing_check(all_models, building_boxes)
     for name, r in swing.items():
         log(f"swing {name}: {r['summary']}")
+    pairs = pair_check(all_models)
+    for p in pairs:
+        log(f"pair {p['doors']}: max depth {p['max_depth_mm']} mm")
+    write_refit_json(all_models, swing, pairs, os.path.join(REPO, "Art", "Export", "level_door_refit.json"))
     blend = os.path.join(HERE, BATCH + ".blend")
-    views, extra = {}, {"integration": INTEGRATION, "decisions": DECISIONS, "door_schedule": schedule(models),
-                        "swing_check": swing, "exposure_fixed": EXPOSURE}
+    views, extra = {}, {"integration": INTEGRATION, "decisions": DECISIONS, "door_schedule": schedule(all_models),
+                        "swing_check": swing, "pair_check": pairs, "exposure_fixed": EXPOSURE,
+                        "hinge_root_offset": OFF}
     if not no_render:
         device = R.setup_cycles(scene, samples=96)
         log(f"cycles device {device}")
         studio_coll, cove, lights = RV.studio(scene, materials)
-        if not sets_only and not types_only:
+        if refit:
+            extra["door_types"] = render_types(scene, all_models, materials, out, log, cove, lights, refit=True)
+        if not sets_only and not types_only and not refit:
             sel = [m for m in models if only is None or m.name == only]
             for m in models:
                 m.obj.hide_render = m not in sel
@@ -1295,16 +1512,16 @@ def main():
                 if m.name in lifts:
                     m.obj.data.transform(Matrix.Translation((0, 0, -lifts[m.name][0])))
                     m.close_target_z = lifts[m.name][1]
-        if only is None and not sets_only:
-            extra["door_types"] = render_types(scene, models, materials, out, log, cove, lights)
-        if only is None and not types_only:
+        if only is None and not sets_only and not refit:
+            extra["door_types"] = render_types(scene, all_models, materials, out, log, cove, lights)
+        if only is None and not types_only and not refit:
             studio_coll.hide_render = True
             for m in models:
                 m.obj.hide_render = True
             tc = bpy.data.collections.get("Types")
             if tc:
                 tc.hide_render = True
-            extra["sets"] = render_set(scene, set_coll, models, materials, out, log, views_only)
+            extra["sets"] = render_set(scene, set_coll, all_models, materials, out, log, views_only)
     for o in scene.objects:
         o.select_set(False)
     bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
