@@ -59,3 +59,33 @@ Playbook steps. Do not commit the scene or generated assets. Commit and push wor
 Playbook format, plus: the root cause with the measurement that shows it; the fix, file by file; the eight cycles;
 what is still order- or bake-dependent; whether the tutorial's guided loop (`TutorialTests`, in open PR #157, which
 reuses `PreparedPlayer` waypoints) needs anything from this fix.
+
+## STATE ON 26-11-2026 12:05 (second agent on this worktree; the first one's session ended at 09:59)
+
+The first agent's work is committed as `16e5fd7` (work in progress, not green) and its measurements are in
+`Builds\det` (`r-summary.txt`, `e-summary.txt`, `f-summary.txt`, `cycle.ps1`, per-cycle scenes, logs and results).
+Keep what holds, check it before building on it (lesson 7):
+
+- 22 rebuild cycles of the five `PreparedRunTests`. The NavMesh asset has the same hash on every rebuild, so the
+  bake is reproducible and the defect is runtime order.
+- Unordered (r1 to r14): 11 green, 3 red. Each line gives the dwell mutation's lap first, then Route A's. Green:
+  39.80 to 39.94 s and 45.80 to 45.94 s. Red: 39.76 s, and Route A then ran with the leaked 2.38 s dwell. The
+  guard's lap moves by frames with the scene's file ids, and the prepared route passes at 45.80 s and fails at
+  45.76 s (e1 to e5 below): it has no margin.
+- With `[DefaultExecutionOrder(50)]` on `Door` and `(-50)` on `FirstPersonController` (e1 to e5): the lap is 45.76 s
+  on every rebuild and Route A fails on every rebuild at the same place. So the order is now explicit and the result
+  is reproducible, but the route was tuned on the other laps.
+- The `LateGrace` change in `PreparedPlayer.Night` (f1 to f3) moves the failure to
+  `Bot stuck at (10.68, 0.03, 9.63) in Side Passage, heading for (10.85, 0.00, 7.00)`. Not analysed. `diag.py` holds
+  the diagnostic notes it was about to add. Whether a late-arrival grace is the right fix or hides a route with no
+  margin is yours to judge: the prepared player should plan from the lap it measures, not from a lap it was tuned on.
+- `PreparedRunTests.TearDown` now removes the dwell mutation's `sceneLoaded` hook (done, check the other suites).
+
+The branch now holds `feature/M6-slice` at `ff286fd`: materials (PR #156) and lighting (PR #158) are merged, the
+baseline is 351 tests, and the first rebuild in this worktree bakes the lighting (about 16 s more). Three tests fail
+on that base for another reason and are being fixed by another agent in `m6-lighting` (do not touch them or their
+files): `LightingTests.Exposure_Is_Keyed_Per_Phase`, `MaterialTests.Art_Materials_Are_Srp_Batcher_Compatible`,
+`MaterialTests.No_Greybox_Material_In_Shot`. A proof cycle is green when everything else passes; list those three
+separately. Audio (#153), feedback (#154) and tutorial (#157) are not merged yet; the integrator merges them after
+your fix, so say what the tutorial's `GuidedBot` and `TutorialTests` (branch `origin/feature/M6-tutorial`, read
+only) will need from it.
