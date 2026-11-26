@@ -26,10 +26,18 @@ namespace DryRun.Audio
 
         static bool synthesised;
 
+        // A batch-mode editor (tests, CI) runs on the owner's PC, which has real output devices: every source the
+        // package plays there is muted. Mute leaves clip, position, volume and roll-off as they are, so tests still
+        // see what would be heard. A built player or an interactive editor is not muted.
+        public static bool MutedHost => Application.isBatchMode;
+
+        // The one place the package starts a source.
         public static void Play(AudioSource source)
         {
             SourcesStarted++;
-            if (source != null && source.clip != null) source.Play();
+            if (source == null) return;
+            source.mute = MutedHost;
+            if (source.clip != null) source.Play();
         }
 
         void Awake()

@@ -301,6 +301,7 @@ namespace DryRun.Tests
             Keypad keypad = UnityEngine.Object.FindAnyObjectByType<Keypad>();
             Assert.Less((alarm.Siren.transform.position - keypad.transform.position).magnitude, 0.01f, "From the panel's sounder at the keypad");
             Assert.Greater(alarm.Siren.volume, 0f);
+            Assert.AreEqual(Application.isBatchMode, alarm.Siren.mute, "Muted exactly when the editor runs in batch mode (the owner's PC)");
             double dsp = AudioSettings.dspTime;
             yield return bot.Wait(0.5f);
             Debug.Log($"[DryRun] Audio device check: siren isPlaying={alarm.Siren.isPlaying}, dspTime advanced " +
