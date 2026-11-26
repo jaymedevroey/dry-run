@@ -235,13 +235,28 @@ namespace DryRun.Tests
             return padlock;
         }
 
-        // Stands the player in front of the door's leaf, at the given distance from the doorway, facing it.
+        // Stands the player in front of the door's leaf, at the given distance from the doorway, facing it: on the
+        // side where that spot is floor and the eye has a clear line to the leaf (the corridor side is narrow).
         IEnumerator FaceDoor(Door door, float distance)
         {
             Vector3 normal = door.transform.forward;
             normal.y = 0f;
-            Vector3 at = door.DoorwayCenter - normal.normalized * distance;
-            at.y = door.transform.position.y + 0.02f;
+            normal.Normalize();
+            Vector3 at = Vector3.zero;
+            bool found = false;
+            foreach (float side in new[] { -1f, 1f })
+            {
+                at = door.DoorwayCenter + normal * side * distance;
+                at.y = door.transform.position.y + 0.02f;
+                if (!NavMesh.SamplePosition(at, out NavMeshHit floor, 0.3f, NavMesh.AllAreas)) continue;
+                Vector3 eye = at + Vector3.up * 1.65f;
+                if (Physics.Linecast(eye, door.leaf.bounds.center, out RaycastHit hit, Sight.Mask, QueryTriggerInteraction.Collide) &&
+                    hit.collider.GetComponentInParent<Door>() != door) continue;
+                found = true;
+                break;
+            }
+
+            Assert.IsTrue(found, $"No floor {distance} m from {door.name} with a clear view of its leaf");
             Vector3 to = door.DoorwayCenter - at;
             player.Teleport(at, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
             yield return bot.Wait(0.1f);
@@ -485,8 +500,9 @@ namespace DryRun.Tests
             Assert.AreSame(door, brackets.Target, "The brackets must frame the focused door");
             Assert.AreEqual(DisplayStyle.Flex, brackets.Frame.style.display.value);
             Rect panelRect = layer.Root.layout;
+            Assert.Greater(panelRect.height, 0f, "The layer does not cover the screen");
             Assert.Greater(brackets.Box.width, 2f * InteractBrackets.Corner, "Brackets with no size");
-            Assert.IsTrue(panelRect.width <= 0f || brackets.Box.Contains(panelRect.center),
+            Assert.IsTrue(brackets.Box.Contains(panelRect.center),
                 $"The brackets {brackets.Box} miss the door at the screen centre {panelRect.center}");
             Assert.IsFalse(brackets.Frame.ClassListContains(InteractBrackets.HoldingClass));
 
@@ -666,6 +682,10 @@ namespace DryRun.Tests
             Assert.IsTrue(layer.Document.rootVisualElement.styleSheets.count > 0, "The layer's style sheet did not load");
             foreach (string name in new[] { "fb-indicators", "fb-ring", "fb-brackets", "fb-corner-tl", "fb-corner-br", "fb-edge" })
                 Assert.IsNotNull(layer.Root.Q(name), "Missing element " + name);
+            yield return null;
+            Rect screen = layer.Document.rootVisualElement.panel.visualTree.layout;
+            Assert.AreEqual(screen.width, layer.Root.layout.width, 1f, "The layer is not as wide as the screen");
+            Assert.AreEqual(screen.height, layer.Root.layout.height, 1f, "The layer is not as tall as the screen");
             layer.Document.rootVisualElement.Query<VisualElement>().ForEach(e =>
                 Assert.AreEqual(PickingMode.Ignore, e.pickingMode, e.name + " takes the pointer"));
 

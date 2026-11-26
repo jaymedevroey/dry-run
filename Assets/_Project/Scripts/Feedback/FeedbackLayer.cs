@@ -51,6 +51,8 @@ namespace DryRun.Feedback
             var style = Resources.Load<StyleSheet>(StyleResource);
             if (style != null) Root.styleSheets.Add(style);
             Root.pickingMode = PickingMode.Ignore;
+            // The document root is a plain flex child of the panel, as tall as its content: make it the whole screen.
+            Fill(Root);
 
             var layer = new VisualElement { name = RootName, pickingMode = PickingMode.Ignore };
             layer.AddToClassList("fb-root");
