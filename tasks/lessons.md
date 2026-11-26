@@ -60,3 +60,8 @@ Rules learned from corrections. Read these at the start of every session.
     good: many real ways in, and a building that beats an unprepared player. At v0.2.0 neither was
     measured, and a blind crowbar run took everything. Rule: every pillar gets an automated check
     (approach classes per target, blind-run cap) and a gate that fails without it.
+20. **Greybox proves rules, not a game (26-11-2026).** Shown the M4 state in the editor, Jayme saw "a few
+    figures and some text" and nothing to test: four milestones of systems had no visible layer.
+    He moved the vertical slice ahead of the meta loop and made L1 the tutorial level. Rule: once the
+    core loop exists, the next milestone makes one level look and sound like the game; no builds go
+    to him for a look before that.

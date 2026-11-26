@@ -14,7 +14,7 @@ Systemic first-person stealth heist. Recon the target, author the plan, execute 
 Click a milestone.
 
 <p><a href="#m0"><img src="docs/roadmap/tile-M0.svg" width="25%" alt="M0 Tech Prototype"></a><a href="#m1"><img src="docs/roadmap/tile-M1.svg" width="25%" alt="M1 First Playable"></a><a href="#m2"><img src="docs/roadmap/tile-M2.svg" width="25%" alt="M2 Infiltration Toolkit"></a><a href="#m3"><img src="docs/roadmap/tile-M3.svg" width="25%" alt="M3 Recon and Planning"></a></p>
-<p><a href="#m4"><img src="docs/roadmap/tile-M4.svg" width="25%" alt="M4 Escalation and Failure"></a><a href="#m5"><img src="docs/roadmap/tile-M5.svg" width="25%" alt="M5 Meta Loop"></a><a href="#m6"><img src="docs/roadmap/tile-M6.svg" width="25%" alt="M6 Vertical Slice"></a><a href="#m7"><img src="docs/roadmap/tile-M7.svg" width="25%" alt="M7 L2 Private Bank"></a></p>
+<p><a href="#m4"><img src="docs/roadmap/tile-M4.svg" width="25%" alt="M4 Escalation and Failure"></a><a href="#m6"><img src="docs/roadmap/tile-M6.svg" width="25%" alt="M6 Vertical Slice"></a><a href="#m5"><img src="docs/roadmap/tile-M5.svg" width="25%" alt="M5 Meta Loop"></a><a href="#m7"><img src="docs/roadmap/tile-M7.svg" width="25%" alt="M7 L2 Private Bank"></a></p>
 <p><a href="#m8"><img src="docs/roadmap/tile-M8.svg" width="25%" alt="M8 L3 Auction House"></a><a href="#m9"><img src="docs/roadmap/tile-M9.svg" width="25%" alt="M9 Alpha"></a><a href="#m10"><img src="docs/roadmap/tile-M10.svg" width="25%" alt="M10 Beta"></a><a href="#m11"><img src="docs/roadmap/tile-M11.svg" width="25%" alt="M11 Release"></a></p>
 
 Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone closes on a signed-off gate build.
@@ -141,30 +141,12 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 
 </details>
 
-<a name="m5"></a>
-<details>
-<summary><b>M5 Meta Loop</b> · Planned · 4.75 d · 7 features</summary>
-
-**Exit:** 20-run economy sim shows no dominant purchase; save and load round-trip  
-**Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M5+Meta+Loop%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M5+Meta+Loop%22) · gate [#6](https://github.com/jaymedevroey/dry-run/issues/6)
-
-| ID | Disc | Feature | Days | Acceptance | Ticket |
-| --- | --- | --- | ---: | --- | --- |
-| M5.01 | DES | Economy model: loot values, fence rate, prices, crew cuts | 0.5 | Tuning table in GDD | [#62](https://github.com/jaymedevroey/dry-run/issues/62) |
-| M5.02 | ENG | Persistence: versioned JSON profile, save and load | 0.5 | Round-trip equality; migration test | [#63](https://github.com/jaymedevroey/dry-run/issues/63) |
-| M5.03 | UI | Hideout hub: mission select, shop, crew, stash (UI Toolkit, greybox) | 1.5 | Controller-free mouse flow | [#64](https://github.com/jaymedevroey/dry-run/issues/64) |
-| M5.04 | ENG | Shop and unlocks: tools, bought intel | 0.5 | Purchases persist | [#65](https://github.com/jaymedevroey/dry-run/issues/65) |
-| M5.05 | ENG | Crew abilities: Driver, Hacker, Lookout, Inside Man | 1 | Each modifies exactly one system | [#66](https://github.com/jaymedevroey/dry-run/issues/66) |
-| M5.06 | DES | Heat: outcome-driven modifiers on later missions | 0.25 | Spec in GDD | [#67](https://github.com/jaymedevroey/dry-run/issues/67) |
-| M5.07 | QA | Economy simulation: scripted 20-run progressions | 0.5 | No purchase in >80% of optimal paths | [#68](https://github.com/jaymedevroey/dry-run/issues/68) |
-
-</details>
-
 <a name="m6"></a>
 <details>
-<summary><b>M6 Vertical Slice</b> · Planned · 12 d · 11 features · gate: Greenlight</summary>
+<summary><b>M6 Vertical Slice</b> · Next · 12.75 d · 12 features · gate: Greenlight</summary>
 
-**Exit:** L1 at ship quality (art, audio, UI) at 60 fps on min spec; production approved  
+**Exit:** L1, the tutorial heist, at ship quality (art, audio, UI) at 60 fps on min spec; production approved  
+**Note:** Starts straight after the M4 gate (Jayme, 26-11-2026). L1, the jeweller, is the tutorial level: small on purpose.  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M6+Vertical+Slice%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M6+Vertical+Slice%22) · gate [#7](https://github.com/jaymedevroey/dry-run/issues/7)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
@@ -176,10 +158,31 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 | M6.05 | ART | Characters: guard and civilian, rig, locomotion blend tree | 1.5 | No foot slide at patrol speed | [#73](https://github.com/jaymedevroey/dry-run/issues/73) |
 | M6.06 | ART | First-person arms and tool animation set | 1 | Every tool has in, loop, out | [#74](https://github.com/jaymedevroey/dry-run/issues/74) |
 | M6.07 | AUD | Audio: mixer, surface footsteps, foley, alarm, ambience, barks | 1.5 | Noise events audible 1:1 | [#75](https://github.com/jaymedevroey/dry-run/issues/75) |
-| M6.08 | UI | UI: style guide, HUD, plan board, hideout final | 1.5 | No IMGUI left | [#76](https://github.com/jaymedevroey/dry-run/issues/76) |
+| M6.08 | UI | UI: style guide, HUD, plan board, day and end screens final | 1.5 | No IMGUI left | [#76](https://github.com/jaymedevroey/dry-run/issues/76) |
 | M6.09 | ENG | VFX and feedback: detection indicators, interaction feedback | 0.5 | Readable without HUD text | [#77](https://github.com/jaymedevroey/dry-run/issues/77) |
 | M6.10 | ENG | Performance pass to budget | 0.5 | 16.6 ms on min spec | [#78](https://github.com/jaymedevroey/dry-run/issues/78) |
 | M6.11 | QA | Slice regression; capture footage | 0.5 | All suites green | [#79](https://github.com/jaymedevroey/dry-run/issues/79) |
+| M6.12 | DES | L1 as the tutorial heist: guided first visit, plan and night | 0.75 | A first-time player completes the loop on L1 without outside help | [#146](https://github.com/jaymedevroey/dry-run/issues/146) |
+
+</details>
+
+<a name="m5"></a>
+<details>
+<summary><b>M5 Meta Loop</b> · Planned · 4.75 d · 7 features</summary>
+
+**Exit:** 20-run economy sim shows no dominant purchase; save and load round-trip  
+**Note:** Moved behind M6 on 26-11-2026: the slice comes first, so the hub, shop and crew screens are built in the slice style.  
+**Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M5+Meta+Loop%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M5+Meta+Loop%22) · gate [#6](https://github.com/jaymedevroey/dry-run/issues/6)
+
+| ID | Disc | Feature | Days | Acceptance | Ticket |
+| --- | --- | --- | ---: | --- | --- |
+| M5.01 | DES | Economy model: loot values, fence rate, prices, crew cuts | 0.5 | Tuning table in GDD | [#62](https://github.com/jaymedevroey/dry-run/issues/62) |
+| M5.02 | ENG | Persistence: versioned JSON profile, save and load | 0.5 | Round-trip equality; migration test | [#63](https://github.com/jaymedevroey/dry-run/issues/63) |
+| M5.03 | UI | Hideout hub: mission select, shop, crew, stash (UI Toolkit, slice style) | 1.5 | Controller-free mouse flow | [#64](https://github.com/jaymedevroey/dry-run/issues/64) |
+| M5.04 | ENG | Shop and unlocks: tools, bought intel | 0.5 | Purchases persist | [#65](https://github.com/jaymedevroey/dry-run/issues/65) |
+| M5.05 | ENG | Crew abilities: Driver, Hacker, Lookout, Inside Man | 1 | Each modifies exactly one system | [#66](https://github.com/jaymedevroey/dry-run/issues/66) |
+| M5.06 | DES | Heat: outcome-driven modifiers on later missions | 0.25 | Spec in GDD | [#67](https://github.com/jaymedevroey/dry-run/issues/67) |
+| M5.07 | QA | Economy simulation: scripted 20-run progressions | 0.5 | No purchase in >80% of optimal paths | [#68](https://github.com/jaymedevroey/dry-run/issues/68) |
 
 </details>
 
@@ -310,7 +313,7 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 
 | Genre | Camera | Players | Engine | Platform | Scope | Release |
 | --- | --- | --- | --- | --- | --- | --- |
-| Systemic stealth heist | First person | 1 | Unity 6000.4 URP | Windows x64 | 3 levels, meta loop | Free demo, itch.io or Steam |
+| Systemic stealth heist | First person | 1 | Unity 6000.4 URP | Windows x64 | 3 levels: the jeweller as tutorial, a bank, an auction house; meta loop | Free demo, itch.io or Steam |
 
 </details>
 
