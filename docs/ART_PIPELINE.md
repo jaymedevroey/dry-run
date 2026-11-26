@@ -27,6 +27,8 @@ $blender = "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
 & $blender --background --factory-startup --python Art\Blender\Batch01_ShowroomFitout\build.py -- --round 1
 # geometry, FBX and metrics only (seconds)
 & $blender --background --factory-startup --python Art\Blender\Batch01_ShowroomFitout\build.py -- --round 1 --no-render
+# batch 2 takes about 3.5 minutes: start it detached and follow round<N>\build.log
+powershell -File Art\Blender\Batch02_Doors\run.ps1 -Arguments "--round 1"
 # one model's views only
 & $blender --background --factory-startup --python Art\Blender\Batch01_ShowroomFitout\build.py -- --round 1 --only SM_Case_Tower_A
 ```
@@ -60,6 +62,9 @@ Unity package maps the slot name to an existing art material:
 | `Fabric_Felt` | `#2E3A4A` | 0 | 0.10 | `M_Fabric_Cloth` |
 | `Galvanised` | `#A7ABAE` | 1 | 0.42 | `M_Galvanised_Shelving` |
 | `Plastic_Dark` | `#2E3033` | 0 | 0.45 | `M_Device` (Plastic); section 4 has no plastic class, the library already has one |
+| `Steel_Painted_Worn` | `#4A4F55`, scuffs `#3A3D41` to `#7C8084` | 0 | 0.38 (worn 0.2) | New variant `M_Steel_Painted_Worn`: SteelPainted with the back-of-house wear mask (kick band, latch-side hand band); added for batch 2 |
+| `Plastic_White` | `#E2E2DC` | 0 | 0.50 | `M_Contact` (Plastic); keypad, door contacts (batch 2) |
+| `Plastic_Green` | `#2E9A4E` | 0 | 0.50 | `M_BreakGlass` (Plastic); emergency door release (batch 2) |
 
 No model in batch 1 needs a unique baked texture: every surface is a tiling class on world-scaled UVs.
 
@@ -84,6 +89,8 @@ Review folder of a round:
 | `set_<view>_day.png`, `set_<view>_night.png` | The batch placed at its builder transforms in the L1 shell under the day key (ART_BIBLE 5.3) and the night key (5.2). One exposure per phase for every view: the day exposure is calibrated once on `set_showroom_day` to the 5.1 band centre, night = day + 2 stops (5.1, 6.1); each view's mean log luminance and whether it is in its 5.1 band are recorded |
 | `*.jpg` | A JPG copy (quality 90, 1920 px) of every PNG |
 | `metrics.json` | Per model: bounds, pivot and placements, triangles and budget, material slots, grid check, builder footprint and match, open edges, framing of each view, image statistics; `integration`: points for the Unity package |
+| `door_<type>_<room>_34.png`, `door_<type>_<room>_close.png` | Batch 2 onward, assembled pieces: one door of each type in a wall stub, both faces (the room on that face in the name) |
+| `door_schedule.png` | Batch 2: plan of both storeys with every door, its swing, type, lock and side, and the schedule table (`Art/Blender/Batch02_Doors/schedule.py`, Python with Pillow, run after the build) |
 | `build.log` | The run |
 
 Cycles on the GPU (OptiX), 96 samples adaptive, OptiX denoiser, 1920 x 1080, ACES 1.3 view transform. Glass passes
@@ -93,12 +100,10 @@ shadow rays (no caustics), so lit cases are not black boxes.
 
 | # | Batch | Content | State |
 | --- | --- | --- | --- |
-| 1 | `Batch01_ShowroomFitout` | Counter cases, island, tower, sales counter, window displays with showcase door, roller grille, consultation table and chairs, front door leaf and frame | Round 2 built (round 1: rework, `docs/art-review/Batch01_ShowroomFitout.md`) |
-| 2 | `Batch02_Doors` | The other 12 door leaves, frames and ironmongery; card readers and maglocks as they sit on the doors | Planned |
+| 1 | `Batch01_ShowroomFitout` | Counter cases, island, tower, sales counter, window displays with showcase door, roller grille, consultation table and chairs, front door leaf and frame | Approved, round 2 (`2f03ad6`; round 1: rework, `docs/art-review/Batch01_ShowroomFitout.md`) |
+| 2 | `Batch02_Doors` | The other 10 doors (staff, consultation, workshop, office, staff room, stair, back, stockroom, strong room, utility) as a door system: 3 leaf types, 3 frame types, 4 ironmongery sets; card readers, maglocks, door contacts, the alarm keypad by the back door and the break-glass units as they sit on and beside the doors; the staff sign | Round 1 built |
 | 3 | `Batch03_BackOfHouse` | Office desk, kitchen counter and kettle, workbench, parts cabinet, stock and strong room shelves, storage racking and crates, lockers, notice board | Planned |
-| 4 | `Batch04_Security` | Keypad, alarm panel, contacts, glass-break detectors, PIR heads, cameras, break-glass units, fuse box, bell box | Planned |
-| 5 | `Batch05_Safe` | Safe body, door, dial, tray stand | Planned |
+| 4 | `Batch04_SecurityFittings` | Security (was batch 4): alarm panel, contacts (front door, roof hatch, basement window), glass-break detectors, PIR heads, cameras, fuse box, bell box; the keypad, the secure-door contacts and the break-glass units are built in batch 2. Fittings (was batch 8): light fittings, exit signs, the security downlight, display LED profiles as emitters | Planned |
+| 5 | `Batch05_SafeLoot` | Safe (was batch 5): safe body, door, dial, tray stand. Loot (was batch 7): trays, watch boxes, gold case, cash box, display watch | Planned |
 | 6 | `Batch06_Architecture` | Shopfront glazing system, skirting and cornice profiles, stairs and handrail, roof hatch, ladder, light-well grate | Planned |
-| 7 | `Batch07_Loot` | Trays, watch boxes, gold case, cash box, display watch | Planned |
-| 8 | `Batch08_Fittings` | Light fittings, exit signs, the security downlight, display LED profiles as emitters | Planned |
-| 9 | `Batch09_Exterior` | Facade, lamp posts, bins, van | Planned |
+| 7 | `Batch07_Exterior` | Facade, lamp posts, bins, van (was batch 9) | Planned |

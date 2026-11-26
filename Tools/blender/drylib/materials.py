@@ -18,6 +18,10 @@ CLASSES = {
     "Fabric_Felt":       dict(albedo="#2E3A4A", metallic=0.0, smooth=0.10, kind="fabric",  unity="M_Fabric_Cloth (variant)"),
     "Galvanised":        dict(albedo="#A7ABAE", metallic=1.0, smooth=0.42, kind="spangle", unity="M_Galvanised_Shelving (variant)"),
     "Plastic_Dark":      dict(albedo="#2E3033", metallic=0.0, smooth=0.45, kind="plain",   unity="M_Device (key Device, Plastic)"),
+    # Added for Batch02_Doors (new keys only: no batch 01 model uses them).
+    "Steel_Painted_Worn": dict(albedo="#4A4F55", metallic=0.0, smooth=0.38, kind="worn",   unity="M_Steel_Painted_Worn (new variant: SteelPainted, back-of-house wear mask)"),
+    "Plastic_White":     dict(albedo="#E2E2DC", metallic=0.0, smooth=0.50, kind="plain",   unity="M_Contact (key Contact, Plastic)"),
+    "Plastic_Green":     dict(albedo="#2E9A4E", metallic=0.0, smooth=0.50, kind="plain",   unity="M_BreakGlass (key BreakGlass, Plastic)"),
 }
 
 GLASS_EDGE = "#B9D6C9"
@@ -31,6 +35,11 @@ SET = {
     "SET_DoorLeaf": dict(albedo="#4A4F55", smooth=0.42, kind="plain"),
     "SET_Backdrop": dict(albedo="#7A7A78", smooth=0.15, kind="plain"),
     "SET_Label":    dict(albedo="#1C1C1C", smooth=0.10, kind="plain"),
+    "SET_PlasterBack": dict(albedo="#C7C2B8", smooth=0.28, kind="plain"),
+    "SET_Vinyl":    dict(albedo="#7A7A72", smooth=0.45, kind="plain"),
+    "SET_Concrete": dict(albedo="#959390", smooth=0.38, kind="plain"),
+    "SET_Prop":     dict(albedo="#8E8C88", smooth=0.30, kind="plain"),
+    "SET_Dark":     dict(albedo="#2A2A2A", smooth=0.20, kind="plain"),
 }
 
 
@@ -112,6 +121,71 @@ def build(name, spec):
         r.color_ramp.elements[1].position = 0.75
         nt.links.new(wave.outputs["Fac"], r.inputs["Fac"])
         nt.links.new(r.outputs["Color"], bsdf.inputs["Base Color"])
+    elif kind == "worn":
+        # Back-of-house paint (ART_BIBLE 1 pillar 4, 4 "edge wear"): satin paint with scuffs that gather where feet,
+        # trolleys and hands touch a door, on object coordinates (model local metres, z up): a kick band below 0.35 m
+        # and a hand band at 0.85 to 1.25 m; lighter primer grey where the paint is worn through, darker grime round it.
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
+        kick = nt.nodes.new("ShaderNodeMapRange")
+        kick.inputs["From Min"].default_value = 0.12
+        kick.inputs["From Max"].default_value = 0.38
+        kick.inputs["To Min"].default_value = 1.0
+        kick.inputs["To Max"].default_value = 0.0
+        nt.links.new(sep.outputs["Z"], kick.inputs["Value"])
+        hand_lo = nt.nodes.new("ShaderNodeMapRange")
+        hand_lo.inputs["From Min"].default_value = 0.8
+        hand_lo.inputs["From Max"].default_value = 0.95
+        nt.links.new(sep.outputs["Z"], hand_lo.inputs["Value"])
+        hand_hi = nt.nodes.new("ShaderNodeMapRange")
+        hand_hi.inputs["From Min"].default_value = 1.25
+        hand_hi.inputs["From Max"].default_value = 1.1
+        nt.links.new(sep.outputs["Z"], hand_hi.inputs["Value"])
+        hand = nt.nodes.new("ShaderNodeMath")
+        hand.operation = "MULTIPLY"
+        nt.links.new(hand_lo.outputs["Result"], hand.inputs[0])
+        nt.links.new(hand_hi.outputs["Result"], hand.inputs[1])
+        latch = nt.nodes.new("ShaderNodeMapRange")     # hands and trolleys mark the latch side, not the hinge
+        latch.inputs["From Min"].default_value = 0.72
+        latch.inputs["From Max"].default_value = 0.95
+        latch.inputs["To Max"].default_value = 0.6
+        nt.links.new(sep.outputs["X"], latch.inputs["Value"])
+        hand_w = nt.nodes.new("ShaderNodeMath")
+        hand_w.operation = "MULTIPLY"
+        nt.links.new(hand.outputs["Value"], hand_w.inputs[0])
+        nt.links.new(latch.outputs["Result"], hand_w.inputs[1])
+        zone = nt.nodes.new("ShaderNodeMath")
+        zone.operation = "MAXIMUM"
+        nt.links.new(kick.outputs["Result"], zone.inputs[0])
+        nt.links.new(hand_w.outputs["Value"], zone.inputs[1])
+        mp = _coords(nt, (1.0, 1.0, 1.0))
+        noise = nt.nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = 18.0
+        noise.inputs["Detail"].default_value = 8.0
+        noise.inputs["Roughness"].default_value = 0.65
+        nt.links.new(mp.outputs["Vector"], noise.inputs["Vector"])
+        mask = nt.nodes.new("ShaderNodeMath")
+        mask.operation = "MULTIPLY"
+        nt.links.new(noise.outputs["Fac"], mask.inputs[0])
+        nt.links.new(zone.outputs["Value"], mask.inputs[1])
+        scuff = nt.nodes.new("ShaderNodeValToRGB")
+        cr = scuff.color_ramp
+        cr.elements[0].position = 0.22
+        cr.elements[0].color = base
+        cr.elements[1].position = 0.42
+        cr.elements[1].color = hex_lin("#3A3D41")
+        e = cr.elements.new(0.5)
+        e.color = hex_lin("#7C8084")
+        nt.links.new(mask.outputs["Value"], scuff.inputs["Fac"])
+        nt.links.new(scuff.outputs["Color"], bsdf.inputs["Base Color"])
+        rough = nt.nodes.new("ShaderNodeMapRange")
+        rough.inputs["From Min"].default_value = 0.25
+        rough.inputs["From Max"].default_value = 0.5
+        rough.inputs["To Min"].default_value = 1.0 - spec["smooth"]
+        rough.inputs["To Max"].default_value = 0.8
+        nt.links.new(mask.outputs["Value"], rough.inputs["Value"])
+        nt.links.new(rough.outputs["Result"], bsdf.inputs["Roughness"])
     elif kind == "brushed":
         mp = _coords(nt, (1.0, 1.0, 400.0))
         noise = nt.nodes.new("ShaderNodeTexNoise")
