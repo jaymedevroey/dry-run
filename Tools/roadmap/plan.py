@@ -70,7 +70,8 @@ MILESTONES = [
              ("QA", "Intel consistency: day observation equals night state", 0.25, "Zero mismatches"),
              ("ENG", "Day preparations carry into the night: unlatched hatch and window, read code", 0.5, "A lock unlatched by day is open at night unless checked at closing"),
          ]),
-    dict(id="M4", name="Escalation and Failure", stage="PRE", status="planned", gate="",
+    dict(id="M4", name="Escalation and Failure", stage="PRE", status="wip", gate="",
+         note="Design and contract in progress on feature/M4-escalation: alert ladder, alarm and lockdown, police stages, outcome model.",
          exit="Alarm at any of 5 probe points is still escapable with a partial take; no blind run takes over 25%",
          features=[
              ("DES", "Alert ladder: Unaware, Suspicious, Search, Alarm, Lockdown, Police 1-3", 0.25, "State chart in GDD"),

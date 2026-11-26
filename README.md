@@ -115,9 +115,10 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 
 <a name="m4"></a>
 <details>
-<summary><b>M4 Escalation and Failure</b> · Planned · 7 d · 15 features</summary>
+<summary><b>M4 Escalation and Failure</b> · In progress · 7 d · 15 features</summary>
 
 **Exit:** Alarm at any of 5 probe points is still escapable with a partial take; no blind run takes over 25%  
+**Note:** Design and contract in progress on feature/M4-escalation: alert ladder, alarm and lockdown, police stages, outcome model.  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M4+Escalation+and+Failure%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M4+Escalation+and+Failure%22) · gate [#5](https://github.com/jaymedevroey/dry-run/issues/5)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
