@@ -71,7 +71,7 @@ MILESTONES = [
              ("ENG", "Day preparations carry into the night: unlatched hatch and window, read code", 0.5, "A lock unlatched by day is open at night unless checked at closing"),
          ]),
     dict(id="M4", name="Escalation and Failure", stage="PRE", status="gate", gate="",
-         note="Gate build v0.4.0: 294 of 294 PlayMode. Measured live: best blind run 2.7% of the take (cap 25%); all five alarm probes get away, three of them with loot. Open: a prepared route played with guard and cameras live (#148). Gate review pending.",
+         note="Gate build v0.4.1: 298 of 298 PlayMode. Measured live: best blind run 2.7% of the take (cap 25%); all five alarm probes get away; prepared route A played from the day visit to a clean getaway with the full take, guard, cameras, panel and police live (#148). Two rule changes from that run wait for sign-off (GDD 13.13 #16 and #17). Routes B and C not played live. Gate review pending.",
          exit="Every alarm probe is escapable and what is in the bag gets out; no blind run takes over 25%; a prepared run takes it all",
          features=[
              ("DES", "Alert ladder: Unaware, Suspicious, Search, Alarm, Lockdown, Police 1-3", 0.25, "State chart in GDD"),
@@ -92,7 +92,7 @@ MILESTONES = [
              ("QA", "Prepared run, everything live: a bot using only scouted intel takes it all clean", 0.75, "One route from the day visit to a clean getaway with guard and cameras on"),
          ]),
     dict(id="M6", name="Vertical Slice", stage="PRE", status="wip", gate="GREENLIGHT",
-         note="L1, the jeweller, is the tutorial level (Jayme, 26-11-2026). Design in progress on feature/M6-slice: art bible, UI style guide, tutorial design, contract and briefs. Art that needs files from outside waits for his yes on the source.",
+         note="L1, the jeweller, is the tutorial level (Jayme, 26-11-2026). On feature/M6-slice: design and contract (art bible, UI style guide, tutorial design, GDD 14, TDD 8e, briefs; PR #150) and the shared hooks (PR #152). Wave 1 in progress: UI Toolkit screens, lighting and post, feedback, synthesised audio, procedural materials, tutorial guidance. Characters, arms, photographic textures and recorded audio wait for his yes on the outside source.",
          exit="L1, the tutorial heist, at ship quality (art, audio, UI) at 60 fps on min spec; production approved",
          features=[
              ("ART", "Art bible: references, palette, material and lighting keys, metrics", 0.5, "Signed off before asset work"),
@@ -180,7 +180,7 @@ MILESTONES = [
          ]),
 ]
 
-LATEST_BUILD = ("v0.4.0", "M4 Escalation and Failure gate build")
+LATEST_BUILD = ("v0.4.1", "M4 Escalation and Failure gate build, prepared run verified")
 
 PILLARS = [
     ("Your plan, not ours", "No scripted solutions. A plan is valid if the simulation allows it."),

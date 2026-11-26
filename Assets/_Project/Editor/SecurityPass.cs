@@ -107,7 +107,7 @@ namespace DryRun.EditorTools
                     GameObject watch = Box("display watch", level.Find("Loot"), V(7.65f, BedTop, 0.4f), V(7.95f, BedTop + 0.08f, 0.6f), gold, true, false);
                     var loot = watch.AddComponent<Loot>();
                     loot.label = "display watch";
-            loot.load = JewellerBuilder.PieceLoad;
+                    loot.load = JewellerBuilder.PieceLoad;
                     loot.value = DisplayWatchValue;
                     if (state != null) state.lootTotal += DisplayWatchValue;
                     Showcased[watch] = showcase;
