@@ -1,7 +1,7 @@
 # Handoff
 
 For a session that starts cold on this project, also a scheduled one. Keep this file true: update it at every state
-change, together with the README. Last update: 26-11-2026 12:10 (Europe/Brussels, the PC clock).
+change, together with the README. Last update: 26-11-2026 13:35 (Europe/Brussels, the PC clock).
 
 ## 1. Is someone working? Check before touching anything
 
@@ -37,9 +37,9 @@ while a Unity process has it open; remove the worktree when no process uses it.
 | Measured at the M4 gate | GDD 13.14: best blind run 2.7% of the take with everything live; all five alarm probes get away, four with loot; prepared route A played from the day visit to a clean getaway with the full 55,000, guard, cameras, panel and police live (`PreparedRunTests`, #148, PR #151) |
 | Open from M4 | Routes B and C not played live from the day visit (TDD 10). #43 CI needs Jayme's secrets. Two rule changes from #148 wait for his sign-off (section 5) |
 | Order | M6 Vertical Slice now, then M5 (Jayme, 26-11-2026). L1, the jeweller, is the tutorial level |
-| M6 integration branch | `feature/M6-slice`, checked out in `dry-run-wt\m6-slice` (the integrator's worktree: merges, level rebuild, full suite). It holds `main` with v0.4.1's game code, the design and contract (PR #150), the shared hooks (PR #152) and three wave 1 packages, each measured on the rebuilt level after its merge: ui (PR #155) 328 of 330, the two red are the rebuild order defect; materials (PR #156) 341 of 341; lighting (PR #158) 348 of 351, three integration failures (next steps 1a). Not green, so nothing of wave 1 is done yet (lesson 13). Per-merge results: `dry-run-wt\m6-slice\Builds\integ\summary.txt` and the folder per merge beside it (not in git) |
+| M6 integration branch | `feature/M6-slice`, checked out in `dry-run-wt\m6-slice` (the integrator's worktree: merges, level rebuild, full suite). It holds `main` with v0.4.1's game code, the design and contract (PR #150), the shared hooks (PR #152) and three wave 1 packages, each measured on the rebuilt level after its merge: ui (PR #155) 328 of 330, the two red are the rebuild order defect; materials (PR #156) 341 of 341; lighting (PR #158) 348 of 351; then the lighting integration (PR #159) and the determinism fix (PR #160): 357 of 357 on two consecutive rebuilds at 721ec8f with identical guard laps (26-11 13:30). Green; the rebuilt scene stays uncommitted in the worktree until the six are in. Per-merge results: `dry-run-wt\m6-slice\Builds\integ\summary.txt` and the folder per merge beside it (not in git) |
 | M6 design | `docs/ART_BIBLE.md`, `docs/UI_STYLE_GUIDE.md`, `docs/TUTORIAL_L1.md`, GDD 14, TDD 8e (contract: packages, file ownership, hot files, interfaces, merge order), briefs `docs/briefs/M6-*.md`. All on `feature/M6-slice`, not yet on `main` |
-| In flight | See `Builds\session.lock` and the open pull requests. Two Opus agents, started 26-11-2026 12:10, each from the brief on its branch: `dry-run-wt\m6-determinism` on `feature/M6-determinism` (`docs/briefs/M6-determinism.md`; the first agent's measurements are in its `Builds\det`) and `dry-run-wt\m6-lighting` on `feature/M6-lighting-integration` (`docs/briefs/M6-lighting-integration.md`). Open, mergeable and waiting in the contract order: audio #153, feedback #154, tutorial #157 |
+| In flight (26-11 13:35) | Jayme stopped scheduled run 01QMf1Pc at 13:30 and works from an interactive chat session, which holds `Builds\session.lock`. One Opus agent started from that chat as integrator in `dry-run-wt\m6-slice`: it merges audio #153, feedback #154 and tutorial #157 in the contract order by the procedure of next steps 1 |
 
 A worktree with changes, no open PR and nothing working (section 1) means its agent died with its session: start a new
 Opus agent on the same worktree from the same brief, telling it to keep what compiles. Agents push work in progress to
@@ -52,7 +52,8 @@ The full PlayMode suite takes about 2.5 minutes.
 
 ## 4. Next steps
 
-1. M6 wave 1 (TDD 8e.1, 8e.9). Merged into `feature/M6-slice`: ui, materials, lighting. The branch must be green
+1. M6 wave 1 (TDD 8e.1, 8e.9). Merged into `feature/M6-slice`: ui, materials, lighting. Steps a and b are done
+   (PR #159, PR #160; 357 of 357 twice on 26-11 13:30): continue at audio #153. The branch must be green
    before the next package goes in (lesson 13), so first:
    a. the lighting integration PR from `feature/M6-lighting-integration`: `LightingTests.Exposure_Is_Keyed_Per_Phase`
       (the lights were keyed on greybox, the art materials are darker) and the beam cone material failing
@@ -72,7 +73,8 @@ The full PlayMode suite takes about 2.5 minutes.
 3. M6 wave 3: `docs/briefs/M6-qa.md` (M6.11): slice suite, footage, gate build preparation. Look at snapshots and
    smoke frames yourself before calling anything done (lesson 5). The slice is not at gate while art and audio are
    in-repo placeholders: say so plainly (lesson 2, rule 5).
-4. When Jayme says yes to the outside art source (section 5): the four parked packages of
+4. Art: Jayme said no to outside assets on 26-11-2026 (section 5). The game's own assets are made in Blender; the
+   pipeline and its packages are designed with him first. Superseded, kept for its acceptance checks:
    `docs/briefs/M6-art-parked.md`.
 5. Routes B and C played live from the day visit (TDD 10), then M5 Meta Loop after the slice.
 
@@ -85,7 +87,7 @@ feature issues, comment on its gate issue; remove worktrees and merged branches.
 
 | Item | What he has to do or decide |
 | --- | --- |
-| M6 art source | Proposed to him on 26-11-2026: CC0 material from Poly Haven, ambientCG, Kenney and Quaternius plus what is built in Unity, nothing paid. Waiting for his yes; nothing is downloaded or bought before it. The exact file list per source is in `docs/briefs/M6-art-parked.md` and `docs/ART_BIBLE.md` 10 (on `feature/M6-slice`). Not covered by those four sources at all: first-person arms, a safe model, grounded (not stylised) characters, recorded foley and ambience, any voice. Until then art and audio stay in-repo placeholders (procedural textures, box props, capsule characters, synthesised sound) |
+| M6 art source (decided, nothing to wait for) | Jayme, 26-11-2026: no downloaded assets, free or paid. The game's own assets are made in Blender (5.2 is installed under `C:\Program Files\Blender Foundation`). Animation and audio assets come later, by his word. The outside-file lists in `docs/briefs/M6-art-parked.md` 2 and `docs/ART_BIBLE.md` 9.1 are rejected. Until the Blender assets exist, art and audio stay in-repo placeholders |
 | GDD 13.13 #16 and #17 | Two rules changed in #148 because no prepared route could be played clean without them: the night guard no longer opens an exterior (alarmed) door on his round, only in a chase; every L1 piece is an eighth of a bag, so the full take is one bag. Built on unless he objects |
 | GDD 14.9 | Twenty-seven M6 look, UI, audio, tutorial and tech decisions with the rejected alternative, built on unless he objects. Among them: fonts Inter and Roboto Mono copied from the Unity install; the plan board as an architect's print; the awareness bar replaced by directional indicators; Oskar, the fence, speaks the tutorial guidance as text |
 | GDD 13.13 #1 to #15 | Fifteen M4 design decisions, built on unless he objects |
