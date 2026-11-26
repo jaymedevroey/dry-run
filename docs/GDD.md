@@ -523,3 +523,129 @@ player who runs at first notice leaves with nothing.
 | A prepared route played from the day visit to a clean getaway with guard and cameras live | The routes are proven in the solver and with staged tests only; lifting the guard's card while he walks may be too hard (#148) |
 | A bolder blind player who hides instead of fleeing | The live cap holds for a timid bot only |
 | Every affordable loadout | Representative ones were run |
+
+## 14. Vertical slice (M6)
+
+Proposal for M6, designed in M6.01 (#69) and the design halves of M6.04, M6.08, M6.09, M6.10 and M6.12 (#72, #76, #77,
+#78, #146). Detail lives in `docs/ART_BIBLE.md`, `docs/UI_STYLE_GUIDE.md` and `docs/TUTORIAL_L1.md`; the technical
+contract in TDD 8e. M6 changes no gameplay rule of sections 2 to 13: every number there stands. Decisions that needed
+a judgement are in 14.9.
+
+### 14.1 Goal and quality bar
+
+| | |
+| --- | --- |
+| Exit (gate #7) | L1 at ship quality (art, audio, UI) at 60 fps on min spec; production approved |
+| Why now | The owner saw M4 as "a few figures and some text" (lesson 20) and the plan board as placeholder slop (lesson 19). The slice makes one level look, sound and read like the game |
+| Reachable in the repository | Lighting, post, UI, feedback, the tutorial, performance; coherent procedural materials and synthesised audio |
+| Waits for outside files (owner's yes, HANDOFF 5) | Photographic textures, organic props, characters and animation, first-person arms, natural audio and voice (ART_BIBLE 10) |
+| Quality labels | Every asset is tagged `final`, `in-repo placeholder` or `greybox` in the slice report; nothing in-repo is presented as final art (rule 5) |
+
+### 14.2 Look
+
+| Topic | Decision (ART_BIBLE section) |
+| --- | --- |
+| Pillars | A real building; the light is the security; quiet before it goes wrong; day sells the night; honest placeholders (1) |
+| Night | Dark shop lit by practicals that a real closed jeweller has: one security downlight over the display island, exit signs, standby LEDs, the keypad LED; street lamps and an alley flood outside; torch and camera beams are the key lights (5.2) |
+| Day | Overcast street, warm showroom downlights, cool fluorescent back of house; stockroom, strong room and basement dark (5.3) |
+| Exposure | Fixed per phase; night +1.5 stops over a physical ratio (day for night) so a dark room still shows its walls (5.1) |
+| Grade | ACES, cool shadows and warm practicals at night, low saturation, no motion blur, no depth of field (6) |
+| Materials | One URP Lit material per surface class and zone, procedural textures on world-scaled UVs in the repository (4, 9) |
+
+### 14.3 UI
+
+| Topic | Decision (UI_STYLE_GUIDE section) |
+| --- | --- |
+| Technology | UI Toolkit only; no IMGUI left (1) |
+| Type | Inter and Roboto Mono, the fonts shipped with the Unity editor (2) |
+| Colour | Dark ink panels, paper text, brass for action and selection, red only for the loud alarm and danger, amber for warnings (3) |
+| HUD | Corners and the centre only: room, status, prompt and hold bar, banners, toasts, slot strip. The awareness bar leaves the HUD (14.4) (6.1, 6.2) |
+| Plan board | An architect's floor plan print in four inks on drafting paper: structure in ink, security in red, access in blue, value in ochre, the player's route in marker (6.4) |
+| New screens | Pause with three options (guidance, volume, mouse sensitivity); the end screen gains buttons for retry and plan board (6.6, 6.7) |
+| Signals | Never colour alone: shape, word or position as well; contrast >= 4.5:1 for text (8) |
+
+### 14.4 Feedback: readable without HUD text (M6.09)
+
+Acceptance of #77. Every state the player must react to has a non-text signal; silence stays silent.
+
+| State | Diegetic signal | Overlay signal (feedback layer) | Text (HUD) |
+| --- | --- | --- | --- |
+| A watcher's meter rising | Camera beam red on line of sight (M1); guard turns his torch | Chevron at the watcher's bearing, filling with the meter | none |
+| Guard Investigate | Walks off his route at 2.2 m/s | Chevron outlined amber | none |
+| Guard Search | Faster walk, room-by-room | Chevron filled amber | none |
+| Chase or meter 1.0 | Running guard | Chevron filled red, pulsing 2 Hz | none |
+| Noise the player made | The sound itself (audio) | Ring under the crosshair, size by radius | Hold line "Heard within N m" (existing) |
+| Focused interactable | none | Corner brackets on its screen bounds | Prompt |
+| Entry delay | Keypad beep, LED blink | none | "The keypad is beeping" |
+| Loud alarm | Siren, bell box strobe | Edge pulse | ALARM banner |
+| Silent alarm | none | none | none |
+| Police on scene | Blue light, engine, officers | none | none |
+
+No icons over heads (tone), no outline shader on interactables (it would need a renderer feature on the shared URP
+asset and per-material changes).
+
+### 14.5 Audio in the repository (part of M6.07)
+
+| Rule | Value |
+| --- | --- |
+| Audible 1:1 | Every `Noise` event plays exactly one sound at its position, audible to the player out to the event's radius and silent beyond it (linear roll-off to zero at the radius). What the player hears is what a guard could hear |
+| Sources | Footsteps by floor surface and stance, doors, every tool, glass, the keypad beep, the siren, NPC footsteps (the guard is located by ear), street and building ambience per phase |
+| Placeholders | Synthesised in the editor, deterministic, labelled `in-repo placeholder`; replaced by outside files when allowed |
+| Mixing | Code-side buses (master, SFX, ambience, UI) with the master on `GameOptions.MasterVolume`; an `AudioMixer` asset with snapshots comes with the outside files |
+| Music | None at night (Rififi rule); none in M6 at all |
+
+### 14.6 Tutorial (M6.12)
+
+L1 is the guided first heist. Oskar, the fence, in a car across the street on an earpiece call, gives short lines that
+come from a rule table over world state and intel: each waits for the player to stall, falls silent once its goal is
+met and may name only what the player has learned or what Oskar can see from the car. Route A (code) is taught, route C
+(power) is the fallback, both subject to #148. Acceptance: a bot that acts only on what the guidance shows completes
+the loop clean; an expert player sees at most one line per phase. Full design: `docs/TUTORIAL_L1.md`.
+
+### 14.7 Performance (M6.10)
+
+Budgets in TDD 7. Measured in a capture mode of the built player at fixed stand points per room, both phases, on this
+PC, with a weaker-than-min-spec GPU proxy (the PC's integrated GPU) for the GPU side (TDD 8e.8). The Planning phase
+does not render the world behind the opaque board.
+
+### 14.8 Changes against earlier sections
+
+| Section | Was | Now |
+| --- | --- | --- |
+| 4 Perception, "Tell" | Torch cone equals view cone; beam red on LOS | Same, plus the feedback layer's indicators (14.4) |
+| 12, HUD lines | "Learned" line 3 s, visit outcome 4 s | Unchanged; drawn by UI Toolkit |
+| 13.2 Silent | No player cue | Unchanged, now also checked on the feedback and guidance layers |
+| HUD awareness bar ("SEEN") | Centre-top meter | Removed; replaced by directional indicators |
+| L1 night ambient | Flat 0.30, 0.32, 0.40 | Flat `#1A2030` plus practical lights; visual only, perception unchanged (`Sight` does not read light) |
+
+### 14.9 For sign-off
+
+| # | Decision | Rejected alternative |
+| --- | --- | --- |
+| 1 | ACES tonemapping | Neutral (flatter highlights, weaker practicals) |
+| 2 | Fixed exposure per phase, night +1.5 stops over the physical ratio | Physically scaled night (unplayably dark); automatic exposure (URP has none; a custom one pumps under a torch) |
+| 3 | Adaptive probe volumes with Day and Night scenarios, no lightmaps | Lightmaps (generated scene, UV risk); realtime only (flat bounce) |
+| 4 | SMAA High | TAA (ghosting on grilles and beams); MSAA 4x (cost with Forward+ and transparency on min spec) |
+| 5 | Motion blur, depth of field, chromatic aberration, lens distortion off | Cinematic defaults (hurt reading and comfort) |
+| 6 | One security downlight left on in the showroom at night | Fully dark shop (real jewellers leave one on for patrols; it also makes the window read) |
+| 7 | Night ambient lowered to `#1A2030`, practical lights added | The current flat bright night ambient |
+| 8 | Door frames with 30 mm stops overlapping the leaf (light seal), built with the lighting pass | Leaf gaps left (TDD 10 debt) |
+| 9 | Procedural textures on world-scaled box meshes now | Waiting for outside textures; a triplanar Shader Graph (text-authored graph risk, three samples per map) |
+| 10 | Inter and Roboto Mono from the Unity install | Unity's legacy runtime font; downloading a display face |
+| 11 | Plan board as an architect's print in four inks on paper | The glowing blue blueprint (rejected by the owner); a corkboard with string (cliche) |
+| 12 | Brass as the action and selection colour; no green carries meaning | Green for entries and OK (unreadable next to red under deuteranopia) |
+| 13 | HUD awareness bar removed; directional chevrons on a feedback layer | Keeping the centre meter (no direction); icons over NPC heads (tone) |
+| 14 | Corner brackets on the focused interactable | Outline shader (renderer feature on the shared URP asset) |
+| 15 | Each package draws its own UI layer with shared tokens and panel settings | One HUD document owned by the UI package (serialises the packages) |
+| 16 | Code-side audio buses in M6; an AudioMixer asset with the outside audio | Creating the mixer through internal editor API by reflection |
+| 17 | Synthesised placeholder audio now | Silence until outside files arrive |
+| 18 | "Audible 1:1": linear roll-off to zero at the noise radius | Realistic logarithmic roll-off (audible beyond the radius a guard hears, misleading) |
+| 19 | NPC footsteps are audible | Silent NPCs (no way to locate the guard by ear) |
+| 20 | Oskar, the fence in a car across the street, speaks the guidance | A narrator outside the fiction; tutorial cards; the player's notebook (needs FP arms) |
+| 21 | Teach route A, fall back to route C, do not teach route B | Teach all three (B needs the card lift, the hardest act) |
+| 22 | Guidance waits for a stall and goes silent once a goal is met | An always-on objective list (a scripted solution in all but name) |
+| 23 | Pause with `Time.timeScale = 0` and three options | No pause (simulation purity); a full options menu (later milestone) |
+| 24 | The Planning phase disables the world camera | Rendering the night scene behind an opaque board |
+| 25 | GPU budget checked on the PC's integrated GPU as a weaker-than-min-spec proxy, CPU budget scaled from the measured main thread | Measuring only on the RTX 4090 (says nothing about min spec) |
+| 26 | A contract-stubs step lands the shared hooks before the packages start | Packages editing the hot files in parallel |
+| 27 | A "Staff only" sign on the staff door | Unsigned staff door (real shops sign it; it teaches the zone) |
