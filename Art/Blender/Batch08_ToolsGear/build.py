@@ -256,14 +256,16 @@ DETAIL = {
 }
 
 
-def detail(scene, t, out, log, cove, lights, name=None, empty=None, direction=None, dist=0.30):
+def detail(scene, t, out, log, cove, lights, name=None, empty=None, direction=None, dist=0.30, lift=None):
     emp, state, dvec, _ = DETAIL[t.tag]
     emp = empty or emp
     dvec = Vector(direction or dvec).normalized()
     pose(t, state)
     studio_place(t)
     p = world_point(t, emp)
-    if t.tag == "Drill":
+    if lift is not None:
+        p = p + Vector((0, 0, lift))
+    elif t.tag == "Drill":
         p = p + Vector((0, 0, 0.050))
     loc = p + dvec * dist
     cam = R.camera(scene, "Cam", loc, p, fov=DETAIL_FOV)
@@ -980,7 +982,7 @@ def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     round_no = int(argv[argv.index("--round") + 1]) if "--round" in argv else 1
     no_render = "--no-render" in argv
-    only = argv[argv.index("--only") + 1] if "--only" in argv else None
+    only = set(argv[argv.index("--only") + 1].split(",")) if "--only" in argv else None
     sets_only = "--sets-only" in argv
     studio_only = "--studio-only" in argv
     use_only = argv[argv.index("--use") + 1].split(",") if "--use" in argv else None
@@ -1045,7 +1047,7 @@ def main():
         studio_coll, cove, lights = RV.studio(scene, materials)
         R.world(scene, "#9A9A9A", 0.35)
         if not sets_only:
-            sel = [t for t in tools if only is None or t.name == only]
+            sel = [t for t in tools if only is None or t.name in only]
             for t in sel:
                 show(tools, [t])
                 v = {}
@@ -1069,6 +1071,11 @@ def main():
                 if t.tag == "Crowbar":
                     v["detail_claw"] = detail(scene, t, out, log, cove, lights, name=t.name + "_detail_claw",
                                               empty="Use_Point_Claw", direction=(-0.55, 0.55, 0.62))
+                if t.tag == "Drill":
+                    v["detail_chuck"] = detail(scene, t, out, log, cove, lights, name=t.name + "_detail_chuck",
+                                               direction=(0.55, 0.75, -0.40), dist=0.20, lift=0.086)
+                    v["detail_base"] = detail(scene, t, out, log, cove, lights, name=t.name + "_detail_base",
+                                              empty="Mount_Point", direction=(0.75, 0.25, 0.75), dist=0.40, lift=0.03)
                 if t.tag == "Drill":
                     v["detail_controls"] = detail(scene, t, out, log, cove, lights, name=t.name + "_detail_controls",
                                                   empty="Grip_R", direction=(0.9, -0.3, 0.3), dist=0.45)

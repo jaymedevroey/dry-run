@@ -389,8 +389,19 @@ def add_wear(m, profile):
     n2.inputs["Scale"].default_value = 900.0
     n2.inputs["Detail"].default_value = 3.0
     nt.links.new(tc.outputs["Object"], n2.inputs["Vector"])
-    # chips: the mask (R) lowers the threshold the noise has to clear, so heavy wear opens wide patches
-    chips = _map(nt, _math(nt, "ADD", n1.outputs["Fac"], _math(nt, "MULTIPLY", R, 0.62)), 0.98, 1.04)
+    # chips: the mask (R) lowers the threshold the noise has to clear, so heavy wear opens wide patches; on the review
+    # renders a bevel-normal edge mask keeps most of them on the arrises (Unity: the curvature map does this)
+    bev = nt.nodes.new("ShaderNodeBevel")
+    bev.samples = 6
+    bev.inputs["Radius"].default_value = 0.005
+    geo_ = nt.nodes.new("ShaderNodeNewGeometry")
+    dot = nt.nodes.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    nt.links.new(bev.outputs["Normal"], dot.inputs[0])
+    nt.links.new(geo_.outputs["Normal"], dot.inputs[1])
+    edge = _map(nt, dot.outputs["Value"], 0.9995, 0.975)
+    zone = _math(nt, "MULTIPLY", R, _math(nt, "ADD", 0.30, _math(nt, "MULTIPLY", edge, 0.70)))
+    chips = _map(nt, _math(nt, "ADD", n1.outputs["Fac"], _math(nt, "MULTIPLY", zone, 0.85)), 0.96, 1.02)
     dust = _math(nt, "MULTIPLY", Bc, _map(nt, n2.outputs["Fac"], 0.35, 0.65), clamp=True)
     base = _input_value(nt, bsdf.inputs["Base Color"])
     rough = _input_value(nt, bsdf.inputs["Roughness"])

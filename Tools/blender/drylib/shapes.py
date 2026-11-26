@@ -349,7 +349,7 @@ def shell(m, grid, thickness, slot, closed_u=False, inner_slot=None, rim_slot=No
 
 # ---------------------------------------------------------------- round 2 of Batch08 (added)
 
-def boolean(m, build_solid, build_cutter, op="DIFFERENCE"):
+def boolean(m, build_solid, build_cutter, op="DIFFERENCE", weld=4e-5):
     """Build a solid and a cutter in two scratch models (identity frame), apply Blender's exact boolean, and add the
     result to m in its current frame. Faces cut by the cutter take the cutter's slot (that is how a ground slot or a
     stamped mark gets its own material)."""
@@ -385,7 +385,8 @@ def boolean(m, build_solid, build_cutter, op="DIFFERENCE"):
     bm2.from_mesh(oa.data)
     # exact booleans leave slivers where cut walls meet existing edges: weld and collapse below 40 microns
     bmesh.ops.remove_doubles(bm2, verts=list(bm2.verts), dist=2e-6)
-    bmesh.ops.dissolve_degenerate(bm2, edges=list(bm2.edges), dist=4e-5)
+    bmesh.ops.dissolve_degenerate(bm2, edges=list(bm2.edges), dist=weld)
+    bmesh.ops.dissolve_degenerate(bm2, edges=list(bm2.edges), dist=weld)
     bm2.verts.ensure_lookup_table()
     bm2.verts.index_update()
     M = m.stack[-1]

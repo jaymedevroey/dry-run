@@ -4,48 +4,72 @@ import math
 
 from mathutils import Matrix, Vector
 
-from common import (AB, AC, CI, GL, NW, PD, PM, PW, RG, S, SS, TS, TSD, Tool, basis, rot)
+import common as C
+from common import (AB, AC, CI, GL, NW, PD, PM, PTBW, PW, RG, S, SS, TS, TSD, Tool, basis, rot)
 
 # DIN 338 jobber drills: diameter -> (overall length, flute length), metres
 DIN338 = {0.006: (0.093, 0.057), 0.008: (0.117, 0.075), 0.010: (0.133, 0.087), 0.013: (0.151, 0.101)}
 
 
-def bit(m, d, at, slot_flute=TSD, slot_tip=TS, nu=16):
-    """A carbide-tipped twist drill along local -z from z = 0 (shank end) to the point; two flutes, 30 degree helix,
-    118 degree point, brazed carbide plate at the tip. `at` places the shank end."""
+def twist_r(R, phi):
+    """Radius of a jobber twist drill section at angle phi (degrees, 0..360): two lands, each a 10 degree margin at
+    full diameter then body clearance 3 % under it, and two flutes dipping to an 18 % core (web)."""
+    a = phi % 180.0
+    if a <= 10.0:
+        return R
+    if a <= 78.0:
+        return R * 0.965
+    u = (a - 78.0) / 102.0                      # across the flute: steep cutting face first, a long heel after
+    g = 1.0 - math.sin(math.pi * min(1.0, u ** 0.8)) ** 0.85
+    return R * (0.18 + (0.965 - 0.18) * g) if u < 0.97 else R * (0.18 + (1.0 - 0.18) * g)
+
+
+TWIST_PHI = [0, 10, 40, 78, 94, 116, 140, 164]       # 16 round the section
+
+
+def bit(m, d, at, slot_flute=TSD, slot_tip=TS, rings_per_pitch=18, etch=None, flat_slot=TS):
+    """A DIN 338 jobber twist drill along local -z from z = 0 (shank end) to the point: shank, two flutes round an
+    18 % web with 10 degree margins, 30 degree helix, 118 degree point with its two lips; the point is the brazed
+    carbide (lighter: Stainless_Brushed on the Tool_Steel_Dark flutes). etch: size marking sunk into the shank."""
     L, F = DIN338[d]
     R = d / 2
-    k = math.tan(math.radians(30)) / R          # helix: twist per metre
+    k = math.tan(math.radians(30)) / R          # helix twist per metre along the axis
+    pitch = 2 * math.pi / k
     m.push(at)
     shank = L - F
-    S.lathe(m, [(0.0, -shank), (R, -shank), (R, -0.0005), (R - 0.0004, 0.0), (0.0, 0.0)], slot_flute, segs=nu)
-    rows = max(10, int(F / 0.0038))
+    phis = TWIST_PHI + [p + 180 for p in TWIST_PHI]
+    nu = len(phis)
 
-    def section(phi):
-        c = math.cos(2 * phi)
-        s = min(1.0, max(0.0, (c + 0.35) / 0.7))
-        s = s * s * (3 - 2 * s)
-        return R * (0.50 + 0.50 * s)
+    def shank_solid(mm_):
+        S.lathe(mm_, [(0.0, -shank - 0.0015), (R * 0.985, -shank - 0.0015), (R, -shank + 0.001), (R, -0.0005),
+                      (R - 0.0004, 0.0), (0.0, 0.0)], slot_flute, segs=nu)
+
+    if etch:
+        def cut(mm_):
+            S.text(mm_, etch, min(0.0022, R * 0.75), flat_slot, depth=0.0006, resolution=3,
+                   at=S.frame((R - 0.0003, 0.0, -shank * 0.45), (0, 0, -1), (0, 1, 0)))
+        S.boolean(m, shank_solid, cut, weld=2e-4)
+    else:
+        shank_solid(m)
+    rows = max(12, int(round(F / (pitch / rings_per_pitch))))
+    zp = R / math.tan(math.radians(59))          # point length (118 degrees included)
 
     def point(i, kk):
         if i <= rows:
             z = -shank - F * i / rows
             scale = 1.0
         else:
-            j = i - rows                       # 2 rings of the 118 degree point, then the apex
-            z = -shank - F - (R / math.tan(math.radians(59))) * j / 3
+            j = i - rows
+            z = -shank - F - zp * j / 3
             scale = 1 - j / 3
-        phi = -2 * math.pi * kk / nu      # clockwise seen from above: the rings run down -z
-        r = section(phi) * scale
-        tw = phi + k * (-z - shank)
+        phi = -phis[kk]                       # clockwise seen from above: rings run down -z
+        r = twist_r(R, -phi) * scale
+        tw = math.radians(phi) + k * (-z - shank)
         return Vector((r * math.cos(tw), r * math.sin(tw), z))
 
-    S.tube(m, point, nu, rows + 3, slot_flute, slot_fn=lambda i, kk: slot_tip if i >= rows - 1 else slot_flute,
-           cap_slots=(slot_flute, slot_tip), apex=(None, (0.0, 0.0, -shank - F - R / math.tan(math.radians(59)))))
-    zt = -shank - F - R / math.tan(math.radians(59))
-    Rp = R + 0.0003
-    insert = [(0.0, zt), (Rp, zt + Rp * 0.6), (Rp, zt + 0.0065), (-Rp, zt + 0.0065), (-Rp, zt + Rp * 0.6)]
-    S.plate(m, insert, -0.0009, 0.0009, slot_tip, at=S.frame((0, 0, 0), (1, 0, 0), (0, 0, 1)), chamfer=0.0002)
+    lip_rows = rows - max(1, int(round(0.004 / (F / rows))))
+    S.tube(m, point, nu, rows + 3, slot_flute, slot_fn=lambda i, kk: slot_tip if i >= lip_rows else slot_flute,
+           caps=(True, True), cap_slots=(slot_flute, slot_tip), apex=(None, (0.0, 0.0, -shank - F - zp)))
     m.pop()
     return L
 
@@ -60,132 +84,160 @@ def drill():
         dict(what="overall height and length", ref_m=None, source="estimate: Milwaukee M18 FMDP class, length 350 mm, "
              "13 kg (Screwfix); height not published", key="overall", estimate=True),
     ]
-    t = Tool("SM_Tool_Drill_Mag_A", "Drill", "Safe drill: 18 V cordless magnetic core drill with a permanent-magnet "
-             "base (holds on the safe's steel door), rack-and-pinion feed, keyed 13 mm chuck on a 19 mm Weldon adaptor, "
-             "carbide-tipped 8 mm bit, slide-on battery pack. GDD 8 drill: 3 slots, tier 3 safe 45 s, 10 m continuous", ref)
+    t = Tool("SM_Tool_Drill_Mag_A", "Drill", "Safe drill: 18 V cordless magnetic drill with a permanent-magnet "
+             "base (holds on the safe's steel door), rack-and-pinion feed, cast gearbox with a two-speed selector, "
+             "vented motor, keyed 13 mm chuck, carbide-tipped 8 mm twist drill, slide-on battery pack; a working "
+             "crew's machine: chipped base paint, ground pole faces, swarf in the corners. GDD 8 drill: 3 slots, "
+             "tier 3 safe 45 s, 10 m continuous", ref)
     # ---- magnet base (root frame: origin on the bit axis in the contact plane; spindle along -z)
-    base = t.part("Base", note="permanent-magnet base: two pole shoes, non-magnetic separator, painted housing")
+    base = t.part("Base", note="permanent-magnet base: two ground pole shoes, non-magnetic separator, painted housing")
     y0, y1 = -0.235, -0.040
-    base.box((-0.035, y0, 0.0), (-0.0015, y1, 0.010), TSD, bevel=0.0006)
-    base.box((0.0015, y0, 0.0), (0.035, y1, 0.010), TSD, bevel=0.0006)
+    base.box((-0.035, y0, 0.0), (-0.0015, y1, 0.010), TS, bevel=0.0006, faces={"+z": TSD, "-x": TSD, "+x": TSD, "-y": TSD, "+y": TSD})
+    base.box((0.0015, y0, 0.0), (0.035, y1, 0.010), TS, bevel=0.0006, faces={"+z": TSD, "-x": TSD, "+x": TSD, "-y": TSD, "+y": TSD})
     base.box((-0.0015, y0 + 0.001, 0.0008), (0.0015, y1 - 0.001, 0.010), PD)
-    S.plate(base, S.rounded_rect(0.070, y1 - y0, 0.006, seg=3, cy=(y0 + y1) / 2), 0.010, 0.058, PM, chamfer=0.002, seg=1)
+    S.plate(base, S.rounded_rect(0.070, y1 - y0, 0.006, seg=3, cy=(y0 + y1) / 2), 0.010, 0.058, PTBW, chamfer=0.002, seg=1)
     for x, nx in ((0.035, 1), (-0.035, -1)):
-        for y in (-0.215, -0.065):
-            S.cap_screw(base, S.frame((x, y, 0.040), (0, nx, 0), (0, 0, 1)), 0.005, TSD)
+        S.cap_screw(base, S.frame((x, -0.065, 0.040), (0, nx, 0), (0, 0, 1)), 0.005, TSD)
     S.sweep(base, [(0.0, y0 + 0.002, 0.026), (0.0, y0 - 0.008, 0.028), (0.0, y0 - 0.013, 0.036), (0.0, y0 - 0.008, 0.044),
-                   (0.0, y0 + 0.002, 0.046)], S.circle(0.0028, 10), TS, up=(1, 0, 0))     # safety-strap eye
-    # rating plate on the +x side (no maker marks)
-    base.box((0.0350, -0.140, 0.020), (0.0356, -0.095, 0.034), SS, bevel=0.0002)
-    S.text(base, "18V  9000N", 0.0036, CI, depth=0.0001, resolution=1,
-           at=S.frame((0.0356, -0.1175, 0.0270), (0, 1, 0), (0, 0, 1)))
+                   (0.0, y0 + 0.002, 0.046)], S.circle(0.0028, 8), TS, up=(1, 0, 0))     # safety-strap eye
+    base.box((0.0350, -0.140, 0.020), (0.0356, -0.095, 0.034), TS, bevel=0.0002)      # rating plate (no maker)
+    for z, w in ((0.0300, 0.032), (0.0262, 0.024), (0.0232, 0.028)):       # printed rating lines (no maker)
+        base.box((0.0356, -0.1175 - w / 2, z), (0.0358, -0.1175 + w / 2, z + 0.0012), CI)
+    # swarf: three curls of 8 mm chips caught in the corners at the column foot
+    for (cx, cy, a0) in ((0.024, -0.050, 0.3),):
+        pts = []
+        for s_ in range(9):
+            a = a0 + s_ * 0.75
+            rr = 0.0035 + 0.0006 * s_
+            pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a), 0.0585 + 0.0011 * s_))
+        S.sweep(base, pts, S.rect(0.0018, 0.0003), TS, up=(0, 0, 1))
     # ---- magnet switch lever (rotates about x, 0 OFF pointing -y, 180 ON)
     lever = t.part("Magnet_Lever", loc=(-0.0350, -0.150, 0.034),
                    motion=dict(kind="rotate", axis=(-1, 0, 0), travel_deg=[0, 180], note="magnet OFF at 0, ON at 180"))
-    S.lathe(lever, [(0.0, 0.0), (0.0150, 0.0), (0.0150, 0.0060), (0.0135, 0.0075), (0.0, 0.0075)], AB, segs=20,
+    S.lathe(lever, [(0.0, 0.0), (0.0150, 0.0), (0.0150, 0.0060), (0.0135, 0.0075), (0.0, 0.0075)], AB, segs=16,
             at=S.frame((0, 0, 0), (0, 0, 1), (0, 1, 0)))
     lever.box((-0.0105, -0.072, -0.0045), (-0.0055, 0.0, 0.0045), AB, bevel=0.0012)
     S.lathe(lever, [(0.0, 0.0), (0.0075, 0.0), (0.0085, 0.0040), (0.0085, 0.0180), (0.0070, 0.0230), (0.0, 0.0240)], RG,
-            segs=16, at=S.frame((-0.0105, -0.066, 0.0), (0, 0, 1), (0, 1, 0)))
-    # ---- column (static): housing, slide, battery rail, carry handle, controls, key holder
-    col = t.part("Column", note="drill body: electronics housing, aluminium dovetail slide, battery rail, carry handle")
-    S.plate(col, S.rounded_rect(0.092, 0.122, 0.010, seg=3, cy=-0.111), 0.058, 0.400, PD, chamfer=0.0025, seg=1)
-    S.plate(col, S.rounded_rect(0.086, 0.116, 0.008, seg=3, cy=-0.111), 0.400, 0.408, PM, chamfer=0.0015)
+            segs=12, at=S.frame((-0.0105, -0.066, 0.0), (0, 0, 1), (0, 1, 0)))
+    # ---- column (static): electronics housing, slide, battery rail, carry handle, controls, key holder
+    col = t.part("Column", note="drill body: mid-grey housing, aluminium dovetail slide, battery rail, carry handle")
+    S.plate(col, S.rounded_rect(0.092, 0.122, 0.010, seg=3, cy=-0.111), 0.058, 0.400, PM, chamfer=0.0025, seg=1)
+    S.plate(col, S.rounded_rect(0.086, 0.116, 0.008, seg=3, cy=-0.111), 0.400, 0.408, PD, chamfer=0.0015)
     S.plate(col, [(-0.026, -0.0505), (0.026, -0.0505), (0.032, -0.042), (-0.032, -0.042)], 0.090, 0.396, AC, chamfer=0.0006)
-    col.box((-0.036, -0.1765, 0.198), (0.036, -0.1715, 0.330), PM, bevel=0.001)            # battery rail plate
+    col.box((-0.036, -0.1765, 0.198), (0.036, -0.1715, 0.330), PD, bevel=0.001)            # battery rail plate
     for x in (-0.030, 0.030):
         col.box((x - 0.003, -0.1790, 0.198), (x + 0.003, -0.1760, 0.330), AC, bevel=0.0005)
     handle_path = [(0, -0.070, 0.404), (0, -0.070, 0.430), (0, -0.078, 0.440), (0, -0.092, 0.444), (0, -0.130, 0.444),
                    (0, -0.144, 0.440), (0, -0.152, 0.430), (0, -0.152, 0.404)]
     grip_rings = {3, 4}
-    S.sweep(col, handle_path, S.rounded_rect(0.024, 0.020, 0.008, seg=3), PD, up=(1, 0, 0),
+    S.sweep(col, handle_path, S.rounded_rect(0.024, 0.020, 0.008, seg=2), PD, up=(1, 0, 0),
             slot_fn=lambda i, k: RG if i in grip_rings else PD)
-    # control panel on the -x side: start (I), stop (O), magnet lamp
-    col.box((-0.0475, -0.150, 0.300), (-0.0455, -0.080, 0.372), PM, bevel=0.0008)
+    col.box((-0.0475, -0.150, 0.300), (-0.0455, -0.080, 0.372), PD, bevel=0.0008)        # control panel
     for (y, txt) in ((-0.130, "I"), (-0.100, "O")):
         S.lathe(col, [(0.0, 0.0), (0.0095, 0.0), (0.0095, 0.0030), (0.0085, 0.0042), (0.0, 0.0045)], RG, segs=12,
                 at=S.frame((-0.0475, y, 0.348), (0, 0, 1), (0, 1, 0)))
-        S.text(col, txt, 0.0080, PW, depth=0.0002, resolution=2, at=S.frame((-0.0520, y, 0.348), (0, -1, 0), (0, 0, 1)))
+        S.text(col, txt, 0.0080, PW, depth=0.0002, resolution=3, at=S.frame((-0.0520, y, 0.348), (0, -1, 0), (0, 0, 1)))
     S.lathe(col, [(0.0, 0.0), (0.0040, 0.0), (0.0040, 0.0015), (0.0, 0.0022)], PW, segs=12,
             at=S.frame((-0.0475, -0.115, 0.318), (0, 0, 1), (0, 1, 0)))
-    S.text(col, "MAG", 0.0040, PW, depth=0.0001, resolution=1, at=S.frame((-0.0475, -0.100, 0.318), (0, -1, 0), (0, 0, 1)))
-    for y, z in ((-0.146, 0.304), (-0.084, 0.368)):
-        S.cap_screw(col, S.frame((-0.0475, y, z), (0, 0, 1), (0, 1, 0)), 0.003, TSD, segs=12)
     col.box((-0.0500, -0.160, 0.170), (-0.0460, -0.130, 0.250), RG, bevel=0.0012)            # chuck key holder
     # ---- carriage: slides down the dovetail (feed), carries gearbox, motor, spindle
     car = t.part("Carriage", loc=(0, 0, 0.200),
                  motion=dict(kind="translate", axis=(0, 0, -1), travel_m=[0.0, 0.135],
-                             note="feed: 0 retracted (bit tip 13 mm off the work), 0.135 full stroke; rack and pinion, "
+                             note="feed: 0 retracted (bit tip 10 mm off the work), 0.135 full stroke; rack and pinion, "
                                   "about 113 mm per turn of the capstan"))
     car.tool_frame()
     car.box((-0.036, -0.042, 0.205), (0.036, -0.030, 0.386), AC, bevel=0.0008)
     for x0, x1 in ((-0.041, -0.034), (0.034, 0.041)):
         car.box((x0, -0.0498, 0.205), (x1, -0.030, 0.386), AC, bevel=0.0008)
-    for z in (0.240, 0.350):
-        S.cap_screw(car, S.frame((0.041, -0.044, z), (0, 1, 0), (0, 0, 1)), 0.004, TSD, segs=12)
-    S.plate(car, S.rounded_rect(0.084, 0.074, 0.010, seg=3, cy=0.004), 0.200, 0.262, AC, chamfer=0.003, seg=1)
-    for x, z in ((-0.030, 0.248), (0.030, 0.214)):
-        if True:
-            S.cap_screw(car, S.frame((x, 0.041, z), (-1, 0, 0), (0, 0, 1)), 0.004, TSD)
-    # gear change lever on the +x side of the gearbox
-    S.lathe(car, [(0.0, 0.0), (0.0080, 0.0), (0.0080, 0.0040), (0.0, 0.0050)], AB, segs=16,
-            at=S.frame((0.042, 0.010, 0.231), (0, 1, 0), (0, 0, 1)))
-    car.box((0.0445, 0.006, 0.231), (0.0485, 0.034, 0.236), AB, bevel=0.0010)
-    # motor: flange, body with a vent band and ribs, top cap
-    zc = 0.262
-    S.lathe(car, [(0.0, zc), (0.040, zc), (0.040, zc + 0.008), (0.038, zc + 0.010), (0.038, 0.352), (0.0345, 0.355),
-                  (0.0345, 0.383), (0.038, 0.386), (0.038, 0.392), (0.035, 0.398), (0.020, 0.402), (0.0, 0.403)],
-            PD, segs=20, slots=[PM, PM, PM, PD, PD, PD, PD, PD, PM, PM, PM])
-    for i in range(12):
-        a = 2 * math.pi * i / 12
-        c, s = math.cos(a), math.sin(a)
-        car.push(Matrix(((c, -s, 0, 0), (s, c, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))))
-        car.box((0.0340, -0.0022, 0.355), (0.0380, 0.0022, 0.383), PD)
+    # cast gearbox: housing with a parting flange, three ribs, cap screws and the two-speed selector
+    S.plate(car, S.rounded_rect(0.084, 0.074, 0.012, seg=3, cy=0.004), 0.200, 0.256, AC, chamfer=0.003, seg=1)
+    S.plate(car, S.rounded_rect(0.088, 0.078, 0.013, seg=2, cy=0.004), 0.2285, 0.2325, AC)
+    for y in (-0.016, 0.004, 0.024):
+        car.box((-0.0455, y - 0.0018, 0.204), (-0.0405, y + 0.0018, 0.2525), AC, bevel=0.0007)
+    for x, y in ((-0.034, 0.034), (0.034, 0.034)):
+        S.cap_screw(car, S.frame((x, y, 0.256), (1, 0, 0), (0, 1, 0)), 0.004, TSD, segs=12)
+    S.lathe(car, [(0.0, 0.0), (0.0110, 0.0), (0.0110, 0.0060), (0.0095, 0.0080), (0.0, 0.0085)], AB, segs=24,
+            at=S.frame((0.042, 0.010, 0.229), (0, 1, 0), (0, 0, 1)))                 # selector knob on +x
+    car.box((0.0495, 0.0085, 0.2205), (0.0515, 0.0115, 0.2375), PW)                    # its pointer
+    for z, dz in ((0.244, 0.0), (0.214, 0.0)):
+        car.box((0.0420, 0.023, z), (0.0428, 0.026, z + 0.003), PW)                     # speed marks 1 and 2
+    # motor: mid-grey housing, exhaust slots near the gearbox, ribbed grip band, dark top cap with intake slots
+    zc = 0.256
+
+    def motor(mm_):
+        S.lathe(mm_, [(0.0, zc), (0.040, zc), (0.040, zc + 0.006), (0.038, zc + 0.008), (0.038, 0.388),
+                      (0.0368, 0.3905), (0.0340, 0.3925), (0.0, 0.394)], PM, segs=24, slots=[PM, PM, PM, PM, PD, PD, PD])
+
+    def vents(mm_):
+        for i in range(10):                                 # exhaust: 10 slots 3 x 16 mm round the bottom of the motor
+            a = 2 * math.pi * (i + 0.5) / 10
+            mm_.push(Matrix.Rotation(a, 4, "Z"))
+            mm_.box((0.0345, -0.0015, zc + 0.012), (0.042, 0.0015, zc + 0.028), PD)
+            mm_.pop()
+        for i in range(6):                                  # intake: radial slots in the top
+            a = 2 * math.pi * i / 6
+            mm_.push(Matrix.Rotation(a, 4, "Z"))
+            mm_.box((0.010, -0.0013, 0.3895), (0.030, 0.0013, 0.397), PD)
+            mm_.pop()
+
+    S.boolean(car, motor, vents)
+    for i in range(12):                                     # ribbed grip band
+        a = 2 * math.pi * (i + 0.5) / 12
+        car.push(Matrix.Rotation(a, 4, "Z"))
+        car.box((0.0372, -0.0015, 0.318), (0.0390, 0.0015, 0.372), PD)
         car.pop()
-    # spindle nose and Weldon adaptor collar
+    for y in (-0.038, 0.038):                               # brush caps either side
+        S.lathe(car, S.chamfered_cyl(0.0065, 0.0, 0.0035, 0.0010), PD, segs=10,
+                at=S.axis_frame((0.0, y * 0.97, 0.300), (0.0, y * 2.0, 0.300)))
+    # spindle nose
     S.lathe(car, [(0.0, 0.170), (0.0100, 0.170), (0.0110, 0.172), (0.0110, 0.180), (0.0160, 0.181), (0.0165, 0.184),
                   (0.0165, 0.198), (0.0175, 0.200), (0.0, 0.2005)], TSD, segs=12)
     car.pop()
-    # chuck (spins about the spindle axis), key holes and the gear ring
+    # chuck (spins about the spindle axis): bevelled nose with the bore and three jaws inside, key holes, gear ring
     chuck = t.part("Chuck", parent=car, loc=(0, 0, -0.030),
                    motion=dict(kind="rotate", axis=(0, 0, 1), travel_deg=["continuous"], note="spindle 130 to 520 rpm"))
     chuck.tool_frame()
-    S.lathe(chuck, [(0.0, 0.0975), (0.0095, 0.0975), (0.0125, 0.0995), (0.0195, 0.1035), (0.0205, 0.1060), (0.0205, 0.1460),
-                    (0.0215, 0.1470), (0.0215, 0.1530), (0.0170, 0.1580), (0.0120, 0.1620), (0.0110, 0.1700), (0.0, 0.1700)],
-            TSD, segs=20, slots=[TS, TS, TS, TS, TSD, TSD, TS, TS, TS, TSD, TSD])
-    for i in range(20):                               # bevel gear teeth the key drives
-        a = 2 * math.pi * i / 20
-        c, s = math.cos(a), math.sin(a)
-        chuck.push(Matrix(((c, -s, 0, 0), (s, c, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))))
-        chuck.box((0.0168, -0.0011, 0.1530), (0.0214, 0.0011, 0.1568), TS)
-        chuck.pop()
-    for i in range(3):                                # key holes
+    S.lathe(chuck, [(0.0, 0.1080), (0.0062, 0.1080), (0.0062, 0.0990), (0.0074, 0.0975), (0.0100, 0.0975),
+                    (0.0128, 0.0990), (0.0195, 0.1035), (0.0205, 0.1060), (0.0205, 0.1460), (0.0170, 0.1540),
+                    (0.0120, 0.1610), (0.0110, 0.1700), (0.0, 0.1700)], TSD, segs=20,
+            slots=[TSD, TSD, TS, TS, TS, TS, TS, TSD, TS, TS, TSD, TSD])
+
+    def ring_pt(i, kk):
+        r = 0.0225 if kk % 2 == 0 else 0.0204
+        z = (0.1462, 0.1468, 0.1522, 0.1528)[i]
+        rr = r if i in (1, 2) else 0.0204
+        a = 2 * math.pi * kk / 36
+        return Vector((rr * math.cos(a), rr * math.sin(a), z))
+
+    S.tube(chuck, ring_pt, 36, 4, TS)                       # toothed key ring (18 teeth)
+    for i in range(3):                                      # key holes
         a = 2 * math.pi * i / 3 + 0.3
         p = Vector((math.cos(a), math.sin(a), 0))
         S.lathe(chuck, [(0.0, 0.0), (0.0042, 0.0), (0.0042, 0.0008), (0.0026, 0.0008), (0.0, 0.0003)],
-                TSD, segs=8, at=S.axis_frame(tuple(p * 0.0200 + Vector((0, 0, 0.1400))), tuple(p * 0.03 + Vector((0, 0, 0.1400)))))
-    for i in range(3):                                # jaw tips at the nose
-        a = 2 * math.pi * i / 3
+                TSD, segs=10, at=S.axis_frame(tuple(p * 0.0200 + Vector((0, 0, 0.1400))), tuple(p * 0.03 + Vector((0, 0, 0.1400)))))
+    for i in range(3):                                      # jaws: inside the bore, 15 degrees to the axis, on the shank
+        a = 2 * math.pi * i / 3 + math.pi / 3
         c, s = math.cos(a), math.sin(a)
-        chuck.push(Matrix(((c, -s, 0, 0), (s, c, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))))
-        chuck.box((0.0040, -0.0020, 0.0935), (0.0072, 0.0020, 0.0975), TS, bevel=0.0004)
+        chuck.push(Matrix(((c, -s, 0, 0), (s, c, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))) @ Matrix.Translation((0.0040, 0, 0.0971))
+                   @ Matrix.Rotation(math.radians(15), 4, "Y"))
+        chuck.box((0.0, -0.0019, 0.0), (0.0024, 0.0019, 0.0110), TS)
         chuck.pop()
-    bit_len = bit(chuck, 0.008, Matrix.Translation((0, 0, 0.0975 + 0.030)), nu=14)
+    bit_len = bit(chuck, 0.008, Matrix.Translation((0, 0, 0.0975 + 0.030)), rings_per_pitch=12)
     chuck.pop()
     # feed capstan (rotates about +x on the column's right side)
     feed = t.part("Feed_Handles", loc=(0.046, -0.111, 0.300),
                   motion=dict(kind="rotate", axis=(1, 0, 0), travel_deg=[0, 430],
                               note="capstan: one turn feeds about 113 mm (pinion pitch diameter 36 mm); 430 deg = 135 mm"))
-    S.lathe(feed, [(0.0, 0.0), (0.0200, 0.0), (0.0200, 0.0150), (0.0180, 0.0170), (0.0110, 0.0175), (0.0110, 0.0200),
-                   (0.0, 0.0205)], AB, segs=16, at=S.frame((0, 0, 0), (0, 0, 1), (0, -1, 0)))
+    S.lathe(feed, [(0.0, 0.0), (0.0200, 0.0), (0.0200, 0.0140), (0.0185, 0.0165), (0.0110, 0.0172), (0.0110, 0.0200),
+                   (0.0, 0.0205)], AB, segs=24, at=S.frame((0, 0, 0), (0, 0, 1), (0, -1, 0)))
     for i in range(3):
         a = math.radians(-30 + 120 * i)
         d = Vector((0, math.cos(a), math.sin(a)))
         p0 = Vector((0.008, 0, 0)) + d * 0.016
         p1 = Vector((0.008, 0, 0)) + d * 0.108
-        S.lathe(feed, [(0.0, 0.0), (0.0052, 0.0), (0.0052, 0.092), (0.0, 0.0925)], TS, segs=12, at=S.axis_frame(p0, p1))
-        S.lathe(feed, [(0.0, 0.0), (0.0080, 0.0), (0.0100, 0.0040), (0.0100, 0.0260), (0.0085, 0.0320), (0.0045, 0.0350),
-                       (0.0, 0.0355)], RG, segs=12, at=S.axis_frame(p1 - d * 0.004, p1 + d))
+        S.lathe(feed, [(0.0, 0.0), (0.0052, 0.0), (0.0052, 0.092), (0.0, 0.0925)], TS, segs=10, at=S.axis_frame(p0, p1))
+        S.lathe(feed, [(0.0, 0.0), (0.0080, 0.0), (0.0103, 0.0050), (0.0103, 0.0260), (0.0075, 0.0335),
+                       (0.0, 0.0356)], RG, segs=24, at=S.axis_frame(p1 - d * 0.004, p1 + d))
         if i == 0:
             grip = p1 + d * 0.014
     # battery pack (slides up off its rail)
@@ -200,17 +252,16 @@ def drill():
     for i in range(4):
         bat.box((-0.012 + 0.006 * i - 0.0018, -0.2370, 0.290), (-0.012 + 0.006 * i + 0.0018, -0.2362, 0.2935), PW)
     bat.box((0.015, -0.2370, 0.2895), (0.021, -0.2362, 0.2940), RG)
-    S.text(bat, "18V 5.0Ah", 0.0055, PW, depth=0.0001, resolution=1, at=S.frame((0, -0.2365, 0.270), (1, 0, 0), (0, 0, 1)))
     bat.pop()
     # chuck key in its holder
     key = t.part("Chuck_Key", loc=(-0.0480, -0.145, 0.252),
                  note="13 mm chuck key, stowed in the rubber holder", motion=dict(kind="free", note="taken to the chuck"))
     S.lathe(key, [(0.0, -0.075), (0.0024, -0.075), (0.0024, -0.064), (0.0045, -0.063), (0.0045, -0.012), (0.0060, -0.011),
-                  (0.0060, 0.0), (0.0, 0.0)], TS, segs=12)
-    S.lathe(key, [(0.0, -0.032), (0.0042, -0.032), (0.0042, 0.032), (0.0, 0.032)], TS, segs=10,
+                  (0.0060, 0.0), (0.0, 0.0)], TS, segs=10)
+    S.lathe(key, [(0.0, -0.032), (0.0042, -0.032), (0.0042, 0.032), (0.0, 0.032)], TS, segs=8,
             at=S.frame((0, 0, -0.006), (0, 0, 1), (1, 0, 0)))
-    for i in range(10):
-        a = 2 * math.pi * i / 10
+    for i in range(6):
+        a = 2 * math.pi * i / 6
         c, s = math.cos(a), math.sin(a)
         key.push(Matrix(((c, -s, 0, 0), (s, c, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))))
         key.box((0.0040, -0.0008, -0.064), (0.0056, 0.0008, -0.059), TS)
@@ -218,10 +269,45 @@ def drill():
     t.empty("Grip_R", tuple(Vector((0.046, -0.111, 0.300)) + grip), note="right hand on the lowest feed knob")
     t.empty("Grip_L", (0, -0.111, 0.444), note="left hand on the carry handle")
     t.empty("Use_Point", (0, 0, 0.1275 - DIN338[0.008][0]), parent=chuck, note="bit tip at rest; moves with the carriage")
-    t.empty("Mount_Point", (0, -0.1375, 0.0), note="magnet face centre: on the safe door, face normal -z")
+    t.empty("Mount_Point", (0, -0.1375, 0.0), note="magnet face centre on the safe door: the face is the base's z = 0 "
+            "plane, normal Unity -y (Blender -z), the feed axis")
     t.checks.update(base=(0.070, y1 - y0), stroke=0.135, bit=DIN338[0.008])
     t.front = Vector((0.5, 1, 0))
     t.bit_tip_rest = 0.1275 - DIN338[0.008][0]
+    feed_knob = Vector((0.046, -0.111, 0.300)) + grip
+
+    def wear(part, p, n, conv):
+        r = g = b = 0.0
+        if part == "Base":
+            if p.z < 0.0002 and n.z < -0.9:
+                r = 0.75                                           # ground pole faces: scratches
+            else:
+                r = conv * 0.95                                    # paint chipped off the arrises
+            if n.z > 0.7 and p.z > 0.055:
+                b = 0.65 * C.zone(p, (0, -0.111, 0.058), 0.050, 1.2)   # dust and chips round the column foot
+        elif part == "Carriage":
+            if abs(p.y + 0.040) < 0.012 and 0.20 < p.z < 0.39:
+                b = 0.5                                            # swarf dust on the slide
+            r = 0.3 * conv
+            g = 0.4 * C.zone(p, (0, 0, 0.360), 0.03, 1.0)
+        elif part == "Battery":
+            r = 0.65 * conv + 0.15
+        elif part == "Feed_Handles":
+            g = 0.8 if n.length > 0 else 0.0
+            r = 0.25 * conv
+        elif part == "Column":
+            g = 0.8 * C.zone(p, (0, -0.111, 0.444), 0.03, 0.8)
+            r = 0.35 * conv
+            b = 0.35 * max(0.0, n.z) * (1.0 if p.z < 0.1 else 0.0)
+        elif part == "Chuck":
+            r = 0.45 * conv
+        elif part == "Magnet_Lever":
+            g = 0.5
+            r = 0.4 * conv
+        return (r, g, b)
+
+    t.wear = wear
+    t.lods = True
     return t
 
 
@@ -229,8 +315,10 @@ def drill_bits():
     ref = [dict(what="bit 6 / 10 / 13 mm overall length", ref_m=(0.093, 0.133, 0.151), source="DIN 338 jobber series "
                 "(6.0: 93/57, 10.0: 133/87, 13.0: 151/101)", key="bits")]
     t = Tool("SM_Tool_Drill_Bits_A", "Bits", "Drill bit case: carbide-tipped twist drills 6, 10 and 13 mm (the 8 mm is "
-             "in the drill's chuck), moulded case with a hinged lid", ref)
-    case = t.part("Case_Base", note="moulded polypropylene base: tray with a cradle insert and size marks")
+             "in the drill's chuck), each size etched on its shank; moulded case with hinge barrels, a snap catch, clip "
+             "cradles and a moulded size at each", ref)
+    case = t.part("Case_Base", note="moulded polypropylene base: tray, cradle insert with clips and moulded sizes, "
+                                    "hinge knuckles, catch keeper")
     W, D, H = 0.172, 0.058, 0.014
     import tools_a
     tools_a.tray(case, S.rounded_rect(W, D, 0.006, seg=3), 0.0, H, 0.0025, True, PD, PD, 0.0042)
@@ -238,35 +326,63 @@ def drill_bits():
     sizes = [0.006, 0.008, 0.010, 0.013]
     ys = [-0.019, -0.007, 0.006, 0.020]
     for d, y in zip(sizes, ys):
-        for x0, x1 in ((-0.080, -0.075), (0.064, 0.069)):
-            case.box((x0, y - d / 2 - 0.0012, 0.0078), (x1, y + d / 2 + 0.0012, 0.0080 + d * 0.30), PM, bevel=0.0005)
-        S.text(case, str(int(round(d * 1000))), 0.0040, PW, depth=0.0001, resolution=1,
-               at=Matrix.Translation((-0.0778, y, 0.0080 + d * 0.30)) @ Matrix.Rotation(math.pi / 2, 4, "Z"))
-    case.box((-0.010, -D / 2 - 0.0030, 0.004), (0.010, -D / 2 + 0.001, 0.010), PM, bevel=0.0008)       # latch tab
+        zc = 0.0080 + d * 0.5
+        # shank clip: a C of moulded plastic round the shank (open on top), and a V rest under the flutes
+        rc = d / 2 + 0.0008
+        arc = [(-0.068, y + rc * math.cos(math.radians(a)), zc + rc * math.sin(math.radians(a))) for a in range(130, 411, 35)]
+        S.sweep(case, arc, S.rect(0.0012, 0.008), PM, up=(1, 0, 0))
+        case.box((-0.0715, y - d / 2 - 0.0016, 0.0078), (-0.0645, y + d / 2 + 0.0016, zc), PM, bevel=0.0004)
+        xr = -0.077 + DIN338[d][0] - DIN338[d][1] * 0.45
+        for sgn in (-1, 1):
+            case.box((xr - 0.003, y + sgn * (d * 0.36) - 0.0012, 0.0078), (xr + 0.003, y + sgn * (d * 0.36) + 0.0012,
+                     zc - d * 0.12), PM)
+        S.text(case, str(int(round(d * 1000))), 0.0042, PW, depth=0.0002, resolution=3,
+               at=Matrix.Translation((-0.0790, y, 0.0080)) @ Matrix.Rotation(math.pi / 2, 4, "Z"))
+    # snap catch keeper on the front wall, hinge knuckles on the back wall
+    case.box((-0.012, -D / 2 - 0.0022, 0.0085), (0.012, -D / 2 + 0.0005, 0.0115), PD, bevel=0.0006)
+    for x in (-0.050, -0.010, 0.030):
+        S.lathe(case, S.chamfered_cyl(0.0030, -0.0095, 0.0095, 0.0005), PD, segs=10,
+                at=S.axis_frame((x, D / 2, H), (x + 1.0, D / 2, H)))
     for i, (d, y) in enumerate(zip(sizes, ys)):
         if d == 0.008:
             continue
         b = t.part(f"Bit_{int(round(d * 1000))}", parent=case, loc=(-0.077, y, 0.0080 + d * 0.5),
-
-                   note=f"{int(round(d * 1000))} mm carbide-tipped twist drill, DIN 338",
+                   note=f"{int(round(d * 1000))} mm carbide-tipped twist drill, DIN 338, size etched on the shank",
                    motion=dict(kind="free", note="fitted in the chuck"))
         b.push(Matrix.Rotation(math.radians(-90), 4, "Y"))
-        bit(b, d, Matrix.Identity(4))
+        bit(b, d, Matrix.Identity(4), etch=f"{d * 1000:.1f}")
         b.pop()
     lid = t.part("Case_Lid", parent=case, loc=(0, D / 2, H),
-                 motion=dict(kind="rotate", axis=(-1, 0, 0), travel_deg=[0, 180], note="0 closed (as exported), 110 propped open"))
+                 motion=dict(kind="rotate", axis=(-1, 0, 0), travel_deg=[0, 180], note="0 closed (as exported), 180 "
+                             "open flat; the review views show it at 110"))
     lid.tool_frame()
     tools_a.tray(lid, S.rounded_rect(W, D, 0.006, seg=3), H, H + 0.012, 0.0025, False, PD, PD, H + 0.012 - 0.0042)
-    lid.box((-0.060, -0.018, H + 0.012), (0.060, 0.018, H + 0.0124), PM, bevel=0.0003)
-    S.text(lid, "CARBIDE TIPPED  6-13", 0.0050, PW, depth=0.0001, resolution=1, at=Matrix.Translation((0, 0, H + 0.0124)))
-    for x in (-0.050, 0.050):
-        S.lathe(lid, [(0.0, -0.012), (0.0025, -0.012), (0.0025, 0.012), (0.0, 0.012)], PM, segs=10,
-                at=S.frame((x, D / 2, H), (0, 1, 0), (0, 0, 1)))
+    lid.box((-0.062, -0.020, H + 0.012), (0.062, 0.020, H + 0.0123), PM)                   # label panel
+    for x0, x1 in ((-0.080, -0.064), (0.064, 0.080)):
+        for yy in (-0.016, -0.006, 0.004, 0.014):                                            # grip ribs at the ends
+            lid.box((x0, yy - 0.0012, H + 0.012), (x1, yy + 0.0012, H + 0.0128), PD)
+    for x in (-0.030, 0.010, 0.050):                                                         # lid knuckles
+        S.lathe(lid, S.chamfered_cyl(0.0030, -0.0095, 0.0095, 0.0005), PD, segs=10,
+                at=S.axis_frame((x, D / 2, H), (x + 1.0, D / 2, H)))
+    # snap catch: a flexible tongue down the front with a hooked lip over the keeper
+    lid.box((-0.010, -D / 2 - 0.0016, H - 0.0062), (0.010, -D / 2 + 0.0002, H + 0.010), PD, bevel=0.0005)
+    lid.box((-0.010, -D / 2 - 0.0016, H - 0.0062), (0.010, -D / 2 + 0.0010, H - 0.0045), PD, bevel=0.0004)
+    lid.box((-0.007, -D / 2 - 0.0026, H + 0.002), (0.007, -D / 2 - 0.0014, H + 0.008), PD, bevel=0.0005)   # thumb tab
     lid.pop()
     t.empty("Grip_R", (0.0, 0.0, 0.006), note="case in the hand")
     t.empty("Use_Point", (0.0, 0.0, H), note="cradles")
     t.checks["bits"] = tuple(DIN338[d][0] for d in (0.006, 0.010, 0.013))
     t.front = Vector((0.0, -1, 0.0))
+
+    def wear(part, p, n, conv):
+        if part.startswith("Case"):
+            r = 0.6 * conv
+            if part == "Case_Lid" and n.z > 0.8 and p.z > H + 0.0115:
+                r = max(r, 0.45 * C.hash01((round(p.x * 40), round(p.y * 40), 2.0)) ** 2)     # scuffs on the lid top
+            return (r, 0.3 * C.zone(p, (0, -D / 2, H), 0.02, 1.0), 0.0)
+        return (0.3 * conv, 0.2, 0.0)
+
+    t.wear = wear
     return t
 
 
