@@ -6,6 +6,8 @@ the albedo target (sRGB hex, mid of the 3.2 range), metallic and smoothness (rou
 SET_* materials dress the review set (floor, walls, backdrop) and are never exported.
 """
 
+import math
+
 import bpy
 
 # class: albedo (sRGB, mid of the 3.2 range), metallic, smoothness (mid of the section 4 range), detail kind,
@@ -280,3 +282,295 @@ def build_all():
     for name, spec in SET.items():
         mats[name] = build(name, spec)
     return mats
+
+
+# ---------------------------------------------------------------- Batch08_ToolsGear (added; nothing above changes)
+# Hero-prop classes for the player's tools and gear. Non-metals keep their albedo luminance inside sRGB 40 to 235
+# (ART_BIBLE 3.2); metals carry their specular colour. Smoothness 0..1 as section 4. build_all() builds these through
+# build() with an existing detail kind; build_tool_details() then adds the tool-specific detail of the review renders.
+# Round 2 rulings (docs/art-review/Batch08_ToolsGear.md): Tool_Steel merged into Stainless_Brushed, Card_Print_Ink into
+# Plastic_Dark, Led_Phosphor into the ART_BIBLE 4 Emissive class; Tool_Steel_Dark is a dielectric coating; a worn
+# variant of Paint_Tool_Black; a lighter lining and a darker ballistic base for the bag; webbing lifted to charcoal.
+TOOL_CLASSES = {
+    "Tool_Steel_Dark":  dict(albedo="#5A5D61", metallic=0.0, smooth=0.45, kind="plain",   unity="M_Tool_Steel_Dark (new: black-oxide and carbide coatings, dielectric as Anodised_Black: bit flutes, chuck body, fasteners)"),
+    "Paint_Tool_Black": dict(albedo="#35373B", metallic=0.0, smooth=0.48, kind="plain",   unity="M_Paint_Tool_Black (new: powder-coated forged steel, as sold)"),
+    "Paint_Tool_Black_Worn": dict(albedo="#35373B", metallic=0.0, smooth=0.48, kind="plain", unity="M_Paint_Tool_Black_Worn (variant: Paint_Tool_Black with the vertex-colour wear mask: R chips to bare steel, G hand polish, B dust)"),
+    "Rubber_Grip":      dict(albedo="#303134", metallic=0.0, smooth=0.22, kind="plain",   unity="M_Rubber_Grip (new: thermoplastic and rubber grips, knobs, buttons; stipple normal no higher than 0.1 mm at a 0.5 mm pitch)"),
+    "Rubber_Smooth":    dict(albedo="#303134", metallic=0.0, smooth=0.45, kind="plain",   unity="M_Rubber_Smooth (new, round 3: smooth moulded rubber, the glass cutter's suction cup; Rubber_Grip without the stipple)"),
+    "Zip_Coil":         dict(albedo="#34363A", metallic=0.0, smooth=0.46, kind="plain",   unity="M_Zip_Coil (new, round 3: nylon coil zip chain; rib normal along U at a 1.25 mm pitch, the mesh's UV0 u runs along the chain)"),
+    "Anodised_Black":   dict(albedo="#2F3135", metallic=0.0, smooth=0.58, kind="plain",   unity="M_Anodised_Black (new: hard-anodised aluminium; dielectric, the dye layer carries the colour)"),
+    "Aluminium_Cast":   dict(albedo="#A6A9AC", metallic=1.0, smooth=0.40, kind="brushed", unity="M_Aluminium_Cast (new: bare cast and machined aluminium, drill slide and gearbox)"),
+    "Plastic_Mid":      dict(albedo="#5E6268", metallic=0.0, smooth=0.42, kind="plain",   unity="M_Plastic_Mid (new: mid-grey glass-filled nylon housings)"),
+    "Nylon_Webbing":    dict(albedo="#4A4E54", metallic=0.0, smooth=0.28, kind="fabric",  unity="M_Nylon_Webbing (new: charcoal woven nylon webbing, lanyards, straps, elastic; 1 mm rib normal)"),
+    "Fabric_Nylon":     dict(albedo="#3A3D42", metallic=0.0, smooth=0.32, kind="fabric",  unity="M_Fabric_Nylon (new: 1000D coated nylon shell, bag and case bodies; 0.5 mm basket-weave normal)"),
+    "Fabric_Ballistic": dict(albedo="#2C2E32", metallic=0.0, smooth=0.30, kind="fabric",  unity="M_Fabric_Ballistic (new: 840D ballistic nylon base panel, a step darker than the shell)"),
+    "Fabric_Lining":    dict(albedo="#4E535A", metallic=0.0, smooth=0.34, kind="fabric",  unity="M_Fabric_Lining (new: 210D coated lining, a step lighter than the shell so the inside reads at night)"),
+    "Card_PVC":         dict(albedo="#E3E1DA", metallic=0.0, smooth=0.70, kind="plain",   unity="M_Card_PVC (new: white gloss PVC card stock)"),
+    "Card_Print_Green": dict(albedo="#3F9A5A", metallic=0.0, smooth=0.70, kind="plain",   unity="M_KeyCard1 (existing: MaterialLibrary key KeyCard1, Plastic tint 3F9A5A)"),
+    "Card_Print_Red":   dict(albedo="#B0383A", metallic=0.0, smooth=0.70, kind="plain",   unity="M_KeyCard2 (existing: MaterialLibrary key KeyCard2, Plastic tint B0383A)"),
+    "Emissive":         dict(albedo="#D6C98E", metallic=0.0, smooth=0.50, kind="plain",   unity="ART_BIBLE 4 Emissive (existing class): LED phosphor, emission off by default, HDR 2 to 6 while the torch is on"),
+}
+CLASSES.update(TOOL_CLASSES)
+MERGED_TOOL_CLASSES = {"Tool_Steel": "Stainless_Brushed", "Card_Print_Ink": "Plastic_Dark", "Led_Phosphor": "Emissive"}
+
+# Wear on the tools rides in a vertex colour attribute "Wear" exported with the FBX (R chips and scuffs, G hand
+# polish, B dust and swarf), 0 where a surface is as new. The Unity materials read it as a mask over a tiling chip
+# texture; these review nodes show the same thing.
+WEAR_PROFILE = {
+    "Paint_Tool_Black": "paint", "Paint_Tool_Black_Worn": "paint", "Tool_Steel_Dark": "coat", "Anodised_Black": "coat",
+    "Plastic_Mid": "plastic", "Plastic_Dark": "plastic", "Plastic_White": "plastic", "Rubber_Grip": "plastic",
+    "Rubber_Smooth": "plastic", "Zip_Coil": "plastic",
+    "Stainless_Brushed": "metal", "Aluminium_Cast": "metal", "Galvanised": "metal",
+    "Nylon_Webbing": "fabric", "Fabric_Nylon": "fabric", "Fabric_Ballistic": "fabric", "Fabric_Lining": "fabric",
+    "Card_PVC": "card", "Card_Print_Green": "plastic", "Card_Print_Red": "plastic",
+}
+
+
+def _sock(n, ident):
+    return next(k for k in list(n.inputs) + list(n.outputs) if k.identifier == ident)
+
+
+def _mix_rgb(nt, a, b, fac):
+    n = nt.nodes.new("ShaderNodeMix")
+    n.data_type = "RGBA"
+    for s, v in (("A_Color", a), ("B_Color", b)):
+        if isinstance(v, tuple):
+            _sock(n, s).default_value = v
+        else:
+            nt.links.new(v, _sock(n, s))
+    nt.links.new(fac, _sock(n, "Factor_Float"))
+    return _sock(n, "Result_Color")
+
+
+def _math(nt, op, a, b=None, clamp=False):
+    n = nt.nodes.new("ShaderNodeMath")
+    n.operation = op
+    n.use_clamp = clamp
+    for i, v in enumerate((a, b)):
+        if v is None:
+            continue
+        if isinstance(v, (int, float)):
+            n.inputs[i].default_value = v
+        else:
+            nt.links.new(v, n.inputs[i])
+    return n.outputs["Value"]
+
+
+def _map(nt, v, f0, f1, t0=0.0, t1=1.0):
+    n = nt.nodes.new("ShaderNodeMapRange")
+    n.inputs["From Min"].default_value = f0
+    n.inputs["From Max"].default_value = f1
+    n.inputs["To Min"].default_value = t0
+    n.inputs["To Max"].default_value = t1
+    nt.links.new(v, n.inputs["Value"])
+    return n.outputs["Result"]
+
+
+def _input_value(nt, sock):
+    """The current link into a BSDF input, or its default value as a constant."""
+    if sock.is_linked:
+        return sock.links[0].from_socket
+    return sock.default_value
+
+
+def add_wear(m, profile):
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    att = nt.nodes.new("ShaderNodeAttribute")
+    att.attribute_type = "GEOMETRY"
+    att.attribute_name = "Wear"
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(att.outputs["Color"], sep.inputs["Color"])
+    R, G, Bc = sep.outputs[0], sep.outputs[1], sep.outputs[2]
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    n1 = nt.nodes.new("ShaderNodeTexNoise")
+    n1.inputs["Scale"].default_value = 420.0
+    n1.inputs["Detail"].default_value = 6.0
+    n1.inputs["Roughness"].default_value = 0.65
+    nt.links.new(tc.outputs["Object"], n1.inputs["Vector"])
+    n2 = nt.nodes.new("ShaderNodeTexNoise")
+    n2.inputs["Scale"].default_value = 900.0
+    n2.inputs["Detail"].default_value = 3.0
+    nt.links.new(tc.outputs["Object"], n2.inputs["Vector"])
+    # chips: the mask (R) lowers the threshold the noise has to clear, so heavy wear opens wide patches; on the review
+    # renders a bevel-normal edge mask keeps most of them on the arrises (Unity: the curvature map does this)
+    bev = nt.nodes.new("ShaderNodeBevel")
+    bev.samples = 6
+    bev.inputs["Radius"].default_value = 0.005
+    geo_ = nt.nodes.new("ShaderNodeNewGeometry")
+    dot = nt.nodes.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    nt.links.new(bev.outputs["Normal"], dot.inputs[0])
+    nt.links.new(geo_.outputs["Normal"], dot.inputs[1])
+    edge = _map(nt, dot.outputs["Value"], 0.9995, 0.975)
+    zone = _math(nt, "MULTIPLY", R, _math(nt, "ADD", 0.30, _math(nt, "MULTIPLY", edge, 0.70)))
+    chips = _map(nt, _math(nt, "ADD", n1.outputs["Fac"], _math(nt, "MULTIPLY", zone, 0.85)), 0.96, 1.02)
+    dust = _math(nt, "MULTIPLY", Bc, _map(nt, n2.outputs["Fac"], 0.35, 0.65), clamp=True)
+    base = _input_value(nt, bsdf.inputs["Base Color"])
+    rough = _input_value(nt, bsdf.inputs["Roughness"])
+    metal = bsdf.inputs["Metallic"].default_value
+    if isinstance(base, (tuple, list)) or hasattr(base, "__len__") and not hasattr(base, "links"):
+        base = tuple(base)
+    if not hasattr(rough, "links"):
+        rv = nt.nodes.new("ShaderNodeValue")
+        rv.outputs[0].default_value = float(rough)
+        rough = rv.outputs[0]
+    if profile in ("paint", "coat"):
+        bare = hex_lin("#8E9195") if profile == "paint" else hex_lin("#9A9DA1")
+        col = _mix_rgb(nt, base, bare, chips)
+        met = _math(nt, "ADD", metal, chips, clamp=True)
+        nt.links.new(met, bsdf.inputs["Metallic"])
+        r2 = _math(nt, "ADD", _math(nt, "MULTIPLY", rough, _math(nt, "SUBTRACT", 1.0, chips)), _math(nt, "MULTIPLY", chips, 0.42))
+    elif profile == "metal":
+        scratch = _map(nt, n2.outputs["Fac"], 0.45, 0.62)
+        col = _mix_rgb(nt, base, _shade(hex_lin("#A9ACAF"), 0.82), _math(nt, "MULTIPLY", chips, 0.5))
+        r2 = _math(nt, "ADD", rough, _math(nt, "MULTIPLY", _math(nt, "MULTIPLY", R, scratch), 0.25))
+    elif profile == "fabric":
+        col = _mix_rgb(nt, base, _shade(base if isinstance(base, tuple) else hex_lin("#3A3D42"), 1.55), _math(nt, "MULTIPLY", chips, 0.8))
+        r2 = _math(nt, "ADD", rough, _math(nt, "MULTIPLY", chips, 0.15))
+    elif profile == "card":   # round 3: rubbed card stock at half the contrast of the plastic profile
+        col = _mix_rgb(nt, base, _shade(base if isinstance(base, tuple) else hex_lin("#E3E1DA"), 1.6), _math(nt, "MULTIPLY", chips, 0.35))
+        r2 = _math(nt, "ADD", rough, _math(nt, "MULTIPLY", chips, 0.1))
+    else:   # plastic, rubber, card: scuffs whiten the surface a little
+        col = _mix_rgb(nt, base, _shade(base if isinstance(base, tuple) else hex_lin("#5E6268"), 1.6), _math(nt, "MULTIPLY", chips, 0.7))
+        r2 = _math(nt, "ADD", rough, _math(nt, "MULTIPLY", chips, 0.2))
+    # hand polish (G): smoother; dust and swarf (B): grey-brown, matt
+    r3 = _math(nt, "SUBTRACT", r2, _math(nt, "MULTIPLY", G, 0.28), clamp=True)
+    r4 = _math(nt, "ADD", _math(nt, "MULTIPLY", r3, _math(nt, "SUBTRACT", 1.0, dust)), _math(nt, "MULTIPLY", dust, 0.92))
+    col2 = _mix_rgb(nt, col, hex_lin("#7E786E"), dust)
+    nt.links.new(col2, bsdf.inputs["Base Color"])
+    nt.links.new(r4, bsdf.inputs["Roughness"])
+    return m
+
+
+def _uv_weave(nt, pitch, strength, rib=False, rib_axis="V"):
+    """A basket weave (or a rib) on the export UVs (metres along each face): pitch in metres per thread.
+    rib_axis: the UV axis the ribs repeat along ("V" as built for webbing; "U" for a zip coil, round 3)."""
+    uvn = nt.nodes.new("ShaderNodeUVMap")
+    uvn.uv_map = "UVMap"
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(uvn.outputs["UV"], sep.inputs["Vector"])
+    k = math.pi / pitch
+    su = _math(nt, "SINE", _math(nt, "MULTIPLY", sep.outputs["X"], k))
+    sv = _math(nt, "SINE", _math(nt, "MULTIPLY", sep.outputs["Y"], k))
+    if rib:
+        h = _math(nt, "ABSOLUTE", su if rib_axis == "U" else sv)
+    else:
+        # basket weave: in alternate cells the warp or the weft is on top (2 x 2 threads per cell)
+        cu = _math(nt, "SINE", _math(nt, "MULTIPLY", sep.outputs["X"], k / 4))
+        cv = _math(nt, "SINE", _math(nt, "MULTIPLY", sep.outputs["Y"], k / 4))
+        sel = _map(nt, _math(nt, "MULTIPLY", cu, cv), -0.05, 0.05)
+        a = _math(nt, "ABSOLUTE", su)
+        b = _math(nt, "ABSOLUTE", sv)
+        h = _math(nt, "ADD", _math(nt, "MULTIPLY", a, sel), _math(nt, "MULTIPLY", b, _math(nt, "SUBTRACT", 1.0, sel)))
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = strength
+    bump.inputs["Distance"].default_value = pitch * 0.3
+    nt.links.new(h, bump.inputs["Height"])
+    return bump
+
+
+def build_tool_details(mats):
+    """Review-only detail on the Batch08 classes: weaves on the fabrics (1000D basket weave 0.5 mm, lining 0.3 mm,
+    ballistic 0.7 mm), a 1 mm rib on webbing, a stipple on rubber, the wear mask on every tool class."""
+    for name, pitch, rib, sheen in (("Fabric_Nylon", 0.0005, False, 0.10), ("Fabric_Ballistic", 0.0007, False, 0.08),
+                                     ("Fabric_Lining", 0.0003, False, 0.12), ("Nylon_Webbing", 0.0010, True, 0.08)):
+        m = mats[name]
+        nt = m.node_tree
+        bsdf = nt.nodes["Principled BSDF"]
+        for n in list(nt.nodes):          # drop the generic fabric noise of build()
+            if n.type in ("TEX_NOISE", "BUMP", "MAPPING", "TEX_COORD"):
+                nt.nodes.remove(n)
+        bsdf.inputs["Sheen Weight"].default_value = sheen
+        bsdf.inputs["Sheen Roughness"].default_value = 0.35
+        bsdf.inputs["Sheen Tint"].default_value = hex_lin("#9AA0A8")
+        bump = _uv_weave(nt, pitch, 0.55 if rib else 0.45, rib)
+        nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    m = mats["Rubber_Grip"]
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    mp = _coords(nt, (1.0, 1.0, 1.0))
+    vor = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor.inputs["Scale"].default_value = 2000.0          # round 3: a 0.5 mm pitch (was 0.7 mm)
+    nt.links.new(mp.outputs["Vector"], vor.inputs["Vector"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.8
+    bump.inputs["Distance"].default_value = 0.0001      # round 3: no higher than 0.1 mm (was 0.3 mm: it read as pumice)
+    nt.links.new(_map(nt, vor.outputs["Distance"], 0.0, 0.5, 1.0, 0.0), bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    # round 3: the zip coil, a rib every 1.25 mm along U (the chain's length on the mesh's own UVs)
+    if "Zip_Coil" in mats:
+        zc = mats["Zip_Coil"]
+        zb = _uv_weave(zc.node_tree, 0.00125, 0.9, rib=True, rib_axis="U")
+        zc.node_tree.links.new(zb.outputs["Normal"], zc.node_tree.nodes["Principled BSDF"].inputs["Normal"])
+    # emissive: off by default (the torch scenes switch it on)
+    em = mats["Emissive"]
+    b = em.node_tree.nodes["Principled BSDF"]
+    b.inputs["Emission Color"].default_value = hex_lin("#FFF4E0")
+    b.inputs["Emission Strength"].default_value = 0.0
+    for name, profile in WEAR_PROFILE.items():
+        if name in mats:
+            add_wear(mats[name], profile)
+    return mats
+
+
+def add_worn_through(m, profile, streak=None):
+    """Review only (added for Batch08 round 3; add_wear is unchanged). The alpha of the 'Wear' vertex colour is
+    1 - 'worn through'; alpha 1, the default on every mesh, leaves the surface exactly as add_wear made it.
+    paint: the coat is gone to bare steel, solid where the mask is high and thinning into scratches as it falls.
+    `streak` is a callable(node_tree) returning a 0..1 value socket, the scratch pattern (a noise stretched along
+    the part; an even noise on object coordinates when None). fabric: the weave is rubbed pale."""
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    att = nt.nodes.new("ShaderNodeAttribute")
+    att.attribute_type = "GEOMETRY"
+    att.attribute_name = "Wear"
+    worn = _math(nt, "SUBTRACT", 1.0, att.outputs["Alpha"], clamp=True)
+    if streak is not None:
+        fac = streak(nt)
+    else:
+        noise = nt.nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Detail"].default_value = 2.0
+        noise.inputs["Scale"].default_value = 500.0
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
+        fac = noise.outputs["Fac"]
+    base = _input_value(nt, bsdf.inputs["Base Color"])
+    if not hasattr(base, "links"):
+        base = tuple(base)
+    rough = _input_value(nt, bsdf.inputs["Roughness"])
+    metal = _input_value(nt, bsdf.inputs["Metallic"])
+    for name, val in (("rough", rough), ("metal", metal)):
+        if not hasattr(val, "links"):
+            rv = nt.nodes.new("ShaderNodeValue")
+            rv.outputs[0].default_value = float(val)
+            if name == "rough":
+                rough = rv.outputs[0]
+            else:
+                metal = rv.outputs[0]
+    if profile == "paint":
+        cover = _map(nt, _math(nt, "ADD", _math(nt, "MULTIPLY", worn, 1.5), fac), 1.25, 1.31)
+        steel = _mix_rgb(nt, hex_lin("#7E8185"), hex_lin("#A3A6AA"), fac)
+        col = _mix_rgb(nt, base, steel, cover)
+        nt.links.new(_math(nt, "MAXIMUM", metal, cover), bsdf.inputs["Metallic"])
+        bare_rough = _map(nt, fac, 0.3, 0.7, 0.30, 0.50)
+        r2 = _math(nt, "ADD", _math(nt, "MULTIPLY", rough, _math(nt, "SUBTRACT", 1.0, cover)),
+                   _math(nt, "MULTIPLY", bare_rough, cover))
+    else:
+        cover = _map(nt, _math(nt, "ADD", _math(nt, "MULTIPLY", worn, 1.3), fac), 1.05, 1.45)
+        col = _mix_rgb(nt, base, hex_lin("#7B7F86"), _math(nt, "MULTIPLY", cover, 0.75))
+        r2 = _math(nt, "SUBTRACT", rough, _math(nt, "MULTIPLY", cover, 0.10), clamp=True)
+    nt.links.new(col, bsdf.inputs["Base Color"])
+    nt.links.new(r2, bsdf.inputs["Roughness"])
+    return m
+
+
+def set_emission(mats, strength):
+    mats["Emissive"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = strength
+
+
+def albedo_luma(hexc):
+    """sRGB luma (0..255) of an albedo hex, for the 40 to 235 rule of ART_BIBLE 3.2."""
+    h = hexc.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return round(0.2126 * r + 0.7152 * g + 0.0722 * b, 1)
