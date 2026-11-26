@@ -521,7 +521,7 @@ namespace DryRun.Tutorial
                 Action = v => new GuidanceAction(GuidanceVerb.Use, (BeltCard(v) ?? GuardRecord(v)).id, UnderBracket(CorridorCam(v), 1.25f)),
             };            yield return new HintRule
             {
-                Id = "N5", Phase = night, Beat = 7, Stall = 6f,
+                Id = "N5", Phase = night, Beat = 7, Stall = 5f,
                 When = v => Stealth(v) && WingOpen(v) && !v.KnowsSafeCode && v.InRoom("Corridor", "Stairwell", "Staff Room") && v.Knows(OfficeDoor) && !v.IsOpen(OfficeDoor),
                 Done = v => v.KnowsSafeCode || v.InRoom("Stockroom"),
                 Requires = v => Ids(v.Record(OfficeDoor)),
