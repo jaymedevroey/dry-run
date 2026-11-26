@@ -43,6 +43,7 @@ namespace DryRun.Player
             root.AddComponent<Hud>();
             root.AddComponent<LoadoutScreen>();
             root.AddComponent<PlanBoard>();
+            PlayerParts.AddTo(root);
             root.SetActive(true);
             return controller;
         }
