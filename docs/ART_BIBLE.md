@@ -224,7 +224,7 @@ HDR stays on. Render scale 1.0. The Planning phase disables the world camera beh
 | Static mesh | `SM_` | `SM_Door_Leaf_A` | `Assets/_Project/Art/Environment/<Set>/` |
 | Prop mesh | `SM_` | `SM_Prop_Kettle` | `Assets/_Project/Art/Props/` |
 | Character | `SK_` | `SK_Guard` | `Assets/_Project/Art/Characters/` |
-| Material | `M_` | `M_Plaster_FrontOfHouse` | `Assets/_Project/Materials/Art/` |
+| Material | `M_<builder key>` for every material behind a `LevelKit.Mat` key (runtime code reads the key from the name); `M_<Class>_<Variant>` for any other | `M_FloorPublic`, `M_Steel_Painted` | `Assets/_Project/Materials/Art/` |
 | Texture | `T_<Name>_<Map>`; maps `BC`, `N`, `MS` (metallic R, smoothness A), `AO`, `E` | `T_Terrazzo_BC` | next to its material set |
 | Generated texture (editor tool) | `TG_` | `TG_Terrazzo_BC` | `Assets/_Project/Generated/Textures/` (not committed; rebuilt by the builder) |
 | Volume profile | `VP_` | `VP_Night` | `Assets/_Project/Lighting/Profiles/` |
