@@ -32,6 +32,8 @@ class; wounds follow 15.7; evidence objects exist where a shot leaves them and a
   lock opens as forced (`Lock.Unlock(forced: true)`, opener Tool).
 - `Wounds`: blood drops every 3 m while Wounded or worse and moving; a pool under Down, Critical and Dead; the critical
   timer (600 s) sets Dead and `HeistState.Ledger.killing`.
+- Blood here is the minimum other packages build on: a drop and a pool kind on `Evidence` with `noticeRange`; the bodies
+  package (wave 2) adds spatter, pool growth, trails, footprints and the bloodied player (GDD 15.8c).
 - `Evidence`: casings at the ejection side (0.5 to 1.5 m), holes as decal quads on the hit face, blood, dropped
   weapons, CEW tags; each with `kind`, `noticeRange` (15.10), `armed`; `Evidence.All` for `WorldState`. Pools: 64
   casings, 128 decals, oldest recycled.

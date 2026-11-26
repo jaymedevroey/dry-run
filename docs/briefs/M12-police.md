@@ -28,7 +28,10 @@ number of 13.5 is unchanged.
   through `Ballistics.Fire` with `WeaponRules` and a police pistol `WeaponStats`: JHP, torso 3), Arrest (13.5; in pairs
   3 s after a kneel in armed class). The threat test is the player's state, read every frame: weapon in hand
   (`WeaponHandler.Drawn` not holstered), aim within 15 deg of an officer or a person within 25 m, a shot fired, facing
-  within 45 deg. Every shot an officer fires logs `[DryRun] Officer <name> fired: <reason>`.
+  within 45 deg. Every shot an officer fires logs `[DryRun] Officer <name> fired: <reason>`. Never fire while any person other than
+  the player is within 0.5 m of the line of fire (this is the human shield of GDD 15.8a; no special case). Put the target
+  test, the clearance, pairs, reaction and spread in `Scripts/Arms/ArmedResponder.cs`, parameterised, so the L2 and L3
+  armed guards (GDD 15.9a, built in M7 and M8) reuse it with their own rules.
 - `ArmedTeam` (3A): 4 officers (shield and pistol, three carbines: 5.56, torso 4, spread 0.6, reaction 0.35), plates;
   keyholder, front door, room graph order, 2.0 m/s, a distraction device into an unseen room when the player is armed
   (blind and deaf 3 s within 6 m; 170 dB through `Noise`), hiding spots 1.5 s.
@@ -47,6 +50,8 @@ number of 13.5 is unchanged.
 | Player hit by a patrol pistol, no vest: Down, Arrested (shot); with vest: Wounded and plays on | Armour ignored |
 | Two carbine torso hits: Dead, Killed, heat +3 | Killed as Arrested |
 | A non-player dead: Killing, payout 0, heat 5 | Killing paying |
+| A customer 0.4 m from the line between an officer and an aiming player: no shot; he steps clear: fire within 0.6 s | Shooting through bystanders |
+| `ArmedResponder` with guard rules (fire only when threatened, never on a challenge alone): a challenged, non-complying, non-aiming player is not shot | Police rules leaking into guards |
 | Burglary class: `PoliceTests` and `RecoveryTests` unchanged | Armed postures without an armed incident |
 
 ## FINISH

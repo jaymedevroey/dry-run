@@ -25,8 +25,10 @@ stock exist, are observable where GDD 15.15 says, and the night is unchanged (fi
   Furniture, the safe Safe, grilles Safe. The audit lists any collider without one and fails.
 - Hold-up buttons (`PanicButton`, day group): under the sales counter at the till, office desk, workshop bench; intel
   subject `HoldUpButton`, range 2.5 m from the staff side.
-- Lone-worker card on the staff room board 0.3 m from the rota, `Notice` intel at 2.5 m: "Lone worker: pendant with
-  man-down alarm, 45 s". Keys on the assistant: a fact on her `IntelSubject` at 2.5 m by day.
+- Lone-worker card on the staff room board 0.3 m from the rota, `Notice` intel at 2.5 m: "Lone worker: pendant, man-down
+  45 s, no-motion 90 s; check-in every 2 minutes, on the even minute" (GDD 15.15).
+- The shop phone on the sales counter (the negotiator calls it, GDD 15.8a): an object with an `IntelSubject`; the hostage
+  package adds its behaviour. Keys on the assistant: a fact on her `IntelSubject` at 2.5 m by day.
 - `PolicePost.cover` per post: on the NavMesh within 3 m, a full-cover point between the post and the building (the car
   at the front, the alley bins); the 3A post at the front door, `armedOnly`.
 - Day stock: the 15.11 pickups under a `DayRun` group (enabled only when `Session.DayRun`), in the cases; the till

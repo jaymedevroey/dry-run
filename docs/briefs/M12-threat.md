@@ -1,6 +1,6 @@
 # M12 brief: threat (people under a gun)
 
-Read `Tools/ci/AGENT_PLAYBOOK.md` first and follow it. Design: `docs/GDD.md` 15.8 (all of it), 15.10 (evidence and
+Read `Tools/ci/AGENT_PLAYBOOK.md` first and follow it. Design: `docs/GDD.md` 15.8 (all of it), 15.8c "Seen" row, 15.8d (checks, all of it), 15.10 (evidence and
 alarm sources), 15.15 (L1 people), 13.6, 13.13 #16. Contract: `docs/TDD.md` 8f (the threat row of 8f.3; 8f.4: you own
 `Guard.cs` and `Civilian.cs` in wave 1). Starts after stubs. The largest AI package; if it does not fit one session,
 push work in progress and report exactly what remains.
@@ -37,6 +37,18 @@ unchanged.
   wires the day locks, you expose `Compliance.Open(target)` and test it on a test lock); E on a prone, compliant or
   incapacitated person restrains (4 s, 6 per run); E on a restrained or compliant guard takes the pendant (2 s); hold M
   toggles the mask (`Inventory.HasMask`); `Threat.Prompt` for the HUD.
+- Pendant: man-down (lying 45 s), no-motion (still 90 s, 15 s vibration a conscious wearer cancels, alarm at 105 s);
+  a taken pendant reports through the player: no-motion unless he moves once every 90 s, and the checks.
+- `GuardChecks` (new, `Scripts/Arms/GuardChecks.cs`, yours): GDD 15.8d. Alone (L1): every 120 s from night start the
+  device vibrates; a free conscious guard presses OK with no change to his round; a miss gives a silent alarm at
+  check + 20 s. The player holding the pendant answers with E while it vibrates. A net (test world with three guards,
+  for L2 and L3): roll call 10 s apart, 15 s grace, two more calls, the nearest guard sent (Respond) and all vigilant,
+  the alarm (Armed) if not answering within 60 s or found lying; a radio answer needs the call word (`GuardChecks.CallWord`),
+  a wrong one sends the nearest guard at once.
+- A person lying (unconscious, down, restrained, dead) is noticed on sight at once by every guard, officer and member of
+  staff (the cone and range, no meter) and by a monitored camera (silent alarm after 2 s, panel set): reactions of 15.8c.
+- Restrain (ties, 4 s; also on an unconscious person) and gag (tape, E 1 s more) are two acts; a tied, ungagged person
+  who is conscious shouts (Voice 12 m every 5 s), gagged 2 m.
 - `WorldState`: armed evidence (`Evidence.armed`, a restrained, wounded or dead person) makes the guard press (armed)
   and flee instead of Search.
 - Ledger: set `weaponRecognised`, `violence` (restrained, sprayed, tased) and `HeistState.UpgradeIncident(Armed, ...)`
@@ -55,6 +67,10 @@ unchanged.
 | A shot person in view halves control; customers flee when the exit is closer than the player | No panic |
 | Spray: guard blinded 30 s and still presses his pendant; CEW: no press while incapacitated or dazed; restrained inside 15 s: no press | CEW stopping the pendant for ever |
 | Armed evidence (a casing at 4 m) on his round: press (armed) and flee | Casing as weak sign |
+| Checks at 120 and 240 s: the guard answers, his lap unchanged to the frame | A check that stops him |
+| Guard removed from play (`Wounds.KnockOut` from the test) right after a check, pendant on him: man-down at 45 s; pendant taken and carried, check not answered: alarm at check + 20 s; answered by the player: none | The device answering for itself |
+| Three-guard net: one silent: the nearest is sent after 15 + 30 s, alarm within 60 s of arriving if he lies there; a wrong call word sends him at once | Net without consequence |
+| A tied guard on the floor in the corridor: a second guard (test world) and a monitored camera notice him at once | A meter on a body |
 | Without any weapon in the run: `PreparedRunTests` and the guard laps unchanged | Compliance changing the patrol |
 
 ## FINISH

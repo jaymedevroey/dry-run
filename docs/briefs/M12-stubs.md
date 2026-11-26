@@ -26,7 +26,9 @@ are tested; nothing else changes.
 - `Ballistics` is a stub: one `Physics.Raycast` with `Sight.Mask`, ignoring triggers, returning at most one hit with the
   collider's `SurfaceClass` (Brick when none) and the target's `Wounds` (calls `Take`); raises `Fired`.
   `SpreadDirection` is complete (GDD 15.6 spiral).
-- `Wounds`, `Gunfire`, `RunLedger` complete. `HeistState`: incident class, ledger, payout, `Kill`, the new outcome order;
+- `Wounds` (with `KnockOut`, `Unconscious`, `WakesAt`, `Stirring`, `Bleeding`), `Gunfire`, `RunLedger` (with
+  `hostageTaken`, `dnaLeft`; violence also pays 0.6) complete. `HeistState.Barricade`, `BarricadeSince`,
+  `DeclareBarricade` (complete: a flag and its time; the hostage package adds the police side). `InputFrame.melee` (F). `HeistState`: incident class, ledger, payout, `Kill`, the new outcome order;
   the five-argument `OutcomeFor` returns exactly what it returns today.
 - `InputFrame`: the nine fields; `KeyboardMouseInput`: left and right mouse only while the cursor is locked (screens keep
   the mouse), R, B, T, G, M and X held; `ScriptedInput.Read` clears the one-shot fields.
@@ -43,6 +45,8 @@ are tested; nothing else changes.
 | `RadiusFor(105) == 12`, `(102)` about 9.7, `(160)` about 543, `(127)` about 55 | 6 dB per doubling |
 | 64 spread directions all within the half-angle; the same index twice is the same direction | `Random` in the spiral |
 | `Wounds`: 1 Wounded, 3 Down, 4 Critical, 6 Dead; soft armour turns a torso handgun hit into 1 and leaves a rifle hit whole | Armour on every round |
+| `KnockOut(60)`: `Unconscious` until `WakesAt`, `Stirring` in the last 10 s; a second knock-out adds 1 point | Knock-out without the extra point |
+| `RunLedger`: violence without a weapon still gives payout 0.6; a hostage +2 heat; DNA +2 | Violence paying in full |
 | `RunLedger`: each 15.10 heat row and both payout factors | Killing paying 0.6 |
 | `OutcomeFor` with an empty ledger equals the M4 function on every `OutcomeTests` input | A changed M4 row |
 | `SetCarry`: crowbar (2) + shotgun (2) fits, + pick fails; `SetLoadout` unchanged | Weapons outside the budget |
