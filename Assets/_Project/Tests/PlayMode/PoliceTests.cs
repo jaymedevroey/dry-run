@@ -202,7 +202,6 @@ namespace DryRun.Tests
         [UnityTest]
         public IEnumerator The_Run_Does_Not_End_On_A_Timer()
         {
-            police.policeSeconds = 1f;   // the M1 field: an old timer left in would now end the run at once
             bot.Player.Teleport(Utility, 0f);
             yield return bot.Wait(0.2f);
             heist.RaiseAlarm(AlarmKind.Loud, "test", null);

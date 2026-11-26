@@ -35,10 +35,15 @@ namespace DryRun.Heist
             Vector3.Distance(eye, point) <= range && Visible(eye, forward, fov, point);
 
         // Nothing solid, glass included, between the eye and the player's chest or head: close enough to grab means
-        // this line, not sight through a window.
-        public static bool ClearLine(Vector3 eye, FirstPersonController target) =>
-            !Physics.Linecast(eye, Chest(target), Mask, QueryTriggerInteraction.Ignore) ||
-            !Physics.Linecast(eye, target.EyePosition, Mask, QueryTriggerInteraction.Ignore);
+        // this line, not sight through a window. A player found in a hiding spot is within reach of an eye at its
+        // opening: the searcher reaches in under the desk or the cloth (GDD 13.7).
+        public static bool ClearLine(Vector3 eye, FirstPersonController target)
+        {
+            HidingSpot found = HidingSpot.FoundIn(target);
+            if (found != null && found.AtOpening(eye)) return true;
+            return !Physics.Linecast(eye, Chest(target), Mask, QueryTriggerInteraction.Ignore) ||
+                   !Physics.Linecast(eye, target.EyePosition, Mask, QueryTriggerInteraction.Ignore);
+        }
 
         // Close up you are spotted almost at once; at the edge of the range it takes seconds. Crouching buys time.
         // timeScale multiplies the time to detect (a vigilant guard: EscalationRules.VigilantDetectionScale).

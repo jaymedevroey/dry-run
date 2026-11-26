@@ -204,6 +204,29 @@ namespace DryRun.Tests
             Assert.AreEqual(RunOutcome.Clean, heist.Result, "Quiet all night: " + heist.AlarmReason);
         }
 
+        // Mutation (M4.12 brief): with a standby battery the power cut no longer kills the panel, so route C's back door
+        // delay runs out and trips Z2.
+        [UnityTest]
+        public IEnumerator Mutation_A_Standby_Battery_Breaks_Route_C()
+        {
+            yield return Night(new[] { SafeNote });
+            panel.standbyBattery = true;
+            Assert.IsTrue(inventory.SetLoadout(new[] { ToolId.LockPick }));
+            yield return AroundTheSide();
+            yield return Through("Back Door", "Alley", 14f);
+            Door back = DoorAt("Back Door");
+            yield return bot.Interact(back.leaf);
+            yield return bot.WalkTo(FuseStand);
+            yield return bot.Interact(Handle("Level/Basement/Props/Fuse Box"));
+            Assert.IsFalse(heist.PowerOn, "Control: the mains are off");
+            Assert.IsTrue(panel.Powered, "The battery keeps the panel alive");
+            float waited = 0f;
+            while (heist.Current == HeistState.Phase.Stealth && waited < EscalationRules.EntryDelaySeconds + 2f) { waited += Time.deltaTime; yield return null; }
+            Assert.AreEqual(HeistState.Phase.Alarm, heist.Current, "Route C must fail with a battery: the entry delay ran out");
+            StringAssert.Contains("Z2", heist.AlarmReason);
+            Debug.Log("[DryRun] Mutation: standby battery, route C trips " + heist.AlarmReason);
+        }
+
         // Blind: crowbar through the basement window. The pane opens on Z4, lockdown holds the secure doors, and what is
         // left is the cash box and the window piece (GDD 13.12: 3,000).
         [UnityTest]

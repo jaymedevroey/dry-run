@@ -23,6 +23,9 @@ namespace DryRun.Player
         public InputFrame LastInput { get; private set; }
         public bool IsCrouching { get; private set; }
         public bool IsTraversing { get; private set; }
+        // In a hiding spot's own posture (HidingSpot.NeedsPose): held there until interact crawls him out.
+        public HidingSpot HiddenIn { get; private set; }
+        public float crawlSpeed = 1f;
         public bool Frozen { get; set; }
         public bool IsGrounded => controller.enabled && controller.isGrounded;
         public float Yaw { get; private set; }
@@ -62,6 +65,13 @@ namespace DryRun.Player
             if (Frozen) return;
             SetLook(Yaw + input.look.x * lookSensitivity, Pitch - input.look.y * lookSensitivity);
 
+            if (HiddenIn != null && !IsTraversing)
+            {
+                if (input.interact) StartCoroutine(Crawl(HiddenIn, false));
+                UpdateEye();
+                return;
+            }
+
             if (!IsTraversing)
             {
                 UpdateCrouch(input.crouch);
@@ -81,6 +91,13 @@ namespace DryRun.Player
 
         public void Teleport(Vector3 position, float yaw)
         {
+            if (HiddenIn != null)
+            {
+                HiddenIn = null;
+                eyeOverride = -1f;
+                ApplyHeight(IsCrouching ? crouchHeight : standHeight);
+            }
+
             controller.enabled = false;
             transform.position = position;
             controller.enabled = true;
@@ -111,6 +128,50 @@ namespace DryRun.Player
             }
 
             eyeOverride = -1f;
+            verticalVelocity = 0f;
+            controller.enabled = true;
+            IsTraversing = false;
+        }
+
+        // Crawls from the opening into a low hiding spot and stays there in its posture: the capsule and the eye under
+        // the spot's clearance, crouching, no movement.
+        public void HideIn(HidingSpot spot)
+        {
+            if (IsTraversing || HiddenIn != null || spot == null || !spot.NeedsPose) return;
+            StartCoroutine(Crawl(spot, true));
+        }
+
+        IEnumerator Crawl(HidingSpot spot, bool into)
+        {
+            IsTraversing = true;
+            controller.enabled = false;
+            float floor = transform.position.y;
+            Vector3 opening = new Vector3(spot.opening.x, floor, spot.opening.z);
+            Vector3 inside = spot.Inside;
+            inside.y = floor;
+            float posture = spot.clearance - 0.04f;
+            IsCrouching = true;
+            if (into) eyeOverride = posture - 0.08f;
+
+            foreach (Vector3 point in into ? new[] { opening, inside } : new[] { opening })
+                while ((transform.position - point).sqrMagnitude > 1e-6f)
+                {
+                    transform.position = Vector3.MoveTowards(transform.position, point, crawlSpeed * Time.deltaTime);
+                    yield return null;
+                }
+
+            if (into)
+            {
+                ApplyHeight(posture);
+                HiddenIn = spot;
+            }
+            else
+            {
+                ApplyHeight(crouchHeight);
+                HiddenIn = null;
+                eyeOverride = -1f;
+            }
+
             verticalVelocity = 0f;
             controller.enabled = true;
             IsTraversing = false;

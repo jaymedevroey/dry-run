@@ -16,7 +16,8 @@ namespace DryRun.EditorTools
 
         // GDD 13.7. volume: where the player's feet must be. opening: where a searcher stands to look in (on the NavMesh).
         // The office desk and the consultation table are 0.72 m high under the top: the 1.1 m crouch capsule does not fit
-        // under them (reported for the guards package); the volumes are the real knee-hole and the space under the cloth.
+        // under them, so they get a clearance and hold the player in their own posture (HidingSpot.NeedsPose); the volumes
+        // are the real knee-hole and the space under the cloth. A volume's floor is 0.05 m below the floor it stands on.
         public static readonly (string name, string room, HidingSpot.Stance stance, Vector3 min, Vector3 max, Vector3 opening)[] HideTable =
         {
             ("Office Desk Knee-hole", "Office", HidingSpot.Stance.Crouch, V(0.45f, -0.05f, 10.05f), V(1.2f, 0.72f, 10.98f), V(1.65f, 0f, 10.5f)),
@@ -80,6 +81,8 @@ namespace DryRun.EditorTools
                 spot.opening = row.opening;
                 spot.room = row.room;
                 spot.stance = row.stance;
+                float height = row.max.y - (row.min.y + 0.05f);
+                if (row.stance == HidingSpot.Stance.Crouch && height < HidingSpot.CrouchHeight) spot.clearance = height;
             }
 
             Transform police = Group("Police", level);

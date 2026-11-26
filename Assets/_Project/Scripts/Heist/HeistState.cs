@@ -35,14 +35,8 @@ namespace DryRun.Heist
         public int Loot { get; private set; }
         public bool PowerOn { get; private set; } = true;
 
-        // M4 contract (TDD 8d). The M1 police timer now lives on PoliceResponse; these forward to it.
+        // The police side of the night (GDD 13.5): the stage clock and the officers. Null by day and at the plan board.
         public PoliceResponse Police => police;
-        public float policeSeconds
-        {
-            get => police != null ? police.policeSeconds : 45f;
-            set { if (police != null) police.policeSeconds = value; }
-        }
-        public float PoliceTimer => police != null ? police.PoliceTimer : 0f;
 
         // The night's alarm kind and where its latest accepted signal came from (a sensor, the guard); null before any
         // alarm or when the source is unknown. A loud alarm after a silent one raises Kind to Loud (GDD 13.2).

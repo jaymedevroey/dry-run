@@ -38,7 +38,7 @@ namespace DryRun.Player
             InputFrame input = controller.LastInput;
             if (input.equip > 0 && !controller.Frozen && inventory != null) inventory.ToggleEquip(input.equip);
 
-            if (controller.IsTraversing || controller.Frozen)
+            if (controller.IsTraversing || controller.Frozen || controller.HiddenIn != null)
             {
                 ResetHold(input.interactHeld);
                 return;

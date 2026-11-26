@@ -20,9 +20,6 @@ namespace DryRun.Heist
 
         public static PoliceResponse Instance { get; private set; }
 
-        // M1 rule, unused since M4.05. Kept compiling for HeistState's forwarding; the qa wave deletes it.
-        public float policeSeconds = 45f;
-
         // Seconds until the next stage arrives; 0 before the first alarm and once stage 3 is on scene.
         public float PoliceTimer =>
             alarmed && Stage < 3 ? Mathf.Max(0f, EscalationRules.StageSeconds(Stage + 1, Session.Heat) - SinceAlarm) : 0f;
@@ -141,7 +138,8 @@ namespace DryRun.Heist
         }
 
         // The keyholder comes with the van. Once the team has gathered at its posts (or GatherSeconds passed) he unsets
-        // the panel, and the team goes in.
+        // the panel with its code, as any keyholder does, and the team goes in. A panel without power has every zone dead
+        // already: the team goes in, and he keeps trying the keypad until the power is back.
         void UpdateEntry()
         {
             if (entrySince < 0f || KeyholderDone) return;
@@ -151,9 +149,20 @@ namespace DryRun.Heist
                 if (officer != null && officer.post.role == PolicePost.Role.Entry && officer.Current == PoliceOfficer.State.Approach)
                     gathered = false;
             if (!gathered && entrySince < GatherSeconds) return;
-            if (AlarmPanel.Instance != null) AlarmPanel.Instance.ForceDisarm();
+            AlarmPanel panel = AlarmPanel.Instance;
+            if (panel != null && panel.IsSet && !panel.Disarm(panel.code))
+            {
+                if (panel.Powered) Debug.LogError("[DryRun] The keyholder's code did not unset the panel.");
+                TeamMayEnter = true;
+                return;
+            }
+
+            TeamMayEnter = true;
             KeyholderDone = true;
         }
+
+        // The entry team may go in: the panel is unset, or it has no power and every zone is dead.
+        public bool TeamMayEnter { get; private set; }
 
         // The next room of the entry team's sweep, or null when every room has been taken. Rooms behind a door the
         // officer cannot pass now are deferred and offered again once the rest is done.

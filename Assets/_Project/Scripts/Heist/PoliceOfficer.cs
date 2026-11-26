@@ -31,6 +31,9 @@ namespace DryRun.Heist
         public Transform eye;
 
         public State Current { get; private set; }
+
+        // Where he stands for his post: the post's position, unless a parked vehicle stands on it (StandFor).
+        public Vector3 PostStand { get; private set; }
         public bool SeesPlayer { get; private set; }
         public Vector3? Lkp { get; private set; }
         public float Age { get; private set; }
@@ -111,7 +114,49 @@ namespace DryRun.Heist
         {
             agent = GetComponent<NavMeshAgent>();
             walker = new AgentWalker(agent);
+            PostStand = post != null ? StandFor(post) : transform.position;
         }
+
+        const float VehicleClearance = 0.4f;
+
+        // A real patrol takes the stand his post gives him, unless a parked vehicle (L1: the getaway van planned on the
+        // alley bay, opposite the back door) is on it. Then he steps to the nearest free point beside it on the NavMesh
+        // and keeps the same watch (yaw and sweep).
+        public static Vector3 StandFor(PolicePost post)
+        {
+            Vector3 stand = post.position;
+            foreach (Getaway van in FindObjectsByType<Getaway>(FindObjectsInactive.Exclude))
+            {
+                Collider body = van.GetComponent<Collider>();
+                if (body == null) continue;
+                Bounds footprint = body.bounds;
+                footprint.Expand(new Vector3(2f * VehicleClearance, 0f, 2f * VehicleClearance));
+                if (!OnFootprint(footprint, stand)) continue;
+
+                const float step = 0.05f;
+                Vector3 best = stand;
+                float bestDistance = float.MaxValue;
+                foreach (Vector3 candidate in new[]
+                         {
+                             new Vector3(footprint.min.x - step, stand.y, stand.z), new Vector3(footprint.max.x + step, stand.y, stand.z),
+                             new Vector3(stand.x, stand.y, footprint.min.z - step), new Vector3(stand.x, stand.y, footprint.max.z + step),
+                         })
+                {
+                    if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 0.2f, NavMesh.AllAreas) || OnFootprint(footprint, hit.position)) continue;
+                    float distance = Vector3.Distance(stand, hit.position);
+                    if (distance >= bestDistance) continue;
+                    bestDistance = distance;
+                    best = hit.position;
+                }
+
+                stand = best;
+            }
+
+            return stand;
+        }
+
+        static bool OnFootprint(Bounds footprint, Vector3 point) =>
+            point.x > footprint.min.x && point.x < footprint.max.x && point.z > footprint.min.z && point.z < footprint.max.z;
 
         void Start()
         {
@@ -120,7 +165,7 @@ namespace DryRun.Heist
             doors = FindObjectsByType<Door>(FindObjectsInactive.Exclude);
             agent.Warp(transform.position);
             Current = State.Approach;
-            Travel(post.position, EscalationRules.OfficerWalk);
+            Travel(PostStand, EscalationRules.OfficerWalk);
         }
 
         void Update()
@@ -163,7 +208,7 @@ namespace DryRun.Heist
         void Approach()
         {
             if (!TravelArrived()) return;
-            if (post.role == PolicePost.Role.Entry && response != null && !response.KeyholderDone)
+            if (post.role == PolicePost.Role.Entry && response != null && !response.TeamMayEnter)
             {
                 Current = State.Gather;
                 return;
@@ -179,7 +224,7 @@ namespace DryRun.Heist
         void Gather()
         {
             Watch();
-            if (response == null || response.KeyholderDone) StartSweep();
+            if (response == null || response.TeamMayEnter) StartSweep();
         }
 
         void StartSweep()
@@ -197,7 +242,7 @@ namespace DryRun.Heist
             {
                 // Nothing left to sweep: back to the post, and hold it.
                 Current = State.Return;
-                Travel(post.position, EscalationRules.OfficerWalk);
+                Travel(PostStand, EscalationRules.OfficerWalk);
                 return;
             }
 
@@ -260,7 +305,9 @@ namespace DryRun.Heist
                 return;
             }
 
-            if (dwell < EscalationRules.HideCheckSeconds) return;
+            // HidingSpot.Check counts from its first call, a frame after the dwell starts: stay a little past the check
+            // time (as the guard does), or the check is always one frame short and never finds anyone.
+            if (dwell < EscalationRules.HideCheckSeconds + 0.1f) return;
             Checked.Add(Checking);
             NextSpot();
         }
@@ -290,8 +337,10 @@ namespace DryRun.Heist
         void Pursue(FirstPersonController player)
         {
             if (Lkp == null) return;
+            // GDD 13.5: arrest at OfficerCatch with a clear line. Seeing him through a shop window is not reaching him.
             if (SeesPlayer && player != null &&
-                Vector3.Distance(transform.position, player.transform.position) <= EscalationRules.OfficerCatch)
+                Vector3.Distance(transform.position, player.transform.position) <= EscalationRules.OfficerCatch &&
+                Sight.ClearLine(eye.position, player))
             {
                 heist.Arrest("The police");
                 return;
@@ -318,14 +367,14 @@ namespace DryRun.Heist
         void GiveUp()
         {
             unseen = 0f;
-            if (post.role == PolicePost.Role.Entry && response != null && response.KeyholderDone)
+            if (post.role == PolicePost.Role.Entry && response != null && response.TeamMayEnter)
             {
                 StartSweep();
                 return;
             }
 
             Current = State.Return;
-            Travel(post.position, EscalationRules.OfficerWalk);
+            Travel(PostStand, EscalationRules.OfficerWalk);
         }
 
         void Return()
