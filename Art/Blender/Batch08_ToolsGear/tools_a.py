@@ -4,7 +4,8 @@ import math
 
 from mathutils import Matrix, Vector
 
-from common import (AB, CG, CI, CPVC, CR, FN, GL, LED, MM, NW, PD, PM, PTB, PW, RG, S, TS, TSD, Tool, basis, rot)
+import common as C
+from common import (AB, CG, CI, CPVC, CR, FN, GL, LED, MM, NW, PD, PM, PTB, PTBW, PW, RG, S, TS, TSD, Tool, basis, rot)
 
 PLANE_YZ = S.frame((0, 0, 0), (0, 1, 0), (0, 0, 1))     # plate coords (u, w, t) -> part (y, z, x)
 
@@ -219,6 +220,90 @@ def _tok(p):
 
 # ---------------------------------------------------------------- crowbar
 
+CB_AF = 0.016               # hex across flats
+CB_R = 0.050                # gooseneck bend radius to the centreline
+CB_PHI = 182.0              # total turn of the gooseneck (claw tips point back along the shank, a little down)
+CB_CLAW = 0.060             # the last 60 mm of the bend flatten into the claw
+CB_OFFSET = 12.0            # chisel offset bend, degrees
+CB_WEDGE = 0.040            # chisel wedge length: 16 mm to a 1.5 mm edge
+# Section angles (degrees, 0 = the a axis = the inner side of the gooseneck, the top of the shank): three points round
+# each broken hex corner, the middle of each flat, and a 0.5 mm forging seam on the flats at 60 and 240 degrees.
+CB_THETA = []
+for _k in range(6):
+    _c = 30 + 60 * _k
+    _f = 60 * _k
+    if _f in (60, 240):
+        CB_THETA += [_f - 1.8, _f, _f + 1.8]
+    else:
+        CB_THETA += [_f]
+    CB_THETA += [_c - 5, _c, _c + 5]
+CB_THETA = sorted(t % 360 for t in CB_THETA)
+
+
+def cb_hex_r(t, seam=True):
+    """Forged hex, flats at 0, 60.. degrees, corners rounded (r clamped 0.5 mm inside the sharp corner)."""
+    k = round(t / 60.0) * 60.0
+    d = math.radians(t - k)
+    r = (CB_AF / 2) / math.cos(d)
+    r = min(r, CB_AF / math.sqrt(3) - 0.0005)
+    if seam and abs(((t - 60) + 180) % 360 - 180) < 0.5 or seam and abs(((t - 240) + 180) % 360 - 180) < 0.5:
+        r += 0.00012
+    return r
+
+
+def cb_section(kind, f, seam=True):
+    """Section at a station: kind 'hex', 'claw' (f 0..1 over the 60 mm flattening), 'chisel' (f 0..1 over the wedge)."""
+    if kind == "hex":
+        return S.polar(lambda t: cb_hex_r(t, seam), CB_THETA)
+    if kind == "claw":
+        k = min(1.0, f / 0.55) ** 1.2                 # hex to lens over the first 55 %
+        th = CB_AF - (CB_AF - 0.0080) * min(1.0, f / 0.55) - (0.0080 - 0.0021) * max(0.0, (f - 0.55) / 0.45) ** 0.9
+        w = CB_AF + (0.030 - CB_AF) * (1 - (1 - min(1.0, f / 0.75)) ** 2)
+        se = S.superellipse_r(th / 2, w / 2, e=3.2)
+        return S.polar(lambda t: cb_hex_r(t, False) * (1 - k) + se(t) * k, CB_THETA)
+    # chisel: bottom face kept (a = -8 mm), top face slopes to a 1.5 mm edge; width 16 to 25 mm
+    th = CB_AF - (CB_AF - 0.0015) * f ** 0.85
+    w = CB_AF + (0.025 - CB_AF) * min(1.0, f * 1.6)
+    k = min(1.0, f * 2.5)
+    se = S.superellipse_r(th / 2, w / 2, e=5.0)
+    co = (-CB_AF / 2 + th / 2) * k
+    pts = []
+    for t in CB_THETA:
+        rh = cb_hex_r(t, False)
+        c, s = math.cos(math.radians(t)), math.sin(math.radians(t))
+        rs = se(t)
+        pts.append(((rh * c) * (1 - k) + (co + rs * c) * k, (rh * s) * (1 - k) + (rs * s) * k))
+    return pts
+
+
+def crowbar_path(ls):
+    """Stations (point, kind, f) from the claw tips to the chisel edge, in the tool frame (y along, z up)."""
+    st = []
+    n_bend = 40
+    arc_claw = math.degrees(CB_CLAW / CB_R)
+    for i in range(n_bend + 1):                        # from the claw tips (phi = CB_PHI) to the shank (phi = 0)
+        phi = CB_PHI * (1 - i / n_bend)
+        p = (0.0, -CB_R * math.sin(math.radians(phi)), CB_R - CB_R * math.cos(math.radians(phi)))
+        fc = (phi - (CB_PHI - arc_claw)) / arc_claw
+        st.append((p, "claw", fc) if fc > 0 else (p, "hex", 0.0))
+    # straight shank every 15 mm (enough rings for the scuffs and the hand polish)
+    n_sh = int(ls / 0.015)
+    for i in range(1, n_sh + 1):
+        st.append(((0.0, ls * i / n_sh, 0.0), "hex", 0.0))
+    # offset bend (radius 60 mm, 12 degrees down) then the wedge
+    rb = 0.060
+    a_end = math.radians(CB_OFFSET)
+    for i in range(1, 5):
+        a = a_end * i / 4
+        st.append(((0.0, ls + rb * math.sin(a), -rb + rb * math.cos(a)), "hex", 0.0))
+    p0 = Vector(st[-1][0])
+    d = Vector((0.0, math.cos(a_end), -math.sin(a_end)))
+    for i in range(1, 13):
+        f = i / 12
+        st.append((tuple(p0 + d * CB_WEDGE * f), "chisel", f))
+    return st
+
+
 def crowbar():
     ref = [
         dict(what="overall length", ref_m=0.600, source="600 mm hex wrecking bar, KRT465002 class (varo.com: 600 mm, "
@@ -226,91 +311,118 @@ def crowbar():
         dict(what="hex across flats", ref_m=0.016, source="same (16 mm)", key="af"),
         dict(what="mass of the mesh at 7850 kg/m3", ref_m=1.12, source="same (1.12 kg net)", key="mass", unit="kg"),
     ]
-    t = Tool("SM_Tool_Crowbar_A", "Crowbar", "Crowbar: 600 mm forged hex wrecking bar, gooseneck with split nail claw, "
-             "offset chisel. GDD 8: 2 slots, tier 1 2 s, tier 2 5 s, 12 m burst, visible damage; laminated glazing 1.5 s", ref)
-    bar = t.part("Bar", note="forged 16 mm hex bar, black powder coat, ground claw and chisel")
-    AF = 0.016
+    t = Tool("SM_Tool_Crowbar_A", "Crowbar", "Crowbar: 600 mm forged hex wrecking bar: gooseneck (r 50 mm) flattening "
+             "into a curved split nail claw, 12 degree offset chisel ground to a single bevel; worn black powder coat. "
+             "GDD 8: 2 slots, tier 1 2 s, tier 2 5 s, 12 m burst, visible damage; laminated glazing 1.5 s", ref)
+    bar = t.part("Bar", note="forged 16 mm hex bar, worn black powder coat, ground claw slot and chisel bevel, "
+                             "forging seam, size stamp")
 
-    def hexsec():
-        rc = AF / math.sqrt(3)
-        pts = []
-        for i in range(6):
-            P = Vector((rc * math.cos(math.radians(30 + 60 * i)), rc * math.sin(math.radians(30 + 60 * i))))
-            Q = Vector((rc * math.cos(math.radians(90 + 60 * i)), rc * math.sin(math.radians(90 + 60 * i))))
-            for f in (0.05, 0.35, 0.65, 0.95):          # corners broken by 0.4 mm (forged, not machined)
-                q = P.lerp(Q, f)
-                pts.append((q.x, q.y))
-        return pts
+    def extent(ls):
+        st = crowbar_path(ls)
+        frames = S.path_frames([s[0] for s in st], (1, 0, 0))
+        ys = []
+        for (p, x, y, _), (_, kind, f) in zip(frames, st):
+            for a, b in cb_section(kind, f):
+                ys.append((p + x * a + y * b).y)
+        return min(ys), max(ys)
 
-    H = hexsec()
+    ls = 0.49
+    for _ in range(4):                                 # shank length for exactly 600 mm overall
+        lo, hi = extent(ls)
+        ls += 0.600 - (hi - lo)
+    st = crowbar_path(ls)
+    path = [s[0] for s in st]
+    secs = [cb_section(k, f) for _, k, f in st]
+    n = len(st)
+    nu = len(CB_THETA)
+    # burrs and dents along the chisel edge: the last ring's points pushed back up to 0.35 mm
+    last = []
+    for k, (a, b) in enumerate(secs[-1]):
+        last.append((a, b))
+    frames = S.path_frames(path, (1, 0, 0))
+    claw_n = sum(1 for s in st if s[1] == "claw")
 
-    def flat(a_size, b_size):
-        out = []
-        for x, y in H:
-            ang = math.atan2(y, x)
-            c, s = math.cos(ang), math.sin(ang)
-            e = 6.0
-            r = 1.0 / ((abs(c) / (a_size / 2)) ** e + (abs(s) / (b_size / 2)) ** e) ** (1 / e)
-            out.append((r * c, r * s))
-        return out
+    def slot_fn(i, k):
+        kind, f = st[i][1], st[i][2]
+        kind2, f2 = st[i + 1][1], st[i + 1][2]
+        th = CB_THETA[k]
+        top = th < 70 or th > 290
+        if kind2 == "chisel" and f2 > 0.80 and top:
+            return TS                                   # the ground bevel on the chisel's top face
+        if i < 3 and top:
+            return TS                                   # claw tips: inner faces ground bright
+        return PTBW
 
-    def blend(a, b, k):
-        return [(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k) for (x0, y0), (x1, y1) in zip(a, b)]
+    def solid(m):
+        def point(i, k):
+            p, x, y, tt = frames[i]
+            a, b = secs[i][k]
+            q = p + x * a + y * b
+            if i == n - 1:                               # dents in the edge
+                q -= tt * (0.00035 * C.hash01((b * 1000, 3.0, 1.0)) ** 2)
+            return q
+        S.tube(m, point, nu, n, PTBW, slot_fn=slot_fn, cap_slots=(TS, TS))
 
-    ys, yc = 0.2390, -0.2590
-    path, secs, bright = [], [], []
-    ang = math.radians(11)
-    for f in (1.0, 0.96, 0.9, 0.8, 0.65, 0.48, 0.3, 0.14, 0.0):      # chisel: 62 mm, offset 11 degrees
-        Lc = 0.062 * f
-        path.append((0, ys + Lc * math.cos(ang), -Lc * math.sin(ang)))
-        secs.append(blend(H, flat(0.0016 + 0.0124 * (1 - f) ** 1.6, 0.020), min(1.0, f * 1.25) ** 0.8))
-        bright.append(f > 0.82)
-    for y in (0.16, 0.06, -0.04, -0.14, yc + 0.02):
-        path.append((0, y, 0))
-        secs.append(H)
-        bright.append(False)
-    R = 0.033
-    for i in range(15):                                              # gooseneck, radius 33 mm
-        a = math.radians(-90 - 12.5 * i)
-        path.append((0, yc + R * math.cos(a), R + R * math.sin(a)))
-        secs.append(H)
-        bright.append(False)
-    last = Vector(path[-1])
-    for f in (0.25, 0.5, 0.75, 1.0):                                 # claw neck flattening to 26 x 5 mm
-        path.append(tuple(last + Vector((0, 0.0240 * f, -0.0085 * f))))
-        secs.append(blend(H, flat(0.0050, 0.026), f))
-        bright.append(f >= 1.0)
-    path, secs, bright = path[::-1], secs[::-1], bright[::-1]
-    S.sweep(bar, path, secs, PTB, up=(1, 0, 0), cap_slots=(PTB, TS),
-            slot_fn=lambda i, k: TS if bright[i] and bright[i + 1] else PTB)
-    p0, p1 = Vector(path[0]), Vector(path[1])
-    d = (p0 - p1).normalized()
-    o = p0 - d * 0.004
-    # split claw: two tines forged from the flat, the nail slot opening from 1.6 to 7 mm, edges ground thin
-    n_t = 9
-    for sg in (-1, 1):
-        tp, ts, tb = [], [], []
-        for j in range(n_t):
-            f = j / (n_t - 1)
-            tp.append(tuple(o + d * (0.028 * f) + Vector((0, 0, 0))))
-            e_in, e_out = 0.0008 + 0.0027 * f ** 1.3, 0.0130 - 0.0018 * f ** 2
-            th = 0.0050 - 0.0036 * f ** 1.5
-            w = e_out - e_in
-            c = sg * (e_in + e_out) / 2
-            sec = [(x_, y_ + c) for x_, y_ in S.rounded_rect(th, w, min(th, w) * 0.35, seg=2)]
-            ts.append(sec)
-            tb.append(f > 0.55)
-        S.sweep(bar, tp, ts, PTB, up=(1, 0, 0), cap_slots=(PTB, TS),
-                slot_fn=lambda i, k, tb=tb: TS if tb[i] and tb[i + 1] else PTB)
-    claw_tip = o + d * 0.028
-    t.empty("Grip_R", (0, -0.150, 0), note="right hand on the shank behind the gooseneck")
-    t.empty("Grip_L", (0, 0.020, 0), note="left hand mid-shank: two-handed levering")
-    t.empty("Use_Point", (0, ys + 0.062 * math.cos(ang), -0.062 * math.sin(ang)), note="chisel edge: door edge, glazing")
-    t.empty("Use_Point_Claw", tuple(o + d * 0.016), note="claw nail slot")
-    t.checks["af"] = AF
+    # cutters: the V nail slot (2.5 mm at the throat, opening to 10 mm at the tips over 35 mm) through the claw, and
+    # the size stamp "600" sunk 0.3 mm in the top flat near the gooseneck
+    arc = 0.0
+    slot_pts = []
+    for i in range(claw_n + 1):
+        slot_pts.append(i)
+    lens = [0.0]
+    for i in range(1, n):
+        lens.append(lens[-1] + (Vector(path[i]) - Vector(path[i - 1])).length)
+    s_end = 0.035
+    cut_idx = [i for i in range(n) if lens[i] <= s_end + 1e-6]
+    cut_idx.append(cut_idx[-1] + 1)
+
+    def cutter(m):
+        p0, x0, y0, t0 = frames[0]
+        cpath = [tuple(Vector(p0) - t0 * 0.006)] + [path[i] for i in cut_idx]
+        csec = []
+        for j, pt in enumerate(cpath):
+            s = 0.0 if j == 0 else lens[cut_idx[j - 1]]
+            g = 0.010 - (0.010 - 0.0025) * min(1.0, s / s_end)
+            csec.append(S.rect(0.020, g))
+        S.sweep(m, cpath, csec, TS, up=(1, 0, 0))
+        S.text(m, "600", 0.0050, PD, depth=0.0006, resolution=4,
+               at=S.frame((0.0, 0.058, CB_AF / 2 - 0.0003), (0, 1, 0), (-1, 0, 0)))
+
+    S.boolean(bar, solid, cutter)
+    pc = Vector(path[-1])
+    t.empty("Grip_R", (0, 0.045, 0), note="right hand on the shank behind the gooseneck: the long lever for the claw")
+    t.empty("Grip_L", (0, 0.250, 0), note="left hand mid-shank: two-handed levering")
+    t.empty("Use_Point", tuple(pc), note="chisel edge: the latch gap of a door, laminated glazing")
+    claw_tip = Vector(path[0])
+    t.empty("Use_Point_Claw", tuple(Vector(path[cut_idx[-2]])), note="claw nail slot throat")
+    t.checks["af"] = CB_AF
     t.studio = rot("Y", 90)
     t.front = Vector((0, 0, 1))
     t.claw_tip = claw_tip
+    chisel_tip = pc
+    grips = (Vector((0, 0.045, 0)), Vector((0, 0.250, 0)))
+
+    def wear(part, p, nrm, conv):
+        # working ends: powder coat chipped to bare steel over the first 40 to 60 mm, on the arrises first
+        e1 = C.zone(p, chisel_tip, 0.045, 0.4)
+        e2 = C.zone(p, claw_tip, 0.050, 0.4)
+        r = max(e1, e2) * (0.30 + 0.70 * conv)
+        # scuffs along the shank: short patches (at most about 30 mm) where it was dropped and dragged
+        if -0.01 < p.y < ls - 0.02 and abs(p.z) < 0.02:
+            cell = math.floor(p.y / 0.03)
+            h = C.hash01((cell, 1.7, 0.3))
+            if h > 0.55:
+                c = (cell + 0.5) * 0.03
+                side = 1.0 if C.hash01((cell, 9.1, 2.0)) > 0.5 else -1.0
+                facing = max(0.0, (nrm.x * side + 0.3 * nrm.z) / 1.3)
+                r = max(r, (0.25 + 0.35 * conv) * max(0.0, 1 - abs(p.y - c) / 0.012) * facing * (h - 0.4) * 2)
+        g = max(C.zone(p, grips[0], 0.045, 0.6), C.zone(p, grips[1], 0.050, 0.6)) * 0.85
+        b = 0.25 * max(0.0, -nrm.z) * C.zone(p, (0, -0.03, 0.05), 0.04, 1.0)      # grime in the bend
+        return (r, g, b)
+
+    t.wear = wear
+    t.lods = True
+    t.shank = ls
     return t
 
 

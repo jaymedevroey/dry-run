@@ -345,3 +345,107 @@ def shell(m, grid, thickness, slot, closed_u=False, inner_slot=None, rim_slot=No
                     _face(m, (outer[i + 1][k], outer[i][k], inner[i][k], inner[i + 1][k]), rs)
     m.parts += 1
     return outer, inner
+
+
+# ---------------------------------------------------------------- round 2 of Batch08 (added)
+
+def boolean(m, build_solid, build_cutter, op="DIFFERENCE"):
+    """Build a solid and a cutter in two scratch models (identity frame), apply Blender's exact boolean, and add the
+    result to m in its current frame. Faces cut by the cutter take the cutter's slot (that is how a ground slot or a
+    stamped mark gets its own material)."""
+    from . import geo
+    a = geo.Model("tmp_bool_a")
+    build_solid(a)
+    b = geo.Model("tmp_bool_b")
+    build_cutter(b)
+
+    def to_obj(model, tag):
+        me = bpy.data.meshes.new(tag)
+        model.bm.to_mesh(me)
+        for s in model.slots:
+            mat = bpy.data.materials.get("__slot__" + s) or bpy.data.materials.new("__slot__" + s)
+            me.materials.append(mat)
+        ob = bpy.data.objects.new(tag, me)
+        bpy.context.scene.collection.objects.link(ob)
+        return ob
+
+    oa, ob = to_obj(a, "tmpA"), to_obj(b, "tmpB")
+    mod = oa.modifiers.new("Bool", "BOOLEAN")
+    mod.operation = op
+    mod.object = ob
+    mod.solver = "EXACT"
+    try:
+        mod.material_mode = "TRANSFER"
+    except Exception:
+        pass
+    with bpy.context.temp_override(object=oa, active_object=oa, selected_objects=[oa]):
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    names = [mt.name[len("__slot__"):] for mt in oa.data.materials]
+    bm2 = bmesh.new()
+    bm2.from_mesh(oa.data)
+    # exact booleans leave slivers where cut walls meet existing edges: weld and collapse below 40 microns
+    bmesh.ops.remove_doubles(bm2, verts=list(bm2.verts), dist=2e-6)
+    bmesh.ops.dissolve_degenerate(bm2, edges=list(bm2.edges), dist=4e-5)
+    bm2.verts.ensure_lookup_table()
+    bm2.verts.index_update()
+    M = m.stack[-1]
+    vmap = [m.bm.verts.new(M @ v.co) for v in bm2.verts]
+    for f in bm2.faces:
+        try:
+            nf = m.bm.faces.new([vmap[v.index] for v in f.verts])
+        except ValueError:
+            continue
+        nf.material_index = m.slot(names[f.material_index] if f.material_index < len(names) else names[0])
+    bm2.free()
+    for o in (oa, ob):
+        me = o.data
+        bpy.data.objects.remove(o, do_unlink=True)
+        bpy.data.meshes.remove(me)
+    a.bm.free()
+    b.bm.free()
+    m.parts += 1
+
+
+def polar(radius_fn, thetas, centre=(0.0, 0.0)):
+    """A star-shaped 2D section from a polar radius function sampled at the given angles (degrees)."""
+    return [(centre[0] + radius_fn(t) * math.cos(math.radians(t)), centre[1] + radius_fn(t) * math.sin(math.radians(t)))
+            for t in thetas]
+
+
+def superellipse_r(a, b, e=4.0):
+    def r(t):
+        c, s = abs(math.cos(math.radians(t))), abs(math.sin(math.radians(t)))
+        return 1.0 / ((c / a) ** e + (s / b) ** e) ** (1.0 / e)
+    return r
+
+
+def grid_disc(m, r_out, z0, z1, slot, segs=48, rings=3, edge_slot=None, at=None, core=True):
+    """A thin disc built from concentric quad rings (no long fan triangles: flat glass shades clean)."""
+    if at is not None:
+        m.push(at)
+    radii = [r_out * (i + 1) / rings for i in range(rings)]
+    tops, bots = [], []
+    for z, store in ((z0, bots), (z1, tops)):
+        c = _v(m, (0.0, 0.0, z), core)
+        store.append([c])
+        for r in radii:
+            store.append([_v(m, (r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs), z), core)
+                          for k in range(segs)])
+    for store, up in ((tops, True), (bots, False)):
+        c = store[0][0]
+        ring = store[1]
+        for k in range(segs):
+            j = (k + 1) % segs
+            _face(m, (c, ring[k], ring[j]) if up else (c, ring[j], ring[k]), slot)
+        for i in range(1, rings):
+            a, b = store[i], store[i + 1]
+            for k in range(segs):
+                j = (k + 1) % segs
+                _face(m, (a[k], b[k], b[j], a[j]) if up else (a[k], a[j], b[j], b[k]), slot)
+    ot, ob = tops[-1], bots[-1]
+    for k in range(segs):
+        j = (k + 1) % segs
+        _face(m, (ob[k], ob[j], ot[j], ot[k]), edge_slot or slot)
+    m.parts += 1
+    if at is not None:
+        m.pop()

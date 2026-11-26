@@ -22,10 +22,13 @@ from drylib import export as X          # noqa: E402
 from drylib import geo                  # noqa: E402
 from drylib import shapes as S          # noqa: E402
 
-TS, TSD, PTB, RG, AB, AC = "Tool_Steel", "Tool_Steel_Dark", "Paint_Tool_Black", "Rubber_Grip", "Anodised_Black", "Aluminium_Cast"
-PM, PD, PW, NW, FN, GL = "Plastic_Mid", "Plastic_Dark", "Plastic_White", "Nylon_Webbing", "Fabric_Nylon", "Glass_Laminated"
-CPVC, CG, CR, CI, LED = "Card_PVC", "Card_Print_Green", "Card_Print_Red", "Card_Print_Ink", "Led_Phosphor"
+# Round 2 rulings: ground tool steel is Stainless_Brushed, print ink is Plastic_Dark, the LED is the Emissive class.
 SS = "Stainless_Brushed"
+TS, TSD, PTB, RG, AB, AC = SS, "Tool_Steel_Dark", "Paint_Tool_Black", "Rubber_Grip", "Anodised_Black", "Aluminium_Cast"
+PTBW = "Paint_Tool_Black_Worn"
+PM, PD, PW, NW, FN, GL = "Plastic_Mid", "Plastic_Dark", "Plastic_White", "Nylon_Webbing", "Fabric_Nylon", "Glass_Laminated"
+FB, FL = "Fabric_Ballistic", "Fabric_Lining"
+CPVC, CG, CR, CI, LED = "Card_PVC", "Card_Print_Green", "Card_Print_Red", "Plastic_Dark", "Emissive"
 
 MM = 0.001
 
@@ -75,6 +78,9 @@ class Tool:
         self.notes = []
         self.states = {}                    # name -> callable(tool) that poses parts for a view
         self.checks = {}                    # measured values for the reference table
+        self.wear = None                    # callable(part_short, p_tool, n_tool, convex) -> (r, g, b) wear mask
+        self.lods = False                   # LOD1 and LOD2 (ART_BIBLE 7: hero props above 0.3 m)
+        self.export_mode = None
 
     def part(self, name, **kw):
         p = Part(self, name, **kw)
@@ -101,6 +107,8 @@ def realize(tool, coll, materials):
         bmesh.ops.dissolve_degenerate(p.bm, edges=list(p.bm.edges), dist=1e-6)
         X.finish(p, coll, materials)
     for p in tool.parts:
+        apply_wear(tool, p)
+    for p in tool.parts:
         o = p.obj
         o.parent = p.parent_part.obj if p.parent_part is not None else root
         o.matrix_parent_inverse = Matrix.Identity(4)
@@ -118,6 +126,57 @@ def realize(tool, coll, materials):
         e["obj"] = eo
     tool.root = root
     return root
+
+
+def apply_wear(tool, p):
+    """Vertex colour 'Wear' (R chips and scuffs, G hand polish, B dust), from the tool's wear function evaluated in
+    tool coordinates with each vertex's convexity (sharp convex edges chip first)."""
+    me = p.obj.data
+    attr = me.color_attributes.new("Wear", "BYTE_COLOR", "POINT")
+    me.color_attributes.active_color = attr
+    try:
+        me.color_attributes.render_color_index = me.color_attributes.active_color_index
+    except Exception:
+        pass
+    if tool.wear is None:
+        for d in attr.data:
+            d.color = (0.0, 0.0, 0.0, 1.0)
+        return
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.normal_update()
+    conv = [0.0] * len(bm.verts)
+    for e in bm.edges:
+        if len(e.link_faces) != 2:
+            continue
+        a = e.calc_face_angle_signed(0.0)
+        if a > 0:
+            for v in e.verts:
+                conv[v.index] = max(conv[v.index], min(1.0, a / 1.2))
+    rm = p.root_matrix
+    r3 = rm.to_3x3()
+    vals = []
+    for v in bm.verts:
+        pt = rm @ v.co
+        nt = (r3 @ v.normal).normalized()
+        vals.append(tool.wear(p.short, pt, nt, conv[v.index]))
+    bm.free()
+    for d, (r, g, b) in zip(attr.data, vals):
+        d.color = (max(0.0, min(1.0, r)), max(0.0, min(1.0, g)), max(0.0, min(1.0, b)), 1.0)
+
+
+def zone(p, c, r, soft=0.5):
+    """1 inside a sphere of radius r round c, falling to 0 over soft * r outside it."""
+    d = (Vector(p) - Vector(c)).length
+    if d <= r:
+        return 1.0
+    return max(0.0, 1.0 - (d - r) / max(1e-6, soft * r))
+
+
+def hash01(p, s=1.0):
+    """Cheap repeatable pseudo-random 0..1 from a position (for scuff and dent placement)."""
+    x = math.sin(p[0] * 127.1 * s + p[1] * 311.7 * s + p[2] * 74.7 * s) * 43758.5453
+    return x - math.floor(x)
 
 
 def reset(tool):
@@ -170,7 +229,22 @@ def tris(objs):
     return sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs)
 
 
-def export_tool(tool, folder):
+FBX_AXES = dict(axis_forward="Z", axis_up="Y")
+
+
+def _fbx(path, bake):
+    bpy.ops.export_scene.fbx(
+        filepath=path, use_selection=True, object_types={"EMPTY", "MESH"},
+        apply_unit_scale=True, apply_scale_options="FBX_SCALE_UNITS", global_scale=1.0,
+        bake_space_transform=bake, use_mesh_modifiers=True, mesh_smooth_type="OFF", use_tspace=True,
+        use_triangles=False, colors_type="SRGB", use_custom_props=False, add_leaf_bones=False, bake_anim=False,
+        path_mode="STRIP", embed_textures=False, use_metadata=False, **FBX_AXES)
+
+
+def export_tool(tool, folder, nested=True):
+    """nested=True: the hierarchy as built (parts under the parts they ride on), no bake_space_transform: the axis
+    conversion sits on the root object only. nested=False: every part re-parented to the root (round 1; the baked
+    conversion mis-placed grandchildren)."""
     os.makedirs(folder, exist_ok=True)
     path = os.path.join(folder, tool.name + ".fbx")
     for o in bpy.context.scene.objects:
@@ -181,27 +255,20 @@ def export_tool(tool, folder):
         renamed.append((eo, eo.name))
         eo.name = e["name"]
     objs = descendants(tool.root)
-    # The FBX exporter's bake_space_transform mis-converts grandchildren (measured: a chuck under its carriage came
-    # back 170 mm off), so every part and empty is exported as a direct child of the root, keeping its world pose and
-    # its own pivot; the logical parent (what it rides on) is in metrics.json.
     bpy.context.view_layer.update()
-    saved = [(o, o.parent, o.matrix_basis.copy(), o.matrix_parent_inverse.copy(), o.matrix_world.copy())
-             for o in objs[1:] if o.parent is not tool.root]
-    for o, _, _, _, mw in saved:
-        o.parent = tool.root
-        o.matrix_parent_inverse = tool.root.matrix_world.inverted()
-        o.matrix_world = mw
-    bpy.context.view_layer.update()
+    saved = []
+    if not nested:
+        saved = [(o, o.parent, o.matrix_basis.copy(), o.matrix_parent_inverse.copy(), o.matrix_world.copy())
+                 for o in objs[1:] if o.parent is not tool.root]
+        for o, _, _, _, mw in saved:
+            o.parent = tool.root
+            o.matrix_parent_inverse = tool.root.matrix_world.inverted()
+            o.matrix_world = mw
+        bpy.context.view_layer.update()
     for o in objs:
         o.select_set(True)
     bpy.context.view_layer.objects.active = tool.root
-    bpy.ops.export_scene.fbx(
-        filepath=path, use_selection=True, object_types={"EMPTY", "MESH"},
-        apply_unit_scale=True, apply_scale_options="FBX_SCALE_UNITS", global_scale=1.0,
-        axis_forward="Z", axis_up="Y", bake_space_transform=True,
-        use_mesh_modifiers=True, mesh_smooth_type="OFF", use_tspace=True, use_triangles=False,
-        use_custom_props=False, add_leaf_bones=False, bake_anim=False, path_mode="STRIP",
-        embed_textures=False, use_metadata=False)
+    _fbx(path, bake=not nested)
     for eo, name in renamed:
         eo.name = name
     for o, parent, basis_m, pinv, _ in saved:
@@ -211,4 +278,64 @@ def export_tool(tool, folder):
     bpy.context.view_layer.update()
     for o in objs:
         o.select_set(False)
+    tool.export_mode = "nested" if nested else "flat"
     return path
+
+
+def export_lods(tool, folder, ratios=(0.5, 0.25)):
+    """LOD1 and LOD2 (ART_BIBLE 7: 50 % and 25 % of LOD0): the visible parts in the rest pose joined into one mesh and
+    decimated (collapse), one FBX each: <name>_LOD1.fbx, <name>_LOD2.fbx. Beyond 50 % screen height the moving parts
+    do not need to move, so the LODs are single static meshes under a root of the same name."""
+    out = []
+    src = meshes(tool)
+    base = tris(src)
+    for k, ratio in enumerate(ratios, start=1):
+        dg = bpy.context.evaluated_depsgraph_get()
+        bm = bmesh.new()
+        mats = []
+        for o in src:
+            me = o.evaluated_get(dg).to_mesh()
+            tmp = bmesh.new()
+            tmp.from_mesh(me)
+            off = len(mats)
+            for f in tmp.faces:
+                f.material_index += off
+            mats += list(o.data.materials)
+            tmp.transform(tool.root.matrix_world.inverted() @ o.matrix_world)
+            me2 = bpy.data.meshes.new("tmp")
+            tmp.to_mesh(me2)
+            bm.from_mesh(me2)
+            bpy.data.meshes.remove(me2)
+            tmp.free()
+            o.evaluated_get(dg).to_mesh_clear()
+        name = f"{tool.name}_LOD{k}"
+        me = bpy.data.meshes.new(name)
+        bm.to_mesh(me)
+        bm.free()
+        for mt in mats:
+            me.materials.append(mt)
+        ob = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        ob.matrix_world = tool.root.matrix_world
+        mod = ob.modifiers.new("Decimate", "DECIMATE")
+        mod.decimate_type = "COLLAPSE"
+        mod.ratio = ratio
+        mod.use_collapse_triangulate = True
+        with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+        # merge duplicate material slots by name
+        for o in bpy.context.scene.objects:
+            o.select_set(False)
+        ob.select_set(True)
+        bpy.context.view_layer.objects.active = ob
+        path = os.path.join(folder, name + ".fbx")
+        bpy.ops.export_scene.fbx(
+            filepath=path, use_selection=True, object_types={"MESH"}, apply_unit_scale=True,
+            apply_scale_options="FBX_SCALE_UNITS", global_scale=1.0, bake_space_transform=True,
+            use_mesh_modifiers=True, mesh_smooth_type="OFF", use_tspace=True, use_triangles=False, colors_type="SRGB",
+            add_leaf_bones=False, bake_anim=False, path_mode="STRIP", embed_textures=False, use_metadata=False, **FBX_AXES)
+        t_ = tris([ob])
+        out.append({"lod": k, "fbx": path, "triangles": t_, "ratio_of_lod0": round(t_ / max(1, base), 3)})
+        bpy.data.objects.remove(ob, do_unlink=True)
+        bpy.data.meshes.remove(me)
+    return out

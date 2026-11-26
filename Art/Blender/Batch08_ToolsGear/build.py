@@ -198,10 +198,52 @@ def first_person(scene, t, out, log, cove, lights):
     return entry
 
 
+VM_FOV = 52.0           # viewmodel camera: vertical field of view (design ticket: about 50 to 55 degrees)
+VM_DIST = 0.32          # viewmodel hold distance, eye to grip (design ticket: about 0.30 to 0.35 m)
+
+
+def viewmodel(scene, t, out, log, cove, lights):
+    """As a viewmodel camera would hold the tool: grip 0.32 m from the eye, 52 degree vertical field, the same hold
+    as the true-size first-person view (no hands)."""
+    grip, yaw, pitch, roll, dist, (right, down), state = HOLDS[t.tag]
+    pose(t, state)
+    eye = Vector((0, 0, R.EYE))
+    k = VM_DIST / dist
+    gp = hold_point(VM_DIST, right * 0.8, down * 0.8)
+    rotm = (Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(pitch), 4, "X") @
+            Matrix.Rotation(math.radians(roll), 4, "Y"))
+    place(t, rotm)
+    g = world_point(t, grip)
+    place(t, Matrix.Translation(gp - g) @ rotm)
+    hidden = []
+    if t.tag == "LockPick":
+        pk, bok = t.get("Pick_HookShort"), t.get("Wrench_BOK")
+        for p in t.parts:
+            if p not in (pk, bok):
+                p.obj.hide_render = True
+                hidden.append(p)
+        rp = Matrix.Rotation(math.radians(-62), 4, "Z") @ Matrix.Rotation(math.radians(14), 4, "X")
+        set_matrix(pk.obj, Matrix.Translation(hold_point(0.26, 7.0, 8.0) - rp.to_3x3() @ Vector((0, -0.021, 0))) @ rp)
+        rb = Matrix.Rotation(math.radians(-55), 4, "Z") @ Matrix.Rotation(math.radians(-10), 4, "Y")
+        set_matrix(bok.obj, Matrix.Translation(hold_point(0.26, -6.0, 12.0) - rb.to_3x3() @ Vector((0, 0, -0.045))) @ rb)
+    target = eye + Vector((0, math.cos(math.radians(LOOK_PITCH)), math.sin(math.radians(LOOK_PITCH))))
+    cam = R.camera(scene, "Cam", eye, target, fov=VM_FOV)
+    cam.data.clip_start = 0.01
+    RV._place_studio(cove, lights, gp, Vector((0, -1, 0)), 0.6)
+    cove.location.z = 0.0
+    path = os.path.join(out, f"{t.name}_vm.png")
+    entry = {"file": os.path.basename(path), "grip": grip, "grip_distance_m": round((gp - eye).length, 3),
+             "fov_v_deg": VM_FOV, "camera": r4(eye), "framing": R.framing(scene, cam, C.meshes(t))}
+    entry["stats"] = R.render(scene, path, log)
+    for p in hidden:
+        p.obj.hide_render = False
+    return entry
+
+
 DETAIL = {
     # tag: (empty, state, view direction from the point (tool frame after the studio pose), extra name)
     "LockPick": ("Use_Point_HookShort", "open", (0.6, 0.5, 0.8), ""),
-    "Crowbar": ("Use_Point", "rest", (0.5, 0.6, 0.7), ""),
+    "Crowbar": ("Use_Point", "rest", (0.55, 0.45, 0.70), ""),
     "Drill": ("Use_Point", "rest", (0.8, 0.7, -0.15), ""),
     "Bits": ("Use_Point", "open", (0.2, -0.8, 0.7), ""),
     "Cutter": ("Use_Point", "rest", (0.7, -0.4, 0.45), ""),
@@ -288,7 +330,7 @@ def build_standins(coll, materials):
     for i in range(50):                                # dial graduations on the dial face (x 8.973)
         a = 2 * math.pi * i / 50
         c = Vector((8.9735, 13.10 + 0.033 * math.cos(a), 1.36 + 0.033 * math.sin(a)))
-        m.box(tuple(c + Vector((-0.0003, -0.0006, -0.0006))), tuple(c + Vector((0.0001, 0.0006, 0.0006))), "Card_Print_Ink")
+        m.box(tuple(c + Vector((-0.0003, -0.0006, -0.0006))), tuple(c + Vector((0.0001, 0.0006, 0.0006))), "Plastic_Dark")
     S.lathe(m, S.chamfered_cyl(0.012, 0.0, 0.050, 0.002), SS_, segs=16, at=S.frame((8.990, 13.56, 1.10), (0, 1, 0), (0, 0, -1)))
     for a in (0, 120, 240):
         d = Vector((0, math.cos(math.radians(a)), math.sin(math.radians(a))))
@@ -333,8 +375,8 @@ def build_standins(coll, materials):
     # office desk note, loot stand-ins for the bag
     m = geo.Model("STAND_Note", kind="architecture")
     stand_box(m, (0.52, 0.7505, 11.22), (0.68, 0.7515, 11.38), "SET_Plaster")
-    stand_box(m, (0.55, 0.7515, 11.25), (0.65, 0.7518, 11.27), "Card_Print_Ink")
-    stand_box(m, (0.55, 0.7515, 11.29), (0.62, 0.7518, 11.30), "Card_Print_Ink")
+    stand_box(m, (0.55, 0.7515, 11.25), (0.65, 0.7518, 11.27), "Plastic_Dark")
+    stand_box(m, (0.55, 0.7515, 11.29), (0.62, 0.7518, 11.30), "Plastic_Dark")
     fin(m)
     m = geo.Model("STAND_Loot", kind="architecture")
     for (mn, mx) in (((-0.08, 0.0, -0.135), (0.08, 0.12, 0.135)), ((0.09, 0.0, -0.15), (0.19, 0.10, 0.15))):
@@ -812,16 +854,19 @@ def measure(t, mn, mx):
     return m
 
 
-def roundtrip(t, fbx, log):
-    """Import the FBX as Unity's axes would and compare the empties and the mesh bounds with the rest pose."""
+def roundtrip(t, fbx, log, nested=True):
+    """Import the FBX as Unity's axes would and compare the empties, every part's pivot and the mesh bounds with the
+    rest pose. nested: the export kept the hierarchy and did not bake the axis conversion."""
     pose(t, "rest")
     place(t, Matrix.Identity(4))
     want_e = {e["name"]: e["obj"].matrix_world.translation.copy() for e in t.empties}
     hidden = [p.obj for p in t.parts if p.hidden]
     want_mn, want_mx = C.bounds(C.meshes(t, visible_only=False))
+    want_p = {p.obj.name: p.obj.matrix_world.copy() for p in t.parts}
+    want_par = {p.obj.name: (p.parent_part.obj.name if p.parent_part else t.name) for p in t.parts}
     before = set(bpy.data.objects)
     bpy.ops.import_scene.fbx(filepath=fbx, use_manual_orientation=True, axis_forward="Z", axis_up="Y",
-                             global_scale=1.0, bake_space_transform=True)
+                             global_scale=1.0, bake_space_transform=not nested)
     new = [o for o in bpy.data.objects if o not in before]
     bpy.context.view_layer.update()
     got_e = {o.name.split(".")[0]: o.matrix_world.translation.copy() for o in new if o.type == "EMPTY"}
@@ -830,11 +875,29 @@ def roundtrip(t, fbx, log):
     dev_b = max(max(abs(a - b) for a, b in zip(gmn, want_mn)), max(abs(a - b) for a, b in zip(gmx, want_mx)))
     dev_e = max([(got_e[k] - v).length for k, v in want_e.items() if k in got_e] or [0.0])
     missing = [k for k in want_e if k not in got_e]
+    got_p = {o.name.split(".")[0]: o for o in meshes}
+    dev_p, dev_r, parents_ok = 0.0, 0.0, True
+    for k, mw in want_p.items():
+        o = got_p.get(k)
+        if o is None:
+            missing.append(k)
+            continue
+        dev_p = max(dev_p, (o.matrix_world.translation - mw.translation).length)
+        q = o.matrix_world.to_3x3().normalized() @ mw.to_3x3().normalized().inverted()
+        dev_r = max(dev_r, math.degrees(q.to_quaternion().angle))
+        par = o.parent.name.split(".")[0] if o.parent else None
+        if nested and par != want_par[k]:
+            parents_ok = False
+    has_wear = all(len(o.data.color_attributes) > 0 for o in meshes)
     for o in new:
         bpy.data.objects.remove(o, do_unlink=True)
-    res = {"objects": len(new), "meshes": len(meshes), "mesh_bounds_max_dev_mm": round(dev_b * 1000, 3),
-           "empties_max_dev_mm": round(dev_e * 1000, 3), "empties_missing": missing,
-           "ok": dev_b < 0.0005 and dev_e < 0.0005 and not missing}
+    res = {"mode": "nested" if nested else "flat", "objects": len(new), "meshes": len(meshes),
+           "mesh_bounds_max_dev_mm": round(dev_b * 1000, 3), "empties_max_dev_mm": round(dev_e * 1000, 3),
+           "part_pivots_max_dev_mm": round(dev_p * 1000, 3), "part_rotation_max_dev_deg": round(dev_r, 3),
+           "hierarchy_kept": parents_ok if nested else False, "wear_vertex_colours": has_wear,
+           "missing": missing,
+           "ok": dev_b < 0.0005 and dev_e < 0.0005 and dev_p < 0.0005 and dev_r < 0.05 and not missing and
+           (parents_ok or not nested)}
     log(f"  fbx round trip {t.name}: {res}")
     return res
 
@@ -949,14 +1012,30 @@ def main():
     for t in tools:
         pose(t, "rest")
         place(t, Matrix.Identity(4))
-        fbx = C.export_tool(t, export_dir)
+        fbx = C.export_tool(t, export_dir, nested=True)
+        trip = roundtrip(t, fbx, log, nested=True)
+        if not trip["ok"]:
+            log(f"  {t.name}: nested export failed the round trip, falling back to the flat export")
+            pose(t, "rest")
+            place(t, Matrix.Identity(4))
+            fbx = C.export_tool(t, export_dir, nested=False)
+            flat = roundtrip(t, fbx, log, nested=False)
+            flat["nested_attempt"] = trip
+            trip = flat
+        trips[t.name] = trip
+        pose(t, "rest")
+        place(t, Matrix.Identity(4))
         metrics[t.name] = tool_metrics(t, fbx)
+        if t.lods:
+            metrics[t.name]["lods"] = [dict(d, fbx=os.path.relpath(d["fbx"], REPO).replace("\\", "/"))
+                                       for d in C.export_lods(t, export_dir)]
         e = metrics[t.name]
         log(f"{t.name}: {e['triangles']} tris, size {e['size_unity']}, slots {e['material_slots']}, open edges "
             f"{e['open_edges']}, small {e['faces_under_0_01_mm2']}, zero-area {e['zero_area_faces']}, refs "
             f"{[(r['what'], r.get('deviation_pct')) for r in e['reference']]}")
     for t in tools:
-        metrics[t.name]["fbx_round_trip"] = roundtrip(t, os.path.join(export_dir, t.name + ".fbx"), log)
+        metrics[t.name]["fbx_round_trip"] = trips[t.name]
+        metrics[t.name]["fbx_hierarchy"] = trips[t.name]["mode"]
     extra = {"decisions": DECISIONS, "integration": INTEGRATION, "materials_added": material_table(),
              "exposure_fixed": EXPOSURE}
     views = {}
@@ -985,10 +1064,11 @@ def main():
                     v["three_quarter" + tag] = three_quarter(scene, t, out, log, cove, lights, tag)
                 place(t, Matrix.Identity(4))
                 v["first_person"] = first_person(scene, t, out, log, cove, lights)
+                v["viewmodel"] = viewmodel(scene, t, out, log, cove, lights)
                 v["detail"] = detail(scene, t, out, log, cove, lights)
                 if t.tag == "Crowbar":
                     v["detail_claw"] = detail(scene, t, out, log, cove, lights, name=t.name + "_detail_claw",
-                                              empty="Use_Point_Claw", direction=(-0.5, -0.3, 0.8))
+                                              empty="Use_Point_Claw", direction=(-0.55, 0.55, 0.62))
                 if t.tag == "Drill":
                     v["detail_controls"] = detail(scene, t, out, log, cove, lights, name=t.name + "_detail_controls",
                                                   empty="Grip_R", direction=(0.9, -0.3, 0.3), dist=0.45)
