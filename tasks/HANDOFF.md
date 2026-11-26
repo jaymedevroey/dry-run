@@ -1,7 +1,7 @@
 # Handoff
 
 For a session that starts cold on this project, also a scheduled one. Keep this file true: update it at every state
-change, together with the README. Last update: 26-11-2026 04:40 (Europe/Brussels).
+change, together with the README. Last update: 26-11-2026 05:55 (Europe/Brussels).
 
 ## 1. Is someone working? Check before touching anything
 
@@ -37,7 +37,7 @@ while a Unity process has it open; remove the worktree when no process uses it.
 | Measured at the M4 gate | GDD 13.14: best blind run 2.7% of the take with everything live; all five alarm probes get away, three with loot |
 | Open from M4 | #148 prepared run with guard and cameras live (never played; lifting the guard's card while he walks may be too hard). #130 stays open until #148 is done. #43 CI needs Jayme's secrets |
 | Order | M6 Vertical Slice next, then M5 (Jayme, 26-11-2026). L1, the jeweller, is the tutorial level |
-| In flight | See `Builds\session.lock` and the open pull requests; nothing else is assumed |
+| In flight (26-11 05:55) | Two Opus agents, restarted by the 05:49 scheduled session after the earlier session died with both worktrees untouched: #148 in `dry-run-wt\prepared` (branch `feature/M4.16-prepared-run`, PR to `main`, brief `docs/briefs/M4-prepared.md` in the worktree), and the M6 design in `dry-run-wt\m6-contract` (branch `feature/M6-contract`, PR to `feature/M6-slice`, brief `docs/briefs/M6-design.md` in the worktree). Both push work in progress to their branches. Check `Builds\session.lock` and the open pull requests |
 
 A worktree with changes, no open PR and nothing working (section 1) means its agent died with its session: start a new
 Opus agent on the same worktree from the same brief, telling it to keep what compiles.

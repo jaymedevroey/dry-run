@@ -144,10 +144,10 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 
 <a name="m6"></a>
 <details>
-<summary><b>M6 Vertical Slice</b> · Next · 12.75 d · 12 features · gate: Greenlight</summary>
+<summary><b>M6 Vertical Slice</b> · In progress · 12.75 d · 12 features · gate: Greenlight</summary>
 
 **Exit:** L1, the tutorial heist, at ship quality (art, audio, UI) at 60 fps on min spec; production approved  
-**Note:** Starts straight after the M4 gate (Jayme, 26-11-2026). L1, the jeweller, is the tutorial level: small on purpose.  
+**Note:** L1, the jeweller, is the tutorial level (Jayme, 26-11-2026). Design in progress on feature/M6-slice: art bible, UI style guide, tutorial design, contract and briefs. Art that needs files from outside waits for his yes on the source.  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M6+Vertical+Slice%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M6+Vertical+Slice%22) · gate [#7](https://github.com/jaymedevroey/dry-run/issues/7)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |

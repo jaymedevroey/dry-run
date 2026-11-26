@@ -91,8 +91,8 @@ MILESTONES = [
              ("AI", "Guards and cameras see through glass", 0.25, "Seen through the shop window from the street"),
              ("QA", "Prepared run, everything live: a bot using only scouted intel takes it all clean", 0.75, "One route from the day visit to a clean getaway with guard and cameras on"),
          ]),
-    dict(id="M6", name="Vertical Slice", stage="PRE", status="next", gate="GREENLIGHT",
-         note="Starts straight after the M4 gate (Jayme, 26-11-2026). L1, the jeweller, is the tutorial level: small on purpose.",
+    dict(id="M6", name="Vertical Slice", stage="PRE", status="wip", gate="GREENLIGHT",
+         note="L1, the jeweller, is the tutorial level (Jayme, 26-11-2026). Design in progress on feature/M6-slice: art bible, UI style guide, tutorial design, contract and briefs. Art that needs files from outside waits for his yes on the source.",
          exit="L1, the tutorial heist, at ship quality (art, audio, UI) at 60 fps on min spec; production approved",
          features=[
              ("ART", "Art bible: references, palette, material and lighting keys, metrics", 0.5, "Signed off before asset work"),
