@@ -145,7 +145,7 @@ Stubs compile and do nothing; "complete" pieces work now and are not to be rewri
 | Type | File | Contract | State |
 | --- | --- | --- | --- |
 | `AlertLevel`, `AlarmKind`, `RunOutcome`, `ApproachClass`, `EscalationRules` | `Heist/Escalation.cs` | Ladder, alarm kinds, outcomes, approach classes; every M4 number (GDD 13); `StageSeconds(stage, heat)`, `HeatFor(...)` | Complete |
-| `HeistState` additions | `Heist/HeistState.cs` | `RaiseAlarm(kind, reason, source)` (old overload = Loud); `Kind`, `AlarmSource`; `AlarmRaised`, `PowerChanged`, `RunEnded` events; `SetLockdown`/`LockdownEngaged`; `Arrest(by)`; `Alert`, `Result` (stubs); `policeSeconds`/`PoliceTimer` forward to `PoliceResponse` | Events, forwarding complete; `Alert`, `Result` stubs |
+| `HeistState` additions | `Heist/HeistState.cs` | `RaiseAlarm(kind, reason, source)` (old overload = Loud); `Kind`, `AlarmSource`; `AlarmRaised`, `PowerChanged`, `RunEnded` events; `SetLockdown`/`LockdownEngaged`; `Arrest(by)`; `Alert`, `Result`; `Police` (the `policeSeconds`/`PoliceTimer` forwarding was removed by the qa wave) | Complete |
 | `PoliceResponse` | `Heist/PoliceResponse.cs` | On the HeistState object at night. Now holds the M1 45 s timer unchanged; becomes the stage clock: `Stage`, `SinceAlarm`, `PlayerSeen`, `PostsFor(stage)` | Legacy timer complete; stages stub |
 | `PoliceOfficer` | `Heist/PoliceOfficer.cs` | One officer at a `post`; `SeesPlayer` | Stub |
 | `PolicePost` | `Level/PolicePost.cs` | Level data: `stage`, `role` (Perimeter, Entry), `position`, `yaw`, `sweep`, `watches` | Complete |
@@ -216,6 +216,5 @@ Unity Profiler, Frame Debugger, Memory Profiler, Rendering Debugger, Test Runner
 | A customer skips a stop when his shortest path crosses a locked door, even with a detour | M3 | Doors as NavMesh links (M4 search) |
 | Camera sweep phase reads the global clock | M1 | Seeded phase with M9 replay seeds |
 | Guard chase reads the player position every repath, seen or not | M1 | M4.02 (guards package) |
-| `policeSeconds` and `PoliceTimer` forward to `PoliceResponse` for old tests | M4 contract | M4 qa wave |
 | Light leaks through door-leaf gaps | M1 | M6 art (frames, rebates) |
 | HUD seen only through `-smoke` captures of a built player | M1 | Eyes-on at the gate reviews |

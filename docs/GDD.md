@@ -319,6 +319,9 @@ clear line, and give up a chase after 4 s without sight, back to their post. The
 | Light-well grate | Not covered | Alley east post |
 | Side passage | Walked once by the alley officer | Street-mouth post |
 
+A parked vehicle on a post's stand (L1: the van planned on the alley bay) moves the officer to the nearest free point
+beside it; he keeps the post's yaw and sweep (M4 qa).
+
 Driving off while an officer sees the player is not an arrest (the van is gone) but the outcome is Identified (13.8).
 Exact posts, sweeps and the "every exit in view at stage 2" check are the level package's (`PolicePost`, ESCAPE audit).
 
@@ -352,6 +355,8 @@ changes only when he perceives the player. Guards, cameras and officers see thro
 | Rule | Value |
 | --- | --- |
 | Hidden | Feet inside the spot's volume; crouching for a crouch spot |
+| Hide pose | A spot lower than the crouch (desk knee-hole, table: 0.72 m) holds the player in its own posture: crouch at the opening, interact, crawl in (1 m/s); no movement until interact crawls him out to the opening (M4 qa) |
+| Found | The occupant is within reach from the opening: the one who found him there can arrest him (M4 qa) |
 | Concealment | No watcher sees a hidden player unless its eye is within 1.0 m of the spot's opening, or it is checking that spot |
 | Check | Stand at the opening 1.5 s; finds the occupant |
 | Who checks | A guard: only the spot whose opening is within 2 m of his LKP (he saw or heard you go in). Police entry team: every spot in each room it sweeps |

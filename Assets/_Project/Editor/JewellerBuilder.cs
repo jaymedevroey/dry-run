@@ -316,7 +316,7 @@ namespace DryRun.EditorTools
         // The route solver reads what was actually built: locks from the components, pickups and loot from the scene.
         static RouteSolver.Layout RouteLayout(List<EncounterAudit.Doorway> doorways, List<Room> rooms, Vector3[] route, Transform level)
         {
-            var layout = new RouteSolver.Layout { start = "Street" };
+            var layout = new RouteSolver.Layout { start = "Street", approachChecks = true };
 
             RouteSolver.LockSpec SpecOf(Transform holder)
             {
@@ -344,6 +344,31 @@ namespace DryRun.EditorTools
                     entry = Array.IndexOf(EntryGates, l.name) >= 0,
                 });
 
+            // M4.13: the alarm zone on each gate, from the security pass's zone table.
+            foreach (var row in SecurityPass.ZoneTable)
+            {
+                string gate = row.target.Substring(row.target.LastIndexOf('/') + 1);
+                if (row.target.StartsWith("Traversals/")) gate = row.target.Split('/')[1];
+                RouteSolver.Gate found = layout.gates.Find(x => x.name == gate);
+                if (found == null) continue;
+                found.zone = row.kind == SensorKind.ForcedDoor ? RouteSolver.Zone.ForcedDoor
+                    : row.entryRoute ? RouteSolver.Zone.EntryDelay : RouteSolver.Zone.Contact;
+            }
+
+            // The window displays (M4.11): reached from the street through the laminated pane (crowbar, Z5) or from the
+            // showroom through the showcase lock. Neither is a way on: the sill is too high, the bed is a dead end.
+            foreach (var d in SecurityPass.Displays)
+            {
+                string node = d.name + " Window Display";
+                Transform showcase = level.Find($"Ground/Props/Window {d.name}/Showcase {d.name}");
+                layout.gates.Add(new RouteSolver.Gate
+                {
+                    name = "Shop Window " + d.name, a = "Street", b = node, oneWay = true, zone = RouteSolver.Zone.GlassBreak,
+                    lockSpec = new RouteSolver.LockSpec { glazing = true, laminated = true },
+                });
+                layout.gates.Add(new RouteSolver.Gate { name = "Showcase " + d.name, a = "Showroom", b = node, oneWay = true, lockSpec = SpecOf(showcase) });
+            }
+
             foreach (Vector3 point in route)
             {
                 string room = RoomOf(point);
@@ -355,7 +380,29 @@ namespace DryRun.EditorTools
             foreach (Pickpocket belt in level.GetComponentsInChildren<Pickpocket>())
                 layout.pickups.Add(new RouteSolver.Pickup { name = $"guard card L{belt.level}", onGuard = true, cardLevel = belt.level });
             foreach (SafeCodeNote note in level.GetComponentsInChildren<SafeCodeNote>())
-                layout.pickups.Add(new RouteSolver.Pickup { name = "safe code", room = RoomOf(note.transform.position), grantsCode = true });
+                layout.pickups.Add(new RouteSolver.Pickup { name = "safe code note", room = RoomOf(note.transform.position), grantsCode = true });
+            foreach (AlarmCodeNote checklist in level.GetComponentsInChildren<AlarmCodeNote>())
+                layout.pickups.Add(new RouteSolver.Pickup { name = "checklist (alarm code)", room = RoomOf(checklist.transform.position), grantsAlarmCode = true });
+
+            // M4.13 day resources (GDD 12, 13.9): what a visit can carry into the night.
+            const RouteSolver.Origin Day = RouteSolver.Origin.Day;
+            if (level.GetComponentInChildren<SafeCodeNote>() != null)
+                layout.pickups.Add(new RouteSolver.Pickup { name = "safe code (day)", grantsCode = true, origin = Day });
+            if (level.GetComponentInChildren<AlarmCodeNote>() != null)
+                layout.pickups.Add(new RouteSolver.Pickup { name = "alarm code (day)", grantsAlarmCode = true, origin = Day });
+            foreach (Lock padlock in level.GetComponentsInChildren<Lock>())
+                if (padlock.oneSided && !padlock.openByDay && !padlock.checkedAtClosing && layout.gates.Exists(x => x.name == padlock.name && x.entry))
+                    layout.pickups.Add(new RouteSolver.Pickup { name = padlock.name.ToLowerInvariant() + " left ajar (day)", unlatches = padlock.name, origin = Day });
+            foreach (KeyCard card in level.GetComponentsInChildren<KeyCard>())
+                layout.pickups.Add(new RouteSolver.Pickup { name = $"key card L{card.level} (day)", cardLevel = card.level, origin = Day });
+            FuseBox fuseBox = level.GetComponentInChildren<FuseBox>();
+            AlarmPanel panel = level.GetComponentInChildren<AlarmPanel>(true);
+            if (fuseBox != null && panel != null && !panel.standbyBattery)
+            {
+                Vector3 f = fuseBox.transform.position;
+                layout.fuseBoxRoom = RoomName(rooms, f.y < -0.5f ? 0 : 1, f.x, f.z);
+                layout.pickups.Add(new RouteSolver.Pickup { name = "battery fault + fuse box (day)", powerRoute = true, origin = Day });
+            }
 
             Safe safe = level.GetComponentInChildren<Safe>();
             var groups = new SortedDictionary<string, RouteSolver.Target>();
@@ -375,12 +422,10 @@ namespace DryRun.EditorTools
                         target.containerName = "Safe";
                         target.container = SpecOf(safe.transform);
                         if (target.container != null) target.container.codeOpens = true;
+                        target.seismic = true;
                     }
                     else if (showcase != null)
-                    {
-                        target.containerName = showcase.name;
-                        target.container = SpecOf(showcase.transform);
-                    }
+                        target.room = showcase.name.Replace("Showcase ", "") + " Window Display";
                 }
 
                 counts[key]++;
