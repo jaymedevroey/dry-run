@@ -195,11 +195,16 @@ namespace DryRun.Tests
             Assert.AreEqual(12000, heist.Loot);
 
             yield return WaitUntil(() => heist.Current == HeistState.Phase.Alarm, 12f, "the alarm");
+            Assert.AreEqual(0, Session.Heat, "Control: heat is added when the night ends, not at the alarm");
             yield return Place(VanStand, 0f);
             yield return bot.Interact(Van());
 
             Assert.AreEqual(HeistState.Phase.Ended, heist.Current);
-            Assert.IsTrue(heist.Won);
+            Assert.IsTrue(heist.Won, "GDD 13.8: any take is a win, also after an alarm");
+            Assert.IsFalse(heist.Failed);
+            Assert.AreEqual(RunOutcome.Hot, heist.Result, "Drove off with a take after an alarm, before Police 1");
+            Assert.AreEqual(EscalationRules.HeatAlarm, heist.HeatGained);
+            Assert.AreEqual(1, Session.Heat);
         }
 
         // M1.06 objectives
@@ -260,13 +265,17 @@ namespace DryRun.Tests
 
             Assert.AreEqual(HeistState.Phase.Ended, heist.Current);
             Assert.IsTrue(heist.Won);
+            Assert.AreEqual(RunOutcome.Clean, heist.Result, "No alarm all night");
+            Assert.AreEqual(0, heist.HeatGained);
+            Assert.AreEqual(0, Session.Heat);
             StringAssert.Contains("€12,000", heist.Outcome);
-            StringAssert.Contains("€53,500", heist.Outcome);
+            StringAssert.Contains("€" + heist.lootTotal.ToString("N0", System.Globalization.CultureInfo.InvariantCulture), heist.Outcome);
             Assert.IsTrue(bot.Player.Frozen);
         }
 
+        // M4 (TDD 8d): leaving empty-handed was a failure; now it is Empty, neither a win nor a failure.
         [UnityTest]
-        public IEnumerator Van_Without_Loot_Fails()
+        public IEnumerator Van_Without_Loot_Is_Empty_Neither_A_Win_Nor_A_Failure()
         {
             DisableSecurity();
             yield return Place(VanStand, 0f);
@@ -274,7 +283,10 @@ namespace DryRun.Tests
             yield return bot.Interact(Van());
 
             Assert.AreEqual(HeistState.Phase.Ended, heist.Current);
-            Assert.IsFalse(heist.Won);
+            Assert.AreEqual(RunOutcome.Empty, heist.Result);
+            Assert.IsFalse(heist.Won, "Nothing taken is not a win");
+            Assert.IsFalse(heist.Failed, "Only an arrest is a failure");
+            Assert.AreEqual(0, heist.HeatGained, "Empty with no alarm costs what Clean costs");
             StringAssert.Contains("empty-handed", heist.Outcome);
         }
 
@@ -386,15 +398,20 @@ namespace DryRun.Tests
         [UnityTest]
         public IEnumerator Restart_Reloads_The_Level_Into_Stealth_With_The_Loot_Back()
         {
-            DisableSecurity();
+            // The strong room camera raises the night's alarm, so the night ends Hot and the retry carries heat 1.
+            DisableGuard();
+            int items = LootItems().Count;
             yield return Place(StrongRoomCone, 90f);
             yield return bot.Interact(LootItems()[0].GetComponent<Collider>());
             yield return bot.Interact(LootItems()[1].GetComponent<Collider>());
             Assert.AreEqual(24000, heist.Loot);
+            yield return WaitUntil(() => heist.Current == HeistState.Phase.Alarm, 12f, "the camera's alarm");
             heist.SetPower(false);
             yield return Place(VanStand, 0f);
             yield return bot.Interact(Van());
             Assert.AreEqual(HeistState.Phase.Ended, heist.Current);
+            Assert.AreEqual(RunOutcome.Hot, heist.Result);
+            Assert.AreEqual(1, Session.Heat);
 
             HeistState old = heist;
             yield return bot.Wait(0.5f);
@@ -410,8 +427,13 @@ namespace DryRun.Tests
             Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
             Assert.AreEqual(0, heist.Loot);
             Assert.IsFalse(heist.Won);
+            Assert.AreEqual(RunOutcome.None, heist.Result);
+            Assert.IsNull(heist.Kind, "The new night has no alarm yet");
+            Assert.AreEqual(AlertLevel.Unaware, heist.Alert);
+            Assert.AreEqual(1, Session.Heat, "GDD 13.8: a retry is another night at the same shop; heat carries over");
+            Assert.AreEqual(1, heist.HeatAtStart);
             Assert.IsTrue(heist.PowerOn);
-            Assert.AreEqual(7, LootItems().Count);
+            Assert.AreEqual(items, LootItems().Count);
             TestWorld.UnlockAll();
             foreach (Loot item in LootItems()) Assert.IsTrue(item.gameObject.activeInHierarchy, item.label + " did not come back");
 

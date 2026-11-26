@@ -8,7 +8,8 @@ namespace DryRun.UI
     // Placeholder IMGUI overlay, by Session.Phase.
     // Day: crosshair, prompt, room and zone, the warning with its countdown and witness, the outcome of the visit, and a
     //      short "Learned" line for each new piece of intel. Planning: nothing (the plan board owns the screen).
-    // Night: crosshair, prompt, room name, awareness, loot, alarm and the end screen.
+    // Night: crosshair, prompt, room name, awareness, loot, the loud alarm, the keypad's entry beep and the end screen.
+    // A silent alarm shows nothing at all (GDD 13.2).
     public sealed class Hud : MonoBehaviour
     {
         public float learnedSeconds = 3f;
@@ -17,6 +18,12 @@ namespace DryRun.UI
         public string ZoneLabel { get; private set; }
         public string WarningLine { get; private set; }
         public string LearnedLine { get; private set; }
+
+        // What the night HUD shows, kept as text for the same reason. Null when the line is not on screen.
+        public string AlarmLine { get; private set; }
+        public string KeypadLine { get; private set; }
+        public string EndTitle { get; private set; }
+        public string EndText { get; private set; }
         public bool ShowsGameplay => Session.Phase != LevelPhase.Planning;
 
         // The intel store the Learned line listens to. Session.Begin replaces Session.Intel; this follows it.
@@ -56,6 +63,13 @@ namespace DryRun.UI
 
             ZoneLabel = null;
             WarningLine = null;
+            HeistState heist = HeistState.Instance;
+            AlarmLine = Session.Phase == LevelPhase.Night ? AlarmText(heist) : null;
+            AlarmPanel panel = AlarmPanel.Instance;
+            KeypadLine = Session.Phase == LevelPhase.Night && heist != null && heist.Current != HeistState.Phase.Ended && panel != null
+                ? KeypadText(panel.EntryDelayRemaining) : null;
+            EndTitle = Session.Phase == LevelPhase.Night && heist != null && heist.Current == HeistState.Phase.Ended ? EndTitleFor(heist.Result) : null;
+            EndText = EndTitle != null ? EndTextFor(heist) : null;
             if (Session.Phase != LevelPhase.Day) return;
 
             ZoneLabel = ZoneName(Recon.ZoneOf(controller.transform.position));
@@ -90,6 +104,54 @@ namespace DryRun.UI
 
         static string Witness(Recon recon) => string.IsNullOrEmpty(recon.LastWitness) ? "someone" : recon.LastWitness;
 
+        // GDD 13.2: only a loud alarm is shown. A silent one gives the player no cue.
+        public static string AlarmText(HeistState heist)
+        {
+            if (heist == null || heist.Current != HeistState.Phase.Alarm || heist.Kind != AlarmKind.Loud) return null;
+            return string.IsNullOrEmpty(heist.AlarmReason) ? "ALARM" : "ALARM\n" + heist.AlarmReason;
+        }
+
+        // GDD 13.3: the keypad beeps for the whole entry delay (an audible cue, written out until there is sound).
+        public static string KeypadText(float entryDelayRemaining) => entryDelayRemaining > 0f ? "The keypad is beeping" : null;
+
+        public static string EndTitleFor(RunOutcome result)
+        {
+            switch (result)
+            {
+                case RunOutcome.Clean: return "CLEAN GETAWAY";
+                case RunOutcome.Hot:
+                case RunOutcome.Pursued:
+                case RunOutcome.Identified: return "GOT AWAY";
+                case RunOutcome.Empty: return "NOTHING TAKEN";
+                case RunOutcome.Arrested: return "ARRESTED";
+                default: return "NIGHT OVER";
+            }
+        }
+
+        public static string OutcomeLine(RunOutcome result)
+        {
+            switch (result)
+            {
+                case RunOutcome.Clean: return "Clean: no alarm all night.";
+                case RunOutcome.Hot: return "Hot: an alarm went off; you were gone before the police arrived.";
+                case RunOutcome.Pursued: return "Pursued: the police were on scene but never saw you.";
+                case RunOutcome.Identified: return "Identified: an officer saw you drive off.";
+                case RunOutcome.Empty: return "Empty: you drove off with nothing.";
+                case RunOutcome.Arrested: return "Arrested.";
+                default: return "";
+            }
+        }
+
+        // Outcome line, take of total, heat gained and total (GDD 13.8).
+        public static string EndTextFor(HeistState heist)
+        {
+            string outcome = heist.Result == RunOutcome.Arrested ? "Arrested: " + heist.Outcome : OutcomeLine(heist.Result);
+            int take = heist.Result == RunOutcome.Arrested ? 0 : heist.Loot;
+            return outcome
+                + "\nTake " + HeistState.Money(take) + " of " + HeistState.Money(heist.lootTotal)
+                + "\nHeat +" + heist.HeatGained + ", now " + Session.Heat + " of " + EscalationRules.HeatCap;
+        }
+
         void OnGUI()
         {
             if (centered == null)
@@ -118,9 +180,9 @@ namespace DryRun.UI
             if (heist != null && heist.Current == HeistState.Phase.Ended)
             {
                 Fill(new Rect(0f, 0f, width, height), new Color(0f, 0f, 0f, 0.75f));
-                GUI.Label(new Rect(0f, y - 110f, width, 60f), heist.Won ? "HEIST COMPLETE" : "HEIST FAILED", title);
-                GUI.Label(new Rect(x - 400f, y - 30f, 800f, 64f), heist.Outcome, centered);
-                GUI.Label(new Rect(0f, y + 50f, width, 32f), "R  try the night again with the same plan", centered);
+                GUI.Label(new Rect(0f, y - 130f, width, 60f), EndTitle ?? EndTitleFor(heist.Result), title);
+                GUI.Label(new Rect(x - 400f, y - 60f, 800f, 96f), EndText ?? EndTextFor(heist), centered);
+                GUI.Label(new Rect(0f, y + 50f, width, 32f), "R  try the night again with the same plan (heat stays)", centered);
                 GUI.Label(new Rect(0f, y + 84f, width, 32f), "P  back to the plan board", centered);
                 return;
             }
@@ -149,7 +211,8 @@ namespace DryRun.UI
             GUI.Label(new Rect(width - 316f, 12f, 300f, 110f), status, right);
 
             float awareness = heist.Awareness;
-            if (awareness > 0.01f && heist.Current == HeistState.Phase.Stealth)
+            // Shown until a loud alarm; a silent alarm must not change it either.
+            if (awareness > 0.01f && heist.Kind != AlarmKind.Loud)
             {
                 var bar = new Rect(x - 150f, 20f, 300f, 14f);
                 Fill(bar, new Color(0f, 0f, 0f, 0.6f));
@@ -158,12 +221,14 @@ namespace DryRun.UI
             }
 
             DrawLearned(height);
-            if (heist.Current == HeistState.Phase.Alarm)
+            if (AlarmLine != null)
             {
                 Fill(new Rect(x - 260f, 14f, 520f, 64f), new Color(0.6f, 0f, 0f, 0.8f));
-                GUI.Label(new Rect(x - 260f, 14f, 520f, 34f), $"ALARM - police in {Mathf.CeilToInt(heist.PoliceTimer)} s", centered);
-                GUI.Label(new Rect(x - 260f, 44f, 520f, 30f), heist.AlarmReason + " Get to the van.", centered);
+                GUI.Label(new Rect(x - 260f, 14f, 520f, 64f), AlarmLine, centered);
             }
+
+            if (KeypadLine != null)
+                GUI.Label(new Rect(x - 260f, 84f, 520f, 30f), KeypadLine, centered);
         }
 
         void DrawDay(HeistState heist, float x, float y, float width, float height)
@@ -174,8 +239,11 @@ namespace DryRun.UI
                 Fill(new Rect(0f, 0f, width, height), new Color(0f, 0f, 0f, 0.75f));
                 bool ejected = recon.Current == Recon.State.Ejected;
                 GUI.Label(new Rect(0f, y - 110f, width, 60f), ejected ? "THROWN OUT" : "VISIT OVER", title);
+                string caught = recon.EjectReason == Recon.EjectedForTheft
+                    ? "caught you taking a key card; it stays where it was"
+                    : "caught you where customers do not go";
                 string outcome = ejected
-                    ? $"{Witness(recon)} caught you where customers do not go. Heat {Session.Heat}."
+                    ? $"{Witness(recon)} {caught}. Heat {Session.Heat}."
                     : "You left the shop.";
                 GUI.Label(new Rect(x - 400f, y - 30f, 800f, 64f), outcome + "\nEverything you learned is kept.", centered);
                 if (heist != null && heist.ReconOutcomeTimer > 0f)
