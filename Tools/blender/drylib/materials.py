@@ -280,3 +280,66 @@ def build_all():
     for name, spec in SET.items():
         mats[name] = build(name, spec)
     return mats
+
+
+# ---------------------------------------------------------------- Batch08_ToolsGear (added; nothing above changes)
+# Hero-prop classes for the player's tools and gear. Non-metals keep their albedo luminance inside sRGB 40 to 235
+# (ART_BIBLE 3.2); metals carry their specular colour. Smoothness 0..1 as section 4. build_all() builds these through
+# build() with an existing detail kind; build_tool_details() then adds the tool-specific detail of the review renders.
+TOOL_CLASSES = {
+    "Tool_Steel":       dict(albedo="#A9ACAF", metallic=1.0, smooth=0.62, kind="brushed", unity="M_Tool_Steel (new: ground and polished tool steel, picks, bits, chisel edges)"),
+    "Tool_Steel_Dark":  dict(albedo="#5A5D61", metallic=1.0, smooth=0.45, kind="plain",   unity="M_Tool_Steel_Dark (new: black-oxide and carbide steel, chuck body, drill bits' flutes, fasteners)"),
+    "Paint_Tool_Black": dict(albedo="#35373B", metallic=0.0, smooth=0.48, kind="paint",   unity="M_Paint_Tool_Black (new: powder-coated forged steel, crowbar shank)"),
+    "Rubber_Grip":      dict(albedo="#303134", metallic=0.0, smooth=0.22, kind="plain",   unity="M_Rubber_Grip (new: thermoplastic and rubber grips, suction cup, switch boots)"),
+    "Anodised_Black":   dict(albedo="#2F3135", metallic=0.0, smooth=0.58, kind="plain",   unity="M_Anodised_Black (new: hard-anodised aluminium; dielectric, the dye layer carries the colour)"),
+    "Aluminium_Cast":   dict(albedo="#A6A9AC", metallic=1.0, smooth=0.40, kind="brushed", unity="M_Aluminium_Cast (new: bare cast and machined aluminium, drill slide and base housing)"),
+    "Plastic_Mid":      dict(albedo="#5E6268", metallic=0.0, smooth=0.42, kind="plain",   unity="M_Plastic_Mid (new: mid-grey glass-filled nylon housings)"),
+    "Nylon_Webbing":    dict(albedo="#303338", metallic=0.0, smooth=0.28, kind="fabric",  unity="M_Nylon_Webbing (new: woven polypropylene and nylon webbing, lanyards, straps, elastic loops)"),
+    "Fabric_Nylon":     dict(albedo="#3A3D42", metallic=0.0, smooth=0.32, kind="fabric",  unity="M_Fabric_Nylon (new: 1000D coated nylon, bag and case bodies)"),
+    "Card_PVC":         dict(albedo="#E3E1DA", metallic=0.0, smooth=0.70, kind="plain",   unity="M_Card_PVC (new: white gloss PVC card stock)"),
+    "Card_Print_Green": dict(albedo="#3F9A5A", metallic=0.0, smooth=0.70, kind="plain",   unity="M_KeyCard1 (MaterialLibrary key KeyCard1, Plastic tint 3F9A5A)"),
+    "Card_Print_Red":   dict(albedo="#B0383A", metallic=0.0, smooth=0.70, kind="plain",   unity="M_KeyCard2 (MaterialLibrary key KeyCard2, Plastic tint B0383A)"),
+    "Card_Print_Ink":   dict(albedo="#2B2D31", metallic=0.0, smooth=0.60, kind="plain",   unity="M_Card_Print_Ink (new: black print on cards and labels)"),
+    "Led_Phosphor":     dict(albedo="#D6C98E", metallic=0.0, smooth=0.60, kind="plain",   unity="M_Led_Phosphor (new: LED phosphor dome; emissive in Unity only while the torch is on)"),
+}
+CLASSES.update(TOOL_CLASSES)
+
+
+def build_tool_details(mats):
+    """Review-only detail on the Batch08 classes: weave on webbing and nylon, a fine stipple on rubber."""
+    for name in ("Nylon_Webbing", "Fabric_Nylon"):
+        m = mats[name]
+        nt = m.node_tree
+        bsdf = nt.nodes["Principled BSDF"]
+        bsdf.inputs["Sheen Tint"].default_value = hex_lin("#8A8F96")
+        mp = _coords(nt, (1.0, 1.0, 1.0))
+        wave = nt.nodes.new("ShaderNodeTexWave")
+        wave.wave_type = "BANDS"
+        wave.bands_direction = "DIAGONAL"
+        wave.inputs["Scale"].default_value = 900.0 if name == "Nylon_Webbing" else 1400.0
+        nt.links.new(mp.outputs["Vector"], wave.inputs["Vector"])
+        bump = nt.nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = 0.35
+        bump.inputs["Distance"].default_value = 0.0003
+        nt.links.new(wave.outputs["Fac"], bump.inputs["Height"])
+        nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    m = mats["Rubber_Grip"]
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    mp = _coords(nt, (1.0, 1.0, 1.0))
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 2500.0
+    nt.links.new(mp.outputs["Vector"], noise.inputs["Vector"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.2
+    bump.inputs["Distance"].default_value = 0.0002
+    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return mats
+
+
+def albedo_luma(hexc):
+    """sRGB luma (0..255) of an albedo hex, for the 40 to 235 rule of ART_BIBLE 3.2."""
+    h = hexc.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return round(0.2126 * r + 0.7152 * g + 0.0722 * b, 1)
