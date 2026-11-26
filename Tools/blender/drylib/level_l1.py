@@ -129,23 +129,43 @@ def build_keys(scene, materials, displays):
           blend=0.6, radius=0.06)
     _emitter(night, "Security Downlight Fitting", (s[0] - 0.09, 2.96, s[2] - 0.09), (s[0] + 0.09, 2.999, s[2] + 0.09), downlight)
     for i, p in enumerate(STREET_LAMPS):
-        light(scene, night, f"Street Lamp {i}", "SPOT", B(*p), B(p[0], 0, p[2] + 0.4), power=350.0, colour="#FFC58A",
+        light(scene, night, f"Street Lamp {i}", "SPOT", B(*p), B(p[0], 0, p[2] + 0.4), power=1700.0, colour="#FFC58A",
               angle=70, blend=0.7, radius=0.15)
     _emitter(night, "Exit Sign Front", (4.85, 2.32, 0.1), (5.15, 2.44, 0.125), exit_green)
     light(scene, night, "Exit Sign Light", "POINT", B(5.0, 2.38, 0.3), power=1.5, colour="#3DDC84", radius=0.05)
     # Baked fills (LightingPass.FillTable) stand for spill and bounce: no fitting, so never seen in a reflection.
-    for name, p, w in (("Fill Showroom", (5.0, 2.4, 3.5), 40.0), ("Fill Consultation", (1.75, 2.4, 8.25), 12.0)):
+    for name, p, w in (("Fill Showroom", (5.0, 2.4, 3.5), 40.0), ("Fill Consultation", (1.75, 2.4, 8.25), 5.0)):
         f = light(scene, night, name, "POINT", B(*p), power=w, colour="#8FA3CF", radius=0.5)
         f.visible_glossy = False
         f.visible_transmission = False
     light(scene, night, "Moon Fill", "SUN", (0, 0, 0), Vector((0.43, 0.6, -0.79)), power=0.02, colour="#6E86B8", angle=5)
+    # Balance (round 2): one exposure per phase for every view (ART_BIBLE 5.1, 6.1), so the rooms are keyed against
+    # each other: the showroom spots carry 4 stops more than the round 1 values, the consultation batten 1 stop less,
+    # the overcast sky and sun about 2.3 stops more, and the whole night key sits 2 stops under the day exposure.
+    for o in day.objects:
+        if o.type != "LIGHT":
+            continue
+        if o.name.startswith("Consultation"):
+            o.data.energy *= DAY_CONSULT
+        elif o.name.startswith("Sun"):
+            o.data.energy *= DAY_SKY
+        else:
+            o.data.energy *= DAY_SHOWROOM
+    for o in night.objects:
+        if o.type == "LIGHT":
+            o.data.energy *= NIGHT
+    exit_green.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value *= NIGHT
+    downlight.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value *= NIGHT
     return day, night
+
+
+DAY_SHOWROOM, DAY_CONSULT, DAY_SKY, NIGHT = 16.0, 0.25, 1.7, 1.6
 
 
 def apply_key(scene, key, day, night):
     day.hide_render = key != "day"
     night.hide_render = key != "night"
     if key == "day":
-        world(scene, "#9EADBD", 1.6)
+        world(scene, "#9EADBD", 1.6 * DAY_SKY)
     else:
-        world(scene, "#1A2030", 0.5)
+        world(scene, "#1A2030", 0.5 * NIGHT)

@@ -29,7 +29,7 @@ def finish(model, collection, materials):
         e.smooth = len(e.link_faces) == 2 and e.calc_face_angle(0.0) < sharp
     for f in bm.faces:
         f.smooth = True
-    uv = bm.loops.layers.uv.verify()
+    uv = bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
     scale = TEXEL_PX_PER_M.get(model.kind, 1024) / TEXTURE_PX
     for f in bm.faces:
         n = f.normal

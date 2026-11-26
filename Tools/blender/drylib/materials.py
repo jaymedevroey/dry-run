@@ -87,12 +87,30 @@ def build(name, spec):
     bsdf.inputs["Roughness"].default_value = 1.0 - spec["smooth"]
     m.diffuse_color = base
     if kind == "wood":
-        mp = _coords(nt, (1.0, 60.0, 6.0))
-        noise = nt.nodes.new("ShaderNodeTexNoise")
-        noise.inputs["Scale"].default_value = 3.0
-        noise.inputs["Detail"].default_value = 6.0
-        nt.links.new(mp.outputs["Vector"], noise.inputs["Vector"])
-        r = _ramp(nt, noise.outputs["Fac"], hex_lin("#6B4A32"), hex_lin("#8A6345"))
+        # Straight-grain crown-cut veneer: fine parallel bands with a little waviness, inside the 3.2 range
+        # (#6B4A32 to #8A6345, kept to its darker half so the lit face does not read honey).
+        # On the export UVs (metres along each face), so every face gets its grain running along U.
+        uvn = nt.nodes.new("ShaderNodeUVMap")
+        uvn.uv_map = "UVMap"          # the export UV layer (export.finish)
+        mp = nt.nodes.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (1.0, 1.0, 1.0)
+        nt.links.new(uvn.outputs["UV"], mp.inputs["Vector"])
+        wave = nt.nodes.new("ShaderNodeTexWave")
+        wave.wave_type = "BANDS"
+        wave.bands_direction = "Y"
+        wave.wave_profile = "SAW"
+        wave.inputs["Scale"].default_value = 40.0
+        wave.inputs["Distortion"].default_value = 6.0
+        wave.inputs["Detail"].default_value = 4.0
+        wave.inputs["Detail Scale"].default_value = 1.2
+        wave.inputs["Detail Roughness"].default_value = 0.6
+        nt.links.new(mp.outputs["Vector"], wave.inputs["Vector"])
+        r = nt.nodes.new("ShaderNodeValToRGB")
+        r.color_ramp.elements[0].color = hex_lin("#6B4A32")
+        r.color_ramp.elements[0].position = 0.35
+        r.color_ramp.elements[1].color = hex_lin("#866041")
+        r.color_ramp.elements[1].position = 0.75
+        nt.links.new(wave.outputs["Fac"], r.inputs["Fac"])
         nt.links.new(r.outputs["Color"], bsdf.inputs["Base Color"])
     elif kind == "brushed":
         mp = _coords(nt, (1.0, 1.0, 400.0))
@@ -113,7 +131,7 @@ def build(name, spec):
         r = _ramp(nt, vor.outputs["Distance"], _shade(base, 0.86), _shade(base, 1.08))
         nt.links.new(r.outputs["Color"], bsdf.inputs["Base Color"])
     elif kind == "fabric":
-        bsdf.inputs["Sheen Weight"].default_value = 0.2
+        bsdf.inputs["Sheen Weight"].default_value = 0.04
         bsdf.inputs["Sheen Roughness"].default_value = 0.4
         bsdf.inputs["Sheen Tint"].default_value = hex_lin("#7F8C9E")
         mp = _coords(nt, (1.0, 1.0, 1.0))
@@ -142,18 +160,18 @@ def build(name, spec):
         nt.links.new(vor.outputs["Color"], r.inputs["Fac"])
         nt.links.new(r.outputs["Color"], bsdf.inputs["Base Color"])
     elif kind == "glass":
-        bsdf.inputs["Base Color"].default_value = hex_lin("#F3F8F5")
+        bsdf.inputs["Base Color"].default_value = (1.0, 1.0, 1.0, 1.0)
         bsdf.inputs["Transmission Weight"].default_value = 1.0
         bsdf.inputs["IOR"].default_value = 1.52
-        bsdf.inputs["Roughness"].default_value = 0.02
+        bsdf.inputs["Roughness"].default_value = 0.0
         absorb = nt.nodes.new("ShaderNodeVolumeAbsorption")
         absorb.inputs["Color"].default_value = hex_lin(GLASS_EDGE)
-        absorb.inputs["Density"].default_value = 5.0
+        absorb.inputs["Density"].default_value = 2.5
         nt.links.new(absorb.outputs["Volume"], out.inputs["Volume"])
         # Shadow rays pass the glass (caustics are off): a lit case interior instead of a black box.
         lp = nt.nodes.new("ShaderNodeLightPath")
         tr = nt.nodes.new("ShaderNodeBsdfTransparent")
-        tr.inputs["Color"].default_value = hex_lin("#E4F0EA")
+        tr.inputs["Color"].default_value = hex_lin("#F2F8F5")
         mix = nt.nodes.new("ShaderNodeMixShader")
         nt.links.new(lp.outputs["Is Shadow Ray"], mix.inputs["Fac"])
         nt.links.new(bsdf.outputs["BSDF"], mix.inputs[1])

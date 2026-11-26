@@ -41,7 +41,7 @@ $blender = "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
 | Bevels | Real chamfers (`bmesh.ops.bevel`, 1 segment, 0.5 to 3 mm; cushions 3 segments) on edges that catch light |
 | Normals | Smooth below 40 degrees, weighted normals (face area, keep sharp) applied before export |
 | UVs | Box projection in metres: props and hero props 1024 px/m (1 UV per metre on a 1024 texture), architecture 512 px/m (ART_BIBLE 7) |
-| Faces | Closed solids; a face is only left out where it lies against the floor, a wall or the ceiling. No zero-thickness faces. N-gons are triangulated so every face carries tangents |
+| Faces | Closed solids; a face is only left out where it lies against the floor, a wall or the ceiling (`geo.cyl` caps every cylinder end that is not on the floor). No zero-thickness faces. N-gons are triangulated so every face carries tangents |
 | Budgets | Prop 3 k triangles, hero prop 8 k (ART_BIBLE 7) |
 | Names | `SM_<Category>_<Name>_<Variant>` (ART_BIBLE 8) |
 
@@ -80,9 +80,10 @@ Review folder of a round:
 | `contact_sheet.png` | Every model of the batch, front to camera, with name, size (Unity x, y, z) and triangles |
 | `<model>_34.png` | Three-quarter product view, studio cyclorama |
 | `<model>_close.png` | Player view: 2.5 m in front of the front face, eye 1.65 m, Unity's 75 degree vertical field of view |
-| `set_<view>_day.png`, `set_<view>_night.png` | The batch placed at its builder transforms in the L1 shell under the day key (ART_BIBLE 5.3) and the night key (5.2); exposure calibrated per view to the 5.1 band centre and recorded |
+| `<model>_<side>_34.png`, `<model>_<side>_close.png` | The same two views of every other side that matters (`Model.sides`): the staff side of a case, the inside face of a door, the street side of a window display |
+| `set_<view>_day.png`, `set_<view>_night.png` | The batch placed at its builder transforms in the L1 shell under the day key (ART_BIBLE 5.3) and the night key (5.2). One exposure per phase for every view: the day exposure is calibrated once on `set_showroom_day` to the 5.1 band centre, night = day + 2 stops (5.1, 6.1); each view's mean log luminance and whether it is in its 5.1 band are recorded |
 | `*.jpg` | A JPG copy (quality 90, 1920 px) of every PNG |
-| `metrics.json` | Per model: bounds, pivot and placements, triangles and budget, material slots, grid check, builder footprint and match, open edges, framing of each view, image statistics |
+| `metrics.json` | Per model: bounds, pivot and placements, triangles and budget, material slots, grid check, builder footprint and match, open edges, framing of each view, image statistics; `integration`: points for the Unity package |
 | `build.log` | The run |
 
 Cycles on the GPU (OptiX), 96 samples adaptive, OptiX denoiser, 1920 x 1080, ACES 1.3 view transform. Glass passes
@@ -92,7 +93,7 @@ shadow rays (no caustics), so lit cases are not black boxes.
 
 | # | Batch | Content | State |
 | --- | --- | --- | --- |
-| 1 | `Batch01_ShowroomFitout` | Counter cases, island, tower, sales counter, window displays with showcase door, roller grille, consultation table and chairs, front door leaf and frame | Round 1 built |
+| 1 | `Batch01_ShowroomFitout` | Counter cases, island, tower, sales counter, window displays with showcase door, roller grille, consultation table and chairs, front door leaf and frame | Round 2 built (round 1: rework, `docs/art-review/Batch01_ShowroomFitout.md`) |
 | 2 | `Batch02_Doors` | The other 12 door leaves, frames and ironmongery; card readers and maglocks as they sit on the doors | Planned |
 | 3 | `Batch03_BackOfHouse` | Office desk, kitchen counter and kettle, workbench, parts cabinet, stock and strong room shelves, storage racking and crates, lockers, notice board | Planned |
 | 4 | `Batch04_Security` | Keypad, alarm panel, contacts, glass-break detectors, PIR heads, cameras, break-glass units, fuse box, bell box | Planned |

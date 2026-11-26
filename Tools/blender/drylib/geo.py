@@ -126,9 +126,14 @@ class Model:
         for i in range(segs):
             j = (i + 1) % segs
             self.bm.faces.new((ring0[i], ring0[j], ring1[j], ring1[i])).material_index = m
-        if caps[1]:
+
+        # ART_PIPELINE 2: an end may stay open only where it stands on the floor (z = 0 of the model frame).
+        def on_floor(ring):
+            return all(abs(v.co.z) < 1e-6 for v in ring)
+
+        if caps[1] or not on_floor(ring1):
             self.bm.faces.new(ring1).material_index = m
-        if caps[0]:
+        if caps[0] or not on_floor(ring0):
             self.bm.faces.new(list(reversed(ring0))).material_index = m
         self.parts += 1
 

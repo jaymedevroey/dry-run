@@ -71,7 +71,7 @@ def _place_studio(cove, lights, centre, d, radius):
         R.look_at(obj, centre)
         obj.data.energy = power * scale
 
-    at(key, 45, 40, dist, 600)
+    at(key, 45, 40, dist, 420)
     at(fill, -70, 20, dist * 1.2, 160)
     at(rim, 160, 50, dist, 420)
 
@@ -96,30 +96,35 @@ def model_views(scene, models, out, log, cove, lights):
         mn, mx, _ = R.world_bounds([m.obj])
         centre = (mn + mx) / 2
         radius = (mx - mn).length / 2
-        f = Vector((m.front.x, m.front.y, 0)).normalized()
         entry = {}
-        # Three-quarter product view.
-        d = _yaw(f, 35)
-        e = math.radians(22)
-        dist = R.fit_distance(radius, R.STUDIO_FOV, aspect)
-        loc = centre + Vector((d.x * math.cos(e) * dist, d.y * math.cos(e) * dist, math.sin(e) * dist))
-        cam = R.camera(scene, "Cam", loc, centre, fov=R.STUDIO_FOV)
-        _place_studio(cove, lights, centre, d, radius)
-        path = os.path.join(out, f"{m.name}_34.png")
-        entry["three_quarter"] = {"file": os.path.basename(path), "framing": R.framing(scene, cam, [m.obj])}
-        entry["three_quarter"]["stats"] = R.render(scene, path, log)
-        # Player view: 2.5 m in front of the front face, eye 1.65 m, Unity's 75 degree vertical field of view.
-        reach = max(abs((mx - centre).dot(f)), abs((mn - centre).dot(f)))
-        tz = m.close_target_z if m.close_target_z is not None else min(max(centre.z, 0.5), 1.2)
-        face = Vector((centre.x, centre.y, tz)) + f * reach
-        loc = face + f * R.REACH
-        loc.z = R.EYE
-        cam = R.camera(scene, "Cam", loc, face, fov=R.PLAYER_FOV)
-        _place_studio(cove, lights, centre, f, radius)
-        path = os.path.join(out, f"{m.name}_close.png")
-        entry["player_2_5m"] = {"file": os.path.basename(path), "camera_unity": [round(loc.x, 3), R.EYE, round(loc.y, 3)],
-                                "framing": R.framing(scene, cam, [m.obj])}
-        entry["player_2_5m"]["stats"] = R.render(scene, path, log)
+        # The front, then every other side that matters (the staff side of a case, the inside face of a door).
+        for side, vec in [("", m.front)] + list(getattr(m, "sides", [])):
+            tag = f"_{side}" if side else ""
+            key = side or "front"
+            f = Vector((vec.x, vec.y, 0)).normalized()
+            # Three-quarter product view.
+            d = _yaw(f, 35)
+            e = math.radians(22)
+            dist = R.fit_distance(radius, R.STUDIO_FOV, aspect)
+            loc = centre + Vector((d.x * math.cos(e) * dist, d.y * math.cos(e) * dist, math.sin(e) * dist))
+            cam = R.camera(scene, "Cam", loc, centre, fov=R.STUDIO_FOV)
+            _place_studio(cove, lights, centre, d, radius)
+            path = os.path.join(out, f"{m.name}{tag}_34.png")
+            entry[f"{key}_three_quarter"] = {"file": os.path.basename(path), "framing": R.framing(scene, cam, [m.obj])}
+            entry[f"{key}_three_quarter"]["stats"] = R.render(scene, path, log)
+            # Player view: 2.5 m in front of that face, eye 1.65 m, Unity's 75 degree vertical field of view.
+            reach = max(abs((mx - centre).dot(f)), abs((mn - centre).dot(f)))
+            tz = m.close_target_z if m.close_target_z is not None else min(max(centre.z, 0.5), 1.2)
+            face = Vector((centre.x, centre.y, tz)) + f * reach
+            loc = face + f * R.REACH
+            loc.z = R.EYE
+            cam = R.camera(scene, "Cam", loc, face, fov=R.PLAYER_FOV)
+            _place_studio(cove, lights, centre, f, radius)
+            path = os.path.join(out, f"{m.name}{tag}_close.png")
+            entry[f"{key}_player_2_5m"] = {"file": os.path.basename(path),
+                                           "camera_local": [round(loc.x, 3), round(loc.y, 3), R.EYE],
+                                           "framing": R.framing(scene, cam, [m.obj])}
+            entry[f"{key}_player_2_5m"]["stats"] = R.render(scene, path, log)
         views[m.name] = entry
     for m in models:
         m.obj.hide_render = True
