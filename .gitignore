@@ -62,3 +62,6 @@ Assets/_Project/Lighting/Generated/
 Assets/_Project/Lighting/Generated.meta
 Assets/_Project/Scenes/Jeweller/
 Assets/_Project/Scenes/Jeweller.meta
+
+# Art pipeline: .blend files are rebuilt by the batch build scripts (docs/ART_PIPELINE.md)
+/Art/Blender/**/*.blend

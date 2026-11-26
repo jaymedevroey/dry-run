@@ -1,0 +1,634 @@
+"""Batch 01, showroom fit-out (L1). Every fitted piece JewellerBuilder, SecurityPass and LightingPass place in the
+showroom and the consultation room, rebuilt as real shopfitting at the builder's footprints.
+
+    blender.exe --background --factory-startup --python Art/Blender/Batch01_ShowroomFitout/build.py -- --round 1
+    options: --no-render (geometry, FBX and metrics only), --only <model name> (one model's views, no set)
+
+Footprints are Unity world metres from the builder (sources named per model); the Blender frame is x east, y north,
+z up (Unity x, z, y). Pivots: box pieces at the plan centre of the builder box on its base; hinged leaves at their
+hinge (the builder's Door root); the grille at the Shutter root (curtain bottom, centre).
+"""
+
+import json
+import math
+import os
+import sys
+import time
+
+import bpy
+from mathutils import Matrix, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "Tools", "blender"))
+
+from drylib import export as X          # noqa: E402
+from drylib import geo                  # noqa: E402
+from drylib import level_l1 as L1       # noqa: E402
+from drylib import materials as MAT     # noqa: E402
+from drylib import render as R          # noqa: E402
+from drylib import review as RV         # noqa: E402
+
+BATCH = "Batch01_ShowroomFitout"
+WV, SS, SP, GL, FF, GV, PD = ("Wood_Veneer", "Stainless_Brushed", "Steel_Painted", "Glass_Laminated", "Fabric_Felt",
+                              "Galvanised", "Plastic_Dark")
+T = 0.018        # board thickness
+ROT_N = Matrix.Rotation(math.radians(-90), 4, "Z")   # canonical staff side (-X) to north (+Y)
+
+# SecurityPass.Displays and its constants (BedTop 0.9, BedBack 0.9, HousingBottom 1.95, GrilleZ 0.145).
+DISPLAYS = [
+    dict(name="West", x0=0.1, x1=3.25, side0=3.25, side1=3.3, door0=1.8, door1=2.6, glass0=0.8, glass1=3.25),
+    dict(name="East", x0=6.75, x1=9.9, side0=6.7, side1=6.75, door0=7.4, door1=8.2, glass0=6.75, glass1=9.2),
+]
+BED_TOP, HOUSING_BOTTOM, GRILLE_Z = 0.9, 1.95, 0.145
+
+
+# ---------------------------------------------------------------- shared shopfitting assemblies (canonical frame)
+# Canonical frame: long axis Y, customer side +X, staff side -X, floor z = 0.
+
+def feet(m, hx, hy, h, inset=0.07):
+    ys = [-hy + inset, hy - inset] + ([0.0] if 2 * hy > 1.5 else [])
+    for x in (-hx + inset, hx - inset):
+        for y in ys:
+            m.cyl((x, y, 0), (x, y, 0.008), 0.022, PD, segs=12, caps=(False, True))       # levelling glide
+            m.cyl((x, y, 0.008), (x, y, 0.018), 0.012, SS, segs=6)                          # lock nut
+            m.cyl((x, y, 0.018), (x, y, h - 0.01), 0.006, SS, segs=8, caps=(False, False))  # threaded stem
+            m.box((x - 0.03, y - 0.03, h - 0.01), (x + 0.03, y + 0.03, h), SS, bevel=0.001)  # mounting plate
+
+
+def front(m, xf, y0, y1, z0, z1, lock_y=None):
+    """An 18 mm front at x = xf (facing -X) with a stainless J-pull on its top edge and an optional cam lock."""
+    m.box((xf + 0.001, y0, z0), (xf + T, y1, z1 - 0.012), WV, bevel=0.0015)
+    m.box((xf + 0.001, y0, z1 - 0.012), (xf + 0.005, y1, z1), SS)
+    m.box((xf + 0.005, y0, z1 - 0.012), (xf + T, y1, z1 - 0.009), SS)
+    if lock_y is not None:
+        zc = z1 - 0.045
+        m.cyl((xf + 0.0004, lock_y, zc), (xf + 0.004, lock_y, zc), 0.0085, SS, segs=12, caps=(True, False))
+        m.box((xf, lock_y - 0.0012, zc - 0.005), (xf + 0.001, lock_y + 0.0012, zc + 0.005), PD)
+
+
+def cabinet(m, L, W, zt, kick, fronts, modules=1):
+    """Lower cabinet: plinth or levelling feet, carcass, customer face panels, staff fronts (drawers or doors)."""
+    hx, hy = W / 2, L / 2
+    if kick == "plinth":
+        zk = 0.1
+        m.box((-hx + 0.05, -hy + 0.05, 0), (hx - 0.05, hy - 0.05, zk), SP, skip=("-z",))
+    else:
+        zk = kick
+        feet(m, hx, hy, zk)
+    m.box((-hx, -hy, zk), (hx, hy, zk + T), WV, bevel=0.0015)                      # bottom board
+    m.box((-hx, -hy, zk + T), (hx, -hy + T, zt - 0.003), WV, bevel=0.0015)          # end panels
+    m.box((-hx, hy - T, zk + T), (hx, hy, zt - 0.003), WV, bevel=0.0015)
+    m.box((-hx + T, -hy + T, zk + T), (hx - T, hy - T, zt), WV)                     # carcass, seen in the shadow gaps
+    cuts = [-hy + T] + [-hy + L * k / modules for k in range(1, modules)] + [hy - T]
+    for i in range(modules):
+        a = cuts[i] + (0.0015 if i > 0 else 0.0)
+        b = cuts[i + 1] - (0.0015 if i < modules - 1 else 0.0)
+        m.box((hx - T, a, zk + T), (hx - 0.001, b, zt - 0.003), WV, bevel=0.0015)  # customer face panel
+        cols, rows, kind = fronts
+        width = (cuts[i + 1] - cuts[i]) / cols
+        height = (zt - 0.003 - (zk + 0.002)) / rows
+        for c in range(cols):
+            y0 = cuts[i] + c * width + 0.0015
+            y1 = cuts[i] + (c + 1) * width - 0.0015
+            for r in range(rows):
+                z0 = zk + 0.002 + r * height + (0.0015 if r > 0 else 0.0)
+                z1 = zk + 0.002 + (r + 1) * height - (0.0015 if r < rows - 1 else 0.0)
+                if kind == "drawer":
+                    lock = (y0 + y1) / 2
+                else:
+                    lock = y1 - 0.045 if c == 0 else (y0 + 0.045 if cols == 2 else (y0 + y1) / 2)
+                front(m, -hx, y0, y1, z0, z1, lock)
+
+
+def vitrine(m, L, W, zb, zt, modules=1, staff="sliding", top="glass"):
+    """Glass case on a deck at zb: stainless frame (rails, 20 mm posts, top lip ring), 9 mm laminated glass set
+    5 mm into the rails and posts, felt deck, LED profile with its cable to a grommet in the deck. Staff side:
+    sliding doors in a three-lip double track with finger pulls and a ratchet lock, or a hinged glass door on
+    patch fittings with a glass-door lock."""
+    hx, hy = W / 2, L / 2
+    P = 0.02
+    sr = 0.03 if staff == "sliding" else P
+    zp1 = zt - 0.03
+    joints = [-hy + L * k / modules for k in range(1, modules)]
+    edges = [-hy + P] + [v for j in joints for v in (j - 0.01, j + 0.01)] + [hy - P]
+    spans = [(edges[k], edges[k + 1]) for k in range(0, len(edges), 2)]
+
+    m.box((hx - P, -hy, zb), (hx, hy, zb + 0.025), SS, bevel=0.001)
+    if staff == "sliding":
+        m.box((-hx, -hy, zb), (-hx + sr, hy, zb + 0.008), SS)
+        for a, b in ((0.0, 0.002), (0.0135, 0.0165), (0.028, 0.03)):
+            m.box((-hx + a, -hy, zb + 0.008), (-hx + b, hy, zb + 0.02), SS)
+        staff_top = zb + 0.02
+    else:
+        m.box((-hx, -hy, zb), (-hx + P, hy, zb + 0.025), SS, bevel=0.001)
+        staff_top = zb + 0.025
+    for y0, y1 in ((-hy, -hy + P), (hy - P, hy)):
+        m.box((-hx + sr, y0, zb), (hx - P, y1, zb + 0.025), SS, bevel=0.001)
+    for j in joints:
+        m.box((-hx + sr, j - 0.01, zb), (hx - P, j + 0.01, zb + 0.025), SS, bevel=0.001)
+    for ya, yb in spans:
+        m.box((-hx + sr, ya, zb), (hx - P, yb, zb + 0.012), FF)
+
+    for y0, y1 in [(-hy, -hy + P), (hy - P, hy)] + [(j - 0.01, j + 0.01) for j in joints]:
+        m.box((hx - P, y0, zb + 0.025), (hx, y1, zp1), SS, bevel=0.001)
+        m.box((-hx, y0, staff_top), (-hx + P, y1, zp1), SS, bevel=0.001)
+
+    m.box((hx - P, -hy, zp1), (hx, hy, zt), SS, bevel=0.001)
+    m.box((-hx, -hy, zp1), (-hx + sr, hy, zt), SS, bevel=0.001)
+    for y0, y1 in ((-hy, -hy + P), (hy - P, hy)):
+        m.box((-hx + sr, y0, zp1), (hx - P, y1, zt), SS, bevel=0.001)
+    for j in joints:
+        m.box((-hx + sr, j - 0.01, zp1), (hx - P, j + 0.01, zt), SS, bevel=0.001)
+    if top == "glass":
+        for ya, yb in spans:
+            m.box((hx - P - 0.008, ya, zp1), (hx - P, yb, zt - 0.01), SS)
+            m.box((-hx + sr, ya, zp1), (-hx + sr + 0.008, yb, zt - 0.01), SS)
+            m.box((-hx + sr + 0.008, ya, zp1), (hx - P - 0.008, ya + 0.008, zt - 0.01), SS)
+            m.box((-hx + sr + 0.008, yb - 0.008, zp1), (hx - P - 0.008, yb, zt - 0.01), SS)
+            m.box((-hx + sr + 0.0005, ya + 0.0005, zt - 0.01), (hx - P - 0.0005, yb - 0.0005, zt), GL)
+
+    zg0, zg1 = zb + 0.02, zp1 + 0.005
+    for ya, yb in spans:
+        m.box((hx - P / 2 - 0.0045, ya - 0.005, zg0), (hx - P / 2 + 0.0045, yb + 0.005, zg1), GL)
+    for ye in (-hy + P / 2, hy - P / 2):
+        m.box((-hx + 0.015, ye - 0.0045, zg0), (hx - 0.015, ye + 0.0045, zg1), GL)
+
+    zc = (zb + zt) / 2
+    if staff == "sliding":
+        for ya, yb in spans:
+            mid = (ya + yb) / 2
+            m.box((-hx + 0.0045, ya - 0.005, zb + 0.012), (-hx + 0.0105, mid + 0.015, zg1), GL)
+            m.box((-hx + 0.019, mid - 0.015, zb + 0.012), (-hx + 0.025, yb + 0.005, zg1), GL)
+            m.box((-hx, mid - 0.045, zc - 0.03), (-hx + 0.0045, mid - 0.015, zc + 0.03), SS, bevel=0.0008)
+            m.box((-hx + 0.0145, mid + 0.015, zc - 0.03), (-hx + 0.019, mid + 0.045, zc + 0.03), SS, bevel=0.0008)
+            m.box((-hx + 0.025, mid - 0.012, zb + 0.02), (-hx + 0.045, mid + 0.012, zb + 0.058), SS, bevel=0.001)
+            m.cyl((-hx + 0.045, mid, zb + 0.039), (-hx + 0.048, mid, zb + 0.039), 0.007, SS, segs=12, caps=(False, True))
+    else:
+        ya, yb = -hy + P, hy - P
+        m.box((-hx + 0.006, ya + 0.003, zb + 0.029), (-hx + 0.016, yb - 0.003, zp1 - 0.004), GL)
+        for z0, z1 in ((zb + 0.029, zb + 0.065), (zp1 - 0.04, zp1 - 0.004)):
+            m.box((-hx + 0.002, ya + 0.003, z0), (-hx + 0.02, ya + 0.06, z1), SS, bevel=0.001)
+        m.box((-hx + 0.002, yb - 0.055, zc - 0.035), (-hx + 0.02, yb - 0.003, zc + 0.035), SS, bevel=0.001)
+        m.cyl((-hx, yb - 0.029, zc), (-hx + 0.002, yb - 0.029, zc), 0.009, SS, segs=12, caps=(True, False))
+
+    zled = zp1 if top == "glass" else zt
+    m.box((hx - P - 0.016, -hy + P + 0.01, zled - 0.015), (hx - P - 0.002, hy - P - 0.01, zled), SS)
+    cx, cy = hx - P - 0.009, hy - P - 0.026
+    m.cyl((cx, cy, zb + 0.012), (cx, cy, zled - 0.015), 0.0025, PD, segs=6, caps=(False, False))
+    m.cyl((cx, cy, zb + 0.012), (cx, cy, zb + 0.015), 0.009, PD, segs=12, caps=(False, True))
+
+
+# ---------------------------------------------------------------- models
+
+def counter_case():
+    m = geo.Model("SM_Case_Counter_A", kind="prop", footprint=((-0.35, -2.0, 0), (0.35, 2.0, 0.95)),
+                  builder="JewellerBuilder.BuildProps: Box Counter West (0.6,0,1.5)-(1.3,0.95,5.5), Counter East (8.7,0,1.5)-(9.4,0.95,5.5)",
+                  role="Wall counter case, two 2 m modules: drawers and sliding doors on the staff (wall) side")
+    cabinet(m, 4.0, 0.7, 0.60, "plinth", (2, 2, "drawer"), modules=2)
+    m.box((-0.35, -2.0, 0.60), (0.35, 2.0, 0.62), WV, bevel=0.002)
+    vitrine(m, 4.0, 0.7, 0.62, 0.95, modules=2, staff="sliding")
+    m.front = Vector((1, 0, 0))
+    m.placements = [("Counter West", (0.95, 0.0, 3.5), 0.0, "Ground/Props/Counter West"),
+                    ("Counter East", (9.05, 0.0, 3.5), 180.0, "Ground/Props/Counter East")]
+    m.close_target_z = 0.8
+    return m
+
+
+def island_case():
+    m = geo.Model("SM_Case_Island_A", kind="prop", footprint=((-1.0, -0.6, 0), (1.0, 0.6, 1.3)),
+                  builder="JewellerBuilder.BuildProps: Box Display Island (4,0,2.8)-(6,1.3,4)",
+                  role="Island case on levelling feet; cupboards and sliding doors on the north (staff) side")
+    m.push(ROT_N)
+    cabinet(m, 2.0, 1.2, 0.88, 0.08, (2, 1, "door"))
+    m.box((-0.6, -1.0, 0.88), (0.6, 1.0, 0.90), WV, bevel=0.002)
+    vitrine(m, 2.0, 1.2, 0.90, 1.30, modules=1, staff="sliding")
+    m.pop()
+    m.front = Vector((0, -1, 0))
+    m.placements = [("Display Island", (5.0, 0.0, 3.4), 0.0, "Ground/Props/Display Island")]
+    m.notes.append("LightingPass 'Display Strip Island' (y 1.30..1.31) lies on the glass top; the LED profile inside the "
+                   "south rail (z 1.255..1.27) is where that emitter belongs. Move it in the Unity package.")
+    return m
+
+
+def tower_case():
+    m = geo.Model("SM_Case_Tower_A", kind="prop", footprint=((-0.3, -0.3, 0), (0.3, 0.3, 1.5)),
+                  builder="JewellerBuilder.BuildProps: Box Display Tower (7,0,3.4)-(7.6,1.5,4)",
+                  role="Tower vitrine: cupboard base, hinged glass door on patch fittings, lit canopy")
+    m.push(ROT_N)
+    cabinet(m, 0.6, 0.6, 0.80, 0.06, (1, 1, "door"))
+    m.box((-0.3, -0.3, 0.80), (0.3, 0.3, 0.82), WV, bevel=0.002)
+    vitrine(m, 0.6, 0.6, 0.82, 1.42, modules=1, staff="hinged", top="canopy")
+    m.pop()
+    m.box((-0.3, -0.3, 1.42), (0.3, 0.3, 1.5), WV, bevel=0.002)
+    m.cyl((0, 0, 1.416), (0, 0, 1.42), 0.035, SS, segs=20, caps=(True, False))
+    m.cyl((0, 0, 1.4145), (0, 0, 1.416), 0.026, PD, segs=20, caps=(True, False))
+    m.front = Vector((0, 1, 0))
+    m.placements = [("Display Tower", (7.3, 0.0, 3.7), 0.0, "Ground/Props/Display Tower")]
+    return m
+
+
+def sales_counter():
+    m = geo.Model("SM_Counter_Sales_A", kind="prop", footprint=((-1.7, -0.35, 0), (1.7, 0.35, 0.95)),
+                  builder="JewellerBuilder.BuildProps: Box Counter Till (5.6,0,5.4)-(9,0.95,6.1)",
+                  role="Sales counter: veneer front to the customer, drawer pedestals and an open till bay to the staff")
+    m.box((-1.64, -0.29, 0), (1.64, 0.30, 0.1), SP, skip=("-z",))
+    m.box((-1.7, -0.35, 0.92), (1.7, 0.35, 0.949), WV, bevel=0.003)
+    m.cyl((0.75, 0.22, 0.949), (0.75, 0.22, 0.95), 0.032, PD, segs=16, caps=(False, True))
+    for x0, x1 in ((-1.68, -1.662), (1.662, 1.68)):
+        m.box((x0, -0.33, 0.1), (x1, 0.349, 0.92), WV, bevel=0.0015)
+    w = (1.662 * 2) / 3
+    for i in range(3):
+        a = -1.662 + i * w + (0.0015 if i > 0 else 0)
+        b = -1.662 + (i + 1) * w - (0.0015 if i < 2 else 0)
+        m.box((a, -0.33, 0.1), (b, -0.312, 0.917), WV, bevel=0.0015)
+    m.box((-1.662, -0.312, 0.1), (1.662, 0.349, 0.118), WV)
+    for x0, x1 in ((-1.162, -1.144), (1.144, 1.162), (-0.009, 0.009)):
+        m.box((x0, -0.312, 0.118), (x1, 0.33, 0.92), WV, bevel=0.0015)
+    for x0, x1 in ((-1.144, -0.009), (0.009, 1.144)):
+        m.box((x0, -0.312, 0.45), (x1, 0.32, 0.468), WV, bevel=0.0015)
+    for sx in (-1, 1):
+        lo, hi = sorted((sx * 1.162, sx * 1.662))
+        m.box((lo, -0.312, 0.118), (hi, 0.331, 0.917), WV)
+    m.push(ROT_N)   # canonical x = -world y: fronts face north (+Y)
+    for sx in (-1, 1):
+        lo, hi = sorted((sx * 1.162, sx * 1.662))
+        rows = [(0.12, 0.3805), (0.3835, 0.6505), (0.6535, 0.917)]
+        for z0, z1 in rows:
+            front(m, -0.35, lo + 0.0015, hi - 0.0015, z0, z1, (lo + hi) / 2)
+    m.pop()
+    m.front = Vector((0, -1, 0))
+    m.placements = [("Counter Till", (7.3, 0.0, 5.75), 0.0, "Ground/Props/Counter Till")]
+    m.close_target_z = 0.7
+    return m
+
+
+def window_display(d):
+    left, right = min(d["x0"], d["side0"]), max(d["x1"], d["side1"])
+    cx, cy = (left + right) / 2, 0.5
+    m = geo.Model(f"SM_Case_Window_{d['name']}", kind="prop",
+                  footprint=((left - cx, 0.1 - cy, 0), (right - cx, 0.9 - cy, 3.0)),
+                  builder=f"SecurityPass.BuildDisplay '{d['name']}': bed, side panel, partition, partition head, grille housing",
+                  role="Closed-back window display: felt bed behind the shop window, full-height return, partition with "
+                       "the showcase door opening, roller-grille housing and guides")
+    m.push(Matrix.Translation((-cx, -cy, 0)))
+    x0, x1 = d["x0"], d["x1"]
+    ws = ("-x",) if abs(x0 - 0.1) < 1e-6 else ("+x",) if abs(x1 - 9.9) < 1e-6 else ()
+    inner = "-x" if d["side0"] >= x1 - 1e-6 else "+x"
+    m.box((x0, 0.1, 0), (x1, 0.118, 0.882), WV, skip=("-z",) + ws)                       # street fascia of the bed
+    m.box((x0, 0.118, 0), (x1, 0.85, 0.882), WV, skip=("-z",) + ws)                      # bed carcass
+    m.box((x0, 0.85, 0), (x1, 0.87, 0.1), SP, skip=("-z",) + ws)                         # kick
+    m.box((x0, 0.85, 0.1), (x1, 0.882, 0.118), WV, skip=ws)                              # kick rail
+    m.box((x0, 0.882, 0.1), (x1, 0.9, 0.882), WV, bevel=0.0015, skip=ws)                 # showroom face
+    m.box((x0, 0.85, 0.882), (x1, 0.9, 0.9), WV, skip=ws)                                # board under the partition
+    m.box((x0, 0.17, 0.882), (x1, 0.85, 0.894), WV, skip=ws)                             # display board
+    m.box((x0, 0.17, 0.894), (x1, 0.85, 0.9), FF, skip=ws)                               # felt bed
+    m.box((x0, 0.1, 0.882), (x1, 0.17, 0.9), SS, bevel=0.001, skip=ws)                   # sill plate the grille lands on
+    m.box((d["side0"], 0.1, 0), (d["side1"], 0.9, 3.0), WV, bevel=0.0015, skip=("-z",), faces={inner: FF})
+    pa = d["side1"] if d["side1"] <= x0 + 1e-6 else x0
+    pb = d["side0"] if d["side0"] >= x1 - 1e-6 else x1
+    for a, b in ((pa, d["door0"]), (d["door1"], pb)):
+        skip = (("-x",) if abs(a - 0.1) < 1e-6 else ()) + (("+x",) if abs(b - 9.9) < 1e-6 else ())
+        m.box((a, 0.85, 0.9), (b, 0.9, 3.0), WV, bevel=0.0015, skip=skip, faces={"-y": FF})
+    m.box((d["door0"], 0.85, HOUSING_BOTTOM), (d["door1"], 0.9, 3.0), WV, bevel=0.0015, faces={"-y": FF})
+    # Stops on the display face, 35 mm into the opening on all four sides: the leaf closes against them and the
+    # 20 mm builder gap round the leaf shows a stop, not the lit display behind it.
+    door0 = d["door0"]
+    m.box((door0, 0.85, 0.9), (door0 + 0.035, 0.855, HOUSING_BOTTOM), WV)
+    m.box((d["door1"] - 0.035, 0.85, 0.9), (d["door1"], 0.855, HOUSING_BOTTOM), WV)
+    m.box((door0 + 0.035, 0.85, HOUSING_BOTTOM - 0.035), (d["door1"] - 0.035, 0.855, HOUSING_BOTTOM), WV)
+    m.box((door0 + 0.035, 0.85, 0.9), (d["door1"] - 0.035, 0.855, 0.935), WV)
+    door1 = d["door1"]
+    m.box((door1 - 0.045, 0.855, 1.946), (door1, 0.895, 1.95), SS)                       # top pivot bracket
+    m.box((door1 - 0.045, 0.855, 0.9), (door1, 0.895, 0.904), SS)                        # bottom pivot bracket
+    m.box((d["door0"], 0.858, 1.36), (d["door0"] + 0.003, 0.892, 1.44), SS)              # cam lock keep
+    hs = ws
+    m.box((x0, 0.1, HOUSING_BOTTOM), (x1, 0.112, 3.0), SP, bevel=0.001, skip=hs)
+    m.box((x0, 0.112, HOUSING_BOTTOM), (x1, 0.125, 1.962), SP, skip=hs)
+    m.box((x0, 0.165, HOUSING_BOTTOM), (x1, 0.3, 1.962), SP, skip=hs)
+    m.box((x0, 0.288, 1.962), (x1, 0.3, 3.0), SP, skip=hs)
+    m.box((x0, 0.112, 1.962), (x0 + 0.012, 0.288, 3.0), SP, skip=(("-x",) if "-x" in ws else ()))
+    m.box((x1 - 0.012, 0.112, 1.962), (x1, 0.288, 3.0), SP, skip=(("+x",) if "+x" in ws else ()))
+    c0, c1 = d["glass0"] + 0.01, d["glass1"] - 0.01
+    for web, fl in (((c0 - 0.01, c0 - 0.005), (c0 - 0.005, c0 + 0.02)), ((c1 + 0.005, c1 + 0.01), (c1 - 0.02, c1 + 0.005))):
+        m.box((web[0], 0.122, BED_TOP), (web[1], 0.168, HOUSING_BOTTOM), SS)
+        m.box((fl[0], 0.122, BED_TOP), (fl[1], 0.127, HOUSING_BOTTOM), SS)
+        m.box((fl[0], 0.163, BED_TOP), (fl[1], 0.168, HOUSING_BOTTOM), SS)
+    m.pop()
+    m.front = Vector((0, 1, 0))
+    m.placements = [(f"Window {d['name']}", (cx, 0.0, cy), 0.0, f"Ground/Props/Window {d['name']}")]
+    m.close_target_z = 1.3
+    m.notes.append("Partition clipped at the side panel: the builder's partition box overlaps the side panel by 50 mm "
+                   "(two coplanar showroom faces); the render mesh does not repeat that overlap.")
+    return m
+
+
+def showcase_door():
+    m = geo.Model("SM_Case_Window_Door_A", kind="prop", footprint=((-0.76, -0.02, 0.01), (0.0, 0.02, 1.02)),
+                  builder="SecurityPass.BuildDisplay: Flap 'Showcase West/East' leaf 0.76 x 1.01 x 0.04, hinge at door1 - 0.02",
+                  role="Showcase door in the display partition: veneer to the showroom, felt to the display, top and "
+                       "bottom pivots on the builder's hinge axis, cam lock")
+    m.box((-0.76, -0.019, 0.014), (0.0, 0.019, 1.016), WV, bevel=0.0015, faces={"-y": FF})
+    for z0, z1 in ((0.01, 0.014), (1.016, 1.02)):
+        m.box((-0.045, -0.016, z0), (0.0, 0.016, z1), SS)
+    lx, lz = -0.715, 0.62
+    m.cyl((lx, 0.019, lz), (lx, 0.0197, lz), 0.012, SS, segs=16, caps=(False, True))
+    m.cyl((lx, 0.0197, lz), (lx, 0.0196 + 0.0003, lz), 0.0065, SS, segs=12, caps=(False, True))
+    m.box((lx - 0.0012, 0.0196, lz - 0.0045), (lx + 0.0012, 0.02, lz + 0.0045), PD)
+    m.cyl((lx, -0.02, lz), (lx, -0.019, lz), 0.011, SS, segs=12, caps=(True, False))
+    m.front = Vector((0, 1, 0))
+    m.placements = [("Showcase West", (2.58, 0.9, 0.875), 0.0, "Ground/Props/Window West/Showcase West"),
+                    ("Showcase East", (8.18, 0.9, 0.875), 0.0, "Ground/Props/Window East/Showcase East")]
+    m.close_target_z = 0.5
+    return m
+
+
+def grille():
+    m = geo.Model("SM_Grille_Roller_A", kind="prop", footprint=((-1.215, -0.015, 0), (1.215, 0.015, 1.05)),
+                  builder="SecurityPass.AddGrille: Leaf (glass0+0.01..glass1-0.01) x 1.05 x 0.03 under the Shutter root",
+                  role="Tube-and-link roller grille curtain: galvanised tubes threaded through brick-bond links, "
+                       "bottom bar, nylon end locks that run in the guides")
+    m.box((-1.215, -0.015, 0), (1.215, 0.015, 0.05), GV, bevel=0.003)
+    zs = [0.0625 + 0.07 * i for i in range(15)]
+    for z in zs:
+        m.cyl((-1.2, 0, z), (1.2, 0, z), 0.0075, GV, segs=6, caps=(False, False))
+        for x0, x1 in ((-1.215, -1.2), (1.2, 1.215)):
+            m.box((x0, -0.0075, z - 0.0075), (x1, 0.0075, z + 0.0075), PD)
+    for r in range(15):
+        z0 = 0.038 if r == 0 else zs[r - 1] - 0.006
+        z1 = zs[r] + 0.006
+        off = 0.11 if r % 2 else 0.0
+        x = -1.1 + off
+        while x <= 1.12:
+            m.box((x - 0.0015, -0.011, z0), (x + 0.0015, 0.011, z1), GV)
+            x += 0.22
+    m.front = Vector((0, -1, 0))
+    m.placements = [("Grille West", (2.025, 0.9, 0.145), 0.0, "Security/Alarm/Grille West (down; up is +1.05)"),
+                    ("Grille East", (7.975, 0.9, 0.145), 0.0, "Security/Alarm/Grille East (down; up is +1.05)")]
+    m.close_target_z = 0.6
+    return m
+
+
+def pleats(m, a, b, fixed, axis, inward, z0, z1):
+    """A fitted table skirt side from a to b along `axis`: flat panels on the line `fixed` with an inverted box
+    pleat (a 10 mm deep fold, 8 mm at the face) about every 200 mm."""
+    length = abs(b - a)
+    n = max(1, int(round(length / 0.2)))
+    s = 1.0 if b > a else -1.0
+    prof = [(0.0, 0.0)]
+    for k in range(1, n):
+        p = length * k / n
+        prof += [(p - 0.004, 0.0), (p - 0.0015, 0.01), (p + 0.0015, 0.01), (p + 0.004, 0.0)]
+    prof.append((length, 0.0))
+    pts = []
+    for t, off in prof:
+        u = a + s * t
+        if axis == "x":
+            pts.append((u, fixed + inward[1] * off))
+        else:
+            pts.append((fixed + inward[0] * off, u))
+    m.sheet(pts, inward, z0, z1, 0.002, FF)
+    # Hem: a turned-up band, 30 mm, one fabric thickness inside the skirt.
+    hem = [(p[0] + inward[0] * 0.002, p[1] + inward[1] * 0.002) for p in (pts[0], pts[-1])]
+    m.sheet(hem, inward, z0, z0 + 0.03, 0.0015, FF)
+
+
+def consultation_table():
+    m = geo.Model("SM_Table_Consultation_A", kind="prop", footprint=((-0.55, -0.4, 0.0), (0.55, 0.4, 0.75)),
+                  builder="JewellerBuilder.DrapedTable: Top (1.2,0.72,8.2)-(2.3,0.75,9), Cloth S/W/N to 0.02, Cloth E from 0.3",
+                  role="Consultation table: solid frame, felt top, box-pleated skirt to the floor on three sides, short "
+                       "on the assistant's (east) side where the legs show")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x0, x1 = sorted((sx * 0.49, sx * 0.525))
+            y0, y1 = sorted((sy * 0.34, sy * 0.375))
+            m.box((x0, y0, 0.008), (x1, y1, 0.72), WV, bevel=0.002)
+            m.cyl(((x0 + x1) / 2, (y0 + y1) / 2, 0), ((x0 + x1) / 2, (y0 + y1) / 2, 0.008), 0.014, PD, segs=12, caps=(False, True))
+    for sy in (-1, 1):
+        y0, y1 = sorted((sy * 0.355, sy * 0.375))
+        m.box((-0.49, y0, 0.62), (0.49, y1, 0.72), WV, bevel=0.0015)
+    for sx in (-1, 1):
+        x0, x1 = sorted((sx * 0.505, sx * 0.525))
+        m.box((x0, -0.34, 0.62), (x1, 0.34, 0.72), WV, bevel=0.0015)
+    m.box((-0.538, -0.388, 0.72), (0.538, 0.388, 0.745), WV)
+    m.box((-0.55, -0.4, 0.745), (0.55, 0.4, 0.75), FF, bevel=0.0015)
+    pleats(m, -0.55, 0.55, -0.4, "x", (0, 1), 0.02, 0.745)
+    pleats(m, -0.4, 0.4, -0.55, "y", (1, 0), 0.02, 0.745)
+    pleats(m, -0.55, 0.55, 0.4, "x", (0, -1), 0.02, 0.745)
+    pleats(m, -0.4, 0.4, 0.55, "y", (-1, 0), 0.30, 0.745)
+    m.front = Vector((0, -1, 0))
+    m.placements = [("Consultation Table", (1.75, 0.0, 8.6), 0.0, "Ground/Props/Consultation Table")]
+    m.close_target_z = 0.5
+    return m
+
+
+def chair():
+    m = geo.Model("SM_Prop_Chair_Consultation_A", kind="prop", footprint=None,
+                  builder="none: render only, at the routine stops 'consultation chair' (0.7,0,8.6) facing 90 and the "
+                          "assistant's stop (2.8,0,8.6) facing 270 (JewellerBuilder day routines, EncounterAudit)",
+                  role="Upholstered side chair: solid frame, raked back legs, seat rails, stretchers, felt glides")
+    for sx in (-1, 1):
+        x0, x1 = sorted((sx * 0.18, sx * 0.215))
+        m.box((x0, 0.19, 0.006), (x1, 0.225, 0.43), WV, bevel=0.002)
+        m.cyl(((x0 + x1) / 2, 0.2075, 0), ((x0 + x1) / 2, 0.2075, 0.006), 0.013, PD, segs=10, caps=(False, True))
+        xc = (x0 + x1) / 2
+        m.bar((xc, -0.2075, 0.006), (xc, -0.235, 0.84), 0.035, 0.035, WV, up=(1, 0, 0), bevel=0.002)
+        m.cyl((xc, -0.2075, 0), (xc, -0.2075, 0.006), 0.013, PD, segs=10, caps=(False, True))
+        m.box((min(sx * 0.215, sx * 0.195), -0.2, 0.36), (max(sx * 0.215, sx * 0.195), 0.19, 0.43), WV, bevel=0.0015)
+        m.box((min(sx * 0.21, sx * 0.19), -0.2, 0.14), (max(sx * 0.21, sx * 0.19), 0.19, 0.16), WV, bevel=0.0015)
+    m.box((-0.18, 0.19, 0.36), (0.18, 0.21, 0.43), WV, bevel=0.0015)
+    m.box((-0.18, -0.218, 0.36), (0.18, -0.198, 0.43), WV, bevel=0.0015)
+    m.box((-0.225, -0.215, 0.43), (0.225, 0.235, 0.485), FF, bevel=0.014, seg=3)
+    m.box((-0.2, -0.228, 0.56), (0.2, -0.188, 0.8), FF, bevel=0.012, seg=3)
+    m.front = Vector((0, 1, 0))
+    m.placements = [("Consultation Chair", (0.7, 0.0, 8.6), 90.0, "none (customer stop)"),
+                    ("Assistant Chair", (2.8, 0.0, 8.6), 270.0, "none (assistant stop)")]
+    m.close_target_z = 0.45
+    return m
+
+
+def front_door_leaf():
+    m = geo.Model("SM_Door_Leaf_Front_A", kind="prop", footprint=((0.0, -0.025, 0.01), (1.06, 0.025, 2.07)),
+                  builder="JewellerBuilder.BuildDoor 'Front Door': leaf 1.06 x 2.06 x 0.05, hinge root (4.47,0,0)",
+                  role="Shop front door leaf: painted steel, stainless kick plates, floor-spring straps on the builder's "
+                       "hinge axis, lever handles, euro cylinder outside, thumb turn inside, latch")
+    m.box((0.0, -0.0235, 0.014), (1.06, 0.0235, 2.066), SP, bevel=0.002)
+    for s in (-1, 1):
+        y0, y1 = sorted((s * 0.0235, s * 0.025))
+        m.box((0.13, y0, 0.014), (1.03, y1, 0.26), SS, bevel=0.0005)
+        m.box((0.0, y0, 0.014), (0.12, y1, 0.075), SS, bevel=0.0005)
+        m.box((0.0, y0, 2.005), (0.12, y1, 2.066), SS, bevel=0.0005)
+    m.box((0.0, -0.025, 0.01), (0.12, 0.025, 0.014), SS)
+    m.box((0.0, -0.025, 2.066), (0.12, 0.025, 2.07), SS)
+    for s in (-1, 1):
+        m.cyl((1.0, s * 0.0235, 1.05), (1.0, s * 0.0335, 1.05), 0.026, SS, segs=24, caps=(False, True), core=False)
+        m.cyl((1.0, s * 0.0335, 1.05), (1.0, s * 0.072, 1.05), 0.009, SS, segs=12, caps=(False, False), core=False)
+        m.cyl((1.009, s * 0.072, 1.05), (0.86, s * 0.072, 1.05), 0.0095, SS, segs=12, core=False)
+        m.cyl((0.86, s * 0.0815, 1.05), (0.86, s * 0.045, 1.05), 0.0095, SS, segs=12, core=False)
+        m.cyl((1.0, s * 0.0235, 0.978), (1.0, s * 0.0315, 0.978), 0.022, SS, segs=24, caps=(False, True), core=False)
+    m.cyl((1.0, -0.0315, 0.978), (1.0, -0.0345, 0.978), 0.0085, SS, segs=16, caps=(False, True), core=False)
+    m.box((0.9945, -0.0345, 0.962), (1.0055, -0.0315, 0.978), SS, core=False)
+    m.box((0.9988, -0.035, 0.966), (1.0012, -0.0344, 0.984), PD, core=False)
+    m.cyl((1.0, 0.0315, 0.978), (1.0, 0.037, 0.978), 0.01, SS, segs=12, caps=(False, True), core=False)
+    m.box((0.994, 0.037, 0.956), (1.006, 0.052, 1.0), SS, bevel=0.003, core=False)
+    m.box((1.06, -0.012, 0.88), (1.062, 0.012, 1.12), SS, core=False)
+    m.box((1.062, -0.007, 1.03), (1.074, 0.007, 1.06), SS, core=False)
+    m.front = Vector((0, -1, 0))
+    m.placements = [("Front Door", (4.47, 0.0, 0.0), 0.0, "Doors/Front Door (leaf under Pivot)")]
+    m.close_target_z = 1.05
+    m.notes.append("Lever handles, cylinder, thumb turn and latch project beyond the builder leaf box as real hardware does "
+                   "(render only; the leaf collider is unchanged).")
+    return m
+
+
+def front_door_frame():
+    m = geo.Model("SM_Door_Frame_Front_A", kind="prop", footprint=((-0.02, 0.025, 0.0), (1.08, 0.055, 2.09)),
+                  builder="LightingPass.BuildFrames 'Front Door': Stop Hinge/Latch/Head, 30 mm deep, 15 mm over the leaf",
+                  role="Pressed-steel frame: linings, architraves both faces, integral stops at the light-seal "
+                       "dimensions, strike, stainless threshold, floor spring (the closer) and top pivot")
+    for x0, x1 in ((-0.03, -0.016), (1.076, 1.09)):
+        m.box((x0, -0.1, 0.0), (x1, 0.1, 2.09), SP, core=False)
+    m.box((-0.03, -0.1, 2.09), (1.09, 0.1, 2.11), SP, core=False)
+    for y0, y1 in ((0.1, 0.113), (-0.113, -0.1)):
+        m.box((-0.055, y0, 0.0), (-0.016, y1, 2.09), SP, bevel=0.0015, skip=("-z",), core=False)
+        m.box((1.076, y0, 0.0), (1.115, y1, 2.09), SP, bevel=0.0015, skip=("-z",), core=False)
+        m.box((-0.055, y0, 2.09), (1.115, y1, 2.13), SP, bevel=0.0015, core=False)
+    m.box((-0.02, 0.025, 0.0), (0.015, 0.055, 2.055), SP, bevel=0.001, skip=("-z",))
+    m.box((1.045, 0.025, 0.0), (1.08, 0.055, 2.055), SP, bevel=0.001, skip=("-z",))
+    m.box((-0.02, 0.025, 2.055), (1.08, 0.055, 2.09), SP, bevel=0.001)
+    m.box((1.0745, -0.012, 0.95), (1.076, 0.012, 1.1), SS, core=False)
+    m.box((-0.016, -0.1, 0.0), (1.076, 0.025, 0.006), SS, bevel=0.0015, skip=("-z",), core=False)
+    m.box((-0.014, -0.045, 0.006), (0.29, 0.02, 0.008), SS, bevel=0.0008, core=False)
+    m.cyl((0, 0, 0.008), (0, 0, 0.01), 0.014, SS, segs=16, caps=(False, True), core=False)
+    m.box((-0.016, -0.02, 2.084), (0.06, 0.02, 2.09), SS, core=False)
+    m.cyl((0, 0, 2.07), (0, 0, 2.084), 0.006, SS, segs=8, caps=(True, False), core=False)
+    m.front = Vector((0, 1, 0))
+    m.placements = [("Front Door Frame", (4.47, 0.0, 0.0), 0.0, "Doors/Front Door root; replaces Lighting/Door Frames/Front Door render")]
+    m.close_target_z = 1.05
+    m.notes.append("Core = the three stops, which match LightingPass.BuildFrames exactly; linings, architraves and the "
+                   "threshold sit outside the clear opening or 4 mm proud of the reveal (render only).")
+    return m
+
+
+def build_models():
+    models = [counter_case(), island_case(), tower_case(), sales_counter()]
+    models += [window_display(d) for d in DISPLAYS]
+    models += [showcase_door(), grille(), consultation_table(), chair(), front_door_leaf(), front_door_frame()]
+    return models
+
+
+# ---------------------------------------------------------------- set
+
+def instance(coll, model, name, pos, yaw):
+    o = bpy.data.objects.new(name, model.obj.data)
+    o.location = geo.unity_to_blender(pos)
+    o.rotation_euler = (0, 0, -math.radians(yaw))
+    coll.objects.link(o)
+    return o
+
+
+def build_set(scene, models, materials):
+    coll = bpy.data.collections.new("Set")
+    scene.collection.children.link(coll)
+    L1.build_shell(coll, materials)
+    grilles = []
+    for m in models:
+        for name, pos, yaw, _ in m.placements:
+            o = instance(coll, m, "SET_" + name, pos, yaw)
+            if m.name == "SM_Grille_Roller_A":
+                grilles.append(o)
+    day, night = L1.build_keys(scene, materials, DISPLAYS)
+    return coll, grilles, day, night
+
+
+SHOTS = [
+    # name, key, camera (Unity), target (Unity), target mean log luminance (ART_BIBLE 5.1 band centre)
+    ("set_showroom_day", "day", (9.35, 1.65, 6.55), (3.6, 0.7, 1.2), 0.20),
+    ("set_showroom_night", "night", (9.35, 1.65, 6.55), (3.6, 0.7, 1.2), 0.06),
+    ("set_consultation_day", "day", (3.15, 1.65, 7.35), (1.3, 0.55, 8.9), 0.20),
+    ("set_consultation_night", "night", (3.15, 1.65, 7.35), (1.3, 0.55, 8.9), 0.06),
+    ("set_shopfront_night", "night", (5.0, 1.65, -3.6), (5.0, 1.35, 0.4), 0.07),
+    ("set_shopfront_day", "day", (5.0, 1.65, -3.6), (5.0, 1.35, 0.4), 0.24),
+]
+
+
+def render_set(scene, models, materials, out, log):
+    coll, grilles, day, night = build_set(scene, models, materials)
+    results = {}
+    for name, key, cam, target, goal in SHOTS:
+        L1.apply_key(scene, key, day, night)
+        for g in grilles:
+            g.location.z = BED_TOP + (0.0 if key == "night" else 1.05)
+        R.camera(scene, "Cam", geo.unity_to_blender(cam), geo.unity_to_blender(target), fov=R.PLAYER_FOV)
+        scene.view_settings.exposure = 0.0
+        ev = R.calibrate(scene, os.path.join(out, "_probe.png"), goal, log)
+        path = os.path.join(out, name + ".png")
+        stats = R.render(scene, path, log)
+        results[name] = {"file": name + ".png", "key": key, "camera_unity": cam, "exposure_stops": ev,
+                         "target_mean_log_luminance": goal, "stats": stats,
+                         "grilles": "down" if key == "night" else "up (in the housing)"}
+    coll.hide_render = True
+    day.hide_render = night.hide_render = True
+    scene.view_settings.exposure = 0.0
+    return results
+
+
+# ---------------------------------------------------------------- main
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    round_no = int(argv[argv.index("--round") + 1]) if "--round" in argv else 1
+    no_render = "--no-render" in argv
+    only = argv[argv.index("--only") + 1] if "--only" in argv else None
+    out = os.path.join(REPO, "Builds", "art-review", BATCH, f"round{round_no}")
+    os.makedirs(out, exist_ok=True)
+    logf = open(os.path.join(out, "build.log"), "a", encoding="utf-8")
+    t0 = time.time()
+
+    def log(msg):
+        line = f"[{time.time() - t0:7.1f}s] {msg}"
+        print(line, flush=True)
+        logf.write(line + "\n")
+        logf.flush()
+
+    scene = bpy.context.scene
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    scene.unit_settings.system = "METRIC"
+    scene.unit_settings.scale_length = 1.0
+    materials = MAT.build_all()
+    coll = bpy.data.collections.new("Models")
+    scene.collection.children.link(coll)
+    models = build_models()
+    export_dir = os.path.join(REPO, "Art", "Export", BATCH)
+    metrics = {}
+    for m in models:
+        X.finish(m, coll, materials)
+        path = X.export_fbx(m, export_dir)
+        metrics[m.name] = X.metrics(m, path, REPO)
+        e = metrics[m.name]
+        log(f"{m.name}: {e['triangles']} tris, slots {e['material_slots']}, size {e['bounds_unity']['size']}, "
+            f"footprint {e['footprint'].get('match')} (core dev {e['footprint'].get('core_max_deviation_mm')} mm, "
+            f"beyond {e['footprint'].get('beyond_footprint_mm')} mm)")
+    blend = os.path.join(HERE, BATCH + ".blend")
+    views, extra = {}, {}
+    if not no_render:
+        device = R.setup_cycles(scene, samples=96)
+        log(f"cycles device {device}")
+        studio_coll, cove, lights = RV.studio(scene, materials)
+        sel = [m for m in models if only is None or m.name == only]
+        views = RV.model_views(scene, sel, out, log, cove, lights)
+        if only is None:
+            extra["contact_sheet"] = RV.contact_sheet(scene, models, metrics, out, log, materials, cove, lights)
+            studio_coll.hide_render = True
+            extra["sets"] = render_set(scene, models, materials, out, log)
+    for o in scene.objects:
+        o.select_set(False)
+    bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
+    RV.write_metrics(os.path.join(out, "metrics.json"), BATCH, round_no, metrics, views, extra)
+    log(f"done in {time.time() - t0:.0f} s")
+    logf.close()
+
+
+if __name__ == "__main__":
+    main()

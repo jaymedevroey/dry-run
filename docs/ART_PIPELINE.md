@@ -1,0 +1,103 @@
+# Art pipeline (Blender)
+
+Decision of 26-11-2026: the game ships no downloaded assets, free or paid. Every model is made in Blender from a Python
+script in this repository, so it can be rebuilt and changed from text. Characters, animation and audio are outside this
+pipeline. ART_BIBLE sections 9.1 and the "Outside" columns are void under this decision.
+
+## 1. Layout
+
+| Path | Content | In git |
+| --- | --- | --- |
+| `Tools/blender/drylib/` | Shared library: `geo` (parts, bevels, footprints), `materials` (surface classes), `export` (UVs, normals, FBX, metrics), `render` (Cycles rig, stats), `review` (contact sheet, model views, metrics.json), `level_l1` (L1 review set and light keys) | yes |
+| `Art/Blender/<Batch>/build.py` | One build script per batch | yes |
+| `Art/Blender/<Batch>/<Batch>.blend` | Written by the build | no (`.gitignore`) |
+| `Art/Export/<Batch>/SM_*.fbx` | One FBX per model | yes |
+| `Builds/art-review/<Batch>/round<N>/` | Review output of a round | no (`Builds/` is ignored) |
+| `docs/art-review/<Batch>.md` | The reviewer's verdict per round | yes |
+
+Nothing in this pipeline writes under `Assets/`. A later Unity package imports the FBX files and maps the material slots.
+
+## 2. Build, render, export
+
+Blender 5.2.1 LTS, background mode only (never a window: the PC is in use).
+
+```powershell
+$blender = "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+# full round: geometry, FBX, metrics, studio views, contact sheet, set shots (about 1 minute on the RTX 4090)
+& $blender --background --factory-startup --python Art\Blender\Batch01_ShowroomFitout\build.py -- --round 1
+# geometry, FBX and metrics only (seconds)
+& $blender --background --factory-startup --python Art\Blender\Batch01_ShowroomFitout\build.py -- --round 1 --no-render
+# one model's views only
+& $blender --background --factory-startup --python Art\Blender\Batch01_ShowroomFitout\build.py -- --round 1 --only SM_Case_Tower_A
+```
+
+| Step | Rule |
+| --- | --- |
+| Units | Metres, scene unit scale 1.0 |
+| Axes | Authored with Blender X = east, Y = north, Z = up (Unity X, Z, Y). FBX: forward `Z`, up `Y`, `bake_space_transform`, `FBX_SCALE_UNITS`; Unity reads Blender (x, y, z) as Unity (x, z, y), scale 1 |
+| Footprint | Every model with a builder box is built inside that box; its core parts (panels, frames, glass) must meet each face within 1.5 mm. Hardware (handles, cylinders) may project as the real object does and is reported as `beyond_footprint_mm` |
+| Pivot | Box pieces: plan centre of the builder box, on its base. Hinged leaves: the builder's hinge (Door root). Grille: the Shutter root (curtain bottom, centre). The world placement of every instance is in `metrics.json` |
+| Grid | Extents and pivots are checked against 0.1 m and reported; the builder's footprint wins where it is off the grid |
+| Bevels | Real chamfers (`bmesh.ops.bevel`, 1 segment, 0.5 to 3 mm; cushions 3 segments) on edges that catch light |
+| Normals | Smooth below 40 degrees, weighted normals (face area, keep sharp) applied before export |
+| UVs | Box projection in metres: props and hero props 1024 px/m (1 UV per metre on a 1024 texture), architecture 512 px/m (ART_BIBLE 7) |
+| Faces | Closed solids; a face is only left out where it lies against the floor, a wall or the ceiling. No zero-thickness faces. N-gons are triangulated so every face carries tangents |
+| Budgets | Prop 3 k triangles, hero prop 8 k (ART_BIBLE 7) |
+| Names | `SM_<Category>_<Name>_<Variant>` (ART_BIBLE 8) |
+
+## 3. Material contract
+
+Every material slot is named after one ART_BIBLE section 4 surface class. Blender builds one material per class from the
+3.2 albedo target and the section 4 metallic and smoothness; those node trees exist only for the review renders. The
+Unity package maps the slot name to an existing art material:
+
+| Slot | Albedo (sRGB) | Metallic | Smoothness | Unity material (`MaterialLibrary`) |
+| --- | --- | ---: | ---: | --- |
+| `Wood_Veneer` | `#7A573C` (grain `#6B4A32` to `#8A6345`) | 0 | 0.52 | `M_Prop` (Veneer) |
+| `Stainless_Brushed` | `#B8BBBE` | 1 | 0.62 | `M_Grille` (Stainless) |
+| `Steel_Painted` | `#4A4F55` | 0 | 0.42 | `M_Door` (SteelPainted) |
+| `Glass_Laminated` | `#DCEDE6`, edge tint `#B9D6C9` | 0 | 0.95 | `M_Glass` |
+| `Fabric_Felt` | `#2E3A4A` | 0 | 0.10 | `M_Fabric_Cloth` |
+| `Galvanised` | `#A7ABAE` | 1 | 0.42 | `M_Galvanised_Shelving` |
+| `Plastic_Dark` | `#2E3033` | 0 | 0.45 | `M_Device` (Plastic); section 4 has no plastic class, the library already has one |
+
+No model in batch 1 needs a unique baked texture: every surface is a tiling class on world-scaled UVs.
+
+## 4. Review loop (rule)
+
+| Step | Who | Output |
+| --- | --- | --- |
+| 1. Build a batch round | Builder agent | FBX in `Art/Export/<Batch>/`, review folder `Builds/art-review/<Batch>/round<N>/` |
+| 2. Self-check | Builder agent | Looks at every image of the round before handing over (lesson 5) |
+| 3. Judge | A separate reviewer agent that has read all of `docs/ART_BIBLE.md` | Approve or rework, per model and for the batch, with reasons, in `docs/art-review/<Batch>.md`, from the pictures and `metrics.json` |
+| 4. Show | Integrator | Jayme sees the pictures and the verdict after every review |
+| 5. Rework | Builder agent | Round N+1; at most two rework rounds per batch |
+
+Review folder of a round:
+
+| File | Content |
+| --- | --- |
+| `contact_sheet.png` | Every model of the batch, front to camera, with name, size (Unity x, y, z) and triangles |
+| `<model>_34.png` | Three-quarter product view, studio cyclorama |
+| `<model>_close.png` | Player view: 2.5 m in front of the front face, eye 1.65 m, Unity's 75 degree vertical field of view |
+| `set_<view>_day.png`, `set_<view>_night.png` | The batch placed at its builder transforms in the L1 shell under the day key (ART_BIBLE 5.3) and the night key (5.2); exposure calibrated per view to the 5.1 band centre and recorded |
+| `*.jpg` | A JPG copy (quality 90, 1920 px) of every PNG |
+| `metrics.json` | Per model: bounds, pivot and placements, triangles and budget, material slots, grid check, builder footprint and match, open edges, framing of each view, image statistics |
+| `build.log` | The run |
+
+Cycles on the GPU (OptiX), 96 samples adaptive, OptiX denoiser, 1920 x 1080, ACES 1.3 view transform. Glass passes
+shadow rays (no caustics), so lit cases are not black boxes.
+
+## 5. Batches
+
+| # | Batch | Content | State |
+| --- | --- | --- | --- |
+| 1 | `Batch01_ShowroomFitout` | Counter cases, island, tower, sales counter, window displays with showcase door, roller grille, consultation table and chairs, front door leaf and frame | Round 1 built |
+| 2 | `Batch02_Doors` | The other 12 door leaves, frames and ironmongery; card readers and maglocks as they sit on the doors | Planned |
+| 3 | `Batch03_BackOfHouse` | Office desk, kitchen counter and kettle, workbench, parts cabinet, stock and strong room shelves, storage racking and crates, lockers, notice board | Planned |
+| 4 | `Batch04_Security` | Keypad, alarm panel, contacts, glass-break detectors, PIR heads, cameras, break-glass units, fuse box, bell box | Planned |
+| 5 | `Batch05_Safe` | Safe body, door, dial, tray stand | Planned |
+| 6 | `Batch06_Architecture` | Shopfront glazing system, skirting and cornice profiles, stairs and handrail, roof hatch, ladder, light-well grate | Planned |
+| 7 | `Batch07_Loot` | Trays, watch boxes, gold case, cash box, display watch | Planned |
+| 8 | `Batch08_Fittings` | Light fittings, exit signs, the security downlight, display LED profiles as emitters | Planned |
+| 9 | `Batch09_Exterior` | Facade, lamp posts, bins, van | Planned |
