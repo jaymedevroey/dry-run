@@ -47,9 +47,10 @@ namespace DryRun.Tutorial
             bool world = Session.Phase == LevelPhase.Day ? Recon.Instance != null
                 : Session.Phase == LevelPhase.Night ? HeistState.Instance != null && HeistState.Instance.Player == player
                 : GetComponent<PlanBoard>() != null;
-            if (player == null || !world || GameObject.Find("Level") == null)
+            bool level = GameObject.Find("Level") != null;
+            if (player == null || !world || !level)
             {
-                Debug.Log($"[DryRun] Guidance: off in {Session.Phase} (player {player != null}, world {world}, level {GameObject.Find("Level") != null})");
+                if (level) Debug.Log($"[DryRun] Guidance: off in {Session.Phase} (player {player != null}, world {world}, level {level})");
                 enabled = false;
                 return;
             }
