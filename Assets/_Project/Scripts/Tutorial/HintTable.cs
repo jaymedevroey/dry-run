@@ -70,6 +70,16 @@ namespace DryRun.Tutorial
             return p;
         }
 
+        // A point `distance` from a known thing, back towards where the player stands.
+        public static Vector3 Toward(Vector3 thing, Vector3 from, float distance)
+        {
+            Vector3 to = from - thing;
+            to.y = 0f;
+            Vector3 p = thing + (to.sqrMagnitude > 1e-4f ? to.normalized : Vector3.back) * distance;
+            p.y = from.y;
+            return p;
+        }
+
         // GDD 13.14: a camera is blind under its own bracket. The floor point `out` metres from the wall below it, along
         // the middle of the sweep the day read (the record's two sweep ends).
         public static Vector3? UnderBracket(IntelRecord camera, float outFromWall)
@@ -149,7 +159,7 @@ namespace DryRun.Tutorial
             };
             yield return new HintRule
             {
-                Id = "D4", Phase = day, Beat = 4, Stall = 15f,
+                Id = "D4", Phase = day, Beat = 4, Stall = 15f, Settles = false,
                 When = v => Was(v, "D2") && v.Outside,
                 Done = v => v.Count(IntelKind.Getaway) >= 1,
                 Line = _ => "Find where a van can wait. Look at the bays.",
@@ -185,9 +195,20 @@ namespace DryRun.Tutorial
                 Line = _ => "Door's open. Once he's past you, in behind him. Nobody's looking your way.",
                 Action = _ => new GuidanceAction(GuidanceVerb.Tailgate, StaffDoor),
             };
+            // Behind the staff door with nothing known of what is back there: staff rooms are at the back, by the back
+            // door (trade knowledge; the back door is a record the alley gave).
             yield return new HintRule
             {
-                Id = "D7r", Phase = day, Beat = 8, Stall = 1.5f,
+                Id = "D7d", Phase = day, Beat = 8, Stall = 0.5f,
+                When = v => v.Zone != ZoneAccess.Public && GuardRecord(v) == null && !v.Knows(StaffRoomDoor) && Room(v, "Staff Room") == null && v.Knows(BackDoor),
+                Done = v => v.Knows(StaffRoomDoor) || Room(v, "Staff Room") != null || GuardRecord(v) != null,
+                Requires = _ => new[] { BackDoor },
+                Line = _ => "Staff rooms are at the back, by the back door. Find it, quick.",
+                Action = v => new GuidanceAction(GuidanceVerb.Go, BackDoor, Toward(v.Record(BackDoor).position, v.PlayerPosition, 1.4f)),
+            };
+            yield return new HintRule
+            {
+                Id = "D7r", Phase = day, Beat = 9, Stall = 0.5f,
                 When = v => v.Zone != ZoneAccess.Public && GuardRecord(v) == null,
                 Done = v => GuardRecord(v) != null,
                 Requires = v => v.Knows(Rota) ? new[] { Rota } : None,
@@ -196,7 +217,7 @@ namespace DryRun.Tutorial
             };
             yield return new HintRule
             {
-                Id = "D7a", Phase = day, Beat = 9, Stall = 1.5f, Route = HintRoute.A,
+                Id = "D7a", Phase = day, Beat = 10, Stall = 0.5f, Route = HintRoute.A,
                 When = v => v.Zone != ZoneAccess.Public && GuardRecord(v) != null && !KnowsCode(v),
                 Done = KnowsCode,
                 Requires = v => v.Knows(Rota) ? new[] { Rota } : None,
@@ -205,7 +226,7 @@ namespace DryRun.Tutorial
             };
             yield return new HintRule
             {
-                Id = "D7c1", Phase = day, Beat = 10, Stall = 10f, Route = HintRoute.C,
+                Id = "D7c1", Phase = day, Beat = 11, Stall = 10f, Route = HintRoute.C,
                 When = v => Keypad(v) == null && v.InRoom("Corridor"),
                 Done = v => Keypad(v) != null,
                 Line = _ => "That keypad by the back door. Read what it says.",
@@ -213,7 +234,7 @@ namespace DryRun.Tutorial
             };
             yield return new HintRule
             {
-                Id = "D7c2", Phase = day, Beat = 11, Stall = 20f, Route = HintRoute.C,
+                Id = "D7c2", Phase = day, Beat = 12, Stall = 20f, Route = HintRoute.C,
                 When = v => BatteryFault(v) && FuseBox(v) == null,
                 Done = v => FuseBox(v) != null,
                 Requires = v => Ids(Keypad(v)),
@@ -224,7 +245,7 @@ namespace DryRun.Tutorial
             };
             yield return new HintRule
             {
-                Id = "D8", Phase = day, Beat = 12, Stall = 5f,
+                Id = "D8", Phase = day, Beat = 13, Stall = 5f,
                 When = RouteFacts,
                 Done = v => v.ReconState == Recon.State.Left,
                 Line = _ => "That's what we need. Out the nearest way and back to the van, no hurry.",
@@ -236,7 +257,7 @@ namespace DryRun.Tutorial
             yield return new HintRule
             {
                 Id = "DX1", Phase = day, Beat = 20, Stall = 0f, Danger = true,
-                When = v => v.ReconState == Recon.State.Warned && (v.WarnTimer <= 5f || RouteFacts(v) || !v.InRoom("Staff Room")),
+                When = v => v.ReconState == Recon.State.Warned && (v.WarnTimer <= 4f || RouteFacts(v)),
                 Done = v => v.ReconState != Recon.State.Warned,
                 Requires = v => Ids(NearestWayOut(v)),
                 Line = _ => "They've seen you. Out to a public place, now: the nearest door out.",
@@ -318,7 +339,8 @@ namespace DryRun.Tutorial
         {
             IntelRecord exit = LastExit(v);
             if (exit == null) return v.OfKind(IntelKind.Getaway).FirstOrDefault();
-            return v.OfKind(IntelKind.Getaway).OrderBy(r => Vector3.Distance(r.position, exit.position)).FirstOrDefault();
+            // The nearest of the bays that cost nothing, if there is one: a paid bay buys nothing on L1's short walk.
+            return v.OfKind(IntelKind.Getaway).OrderBy(r => r.facts == "price 0" ? 0 : 1).ThenBy(r => Vector3.Distance(r.position, exit.position)).FirstOrDefault();
         }
 
         static IEnumerable<HintRule> Planning()
@@ -372,7 +394,7 @@ namespace DryRun.Tutorial
             };
             yield return new HintRule
             {
-                Id = "P3d", Phase = plan, Beat = 4, Stall = 5f,
+                Id = "P3d", Phase = plan, Beat = 4, Stall = 5f, Settles = false,
                 When = v => v.Board != null && v.Intel.OfKind(IntelKind.Note).Any(r => r.facts == "safe code") && Has(v, ToolId.Drill),
                 Done = v => !Has(v, ToolId.Drill),
                 Line = _ => "You have the safe code. Leave the drill, it's loud and heavy.",
@@ -380,7 +402,7 @@ namespace DryRun.Tutorial
             };
             yield return new HintRule
             {
-                Id = "P3b", Phase = plan, Beat = 5, Stall = 0f,
+                Id = "P3b", Phase = plan, Beat = 5, Stall = 0f, Settles = false,
                 When = v => v.Board != null && v.Board.Left < 0,
                 Done = v => v.Board == null || v.Board.Left >= 0,
                 Line = _ => "That's over budget. Drop something.",
@@ -398,6 +420,20 @@ namespace DryRun.Tutorial
         static bool Inside(WorldView v) => v.HasPlayer && v.Room != null && !v.Outside;
         static bool Stealth(WorldView v) => v.Heist == HeistState.Phase.Stealth;
         static IntelRecord CorridorCam(WorldView v) => v.Record(CorridorCamera);
+
+        // Inside, in a room none of the rota's points is in.
+        public static bool OffHisRound(WorldView v)
+        {
+            IntelRecord guard = GuardRecord(v);
+            if (guard == null || !Inside(v) || v.Zone == ZoneAccess.Public) return false;
+            foreach (Vector3 point in guard.path)
+            {
+                RoomVolume room = RoomVolume.At(point + Vector3.up * 0.1f);
+                if (room != null && room.roomName == v.Room) return false;
+            }
+
+            return true;
+        }
         static bool Lifted(WorldView v) => v.KeyLevel >= 2;
         // The secure wing is open to him: the guard's card, or the stockroom door picked (GDD 13.12 allows either).
         static bool WingOpen(WorldView v) => Lifted(v) || v.Unlocked(StockroomDoor);
@@ -440,17 +476,17 @@ namespace DryRun.Tutorial
                 When = v => Stealth(v) && v.Outside && v.Store.WatchSeconds >= 100f && v.Unlocked(Entry(v)) && WayInReady(v),
                 Done = Inside,
                 Requires = v => Ids(v.Record(Entry(v)), v.Record(StaffDoor)),
-                Line = _ => "You've got his lap. In by the back when he's through the staff door to the shop floor. The keypad gives you thirty seconds.",
-                Action = v => new GuidanceAction(GuidanceVerb.Go, Entry(v), Beyond(v, v.Record(Entry(v)), 0.7f)),
+                Line = _ => "You've got his lap. In by the back when he's through the staff door to the shop floor. Code at the keypad, then under the corridor camera's bracket, then off his round before he's back up.",
+                Action = v => new GuidanceAction(GuidanceVerb.Go, Entry(v)),
             };
             yield return new HintRule
             {
-                Id = "N1a", Phase = night, Beat = 4, Stall = 2f, Route = HintRoute.A,
-                When = v => v.EntryDelay > 0f && KnowsCode(v) && Keypad(v) != null,
+                Id = "N1a", Phase = night, Beat = 4, Stall = 4f, Route = HintRoute.A,
+                When = v => v.EntryDelay > 0f && KnowsCode(v),
                 Done = v => !v.PanelSet,
                 Requires = v => Ids(Keypad(v), Checklist(v)),
-                Line = _ => "Keypad, left of the door. Code.",
-                Action = v => new GuidanceAction(GuidanceVerb.Use, Keypad(v).id),
+                Line = _ => "Keypad, by the door. Code.",
+                Action = v => Keypad(v) != null ? new GuidanceAction(GuidanceVerb.Use, Keypad(v).id) : new GuidanceAction(GuidanceVerb.LookAround),
             };
             yield return new HintRule
             {
@@ -465,28 +501,28 @@ namespace DryRun.Tutorial
             // bracket; the stairwell is off his round.
             yield return new HintRule
             {
-                Id = "N3", Phase = night, Beat = 5, Stall = 1f,
-                When = v => Stealth(v) && (!v.PanelSet || !v.PowerOn) && v.InRoom("Corridor") && !WingOpen(v) && CorridorCam(v) != null &&
-                            v.Knows(StairDoor) && UnderBracket(CorridorCam(v), 0.4f).HasValue && v.FlatDistance(UnderBracket(CorridorCam(v), 0.4f).Value) > 0.6f,
-                Done = v => v.InRoom("Stairwell") || WingOpen(v),
-                Requires = v => Ids(CorridorCam(v), v.Record(StairDoor)),
-                Line = _ => "He comes back up this corridor every lap. Under the camera's bracket it can't see you: read its sweep from there, then wait in the stairwell, door shut, till he's in his office.",
-                Action = v => new GuidanceAction(GuidanceVerb.Hide, StairDoor, UnderBracket(CorridorCam(v), 0.4f)),
+                Id = "N3", Phase = night, Beat = 5, Stall = 6f,
+                When = v => Stealth(v) && (!v.PanelSet || !v.PowerOn) && v.InRoom("Corridor") && !WingOpen(v) && CorridorCam(v) != null && GuardRecord(v) != null &&
+                            UnderBracket(CorridorCam(v), 0.4f).HasValue && v.FlatDistance(UnderBracket(CorridorCam(v), 0.4f).Value) > 0.6f,
+                Done = v => OffHisRound(v) || WingOpen(v),
+                Requires = v => Ids(CorridorCam(v), GuardRecord(v)),
+                Line = _ => "He comes back up this corridor every lap. Under the camera's bracket it can't see you: read its sweep from there, then get off his round, a room he doesn't walk through, door shut, till he's in his office.",
+                Action = v => new GuidanceAction(GuidanceVerb.Hide, GuardRecord(v).id, UnderBracket(CorridorCam(v), 0.4f)),
             };
             // Taught first: the card lift (#148 played it; the fiction: a guard carries the card, and one act opens
             // every secure door). Picking the secure doors is the other valid way: WingOpen accepts it.
             yield return new HintRule
             {
                 Id = "N4", Phase = night, Beat = 6, Stall = 35f,
-                When = v => Stealth(v) && !WingOpen(v) && BeltCard(v) != null && v.InRoom("Stairwell") && CorridorCam(v) != null,
+                When = v => Stealth(v) && !WingOpen(v) && GuardRecord(v) != null && OffHisRound(v) && CorridorCam(v) != null,
                 Done = WingOpen,
-                Requires = v => Ids(BeltCard(v), CorridorCam(v), v.Record(OfficeDoor)),
+                Requires = v => Ids(GuardRecord(v), BeltCard(v), CorridorCam(v)),
                 Line = _ => "He stops in his office every lap. When he comes out and walks away, the card on his belt is yours: wait under the camera's bracket and lift it from behind.",
-                Action = v => new GuidanceAction(GuidanceVerb.Use, BeltCard(v).id, UnderBracket(CorridorCam(v), 1.25f)),
+                Action = v => new GuidanceAction(GuidanceVerb.Use, (BeltCard(v) ?? GuardRecord(v)).id, UnderBracket(CorridorCam(v), 1.25f)),
             };            yield return new HintRule
             {
                 Id = "N5", Phase = night, Beat = 7, Stall = 4f,
-                When = v => Stealth(v) && WingOpen(v) && !v.KnowsSafeCode && v.InRoom("Corridor", "Stairwell") && v.Knows(OfficeDoor) && !v.IsOpen(OfficeDoor),
+                When = v => Stealth(v) && WingOpen(v) && !v.KnowsSafeCode && v.InRoom("Corridor", "Stairwell", "Staff Room") && v.Knows(OfficeDoor) && !v.IsOpen(OfficeDoor),
                 Done = v => v.KnowsSafeCode || v.InRoom("Stockroom"),
                 Requires = v => Ids(v.Record(OfficeDoor)),
                 Line = _ => "He's on his way down. Managers keep the safe code by the desk: his office first, then through the workshop into the stock room before he's back.",

@@ -24,6 +24,7 @@ namespace DryRun.Tutorial
         public Func<WorldView, string> Focus;            // the plan board ring
         public Func<WorldView, GuidanceAction> Action;
         public int MaxRepeats = 2;
+        public bool Settles = true;                      // its goal met marks every earlier beat of the phase done
 
         public override string ToString() => Id;
     }

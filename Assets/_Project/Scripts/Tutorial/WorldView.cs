@@ -97,6 +97,9 @@ namespace DryRun.Tutorial
             return door;
         }
 
+        Safe[] allSafes;
+        public Safe[] Safes() => allSafes ??= Object.FindObjectsByType<Safe>(FindObjectsInactive.Exclude);
+
         public Safe SafeOf(string id)
         {
             if (id == null) return null;
@@ -277,14 +280,12 @@ namespace DryRun.Tutorial
             return door != null && door.IsOpen;
         }
 
+        // Only the player opens a safe: an open one is one he opened, known or not.
         public bool SafeOpen()
         {
-            foreach (IntelRecord record in OfKind(IntelKind.Safe))
-            {
-                Safe safe = memory != null ? memory.SafeOf(record.id) : null;
+            if (memory == null) return false;
+            foreach (Safe safe in memory.Safes())
                 if (safe != null && safe.IsOpen) return true;
-            }
-
             return false;
         }
 
