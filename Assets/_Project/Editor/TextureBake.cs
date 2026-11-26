@@ -56,6 +56,7 @@ namespace DryRun.EditorTools
             new Surface { name = "Concrete", bump = 2.5f, pattern = (u, v) => Concrete(u, v, 21u) },
             new Surface { name = "Veneer", bump = 1.5f, pattern = Veneer },
             new Surface { name = "SteelPainted", bump = 1f, pattern = SteelPainted },
+            new Surface { name = "SteelPaintedWorn", bump = 1f, pattern = SteelPaintedWorn },
             new Surface { name = "Stainless", bump = 1f, pattern = Stainless },
             new Surface { name = "Galvanised", bump = 2f, pattern = Galvanised },
             new Surface { name = "Brick", bump = 6f, pattern = Brick },
@@ -515,6 +516,65 @@ namespace DryRun.EditorTools
         {
             float peel = Fbm(u, v, 64, 64, 3, 61u);
             return T(Hex(0x4A4F55) * (1f + (peel - 0.5f) * 0.05f), peel, 0f, 0.92f + 0.08f * peel, 1f);
+        }
+
+        // Back-of-house door paint with its wear (batch 02, ART_PIPELINE 3 Steel_Painted_Worn; review round 1: wear where use
+        // makes it, never blotches). Not a tiling class: the map spans one door's own coordinates, as the pipeline's box UVs
+        // give them in metres (the face of a leaf or frame: u = +-x along the leaf from the hinge axis, v = height), over
+        // WornDoor (u -1.2..1.2, v -0.2..2.2; the material's base map scale and offset). Wear: primer chips 2 to 5 mm deep
+        // along the arrises the latch side meets (the leaf's latch edge, the latch stop, the latch architrave) at the
+        // hand band (0.8 to 1.3 m) and the kick zone (below 0.3 m), and along the leaf's foot; short horizontal scuffs,
+        // at most 30 mm long, below 0.22 m; a smoothness-only polished zone round the lever. The alpha of the mask is the
+        // smoothness over the material's 0.63 (0.38 painted, up to 0.63 where hands polish it).
+        public static readonly Rect WornDoor = new Rect(-1.2f, -0.2f, 2.4f, 2.4f);
+
+        static Texel SteelPaintedWorn(float u, float v)
+        {
+            float x = Math.Abs(WornDoor.x + u * WornDoor.width), z = WornDoor.y + v * WornDoor.height;
+            float peel = Fbm(u, v, 154, 154, 3, 61u);
+            Vector3 colour = Hex(0x4A4F55) * (1f + (peel - 0.5f) * 0.05f);
+            float smooth = (0.38f / 0.63f) * (0.92f + 0.08f * peel), h = peel;
+
+            bool hand = z >= 0.8f && z <= 1.3f, kick = z <= 0.3f;
+            float chip = 0f;
+            if (hand || kick)
+            {
+                chip = Math.Max(chip, Chip(1.06f - x, z, 1));     // the leaf's latch edge, in from the arris
+                chip = Math.Max(chip, Chip(x - 1.045f, z, 2));    // the latch stop's arris, the leaf closes against it
+                chip = Math.Max(chip, Chip(1.1145f - x, z, 3));   // the latch architrave's outer arris
+            }
+
+            if (x <= 1.06f) chip = Math.Max(chip, Chip(z - 0.01f, x, 4));   // the leaf's foot, kicked along its length
+
+            // Short horizontal scuffs: 4 mm rows, 30 mm cells, a few cells scuffed for 10 to 30 mm of their length.
+            float scuff = 0f;
+            if (z > 0.03f && z < 0.22f)
+            {
+                int row = (int)Math.Floor(z / 0.004f), cell = (int)Math.Floor((x + 0.37f * row) / 0.03f);
+                float along = (x + 0.37f * row) / 0.03f - cell, across = z / 0.004f - row;
+                if (Rand(cell, row, 91u) > 0.965f && along < 0.33f + 0.67f * Rand(cell, row, 92u) && across < 0.45f) scuff = 1f;
+            }
+
+            float dx = (x - 1.0f) / 0.075f, dz = (z - 0.96f) / 0.125f;
+            float polish = Mathf.Clamp01(2f - 2f * (dx * dx + dz * dz));
+
+            colour = Vector3.Lerp(colour, Hex(0x3E4247), scuff);
+            colour = Vector3.Lerp(colour, Hex(0x7C8084) * (0.96f + 0.08f * peel), chip);
+            smooth = Mathf.Lerp(smooth, 1f, polish * (1f - chip));
+            smooth = Mathf.Lerp(smooth, 0.25f / 0.63f, chip);
+            h -= 0.35f * chip + 0.05f * scuff;
+            return T(colour, h, 0f, smooth, 1f);
+        }
+
+        // A chipped strip along an arris: d is the distance in from the arris (m), along the position along it. Chips come
+        // in 5 mm cells, about four in ten chipped, each 2 to 5 mm deep.
+        static float Chip(float d, float along, int edge)
+        {
+            if (d < 0f || d > 0.005f) return 0f;
+            int cell = (int)Math.Floor(along / 0.005f);
+            if (Rand(cell, edge, 93u) < 0.6f) return 0f;
+            float depth = 0.002f + 0.003f * Rand(cell, edge, 94u);
+            return d <= depth ? 1f : 0f;
         }
 
         static Texel Stainless(float u, float v)

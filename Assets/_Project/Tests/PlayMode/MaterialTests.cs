@@ -308,14 +308,15 @@ namespace DryRun.Tests
         public IEnumerator Staff_Sign_On_The_Staff_Door()
         {
             yield return Load(LevelPhase.Day);
-            Transform sign = Find("Level/Doors/Staff Door/Pivot/Staff Only Sign").transform;
+            // Batch 02: the engraved sign model replaced the printed box (its lettering is geometry, ArtImportTests).
+            Assert.IsNull(GameObject.Find("Level/Doors/Staff Door/Pivot/Staff Only Sign"), "The printed sign box is still there");
+            Transform sign = Find("Level/Doors/Staff Door/Pivot/SM_Door_Sign_StaffOnly_A").transform;
             Transform leaf = Find("Level/Doors/Staff Door/Pivot/Leaf").transform;
             Vector3 ahead = sign.position + sign.forward * 0.4f;
             RoomVolume room = RoomVolume.At(new Vector3(ahead.x, 0f, ahead.z));
             Assert.IsNotNull(room);
-            Assert.AreEqual("Showroom", room.roomName, "The printed face must look into the showroom");
+            Assert.AreEqual("Showroom", room.roomName, "The engraved face must look into the showroom");
             Assert.Less(Mathf.Abs(Vector3.Dot(sign.position - leaf.position, leaf.forward)), 0.04f, "The sign must sit on the leaf");
-            StringAssert.Contains("STAFF ONLY", Printed(sign.GetComponent<Renderer>()));
         }
 
         [UnityTest]

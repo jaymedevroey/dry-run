@@ -107,7 +107,8 @@ namespace DryRun.Heist
                 // The subject sits on the magnet, a child of the door: the door root carries the door's own subject.
                 Transform magnet = maglock.transform.Find(MagnetName);
                 if (magnet == null) { problems.Add($"Intel: maglock on {maglock.name} has no {MagnetName} child"); continue; }
-                Add(magnet.gameObject, IntelKind.Maglock, maglock.name + " maglock", null, MaglockRange);
+                // Read where the level put its tell (an "Intel Focus" child: the armature's bolt caps on the approach face), else on the magnet.
+                Add(magnet.gameObject, IntelKind.Maglock, maglock.name + " maglock", () => magnet.Find(FocusName), MaglockRange);
             }
 
             foreach (HidingSpot spot in level.GetComponentsInChildren<HidingSpot>(true))

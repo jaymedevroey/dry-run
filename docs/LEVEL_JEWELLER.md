@@ -104,6 +104,37 @@ roof hatch or the basement window, so either one unlatched from inside by day is
 The guard's card makes the quiet route: cutter through the basement window, then his card for the office (safe code,
 cash box), stockroom and strong room. Its price is the pickpocket, and the cut pane stays behind as visible damage.
 
+## Doors (batch 02 refit, 26-11-2026)
+
+Read by the builder from `Art/Export/level_door_refit.json` at every build (`Editor/DoorRefit.cs`): hinge roots, yaw,
+swing, the light-seal stops, the model placements and the device boxes. The file is the one place these numbers live;
+the art side writes it, the level reads it, so they cannot drift apart. Every door has stops on one face and opens one
+way (`Door.swingAway` off, 90 degrees, away from its stops): pushed from the stop side, pulled from the other. The hinge
+root is 10 mm into the opening (axis 30 mm from the hinge jamb, latch gap 10 mm); the leaf collider is unchanged.
+
+| Door | Opening (wall, from..to) | Hinge root, yaw | Hinge side | Opens into (pulled from) | Stops on (pushed from) | Leaf, frame, ironmongery | Devices and signs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Front Door | z 0, x 4.45..5.55 | 4.48, 0, 0; 0 | West | Street | Showroom | Front_A leaf and frame (batch 01) | Z1 contact on the head architrave (unchanged) |
+| Staff Door | z 7, x 3.85..4.95 | 3.88, 0, 7.0; 0 | West | Showroom | Corridor | Veneer, Timber, Card | Reader A both faces; STAFF ONLY on the showroom face |
+| Consultation Door | z 7, x 1.2..2.3 | 1.23, 0, 7.0; 0 | West | Showroom | Consultation | Veneer, Timber, Passage | |
+| Workshop Door | x 5.3, z 7.7..8.8 | 5.3, 0, 7.73; -90 | South | Workshop | Corridor | Steel, Steel, Card | Reader A both faces; WORKSHOP on the corridor face |
+| Office Door | x 3.5, z 10.2..11.3 | 3.5, 0, 10.23; -90 | South | Corridor | Office | Veneer, Timber, Card | Reader B both faces; PRIVATE on the corridor face |
+| Staff Room Door | x 3.5, z 12.45..13.55 | 3.5, 0, 13.52; 90 | North (rehung) | Staff Room | Corridor | Steel, Steel, Push | Push plate on the corridor face, pull bar in the staff room (the pull face is the one the leaf opens towards) |
+| Stair Door | x 5.3, z 12.75..13.85 | 5.3, 0, 12.78; -90 | South | Stairwell | Corridor | Steel, Steel, Push | Fire-door sign both faces |
+| Back Door | z 14, x 3.85..4.95 | 3.88, 0, 14.0; 0 | West | Corridor | Alley | Security, Security, Exit | Z2 contact under the head, corridor side; keypad east of the door, corridor side; alarm label outside |
+| Stockroom Door | z 9.5, x 7.8..8.9 | 7.83, 0, 9.5; 0 | West | Workshop | Stockroom | Security, Security, Secure | Reader B both faces; SECURE AREA sign, guard and bolt caps on the workshop face; maglock, Z6 contact, break-glass on the stockroom side |
+| Strong Room Door | z 11.5, x 7.8..8.9 | 7.83, 0, 11.5; 0 | West | Stockroom | Strong Room | Security, Security, Secure | As the stockroom door, approach face in the stockroom, devices in the strong room |
+| Utility Door | z 9.5, x 7.8..8.9 (basement) | 7.83, -2.6, 9.5; 0 | West | Storage | Utility | Steel, Steel, Push | Fire-door sign both faces |
+
+Who meets which face. Guard, police, staff and customers walk the NavMesh and open doors through `AgentWalker`: a door
+that opens towards them is found on their path and pulled where the path meets the edge of the leaf's sweep (0.5 m
+beyond it), and they wait at that edge while the leaf comes round; coming round a corner into the sweep, they stop dead
+and step straight back from the hinge first. From the stop side they push as before (at 1.1 m, waiting for the leaf).
+A door they may not open, or one held shut, stops them dead at 1.1 m. The player who pulls a door takes the step back
+the leaf makes him take (`Door` moves his capsule straight back from the wall until the leaf clears him). Locks hold the same sides as before (the thumb turns of
+the front and back doors are on the showroom and corridor side; card locks hold both ways); the alarm contacts, maglocks
+and keypad are where the installed hardware is; the maglock is read from its approach side at the armature's bolt caps.
+
 ## Route solver (M2.11)
 
 `RouteSolver` runs inside `JewellerBuilder.Build` (after `SelfTest` on three hand-made graphs) and writes `Builds/routes.txt`.
@@ -317,11 +348,11 @@ the maglocks, which sit on their door objects (magnet child `Maglock`), and the 
 | Zone | Device (object) | Target | Mode | Kind | Where |
 | --- | --- | --- | --- | --- | --- |
 | Z1 Front door | Front Door Contact | Doors/Front Door | Instant | Loud | Lintel, showroom face (5.0, 2.16, 0.12) |
-| Z2 Back door | Back Door Contact | Doors/Back Door | Entry route 30 s | Loud | Lintel, corridor face (4.4, 2.16, 13.89) |
+| Z2 Back door | Back Door Contact | Doors/Back Door | Entry route 30 s | Loud | Under the head soffit next to its magnet, corridor side (4.41, 2.08, 13.96; door refit) |
 | Z3 Roof hatch | Roof Hatch Contact | Hatch Lid flap | Instant | Loud | Ceiling, east edge of the hatch hole (1.24, 2.97, 13.05) |
 | Z4 Basement window | Basement Window Contact | Window Pane flap | Instant | Loud | East jamb, utility face (8.91, -0.80, 13.89) |
 | Z5 Shop windows | Glass Break West, Glass Break East | each pane | Instant | Loud | Inside each closed window display, on the partition (x 0.96 / 9.06, y 1.76, z 0.84) |
-| Z6 Secure doors | Stockroom / Strong Room Door Contact | each door | Instant, tool-opened only | Loud | Lintel, secure face (8.35, 2.16, 9.62 / 11.62) |
+| Z6 Secure doors | Stockroom / Strong Room Door Contact | each door | Instant, tool-opened only | Loud | Under the head stop next to its magnet, secure side (8.36, 2.05, 9.54 / 11.54; door refit) |
 | Z7 Safe | Safe Seismic Detector | Safe | 3 s drilling | Silent | Safe's south face (9.38, 0.56, 12.79) |
 | Z8 Pendant | Panic Pendant (`PanicButton`) | | Radio, always | Silent | On the night guard's chest |
 
@@ -330,9 +361,9 @@ The well grate has no zone. Z5 and Z6 have one device per opening; the keypad li
 | Item | Where | Data |
 | --- | --- | --- |
 | Alarm Panel | Utility east wall beside the fuse box, (9.81, -1.35, 12.0) | code 2481, `standbyBattery` false |
-| Keypad | Corridor north wall, latch side of the back door, (5.08, 1.4, 13.88); moved from the west wall (3.6, 1.4, 13.8), where the opened back door leaf stands in front of it | `panel` set; intel: zone list and BATTERY FAULT, close only |
+| Keypad | Corridor north wall, east (latch side) of the back door, (5.08, 1.4, 13.879; the model's box, door refit); the leaf, opened into the corridor, stands on the west (hinge) side | `panel` set; intel: zone list and BATTERY FAULT, close only |
 | Closing Checklist (`AlarmCodeNote`) | Staff room notice board, right of the rota, (2.36, 1.48, 13.86) | intel: "alarm code 2481; checked at closing: front door, back door", close only |
-| Maglock | Stockroom Door (magnet on the workshop face), Strong Room Door (stockroom face) | `door` set |
+| Maglock | Stockroom Door, Strong Room Door: magnet under the head on the secure (push) side, x 8.46-8.81, y 2.0-2.09 (door refit); read from the approach side at the armature's bolt caps on the leaf (8.63, 2.02, 9.455 / 11.455) | `door` set |
 | Break Glass Stockroom / Strong Room | Egress side, east of each door, (9.06, 1.18, 9.62 / 11.62) | `maglock` set |
 | Grille West / East (`Shutter`) | Between glass (z 0) and bed, leaf plane z 0.145; up in the housing y 1.95-3.0, down y 0.9-1.95 | |
 
@@ -353,7 +384,8 @@ workshop card doors are not on the panel. Intel subjects (OBSERVABILITY audit, a
 | Front Door Contact | Sensor, 4 m | Legitimate, showroom |
 | Glass Break West / East | Sensor, 4 m | Legitimate, street, through the glass |
 | Back Door, Roof Hatch, Basement Window contacts | Sensor, 4 m | Trespass, staff |
-| Stockroom / Strong Room Door Contact, Safe Seismic Detector | Sensor, 4 m | Trespass, secure |
+| Stockroom Door Contact (door refit: on the stockroom side) | Sensor, 4 m | Trespass, staff (workshop, through the stockroom door that stands open by day) |
+| Strong Room Door Contact, Safe Seismic Detector | Sensor, 4 m | Trespass, secure |
 | Alarm panel | Panel, 4 m | Trespass, staff (utility) |
 | Alarm keypad | Panel, close only | Trespass, staff (corridor) |
 | Closing checklist | Note, close only | Trespass, staff (staff room) |

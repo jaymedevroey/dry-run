@@ -294,9 +294,25 @@ namespace DryRun.Tests
             return Visible(forward, chest) || Visible(forward, eye);
         }
 
-        bool Visible(Vector3 forward, Vector3 point) =>
-            Vector3.Angle(forward, point - Head) <= Fov * 0.5f &&
-            !Physics.Linecast(Head, point, Sight.WatcherMask, QueryTriggerInteraction.Ignore);
+        // Leaves he will have opened by the time he passes them. An open leaf hides nothing, so a plan made while the
+        // door is still shut must not count on it: planned in the stockroom with the front door shut, the window piece
+        // had a gap that was gone once the door stood open (measured 26-11-2026).
+        public readonly HashSet<Collider> OpenLeaves = new HashSet<Collider>();
+
+        bool Visible(Vector3 forward, Vector3 point)
+        {
+            if (Vector3.Angle(forward, point - Head) > Fov * 0.5f) return false;
+            Vector3 from = Head;
+            for (int leaves = 0; leaves < 4; leaves++)
+            {
+                if (!Physics.Linecast(from, point, out RaycastHit hit, Sight.WatcherMask, QueryTriggerInteraction.Ignore)) return true;
+                if (!OpenLeaves.Contains(hit.collider)) return false;
+                // On from inside the leaf: a cast does not meet the collider it starts in.
+                from = hit.point + (point - from).normalized * 0.01f;
+            }
+
+            return false;
+        }
 
         static float Yaw(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
     }

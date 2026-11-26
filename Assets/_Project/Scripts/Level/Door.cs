@@ -22,7 +22,12 @@ namespace DryRun.Level
         public Collider leaf;
         public Vector3 axis = Vector3.up;
         public float openAngle = 90f;
+        // Both ways, away from whoever opens it (a door without stops). A door with stops (every building door since the
+        // batch 02 refit) has this off and always turns to +openAngle, towards local -z: pushed from +z, pulled from -z.
         public bool swingAway = true;
+        // A doorway people walk through (the building's doors), as against a lid, grate, pane, locker or showcase door.
+        // NPCs only open doorways, and only a doorway left open is a sign to a guard.
+        public bool doorway = true;
         public float duration = 0.35f;
         public string label = "door";
 
@@ -73,6 +78,16 @@ namespace DryRun.Level
             closedLocalRotation = Quaternion.Inverse(transform.rotation) * leaf.transform.rotation;
             halfExtents = leaf.transform.lossyScale * 0.5f;
         }
+
+        // The side the leaf opens into, seen from a point: true where the leaf comes towards whoever stands there (a pull).
+        public bool OpensTowards(Vector3 point)
+        {
+            float z = transform.InverseTransformPoint(point).z;
+            return swingAway ? false : z < 0f;
+        }
+
+        // Where the leaf's free edge runs, from the hinge axis: what a person on the pull side has to stand clear of.
+        public float LeafReach => Mathf.Abs(closedLocalPosition.x) + halfExtents.x;
 
         public string Prompt(FirstPersonController by)
         {
@@ -150,6 +165,40 @@ namespace DryRun.Level
 
             angle = Mathf.MoveTowards(angle, target, openAngle / duration * Time.deltaTime);
             pivot.localRotation = Quaternion.AngleAxis(angle, axis);
+            if (IsOpen) StepAside();
+        }
+
+        // A one-way leaf opening towards the player who pulled it: he takes the step back a real door makes him take, so
+        // the leaf never passes through him. While it swings, a player inside its sweep is moved straight back from the
+        // wall until the leaf, at its current angle, clears his capsule; walls stop him as they always do. NPCs step back
+        // on their own before they pull (AgentWalker).
+        void StepAside()
+        {
+            if (swingAway || !doorway || axis != Vector3.up) return;
+            int count = Physics.OverlapBoxNonAlloc(leaf.transform.position, halfExtents + new Vector3(0.4f, 0f, 0.4f), overlaps, leaf.transform.rotation,
+                ~0, QueryTriggerInteraction.Ignore);
+            float reach = LeafReach;
+            var tip = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), -Mathf.Sin(angle * Mathf.Deg2Rad)) * reach;
+            for (int i = 0; i < count; i++)
+            {
+                if (!(overlaps[i] is CharacterController body) || !body.enabled || body.GetComponent<FirstPersonController>() == null) continue;
+                Vector3 p = transform.InverseTransformPoint(body.transform.position);
+                float clear = body.radius + halfExtents.z + 0.01f;
+                if (p.z > clear || p.x < -clear) continue;
+                float back = 0f;
+                while (back < 1.2f && Distance(new Vector2(p.x, p.z - back), tip) < clear) back += 0.01f;
+                if (back <= 0f) continue;
+                Vector3 step = transform.TransformVector(new Vector3(0f, 0f, -back));
+                step.y = 0f;
+                body.Move(step);
+            }
+        }
+
+        // From a point to the leaf in plan, the segment from the hinge axis to its tip.
+        static float Distance(Vector2 p, Vector2 tip)
+        {
+            float t = Mathf.Clamp01(Vector2.Dot(p, tip) / tip.sqrMagnitude);
+            return (p - tip * t).magnitude;
         }
 
         bool DoorwayOccupied()

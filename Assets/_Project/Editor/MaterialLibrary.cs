@@ -35,6 +35,8 @@ namespace DryRun.EditorTools
             public float alpha = 1f;          // < 1: transparent (glass; LevelKit.Box puts it on the glass layer)
             public bool cutout;               // alpha-tested decal
             public string baseMap;            // TG_ name overriding the class base map (printed sheets, decals)
+            public Rect uvSpan;               // not empty: the maps span this UV rectangle once instead of tiling (SteelPaintedWorn)
+            public float uvScale = 1f;        // repeats per UV unit on imported models (metre UVs); box meshes carry their tile in the mesh
         }
 
         static Spec S(string surface, float smoothness, float normal, float occlusion, float tile) =>
@@ -99,6 +101,16 @@ namespace DryRun.EditorTools
             ["Fabric_Cloth"] = S("Fabric", 0.1f, 0.4f, 0f, 1f),
             ["Galvanised_Shelving"] = S("Galvanised", 0.42f, 0.4f, 1f, 1f),
             ["Steel_Cabinet"] = Tinted("Paint", 0x8C9196, 0.45f, 1f),
+            // Batch 02 doors (ART_PIPELINE 3; ART_BIBLE 4 rows "Painted steel, worn", "Painted steel, secure", "Plastic, devices").
+            // Back-of-house paint with its wear mask in the door's own coordinates; smoothness 0.38, up to 0.63 where polished.
+            ["Steel_Painted_Worn"] = new Spec { surface = "SteelPaintedWorn", smoothness = 0.63f, normal = 0.2f, tile = 1f, uvSpan = TextureBake.WornDoor },
+            // Secure and exterior leaf edges at the light end of 3.2 painted steel (#5A5F66) over the class's #4A4F55 bake.
+            ["Steel_Painted_Secure"] = new Spec { surface = "SteelPainted", tint = 0x5A5F66, neutral = 0x4A4F55, smoothness = 0.45f, normal = 0.2f, tile = 1f },
+            // Mandatory-sign blue (fire-door signs), luma 71.
+            ["Sign_Blue"] = Tinted("Plastic", 0x1F4E8C, 0.5f, 1f),
+            // Galvanised sheet on the security leaves: the class's spangle at a fifth of its size (cells about 10 mm, as on
+            // hot-dip sheet; at the shelving's 50 mm the plates read as crazy paving), the bump halved.
+            ["Galvanised_Plate"] = new Spec { surface = "Galvanised", smoothness = 0.45f, normal = 0.2f, occlusion = 1f, tile = 1f, uvScale = 5f },
             ["Damage_Splinter"] = Decal("TG_Damage_Splinter_BC"),
             ["Damage_GlassCut"] = Decal("TG_Damage_GlassCut_BC"),
             ["Damage_GlassSmash"] = Decal("TG_Damage_GlassSmash_BC"),
@@ -115,8 +127,14 @@ namespace DryRun.EditorTools
             ["Steel_Painted"] = ("Door", false),
             ["Glass_Laminated"] = ("Glass", false),
             ["Fabric_Felt"] = ("Fabric_Cloth", true),
-            ["Galvanised"] = ("Galvanised_Shelving", true),
+            ["Galvanised"] = ("Galvanised_Plate", true),
             ["Plastic_Dark"] = ("Device", false),
+            // Batch 02 doors.
+            ["Steel_Painted_Worn"] = ("Steel_Painted_Worn", true),
+            ["Steel_Painted_Secure"] = ("Steel_Painted_Secure", true),
+            ["Sign_Blue"] = ("Sign_Blue", true),
+            ["Plastic_White"] = ("Contact", false),
+            ["Plastic_Green"] = ("BreakGlass", false),
         };
 
         public static IEnumerable<string> SlotNames => Slots.Keys;
@@ -280,6 +298,18 @@ namespace DryRun.EditorTools
             material.SetTexture("_MainTex", bc);
             material.SetTexture("_BumpMap", n);
             material.SetFloat("_BumpScale", spec.normal);
+            // One door's own map (uvSpan) is laid over that UV rectangle once; every other class tiles at 1:1.
+            Vector2 scale = Vector2.one * spec.uvScale, offset = Vector2.zero;
+            if (spec.uvSpan.width > 0f)
+            {
+                scale = new Vector2(1f / spec.uvSpan.width, 1f / spec.uvSpan.height);
+                offset = new Vector2(-spec.uvSpan.x * scale.x, -spec.uvSpan.y * scale.y);
+            }
+
+            material.SetTextureScale("_BaseMap", scale);
+            material.SetTextureOffset("_BaseMap", offset);
+            material.SetTextureScale("_MainTex", scale);
+            material.SetTextureOffset("_MainTex", offset);
             material.SetTexture("_MetallicGlossMap", ms);
             material.SetTexture("_OcclusionMap", ms);
             material.SetFloat("_OcclusionStrength", spec.occlusion);

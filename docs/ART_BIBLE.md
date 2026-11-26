@@ -90,8 +90,12 @@ density in section 7. "In repo" is the procedural build of section 9; "Outside" 
 | Concrete | 0 | 0.3 to 0.45 | 0.5 | yes | Trowel marks, stains | fBm plus stain blobs | Concrete set |
 | Wood veneer | 0 | 0.45 to 0.6 | 0.3 | no | Straight grain | Stretched noise grain | Wood veneer set |
 | Painted steel | 0 | 0.35 to 0.5 | 0.2 | no | Edge wear on handles | Flat plus edge mask | Painted metal set |
+| Painted steel, worn (back of house) | 0 | 0.38, up to 0.63 where hands polish it | 0.2 | no | Primer chips (`#7C8084`) 2 to 5 mm in from the latch-side arrises at 0.8 to 1.3 m and below 0.3 m and along the leaf's foot; horizontal scuffs (`#3E4247`) at most 30 mm long below 0.22 m; a smoothness-only polished zone round the lever; no patch wider than 30 mm | `M_Steel_Painted_Worn`: one map over the door's own coordinates (the pipeline's metre UVs), `TextureBake` `SteelPaintedWorn` | n/a (Blender pipeline) |
+| Painted steel, secure | 0 | 0.45 | 0.2 | no | Light end of 3.2 (`#5A5F66`) so secure and exterior leaves do not read as black slabs | `M_Steel_Painted_Secure`: SteelPainted tinted to `#5A5F66` | n/a |
+| Plastic, devices | 0 | 0.45 to 0.5 | 0.2 | no | Dark body `#2E3033` (`M_Device`), white `#E2E2DC` (`M_Contact`: contacts, keypad), green `#2E9A4E` (`M_BreakGlass`: door release), sign blue `#1F4E8C` (`M_Sign_Blue`: fire-door signs). Luma 40 to 235 | Plastic class, tinted | n/a |
 | Stainless, brushed | 1 | 0.55 to 0.7 | 0.25 | no | Brush direction | Stretched noise | Brushed metal set |
 | Galvanised (grate, ladder) | 1 | 0.35 to 0.5 | 0.4 | yes | Spangle | Cellular noise | Galvanised set |
+| Galvanised sheet (security leaf plates) | 1 | 0.45 | 0.2 | yes | Spangle about 10 mm (a fifth of the shelving's) | `M_Galvanised_Plate`: the class map at 5 repeats per metre on the model's metre UVs | n/a |
 | Brick | 0 | 0.15 to 0.25 | 0.8 | yes | Stretcher bond 215 x 65 mm, 10 mm joints | Brick pattern generator | Brick set |
 | Asphalt | 0 | 0.15 to 0.3 (night 0.45, damp) | 0.6 | yes | Aggregate | fBm aggregate | Asphalt set |
 | Paving | 0 | 0.2 to 0.35 | 0.5 | yes | 600 grid, chipped edges | Grid plus noise | Paving set |

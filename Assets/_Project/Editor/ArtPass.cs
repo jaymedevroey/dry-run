@@ -44,7 +44,6 @@ namespace DryRun.EditorTools
             Trims(level, rooms, Group("Trim", art), problems);
             Props(level);
             Notes(level, rooms, problems);
-            StaffSign(level, rooms, problems);
             Damage(level, rooms, problems);
             problems.AddRange(MaterialLibrary.TakeProblems());
         }
@@ -327,32 +326,6 @@ namespace DryRun.EditorTools
             bool positive = toward[axis] >= 0f;
             return axis * 2 + (positive ? 0 : 1);
         }
-        static void StaffSign(Transform level, RoomVolume[] rooms, List<string> problems)
-        {
-            Transform holder = level.Find("Doors/Staff Door");
-            Door door = holder != null ? holder.GetComponent<Door>() : null;
-            if (door == null) { problems.Add("Art pass: no Staff Door for its sign"); return; }
-            Transform leaf = door.leaf.transform, pivot = door.pivot;
-            Vector3 thin = leaf.forward, centre = leaf.position;
-            Vector3 side = Vector3.zero;
-            foreach (float s in new[] { 1f, -1f })
-            {
-                RoomVolume room = RoomAt(rooms, V(centre.x, holder.position.y + 1f, centre.z) + thin * (s * 0.4f));
-                if (room != null && room.roomName == "Showroom") side = thin * s;
-            }
-
-            if (side == Vector3.zero) { problems.Add("Art pass: the staff door has no showroom side"); return; }
-            var size = V(0.3f, 0.1f, 0.006f);
-            Vector3 at = V(centre.x, holder.position.y + 1.6f, centre.z) + side * (leaf.lossyScale.z * 0.5f + size.z * 0.5f + 0.001f);
-            TextureBake.Map map = TextureBake.Print("TG_Sign_StaffOnly_BC", new[] { "STAFF ONLY" }, TextureBake.Plate, "Plastic");
-            Material material = MaterialLibrary.Printed("Sign_StaffOnly", map, "Plastic", 0.5f);
-            GameObject sign = Box("Staff Only Sign", pivot, -size * 0.5f, size * 0.5f, material, false, false);
-            sign.transform.localPosition = pivot.InverseTransformPoint(at);
-            sign.transform.localRotation = Quaternion.LookRotation(pivot.InverseTransformDirection(side), pivot.InverseTransformDirection(Vector3.up));
-            sign.transform.localScale = size;
-            sign.GetComponent<MeshFilter>().sharedMesh = BoxMesh(size, new[] { 1f, 1f, 1f, 1f, 1f, 1f }, null, 4);
-        }
-
         // ---- Damage marks (GDD 8) ----
 
         static void Damage(Transform level, RoomVolume[] rooms, List<string> problems)

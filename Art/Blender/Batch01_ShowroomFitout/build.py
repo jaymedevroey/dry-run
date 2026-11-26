@@ -560,7 +560,7 @@ def chair():
 
 def front_door_leaf():
     m = geo.Model("SM_Door_Leaf_Front_A", kind="prop", footprint=((0.0, -0.025, 0.01), (1.06, 0.025, 2.07)),
-                  builder="JewellerBuilder.BuildDoor 'Front Door': leaf 1.06 x 2.06 x 0.05, hinge root (4.47,0,0)",
+                  builder="JewellerBuilder.BuildDoor 'Front Door': leaf 1.06 x 2.06 x 0.05, hinge root (4.47,0,0) + HINGE_ROOT_OFFSET",
                   role="Shop front door leaf: painted steel, stainless kick plates, floor-spring straps on the builder's "
                        "hinge axis, lever handles, euro cylinder outside, thumb turn inside, latch")
     m.box((0.0, -0.0235, 0.014), (1.06, 0.0235, 2.066), SP, bevel=0.002)
@@ -590,10 +590,13 @@ def front_door_leaf():
     m.cyl((1.0, 0.0315, zc), (1.0, 0.037, zc), 0.01, SS, segs=12, core=False)
     m.box((0.994, 0.037, zc - 0.022), (1.006, 0.052, zc + 0.022), SS, bevel=0.003, core=False)
     m.box((1.06, -0.012, 0.68), (1.062, 0.012, 1.12), SS, core=False)
-    m.box((1.062, -0.007, 1.03), (1.074, 0.007, 1.06), SS, core=False)
+    # Latch tongue 4 mm off the leaf edge, its tip at the mouth of the strike's keep (refit 26-11-2026: the latch gap
+    # is now 10 mm; a fixed tongue that entered the keep would catch its side as the leaf turns).
+    m.box((1.062, -0.007, 1.03), (1.064, 0.007, 1.06), SS, core=False)
     m.front = Vector((0, -1, 0))
     m.sides = [("inside", Vector((0, 1, 0)))]
-    m.placements = [("Front Door", (4.47, 0.0, 0.0), 0.0, "Doors/Front Door (leaf under Pivot)")]
+    m.placements = [("Front Door", (4.47 + L1.HINGE_ROOT_OFFSET, 0.0, 0.0), 0.0,
+                     "Doors/Front Door (leaf under Pivot; root refitted 26-11-2026)")]
     m.close_target_z = 1.05
     m.notes.append("Pull handle, cylinder, thumb turn and latch project beyond the builder leaf box as real hardware does "
                    "(render only; the leaf collider is unchanged). The leaf stays opaque: glazing is Jayme's gameplay call.")
@@ -601,31 +604,50 @@ def front_door_leaf():
 
 
 def front_door_frame():
-    m = geo.Model("SM_Door_Frame_Front_A", kind="prop", footprint=((-0.02, 0.025, 0.0), (1.08, 0.055, 2.09)),
-                  builder="LightingPass.BuildFrames 'Front Door': Stop Hinge/Latch/Head, 30 mm deep, 15 mm over the leaf",
+    # Refit of 26-11-2026 (batch 02 level ticket): the hinge root moves L1.HINGE_ROOT_OFFSET into the opening, so every
+    # wall-fixed part is authored OFF further from the new root; the floor spring and the top pivot stay on the axis.
+    # The leaf's latch tongue (12 mm) now enters a keep pocket in the latch lining instead of stopping short of it.
+    o = L1.HINGE_ROOT_OFFSET
+    m = geo.Model("SM_Door_Frame_Front_A", kind="prop", footprint=((-0.02 - o, 0.025, 0.0), (1.08 - o, 0.055, 2.09)),
+                  builder="LightingPass.BuildFrames 'Front Door' at the refitted root (hinge stop from the hinge jamb, "
+                          "latch stop to the latch jamb), 30 mm deep, 15 mm over the leaf",
                   role="Pressed-steel frame: linings, architraves both faces, integral stops at the light-seal "
-                       "dimensions, strike, stainless threshold, floor spring (the closer) and top pivot")
-    for x0, x1 in ((-0.03, -0.016), (1.076, 1.09)):
-        m.box((x0, -0.1, 0.0), (x1, 0.1, 2.09), SP, core=False)
-    m.box((-0.03, -0.1, 2.09), (1.09, 0.1, 2.11), SP, core=False)
+                       "dimensions, strike with a keep pocket, stainless threshold, floor spring (the closer) and top "
+                       "pivot")
+    h0, h1, l0, l1 = -0.03 - o, -0.016 - o, 1.076 - o, 1.09 - o     # hinge and latch lining (faces h1, l0)
+    zt0, zt1, ty = 1.025, 1.065, 0.009                               # keep pocket for the latch tongue
+    m.box((h0, -0.1, 0.0), (h1, 0.1, 2.09), SP, core=False)
+    m.box((l0, -0.1, 0.0), (l1, 0.1, zt0), SP, core=False)
+    m.box((l0, -0.1, zt1), (l1, 0.1, 2.09), SP, core=False)
+    m.box((l0, -0.1, zt0), (l1, -ty, zt1), SP, core=False)
+    m.box((l0, ty, zt0), (l1, 0.1, zt1), SP, core=False)
+    m.box((l1 - 0.003, -ty, zt0), (l1, ty, zt1), SS, core=False)                       # back of the keep pocket
+    m.box((h0, -0.1, 2.09), (l1, 0.1, 2.11), SP, core=False)
     for y0, y1 in ((0.1, 0.113), (-0.113, -0.1)):
-        m.box((-0.055, y0, 0.0), (-0.016, y1, 2.09), SP, bevel=0.0015, skip=("-z",), core=False)
-        m.box((1.076, y0, 0.0), (1.115, y1, 2.09), SP, bevel=0.0015, skip=("-z",), core=False)
-        m.box((-0.055, y0, 2.09), (1.115, y1, 2.13), SP, bevel=0.0015, core=False)
-    m.box((-0.02, 0.025, 0.0), (0.015, 0.055, 2.055), SP, bevel=0.001, skip=("-z",))
-    m.box((1.045, 0.025, 0.0), (1.08, 0.055, 2.055), SP, bevel=0.001, skip=("-z",))
-    m.box((-0.02, 0.025, 2.055), (1.08, 0.055, 2.09), SP, bevel=0.001)
-    m.box((1.0745, -0.012, 0.95), (1.076, 0.012, 1.1), SS, core=False)
-    m.box((-0.016, -0.1, 0.0), (1.076, 0.025, 0.006), SS, bevel=0.0015, skip=("-z",), core=False)
+        m.box((-0.055 - o, y0, 0.0), (h1, y1, 2.09), SP, bevel=0.0015, skip=("-z",), core=False)
+        m.box((l0, y0, 0.0), (1.115 - o, y1, 2.09), SP, bevel=0.0015, skip=("-z",), core=False)
+        m.box((-0.055 - o, y0, 2.09), (1.115 - o, y1, 2.13), SP, bevel=0.0015, core=False)
+    m.box((-0.02 - o, 0.025, 0.0), (0.015, 0.055, 2.055), SP, bevel=0.001, skip=("-z",))
+    m.box((1.045, 0.025, 0.0), (1.08 - o, 0.055, 2.055), SP, bevel=0.001, skip=("-z",))
+    m.box((-0.02 - o, 0.025, 2.055), (1.08 - o, 0.055, 2.09), SP, bevel=0.001)
+    # Strike plate on the latch lining face, cut round the keep pocket.
+    sx0 = l0 - 0.0015
+    m.box((sx0, -0.012, 0.95), (l0, 0.012, zt0), SS, core=False)
+    m.box((sx0, -0.012, zt1), (l0, 0.012, 1.1), SS, core=False)
+    m.box((sx0, -0.012, zt0), (l0, -ty, zt1), SS, core=False)
+    m.box((sx0, ty, zt0), (l0, 0.012, zt1), SS, core=False)
+    m.box((h1, -0.1, 0.0), (l0, 0.025, 0.006), SS, bevel=0.0015, skip=("-z",), core=False)
     m.box((-0.014, -0.045, 0.006), (0.29, 0.02, 0.008), SS, bevel=0.0008, core=False)
     m.cyl((0, 0, 0.008), (0, 0, 0.01), 0.014, SS, segs=16, caps=(False, True), core=False)
     m.box((-0.016, -0.02, 2.084), (0.06, 0.02, 2.09), SS, core=False)
     m.cyl((0, 0, 2.07), (0, 0, 2.084), 0.006, SS, segs=8, caps=(True, False), core=False)
     m.front = Vector((0, 1, 0))
-    m.placements = [("Front Door Frame", (4.47, 0.0, 0.0), 0.0, "Doors/Front Door root; replaces Lighting/Door Frames/Front Door render")]
+    m.placements = [("Front Door Frame", (4.47 + o, 0.0, 0.0), 0.0,
+                     "Doors/Front Door root (refitted); replaces Lighting/Door Frames/Front Door render")]
     m.close_target_z = 1.05
-    m.notes.append("Core = the three stops, which match LightingPass.BuildFrames exactly; linings, architraves and the "
-                   "threshold sit outside the clear opening or 4 mm proud of the reveal (render only).")
+    m.notes.append("Core = the three stops at the refitted root (hinge stop from the jamb, latch stop to the jamb); "
+                   "linings, architraves and the threshold wrap the reveal (render only). Refit 26-11-2026: root moved "
+                   f"{o * 1000:.0f} mm into the opening (drylib.level_l1.HINGE_ROOT_OFFSET).")
     return m
 
 

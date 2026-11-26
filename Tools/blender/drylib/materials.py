@@ -18,6 +18,13 @@ CLASSES = {
     "Fabric_Felt":       dict(albedo="#2E3A4A", metallic=0.0, smooth=0.10, kind="fabric",  unity="M_Fabric_Cloth (variant)"),
     "Galvanised":        dict(albedo="#A7ABAE", metallic=1.0, smooth=0.42, kind="spangle", unity="M_Galvanised_Shelving (variant)"),
     "Plastic_Dark":      dict(albedo="#2E3033", metallic=0.0, smooth=0.45, kind="plain",   unity="M_Device (key Device, Plastic)"),
+    # Added for Batch02_Doors (new keys only: no batch 01 model uses them).
+    "Steel_Painted_Worn": dict(albedo="#4A4F55", metallic=0.0, smooth=0.38, kind="worn",   unity="M_Steel_Painted_Worn (new variant: SteelPainted, back-of-house wear mask)"),
+    "Plastic_White":     dict(albedo="#E2E2DC", metallic=0.0, smooth=0.50, kind="plain",   unity="M_Contact (key Contact, Plastic)"),
+    "Plastic_Green":     dict(albedo="#2E9A4E", metallic=0.0, smooth=0.50, kind="plain",   unity="M_BreakGlass (key BreakGlass, Plastic)"),
+    # Added for Batch02_Doors round 2.
+    "Steel_Painted_Secure": dict(albedo="#5A5F66", metallic=0.0, smooth=0.45, kind="paint", unity="M_Steel_Painted_Secure (new variant: SteelPainted at the light end of 3.2, secure and exterior leaves)"),
+    "Sign_Blue":         dict(albedo="#1F4E8C", metallic=0.0, smooth=0.50, kind="plain",   unity="M_Sign_Blue (new variant: Plastic tinted #1F4E8C, mandatory-sign blue)"),
 }
 
 GLASS_EDGE = "#B9D6C9"
@@ -31,6 +38,11 @@ SET = {
     "SET_DoorLeaf": dict(albedo="#4A4F55", smooth=0.42, kind="plain"),
     "SET_Backdrop": dict(albedo="#7A7A78", smooth=0.15, kind="plain"),
     "SET_Label":    dict(albedo="#1C1C1C", smooth=0.10, kind="plain"),
+    "SET_PlasterBack": dict(albedo="#C7C2B8", smooth=0.28, kind="plain"),
+    "SET_Vinyl":    dict(albedo="#7A7A72", smooth=0.45, kind="plain"),
+    "SET_Concrete": dict(albedo="#959390", smooth=0.38, kind="plain"),
+    "SET_Prop":     dict(albedo="#8E8C88", smooth=0.30, kind="plain"),
+    "SET_Dark":     dict(albedo="#2A2A2A", smooth=0.20, kind="plain"),
 }
 
 
@@ -112,6 +124,79 @@ def build(name, spec):
         r.color_ramp.elements[1].position = 0.75
         nt.links.new(wave.outputs["Fac"], r.inputs["Fac"])
         nt.links.new(r.outputs["Color"], bsdf.inputs["Base Color"])
+    elif kind == "worn":
+        # Back-of-house paint (ART_BIBLE 4 "edge wear on handles"), on object coordinates (model local metres, z up):
+        # chips of primer only on arrises (a Cycles bevel-normal edge mask, 2 to 5 mm) at the latch side between 0.8 and
+        # 1.3 m and anywhere below 0.3 m; short horizontal scuffs at the feet; a hand-polished zone round the lever
+        # that changes smoothness only. Round 2 of batch 02: replaces the cloud-noise blotches.
+        def node(kind_, **inputs):
+            n = nt.nodes.new(kind_)
+            for k, v in inputs.items():
+                n.inputs[k].default_value = v
+            return n
+
+        def math(op, a, b):
+            n = nt.nodes.new("ShaderNodeMath")
+            n.operation = op
+            for i, v in enumerate((a, b)):
+                if isinstance(v, (int, float)):
+                    n.inputs[i].default_value = v
+                else:
+                    nt.links.new(v, n.inputs[i])
+            return n.outputs["Value"]
+
+        def ramp(value, f0, f1, t0=0.0, t1=1.0):
+            n = node("ShaderNodeMapRange")
+            n.inputs["From Min"].default_value = f0
+            n.inputs["From Max"].default_value = f1
+            n.inputs["To Min"].default_value = t0
+            n.inputs["To Max"].default_value = t1
+            nt.links.new(value, n.inputs["Value"])
+            return n.outputs["Result"]
+
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
+        x, z = sep.outputs["X"], sep.outputs["Z"]
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        bev = node("ShaderNodeBevel")
+        bev.samples = 8
+        bev.inputs["Radius"].default_value = 0.0035
+        dot = nt.nodes.new("ShaderNodeVectorMath")
+        dot.operation = "DOT_PRODUCT"
+        nt.links.new(bev.outputs["Normal"], dot.inputs[0])
+        nt.links.new(geo.outputs["Normal"], dot.inputs[1])
+        edge = ramp(dot.outputs["Value"], 0.985, 0.9)
+        low = ramp(z, 0.3, 0.25)
+        hand = math("MULTIPLY", math("MULTIPLY", ramp(z, 0.78, 0.82), ramp(z, 1.32, 1.28)), ramp(x, 0.88, 0.92))
+        zone = math("MAXIMUM", low, hand)
+        mp = _coords(nt, (1.0, 1.0, 1.0))
+        chipn = node("ShaderNodeTexNoise", Scale=140.0, Detail=2.0)
+        nt.links.new(mp.outputs["Vector"], chipn.inputs["Vector"])
+        chips = math("MULTIPLY", math("MULTIPLY", edge, zone), ramp(chipn.outputs["Fac"], 0.5, 0.56))
+        sm = _coords(nt, (10.0, 10.0, 160.0))
+        scn = node("ShaderNodeTexNoise", Scale=1.0, Detail=1.0)
+        nt.links.new(sm.outputs["Vector"], scn.inputs["Vector"])
+        scuff = math("MULTIPLY", ramp(scn.outputs["Fac"], 0.6, 0.66), ramp(z, 0.22, 0.18))
+        col = nt.nodes.new("ShaderNodeMix")
+        col.data_type = "RGBA"
+        sock = lambda n, ident: next(k for k in list(n.inputs) + list(n.outputs) if k.identifier == ident)
+        sock(col, "A_Color").default_value = base
+        sock(col, "B_Color").default_value = hex_lin("#3E4247")
+        nt.links.new(scuff, sock(col, "Factor_Float"))
+        col2 = nt.nodes.new("ShaderNodeMix")
+        col2.data_type = "RGBA"
+        nt.links.new(sock(col, "Result_Color"), sock(col2, "A_Color"))
+        sock(col2, "B_Color").default_value = hex_lin("#7C8084")
+        nt.links.new(chips, sock(col2, "Factor_Float"))
+        nt.links.new(sock(col2, "Result_Color"), bsdf.inputs["Base Color"])
+        dx = math("DIVIDE", math("SUBTRACT", x, 1.0), 0.075)
+        dz = math("DIVIDE", math("SUBTRACT", z, 1.0), 0.125)
+        d = math("ADD", math("MULTIPLY", dx, dx), math("MULTIPLY", dz, dz))
+        polish = ramp(d, 1.0, 0.5)
+        rough = math("SUBTRACT", 1.0 - spec["smooth"], math("MULTIPLY", polish, 0.25))
+        rough = math("ADD", rough, math("MULTIPLY", chips, 0.3))
+        nt.links.new(rough, bsdf.inputs["Roughness"])
     elif kind == "brushed":
         mp = _coords(nt, (1.0, 1.0, 400.0))
         noise = nt.nodes.new("ShaderNodeTexNoise")

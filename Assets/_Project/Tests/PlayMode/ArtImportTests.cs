@@ -30,9 +30,19 @@ namespace DryRun.Tests
             ["Steel_Painted"] = "M_Door",
             ["Glass_Laminated"] = "M_Glass",
             ["Fabric_Felt"] = "M_Fabric_Cloth",
-            ["Galvanised"] = "M_Galvanised_Shelving",
+            ["Galvanised"] = "M_Galvanised_Plate",
             ["Plastic_Dark"] = "M_Device",
+            // Batch 02 doors.
+            ["Steel_Painted_Worn"] = "M_Steel_Painted_Worn",
+            ["Steel_Painted_Secure"] = "M_Steel_Painted_Secure",
+            ["Sign_Blue"] = "M_Sign_Blue",
+            ["Plastic_White"] = "M_Contact",
+            ["Plastic_Green"] = "M_BreakGlass",
         };
+
+        // Batch 01's fourteen showroom rows plus the 59 models of the eleven doors in Art/Export/level_door_refit.json.
+        const int Models = 73;
+        const int ReplacingBoxes = 42;
 
         // The NavMesh of feature/M6-slice at 89b1a41, before any model was imported. The models add no collider, so the
         // bake must not move. A ticket that changes the layout on purpose updates this value in the same commit.
@@ -44,6 +54,9 @@ namespace DryRun.Tests
             public string[] replaces, shadowOnly;
             public Vector3 at;
             public float yaw, beyond;
+            public string door;
+            public bool hasWorld;
+            public Bounds world;
         }
 
         [SetUp]
@@ -89,10 +102,11 @@ namespace DryRun.Tests
                     model = F<string>("model"), piece = F<string>("piece"), parent = F<string>("parent"),
                     replaces = F<string[]>("replaces"), shadowOnly = F<string[]>("shadowOnly"),
                     at = F<Vector3>("at"), yaw = F<float>("yaw"), beyond = F<float>("beyond"),
+                    door = F<string>("door"), hasWorld = F<bool>("hasWorld"), world = F<Bounds>("world"),
                 });
             }
 
-            Assert.GreaterOrEqual(rows.Count, 16, "Control: batch 01 places sixteen models");
+            Assert.AreEqual(Models, rows.Count, "Control: batch 01's showroom and the doors of the refit file");
             return rows;
         }
 
@@ -169,7 +183,7 @@ namespace DryRun.Tests
                 if (!r.isPartOfStaticBatch) Assert.AreEqual(Call("MeshOf", new[] { typeof(string) }, row.model), mesh, $"{row.model}: not the imported mesh");
             }
 
-            Assert.AreEqual(16, seen.Count, "Batch 01 places sixteen models");
+            Assert.AreEqual(Models, seen.Count, "Every row placed its own model");
         }
 
         [UnityTest]
@@ -183,6 +197,23 @@ namespace DryRun.Tests
             {
                 MeshRenderer r = Placed(level, row);
                 Bounds model = r.bounds;
+                if (row.hasWorld)
+                {
+                    // A door model the refit file measured as built (devices, signs, readers): where the art side put it.
+                    Assert.Less((model.min - row.world.min).magnitude, Tolerance, $"{row.model} on {row.door}: min {model.min:F4}, file {row.world.min:F4}");
+                    Assert.Less((model.max - row.world.max).magnitude, Tolerance, $"{row.model} on {row.door}: max {model.max:F4}, file {row.world.max:F4}");
+                }
+
+                if (row.piece == null && row.door != null)
+                {
+                    // Render only on a door (ironmongery, readers, signs): on its leaf or beside its opening, never loose.
+                    Door door = level.Find("Doors/" + row.door).GetComponent<Door>();
+                    Bounds near = door.leaf.bounds;
+                    near.Expand(new Vector3(0.6f, 0.2f, 0.6f));
+                    Assert.IsTrue(near.Intersects(model), $"{row.model} on {row.door} is not at its door ({model.center:F3})");
+                    continue;
+                }
+
                 if (row.piece == null)
                 {
                     // Render only (the chairs): it stands on the floor at its stop.
@@ -222,7 +253,7 @@ namespace DryRun.Tests
                 compared++;
             }
 
-            Assert.AreEqual(14, compared, "Control: fourteen models replace builder boxes");
+            Assert.AreEqual(ReplacingBoxes, compared, "Control: the models that replace builder boxes");
         }
 
         [UnityTest]
@@ -240,7 +271,7 @@ namespace DryRun.Tests
                 Assert.IsNull(r.GetComponent<Rigidbody>(), r.name + " has a body");
             }
 
-            Assert.AreEqual(16, models, "Control: the sixteen placed models");
+            Assert.AreEqual(Models, models, "Control: every placed model");
             Assert.IsEmpty(level.GetComponentsInChildren<MeshCollider>(true), "A render mesh became a collider");
 
             // The import itself: no colliders, cameras or lights in any model of the pipeline.
@@ -287,7 +318,7 @@ namespace DryRun.Tests
                     Assert.IsFalse(r.HasPropertyBlock(), row.model + ": property block");
                 }
 
-                Assert.Greater(slots, 60, "Control: the slots of sixteen models");
+                Assert.Greater(slots, 160, "Control: the slots of every placed model");
             }
         }
 
@@ -299,10 +330,11 @@ namespace DryRun.Tests
             Assert.AreEqual(NavMeshAt89b1a41, holder.fingerprint, "The NavMesh moved: a model or the import changed gameplay geometry");
         }
 
-        // Review condition 2 (docs/art-review/Batch01_ShowroomFitout.md, round 2): both hinged leaves at full swing, their
-        // hardware clear of the frame, the window display returns and the walls. The build measures it in edit mode, where
-        // the meshes are readable and not yet statically batched, and fails on a hardware clash; this reads its report and
-        // checks that the report belongs to the code that built the scene in play.
+        // Review condition 2 of batch 01 and the batch 02 review's Unity points: every hinged leaf with a model, through its
+        // whole swing (every 10 degrees for a one-way door), its leaf, ironmongery and signs clear of the frame, the walls,
+        // the trims and every device. The art side measured 0.0 mm on every door; any depth here is a finding. The build
+        // measures it in edit mode, where the meshes are readable and not yet statically batched; this reads its report
+        // and checks that the report belongs to the code that built the scene in play.
         [UnityTest]
         public IEnumerator Hinged_Leaves_Swing_Clear_With_Their_Hardware()
         {
@@ -314,11 +346,68 @@ namespace DryRun.Tests
             string[] checkedLines = lines.Where(l => l.StartsWith("checked ", StringComparison.Ordinal)).ToArray();
             string[] clashes = lines.Where(l => l.StartsWith("HARDWARE ", StringComparison.Ordinal) || l.StartsWith("BODY ", StringComparison.Ordinal)).ToArray();
             foreach (string line in checkedLines.Concat(clashes)) Debug.Log("[DryRun] Swing: " + line);
-            Assert.AreEqual(4, checkedLines.Length, "Control: the front door both ways and the two showcase doors");
-            foreach (string door in new[] { "Doors/Front Door at 90", "Doors/Front Door at -90", "Showcase West at 90", "Showcase East at 90" })
-                Assert.IsTrue(checkedLines.Any(l => l.Contains(door) && !l.Contains(" 0 leaf triangles") && !l.Contains("(0 hardware)")), "Not checked: " + door);
-            Assert.IsEmpty(clashes.Where(c => c.StartsWith("HARDWARE", StringComparison.Ordinal)), string.Join("\n", clashes));
-            Assert.IsEmpty(clashes.Where(c => c.Contains("Showcase")), string.Join("\n", clashes));
+            var doors = new List<string> { "Showcase West", "Showcase East" };
+            foreach (Row row in Table()) if (row.door != null && !doors.Contains("Doors/" + row.door)) doors.Add("Doors/" + row.door);
+            Assert.AreEqual(13, doors.Count, "Control: two showcase doors and the eleven doors of the refit file");
+            foreach (string door in doors)
+                for (int angle = 10; angle <= 90; angle += 10)
+                    Assert.IsTrue(checkedLines.Any(l => l.Contains(door + " at " + angle + " deg") && !l.Contains(" 0 leaf triangles")), $"Not checked: {door} at {angle}");
+            Assert.IsEmpty(clashes, "Swing clashes:\n" + string.Join("\n", clashes));
+        }
+
+        // The batch 02 review's Unity points: lettering stays geometry (no printed texture on any sign), the staff sign's
+        // builder box is gone, the device boxes sit on the models, and both kinds of card reader carry a standby LED.
+        [UnityTest]
+        public IEnumerator Door_Signs_Devices_And_Reader_Leds_Are_Where_The_Hardware_Is()
+        {
+            yield return Load(LevelPhase.Night);
+            Transform level = Level();
+            Rest(level);
+            Assert.IsNull(level.Find("Doors/Staff Door/Pivot/Staff Only Sign"), "The printed staff sign box is still there under the model");
+            List<Row> rows = Table();
+            foreach (Row row in rows.Where(r => r.model.StartsWith("SM_Door_Sign_", StringComparison.Ordinal)))
+            {
+                MeshRenderer r = Placed(level, row);
+                foreach (Material m in r.sharedMaterials)
+                    Assert.IsFalse(m.mainTexture != null && m.mainTexture.name.StartsWith("TG_Sign_", StringComparison.Ordinal), $"{row.model}: lettering printed, not geometry");
+                Mesh mesh = r.GetComponent<MeshFilter>().sharedMesh;
+                long indices = 0;
+                for (int i = 0; i < mesh.subMeshCount; i++) indices += mesh.GetIndexCount(i);
+                Assert.Greater(indices / 3, 300, row.model + ": no lettering geometry");
+            }
+
+            foreach (var (box, model) in new[]
+            {
+                ("Security/Alarm/Back Door Contact", "SM_Door_Contact_A"), ("Security/Alarm/Stockroom Door Contact", "SM_Door_Contact_A"),
+                ("Security/Alarm/Strong Room Door Contact", "SM_Door_Contact_A"), ("Security/Alarm/Keypad", "SM_Device_Keypad_Alarm_A"),
+                ("Doors/Stockroom Door/Maglock", "SM_Door_Maglock_A"), ("Doors/Strong Room Door/Maglock", "SM_Door_Maglock_A"),
+            })
+            {
+                Transform t = level.Find(box);
+                Assert.IsNotNull(t, box);
+                Bounds b = BoxOf(t);
+                Row row = rows.Single(r => r.model == model && r.piece != null &&
+                    (r.piece == box || r.replaces.Length == 1 && r.piece + "/" + r.replaces[0] == box));
+                Assert.Less((b.min - row.world.min).magnitude, Tolerance, box + " is not where its model is");
+                Assert.Less((b.max - row.world.max).magnitude, Tolerance, box + " is not where its model is");
+            }
+
+            Practical[] leds = level.GetComponentsInChildren<Practical>(true).Where(p => p.name == "Reader LED").ToArray();
+            int readers = rows.Count(r => r.model.StartsWith("SM_Door_Reader_", StringComparison.Ordinal));
+            Assert.AreEqual(10, readers, "Control: a reader on both faces of the five card doors");
+            Assert.AreEqual(readers, leds.Length, "Every card reader carries a standby LED");
+            foreach (Practical led in leds)
+            {
+                Assert.AreEqual(Practical.Kind.Standby, led.kind, "A reader LED is a standby LED");
+                Assert.IsTrue(led.Lit, "Reader LED dark at night with the power on: " + led.transform.parent.name);
+                Assert.IsNull(led.GetComponent<Collider>(), "An LED collides");
+                MeshRenderer reader = led.transform.parent.GetComponentsInChildren<MeshRenderer>(true)
+                    .Where(m => m.name.StartsWith("SM_Door_Reader_", StringComparison.Ordinal))
+                    .OrderBy(m => (m.bounds.center - led.transform.position).sqrMagnitude).First();
+                Bounds lens = reader.bounds;
+                lens.Expand(0.004f);   // the LED stands up to 0.8 mm proud of the lens
+                Assert.IsTrue(lens.Contains(led.GetComponent<Renderer>().bounds.center), $"{led.transform.parent.name}: LED off its reader");
+            }
         }
     }
 }

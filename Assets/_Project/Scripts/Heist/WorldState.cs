@@ -88,7 +88,7 @@ namespace DryRun.Heist
 
         public void Register(Door door)
         {
-            if (door == null || !door.swingAway || lookup.ContainsKey(door)) return;
+            if (door == null || !door.doorway || lookup.ContainsKey(door)) return;
             Add(door, new Tracked { kind = Kind.OpenDoor, door = door });
         }
 

@@ -454,7 +454,7 @@ namespace DryRun.Heist
         {
             var path = new NavMeshPath();
             if (!NavMesh.CalculatePath(a, b, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) return -1f;
-            if (walker.FirstForbiddenDoor(path, doors, door => !door.swingAway) != null) return -1f;
+            if (walker.FirstForbiddenDoor(path, doors, door => !door.doorway) != null) return -1f;
             float length = 0f;
             for (int i = 1; i < path.corners.Length; i++) length += Vector3.Distance(path.corners[i - 1], path.corners[i]);
             return length;
