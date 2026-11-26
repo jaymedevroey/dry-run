@@ -1,0 +1,35 @@
+/* M6.09 feedback layer (UI_STYLE_GUIDE 6.9). Colours are the theme tokens (UI_STYLE_GUIDE 3.1) with their hex as
+   fallback, so the layer reads the same before and after the theme merges. Geometry (positions, sizes, line widths)
+   is set inline by the scripts; this sheet carries only colour. Loaded by FeedbackLayer from Resources. */
+
+.fb-indicator {
+    --fb-stroke: var(--dr-paper-100, #ECE8DF);
+    --fb-fill: var(--dr-paper-100, #ECE8DF);
+}
+
+.fb-indicator.fb-suspicious,
+.fb-indicator.fb-search {
+    --fb-stroke: var(--dr-warn, #F5A524);
+    --fb-fill: var(--dr-warn, #F5A524);
+}
+
+.fb-indicator.fb-alert {
+    --fb-stroke: var(--dr-alert-text, #FF7A70);
+    --fb-fill: var(--dr-alert, #B3261E);
+}
+
+.fb-ring {
+    border-color: var(--dr-paper-300, #C9C4B8);
+}
+
+.fb-corner {
+    border-color: var(--dr-paper-100, #ECE8DF);
+}
+
+.fb-brackets.fb-holding .fb-corner {
+    border-color: var(--dr-brass, #D9B36C);
+}
+
+.fb-edge {
+    --fb-edge: var(--dr-alert, #B3261E);
+}
