@@ -22,6 +22,10 @@ namespace DryRun.Heist
         public const float BeltCardRange = 4f;
         public const float FuseBoxRange = 8f;
         public const float GetawayRange = 30f;
+        public const float SensorRange = 4f;       // M4.11: a contact or detector is made out from 4 m
+        public const float PanelRange = 4f;
+        public const float MaglockRange = 4f;
+        public const float HidingRange = 6f;
 
         // A room's focus is its centre at standing eye height above its floor.
         const float RoomFocusHeight = 1.5f;
@@ -89,7 +93,47 @@ namespace DryRun.Heist
                 Add(spot.gameObject, IntelKind.Getaway, spot.name,
                     () => FocusAt(spot.transform, spot.transform.position + Vector3.up * GetawayFocusHeight), GetawayRange);
 
+            // M4.11, M4.08: the alarm and the places to hide.
+            foreach (Sensor sensor in level.GetComponentsInChildren<Sensor>(true))
+                Add(sensor.gameObject, IntelKind.Sensor, sensor.name, null, SensorRange);
+            foreach (AlarmPanel panel in level.GetComponentsInChildren<AlarmPanel>(true))
+                Add(panel.gameObject, IntelKind.Panel, "Alarm panel", null, PanelRange);
+            foreach (Keypad keypad in level.GetComponentsInChildren<Keypad>(true))
+                Add(keypad.gameObject, IntelKind.Panel, "Alarm keypad", null, 0f, true);
+            foreach (AlarmCodeNote note in level.GetComponentsInChildren<AlarmCodeNote>(true))
+                Add(note.gameObject, IntelKind.Note, "Closing checklist", null, 0f, true);
+            foreach (Maglock maglock in level.GetComponentsInChildren<Maglock>(true))
+            {
+                // The subject sits on the magnet, a child of the door: the door root carries the door's own subject.
+                Transform magnet = maglock.transform.Find(MagnetName);
+                if (magnet == null) { problems.Add($"Intel: maglock on {maglock.name} has no {MagnetName} child"); continue; }
+                Add(magnet.gameObject, IntelKind.Maglock, maglock.name + " maglock", null, MaglockRange);
+            }
+
+            foreach (HidingSpot spot in level.GetComponentsInChildren<HidingSpot>(true))
+                Add(spot.gameObject, IntelKind.HidingSpot, spot.name, () => FocusAt(spot.transform, HideFocus(spot)), HidingRange);
+
             Validate(level, problems);
+        }
+
+        public const string MagnetName = "Maglock";
+
+        // A hiding spot is seen at the face of its volume nearest its opening, at half its height (at most 0.6 m),
+        // just outside it, so a shut locker door or a cloth does not hide what is being looked for.
+        public static Vector3 HideFocus(HidingSpot spot)
+        {
+            Bounds v = spot.volume;
+            Vector3 o = spot.opening;
+            float y = v.min.y + Mathf.Min(0.6f, v.size.y * 0.5f);
+            var faces = new[]
+            {
+                new Vector3(v.min.x - 0.12f, y, v.center.z), new Vector3(v.max.x + 0.12f, y, v.center.z),
+                new Vector3(v.center.x, y, v.min.z - 0.12f), new Vector3(v.center.x, y, v.max.z + 0.12f),
+            };
+            Vector3 best = faces[0];
+            foreach (Vector3 f in faces)
+                if (new Vector2(f.x - o.x, f.z - o.z).sqrMagnitude < new Vector2(best.x - o.x, best.z - o.z).sqrMagnitude) best = f;
+            return best;
         }
 
         // Ids for subjects that have none, then the checks: one id per subject, and a focus that can be seen.

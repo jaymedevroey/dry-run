@@ -70,9 +70,14 @@ namespace DryRun.Tests
         public IEnumerator Scene_Is_Wired_For_The_Heist()
         {
             Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
-            Assert.AreEqual(45f, heist.policeSeconds, "GDD section 7: police timer is 45 s");
-            Assert.AreEqual(53500, heist.lootTotal, "GDD section 11: L1 take is 53,500");
-            Assert.AreEqual(7, LootItems().Count);
+            // M4: the police are the stage clock on the HeistState object, not a timer (GDD 13.5).
+            PoliceResponse police = heist.GetComponent<PoliceResponse>();
+            Assert.IsNotNull(police, "PoliceResponse must sit on the HeistState object at night");
+            Assert.AreSame(police, heist.Police);
+            Assert.AreEqual(0, police.Stage, "No officers before an alarm");
+            Assert.AreEqual(55000, heist.lootTotal, "GDD 13.11: L1 take is 53,500 + the 1,500 window piece = 55,000");
+            Assert.AreEqual(8, LootItems().Count);
+            Assert.IsNotNull(LootItems().Find(l => l.label == "display watch" && l.value == 1500), "The window display watch");
             int sum = 0;
             foreach (Loot loot in LootItems()) sum += loot.value;
             Assert.AreEqual(heist.lootTotal, sum);
@@ -232,16 +237,29 @@ namespace DryRun.Tests
         {
             DisableSecurity();
             List<Loot> items = LootItems();
+            Assert.AreEqual(8, items.Count);
             int expected = 0;
 
             foreach (Loot item in items)
             {
                 Collider collider = item.GetComponent<Collider>();
-                Vector3 stand = Stand(collider);
-                yield return bot.WalkTo(stand);
+                if (item.label == "display watch")
+                {
+                    // M4.11: the window piece is reached from the showroom through its showcase (unlocked in SetUp).
+                    Door showcase = GameObject.Find("Level/Ground/Props/Window East/Showcase East").GetComponent<Door>();
+                    yield return bot.WalkTo(ShowcaseStand);
+                    Assert.AreEqual("Showroom", bot.Room);
+                    yield return bot.Interact(showcase.leaf);
+                    yield return bot.Wait(0.5f);
+                    Assert.IsTrue(showcase.IsOpen, "The bot opened the showcase");
+                }
+                else
+                {
+                    yield return bot.WalkTo(Stand(collider));
+                    Assert.AreEqual(expected, heist.Loot);
+                    yield return CloseDoorInTheWay(collider);
+                }
 
-                Assert.AreEqual(expected, heist.Loot);
-                yield return CloseDoorInTheWay(collider);
                 yield return bot.Interact(collider);
                 expected += item.value;
 
@@ -250,10 +268,12 @@ namespace DryRun.Tests
             }
 
             Assert.AreEqual(heist.lootTotal, heist.Loot);
-            Assert.AreEqual(53500, heist.Loot);
+            Assert.AreEqual(55000, heist.Loot);
             foreach (Loot item in items) Assert.IsFalse(item.gameObject.activeSelf);
             Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
         }
+
+        static readonly Vector3 ShowcaseStand = new Vector3(7.6f, 0f, 1.75f);
 
         [UnityTest]
         public IEnumerator Taken_Item_Cannot_Be_Taken_Twice()

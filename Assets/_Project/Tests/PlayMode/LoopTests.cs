@@ -55,8 +55,9 @@ namespace DryRun.Tests
             Assert.AreEqual(Recon.State.Visiting, Recon.Instance.Current);
             Assert.IsFalse(Subject(FrontDoor).GetComponent<Lock>().IsLocked, "The shop is open by day");
 
-            // From the pavement: the showroom through the shop window, and the front door.
-            bot.Player.Teleport(new Vector3(8f, 0.02f, -1.5f), 0f);
+            // From the pavement: the showroom through the shop window, and the front door. M4.11 closed the window
+            // displays' backs, so the showroom shows through the glass beside the east display.
+            bot.Player.Teleport(new Vector3(7.05f, 0.02f, -1.5f), 0f);
             yield return Study(RoomSubject("Showroom"), 1.2f);
             Assert.IsTrue(Session.Intel.Knows(RoomSubject("Showroom").id), "The showroom is seen through the shop window");
             Assert.AreEqual("Street", bot.Room, "He never went in");

@@ -250,7 +250,7 @@ namespace DryRun.EditorTools
 
         static readonly string[] EntryGates = { "Front Door", "Back Door", "Roof Hatch", "Basement Window" };
 
-        static Lock AddLock(GameObject target, int tier, int keyLevel, bool glazing)
+        internal static Lock AddLock(GameObject target, int tier, int keyLevel, bool glazing)
         {
             var padlock = target.AddComponent<Lock>();
             padlock.tier = tier;
@@ -363,8 +363,9 @@ namespace DryRun.EditorTools
             foreach (Loot item in level.Find("Loot").GetComponentsInChildren<Loot>())
             {
                 bool inSafe = safe != null && Array.IndexOf(safe.contents, item.gameObject) >= 0;
+                SecurityPass.Showcased.TryGetValue(item.gameObject, out Lock showcase);
                 string room = RoomOf(item.transform.position);
-                string key = $"{item.label}|{room}|{inSafe}";
+                string key = $"{item.label}|{room}|{inSafe}|{(showcase != null ? showcase.name : "")}";
                 if (!groups.TryGetValue(key, out RouteSolver.Target target))
                 {
                     groups[key] = target = new RouteSolver.Target { room = room };
@@ -375,11 +376,16 @@ namespace DryRun.EditorTools
                         target.container = SpecOf(safe.transform);
                         if (target.container != null) target.container.codeOpens = true;
                     }
+                    else if (showcase != null)
+                    {
+                        target.containerName = showcase.name;
+                        target.container = SpecOf(showcase.transform);
+                    }
                 }
 
                 counts[key]++;
                 target.value += item.value;
-                target.name = $"{counts[key]} x {item.label}{(inSafe ? " in the safe" : "")}";
+                target.name = $"{counts[key]} x {item.label}{(inSafe ? " in the safe" : showcase != null ? " in the " + showcase.name.ToLowerInvariant() : "")}";
             }
 
             layout.targets.AddRange(groups.Values);
@@ -645,8 +651,8 @@ namespace DryRun.EditorTools
             Box("Counter Till", ground, V(5.6f, 0f, 5.4f), V(9f, 0.95f, 6.1f), prop);
             Box("Display Island", ground, V(4f, 0f, 2.8f), V(6f, 1.3f, 4f), prop);
             Box("Display Tower", ground, V(7f, 0f, 3.4f), V(7.6f, 1.5f, 4f), prop);
-            Box("Consultation Table", ground, V(1.2f, 0f, 8.2f), V(2.3f, 0.75f, 9f), prop);
-            Box("Office Desk", ground, V(0.4f, 0f, 10f), V(1.2f, 0.75f, 11.6f), prop);
+            DrapedTable("Consultation Table", ground, prop);
+            PedestalDesk("Office Desk", ground, prop);
             Box("Kitchen Counter", ground, V(1.5f, 0f, 12.1f), V(2.5f, 0.9f, 12.7f), prop);
             Box("Workbench", ground, V(9.2f, 0f, 7.3f), V(9.9f, 0.9f, 9.2f), prop);
             Box("Parts Cabinet", ground, V(6.6f, 0f, 7.1f), V(7.6f, 1.8f, 7.6f), prop);
@@ -655,9 +661,45 @@ namespace DryRun.EditorTools
             Box("Safe", ground, V(9f, 0f, 12.8f), V(9.8f, 1.6f, 13.8f), safe);
             Box("Safe Tray Stand", ground, V(8.8f, 0f, 12.85f), V(9f, 0.9f, 13.75f), safe);
 
-            Box("Storage Shelves", basement, V(3.7f, BasementY, 5.4f), V(4.2f, BasementY + 2f, 9f), prop);
+            Racking("Storage Shelves", basement, prop);
             Box("Storage Crates", basement, V(8.5f, BasementY, 5.3f), V(9.5f, BasementY + 1f, 6.3f), prop);
             Box("Fuse Box", basement, V(9.75f, BasementY + 1.1f, 11f), V(9.9f, BasementY + 1.9f, 11.6f), safe);
+        }
+
+        // The manager's pedestal desk (GDD 13.7 hiding spot): top 0.75 m, a pedestal at the north end, a modesty panel
+        // on the wall side and an end panel at the south, so the knee-hole opens east, towards his chair.
+        static void PedestalDesk(string name, Transform parent, Material material)
+        {
+            Transform desk = Group(name, parent);
+            Box("Top", desk, V(0.4f, 0.72f, 10f), V(1.2f, 0.75f, 11.6f), material);
+            Box("Pedestal", desk, V(0.4f, 0f, 11f), V(1.2f, 0.72f, 11.6f), material);
+            Box("Modesty Panel", desk, V(0.4f, 0.1f, 10.03f), V(0.43f, 0.72f, 11f), material);
+            Box("End Panel", desk, V(0.4f, 0f, 10f), V(1.2f, 0.72f, 10.03f), material);
+        }
+
+        // The consultation table with its cloth to the floor on the door side, the west and the north; the east side
+        // (the assistant's chair) is where the cloth is lifted, so it has no collider.
+        static void DrapedTable(string name, Transform parent, Material material)
+        {
+            Transform table = Group(name, parent);
+            Box("Top", table, V(1.2f, 0.72f, 8.2f), V(2.3f, 0.75f, 9f), material);
+            Box("Cloth South", table, V(1.2f, 0.02f, 8.2f), V(2.3f, 0.72f, 8.21f), material);
+            Box("Cloth West", table, V(1.2f, 0.02f, 8.21f), V(1.21f, 0.72f, 8.99f), material);
+            Box("Cloth North", table, V(1.2f, 0.02f, 8.99f), V(2.3f, 0.72f, 9f), material);
+            Box("Cloth East", table, V(2.29f, 0.3f, 8.21f), V(2.3f, 0.72f, 8.99f), material, false);
+        }
+
+        // Pallet-style storage racking against the storage room's west wall: two bays, the bottom board 1.2 m up, so the
+        // bottom of the north bay takes a crouching body (GDD 13.7 hiding spot).
+        static void Racking(string name, Transform parent, Material material)
+        {
+            Transform rack = Group(name, parent);
+            const float x0 = 3.6f, x1 = 4.45f, z0 = 5.4f, z1 = 9f, post = 0.05f;
+            foreach (float z in new[] { z0, 7.175f, z1 - post })
+            foreach (float x in new[] { x0, x1 - post })
+                Box("Upright", rack, V(x, BasementY, z), V(x + post, BasementY + 2.4f, z + post), material);
+            foreach (float top in new[] { 1.24f, 1.79f, 2.34f })
+                Box("Board", rack, V(x0, BasementY + top - 0.04f, z0), V(x1, BasementY + top, z1), material);
         }
 
         // An open-fronted shelf unit with boards every 0.45 m, backed against the west wall. Loot sits on the 0.9 m board.

@@ -96,6 +96,28 @@ namespace DryRun.Heist
 
                 case IntelKind.Note:
                     if (GetComponent<SafeCodeNote>() != null) record.facts = "safe code";
+                    else if (GetComponent<AlarmCodeNote>() != null) record.facts = ChecklistFacts(transform.root);
+                    break;
+
+                case IntelKind.Sensor:
+                    Sensor sensor = GetComponent<Sensor>();
+                    if (sensor != null) record.facts = SensorFacts(sensor.kind);
+                    break;
+
+                case IntelKind.Panel:
+                    Keypad keypad = GetComponent<Keypad>();
+                    if (keypad != null) record.facts = KeypadFacts(transform.root, keypad.panel);
+                    else if (GetComponent<AlarmPanel>() != null) record.facts = "alarm panel";
+                    break;
+
+                case IntelKind.Maglock:
+                    Maglock maglock = GetComponentInParent<Maglock>();
+                    if (maglock != null) record.facts = MaglockFacts(transform.root, maglock);
+                    break;
+
+                case IntelKind.HidingSpot:
+                    HidingSpot hide = GetComponent<HidingSpot>();
+                    if (hide != null) record.facts = hide.stance == HidingSpot.Stance.Crouch ? "hide crouching" : "hide standing";
                     break;
 
                 case IntelKind.Getaway:
@@ -118,7 +140,70 @@ namespace DryRun.Heist
             if (padlock.keyLevel > 0) parts.Add("card level " + padlock.keyLevel.ToString(CultureInfo.InvariantCulture));
             if (padlock.oneSided) parts.Add("opens by hand from inside");
             if (padlock.openByDay) parts.Add("open while the shop is open");
+
+            // M4.11: an alarm contact on the frame, or the reader of an alarmed secure door, is read with the lock.
+            Door door = padlock.GetComponent<Door>();
+            TraversalLink link = padlock.GetComponent<TraversalLink>();
+            bool contact = false, reader = false;
+            foreach (Sensor sensor in padlock.transform.root.GetComponentsInChildren<Sensor>(true))
+            {
+                if (sensor.door == null) continue;
+                bool on = sensor.door == door || (link != null && link.opens != null && System.Array.IndexOf(link.opens, sensor.door) >= 0);
+                if (!on) continue;
+                if (sensor.kind == SensorKind.Contact) contact = true;
+                if (sensor.kind == SensorKind.ForcedDoor) reader = true;
+            }
+
+            if (contact) parts.Add("contact");
+            if (reader) parts.Add("card reader, alarmed");
             return string.Join(", ", parts);
+        }
+
+        public static string SensorFacts(SensorKind kind)
+        {
+            switch (kind)
+            {
+                case SensorKind.Contact: return "contact";
+                case SensorKind.GlassBreak: return "glass-break detector";
+                case SensorKind.ForcedDoor: return "access contact";
+                default: return "seismic detector";
+            }
+        }
+
+        // The keypad's display: the zone list as the installer labelled it and, without a standby battery, BATTERY FAULT.
+        public static string KeypadFacts(Transform level, AlarmPanel panel)
+        {
+            var zones = new List<string>();
+            foreach (Sensor sensor in level.GetComponentsInChildren<Sensor>(true))
+                if (!string.IsNullOrEmpty(sensor.zone) && !zones.Contains(sensor.zone)) zones.Add(sensor.zone);
+            zones.Sort(System.StringComparer.Ordinal);
+            string facts = "zones: " + string.Join(", ", zones);
+            if (panel != null && !panel.standbyBattery) facts += "; BATTERY FAULT";
+            return facts;
+        }
+
+        // The closing checklist: the alarm code and the openings staff check when they lock up.
+        public static string ChecklistFacts(Transform level)
+        {
+            AlarmPanel panel = level.GetComponentInChildren<AlarmPanel>(true);
+            var checkedAtClosing = new List<string>();
+            foreach (Lock padlock in level.GetComponentsInChildren<Lock>(true))
+                if (padlock.checkedAtClosing) checkedAtClosing.Add(padlock.name.ToLowerInvariant());
+            return $"alarm code {(panel != null ? panel.code : "?")}; checked at closing: {string.Join(", ", checkedAtClosing)}";
+        }
+
+        public static string MaglockFacts(Transform level, Maglock maglock)
+        {
+            foreach (BreakGlass glass in level.GetComponentsInChildren<BreakGlass>(true))
+            {
+                if (glass.maglock != maglock) continue;
+                RoomVolume room = null;
+                foreach (RoomVolume v in level.GetComponentsInChildren<RoomVolume>(true))
+                    if (v.bounds.Contains(glass.transform.position + Vector3.up * 0.5f)) { room = v; break; }
+                return "maglock; green break-glass on the " + (room != null ? room.roomName.ToLowerInvariant() : "far") + " side";
+            }
+
+            return "maglock";
         }
 
         // Where the two edges of the sweep meet the floor of the camera's room, or the end of its range if they do not.

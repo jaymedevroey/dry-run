@@ -45,6 +45,25 @@ namespace DryRun.EditorTools
             Shot("alley", new Vector3(13.5f, 1.65f, 17f), new Vector3(8f, -100f, 0f));
             Shot("alley_ladder", new Vector3(3.5f, 1.65f, 17f), new Vector3(-12f, -150f, 0f));
             Shot("roof", new Vector3(8.5f, 4.85f, 2f), new Vector3(15f, -35f, 0f));
+
+            // M4.11 security pass and M4.08 escape pass: every room they changed.
+            Shot("m4_window_east_street", new Vector3(7.8f, 1.65f, -1.6f), new Vector3(12f, 0f, 0f));
+            Shot("m4_window_west_street", new Vector3(2.2f, 1.65f, -1.6f), new Vector3(12f, 0f, 0f));
+            Shot("m4_showcase_east", new Vector3(7.4f, 1.65f, 2.8f), new Vector3(20f, 170f, 0f));
+            Shot("m4_showroom_front", new Vector3(5f, 1.65f, 5f), new Vector3(8f, 180f, 0f));
+            Shot("m4_corridor_keypad", new Vector3(4.7f, 1.65f, 12.2f), new Vector3(8f, -35f, 0f));
+            Shot("m4_staff_room_board", new Vector3(2.3f, 1.65f, 12.7f), new Vector3(15f, 0f, 0f));
+            Shot("m4_staff_room_hatch", new Vector3(2.4f, 1.4f, 13.4f), new Vector3(-35f, -90f, 0f));
+            Shot("m4_office_desk", new Vector3(2.8f, 1.3f, 10.5f), new Vector3(25f, -90f, 0f));
+            Shot("m4_consultation_table", new Vector3(3.1f, 1.4f, 7.6f), new Vector3(22f, -60f, 0f));
+            Shot("m4_workshop_maglock", new Vector3(8.3f, 1.5f, 7.6f), new Vector3(-15f, 0f, 0f));
+            Shot("m4_stockroom_breakglass", new Vector3(7.6f, 1.6f, 11.2f), new Vector3(10f, 140f, 0f));
+            Shot("m4_strong_room_safe", new Vector3(7.5f, 1.6f, 12.0f), new Vector3(15f, 60f, 0f));
+            Shot("m4_storage_racking_locker", new Vector3(8.8f, -0.95f, 8.8f), new Vector3(12f, -125f, 0f));
+            Shot("m4_utility_panel", new Vector3(7.4f, -0.95f, 12.2f), new Vector3(12f, 90f, 0f));
+            Shot("m4_utility_window", new Vector3(8.4f, -1.0f, 12.0f), new Vector3(-10f, 15f, 0f));
+            Shot("m4_alley_bins", new Vector3(1.5f, 1.65f, 15.5f), new Vector3(12f, -70f, 0f));
+            Plan("m4_plan_basement", level, new Vector3(6.75f, 40f, 7.5f), 4.5f, "Ceilings", "Roof", "Ground", "Outside", "Doors");
             Night(level);
             Day(level);
             ApplyPhase(level, LevelPhase.Night);

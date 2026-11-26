@@ -66,8 +66,9 @@ is the only way into a room with loot. Cutting power (fuse box) switches the bea
 | Gold bar case | 8,000 | Strong room shelf, 0.9 m board (no safe needed) |
 | 2 watch boxes | 4,000 each | Stockroom shelf, 0.9 m board |
 | Cash box | 1,500 | Office desk |
+| Display watch (M4.11) | 1,500 | East shop window bed, behind the laminated pane, the grille and the Showcase East lock |
 
-Total 53,500. Every item (and every card, the note and the safe front) has a NavMesh point within the 2.5 m reach
+Total 55,000. Every item (and every card, the note and the safe front) has a NavMesh point within the 2.5 m reach
 of a 1.65 m eye with a clear line, and rests on something solid; the audit fails the build otherwise.
 
 ## Locks (M2.09)
@@ -87,6 +88,7 @@ any lock with keyLevel <= N at once. Tier 3 opens with the drill (45 s) or the s
 | Stockroom Door | 2 | 2 | | Secure wing |
 | Strong Room Door | 2 | 2 | | Secure wing |
 | Safe | 3 | 0 | | Drill or code |
+| Showcase West, Showcase East (M4.11) | 1 | 1 | | The window displays' access doors, showroom side; only the east one holds a piece |
 | Stair, Staff Room, Consultation, Utility doors | none | | | Always open |
 
 The four entries are mechanical locks: locked from outside, opened by hand from inside, so any of them is a free
@@ -305,8 +307,105 @@ Interior lights on by day (`dayOnly`, point lights 0.25 m under the ceiling, no 
 (2.2, range 7), till (1.4, 4), consultation (1.4, 4), corridor south and north (1.2, 4.5), office (1.4, 4), staff room
 (1.2, 4), workshop (1.6, 5). Basement, stockroom and strong room stay dark: staff switch those on when they go in.
 
+## Security pass (M4.11)
+
+Built by `SecurityPass` (Editor) from `ZoneTable`, `MaglockTable` and `Displays`; checked by `EncounterAudit` (OBSERVABILITY,
+GLASS SIGHTLINES, GUARD ROUTE AND ARMED DOORS) and tested by `SecurityPassTests`. Behaviour is the alarm package's.
+Everything alarm-related is under `Level/Security/Alarm`, including the two shop window panes (their `GlassPane`), except
+the maglocks, which sit on their door objects (magnet child `Maglock`), and the panic pendant on the night guard.
+
+| Zone | Device (object) | Target | Mode | Kind | Where |
+| --- | --- | --- | --- | --- | --- |
+| Z1 Front door | Front Door Contact | Doors/Front Door | Instant | Loud | Lintel, showroom face (5.0, 2.16, 0.12) |
+| Z2 Back door | Back Door Contact | Doors/Back Door | Entry route 30 s | Loud | Lintel, corridor face (4.4, 2.16, 13.89) |
+| Z3 Roof hatch | Roof Hatch Contact | Hatch Lid flap | Instant | Loud | Ceiling, east edge of the hatch hole (1.24, 2.97, 13.05) |
+| Z4 Basement window | Basement Window Contact | Window Pane flap | Instant | Loud | East jamb, utility face (8.91, -0.80, 13.89) |
+| Z5 Shop windows | Glass Break West, Glass Break East | each pane | Instant | Loud | Inside each closed window display, on the partition (x 0.96 / 9.06, y 1.76, z 0.84) |
+| Z6 Secure doors | Stockroom / Strong Room Door Contact | each door | Instant, tool-opened only | Loud | Lintel, secure face (8.35, 2.16, 9.62 / 11.62) |
+| Z7 Safe | Safe Seismic Detector | Safe | 3 s drilling | Silent | Safe's south face (9.38, 0.56, 12.79) |
+| Z8 Pendant | Panic Pendant (`PanicButton`) | | Radio, always | Silent | On the night guard's chest |
+
+The well grate has no zone. Z5 and Z6 have one device per opening; the keypad lists 7 zone names.
+
+| Item | Where | Data |
+| --- | --- | --- |
+| Alarm Panel | Utility east wall beside the fuse box, (9.81, -1.35, 12.0) | code 2481, `standbyBattery` false |
+| Keypad | Corridor north wall, latch side of the back door, (5.08, 1.4, 13.88); moved from the west wall (3.6, 1.4, 13.8), where the opened back door leaf stands in front of it | `panel` set; intel: zone list and BATTERY FAULT, close only |
+| Closing Checklist (`AlarmCodeNote`) | Staff room notice board, right of the rota, (2.36, 1.48, 13.86) | intel: "alarm code 2481; checked at closing: front door, back door", close only |
+| Maglock | Stockroom Door (magnet on the workshop face), Strong Room Door (stockroom face) | `door` set |
+| Break Glass Stockroom / Strong Room | Egress side, east of each door, (9.06, 1.18, 9.62 / 11.62) | `maglock` set |
+| Grille West / East (`Shutter`) | Between glass (z 0) and bed, leaf plane z 0.145; up in the housing y 1.95-3.0, down y 0.9-1.95 | |
+
+Window displays: both shop windows are closed-back displays, as jewellers build them: a bed 0.9 m high (z 0.1-0.9), a
+partition to the ceiling at z 0.85-0.9 with a lockable showcase door (tier 1, card level 1, hinged at its east end, opens
+into the showroom), a side panel at the free end and the grille housing under the ceiling. West x 0.1-3.3 (empty), east
+x 6.7-9.9 (the display watch on the bed at 7.8, 0.94, 0.5). From the street the piece is seen through the glass and
+reached only through the smashed pane before the grille is down; from inside only through the showcase door.
+The closed backs also mean no camera sees the street through a shop window once cameras see through glass (M4.15):
+GLASS SIGHTLINES lists 0 street-walk points and 0 outside points for every camera. The showroom is still seen from the
+street through the 0.5 m of glass beside each display.
+
+Lock facts gain "contact" on the four entries and "card reader, alarmed" on the two secure doors; the staff, office and
+workshop card doors are not on the panel. Intel subjects (OBSERVABILITY audit, all seen):
+
+| Subject | Kind, range | Seen |
+| --- | --- | --- |
+| Front Door Contact | Sensor, 4 m | Legitimate, showroom |
+| Glass Break West / East | Sensor, 4 m | Legitimate, street, through the glass |
+| Back Door, Roof Hatch, Basement Window contacts | Sensor, 4 m | Trespass, staff |
+| Stockroom / Strong Room Door Contact, Safe Seismic Detector | Sensor, 4 m | Trespass, secure |
+| Alarm panel | Panel, 4 m | Trespass, staff (utility) |
+| Alarm keypad | Panel, close only | Trespass, staff (corridor) |
+| Closing checklist | Note, close only | Trespass, staff (staff room) |
+| Stockroom Door / Strong Room Door maglock | Maglock, 4 m | Trespass, staff (workshop) |
+| Showcase West / East | Door, 12 m, lock read 2.5 m | Legitimate, showroom |
+| Hiding spots | HidingSpot, 6 m | Consultation table and bins legitimate; the rest trespass, staff |
+
+The night guard's patrol legs and his walks from each waypoint to the fuse box cross the staff, workshop, office, stair
+and utility doors only: never a door on Z1 to Z4 (GUARD ROUTE AND ARMED DOORS, build fails otherwise).
+
+## Escape pass (M4.08)
+
+Built by `EscapePass` from `HideTable`, `PostTable` and `CarTable`; checked by `EscapeAudit` (runtime, run by the build
+in the ESCAPE section of `Builds/encounter.txt`) and tested by `EscapePassTests`.
+
+| Spot (`Level/Hiding Spots`) | Room | Stance | Volume | Opening | Fits the controller |
+| --- | --- | --- | --- | --- | --- |
+| Office Desk Knee-hole | Office | Crouch | x 0.45-1.2, z 10.05-10.98, under the 0.72 m top | 1.65, 10.5 | No: 1.1 m crouch capsule |
+| Staff Locker | Storage | Stand | x 6.05-6.75, z 5.15-5.83 | 6.4, 6.35 | Yes, door shuts behind him |
+| Consultation Table | Consultation | Crouch | x 1.22-2.28, z 8.22-8.98, under the cloth | 2.75, 8.6 | No: 1.1 m crouch capsule |
+| Storage Racking | Storage | Crouch | bottom of the north bay, 1.2 m clear | 4.9, 8.1 | Yes |
+| Bins | Alley | Crouch | x -3.2 to -1.8, z 17.32-17.98, behind two 1.2 m bins | -1.25, 17.6 | Yes |
+
+The staff locker moved from the staff room (GDD 13.7) to the basement storage: the 3.5 x 2 m staff room has no 0.75 x 0.75 m
+footprint that keeps the doorway, the door swing, the kitchen counter (key card) and the hatch landing clear.
+
+| Post (`Level/Police/Posts`) | Stage | Role | Position, yaw +- sweep | Car stand | Watches |
+| --- | ---: | --- | --- | --- | --- |
+| Front | 1 | Perimeter | 2.5, -2.5, 60 +- 45 | 7.1, -2.6 | Front door, shop windows, the street |
+| Alley Back Door | 1 | Perimeter | 4.4, 16.4, 235 +- 45 | 10.8, 0.5 (side passage mouth) | Back door, roof ladder foot |
+| Side Passage Mouth | 2 | Perimeter | 10.8, -0.7, 0 +- 45 | 15.0, -2.6 | Side passage, the street |
+| Alley East | 2 | Perimeter | 10.4, 16.4, 250 +- 45 | 10.8, 0.5 | Light-well grate, basement window, back door, ladder |
+| Entry 1-3 | 3 | Entry | 4.3/5.0/5.7 at the front door, 0 +- 30 | -1.0, -4.4 | Front door |
+
+Cars (`Level/Police/Cars`, transforms only): Stage 1 Patrol Car 8.5, -4.3 (yaw 0), Stage 2 Patrol Car 16.3, -5 (yaw 0),
+Stage 3 Van -3, -5.8 (yaw 90). Every car stand is on public ground and the NavMesh walk from it to its post passes no
+door (doors are no NavMesh obstacle, so the alley officers get out at the side passage mouth: from the street the
+shortest walk to the back door runs through the shop).
+
+ESCAPE result: every one of the 12 building rooms has all 4 exits (front door, back door, roof hatch via the ladder,
+basement window) by hand in each state (no lockdown; lockdown powered, through the break-glass on the egress side;
+lockdown unpowered). Shop windows are no exit, so grilles remove none.
+
+| Exit, out at | Stage 1 | Stage 2 |
+| --- | --- | --- |
+| Front Door, 5.0, -1.0 | Front | Front, Side Passage Mouth |
+| Back Door, 4.4, 15.0 | Alley Back Door | Alley Back Door, Alley East |
+| Roof Hatch (ladder foot), 1.8, 14.7 | Alley Back Door | Alley Back Door, Alley East |
+| Basement Window (well), 7.0, 14.6 | not covered | Alley East |
+
 ## Not built yet
 
-Mantrap entry, roller shutters. Day people stand at their first stop until the civilians package walks them;
+Mantrap entry. A body pose that fits under 0.72 m furniture (the knee-hole and the table cloth spots). Day people stand at their first stop until the civilians package walks them;
 day lighting is applied by the session package (snapshots apply it themselves). Locks are in (see above) but a door only honours its lock once the locks package is integrated. Everything is grey boxes colour-coded by function:
 blue floor = public, tan = staff, red = secure, dark = basement, orange = doors, yellow = climbable.

@@ -38,6 +38,9 @@ namespace DryRun.UI
         static readonly Color FuseColor = new Color(1f, 0.95f, 0.4f);
         static readonly Color NoteColor = new Color(0.92f, 0.92f, 0.92f);
         static readonly Color GetawayColor = new Color(0.25f, 0.85f, 0.85f);
+        static readonly Color AlarmColor = new Color(1f, 0.42f, 0.62f);      // M4: sensors, the panel and keypad
+        static readonly Color MaglockColor = new Color(0.62f, 0.62f, 1f);
+        static readonly Color HideColor = new Color(0.55f, 0.85f, 0.55f);
         static readonly Color RouteColor = new Color(1f, 1f, 1f, 0.95f);
         static readonly Color Problem = new Color(1f, 0.45f, 0.4f);
         static readonly Color Muted = new Color(0.7f, 0.76f, 0.84f);
@@ -365,6 +368,10 @@ namespace DryRun.UI
                     break;
                 case IntelKind.KeyCard:
                 case IntelKind.Note:
+                case IntelKind.Sensor:
+                case IntelKind.Panel:
+                case IntelKind.Maglock:
+                case IntelKind.HidingSpot:
                     if (Detailed) Tag(p, record.label, radius + 1f);
                     break;
                 case IntelKind.Getaway:
@@ -633,11 +640,15 @@ namespace DryRun.UI
                 case IntelKind.FuseBox: return "Fuse box";
                 case IntelKind.Note: return "Note";
                 case IntelKind.Getaway: return "Getaway spot";
+                case IntelKind.Sensor: return "Alarm sensor";
+                case IntelKind.Panel: return "Alarm panel";
+                case IntelKind.Maglock: return "Magnetic lock";
+                case IntelKind.HidingSpot: return "Hiding spot";
                 default: return kind.ToString();
             }
         }
 
-        static string GlyphOf(IntelKind kind)
+        public static string GlyphOf(IntelKind kind)
         {
             switch (kind)
             {
@@ -648,11 +659,15 @@ namespace DryRun.UI
                 case IntelKind.KeyCard: return "K";
                 case IntelKind.Note: return "N";
                 case IntelKind.Getaway: return "V";
+                case IntelKind.Sensor: return "A";
+                case IntelKind.Panel: return "#";
+                case IntelKind.Maglock: return "M";
+                case IntelKind.HidingSpot: return "H";
                 default: return "";
             }
         }
 
-        static Color KindColor(IntelKind kind)
+        public static Color KindColor(IntelKind kind)
         {
             switch (kind)
             {
@@ -666,6 +681,10 @@ namespace DryRun.UI
                 case IntelKind.FuseBox: return FuseColor;
                 case IntelKind.Note: return NoteColor;
                 case IntelKind.Getaway: return GetawayColor;
+                case IntelKind.Sensor:
+                case IntelKind.Panel: return AlarmColor;
+                case IntelKind.Maglock: return MaglockColor;
+                case IntelKind.HidingSpot: return HideColor;
                 default: return Wall;
             }
         }
