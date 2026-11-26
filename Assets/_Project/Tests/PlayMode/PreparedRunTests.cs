@@ -37,6 +37,7 @@ namespace DryRun.Tests
             yield return player.PlanBoard();
             yield return NightLoaded();
             NightWatch watch = NightWatch.Begin();
+            watch.Bot = player;
             AssertEverythingLive();
 
             try
@@ -98,6 +99,7 @@ namespace DryRun.Tests
     public sealed class NightWatch : MonoBehaviour
     {
         public readonly List<string> Alarms = new List<string>();
+        public PreparedPlayer Bot;
         public readonly List<string> GuardStates = new List<string>();
         readonly Dictionary<string, float> peaks = new Dictionary<string, float>();
         readonly Dictionary<string, string> peakWhere = new Dictionary<string, string>();
@@ -117,6 +119,7 @@ namespace DryRun.Tests
 
         void Update()
         {
+            if (Bot != null) Bot.Tick();
             if (guard != null && guard.Current != last)
             {
                 last = guard.Current;

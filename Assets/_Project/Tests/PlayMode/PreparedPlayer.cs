@@ -109,15 +109,37 @@ namespace DryRun.Tests
 
         IEnumerator Wait(float seconds) => Until(Now + seconds);
 
+        // The last few centimetres at a crouch, where a slot of a view is narrow.
+        IEnumerator StepTo(Vector3 point, bool stayCrouched = false)
+        {
+            Crouch = true;
+            for (int i = 0; i < 200 && PatrolModel.Flat(Bot.Player.transform.position, point) > 0.03f; i++)
+            {
+                Vector3 to = point - Bot.Player.transform.position;
+                Bot.Player.SetLook(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 0f);
+                Bot.Input.frame.move = Vector2.up * Mathf.Clamp01(PatrolModel.Flat(Bot.Player.transform.position, point) / 0.1f);
+                yield return null;
+            }
+
+            Bot.Input.frame.move = Vector2.zero;
+            Crouch = stayCrouched;
+            yield return Bot.Wait(stayCrouched ? 0.04f : 0.3f);
+        }
+
         static Door DoorNamed(string name) => GameObject.Find("Level/Doors/" + name).GetComponent<Door>();
 
         IEnumerator Open(Door door)
         {
             if (!door.IsOpen)
             {
+                Bot.Input.frame.move = Vector2.zero;
                 Bot.LookAt(door.leaf.bounds.center);
+                yield return null;
+                Transform eye = Bot.Player.cameraPivot;
+                if (Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, 3f, ~(1 << PlayerFactory.PlayerLayer), QueryTriggerInteraction.Collide) && hit.collider != door.leaf)
+                    Note($"aiming at {door.name} from {V(Bot.Player.transform.position)} the ray meets {hit.collider.name} ({hit.collider.transform.parent?.name}) at {F(hit.distance)} m, trigger {hit.collider.isTrigger}");
                 yield return Bot.Interact(door.leaf);
-                yield return Bot.Wait(0.4f);
+                yield return Bot.Wait(0.1f);
             }
 
             Assert.IsTrue(door.IsOpen, $"{door.name} did not open for him at {V(Bot.Player.transform.position)}: '{Senses.Prompt}'");
@@ -125,10 +147,21 @@ namespace DryRun.Tests
 
         IEnumerator Shut(Door door)
         {
+            // Clear of the doorway first: a leaf does not close on someone standing in it.
+            Vector3 centre = door.DoorwayCenter, here = Bot.Player.transform.position;
+            float side = Mathf.Sign(Vector3.Dot(here - centre, door.transform.forward));
+            if (door.IsOpen && PatrolModel.Flat(here, centre) < 0.85f)
+            {
+                bool crouched = Bot.Player.IsCrouching;
+                Vector3 clear = centre + door.transform.forward * side * 0.95f;
+                clear.y = here.y;
+                yield return StepTo(clear, crouched);
+            }
+
             if (door.IsOpen)
             {
                 yield return Bot.Interact(door.leaf);
-                yield return Bot.Wait(0.45f);
+                yield return Bot.Wait(0.05f);
             }
 
             Assert.IsFalse(door.IsOpen, $"{door.name} did not shut");
@@ -154,9 +187,15 @@ namespace DryRun.Tests
         // Takes the nearest active item with that label in reach, the way RouteTests does.
         IEnumerator Take(string label)
         {
-            Loot item = UnityEngine.Object.FindObjectsByType<Loot>(FindObjectsInactive.Exclude).Where(l => l.label == label)
+            Loot nearest = UnityEngine.Object.FindObjectsByType<Loot>(FindObjectsInactive.Exclude).Where(l => l.label == label)
                 .OrderBy(l => Vector3.Distance(l.transform.position, Bot.Player.EyePosition)).FirstOrDefault();
-            Assert.IsNotNull(item, "No " + label + " left");
+            Assert.IsNotNull(nearest, "No " + label + " left");
+            yield return Take(nearest);
+        }
+
+        IEnumerator Take(Loot item)
+        {
+            string label = item.label;
             int before = Senses.Take;
             yield return Bot.Interact(item.GetComponent<Collider>());
             Assert.AreEqual(before + item.value, Senses.Take, $"{label} not taken from {V(Bot.Player.transform.position)}: '{Senses.Prompt}'");
@@ -246,6 +285,17 @@ namespace DryRun.Tests
         }
 
         // The camera meter he expects along a hop that starts at `start`.
+        List<Vector4> trace;
+        List<Vector4> hopTrace;
+
+        // Called by the test's per-frame watcher: what the HUD meter shows while a hop runs.
+        public void Tick()
+        {
+            if (hopTrace == null || Bot == null) return;
+            Vector3 p = Bot.Player.transform.position;
+            hopTrace.Add(new Vector4(p.x, p.z, Now, Senses.Awareness));
+        }
+
         float Peak(CameraModel camera, Vector3 from, IList<Stop> stops, float speed, bool crouching, float start, out float duration)
         {
             var path = new NavMeshPath();
@@ -280,6 +330,7 @@ namespace DryRun.Tests
                     else meter = Mathf.Max(0f, meter - 0.5f * dt);
 
                     peak = Mathf.Max(peak, meter);
+                    if (trace != null) trace.Add(new Vector4(p.x, p.z, t, meter));
                     t += dt;
                 }
 
@@ -290,42 +341,102 @@ namespace DryRun.Tests
             return peak;
         }
 
-        // Waits for the camera to leave a hop's way, then makes the hop. `latest`: the hop must be over by then.
+        // Waits for the camera to leave a hop's way, then makes the hop, at a crouch or, out of the guard's earshot,
+        // on foot (faster past the cone, louder). `latest`: the hop must be over by then.
         IEnumerator Hop(string label, string[] cameras, bool crouching, float latest, params Stop[] stops)
         {
             if (Aborted != null) yield break;
             var models = cameras.Select(Cam).ToList();
             string camera = string.Join(" and ", cameras);
-            float speed = (crouching ? Bot.Player.crouchSpeed : Bot.Player.walkSpeed) * Inventory.Of(Bot.Player).SpeedMultiplier * 0.8f;
             Vector3 from = Bot.Player.transform.position;
             float start = -1f, peak = 1f, duration = 0f;
-            for (float s = Now; s + 0.5f < latest; s += 0.1f)
+            bool stance = crouching;
+            float[] bestPeak = { 9f, 9f };
+            for (float s = Now; s + 0.5f < latest && start < 0f; s += 0.1f)
             {
-                peak = 0f;
-                foreach (CameraModel model in models) peak = Mathf.Max(peak, Peak(model, from, stops, speed, crouching, s, out duration));
-                if (peak < 0.45f && s + duration <= latest)
+                foreach (bool crouch in new[] { false, true })
                 {
+                    float speed = (crouch ? Bot.Player.crouchSpeed : Bot.Player.walkSpeed) * Inventory.Of(Bot.Player).SpeedMultiplier;
+                    float p = 0f, d = 0f;
+                    // The wait at the start counts too: standing where he is from now until he sets off.
+                    var withWait = new List<Stop> { new Stop(from, s - Now) };
+                    withWait.AddRange(stops);
+                    foreach (CameraModel model in models) p = Mathf.Max(p, Peak(model, from, withWait, speed, crouch, Now, out d));
+                    d -= s - Now;
+                    if (p < bestPeak[crouch ? 0 : 1]) bestPeak[crouch ? 0 : 1] = p;
+                    if (p >= 0.5f || s + d > latest) continue;
+                    if (!crouch && !OutOfEarshot(from, stops, s, d, 3.5f + 1.5f * Senses.Load)) continue;
+                    if (start >= 0f && s + d >= start + duration) continue;
                     start = s;
-                    break;
+                    peak = p;
+                    duration = d;
+                    stance = crouch;
                 }
             }
 
             if (start < 0f)
             {
-                Abort($"{label}: no gap in the sweep of {camera} before t={F(latest)}");
+                Abort($"{label}: no gap in the sweep of {camera} before t={F(latest)} (lowest expected meter: crouched {F(bestPeak[0])}, on foot {F(bestPeak[1])})");
                 yield break;
             }
 
-            Window($"{label}: past {camera}, waited {F(start - Now)} s, hop {F(duration)} s, expected meter peak {F(peak)}, {F(latest - start - duration)} s to spare");
+            Window($"{label}: past {camera} {(stance ? "at a crouch" : "on foot")}, waited {F(start - Now)} s, hop {F(duration)} s, expected meter peak {F(peak)}, {F(latest - start - duration)} s to spare");
+            trace = new List<Vector4>();
+            foreach (CameraModel model in models)
+            {
+                float speedUsed = (stance ? Bot.Player.crouchSpeed : Bot.Player.walkSpeed) * Inventory.Of(Bot.Player).SpeedMultiplier;
+                Peak(model, from, stops, speedUsed, stance, start, out _);
+            }
+
+            List<Vector4> predicted = trace;
+            trace = null;
             yield return Until(start);
-            Crouch = crouching;
+            Crouch = stance;
+            hopTrace = new List<Vector4>();
             yield return null;
             foreach (Stop stop in stops)
             {
                 yield return Bot.WalkTo(stop.at);
+                if (stop.act != null) yield return StepTo(stop.at, Bot.Player.IsCrouching);
+                Note($"{label}: at {V(Bot.Player.transform.position)} in {Bot.Room}");
                 if (stop.act != null) yield return stop.act();
                 if (Aborted != null) yield break;
             }
+
+            List<Vector4> real = hopTrace;
+            hopTrace = null;
+            Vector4 top = real.Count > 0 ? real.OrderByDescending(r => r.w).First() : Vector4.zero;
+            Vector4 then = predicted.Count > 0 ? predicted.OrderBy(r => Mathf.Abs(r.z - top.z)).First() : Vector4.zero;
+            if (top.w > 0.6f)
+            {
+                var sb = new System.Text.StringBuilder(label + " trace (t: plan x,z,meter | real x,z,meter):");
+                for (float t = start; t <= Now; t += 0.2f)
+                {
+                    Vector4 a = predicted.Count > 0 ? predicted.OrderBy(r => Mathf.Abs(r.z - t)).First() : Vector4.zero;
+                    Vector4 b = real.Count > 0 ? real.OrderBy(r => Mathf.Abs(r.z - t)).First() : Vector4.zero;
+                    sb.Append($" | {F(t)}: {F(a.x)},{F(a.y)},{F(a.w)} / {F(b.x)},{F(b.y)},{F(b.w)}");
+                }
+
+                Note(sb.ToString());
+            }
+
+            Note($"{label}: HUD meter peaked at {F(top.w)} at t={F(top.z)} at ({F(top.x)}, {F(top.y)}); the plan had him at ({F(then.x)}, {F(then.y)}) with {F(then.w)} then; took {F(Now - start)} s against {F(duration)} s planned");
+        }
+
+        // Footsteps of `radius` along the hop stay out of the guard's earshot, by the model of his round.
+        bool OutOfEarshot(Vector3 from, IList<Stop> stops, float start, float duration, float radius)
+        {
+            var points = new List<Vector3> { from };
+            points.AddRange(stops.Select(s => s.at));
+            for (float t = 0f; t <= duration; t += 0.25f)
+            {
+                float f = duration > 0f ? t / duration : 0f;
+                int k = Mathf.Min(points.Count - 2, Mathf.FloorToInt(f * (points.Count - 1)));
+                Vector3 p = Vector3.Lerp(points[k], points[k + 1], f * (points.Count - 1) - k);
+                if (Earshot(p, start + t) < radius + 0.5f) return false;
+            }
+
+            return true;
         }
         // ---- The guard: watched from outside, then predicted -------------------------------------------------------
 
@@ -341,10 +452,11 @@ namespace DryRun.Tests
             }
 
             Patrol = new PatrolModel(route);
-            var trail = new List<(float t, Vector3 p)>();
-            bool stopped = false;
-            float stoppedAt = -1f, firstSeen = -1f;
-            int stoppedIndex = -1;
+            // A stop is the time he is seen within 0.35 m of a rota point; he left it when next seen outside it.
+            int at = -1;
+            float arrived = -1f, lastNear = -1f;
+            Vector3 lastFeet = Vector3.zero;
+            float lastSeen = -1f;
             var departures = new List<(int index, float t, float dwell)>();
             var paces = new List<float>();
             float end = Now + timeout;
@@ -352,33 +464,31 @@ namespace DryRun.Tests
             {
                 if (Senses.SeesGuard(out Vector3 feet, out _))
                 {
-                    if (firstSeen < 0f) firstSeen = Now;
-                    if (trail.Count > 0 && Now - trail[trail.Count - 1].t > 0.1f) trail.Clear();
-                    trail.Add((Now, feet));
-                    while (trail.Count > 2 && Now - trail[0].t > 0.3f) trail.RemoveAt(0);
-                    if (trail.Count > 1 && Now - trail[0].t >= 0.25f)
+                    int near = Patrol.Nearest(feet);
+                    bool atPoint = PatrolModel.Flat(feet, route[near]) < 0.35f;
+                    if (atPoint && at != near)
                     {
-                        float v = PatrolModel.Flat(trail[0].p, feet) / (Now - trail[0].t);
-                        if (!stopped && v < 0.08f)
-                        {
-                            stopped = true;
-                            stoppedAt = Now;
-                            int near = Patrol.Nearest(feet);
-                            stoppedIndex = PatrolModel.Flat(feet, route[near]) < 0.6f ? near : -1;
-                        }
-                        else if (stopped && v > 0.3f)
-                        {
-                            stopped = false;
-                            if (stoppedIndex >= 0 && stoppedAt > firstSeen + 0.1f)
-                            {
-                                departures.Add((stoppedIndex, Now, Now - stoppedAt));
-                                Note($"saw the guard leave rota point {stoppedIndex} after {F(Now - stoppedAt)} s");
-                            }
-                        }
-                        else if (!stopped && v > 0.8f) paces.Add(v);
+                        at = near;
+                        arrived = Now;
                     }
+
+                    if (atPoint) lastNear = Now;
+                    else if (at >= 0)
+                    {
+                        departures.Add((at, lastNear, lastNear - arrived));
+                        Note($"saw the guard leave rota point {at} after {F(lastNear - arrived)} s there");
+                        at = -1;
+                    }
+
+                    if (lastSeen > 0f && Now - lastSeen < 0.05f && !atPoint)
+                    {
+                        float v = PatrolModel.Flat(feet, lastFeet) / (Now - lastSeen);
+                        if (v > 0.8f) paces.Add(v);
+                    }
+
+                    lastFeet = feet;
+                    lastSeen = Now;
                 }
-                else trail.Clear();
 
                 for (int i = 0; i < departures.Count; i++)
                 for (int j = i + 1; j < departures.Count; j++)
@@ -394,7 +504,6 @@ namespace DryRun.Tests
 
                 yield return Frame();
             }
-
             if (Aborted == null) Abort("never timed the guard from the street");
         }
 
@@ -411,7 +520,8 @@ namespace DryRun.Tests
         IEnumerator Quiet(Vector3 doorway, string what, float radius = 3f)
         {
             float start = Now;
-            while (Earshot(doorway, Now) < radius + 0.5f && Now - start < 30f && Aborted == null) yield return Frame();
+            // A door's own leaf does not muffle it: it is swinging open when the sound is made.
+            while (Vector3.Distance(Patrol.PositionAt(Now), doorway) < radius + 1f && Now - start < 30f && Aborted == null) yield return Frame();
             if (Now - start > 0.05f) Note($"waited {F(Now - start)} s for the guard to be out of earshot of {what}");
         }
 
@@ -457,6 +567,9 @@ namespace DryRun.Tests
             Assert.AreEqual("Corridor", Bot.Room, "Did not get through behind the manager");
             Window($"day tailgate: through {F(Now - opened)} s after the staff door opened for the manager");
 
+            // The two doors on the corridor's east and west side, in passing (the round goes through both).
+            yield return Study(DoorNamed("Workshop Door").leaf.bounds.center, 0.7f);
+            if (Recon.Instance.Current != Recon.State.Warned) yield return Study(DoorNamed("Office Door").leaf.bounds.center, 0.7f);
             // Up the corridor to the staff room, under the corridor camera, and its board.
             Leg("day: the staff room board");
             yield return Bot.WalkTo(new Vector3(4.3f, 0f, 12.9f));
@@ -509,14 +622,18 @@ namespace DryRun.Tests
         }
         // ---- Night -------------------------------------------------------------------------------------------------
 
-        public static readonly Vector3 Vantage = new Vector3(4f, 0f, -2.5f);
+        public static readonly Vector3 Vantage = new Vector3(4f, 0f, -2.75f);
         public static readonly Vector3 BackOutside = new Vector3(4.4f, 0f, 14.75f);
         public static readonly Vector3 KeypadStand = new Vector3(4.75f, 0f, 13.3f);
         public static readonly Vector3 UnderCorridorCamera = new Vector3(4.6f, 0f, 13.4f);
         public static readonly Vector3 Stairwell = new Vector3(6.0f, 0f, 13.3f);
         public static readonly Vector3 LiftSpot = new Vector3(4.4f, 0f, 12.25f);
         public static readonly Vector3 StockroomEast = new Vector3(9.1f, 0f, 10.9f);
-        public static readonly Vector3 SafeStand = new Vector3(8.35f, 0f, 13.35f);
+        public static readonly Vector3 SafeStand = new Vector3(9.5f, 0f, 12.3f);   // the corner under the camera's bracket
+        public static readonly Vector3 TrayStand = new Vector3(8.38f, 0f, 13.38f);   // west of the tray stand, 5% of the sweep
+        public static readonly Vector3 FrontOutside = new Vector3(5.0f, 0f, -0.85f);
+        public static readonly Vector3 Threshold = new Vector3(4.7f, 0f, -0.6f);
+        public static readonly Vector3 BesideTheDoor = new Vector3(6.0f, 0f, -0.6f);   // east of the doorway: the camera's line through it runs south-west
         public static readonly Vector3 VanStand = new Vector3(11.2f, 0f, -4.5f);
 
         static string RoomOf(Vector3 p)
@@ -577,10 +694,18 @@ namespace DryRun.Tests
             yield return Bot.Hold(back.leaf, 14.2f);
             Assert.IsFalse(back.IsLocked, "14 s with the pick did not open the back door's lock");
 
-            // 2. Round to the street: the shop window shows the guard at his second stop.
-            Leg("night: timing the guard through the shop window");
+            // 2. Round to the street: the front door's lock too (the window piece goes out that way), then the shop
+            //    window, which shows the guard at his second stop.
+            Leg("night: picking the front door");
             yield return Bot.WalkTo(RoomVolume.Find("Side Passage").anchor);
+            yield return Bot.WalkTo(FrontOutside);
+            yield return StepTo(FrontOutside);
+            yield return Bot.Hold(front.leaf, 14.2f);
+            Assert.IsFalse(front.IsLocked, "14 s with the pick did not open the front door's lock");
+
+            Leg("night: timing the guard through the shop window");
             yield return Bot.WalkTo(Vantage);
+            yield return StepTo(Vantage);
             Bot.LookAt(PlayerSenses.GuardRoute()[1] + Vector3.up * 1.2f);
             yield return WatchPatrol(150f);
             if (Aborted != null) yield break;
@@ -606,7 +731,12 @@ namespace DryRun.Tests
             yield return Shut(back);
             Assert.IsTrue(Senses.KeypadBeeping, "The keypad beeps: the entry delay runs");
             yield return Bot.WalkTo(KeypadStand);
-            yield return Bot.Interact(GameObject.Find("Level/Security/Alarm/Keypad").GetComponent<Collider>());
+            yield return StepTo(KeypadStand);
+            Collider keypad = GameObject.Find("Level/Security/Alarm/Keypad").GetComponent<Collider>();
+            Bot.LookAt(keypad.bounds.center);
+            yield return null;
+            Note($"at the keypad: '{Senses.Prompt}'");
+            yield return Bot.Interact(keypad);
             Assert.IsFalse(Senses.KeypadBeeping, "The code from the checklist stopped the keypad");
             Window($"entry delay: code in {F(Now - opened)} s of {F(EscalationRules.EntryDelaySeconds)}");
             yield return Bot.WalkTo(UnderCorridorCamera);
@@ -688,15 +818,16 @@ namespace DryRun.Tests
             string[] corridorCamera = { Corridor };
             yield return Quiet(office.DoorwayCenter, "the office door");
             yield return Hop("to the office", corridorCamera, true, floorUntil,
-                new Stop(new Vector3(4.0f, 0f, 11.35f), 0.8f, () => Open(office)),
-                new Stop(new Vector3(2.3f, 0f, 11.0f)));
+                new Stop(new Vector3(4.0f, 0f, 11.35f), 0.25f, () => Open(office)),
+                new Stop(new Vector3(2.6f, 0f, 10.85f)));
             if (Aborted != null) yield break;
             yield return Bot.Interact(GameObject.Find("Level/Pickups/Safe Code Note").GetComponent<Collider>());
+            Note($"read the safe code note from {V(Bot.Player.transform.position)}");
             Assert.IsTrue(Inventory.Of(Bot.Player).KnowsSafeCode, "Read the safe code note");
             yield return Quiet(workshop.DoorwayCenter, "the workshop door");
             yield return Hop("office to the workshop", corridorCamera, true, floorUntil,
-                new Stop(new Vector3(4.0f, 0f, 11.35f), 0.8f, () => Shut(office)),
-                new Stop(new Vector3(4.6f, 0f, 8.6f), 0.8f, () => Open(workshop)),
+                new Stop(new Vector3(4.2f, 0f, 11.5f), 0.15f, () => Shut(office)),
+                new Stop(new Vector3(4.6f, 0f, 8.6f), 0.25f, () => Open(workshop)),
                 new Stop(new Vector3(6.3f, 0f, 8.3f)));
             if (Aborted != null) yield break;
             yield return Shut(workshop);
@@ -724,60 +855,97 @@ namespace DryRun.Tests
             string[] strongCamera = { StrongRoom };
             Safe safe = GameObject.Find("Level/Ground/Props/Safe").GetComponent<Safe>();
             yield return Hop("to the safe under the strong room camera", strongCamera, true, Now + 30f,
-                new Stop(new Vector3(8.45f, 0f, 11.45f)),
-                new Stop(SafeStand, 4.5f, () => SafeWork(safe)));
+                new Stop(new Vector3(8.75f, 0f, 11.45f)),
+                new Stop(SafeStand, 0.6f, () => SafeWork(safe)));
             if (Aborted != null) yield break;
+            if (Left("jewellery tray").Count > 0)
+            {
+                yield return Hop("to the trays from the west", strongCamera, true, Now + 30f,
+                    new Stop(TrayStand, 0.5f, () => Seq(StepTo(TrayStand, true), TakeInReach("jewellery tray"), TakeInReach("gold bar case"))));
+                if (Aborted != null) yield break;
+                Assert.AreEqual(0, Left("jewellery tray").Count, "Every tray taken");
+            }
+
+            if (Left("gold bar case").Count > 0)
+            {
+                yield return Hop("to the gold bar case", strongCamera, true, Now + 30f,
+                    new Stop(new Vector3(7.75f, 0f, 12.6f), 0.15f, () => Take("gold bar case")));
+                if (Aborted != null) yield break;
+            }
+
             yield return Hop("back out of the strong room", strongCamera, true, Now + 30f,
-                new Stop(new Vector3(8.45f, 0f, 11.45f)),
-                new Stop(StockroomEast, 0.8f, () => Shut(strong)));
+                new Stop(new Vector3(8.75f, 0f, 11.45f)),
+                new Stop(StockroomEast, 0.15f, () => Shut(strong)));
             if (Aborted != null) yield break;
 
             // 7. The last two pieces lie where the guard looks every lap: the cash box (his office stop) and the window
-            //    piece (the shop floor). Both go in one run, out by the front door before he can miss either.
-            Leg("night: waiting in the stockroom for the guard to go down to the shop floor");
-            float go = Patrol.Next(Now, staffInto + 1.0f);
-            Window($"stockroom: waiting {F(go - Now)} s for the guard to pass the staff door to the shop floor");
-            yield return Until(go);
-            floorUntil = Patrol.Next(Now, staffOut) - 1.2f;
+            //    piece (the shop floor). The cash box while he is on the shop floor, out by the back door; the window
+            //    piece from the street through the front door once he has gone back up the corridor; then the van.
+            Leg("night: the stockroom to the workshop door while he walks down to the shop floor");
+            float leaveStock = Patrol.Next(Now, officeOut + 0.5f);
+            Window($"stockroom: waiting {F(leaveStock - Now)} s for the guard to leave his office");
+            yield return Until(leaveStock);
+            yield return Quiet(stockroom.DoorwayCenter, "the stockroom door");
             Crouch = false;
             yield return Open(stockroom);
             yield return Bot.WalkTo(new Vector3(8.35f, 0f, 9.0f));
             yield return Shut(stockroom);
             yield return Bot.WalkTo(new Vector3(6.3f, 0f, 8.3f));
+            float go = Patrol.Next(Now, staffInto + 0.3f);
+            Window($"workshop: waiting {F(go - Now)} s for the guard to pass the staff door to the shop floor");
+            yield return Until(go);
+            floorUntil = Patrol.Next(Now, staffOut) - 1.2f;
             yield return Quiet(workshop.DoorwayCenter, "the workshop door");
             yield return Open(workshop);
+            Leg("night: the cash box, out by the back door");
             yield return Hop("workshop to the office", corridorCamera, true, floorUntil,
-                new Stop(new Vector3(4.6f, 0f, 8.6f), 0.8f, () => Shut(workshop)),
-                new Stop(new Vector3(4.0f, 0f, 11.35f), 0.8f, () => Open(office)),
-                new Stop(new Vector3(2.0f, 0f, 11.3f), 0.8f, () => Take("cash box")));
+                new Stop(new Vector3(4.4f, 0f, 8.75f), 0.15f, () => Shut(workshop)),
+                new Stop(new Vector3(4.0f, 0f, 11.35f), 0.25f, () => Open(office)),
+                new Stop(new Vector3(2.0f, 0f, 11.3f), 0.15f, () => Take("cash box")));
             if (Aborted != null) yield break;
-            yield return Shut(office);
             float missedAt = Patrol.Next(Now, officeInto);
-            float floorAgain = Patrol.Next(Now, staffInto);
-            float leaveOffice = Patrol.Next(Now, workshopInto + 1.2f);
-            float workshopLeave = Patrol.Next(leaveOffice, workshopOut) - 0.8f;
-            Window($"office: the cash box is gone; he will miss it at t={F(missedAt)}; out while he is in the workshop, t={F(leaveOffice)} to {F(workshopLeave)}");
-            Crouch = true;
-            yield return Until(leaveOffice);
+            Window($"cash box: taken at t={F(Now)}; he would miss it at t={F(missedAt)}");
+            yield return Hop("office to the back door", corridorCamera, true, floorUntil,
+                new Stop(new Vector3(4.2f, 0f, 11.5f), 0.15f, () => Shut(office)),
+                new Stop(new Vector3(4.4f, 0f, 13.35f), 0.25f, () => Open(back)),
+                new Stop(new Vector3(4.4f, 0f, 15.1f), 0.15f, () => Shut(back)));
+            if (Aborted != null) yield break;
 
-            Leg("night: the office to the shop floor");
-            yield return Hop("office to the staff door", corridorCamera, true, workshopLeave,
-                new Stop(new Vector3(2.7f, 0f, 10.85f), 0.5f, () => Open(office)),
-                new Stop(new Vector3(4.0f, 0f, 11.4f), 0.8f, () => Shut(office)),
-                new Stop(new Vector3(4.4f, 0f, 7.75f), 0.8f, () => Open(staff)),
-                new Stop(new Vector3(4.4f, 0f, 6.45f), 0.6f, () => Shut(staff)));
+            Leg("night: round to the front door, the window piece");
+            Crouch = false;
+            Vector3 passage = RoomVolume.Find("Side Passage").anchor;
+            float sprintRadius = 9f + 1.5f * Senses.Load;
+            bool sprint = OutOfEarshot(Bot.Player.transform.position, new[] { new Stop(passage), new Stop(FrontOutside) }, Now, 6f, sprintRadius);
+            Note($"round the side {(sprint ? "at a sprint" : "at a walk")} (footsteps {F(sprintRadius)} m)");
+            Bot.Input.frame.sprint = sprint;
+            yield return Bot.WalkTo(passage);
+            yield return Bot.WalkTo(FrontOutside);
+            Bot.Input.frame.sprint = false;
+            // He is off the shop floor from just after he passes the staff door going up until he comes back down.
+            float floorFree = staffOut + 1.6f, floorLength = Patrol.Lap - ((floorFree - staffInto) % Patrol.Lap + Patrol.Lap) % Patrol.Lap;
+            float sinceFree = ((Patrol.Phase(Now) - floorFree) % Patrol.Lap + Patrol.Lap) % Patrol.Lap;
+            float inAt = sinceFree < floorLength - 10f ? Now : Patrol.Next(Now, floorFree);
+            Window($"front door: in at t={F(inAt)}, once he is back up the corridor; {F(missedAt - inAt)} s before he would miss the cash box");
+            if (inAt + 10f > missedAt)
+            {
+                Abort($"no time for the window piece before the cash box is missed (in at t={F(inAt)}, missed at t={F(missedAt)})");
+                yield break;
+            }
+
+            yield return Until(inAt);
+            yield return Open(front);
+            yield return StepTo(Threshold);
+            yield return Resync(Showroom, 0.4f);
             if (Aborted != null) yield break;
-            yield return Resync(Showroom, 1.0f);
-            if (Aborted != null) yield break;
+            yield return StepTo(BesideTheDoor);
             string[] showroomCamera = { Showroom };
-            yield return Hop("the shop floor to the window piece and out", showroomCamera, true, Mathf.Min(missedAt, floorAgain) - 6f,
-                new Stop(new Vector3(3.6f, 0f, 4.4f)),
-                new Stop(new Vector3(3.5f, 0f, 2.55f)),
-                new Stop(new Vector3(6.75f, 0f, 2.45f), 1.6f, () => WindowPiece(showcase)),
-                new Stop(new Vector3(5.0f, 0f, 1.0f), 0.6f, () => Open(front)),
+            yield return Hop("the window piece", showroomCamera, true, missedAt - 4f,
+                new Stop(new Vector3(5.0f, 0f, 0.9f)),
+                new Stop(new Vector3(5.6f, 0f, 2.35f)),
+                new Stop(new Vector3(6.75f, 0f, 2.45f), 0.4f, () => WindowPiece(showcase)),
+                new Stop(new Vector3(5.0f, 0f, 0.9f)),
                 new Stop(new Vector3(5.0f, 0f, -1.2f)));
             if (Aborted != null) yield break;
-
             Leg("night: to the van");
             Crouch = false;
             yield return Bot.WalkTo(VanStand);
@@ -788,10 +956,32 @@ namespace DryRun.Tests
 
         IEnumerator SafeWork(Safe safe)
         {
+            yield return StepTo(SafeStand, true);
             yield return Bot.Interact(safe.GetComponent<Collider>());
             Assert.IsTrue(safe.IsOpen, "The safe opens by the code: " + Senses.Prompt);
-            for (int i = 0; i < 3; i++) yield return Take("jewellery tray");
-            yield return Take("gold bar case");
+            yield return TakeInReach("jewellery tray");
+            yield return TakeInReach("gold bar case");
+        }
+
+        IEnumerator TakeInReach(string label)
+        {
+            foreach (Loot item in Left(label).OrderBy(l => Vector3.Distance(l.transform.position, Bot.Player.EyePosition)).ToList())
+                if (InReach(item)) yield return Take(item);
+        }
+
+        static List<Loot> Left(string label) =>
+            UnityEngine.Object.FindObjectsByType<Loot>(FindObjectsInactive.Exclude).Where(l => l.label == label).ToList();
+
+        // Within the 2.5 m reach and in plain view from the eye (the item itself is what the line meets).
+        bool InReach(Loot item)
+        {
+            Vector3 eye = Bot.Player.EyePosition, centre = item.GetComponent<Collider>().bounds.center;
+            if (Vector3.Distance(eye, centre) > 2.35f) return false;
+            return !Physics.Linecast(eye, centre, out RaycastHit hit, Sight.Mask, QueryTriggerInteraction.Collide) || hit.collider.gameObject == item.gameObject;
+        }
+        static IEnumerator Seq(params IEnumerator[] steps)
+        {
+            foreach (IEnumerator step in steps) yield return step;
         }
 
         IEnumerator WindowPiece(Door showcase)
