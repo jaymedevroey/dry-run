@@ -1,13 +1,961 @@
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using DryRun.Heist;
+using DryRun.Level;
+using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using static DryRun.EditorTools.LevelKit;
+using Debug = UnityEngine.Debug;
+using Object = UnityEngine.Object;
 
 namespace DryRun.EditorTools
 {
-    // M6 contract (TDD 8e.2): the lighting package's hooks in JewellerBuilder.Build. Apply runs after ArtPass on the
-    // final geometry; AfterSave runs after the scene is saved (bakes need it). Empty until lighting lands.
+    // M6.04 lighting (ART_BIBLE 5 and 6, TDD 8e). Apply runs on the final geometry after ArtPass: the night and day
+    // practicals, the door frames with their stops, the shadow seals at every junction, the probe volume, one reflection
+    // probe per room, the post volume and the reference views; then the leak audit. AfterSave bakes the adaptive probe
+    // volumes for the Day and Night scenarios and each room's reflection probe per scenario.
     public static class LightingPass
     {
-        public static void Apply(Transform level, List<string> problems) { }
-        public static void AfterSave(UnityEngine.SceneManagement.Scene scene, List<string> problems) { }
+        public const string Folder = Root + "/Lighting";
+        public const string Generated = Folder + "/Generated";          // bake output and fitting materials, not committed
+        public const string DayProfilePath = Folder + "/Profiles/VP_Day.asset";
+        public const string NightProfilePath = Folder + "/Profiles/VP_Night.asset";
+        public const string ConeShaderPath = Folder + "/Shaders/BeamCone.shader";
+        const string BakingSetPath = Generated + "/Jeweller APV.asset";
+        const string LightingSettingsPath = Generated + "/Jeweller.lighting";
+
+        public const float StopDepth = 0.03f, StopOverlap = 0.015f, LeafGap = 0.02f;
+        public const float SealOverlap = 0.02f, RoomMargin = 0.1f;
+
+        static readonly string[] OutsideAreas = { "Street", "Side Passage", "Alley", "Roof", "Light Well" };
+        static readonly string[] DarkByDay = { "Stockroom", "Strong Room", "Basement Stairs", "Storage", "Utility" };
+        static readonly string[] FrontOfHouse = { "Showroom", "Consultation" };
+        static readonly string[] StructureGroups = { "Ground", "Basement", "Ceilings", "Roof", "Outside" };
+
+        // Reference views (ART_BIBLE 5.1, TDD 8e.8): the eye and, outside, the yaw; rooms face their centre.
+        static readonly (string name, Vector3 eye, float yaw)[] StandTable =
+        {
+            ("Showroom", V(5f, 1.65f, 0.6f), float.NaN),
+            ("Consultation", V(2.9f, 1.65f, 9.1f), float.NaN),
+            ("Office", V(3.0f, 1.65f, 10.0f), float.NaN),
+            ("Staff Room", V(3.1f, 1.65f, 13.6f), float.NaN),
+            ("Corridor", V(4.4f, 1.65f, 7.4f), float.NaN),
+            ("Workshop", V(5.7f, 1.65f, 7.4f), float.NaN),
+            ("Stairwell", V(6.0f, 1.65f, 13.6f), float.NaN),
+            ("Stockroom", V(9.6f, 1.65f, 9.8f), float.NaN),
+            ("Strong Room", V(7.6f, 1.65f, 11.8f), float.NaN),
+            ("Basement Stairs", V(6.0f, -0.95f, 9.8f), float.NaN),
+            ("Storage", V(9.5f, -0.95f, 9.0f), float.NaN),
+            ("Utility", V(7.2f, -0.95f, 10.0f), float.NaN),
+            ("Street", V(5f, 1.65f, -6.5f), 0f),
+            ("Side Passage", V(10.8f, 1.65f, 1.0f), 0f),
+            ("Alley", V(13.5f, 1.65f, 17f), -100f),
+            ("Roof", V(5f, 4.85f, 3f), 0f),
+        };
+
+        // Intensities (URP units), tuned against ART_BIBLE 5.1 with the exposure test.
+        public static float NightFill = 0.6f, DayDarkFill = 0.4f;
+        public static float StreetLamp = 12f, StreetLampMiddle = 30f, AlleyFlood = 12f, SecurityDownlight = 8f;
+        public static float ExitSignLight = 0.4f, DisplayStrip = 0.6f, IslandStrip = 1.2f;
+
+        public static void Apply(Transform level, List<string> problems)
+        {
+            Directory.CreateDirectory(Generated);
+            Transform group = level.Find("Lighting");
+            PhaseLighting phase = group.GetComponent<PhaseLighting>();
+            var day = new List<Light>(phase.dayOnly);
+            var night = new List<Light>(phase.nightOnly);
+            Fittings fit = Fittings.Load();
+
+            Transform nightGroup = Group("Night", group);
+            Transform dayGroup = Group("Day", group);
+            Transform baked = Group("Baked", group);
+
+            BuildStreet(nightGroup, night, fit);
+            BuildInteriorNight(nightGroup, night, fit);
+            BuildEvents(level, nightGroup, fit);
+            BuildDayFittings(level, dayGroup, day, fit);
+            BuildFills(level, Group("Night", baked), Group("Day", baked));
+            BuildCones(level, fit);
+            BuildFrames(level, Group("Door Frames", group));
+            BuildSeals(level, Group("Seals", group));
+            BuildProbes(level, group, phase);
+            BuildVolume(group, phase);
+            BuildStandPoints(level, group);
+
+            phase.dayOnly = day.ToArray();
+            phase.nightOnly = night.ToArray();
+            foreach (MeshRenderer renderer in level.GetComponentsInChildren<MeshRenderer>(true))
+                renderer.receiveGI = ReceiveGI.LightProbes;
+
+            problems.AddRange(LeakAudit(level));
+        }
+
+        // ---- Night ----
+
+        static void BuildStreet(Transform parent, List<Light> night, Fittings fit)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                float x = -3f + i * 8f;
+                bool middle = i == 1;
+                Vector3 at = V(x, 5f, -7.2f);
+                Box("Lamp Post", parent, V(x - 0.06f, 0f, -7.45f), V(x + 0.06f, 5.1f, -7.33f), fit.housing, false);
+                Box("Lamp Arm", parent, V(x - 0.05f, 5.1f, -7.45f), V(x + 0.05f, 5.16f, -7.05f), fit.housing, false);
+                Emitter("Lamp Head", parent, V(x - 0.15f, 5.04f, -7.35f), V(x + 0.15f, 5.1f, -7.05f), fit.warm);
+                Quaternion aim = middle ? Quaternion.LookRotation(V(5f, 0.8f, -0.3f) - at) : Quaternion.Euler(90f, 0f, 0f);
+                night.Add(Spot("Street Lamp " + (i + 1), parent, at, aim, 70f, middle ? 14f : 10f,
+                    middle ? StreetLampMiddle : StreetLamp, Hex("#FFC58A"), middle ? LightShadows.Soft : LightShadows.None, LightmapBakeType.Mixed));
+            }
+
+            Box("Flood Housing", parent, V(4.25f, 3.42f, 14.1f), V(4.55f, 3.6f, 14.32f), fit.housing, false);
+            night.Add(Spot("Alley Flood", parent, V(4.4f, 3.4f, 14.3f), Quaternion.Euler(47f, 0f, 0f), 90f, 9f, AlleyFlood, Hex("#CFE0FF"),
+                LightShadows.None, LightmapBakeType.Mixed));
+        }
+
+        static void BuildInteriorNight(Transform parent, List<Light> night, Fittings fit)
+        {
+            // The one showroom light left on for passing patrols, over the display island.
+            Light security = Spot("Security Downlight", parent, V(5f, 2.92f, 3.4f), Quaternion.Euler(90f, 0f, 0f), 50f, 6f,
+                SecurityDownlight, Hex("#FFE6C2"), LightShadows.Soft, LightmapBakeType.Mixed);
+            night.Add(security);
+            GameObject disc = Emitter("Security Downlight Fitting", parent, V(4.88f, 2.96f, 3.28f), V(5.12f, 3f, 3.52f), fit.warm);
+            AddPractical(disc, Practical.Kind.Mains, fit.warm, fit.dark, new[] { security }, new[] { disc.GetComponent<Renderer>() }, false, true);
+
+            // Exit signs: battery-backed, over the front door, the back door (corridor side) and the stair door.
+            ExitSign("Exit Sign Front", parent, V(4.75f, 2.25f, 0.1f), V(5.25f, 2.4f, 0.13f), V(5f, 2.32f, 0.55f), fit);
+            ExitSign("Exit Sign Back", parent, V(4.15f, 2.25f, 13.87f), V(4.65f, 2.4f, 13.9f), V(4.4f, 2.32f, 13.45f), fit);
+            ExitSign("Exit Sign Stair", parent, V(5.17f, 2.25f, 13.05f), V(5.2f, 2.4f, 13.55f), V(4.75f, 2.32f, 13.3f), fit);
+
+            // Standby LEDs (emissive only): kettle, monitor, the alarm panel, the keypad.
+            Led("Standby LED Kettle", parent, V(2.3f, 0.9f, 12.38f), V(2.34f, 0.92f, 12.42f), Practical.Kind.Standby, fit.red, fit);
+            Led("Standby LED Monitor", parent, V(0.6f, 0.75f, 10.62f), V(0.64f, 0.77f, 10.66f), Practical.Kind.Standby, fit.red, fit);
+            Led("Panel LED", parent, V(9.714f, -1.21f, 12.09f), V(9.72f, -1.19f, 12.11f), Practical.Kind.PanelLed, fit.red, fit);
+            Vector3 k = SecurityPass.KeypadCentre;
+            Led("Keypad LED", parent, k + V(0.04f, 0.05f, -0.026f), k + V(0.06f, 0.07f, -0.02f), Practical.Kind.KeypadLed, fit.amber, fit);
+        }
+
+        // The loud alarm's bell box strobe on the fascia and the stage 1 patrol car's light bar.
+        static void BuildEvents(Transform level, Transform parent, Fittings fit)
+        {
+            Box("Bell Box", parent, V(8.3f, 2.65f, -0.2f), V(8.7f, 3.0f, -0.1f), fit.housing, false);
+            GameObject lens = Emitter("Bell Box Strobe", parent, V(8.42f, 2.6f, -0.18f), V(8.58f, 2.65f, -0.11f), fit.dark);
+            Light strobe = Spot("Alarm Strobe", parent, V(8.5f, 2.62f, -0.4f), Quaternion.Euler(20f, 180f, 0f), 150f, 4f, 6f,
+                Hex("#FF6A00"), LightShadows.None, LightmapBakeType.Realtime);
+            strobe.enabled = false;
+            AddPractical(lens, Practical.Kind.Strobe, fit.orange, fit.dark, new[] { strobe }, new[] { lens.GetComponent<Renderer>() }, true, true);
+
+            Vector3 car = V(8.5f, 0f, -4.3f);
+            Transform stand = level.Find("Police/Cars/Stage 1 Patrol Car");
+            if (stand != null) car = stand.position;
+            var bar = new GameObject("Police Light Bar").transform;
+            bar.SetParent(parent, false);
+            bar.position = car + V(0f, 1.6f, 0f);
+            var lights = new Light[2];
+            for (int i = 0; i < 2; i++)
+            {
+                lights[i] = Spot("Police Light " + (i == 0 ? "Left" : "Right"), bar, car + V(i == 0 ? -0.35f : 0.35f, 1.6f, 0f),
+                    Quaternion.Euler(6f, i == 0 ? -12f : 12f, 0f), 100f, 13f, 10f, Hex("#2E6BFF"), LightShadows.Hard, LightmapBakeType.Realtime);
+                lights[i].shadowResolution = LightShadowResolution.Low;
+                lights[i].enabled = false;
+            }
+
+            AddPractical(bar.gameObject, Practical.Kind.PoliceBar, null, null, lights, new Renderer[0], true, true);
+        }
+        // ---- Day ----
+
+        static void BuildDayFittings(Transform level, Transform parent, List<Light> day, Fittings fit)
+        {
+            // Downlight and batten fittings over the day lights the builder placed (JewellerBuilder.DayLights).
+            foreach (Light light in level.Find("Lighting").GetComponentsInChildren<Light>(true))
+            {
+                if (!light.name.StartsWith("Day Light ")) continue;
+                Vector3 p = light.transform.position;
+                bool spot = light.name.StartsWith("Day Light Showroom");
+                GameObject fitting = spot
+                    ? Emitter(light.name + " Fitting", parent, V(p.x - 0.09f, 2.96f, p.z - 0.09f), V(p.x + 0.09f, 3f, p.z + 0.09f), fit.warm)
+                    : Emitter(light.name + " Batten", parent, V(p.x - 0.06f, 2.94f, p.z - 0.6f), V(p.x + 0.06f, 3f, p.z + 0.6f), fit.cool);
+                Light[] driven = light.lightmapBakeType == LightmapBakeType.Baked ? new Light[0] : new[] { light };
+                AddPractical(fitting, Practical.Kind.Mains, spot ? fit.warm : fit.cool, fit.dark, driven, new[] { fitting.GetComponent<Renderer>() }, true, false);
+            }
+
+            // Display case strips: an emissive strip under each window display's pelmet and along the island, each with
+            // one contained point light.
+            foreach (var d in SecurityPass.Displays)
+            {
+                GameObject strip = Emitter("Display Strip " + d.name, parent, V(d.x0 + 0.1f, SecurityPass.HousingBottom - 0.02f, 0.25f),
+                    V(d.x1 - 0.1f, SecurityPass.HousingBottom, 0.29f), fit.display);
+                Light light = Point("Display Light " + d.name, parent, V((d.x0 + d.x1) * 0.5f, 1.75f, 0.5f), 0.55f, DisplayStrip, Hex("#FFF6E8"));
+                light.enabled = false;
+                day.Add(light);
+                AddPractical(strip, Practical.Kind.Mains, fit.display, fit.dark, new[] { light }, new[] { strip.GetComponent<Renderer>() }, true, false);
+            }
+
+            GameObject island = Emitter("Display Strip Island", parent, V(4.1f, 1.3f, 2.9f), V(5.9f, 1.31f, 2.92f), fit.display);
+            Light islandLight = Point("Display Light Island", parent, V(5f, 1.5f, 3.4f), 1.2f, IslandStrip, Hex("#FFF6E8"));
+            islandLight.enabled = false;
+            day.Add(islandLight);
+            AddPractical(island, Practical.Kind.Mains, fit.display, fit.dark, new[] { islandLight }, new[] { island.GetComponent<Renderer>() }, true, false);
+        }
+        // Baked-only fill: the probes carry it, nothing renders it in real time. At night it lifts every room off black
+        // (ART_BIBLE 5.1: no view below 0.02) and stands in for the night sky and the moon outside; by day it lifts the
+        // rooms whose lights stay off and the overcast sky in the shade outside. Strength per place (scaled by floor
+        // area inside), tuned against ART_BIBLE 5.1.
+        public static readonly Dictionary<string, (float night, float day)> FillTable = new Dictionary<string, (float, float)>
+        {
+            { "Showroom", (0.4f, 0f) }, { "Consultation", (0.4f, 0f) }, { "Office", (0.1f, 0f) }, { "Staff Room", (0.28f, 0f) },
+            { "Corridor", (0.27f, 0f) }, { "Workshop", (0.5f, 0f) }, { "Stairwell", (0.19f, 0f) }, { "Stockroom", (0.16f, 0.9f) },
+            { "Strong Room", (0.09f, 1.5f) }, { "Basement Stairs", (1.7f, 4.5f) }, { "Storage", (0.45f, 2.5f) }, { "Utility", (0.23f, 1.7f) },
+        };
+
+        static readonly (string name, Vector3 at, float range, float night, float day)[] OutsideFills =
+        {
+            ("Street", V(5f, 6f, -4f), 14f, 4f, 1.2f),
+            ("Side Passage", V(10.8f, 4.5f, 7f), 9f, 12f, 2.5f),
+            ("Alley", V(5f, 5f, 16.2f), 14f, 14f, 2.2f),
+            ("Roof", V(5f, 6.5f, 7f), 10f, 3.3f, 0f),
+        };
+
+        public static float OutsideNightFill = 4f, OutsideDayFill = 16f;
+
+        static void BuildFills(Transform level, Transform night, Transform day)
+        {
+            foreach (RoomVolume room in level.GetComponentsInChildren<RoomVolume>(true))
+            {
+                if (Array.IndexOf(OutsideAreas, room.roomName) >= 0 || !FillTable.TryGetValue(room.roomName, out var strength)) continue;
+                Bounds box = RoomBox(room);
+                Vector3 centre = V(box.center.x, box.min.y + 1.6f, box.center.z);
+                float range = Mathf.Max(box.size.x, box.size.z) * 0.9f + 1.5f;
+                float area = Mathf.Max(1f, box.size.x * box.size.z / 8.75f);
+                if (strength.night > 0f) Fill("Fill " + room.roomName, night, centre, range, NightFill * area * strength.night, Hex("#8FA3CF"));
+                if (strength.day > 0f) Fill("Fill " + room.roomName, day, centre, range, DayDarkFill * area * strength.day, Hex("#E8E4DC"));
+            }
+
+            foreach (var row in OutsideFills)
+            {
+                Fill("Sky " + row.name, night, row.at, row.range, OutsideNightFill * row.night, Hex("#6E86B8"));
+                if (row.day > 0f) Fill("Sky " + row.name, day, row.at, row.range, OutsideDayFill * row.day, Hex("#DDE3EA"));
+            }
+        }
+
+        static void Fill(string name, Transform parent, Vector3 at, float range, float intensity, Color colour)
+        {
+            Light light = Point(name, parent, at, range, intensity, colour);
+            light.lightmapBakeType = LightmapBakeType.Baked;
+            light.shadows = LightShadows.Soft;
+            light.enabled = false;
+        }
+        static void BuildCones(Transform level, Fittings fit)
+        {
+            // Beams and torches move: real time only, never baked into the probes where they stood at build time.
+            foreach (SecurityCamera camera in level.GetComponentsInChildren<SecurityCamera>(true))
+            {
+                if (camera.beam == null) continue;
+                camera.beam.lightmapBakeType = LightmapBakeType.Realtime;
+                camera.beam.gameObject.AddComponent<BeamCone>().template = fit.cone;
+            }
+
+            foreach (Guard guard in level.GetComponentsInChildren<Guard>(true))
+            {
+                Light torch = guard.eye != null ? guard.eye.GetComponent<Light>() : null;
+                if (torch == null) continue;
+                torch.lightmapBakeType = LightmapBakeType.Realtime;
+                torch.gameObject.AddComponent<BeamCone>().template = fit.cone;
+            }
+        }
+
+        // ---- Light seal ----
+
+        // A stop on both jambs and the head of every doorway door, on one face of the leaf: 30 mm deep, overlapping the
+        // closed leaf edge by 15 mm across the 20 mm gap (ART_BIBLE 5.4, 7). No collider: the clear opening, the leaf and
+        // everything the player or an agent meets stay as they are.
+        static void BuildFrames(Transform level, Transform parent)
+        {
+            Material material = Mat("Door", new Color(0.85f, 0.52f, 0.2f));
+            foreach (Door door in level.Find("Doors").GetComponentsInChildren<Door>(true))
+            {
+                Transform frame = Group(door.name, parent);
+                Bounds leaf = LeafLocal(door);
+                float x0 = leaf.min.x, x1 = leaf.max.x, y0 = leaf.min.y, y1 = leaf.max.y, z = leaf.max.z;
+                float head = y1 + LeafGap;
+                StopBox("Stop Hinge", frame, door.transform, V(x0 - LeafGap, y0 - 0.01f, z), V(x0 + StopOverlap, head, z + StopDepth), material);
+                StopBox("Stop Latch", frame, door.transform, V(x1 - StopOverlap, y0 - 0.01f, z), V(x1 + LeafGap, head, z + StopDepth), material);
+                StopBox("Stop Head", frame, door.transform, V(x0 - LeafGap, y1 - StopOverlap, z), V(x1 + LeafGap, head, z + StopDepth), material);
+            }
+        }
+
+        // The closed leaf in the door's own space.
+        public static Bounds LeafLocal(Door door)
+        {
+            Transform leaf = door.leaf.transform;
+            Vector3 centre = door.transform.InverseTransformPoint(leaf.position);
+            Vector3 size = Quaternion.Inverse(door.transform.rotation) * leaf.rotation * leaf.lossyScale;
+            return new Bounds(centre, V(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z)));
+        }
+
+        static void StopBox(string name, Transform parent, Transform space, Vector3 min, Vector3 max, Material material)
+        {
+            Vector3 a = space.TransformPoint(min), b = space.TransformPoint(max);
+            Box(name, parent, Vector3.Min(a, b), Vector3.Max(a, b), material, false);
+        }
+        // A shadow-only twin of every wall, post, lintel, sill and slab, grown 20 mm past each in-plane edge, so every
+        // junction overlaps by at least 20 mm in the shadow maps and in the bake (ART_BIBLE 5.4). No collider.
+        static void BuildSeals(Transform level, Transform parent)
+        {
+            Mesh cube = CubeMesh();
+            foreach (BoxCollider piece in Structure(level))
+            {
+                Bounds grown = SealBounds(piece.bounds);
+                var seal = new GameObject("Seal " + piece.name) { isStatic = true };
+                seal.transform.SetParent(parent, false);
+                seal.transform.position = grown.center;
+                seal.transform.localScale = grown.size;
+                seal.AddComponent<MeshFilter>().sharedMesh = cube;
+                var renderer = seal.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = piece.GetComponent<MeshRenderer>().sharedMaterial;
+                renderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                renderer.receiveShadows = false;
+            }
+        }
+
+        static Mesh cubeMesh;
+
+        static Mesh CubeMesh()
+        {
+            if (cubeMesh == null)
+            {
+                GameObject primitive = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                cubeMesh = primitive.GetComponent<MeshFilter>().sharedMesh;
+                Object.DestroyImmediate(primitive);
+            }
+
+            return cubeMesh;
+        }
+
+        public static Bounds SealBounds(Bounds b)
+        {
+            Vector3 size = b.size;
+            int thin = size.x <= size.y && size.x <= size.z ? 0 : size.y <= size.z ? 1 : 2;
+            for (int axis = 0; axis < 3; axis++)
+                if (axis != thin) size[axis] += 2f * SealOverlap;
+            return new Bounds(b.center, size);
+        }
+
+        // Walls, posts, lintels, sills, slabs, parapets and the outside walls: the direct children of the structure
+        // groups with a box collider and a shadow-casting renderer.
+        static List<BoxCollider> Structure(Transform level)
+        {
+            var found = new List<BoxCollider>();
+            foreach (string name in StructureGroups)
+            {
+                Transform group = level.Find(name);
+                if (group == null) continue;
+                foreach (Transform child in group)
+                {
+                    var box = child.GetComponent<BoxCollider>();
+                    var renderer = child.GetComponent<MeshRenderer>();
+                    if (box == null || renderer == null || renderer.shadowCastingMode != ShadowCastingMode.On) continue;
+                    found.Add(box);
+                }
+            }
+
+            return found;
+        }
+
+        // ---- Probes, post, stand points ----
+
+        static void BuildProbes(Transform level, Transform group, PhaseLighting phase)
+        {
+            var volume = new GameObject("Probe Volume").AddComponent<ProbeVolume>();
+            volume.transform.SetParent(group, false);
+            volume.mode = ProbeVolume.Mode.Global;
+
+            // Inside the building every room gets the finest probe spacing (0.5 m), empty space included: a large room
+            // left to the coarse bricks interpolates between its walls and the street.
+            var interior = new GameObject("Probe Volume Interior").AddComponent<ProbeVolume>();
+            interior.transform.SetParent(group, false);
+            interior.transform.position = V(5f, 0.2f, 7f);
+            interior.mode = ProbeVolume.Mode.Local;
+            interior.size = V(10.4f, 6.2f, 14.4f);
+            interior.fillEmptySpaces = true;
+
+            Transform parent = Group("Reflection Probes", group);
+            var probes = new List<ReflectionProbe>();
+            foreach (RoomVolume room in level.GetComponentsInChildren<RoomVolume>(true))
+            {
+                if (Array.IndexOf(OutsideAreas, room.roomName) >= 0) continue;
+                Bounds box = RoomBox(room);
+                var probe = new GameObject("Reflection " + room.roomName).AddComponent<ReflectionProbe>();
+                probe.transform.SetParent(parent, false);
+                probe.transform.position = V(box.center.x, box.min.y + 1.6f, box.center.z);
+                probe.mode = ReflectionProbeMode.Custom;
+                probe.boxProjection = true;
+                probe.size = box.size - V(0.2f, 0f, 0.2f);
+                probe.center = box.center - probe.transform.position;
+                probe.resolution = 128;
+                probe.blendDistance = 0.2f;
+                probe.hdr = true;
+                probes.Add(probe);
+            }
+
+            phase.reflectionProbes = probes.ToArray();
+        }
+
+        static void BuildVolume(Transform group, PhaseLighting phase)
+        {
+            var volume = new GameObject("Post Volume").AddComponent<Volume>();
+            volume.transform.SetParent(group, false);
+            volume.isGlobal = true;
+            volume.priority = 10f;
+            phase.dayProfile = Profile(DayProfilePath, false);
+            phase.nightProfile = Profile(NightProfilePath, true);
+            phase.volume = volume;
+            volume.sharedProfile = phase.nightProfile;
+        }
+        static void BuildStandPoints(Transform level, Transform group)
+        {
+            var rooms = new Dictionary<string, RoomVolume>();
+            foreach (RoomVolume room in level.GetComponentsInChildren<RoomVolume>(true)) rooms[room.roomName] = room;
+            var points = new List<StandPoints.Point>();
+            foreach (var row in StandTable)
+            {
+                float yaw = row.yaw;
+                if (float.IsNaN(yaw))
+                {
+                    Vector3 to = rooms[row.name].bounds.center - row.eye;
+                    yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+                }
+
+                bool outside = Array.IndexOf(OutsideAreas, row.name) >= 0;
+                points.Add(new StandPoints.Point
+                {
+                    name = row.name,
+                    place = outside ? "street" : Array.IndexOf(FrontOfHouse, row.name) >= 0 ? "showroom" : "back",
+                    litByDay = Array.IndexOf(DarkByDay, row.name) < 0,
+                    eye = row.eye,
+                    yaw = yaw,
+                    pitch = row.name == "Roof" ? 0f : outside ? 12f : 0f,
+                });
+            }
+
+            group.gameObject.AddComponent<StandPoints>().points = points.ToArray();
+        }
+
+        // ---- Post profiles (ART_BIBLE 6; the final values are recorded there) ----
+
+        public struct Post
+        {
+            public float exposure, contrast, saturation, temperature, tint;
+            public float bloomThreshold, bloomIntensity, bloomScatter, vignette, vignetteSmoothness, grain;
+        }
+
+        public static Post DayPost = new Post
+        {
+            exposure = 0f, contrast = 8f, saturation = -5f, temperature = 0f, tint = 0f,
+            bloomThreshold = 1.1f, bloomIntensity = 0.15f, bloomScatter = 0.6f, vignette = 0.18f, vignetteSmoothness = 0.4f, grain = 0.05f,
+        };
+
+        public static Post NightPost = new Post
+        {
+            exposure = 2.0f, contrast = 12f, saturation = -18f, temperature = -12f, tint = 2f,
+            bloomThreshold = 0.9f, bloomIntensity = 0.3f, bloomScatter = 0.65f, vignette = 0.28f, vignetteSmoothness = 0.45f, grain = 0.14f,
+        };
+
+        static VolumeProfile Profile(string path, bool night)
+        {
+            Post v = night ? NightPost : DayPost;
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+
+            Get<Tonemapping>(profile).mode.Override(TonemappingMode.ACES);
+            var colour = Get<ColorAdjustments>(profile);
+            colour.postExposure.Override(v.exposure);
+            colour.contrast.Override(v.contrast);
+            colour.saturation.Override(v.saturation);
+            var balance = Get<WhiteBalance>(profile);
+            balance.temperature.Override(v.temperature);
+            balance.tint.Override(v.tint);
+            var smh = Get<ShadowsMidtonesHighlights>(profile);
+            smh.shadows.Override(night ? new Vector4(0.847f, 0.894f, 1f, 0f) : new Vector4(1f, 1f, 1f, 0f));
+            smh.midtones.Override(new Vector4(1f, 1f, 1f, 0f));
+            smh.highlights.Override(night ? new Vector4(1f, 0.945f, 0.878f, 0f) : new Vector4(1f, 1f, 1f, 0f));
+            var bloom = Get<Bloom>(profile);
+            bloom.threshold.Override(v.bloomThreshold);
+            bloom.intensity.Override(v.bloomIntensity);
+            bloom.scatter.Override(v.bloomScatter);
+            var vignette = Get<Vignette>(profile);
+            vignette.intensity.Override(v.vignette);
+            vignette.smoothness.Override(v.vignetteSmoothness);
+            var grain = Get<FilmGrain>(profile);
+            grain.type.Override(FilmGrainLookup.Thin1);
+            grain.intensity.Override(v.grain);
+            Get<MotionBlur>(profile).intensity.Override(0f);
+            Get<DepthOfField>(profile).mode.Override(DepthOfFieldMode.Off);
+            Get<ChromaticAberration>(profile).intensity.Override(0f);
+            Get<LensDistortion>(profile).intensity.Override(0f);
+            Get<PaniniProjection>(profile).distance.Override(0f);
+
+            foreach (VolumeComponent component in profile.components) EditorUtility.SetDirty(component);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            return profile;
+        }
+
+        static T Get<T>(VolumeProfile profile) where T : VolumeComponent
+        {
+            if (profile.TryGet(out T component)) return component;
+            component = profile.Add<T>(false);
+            component.name = typeof(T).Name;
+            component.hideFlags = HideFlags.HideInInspector | HideFlags.HideInHierarchy;
+            AssetDatabase.AddObjectToAsset(component, profile);
+            return component;
+        }
+        // ---- Leak audit (ART_BIBLE 5.4) ----
+
+        // The level's problems against the leak rules: an unshadowed real-time light whose lit volume leaves its room
+        // (plus 0.1 m) or, outside, enters the building; a doorway door without its three stops; a structure piece without
+        // its 20 mm shadow seal. Empty: no leak by the rules. Works on the edit-mode level and in play mode.
+        public static List<string> LeakAudit(Transform level)
+        {
+            var problems = new List<string>();
+            var rooms = new List<(string name, Bounds box, bool outside)>();
+            foreach (RoomVolume room in level.GetComponentsInChildren<RoomVolume>(true))
+            {
+                bool outside = Array.IndexOf(OutsideAreas, room.roomName) >= 0;
+                rooms.Add((room.roomName, outside ? room.bounds : RoomBox(room), outside));
+            }
+
+            foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsInactive.Include))
+            {
+                if (light.gameObject.scene != level.gameObject.scene) continue;
+                if (light.shadows != LightShadows.None || IsBaked(light)) continue;
+                if (light.type == LightType.Directional)
+                {
+                    problems.Add($"Leak: {PathOf(light.transform)} is a directional light without shadows");
+                    continue;
+                }
+
+                Vector3 at = light.transform.position;
+                int home = -1;
+                for (int i = 0; i < rooms.Count && home < 0; i++)
+                    if (!rooms[i].outside && rooms[i].box.Contains(at)) home = i;
+
+                foreach (Vector3 p in LitSamples(light))
+                {
+                    string leak = null;
+                    if (home >= 0)
+                    {
+                        Bounds allowed = rooms[home].box;
+                        allowed.Expand(2f * RoomMargin);
+                        if (!allowed.Contains(p)) leak = $"outside {rooms[home].name} plus {RoomMargin} m";
+                    }
+                    else
+                        foreach (var room in rooms)
+                        {
+                            if (room.outside) continue;
+                            Bounds inner = room.box;
+                            inner.Expand(-2f * RoomMargin);
+                            if (inner.Contains(p)) { leak = "inside " + room.name; break; }
+                        }
+
+                    if (leak == null) continue;
+                    problems.Add($"Leak: {PathOf(light.transform)} has no shadows and reaches {p.ToString("F2")}, {leak}");
+                    break;
+                }
+            }
+
+            Transform doors = level.Find("Doors");
+            Transform frames = level.Find("Lighting/Door Frames");
+            if (doors != null)
+                foreach (Door door in doors.GetComponentsInChildren<Door>(true))
+                {
+                    string missing = FrameProblem(door, frames != null ? frames.Find(door.name) : null);
+                    if (missing != null) problems.Add($"Leak: {door.name}: {missing}");
+                }
+
+            Transform seals = level.Find("Lighting/Seals");
+            var sealBounds = new List<Bounds>();
+            if (seals != null)
+                foreach (MeshRenderer seal in seals.GetComponentsInChildren<MeshRenderer>(true))
+                    if (seal.shadowCastingMode != ShadowCastingMode.Off) sealBounds.Add(seal.bounds);
+            foreach (BoxCollider piece in Structure(level))
+            {
+                Bounds need = SealBounds(piece.bounds);
+                need.Expand(-0.002f);
+                bool covered = false;
+                foreach (Bounds b in sealBounds)
+                    if (b.Contains(need.min) && b.Contains(need.max)) { covered = true; break; }
+                if (!covered) problems.Add($"Leak: {PathOf(piece.transform)} has no shadow seal overlapping its junctions by {SealOverlap * 1000f:0} mm");
+            }
+
+            return problems;
+        }
+
+        static bool IsBaked(Light light) => light.lightmapBakeType == LightmapBakeType.Baked;
+
+        // A door's frame: three stops against the same face of the closed leaf, each overlapping its edge by 15 mm or more.
+        public static string FrameProblem(Door door, Transform frame)
+        {
+            if (frame == null) return "no frame";
+            Bounds leaf = LeafLocal(door);
+            foreach (string stop in new[] { "Stop Hinge", "Stop Latch", "Stop Head" })
+            {
+                Transform piece = frame.Find(stop);
+                MeshRenderer renderer = piece != null ? piece.GetComponent<MeshRenderer>() : null;
+                if (renderer == null || renderer.shadowCastingMode == ShadowCastingMode.Off) return "no " + stop.ToLowerInvariant();
+                Bounds s = ToLocal(door.transform, renderer.bounds);
+                bool againstFace = Mathf.Abs(s.min.z - leaf.max.z) < 0.002f || Mathf.Abs(s.max.z - leaf.min.z) < 0.002f;
+                float overlap = stop == "Stop Head"
+                    ? Mathf.Min(s.max.y, leaf.max.y) - Mathf.Max(s.min.y, leaf.min.y)
+                    : Mathf.Min(s.max.x, leaf.max.x) - Mathf.Max(s.min.x, leaf.min.x);
+                if (!againstFace || overlap < StopOverlap - 0.0005f)
+                    return $"{stop.ToLowerInvariant()} overlaps the leaf by {overlap * 1000f:0} mm";
+            }
+
+            return null;
+        }
+
+        static Bounds ToLocal(Transform space, Bounds world)
+        {
+            Vector3 a = space.InverseTransformPoint(world.min), b = space.InverseTransformPoint(world.max);
+            var local = new Bounds();
+            local.SetMinMax(Vector3.Min(a, b), Vector3.Max(a, b));
+            return local;
+        }
+
+        // Points on the boundary of what a light reaches: the range sphere of a point light; the apex and a grid of
+        // directions inside the cone at full range for a spot.
+        static IEnumerable<Vector3> LitSamples(Light light)
+        {
+            Vector3 at = light.transform.position;
+            if (light.type == LightType.Point)
+            {
+                for (int x = -1; x <= 1; x++)
+                for (int y = -1; y <= 1; y++)
+                for (int z = -1; z <= 1; z++)
+                    if (x != 0 || y != 0 || z != 0) yield return at + V(x, y, z).normalized * light.range;
+                yield break;
+            }
+
+            if (light.type != LightType.Spot) yield break;
+            yield return at;
+            Quaternion rotation = light.transform.rotation;
+            float half = light.spotAngle * 0.5f;
+            for (int ring = 0; ring <= 6; ring++)
+            {
+                float polar = half * ring / 6f;
+                int steps = ring == 0 ? 1 : 24;
+                for (int i = 0; i < steps; i++)
+                {
+                    Vector3 direction = Quaternion.AngleAxis(i * 360f / steps, Vector3.forward) * (Quaternion.AngleAxis(polar, Vector3.right) * Vector3.forward);
+                    yield return at + rotation * direction * light.range;
+                }
+            }
+        }
+
+        // An interior room's box: its walls' centre lines, floor to ceiling.
+        public static Bounds RoomBox(RoomVolume room)
+        {
+            float floor = room.bounds.min.y + 0.05f;
+            float top = floor < -1f ? -0.2f : 3f;
+            var box = new Bounds();
+            box.SetMinMax(V(room.bounds.min.x, floor, room.bounds.min.z), V(room.bounds.max.x, top, room.bounds.max.z));
+            return box;
+        }
+
+        static string PathOf(Transform t) => t.parent == null ? t.name : PathOf(t.parent) + "/" + t.name;
+        // ---- Bake (after the scene is saved) ----
+
+        public static void AfterSave(UnityEngine.SceneManagement.Scene scene, List<string> problems)
+        {
+            var watch = Stopwatch.StartNew();
+            var found = new List<string>();
+            try
+            {
+                Bake(scene, found);
+            }
+            catch (Exception e)
+            {
+                found.Add("Lighting bake failed: " + e);
+            }
+
+            Debug.Log($"[DryRun] Lighting bake: {watch.Elapsed.TotalSeconds:F1} s, {found.Count} problems.");
+            if (found.Count == 0) return;
+            problems.AddRange(found);
+            foreach (string line in found) Debug.LogError("[DryRun] " + line);
+            Directory.CreateDirectory("Builds");
+            File.AppendAllLines("Builds/audit.txt", found);
+            throw new InvalidOperationException("Jeweller lighting problems:\n" + string.Join("\n", found));
+        }
+
+        static void Bake(UnityEngine.SceneManagement.Scene scene, List<string> problems)
+        {
+            GameObject level = GameObject.Find("Level");
+            PhaseLighting phase = level.GetComponentInChildren<PhaseLighting>(true);
+            Transform bakedNight = level.transform.Find("Lighting/Baked/Night");
+            Transform bakedDay = level.transform.Find("Lighting/Baked/Day");
+
+            var settings = AssetDatabase.LoadAssetAtPath<LightingSettings>(LightingSettingsPath);
+            if (settings == null)
+            {
+                settings = new LightingSettings { name = "Jeweller" };
+                AssetDatabase.CreateAsset(settings, LightingSettingsPath);
+            }
+
+            settings.bakedGI = true;
+            settings.realtimeGI = false;
+            settings.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU;
+            settings.mixedBakeMode = MixedLightingMode.IndirectOnly;
+            settings.ao = false;
+            EditorUtility.SetDirty(settings);
+            Lightmapping.lightingSettings = settings;
+
+            var set = AssetDatabase.LoadAssetAtPath<ProbeVolumeBakingSet>(BakingSetPath);
+            if (set == null)
+            {
+                set = ScriptableObject.CreateInstance<ProbeVolumeBakingSet>();
+                set.name = "Jeweller APV";
+                AssetDatabase.CreateAsset(set, BakingSetPath);
+            }
+
+            set.minDistanceBetweenProbes = 0.5f;
+            set.simplificationLevels = 2;
+            string sceneGuid = AssetDatabase.AssetPathToGUID(scene.path);
+            set.TryAddScene(sceneGuid);
+            MethodInfo owner = typeof(ProbeVolumeBakingSet).GetMethod("GetBakingSetForScene", BindingFlags.Static | BindingFlags.NonPublic,
+                null, new[] { typeof(string) }, null);
+            var current = owner != null ? owner.Invoke(null, new object[] { sceneGuid }) as ProbeVolumeBakingSet : set;
+            if (current != set)
+            {
+                problems.Add($"Lighting bake: the scene belongs to the baking set {AssetDatabase.GetAssetPath(current)}, not {BakingSetPath}");
+                return;
+            }
+            set.TryAddScenario(PhaseLighting.NightScenario);
+            set.TryAddScenario(PhaseLighting.DayScenario);
+            foreach (string other in new List<string>(set.lightingScenarios))
+                if (other != PhaseLighting.NightScenario && other != PhaseLighting.DayScenario) set.RemoveScenario(other);
+            EditorUtility.SetDirty(set);
+            AssetDatabase.SaveAssets();
+            ProbeReferenceVolume.instance.SetActiveBakingSet(set);
+            EditorSceneManager.SaveScene(scene);
+
+            int count = phase.reflectionProbes.Length;
+            var dayTextures = new Texture[count];
+            var nightTextures = new Texture[count];
+            foreach (bool day in new[] { false, true })
+            {
+                string scenario = day ? PhaseLighting.DayScenario : PhaseLighting.NightScenario;
+                var watch = Stopwatch.StartNew();
+                phase.ApplyLights(day);
+                SetEnabled(bakedNight, !day);
+                SetEnabled(bakedDay, day);
+                SetScenario(set, scenario);
+                FreezePlacement(set, day);   // the second scenario keeps the first one's probe positions (data stay compatible)
+                if (!Lightmapping.Bake()) problems.Add($"Lighting bake: the {scenario} probe bake did not complete");
+                if (!set.HasBakedData(scenario)) problems.Add($"Lighting bake: the {scenario} scenario has no probe data after its bake");
+
+                Texture[] textures = day ? dayTextures : nightTextures;
+                for (int i = 0; i < count; i++)
+                {
+                    ReflectionProbe probe = phase.reflectionProbes[i];
+                    string path = $"{Generated}/{probe.name} {scenario}.exr";
+                    if (!Lightmapping.BakeReflectionProbe(probe, path)) problems.Add($"Lighting bake: {probe.name} ({scenario}) did not bake");
+                    AssetDatabase.ImportAsset(path);
+                    textures[i] = AssetDatabase.LoadAssetAtPath<Texture>(path);
+                }
+
+                Debug.Log($"[DryRun] Lighting bake: {scenario} probes and {count} reflection probes in {watch.Elapsed.TotalSeconds:F1} s.");
+            }
+
+            // The scene is saved in its night state. Baked-only lights are off (the probes carry them) and drop their
+            // shadow flag, so nothing counts them as real-time shadow casters.
+            FreezePlacement(set, false);
+            phase.dayReflections = dayTextures;
+            phase.nightReflections = nightTextures;
+            phase.ApplyLights(false);
+            SetScenario(set, PhaseLighting.NightScenario);
+            phase.ApplyProbes(false);
+            SetEnabled(bakedNight, false);
+            SetEnabled(bakedDay, false);
+            foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsInactive.Include))
+                if (light.gameObject.scene == scene && IsBaked(light)) light.shadows = LightShadows.None;
+            if (!set.HasBakedData(PhaseLighting.DayScenario) || !set.HasBakedData(PhaseLighting.NightScenario))
+                problems.Add("Lighting bake: the Day and Night probe data are not both present at the end of the bake");
+            EditorUtility.SetDirty(set);
+            EditorUtility.SetDirty(phase);
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        static void FreezePlacement(ProbeVolumeBakingSet set, bool freeze)
+        {
+            FieldInfo field = typeof(ProbeVolumeBakingSet).GetField("freezePlacement", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (field != null) field.SetValue(set, freeze);
+            Type driver = Type.GetType("UnityEngine.Rendering.AdaptiveProbeVolumes, Unity.RenderPipelines.Core.Editor");
+            FieldInfo flag = driver?.GetField("isFreezingPlacement", BindingFlags.Static | BindingFlags.NonPublic);
+            if (flag != null) flag.SetValue(null, freeze);
+            else if (freeze) Debug.LogWarning("[DryRun] Lighting bake: cannot freeze probe placement (AdaptiveProbeVolumes.isFreezingPlacement not found)");
+        }
+
+        static void SetEnabled(Transform group, bool on)
+        {
+            foreach (Light light in group.GetComponentsInChildren<Light>(true)) light.enabled = on;
+        }
+
+        // The baking set's own switch, quiet about a scenario that has no data yet; the public setter otherwise.
+        static void SetScenario(ProbeVolumeBakingSet set, string scenario)
+        {
+            MethodInfo quiet = typeof(ProbeVolumeBakingSet).GetMethod("SetActiveScenario", BindingFlags.Instance | BindingFlags.NonPublic,
+                null, new[] { typeof(string), typeof(bool) }, null);
+            if (quiet != null) quiet.Invoke(set, new object[] { scenario, false });
+            else ProbeReferenceVolume.instance.lightingScenario = scenario;
+        }
+        // ---- Fittings ----
+
+        sealed class Fittings
+        {
+            public Material housing, warm, cool, display, green, red, amber, orange, dark, cone;
+
+            public static Fittings Load() => new Fittings
+            {
+                housing = Mat("Prop", new Color(0.44f, 0.5f, 0.46f)),
+                warm = Emissive("Fitting Warm", Hex("#FFF1DC"), 4f),
+                cool = Emissive("Fitting Batten", Hex("#F4F7FF"), 3f),
+                display = Emissive("Fitting Display", Hex("#FFF6E8"), 3f),
+                green = Emissive("Exit Green", Hex("#3DDC84"), 4f),
+                red = Emissive("LED Red", Hex("#FF3B2F"), 5f),
+                amber = Emissive("LED Amber", Hex("#FFB000"), 5f),
+                orange = Emissive("Strobe Orange", Hex("#FF6A00"), 6f),
+                dark = Emissive("Fitting Off", new Color(0.16f, 0.16f, 0.16f), 0f),
+                cone = ConeMaterial(),
+            };
+        }
+
+        static Material Emissive(string name, Color colour, float strength)
+        {
+            string path = $"{Generated}/M_{name.Replace(' ', '_')}.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+
+            material.SetColor("_BaseColor", colour);
+            material.SetFloat("_Smoothness", 0.5f);
+            material.SetFloat("_Metallic", 0f);
+            if (strength > 0f)
+            {
+                material.EnableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", colour.linear * strength);
+            }
+            else
+            {
+                material.DisableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", Color.black);
+            }
+
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        static Material ConeMaterial()
+        {
+            string path = Generated + "/M_BeamCone.mat";
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(ConeShaderPath);
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+
+            material.shader = shader;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        // ---- Helpers ----
+
+        static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out Color c) ? c : Color.magenta;
+
+        static GameObject Emitter(string name, Transform parent, Vector3 min, Vector3 max, Material material)
+        {
+            GameObject box = Box(name, parent, min, max, material, false);
+            box.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            return box;
+        }
+
+        static Light Spot(string name, Transform parent, Vector3 at, Quaternion rotation, float angle, float range, float intensity,
+            Color colour, LightShadows shadows, LightmapBakeType bake)
+        {
+            var light = new GameObject(name).AddComponent<Light>();
+            light.transform.SetParent(parent, false);
+            light.transform.SetPositionAndRotation(at, rotation);
+            light.type = LightType.Spot;
+            light.spotAngle = angle;
+            light.innerSpotAngle = angle * 0.7f;
+            light.range = range;
+            light.intensity = intensity;
+            light.color = colour;
+            light.shadows = shadows;
+            light.shadowBias = 0.02f;
+            light.shadowNormalBias = 0.3f;
+            light.lightmapBakeType = bake;
+            return light;
+        }
+
+        static Light Point(string name, Transform parent, Vector3 at, float range, float intensity, Color colour)
+        {
+            var light = new GameObject(name).AddComponent<Light>();
+            light.transform.SetParent(parent, false);
+            light.transform.position = at;
+            light.type = LightType.Point;
+            light.range = range;
+            light.intensity = intensity;
+            light.color = colour;
+            light.shadows = LightShadows.None;
+            light.lightmapBakeType = LightmapBakeType.Mixed;
+            return light;
+        }
+
+        static void ExitSign(string name, Transform parent, Vector3 min, Vector3 max, Vector3 light, Fittings fit)
+        {
+            GameObject sign = Emitter(name, parent, min, max, fit.green);
+            Light glow = Point(name + " Light", parent, light, 0.6f, ExitSignLight, Hex("#3DDC84"));
+            AddPractical(sign, Practical.Kind.ExitSign, fit.green, fit.green, new[] { glow }, new[] { sign.GetComponent<Renderer>() }, true, true);
+        }
+
+        static void Led(string name, Transform parent, Vector3 min, Vector3 max, Practical.Kind kind, Material on, Fittings fit)
+        {
+            GameObject led = Emitter(name, parent, min, max, on);
+            AddPractical(led, kind, on, fit.dark, new Light[0], new[] { led.GetComponent<Renderer>() }, true, true);
+        }
+
+        static void AddPractical(GameObject on, Practical.Kind kind, Material lit, Material dark, Light[] lights, Renderer[] emitters,
+            bool day, bool night)
+        {
+            var practical = on.AddComponent<Practical>();
+            practical.kind = kind;
+            practical.onMaterial = lit;
+            practical.offMaterial = dark;
+            practical.lights = lights;
+            practical.emitters = emitters;
+            practical.day = day;
+            practical.night = night;
+        }
     }
 }
