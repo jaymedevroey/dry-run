@@ -209,17 +209,19 @@ namespace DryRun.EditorTools
         // area inside), tuned against ART_BIBLE 5.1.
         public static readonly Dictionary<string, (float night, float day)> FillTable = new Dictionary<string, (float, float)>
         {
-            { "Showroom", (0.8f, 0f) }, { "Consultation", (0.75f, 0f) }, { "Office", (0.31f, 0f) }, { "Staff Room", (0.45f, 0f) },
-            { "Corridor", (0.6f, 0f) }, { "Workshop", (1.0f, 0f) }, { "Stairwell", (0.55f, 0f) }, { "Stockroom", (0.48f, 0.9f) },
-            { "Strong Room", (0.8f, 1.5f) }, { "Basement Stairs", (0.035f, 0.07f) }, { "Storage", (1.05f, 2.5f) }, { "Utility", (0.72f, 1.7f) },
+            { "Showroom", (0.8f, 0f) }, { "Consultation", (0.75f, 0f) }, { "Office", (0.42f, 0f) }, { "Staff Room", (0.6f, 0f) },
+            { "Corridor", (0.9f, 0f) }, { "Workshop", (1.0f, 0f) }, { "Stairwell", (0.6f, 0f) }, { "Stockroom", (0.55f, 1.2f) },
+            { "Strong Room", (0.8f, 1.2f) }, { "Basement Stairs", (0.06f, 0.13f) }, { "Storage", (1.25f, 2.5f) }, { "Utility", (0.85f, 1.7f) },
         };
 
-        static readonly (string name, Vector3 at, float range, float night, float day)[] OutsideFills =
+        // Outside: the strength of a place is shared by `count` fills spaced evenly from `from` to `to`, so a long, narrow
+        // passage is lit along its length instead of from one hot spot between its walls.
+        static readonly (string name, Vector3 from, Vector3 to, int count, float range, float night, float day)[] OutsideFills =
         {
-            ("Street", V(5f, 2.8f, -4f), 14f, 9f, 5.5f),
-            ("Side Passage", V(10.8f, 2.6f, 7f), 9f, 8f, 4.5f),
-            ("Alley", V(5f, 2.8f, 16.2f), 14f, 24f, 12f),
-            ("Roof", V(5f, 6.5f, 7f), 10f, 6.5f, 0f),
+            ("Street", V(5f, 2.8f, -4f), V(5f, 2.8f, -4f), 1, 14f, 3f, 0.3f),
+            ("Side Passage", V(10.8f, 4f, 1.5f), V(10.8f, 4f, 12.5f), 3, 8f, 23f, 11f),
+            ("Alley", V(-2f, 4f, 16.2f), V(14f, 4f, 16.2f), 3, 10f, 46f, 17f),
+            ("Roof", V(5f, 6.5f, 7f), V(5f, 6.5f, 7f), 1, 10f, 60f, 5f),
         };
 
         public static float OutsideNightFill = 4f, OutsideDayFill = 16f;
@@ -240,8 +242,13 @@ namespace DryRun.EditorTools
 
             foreach (var row in OutsideFills)
             {
-                Fill("Sky " + row.name, night, row.at, row.range, OutsideNightFill * row.night, Hex("#6E86B8"));
-                if (row.day > 0f) Fill("Sky " + row.name, day, row.at, row.range, OutsideDayFill * row.day, Hex("#DDE3EA"));
+                for (int i = 0; i < row.count; i++)
+                {
+                    Vector3 at = row.count == 1 ? row.from : Vector3.Lerp(row.from, row.to, i / (row.count - 1f));
+                    string name = "Sky " + row.name + (row.count == 1 ? "" : " " + (i + 1));
+                    Fill(name, night, at, row.range, OutsideNightFill * row.night / row.count, Hex("#6E86B8"));
+                    if (row.day > 0f) Fill(name, day, at, row.range, OutsideDayFill * row.day / row.count, Hex("#DDE3EA"));
+                }
             }
         }
 
@@ -742,6 +749,11 @@ namespace DryRun.EditorTools
             settings.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU;
             settings.mixedBakeMode = MixedLightingMode.IndirectOnly;
             settings.ao = false;
+            // Probe-only bake: more samples than the defaults (32 direct, 512 indirect, 256 environment) cost seconds and
+            // keep the bake noise between two rebuilds well inside the exposure bands (ART_BIBLE 5.1).
+            settings.directSampleCount = 128;
+            settings.indirectSampleCount = 1024;
+            settings.environmentSampleCount = 512;
             EditorUtility.SetDirty(settings);
             Lightmapping.lightingSettings = settings;
 
@@ -851,6 +863,73 @@ namespace DryRun.EditorTools
             if (ProbeReferenceVolume.instance.lightingScenario != scenario)
                 Debug.LogWarning($"[DryRun] Lighting bake: the probes are on {ProbeReferenceVolume.instance.lightingScenario}, not {scenario}");
         }
+        // ---- Albedo measurement (before re-keying any light, lesson 7) ----
+
+        // ART_BIBLE 3.2, sRGB, per generated surface class.
+        static readonly (string surface, string lo, string hi)[] AlbedoTargets =
+        {
+            ("PlasterFront", "#D8D2C6", "#E6E1D6"), ("PlasterBack", "#BFBAB0", "#CFCAC0"), ("CeilingTile", "#D9D9D4", "#D9D9D4"),
+            ("Terrazzo", "#B9B3A8", "#B9B3A8"), ("Vinyl", "#6F7470", "#857F75"), ("Concrete", "#8C8A86", "#9E9B95"),
+            ("Veneer", "#6B4A32", "#8A6345"), ("SteelPainted", "#3B3F44", "#5A5F66"), ("Stainless", "#B8BBBE", "#B8BBBE"),
+            ("Brick", "#7E4A3A", "#9A5E4A"), ("Asphalt", "#3A3A3C", "#4A4A4C"), ("Paving", "#8E8B85", "#A19D96"),
+            ("Fabric", "#2E3A4A", "#2E3A4A"),
+        };
+
+        // Dry Run > measure: every art material's mean albedo as rendered (its base map's mean times its base colour),
+        // in sRGB and as linear luminance, against its class's ART_BIBLE 3.2 range. Written to Builds/albedo.txt.
+        public static void MeasureAlbedo()
+        {
+            var lines = new List<string> { "material\tsurface\tmean sRGB\tlinear luminance\ttarget\tinside (+-5%)" };
+            foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { Root + "/Materials/Art" }))
+            {
+                var material = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
+                if (material == null || !material.HasProperty("_BaseColor")) continue;
+                Color tint = material.GetColor("_BaseColor").linear;
+                Texture map = material.GetTexture("_BaseMap");
+                Color mean = Color.white;
+                string surface = "-";
+                if (map != null)
+                {
+                    string file = AssetDatabase.GetAssetPath(map);
+                    surface = map.name.StartsWith("TG_") ? map.name.Substring(3).Replace("_BC", "") : map.name;
+                    var image = new Texture2D(2, 2);
+                    image.LoadImage(File.ReadAllBytes(file));
+                    double r = 0, g = 0, b = 0;
+                    Color32[] px = image.GetPixels32();
+                    foreach (Color32 p in px)
+                    {
+                        r += Mathf.GammaToLinearSpace(p.r / 255f);
+                        g += Mathf.GammaToLinearSpace(p.g / 255f);
+                        b += Mathf.GammaToLinearSpace(p.b / 255f);
+                    }
+
+                    mean = new Color((float)(r / px.Length), (float)(g / px.Length), (float)(b / px.Length));
+                    Object.DestroyImmediate(image);
+                }
+
+                Color linear = new Color(mean.r * tint.r, mean.g * tint.g, mean.b * tint.b);
+                Color srgb = linear.gamma;
+                float luminance = 0.2126f * linear.r + 0.7152f * linear.g + 0.0722f * linear.b;
+                string target = "-", inside = "-";
+                foreach (var row in AlbedoTargets)
+                {
+                    if (row.surface != surface || material.GetColor("_BaseColor") != Color.white) continue;
+                    Color lo = Hex(row.lo), hi = Hex(row.hi);
+                    bool ok = true;
+                    for (int c = 0; c < 3; c++)
+                        ok &= srgb[c] >= Mathf.Min(lo[c], hi[c]) - 0.05f && srgb[c] <= Mathf.Max(lo[c], hi[c]) + 0.05f;
+                    target = row.lo + ".." + row.hi;
+                    inside = ok ? "yes" : "NO";
+                }
+
+                lines.Add($"{material.name}\t{surface}\t#{ColorUtility.ToHtmlStringRGB(srgb)}\t{luminance:F3}\t{target}\t{inside}");
+            }
+
+            Directory.CreateDirectory("Builds");
+            File.WriteAllLines("Builds/albedo.txt", lines);
+            Debug.Log("[DryRun] Albedo:\n" + string.Join("\n", lines));
+        }
+
         // ---- Fittings ----
 
         sealed class Fittings
@@ -912,7 +991,9 @@ namespace DryRun.EditorTools
                 AssetDatabase.CreateAsset(material, path);
             }
 
+            // Shared by every cone: the cone's own colour is in its mesh (BeamCone), the material stays white.
             material.shader = shader;
+            material.SetColor("_BaseColor", Color.white);
             EditorUtility.SetDirty(material);
             return material;
         }
