@@ -234,7 +234,7 @@ namespace DryRun.Player
             if (stride < 1.6f) return;
             stride = 0f;
             float baseRadius = IsCrouching ? 0f : sprinting ? 9f : 3.5f;
-            Noise.Emit(transform.position, baseRadius + bonus);
+            Noise.Emit(new NoiseEvent(transform.position, baseRadius + bonus, NoiseSource.Footstep, this, true));
         }
 
         void UpdateEye()

@@ -63,7 +63,7 @@ namespace DryRun.Heist
             Collider body = Body;
             Vector3 centre = body != null ? body.bounds.center : transform.position;
             if (body != null) body.enabled = false;
-            Noise.Emit(centre, noiseRadius);
+            Noise.Emit(new NoiseEvent(centre, noiseRadius, NoiseSource.Glass, this, true));
             Smashed?.Invoke(this);
         }
     }
