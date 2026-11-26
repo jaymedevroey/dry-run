@@ -576,6 +576,39 @@ Controls (each a test of its own): the same night without the day visit cannot s
 alarm; with the rota's records taken out of the intel the run aborts before it goes in; with the guard's dwell cut from
 3 s to 2 s (day and night) the run aborts when the corridor window before the back door closes.
 
+Measured again on the level with one-way doors (M6 doors, 26-11-2026, `PreparedRunTests`): outcome Clean, take 55,000, no
+alarm of either kind, guard's meter 0.02 at most, cameras 0.51 at most (corridor 0.51, strong room 0.49, showroom 0.51).
+Every blind run is as in the first table (best live 1,500, 2.7%; guard off duty 19,000 at most). The doors moved the
+route as follows; the guard and the cameras did not move it.
+
+| What | M4 gate (doors swing away) | One-way doors | Cause |
+| --- | --- | --- | --- |
+| Guard's lap, dwell | 45.76 s, 3.38 s | 45.58 s, 3.38 s | The staff door, pulled on his way up, +0.10 s; the workshop door, pulled on his way out, +0.02 s; the office door, pulled from the edge of its sweep as he walks up and not at 1.1 m, -0.24 s; his stop at the north end of the corridor -0.06 s |
+| Stay on the shop floor | 14.30 s | 14.25 s | The lap |
+| Cameras | 9.00 s, 55 deg, 9 m | The same | Open leaves never block sight, shut ones always do |
+| Cash box and back door, without a wait | 10.72 s | 11.68 s as first refitted; 11.16 s re-planned | The workshop door is pulled from inside the workshop (stand 0.4 m further back), the office door from the corridor (0.4 m past it and back; now from across the corridor), the back door from the corridor (+0.2 s) |
+| Front door: open, camera read, beside the doorway | 2.64 s | 3.60 s as first refitted; 2.58 s re-planned | It opens into the street: he walked into its sweep and stepped back out. Now he walks up to its pull stand and waits in the shadow of the pier (5.55, -0.6) |
+| Time left for the window piece when he stands beside the doorway | 8.94 s | 6.33 s as first refitted | The sum of the above (2.0 s) and a cash box hop that set off 0.5 s later; the showroom camera has no gap that short at every phase, and the lap was picked without it |
+| Strong room door | 0.9 s to the first sight of its camera | 5.1 s as first refitted; 1.6 s re-planned | Pulled from the stockroom: the pull stand beside its latch is 5 cm off the walkable floor and he pushed at the wall for 4 s |
+| Day: out by the back door | 12.68 s | 13.70 s as first refitted; 13.06 s re-planned | Pulled from the corridor: he walked into its sweep and stepped back out, and the warning's clock ran to its last 2.5 s |
+
+How route A is planned now (the bot, not the level, changed). He reads the showroom camera's phase through the shop
+window while he times the guard (the sweep is known from the day). In the stockroom he picks the lap in which all three
+camera crossings of the last lap fit: the cash box, the back door, and the window piece before the cash box is missed,
+with the walk round the side as he timed it on the way in. A door he will have opened counts as open in the plan (planned
+with the front door shut, the window piece had a gap that was gone once the door stood open). He walks up to the pull stand
+of a door that opens towards him, the one that makes the shorter walk, and lets the leaf move him when he stops a step short.
+
+| Run (guard's dwell) | Lap picked, spare by the plan | Cash box taken | Front door | Drove off | Before the cash box is missed |
+| --- | --- | --- | --- | --- | --- |
+| Route A (3.00 s) | Lap 0, 2.27 s | 229.8 s | 243.1 s | 256.5 s | 4.37 s |
+| 2.97 s (lap 45.34 s) | Lap 2 after 91 s in the stockroom, 1.55 s | 319.5 s | 333.9 s | 346.5 s | 3.65 s |
+| 3.03 s (lap 45.70 s) | Lap 2 after 94 s, 0.83 s (the best of six, under the 1 s he wants) | 324.6 s | 339.0 s | 348.5 s | 4.51 s |
+| Dwell 2 s (control) | No lap in six | | | Aborts in the stockroom with 52,000 on him and no alarm | |
+
+Recovery probe 3 (stockroom forced, out by the break-glass) now ends "got away empty, 0" (was hot, 4,000): the guard is
+making him out before he has the watch box. Cause not measured. The other four probes are as in the table above.
+
 ## 14. Vertical slice (M6)
 
 Proposal for M6, designed in M6.01 (#69) and the design halves of M6.04, M6.08, M6.09, M6.10 and M6.12 (#72, #76, #77,
@@ -704,3 +737,6 @@ does not render the world behind the opaque board.
 | 28 | Doors open one way, against their stops: pushed from the stop side, pulled from the other; whoever pulls stands clear of the leaf (NPCs step back, the player is moved back by the leaf) | Doors that swing away from whoever opens them (no real door with stops does; the leaf runs through its own frame) |
 | 29 | The staff room door opens into the staff room, hinged at its north end | Into the corridor (it met the open back door, batch 02 review); hinged at the south end into the staff room (the leaf sweeps the kitchen counter) |
 | 30 | Alarm contacts, maglocks and the keypad sit where the installed hardware is: contacts on the frame beside their magnets, the magnet under the head on the secure (push) side; the maglock is read from its approach side at the armature's bolt caps | Boxes where the old level put them (on the wall face 75 to 105 mm from the leaf, beyond a reed switch's reach; a magnet on the approach side, where no armature can reach) |
+| 31 | The office door keeps opening into the corridor and the front door into the street, as the door schedule and the frame stops hang them; route A is planned round them (13.14) | Rehanging the office door into the office to give route A its old corridor stops back (real practice for a door on an escape corridor, and worth a ticket of its own: it needs the frame, the reader and the sign refitted on the art side) |
+| 32 | A prepared player picks the lap for the last two pieces with the showroom camera in it, read through the shop window from the pavement where he times the guard; waiting for that lap in the stockroom took 2 to 184 s in the measured runs | Picking the lap on the corridor alone and finding out at the front door (the cash box is already gone from the office by then); a longer margin by moving the cash box off his round |
+| 33 | Finding, not decided: pulling costs the player a step and the reach of an open leaf. A door that opens towards him moves him back out of its sweep; to shut it behind him from the far side he has to aim at a leaf standing open in the room he came from. Recovery probe 3 lost its 4,000 on the refitted level (13.14) | Leaves that close on a key press from anywhere in the doorway; self-closing secure doors (real practice for a maglocked door, and it would shut the stockroom behind him) |

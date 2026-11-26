@@ -121,6 +121,15 @@ namespace DryRun.Tests
         List<Stop> Padded(IEnumerable<Stop> stops, bool crouching) =>
             stops.Select(s => s.act != null ? new Stop(s.at, s.hold + actExtra[crouching ? 0 : 1], s.act) : s).ToList();
 
+        // The pace a load leaves him (GDD 8: a bag takes 12%; the HUD shows it), for a piece he does not carry yet.
+        static float PaceAt(float load) => Mathf.Max(0.4f, 1f - 0.12f * load);
+
+        // A hop whose acts take that much longer or shorter than he has timed acts to take: a plan made minutes ahead
+        // has to hold either way (the showcase is opened once a night; nothing times it beforehand).
+        static readonly float[] ActSlack = { 0f, -0.15f, 0.15f };
+        static Stop[] Held(Stop[] stops, float longer) =>
+            stops.Select(s => s.act != null ? new Stop(s.at, Mathf.Max(0f, s.hold + longer), s.act) : s).ToArray();
+
         // How long a hop takes him without any wait, by the plan: the NavMesh path at his pace and the measured acts.
         float HopTime(Vector3 from, IList<Stop> stops, bool crouching)
         {
@@ -151,8 +160,9 @@ namespace DryRun.Tests
         IEnumerator Open(Door door)
         {
             // A door that opens towards him (batch 02: one way, against its stops) is pulled from clear of the leaf.
-            // Where no clear stand is in reach (the stairwell landing), he pulls where he is and the leaf moves him back.
-            if (!door.IsOpen && door.OpensTowards(Bot.Player.transform.position) && InSweep(door, Bot.Player.transform.position) &&
+            // Where no clear stand is in reach (the stairwell landing), or he is a shuffle inside the sweep (he stopped
+            // a step short of his stand), he pulls where he is and the leaf moves him back, as it does any player.
+            if (!door.IsOpen && door.OpensTowards(Bot.Player.transform.position) && InSweep(door, Bot.Player.transform.position, 0.2f) &&
                 PullStand(door, Bot.Player.transform.position) is Vector3 stand && PatrolModel.Flat(stand, Bot.Player.transform.position) < 1.5f)
                 yield return StepTo(stand, Bot.Player.IsCrouching);
 
@@ -173,28 +183,40 @@ namespace DryRun.Tests
 
         const float BodyClear = 0.4f;   // the player's radius and a margin
 
-        static bool InSweep(Door door, Vector3 at)
+        static bool InSweep(Door door, Vector3 at, float shuffle = 0f)
         {
             Vector3 p = door.transform.InverseTransformPoint(at);
-            return p.z < BodyClear && p.x > -BodyClear && new Vector2(p.x, p.z).magnitude < door.LeafReach + BodyClear;
+            return p.z < BodyClear && p.x > -BodyClear && new Vector2(p.x, p.z).magnitude < door.LeafReach + BodyClear - shuffle;
         }
 
         // Where a player stands to pull a door: the nearest floor clear of the leaf's sweep, beside the latch or straight
-        // back from the doorway; null where neither is on the floor.
-        static Vector3? PullStand(Door door, Vector3 from)
+        // back from the doorway; null where neither is on the floor. `throughIt`: the stand that makes the shorter walk
+        // from where he is to the doorway (a door he walks up to), not the nearest (a door he already stands at).
+        // The stand is the walkable point itself: a point 5 cm off the walkable floor is one his body cannot reach, and
+        // stepping to it cost him 4 s against the strong room wall (measured 26-11-2026).
+        static Vector3? PullStand(Door door, Vector3 from, bool throughIt = false)
         {
             float r = door.LeafReach + BodyClear + 0.05f;
             Vector3? best = null;
+            float bestWalk = float.MaxValue;
             foreach (Vector3 local in new[] { new Vector3(r, 0f, -0.35f), new Vector3(0.6f, 0f, -Mathf.Sqrt(r * r - 0.36f)) })
             {
                 Vector3 at = door.transform.TransformPoint(local);
                 if (!NavMesh.SamplePosition(at, out NavMeshHit hit, 0.15f, NavMesh.AllAreas) || PatrolModel.Flat(hit.position, at) >= 0.1f) continue;
-                var stand = new Vector3(at.x, hit.position.y + 0.03f, at.z);
-                if (best == null || PatrolModel.Flat(stand, from) < PatrolModel.Flat(best.Value, from)) best = stand;
+                var stand = new Vector3(hit.position.x, hit.position.y + 0.03f, hit.position.z);
+                float walk = PatrolModel.Flat(stand, from) + (throughIt ? PatrolModel.Flat(stand, door.DoorwayCenter) : 0f);
+                if (walk >= bestWalk) continue;
+                best = stand;
+                bestWalk = walk;
             }
 
             return best;
         }
+
+        // Where he walks to for a door on his way: its pull stand where it opens towards him (he does not walk into
+        // the leaf's sweep and step back out of it), otherwise the stand the route names.
+        Vector3 StandAt(Door door, Vector3 otherwise) =>
+            !door.IsOpen && door.OpensTowards(otherwise) && PullStand(door, Bot.Player.transform.position, true) is Vector3 stand ? stand : otherwise;
 
         IEnumerator Shut(Door door)
         {
@@ -410,7 +432,7 @@ namespace DryRun.Tests
             HopPlan plan = PlanHop(models, from, stops, Now, latest, meter0, Senses.Load);
             if (!plan.Ok)
             {
-                Abort($"{label}: no gap in the sweep of {camera} before t={F(latest)} (lowest expected meter: crouched {F(plan.BestCrouched)}, on foot {F(plan.BestOnFoot)})");
+                Abort($"{label}: no gap in the sweep of {camera} before t={F(latest)} (lowest expected meter: crouched {F(plan.BestCrouched)}, on foot {F(plan.BestOnFoot)}; starts tried: {plan.Seen} seen, {plan.SeenEarlyOrLate} seen if {F(HopJitter)} s early or late, {plan.TooLate} over too late, {plan.Heard} within the guard's earshot)");
                 yield break;
             }
 
@@ -476,6 +498,7 @@ namespace DryRun.Tests
         sealed class HopPlan
         {
             public float Start = -1f, Duration, Peak = 1f, PeakJitter = 1f, BestCrouched = 9f, BestOnFoot = 9f;
+            public int Seen, SeenEarlyOrLate, TooLate, Heard;
             public bool Crouch;
             public bool Ok => Start >= 0f;
             public float End => Start + Duration;
@@ -513,8 +536,16 @@ namespace DryRun.Tests
                     d -= s - earliest;
                     if (crouch) plan.BestCrouched = Mathf.Min(plan.BestCrouched, p);
                     else plan.BestOnFoot = Mathf.Min(plan.BestOnFoot, p);
+                    if (p >= 0.5f) plan.Seen++;
+                    else if (pj >= JitterPeak) plan.SeenEarlyOrLate++;
+                    else if (s + d > latest) plan.TooLate++;
                     if (p >= 0.5f || pj >= JitterPeak || s + d > latest) continue;
-                    if (!crouch && !OutOfEarshot(from, stops, s, d, 3.5f + 1.5f * load)) continue;
+                    if (!crouch && !OutOfEarshot(from, stops, s, d, 3.5f + 1.5f * load))
+                    {
+                        plan.Heard++;
+                        continue;
+                    }
+
                     if (plan.Ok && s + d >= plan.End) continue;
                     plan.Start = s;
                     plan.Duration = d;
@@ -572,8 +603,13 @@ namespace DryRun.Tests
             var departures = new List<(int index, float t, float dwell)>();
             var paces = new List<float>();
             float end = Now + timeout;
+            // The showroom camera turns behind the same glass: its sweep is known from the day, its phase of this night
+            // is read from the beam while he stands here anyway.
+            CameraModel shop = Cameras.TryGetValue(Showroom, out CameraModel fromTheDay) && fromTheDay.Ready ? fromTheDay : null;
+            if (shop != null) shop.ClearSamples();
             while (Now < end && Aborted == null)
             {
+                if (shop != null && Senses.CameraAim(Showroom, out float shopYaw, out _)) shop.Sample(Now, shopYaw);
                 if (Senses.SeesGuard(out Vector3 feet, out _))
                 {
                     int near = Patrol.Nearest(feet);
@@ -613,6 +649,14 @@ namespace DryRun.Tests
                     float pace = paces.Count > 0 ? paces[paces.Count / 2] : 1.4f;
                     Patrol.Calibrate(departures[j].index, departures[j].t, lap, departures[j].dwell, pace);
                     Note($"guard timed: lap {F(lap)} s, dwell {F(departures[j].dwell)} s, pace {F(pace)} m/s");
+                    if (shop != null)
+                    {
+                        int sightings = shop.Samples;
+                        float over = shop.SampledFor;
+                        showroomRead = sightings >= 20 && shop.ResyncPhase();
+                        Note($"camera {Showroom}: {(showroomRead ? "phase read through the shop window" : "not read from the street")}, {sightings} sightings over {F(over)} s, error {F(shop.FitError)} deg");
+                    }
+
                     yield break;
                 }
 
@@ -700,7 +744,7 @@ namespace DryRun.Tests
             Transform corridorCamera = GameObject.Find("Level/Security/" + Corridor).GetComponent<SecurityCamera>().head;
             yield return Study(corridorCamera.position, 0.8f);
             Door back = DoorNamed("Back Door");
-            yield return Bot.WalkTo(new Vector3(4.4f, 0f, 13.3f));
+            yield return Bot.WalkTo(StandAt(back, new Vector3(4.4f, 0f, 13.3f)));
             yield return Open(back);
             yield return Bot.WalkTo(new Vector3(4.4f, 0f, 15.4f));
             yield return Study(back.leaf.bounds.center, 0.8f);
@@ -747,7 +791,11 @@ namespace DryRun.Tests
         public static readonly Vector3 TrayStand = new Vector3(8.38f, 0f, 13.38f);   // west of the tray stand, 5% of the sweep
         public static readonly Vector3 FrontOutside = new Vector3(5.0f, 0f, -0.85f);
         public static readonly Vector3 Threshold = new Vector3(4.7f, 0f, -0.6f);
-        public static readonly Vector3 BesideTheDoor = new Vector3(6.0f, 0f, -0.6f);   // east of the doorway: the camera's line through it runs south-west
+        // East of the doorway, in the shadow of the pier between the door and the east shop window (at z -0.6 the pier
+        // hides x 5.19 to 5.90 from the showroom camera), where the leaf, which opens into the street and stands west of
+        // the doorway, has swung past. 0.45 m nearer the threshold than the stand at x 6.0 it replaces: the front door
+        // took him 2.58 s instead of 2.90 s (measured 26-11-2026).
+        public static readonly Vector3 BesideTheDoor = new Vector3(5.55f, 0f, -0.6f);
         public static readonly Vector3 VanStand = new Vector3(11.2f, 0f, -4.5f);
 
         static string RoomOf(Vector3 p)
@@ -789,6 +837,15 @@ namespace DryRun.Tests
         // The walk from the workshop door through the stockroom door, timed the first time he makes it.
         float workshopCrossing = 3f;
 
+        // The walk from the back door round the side to the front door, timed on his way to the shop window, and the
+        // pace he made it at; the front door (pulled open, the camera read again from the threshold, back beside the
+        // doorway), which he cannot rehearse while the panel is set.
+        float roundTheSide = 9f, roundAtPace = 1f;
+        const float FrontDoorTime = 3.4f;
+
+        // The showroom camera's phase of this night, read through the shop window while he times the guard.
+        bool showroomRead;
+
         public IEnumerator Night()
         {
             Attach();
@@ -819,8 +876,11 @@ namespace DryRun.Tests
             // 2. Round to the street: the front door's lock too (the window piece goes out that way), then the shop
             //    window, which shows the guard at his second stop.
             Leg("night: picking the front door");
+            float roundFrom = Now;
             yield return Bot.WalkTo(RoomVolume.Find("Side Passage").anchor);
             yield return Bot.WalkTo(FrontOutside);
+            roundTheSide = Now - roundFrom;
+            roundAtPace = Inventory.Of(Bot.Player).SpeedMultiplier;
             yield return StepTo(FrontOutside);
             yield return Bot.Hold(front.leaf, 14.2f);
             Assert.IsFalse(front.IsLocked, "14 s with the pick did not open the front door's lock");
@@ -938,6 +998,10 @@ namespace DryRun.Tests
             Leg("night: the office (safe code note), the workshop, the stockroom");
             float floorUntil = Patrol.Next(Now, staffOut) - 1.2f;
             string[] corridorCamera = { Corridor };
+            // The doors he opens on his way stand open when he passes them, whatever they are when he plans.
+            Cam(Corridor).OpenLeaves.Add(office.leaf);
+            Cam(Corridor).OpenLeaves.Add(workshop.leaf);
+            Cam(Showroom).OpenLeaves.Add(front.leaf);
             yield return Quiet(office.DoorwayCenter, "the office door");
             yield return Hop("to the office", corridorCamera, true, floorUntil,
                 new Stop(new Vector3(4.0f, 0f, 11.75f), 0.25f, () => Open(office)),
@@ -972,9 +1036,11 @@ namespace DryRun.Tests
 
             Leg("night: the strong room camera, the safe");
             Crouch = true;
-            yield return Bot.WalkTo(StockroomEast);
+            // The strong room door opens into the stockroom: pulled from its stand, then the view through the doorway.
+            yield return Bot.WalkTo(StandAt(strong, StockroomEast));
             yield return Quiet(strong.DoorwayCenter, "the strong room door");
             yield return Open(strong);
+            yield return Bot.WalkTo(StockroomEast);
             yield return WatchCamera(StrongRoom, 30f, 12f);
             if (Aborted != null) yield break;
             string[] strongCamera = { StrongRoom };
@@ -1009,10 +1075,14 @@ namespace DryRun.Tests
             Leg("night: the stockroom to the workshop door while he walks down to the shop floor");
             // The workshop door opens into the workshop: he waits for it clear of the leaf's sweep (batch 02 refit).
             Vector3 workshopStand = new Vector3(6.7f, 0f, 8.3f);
+            // The office door opens into the corridor: coming up from the workshop door he pulls it from across the
+            // corridor, straight back from the doorway, not from beside its latch beyond it (0.5 m more to walk).
+            Vector3 workshopDoorStand = new Vector3(4.4f, 0f, 8.75f);
+            Vector3 officeStand = PullStand(office, workshopDoorStand, true) ?? new Vector3(4.0f, 0f, 11.75f);
             Stop[] toCashBox =
             {
-                new Stop(new Vector3(4.4f, 0f, 8.75f), 0.15f, () => Shut(workshop)),
-                new Stop(new Vector3(4.0f, 0f, 11.75f), 0.25f, () => Open(office)),
+                new Stop(workshopDoorStand, 0.15f, () => Shut(workshop)),
+                new Stop(officeStand, 0.25f, () => Open(office)),
                 new Stop(new Vector3(2.0f, 0f, 11.3f), 0.15f, () => Take("cash box")),
             };
             Stop[] toBackDoor =
@@ -1031,6 +1101,23 @@ namespace DryRun.Tests
             float floorOpen = staffInto + 0.3f, floorClose = staffOut - 1.2f;
             float floorSpan = Patrol.Span(floorOpen, floorClose);
             var corridorModels = new List<CameraModel> { Cam(Corridor) };
+            // The window piece is the third crossing of the same lap: round the side at the pace his load leaves him,
+            // in by the front door once the guard is back up the corridor, past the showroom camera and out before the
+            // cash box is missed. He read that camera through the shop window, so the lap he picks is one in which
+            // all three crossings fit; picked on the corridor alone, the lap left the showroom to chance (the last hop
+            // found no gap on the level with one-way doors, 26-11-2026).
+            Vector3 passage = RoomVolume.Find("Side Passage").anchor;
+            Vector3 frontStand = PullStand(front, passage, true) ?? FrontOutside;
+            float floorFree = staffOut + 1.6f, floorLength = Patrol.Span(floorFree, staffInto);
+            var showroomModels = new List<CameraModel> { Cam(Showroom) };
+            Stop[] windowPiece =
+            {
+                new Stop(new Vector3(5.0f, 0f, 0.9f)),
+                new Stop(new Vector3(5.6f, 0f, 2.35f)),
+                new Stop(new Vector3(6.75f, 0f, 2.45f), 0.4f, () => WindowPiece(showcase)),
+                new Stop(new Vector3(5.0f, 0f, 0.9f)),
+                new Stop(new Vector3(5.0f, 0f, -1.2f)),
+            };
             int chosen = -1;
             float bestSpare = float.NegativeInfinity, leaveStock = 0f;
             string lapPlans = "";
@@ -1044,7 +1131,25 @@ namespace DryRun.Tests
                 HopPlan first = PlanHop(corridorModels, workshopStand, toCashBox, earliest, until, 0f, Senses.Load);
                 HopPlan second = first.Ok ? PlanHop(corridorModels, toCashBox[toCashBox.Length - 1].at, toBackDoor, first.End + PlanTolerance, until, 0f, Senses.Load + 0.25f, 0.95f) : null;
                 float spare = second != null && second.Ok ? until - second.End : float.NegativeInfinity;
-                lapPlans += $" | lap {k}: out at t={F(leave)}, {(spare > float.NegativeInfinity ? F(spare) + " s to spare" : first.Ok ? "no gap for the back door" : "no gap for the cash box")}";
+                HopPlan third = null;
+                if (second != null && second.Ok && showroomRead)
+                {
+                    // With the cash box on him; the hop has to be there whether the showcase takes him a moment more or less.
+                    float missed = Patrol.Next(first.End, officeInto), loaded = Senses.Load + 0.125f;
+                    float atFront = second.End + roundTheSide * roundAtPace / PaceAt(loaded) + PlanTolerance;
+                    float goIn = Patrol.Since(atFront, floorFree) < floorLength - 10f ? atFront : Patrol.Next(atFront, floorFree);
+                    foreach (float longer in ActSlack)
+                    {
+                        HopPlan held = PlanHop(showroomModels, BesideTheDoor, Held(windowPiece, longer), goIn + FrontDoorTime + PlanTolerance, missed - 4f, 0f, loaded,
+                            PaceAt(loaded) / PaceAt(Senses.Load));
+                        if (third == null || !held.Ok || (third.Ok && held.End > third.End)) third = held;
+                        if (!held.Ok) break;
+                    }
+
+                    spare = third.Ok ? Mathf.Min(spare, missed - 4f - third.End) : float.NegativeInfinity;
+                }
+
+                lapPlans += $" | lap {k}: out at t={F(leave)}, {(spare > float.NegativeInfinity ? F(spare) + " s to spare" : !first.Ok ? "no gap for the cash box" : !second.Ok ? "no gap for the back door" : "no gap for the window piece")}";
                 if (spare > bestSpare)
                 {
                     bestSpare = spare;
@@ -1057,7 +1162,7 @@ namespace DryRun.Tests
             Window($"stockroom: the cash box leg planned over {LapsAhead} laps{lapPlans}");
             if (bestSpare < 0f)
             {
-                Abort($"no lap in the next {LapsAhead} leaves time for the cash box and the back door in his stay on the shop floor");
+                Abort($"no lap in the next {LapsAhead} leaves time for the cash box and the back door in his stay on the shop floor{(showroomRead ? " and for the window piece before the cash box is missed" : "")}");
                 yield break;
             }
 
@@ -1096,17 +1201,18 @@ namespace DryRun.Tests
 
             Leg("night: round to the front door, the window piece");
             Crouch = false;
-            Vector3 passage = RoomVolume.Find("Side Passage").anchor;
             float sprintRadius = 9f + 1.5f * Senses.Load;
-            bool sprint = OutOfEarshot(Bot.Player.transform.position, new[] { new Stop(passage), new Stop(FrontOutside) }, Now, 6f, sprintRadius);
+            bool sprint = OutOfEarshot(Bot.Player.transform.position, new[] { new Stop(passage), new Stop(frontStand) }, Now, 6f, sprintRadius);
             Note($"round the side {(sprint ? "at a sprint" : "at a walk")} (footsteps {F(sprintRadius)} m)");
             Bot.Input.frame.sprint = sprint;
+            float roundStart = Now;
             yield return Bot.WalkTo(passage);
-            yield return Bot.WalkTo(FrontOutside);
+            // The front door opens into the street: he walks up to where he pulls it from, beside its latch.
+            yield return Bot.WalkTo(frontStand);
             Bot.Input.frame.sprint = false;
+            Note($"round the side in {F(Now - roundStart)} s; the plan had {F(roundTheSide * roundAtPace / PaceAt(Senses.Load))} s");
             // He is off the shop floor from just after he passes the staff door going up until he comes back down.
-            float floorFree = staffOut + 1.6f, floorLength = Patrol.Lap - ((floorFree - staffInto) % Patrol.Lap + Patrol.Lap) % Patrol.Lap;
-            float sinceFree = ((Patrol.Phase(Now) - floorFree) % Patrol.Lap + Patrol.Lap) % Patrol.Lap;
+            float sinceFree = Patrol.Since(Now, floorFree);
             float inAt = sinceFree < floorLength - 10f ? Now : Patrol.Next(Now, floorFree);
             Window($"front door: in at t={F(inAt)}, once he is back up the corridor; {F(missedAt - inAt)} s before he would miss the cash box");
             if (inAt + 10f > missedAt)
@@ -1122,12 +1228,8 @@ namespace DryRun.Tests
             if (Aborted != null) yield break;
             yield return StepTo(BesideTheDoor);
             string[] showroomCamera = { Showroom };
-            yield return Hop("the window piece", showroomCamera, true, missedAt - 4f,
-                new Stop(new Vector3(5.0f, 0f, 0.9f)),
-                new Stop(new Vector3(5.6f, 0f, 2.35f)),
-                new Stop(new Vector3(6.75f, 0f, 2.45f), 0.4f, () => WindowPiece(showcase)),
-                new Stop(new Vector3(5.0f, 0f, 0.9f)),
-                new Stop(new Vector3(5.0f, 0f, -1.2f)));
+            Note($"front door: open, the camera read, beside the doorway {F(Now - inAt)} s after going in; the plan had {F(FrontDoorTime)} s");
+            yield return Hop("the window piece", showroomCamera, true, missedAt - 4f, windowPiece);
             if (Aborted != null) yield break;
             Leg("night: to the van");
             Crouch = false;
