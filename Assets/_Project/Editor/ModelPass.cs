@@ -267,7 +267,7 @@ namespace DryRun.EditorTools
 
         // The standby LED of a card reader (batch 02 review, remaining point 2), behind the reader's own lens (its
         // Glass_Laminated part): standby-red, emissive only, under the door root. The lens is the model's, so the LED
-        // follows the art; it sits inside the lens, behind its front face, so no two faces share a plane.
+        // follows the art.
         static void ReaderLed(Transform level, Row row, Transform model, Mesh mesh, Material[] slots, List<string> problems, List<string> report)
         {
             int lens = -1;
@@ -277,8 +277,9 @@ namespace DryRun.EditorTools
             Read(mesh, out Vector3[] v, out int[][] indices);
             var b = new Bounds(v[indices[lens][0]], Vector3.zero);
             foreach (int i in indices[lens]) b.Encapsulate(v[i]);
-            Vector3 min = new Vector3(b.center.x - b.extents.x * 0.6f, b.center.y - b.extents.y * 0.6f, b.min.z + 0.0001f);
-            Vector3 max = new Vector3(b.center.x + b.extents.x * 0.6f, b.center.y + b.extents.y * 0.6f, Mathf.Max(b.min.z + 0.0002f, b.max.z - 0.0003f));
+            // The lens's footprint, a 0.6 mm lit dome standing 0.2 mm proud of its face (no shared plane, nothing to hide it).
+            Vector3 min = new Vector3(b.min.x, b.min.y, b.max.z + 0.0002f);
+            Vector3 max = new Vector3(b.max.x, b.max.y, b.max.z + 0.0008f);
             Vector3 a = model.TransformPoint(min), c = model.TransformPoint(max);
             Transform door = level.Find("Doors/" + row.door);
             GameObject led = LightingPass.ReaderLed("Reader LED", door, Vector3.Min(a, c), Vector3.Max(a, c));

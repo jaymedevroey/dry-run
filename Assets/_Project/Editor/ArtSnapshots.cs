@@ -40,10 +40,12 @@ namespace DryRun.EditorTools
             ("art_corridor_north", new Vector3(4.4f, 1.65f, 7.45f), new Vector3(6f, 0f, 0f), null, 0f),
             ("art_corridor_south", new Vector3(4.4f, 1.65f, 13.0f), new Vector3(6f, 180f, 0f), null, 0f),
             ("art_corridor_back_door_open", new Vector3(4.6f, 1.65f, 11.6f), new Vector3(6f, -10f, 0f), "Doors/Back Door", 90f),
-            ("art_workshop_stockroom", new Vector3(5.75f, 1.65f, 7.35f), new Vector3(8f, 48f, 0f), null, 0f),
+            ("art_workshop_stockroom", new Vector3(6.2f, 1.65f, 7.3f), new Vector3(8f, 30f, 0f), null, 0f),
             ("art_workshop_readers", new Vector3(7.9f, 1.4f, 8.6f), new Vector3(10f, 35f, 0f), null, 0f),
             ("art_alley_back_door", new Vector3(4.4f, 1.65f, 16.6f), new Vector3(4f, 180f, 0f), null, 0f),
             ("art_staff_room_door_open", new Vector3(2.0f, 1.65f, 12.4f), new Vector3(8f, 45f, 0f), "Doors/Staff Room Door", 90f),
+            ("art_reader_a_corridor_close", new Vector3(5.03f, 1.15f, 7.65f), new Vector3(14f, 180f, 0f), null, 0f),
+            ("art_reader_b_corridor_close", new Vector3(4.15f, 1.15f, 11.39f), new Vector3(14f, -90f, 0f), null, 0f),
         };
 
         // Each door of the refit file, both faces, from 2.5 m on the doorway's axis (or as near as the room allows, then
@@ -70,8 +72,13 @@ namespace DryRun.EditorTools
         static Vector3 Stand(Vector3 centre, Vector3 normal, Vector3 along, float distance)
         {
             Vector3 eyeLevel = new Vector3(centre.x, centre.y + 0.45f, centre.z);
-            Vector3 from = eyeLevel + normal * 0.15f;
-            float free = Physics.Raycast(from, normal, out RaycastHit hit, distance, ~0, QueryTriggerInteraction.Ignore) ? hit.distance - 0.3f : distance;
+            float free = distance;
+            foreach (float drop in new[] { 0f, 0.75f })
+            {
+                Vector3 from = eyeLevel + normal * 0.15f - Vector3.up * drop;
+                if (Physics.Raycast(from, normal, out RaycastHit hit, distance, ~0, QueryTriggerInteraction.Ignore)) free = Mathf.Min(free, hit.distance - 0.3f);
+            }
+
             free = Mathf.Max(0.6f, Mathf.Min(free, distance));
             if (free >= distance - 0.01f) return eyeLevel + normal * distance;
             float sideways = Mathf.Sqrt(distance * distance - free * free);

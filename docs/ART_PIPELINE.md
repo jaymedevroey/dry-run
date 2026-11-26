@@ -62,7 +62,7 @@ Unity package maps the slot name to an existing art material:
 | `Steel_Painted` | `#4A4F55` | 0 | 0.42 | `M_Door` (SteelPainted) |
 | `Glass_Laminated` | `#DCEDE6`, edge tint `#B9D6C9` | 0 | 0.95 | `M_Glass` |
 | `Fabric_Felt` | `#2E3A4A` | 0 | 0.10 | `M_Fabric_Cloth` |
-| `Galvanised` | `#A7ABAE` | 1 | 0.42 | `M_Galvanised_Shelving` |
+| `Galvanised` | `#A7ABAE` | 1 | 0.42 | `M_Galvanised_Plate` (Galvanised class at a fifth of the shelving's spangle size, the security leaves' plates; door package, 26-11-2026) |
 | `Plastic_Dark` | `#2E3033` | 0 | 0.45 | `M_Device` (Plastic); section 4 has no plastic class, the library already has one |
 | `Steel_Painted_Worn` | `#4A4F55`, scuffs `#3E4247`, primer chips `#7C8084` | 0 | 0.38 (hand polish up to 0.63) | New variant `M_Steel_Painted_Worn`: SteelPainted with the back-of-house wear mask (primer chips on arrises at the latch side 0.8 to 1.3 m and below 0.3 m, short foot scuffs, smoothness-only hand polish round the lever); added for batch 2 |
 | `Plastic_White` | `#E2E2DC` | 0 | 0.50 | `M_Contact` (Plastic); keypad, door contacts (batch 2) |

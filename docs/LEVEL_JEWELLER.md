@@ -119,17 +119,19 @@ root is 10 mm into the opening (axis 30 mm from the hinge jamb, latch gap 10 mm)
 | Consultation Door | z 7, x 1.2..2.3 | 1.23, 0, 7.0; 0 | West | Showroom | Consultation | Veneer, Timber, Passage | |
 | Workshop Door | x 5.3, z 7.7..8.8 | 5.3, 0, 7.73; -90 | South | Workshop | Corridor | Steel, Steel, Card | Reader A both faces; WORKSHOP on the corridor face |
 | Office Door | x 3.5, z 10.2..11.3 | 3.5, 0, 10.23; -90 | South | Corridor | Office | Veneer, Timber, Card | Reader B both faces; PRIVATE on the corridor face |
-| Staff Room Door | x 3.5, z 12.45..13.55 | 3.5, 0, 13.52; 90 | North (rehung) | Staff Room | Corridor | Steel, Steel, Push | Pull bar on the corridor face, push plate in the staff room |
+| Staff Room Door | x 3.5, z 12.45..13.55 | 3.5, 0, 13.52; 90 | North (rehung) | Staff Room | Corridor | Steel, Steel, Push | Push plate on the corridor face, pull bar in the staff room (the pull face is the one the leaf opens towards) |
 | Stair Door | x 5.3, z 12.75..13.85 | 5.3, 0, 12.78; -90 | South | Stairwell | Corridor | Steel, Steel, Push | Fire-door sign both faces |
 | Back Door | z 14, x 3.85..4.95 | 3.88, 0, 14.0; 0 | West | Corridor | Alley | Security, Security, Exit | Z2 contact under the head, corridor side; keypad east of the door, corridor side; alarm label outside |
 | Stockroom Door | z 9.5, x 7.8..8.9 | 7.83, 0, 9.5; 0 | West | Workshop | Stockroom | Security, Security, Secure | Reader B both faces; SECURE AREA sign, guard and bolt caps on the workshop face; maglock, Z6 contact, break-glass on the stockroom side |
 | Strong Room Door | z 11.5, x 7.8..8.9 | 7.83, 0, 11.5; 0 | West | Stockroom | Strong Room | Security, Security, Secure | As the stockroom door, approach face in the stockroom, devices in the strong room |
 | Utility Door | z 9.5, x 7.8..8.9 (basement) | 7.83, -2.6, 9.5; 0 | West | Storage | Utility | Steel, Steel, Push | Fire-door sign both faces |
 
-Who meets which face. Guard, police, staff and customers walk the NavMesh and open doors through `AgentWalker`: at a door
-that opens towards them they stop clear of the leaf's sweep (stepping back when they are inside it), pull, wait for the
-leaf and walk through; from the stop side they push as before. The player who pulls a door takes the step back the leaf
-makes him take (`Door` moves his capsule out of the leaf's way). Locks hold the same sides as before (the thumb turns of
+Who meets which face. Guard, police, staff and customers walk the NavMesh and open doors through `AgentWalker`: a door
+that opens towards them is found on their path and pulled where the path meets the edge of the leaf's sweep (0.5 m
+beyond it), and they wait at that edge while the leaf comes round; coming round a corner into the sweep, they stop dead
+and step straight back from the hinge first. From the stop side they push as before (at 1.1 m, waiting for the leaf).
+A door they may not open, or one held shut, stops them dead at 1.1 m. The player who pulls a door takes the step back
+the leaf makes him take (`Door` moves his capsule straight back from the wall until the leaf clears him). Locks hold the same sides as before (the thumb turns of
 the front and back doors are on the showroom and corridor side; card locks hold both ways); the alarm contacts, maglocks
 and keypad are where the installed hardware is; the maglock is read from its approach side at the armature's bolt caps.
 

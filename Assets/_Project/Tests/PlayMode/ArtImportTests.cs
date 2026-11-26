@@ -30,7 +30,7 @@ namespace DryRun.Tests
             ["Steel_Painted"] = "M_Door",
             ["Glass_Laminated"] = "M_Glass",
             ["Fabric_Felt"] = "M_Fabric_Cloth",
-            ["Galvanised"] = "M_Galvanised_Shelving",
+            ["Galvanised"] = "M_Galvanised_Plate",
             ["Plastic_Dark"] = "M_Device",
             // Batch 02 doors.
             ["Steel_Painted_Worn"] = "M_Steel_Painted_Worn",
