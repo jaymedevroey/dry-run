@@ -215,6 +215,10 @@ namespace DryRun.Tests
 
             yield return Until(() => door.IsOpen, 10f, () => "Staff never opened the Staff Door");
             float openedAt = Now;
+            // The staff door opens into the showroom (batch 02 refit): she pulls it from a step back and lets it swing
+            // round before she walks. A tailgater follows her through, so the bot sets off once she is in the doorway.
+            yield return Until(() => Mathf.Abs(door.transform.InverseTransformPoint(staff.transform.position).z) < 0.4f, 6f,
+                () => "Staff never walked through the open Staff Door");
             yield return bot.WalkTo(CorridorSouth, 10f);
             Assert.AreEqual("Corridor", bot.Room, "The bot did not get through behind the staff member");
 

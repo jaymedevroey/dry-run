@@ -186,8 +186,11 @@ namespace DryRun.Tests
             CharacterController body = bot.Player.GetComponent<CharacterController>();
             for (int i = 0; i < 40; i++)
             {
+                // Distance in plan from the player's axis to the leaf (the segment from the hinge axis to the tip), less the
+                // half thickness and his radius: below zero the leaf is inside him.
                 Vector3 p = door.pivot.InverseTransformPoint(bot.Player.transform.position);
-                if (p.x > -body.radius && p.x < 1.06f + body.radius && p.z < 0f) worst = Mathf.Min(worst, -p.z - 0.025f - body.radius);
+                var q = new Vector2(Mathf.Clamp(p.x, 0f, 1.06f), 0f);
+                if (door.IsMoving) worst = Mathf.Min(worst, (new Vector2(p.x, p.z) - q).magnitude - 0.025f - body.radius);
                 yield return null;
             }
 
@@ -228,7 +231,8 @@ namespace DryRun.Tests
                     if (door.IsMoving && door.IsOpen)
                     {
                         Vector3 p = door.pivot.InverseTransformPoint(go.transform.position);
-                        if (p.x > -agent.radius && p.x < 1.06f + agent.radius) worst = Mathf.Min(worst, Mathf.Abs(p.z) - 0.025f - agent.radius);
+                        var q = new Vector2(Mathf.Clamp(p.x, 0f, 1.06f), 0f);
+                        worst = Mathf.Min(worst, (new Vector2(p.x, p.z) - q).magnitude - 0.025f - agent.radius);
                     }
 
                     elapsed += Time.deltaTime;

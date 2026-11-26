@@ -150,6 +150,12 @@ namespace DryRun.Tests
 
         IEnumerator Open(Door door)
         {
+            // A door that opens towards him (batch 02: one way, against its stops) is pulled from clear of the leaf.
+            // Where no clear stand is in reach (the stairwell landing), he pulls where he is and the leaf moves him back.
+            if (!door.IsOpen && door.OpensTowards(Bot.Player.transform.position) && InSweep(door, Bot.Player.transform.position) &&
+                PullStand(door) is Vector3 stand && PatrolModel.Flat(stand, Bot.Player.transform.position) < 1.5f)
+                yield return StepTo(stand, Bot.Player.IsCrouching);
+
             if (!door.IsOpen)
             {
                 Bot.Input.frame.move = Vector2.zero;
@@ -163,6 +169,29 @@ namespace DryRun.Tests
             }
 
             Assert.IsTrue(door.IsOpen, $"{door.name} did not open for him at {V(Bot.Player.transform.position)}: '{Senses.Prompt}'");
+        }
+
+        const float BodyClear = 0.4f;   // the player's radius and a margin
+
+        static bool InSweep(Door door, Vector3 at)
+        {
+            Vector3 p = door.transform.InverseTransformPoint(at);
+            return p.z < BodyClear && p.x > -BodyClear && new Vector2(p.x, p.z).magnitude < door.LeafReach + BodyClear;
+        }
+
+        // Where a player stands to pull a door: beside the latch, clear of the leaf's sweep; straight back from the
+        // doorway where the latch side is a wall; null where neither is on the floor.
+        static Vector3? PullStand(Door door)
+        {
+            float r = door.LeafReach + BodyClear + 0.05f;
+            foreach (Vector3 local in new[] { new Vector3(r, 0f, -0.35f), new Vector3(0.6f, 0f, -Mathf.Sqrt(r * r - 0.36f)) })
+            {
+                Vector3 at = door.transform.TransformPoint(local);
+                if (NavMesh.SamplePosition(at, out NavMeshHit hit, 0.15f, NavMesh.AllAreas) && PatrolModel.Flat(hit.position, at) < 0.1f)
+                    return new Vector3(at.x, hit.position.y + 0.03f, at.z);
+            }
+
+            return null;
         }
 
         IEnumerator Shut(Door door)
@@ -907,7 +936,7 @@ namespace DryRun.Tests
             string[] corridorCamera = { Corridor };
             yield return Quiet(office.DoorwayCenter, "the office door");
             yield return Hop("to the office", corridorCamera, true, floorUntil,
-                new Stop(new Vector3(4.0f, 0f, 11.35f), 0.25f, () => Open(office)),
+                new Stop(new Vector3(4.0f, 0f, 11.75f), 0.25f, () => Open(office)),
                 new Stop(new Vector3(2.6f, 0f, 10.85f)));
             if (Aborted != null) yield break;
             yield return Bot.Interact(GameObject.Find("Level/Pickups/Safe Code Note").GetComponent<Collider>());
@@ -923,7 +952,8 @@ namespace DryRun.Tests
             Crouch = false;
             yield return Quiet(stockroom.DoorwayCenter, "the stockroom door");
             float crossFrom = Now;
-            yield return Bot.WalkTo(new Vector3(8.35f, 0f, 9.0f));
+            // The stockroom door opens into the workshop: pulled from beside its latch, clear of the leaf (batch 02 refit).
+            yield return Bot.WalkTo(new Vector3(9.3f, 0f, 9.0f));
             yield return Open(stockroom);
             yield return Bot.WalkTo(new Vector3(8.35f, 0f, 10.1f));
             yield return Shut(stockroom);
@@ -973,17 +1003,18 @@ namespace DryRun.Tests
             //    piece (the shop floor). The cash box while he is on the shop floor, out by the back door; the window
             //    piece from the street through the front door once he has gone back up the corridor; then the van.
             Leg("night: the stockroom to the workshop door while he walks down to the shop floor");
-            Vector3 workshopStand = new Vector3(6.3f, 0f, 8.3f);
+            // The workshop door opens into the workshop: he waits for it clear of the leaf's sweep (batch 02 refit).
+            Vector3 workshopStand = new Vector3(6.7f, 0f, 8.3f);
             Stop[] toCashBox =
             {
                 new Stop(new Vector3(4.4f, 0f, 8.75f), 0.15f, () => Shut(workshop)),
-                new Stop(new Vector3(4.0f, 0f, 11.35f), 0.25f, () => Open(office)),
+                new Stop(new Vector3(4.0f, 0f, 11.75f), 0.25f, () => Open(office)),
                 new Stop(new Vector3(2.0f, 0f, 11.3f), 0.15f, () => Take("cash box")),
             };
             Stop[] toBackDoor =
             {
                 new Stop(new Vector3(4.2f, 0f, 11.5f), 0.15f, () => Shut(office)),
-                new Stop(new Vector3(4.4f, 0f, 13.35f), 0.25f, () => Open(back)),
+                new Stop(new Vector3(4.9f, 0f, 12.85f), 0.25f, () => Open(back)),
                 new Stop(new Vector3(4.4f, 0f, 15.1f), 0.15f, () => Shut(back)),
             };
 
