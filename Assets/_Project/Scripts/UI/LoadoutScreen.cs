@@ -2,24 +2,29 @@ using System.Collections.Generic;
 using DryRun.Heist;
 using DryRun.Player;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace DryRun.UI
 {
-    // Pre-heist loadout picker for a night without a plan. Freezes the player until "Start". Yields to scripted input at
-    // any time; skips itself without a HeistState, outside the night, and when the plan gave the loadout.
+    // Pre-heist loadout picker for a night without a plan (UI_STYLE_GUIDE 6.3), on UiLayer.Screen. Freezes the player
+    // until "Start". Opens for the keyboard and for a scripted source that drives the screens; yields to any other
+    // scripted source at any time (lesson 15). Skips itself without a HeistState, outside the night, and when the plan
+    // gave the loadout.
     [DefaultExecutionOrder(20)]
     public sealed class LoadoutScreen : MonoBehaviour
     {
         public bool IsOpen { get; private set; }
+        public VisualElement Root { get; private set; }
 
         FirstPersonController controller;
         Inventory inventory;
         readonly List<ToolId> picked = new List<ToolId>();
-        GUIStyle heading;
-        GUIStyle body;
-        GUIStyle button;
+        readonly Dictionary<ToolId, Button> chips = new Dictionary<ToolId, Button>();
+        readonly Dictionary<ToolId, Label> notes = new Dictionary<ToolId, Label>();
+        Label slots;
+        VisualElement focusRing;
 
-        static readonly Dictionary<ToolId, string> Descriptions = new Dictionary<ToolId, string>
+        public static readonly Dictionary<ToolId, string> Descriptions = new Dictionary<ToolId, string>
         {
             { ToolId.LockPick, "Opens tier 1 and 2 locks, slowly and almost silently." },
             { ToolId.Crowbar, "Forces tier 1 and 2 locks and glazing fast. Very loud, and the damage shows." },
@@ -32,77 +37,90 @@ namespace DryRun.UI
             controller = GetComponent<FirstPersonController>();
             inventory = GetComponent<Inventory>();
             // Night only, and only when no plan set the loadout (Session.Plan: the plan board picked it).
-            if (!(controller.InputSource is KeyboardMouseInput) || HeistState.Instance == null || inventory == null
-                || Session.Phase != LevelPhase.Night || HeistState.Instance.LoadoutFromPlan)
+            if (controller == null || !InputSources.CanOperateScreens(controller.InputSource) || HeistState.Instance == null
+                || inventory == null || Session.Phase != LevelPhase.Night || HeistState.Instance.LoadoutFromPlan)
             {
                 enabled = false;
                 return;
             }
 
             foreach (ToolDef tool in inventory.Loadout) picked.Add(tool.id);
+            Build();
             IsOpen = true;
             controller.Frozen = true;
-            FreeCursor();
+            Present();
+            Ui.HoldCursor(controller);
         }
 
         void Update()
         {
             if (!IsOpen) return;
 
-            // A scripted source can take over after Start (tests, replays). It has no use for the panel.
-            if (!(controller.InputSource is KeyboardMouseInput))
+            // A scripted source can take over at any time (tests, replays). Unless it drives the screens, it has no use
+            // for the panel.
+            if (!InputSources.CanOperateScreens(controller.InputSource))
             {
                 Close();
                 return;
             }
 
-            // The keyboard source re-locks the cursor on a click; the panel needs it free.
-            FreeCursor();
+            Ui.HoldCursor(controller);
+            Present();
+            Ui.Focus(Root, ref focusRing);
         }
 
-        static void FreeCursor() => KeyboardMouseInput.SetCursorLocked(false);
-
-        void OnGUI()
+        void Build()
         {
-            if (!IsOpen) return;
-            if (heading == null)
+            Ui.Document("Loadout", transform, UiLayer.Screen, out VisualElement root);
+            Root = root;
+            root.AddToClassList("loadout");
+            root.pickingMode = PickingMode.Position;   // a modal screen: the pointer stops here
+            Ui.Box("dr-scrim", null, root).pickingMode = PickingMode.Ignore;
+
+            VisualElement column = Ui.Box("loadout-column", "loadout-column", root);
+            Ui.Text("dr-title loadout-title", "LOADOUT", "loadout-title", column);
+            slots = Ui.Text("dr-mono dr-text-2 loadout-slots", "", "loadout-slots", column);
+
+            VisualElement list = Ui.Box("loadout-list", "loadout-list", column);
+            foreach (ToolDef tool in ToolCatalog.All)
             {
-                heading = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 34, fontStyle = FontStyle.Bold };
-                body = new GUIStyle(GUI.skin.label) { fontSize = 16, wordWrap = true, alignment = TextAnchor.MiddleLeft };
-                button = new GUIStyle(GUI.skin.button) { fontSize = 20 };
+                ToolId id = tool.id;
+                var chip = Ui.Btn("loadout-tool-" + id, "", "dr-chip loadout-chip", () => Toggle(id), list);
+                Ui.Box("dr-check", null, chip);
+                Ui.Text("dr-body loadout-chip__name", tool.name, null, chip);
+                Ui.Text("dr-mono-s dr-text-2 loadout-chip__slots", tool.slots + (tool.slots == 1 ? " slot" : " slots"), null, chip);
+                notes[id] = Ui.Text("dr-body-s dr-text-2 loadout-chip__note", Descriptions[id], null, chip);
+                chips[id] = chip;
             }
 
-            float scale = Screen.height / 720f;
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            float width = Screen.width / scale;
-            float height = Screen.height / scale;
-            Fill(new Rect(0f, 0f, width, height), new Color(0f, 0f, 0f, 0.85f));
+            Ui.Btn("loadout-start", "Start", "dr-btn dr-btn--primary loadout-start", Begin, column);
+        }
 
-            float left = width * 0.5f - 300f;
-            GUI.Label(new Rect(left, 60f, 600f, 50f), "LOADOUT", heading);
-
+        void Toggle(ToolId id)
+        {
+            if (picked.Remove(id)) { Present(); return; }
             int used = Inventory.SlotsUsed(picked);
-            GUI.Label(new Rect(left, 116f, 600f, 28f), $"Slots {used} / {ToolCatalog.SlotBudget}", body);
+            if (used + ToolCatalog.Get(id).slots > ToolCatalog.SlotBudget) return;
+            picked.Add(id);
+            Present();
+        }
 
-            float rowY = 150f;
+        void Present()
+        {
+            if (Root == null) return;
+            int used = Inventory.SlotsUsed(picked);
+            Ui.Set(slots, $"Slots {used} / {ToolCatalog.SlotBudget}");
+            int left = ToolCatalog.SlotBudget - used;
             foreach (ToolDef tool in ToolCatalog.All)
             {
                 bool isPicked = picked.Contains(tool.id);
                 bool fits = isPicked || used + tool.slots <= ToolCatalog.SlotBudget;
-                GUI.enabled = fits;
-                string label = (isPicked ? "[x] " : "[  ] ") + tool.name + "  (" + tool.slots + (tool.slots == 1 ? " slot)" : " slots)");
-                if (GUI.Button(new Rect(left, rowY, 280f, 44f), label, button))
-                {
-                    if (isPicked) picked.Remove(tool.id);
-                    else picked.Add(tool.id);
-                }
-
-                GUI.enabled = true;
-                GUI.Label(new Rect(left + 296f, rowY, 304f, 44f), Descriptions[tool.id], body);
-                rowY += 56f;
+                Button chip = chips[tool.id];
+                chip.EnableInClassList("is-checked", isPicked);
+                Ui.Enable(chip, fits);
+                Ui.Set(notes[tool.id], fits ? Descriptions[tool.id] : $"Does not fit: {left} {(left == 1 ? "slot" : "slots")} left");
+                chip.tooltip = fits ? null : $"Does not fit: {left} {(left == 1 ? "slot" : "slots")} left";
             }
-
-            if (GUI.Button(new Rect(left + 200f, rowY + 24f, 200f, 52f), "Start", button)) Begin();
         }
 
         // The Start button. Public for automated runs that have no mouse.
@@ -111,7 +129,7 @@ namespace DryRun.UI
         void Begin()
         {
             if (!inventory.SetLoadout(picked)) return;
-            KeyboardMouseInput.SetCursorLocked(true);
+            if (controller.InputSource is KeyboardMouseInput) KeyboardMouseInput.SetCursorLocked(true);
             Close();
         }
 
@@ -119,15 +137,8 @@ namespace DryRun.UI
         {
             IsOpen = false;
             controller.Frozen = false;
+            if (Root != null) Ui.Show(Root, false);
             enabled = false;
-        }
-
-        static void Fill(Rect rect, Color color)
-        {
-            Color previous = GUI.color;
-            GUI.color = color;
-            GUI.DrawTexture(rect, Texture2D.whiteTexture);
-            GUI.color = previous;
         }
     }
 }

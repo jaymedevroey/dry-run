@@ -39,6 +39,13 @@ namespace DryRun
 
         public static void ResetToDefaults() => Apply(DefaultGuidance, DefaultMasterVolume, DefaultMouseSensitivity);
 
+        // A built player reads the saved options once, before the first scene (the editor and tests keep the defaults).
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Boot()
+        {
+            if (!Application.isEditor) Load();
+        }
+
         // PlayerPrefs; called once at boot, never when Application.isBatchMode (tests and CI keep the defaults).
         public static void Load()
         {

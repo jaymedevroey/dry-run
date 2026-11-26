@@ -1,0 +1,56 @@
+/* UI_STYLE_GUIDE 3: every token, exact names and values. Checked against the guide by UiTests. */
+:root {
+    /* 3.1 colour */
+    --dr-ink-950: #0B0D10;
+    --dr-ink-900: #14171C;
+    --dr-ink-800: #1E232A;
+    --dr-ink-700: #2A313A;
+    --dr-ink-600: #3A424D;
+    --dr-paper-100: #ECE8DF;
+    --dr-paper-300: #C9C4B8;
+    --dr-paper-500: #9A968C;
+    --dr-disabled: #7A828C;
+    --dr-brass: #D9B36C;
+    --dr-brass-ink: #14171C;
+    --dr-alert: #B3261E;
+    --dr-alert-text: #FF7A70;
+    --dr-warn: #F5A524;
+    --dr-warn-ink: #14171C;
+    --dr-info: #4CA8E0;
+    --dr-scrim: rgba(11, 13, 16, 0.82);
+    --dr-hud-shade: rgba(11, 13, 16, 0.55);
+
+    /* plan board inks (on paper) */
+    --dr-board-paper: #E8E4DA;
+    --dr-board-grid: rgba(30, 35, 40, 0.08);
+    --dr-board-grid-major: rgba(30, 35, 40, 0.16);
+    --dr-board-ink: #1E2328;
+    --dr-board-graphite: #5A6068;
+    --dr-board-red: #B23A2E;
+    --dr-board-blue: #2F5D8A;
+    --dr-board-ochre: #8A5D0F;
+    --dr-board-route: #233A5E;
+    --dr-board-select: #D9B36C;
+
+    /* 3.2 spacing, size, radius */
+    --dr-space-1: 4px;
+    --dr-space-2: 8px;
+    --dr-space-3: 12px;
+    --dr-space-4: 16px;
+    --dr-space-6: 24px;
+    --dr-space-8: 32px;
+    --dr-space-12: 48px;
+    --dr-space-16: 64px;
+    --dr-radius: 2px;
+    --dr-border: 1px;
+    --dr-focus: 2px;
+    --dr-control-h: 44px;
+    --dr-control-h-s: 32px;
+    --dr-panel-w: 480px;
+    --dr-crosshair: 4px;
+
+    /* 3.3 motion */
+    --dr-dur-fast: 120ms;
+    --dr-dur-base: 200ms;
+    --dr-dur-slow: 320ms;
+}

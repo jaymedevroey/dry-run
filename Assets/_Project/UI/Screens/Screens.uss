@@ -1,0 +1,43 @@
+/* Visit over (6.5), end screen (6.6), pause (6.7). Centred columns on the scrim. */
+
+.screen-column {
+    position: absolute;
+    left: 0;
+    right: 0;
+    align-items: center;
+}
+
+/* ---- 6.5 visit over / thrown out ---- */
+.visit-column { top: 400px; }
+.visit-line { margin-top: 24px; white-space: normal; max-width: 900px; -unity-text-align: middle-center; }
+#visit-kept { margin-top: 6px; }
+.visit-countdown { margin-top: 40px; }
+
+/* ---- 6.6 end screen ---- */
+.end-column { top: 360px; }
+.end-outcome { margin-top: 20px; max-width: 900px; white-space: normal; -unity-text-align: middle-center; }
+.end-facts { margin-top: 36px; width: 520px; }
+.end-fact { flex-direction: row; height: 34px; align-items: center; }
+.end-fact__key { width: 140px; }
+.end-fact__value { flex-grow: 1; }
+.end-buttons { flex-direction: row; margin-top: 44px; }
+.end-buttons > Button { margin: 0 8px; }
+.end-keys { margin-top: 20px; }
+
+/* ---- 6.7 pause ---- */
+.pause-column {
+    position: absolute;
+    left: 50%;
+    top: 220px;
+    width: 440px;
+    margin-left: -220px;
+}
+
+.pause-title { -unity-text-align: middle-center; margin-bottom: 40px; }
+.pause-column > Button { margin-bottom: 12px; }
+.pause-options { margin-top: 28px; margin-bottom: 16px; }
+.pause-row { flex-direction: row; align-items: center; height: 44px; margin-bottom: 4px; }
+.pause-row__label { width: 190px; flex-shrink: 0; }
+Button.pause-switch { width: 72px; }
+Button.pause-switch.is-on { border-color: var(--dr-brass); color: var(--dr-brass); }
+Button.pause-quit { margin-top: 36px; }

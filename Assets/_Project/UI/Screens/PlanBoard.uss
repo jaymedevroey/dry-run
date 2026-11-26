@@ -1,0 +1,160 @@
+/* Plan board, UI_STYLE_GUIDE 6.4. Header 48,40 to 1872,88; tabs at y 104; map 48,152 to 1376,~984; legend under it;
+   side panel 1392,152 to 1872,1040 (480 wide). The map takes the width left of the panel, so a 16:10 or 21:9 screen
+   changes the map, not the panel. */
+
+.plan-frame {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 40px;
+    bottom: 40px;
+}
+
+.plan-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 48px;
+}
+
+.plan-titles { flex-direction: row; align-items: flex-end; }
+.plan-subtitle { margin-left: 20px; margin-bottom: 5px; }
+.plan-controls { margin-bottom: 6px; }
+
+.plan-body {
+    flex-direction: row;
+    flex-grow: 1;
+    margin-top: 16px;
+}
+
+.plan-left {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: 16px;
+}
+
+.plan-toolbar {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    height: 32px;
+    margin-bottom: 16px;
+}
+
+.plan-tabs { flex-direction: row; }
+.plan-tab__count { margin-left: 8px; color: var(--dr-paper-500); }
+.dr-tab.is-selected .plan-tab__count { color: var(--dr-paper-300); }
+
+.plan-view { flex-direction: row; align-items: center; }
+Button.plan-view__button { width: 32px; padding: 0; font-size: 20px; margin-right: 4px; }
+.plan-zoom { width: 52px; margin-left: 8px; -unity-text-align: middle-right; }
+
+/* ---- the print ---- */
+.plan-map {
+    flex-grow: 1;
+    background-color: var(--dr-board-paper);
+    overflow: hidden;
+    border-width: 1px;
+    border-color: var(--dr-ink-700);
+}
+
+.plan-marker { position: absolute; align-items: center; justify-content: center; }
+.plan-marker__glyph { -unity-text-align: middle-center; font-size: 14px; margin: 0; padding: 0; }
+.plan-tag { color: var(--dr-board-ink); padding: 0 3px; background-color: rgba(232, 228, 218, 0.82); }
+.plan-tag--choice {
+    -unity-font-definition: url("/Assets/_Project/UI/Fonts/Inter-SemiBold.asset");
+    letter-spacing: 1.4px;
+    width: 68px;
+    -unity-text-align: middle-center;
+    color: var(--dr-board-paper);
+    background-color: var(--dr-board-blue);
+}
+
+.plan-room-name { color: var(--dr-board-ink); white-space: normal; }
+.plan-route-number { width: 20px; height: 20px; -unity-text-align: middle-center; color: var(--dr-board-paper); }
+.plan-focus { position: absolute; }
+
+.plan-empty {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 46%;
+    -unity-text-align: middle-center;
+    color: var(--dr-board-ink);
+}
+
+.plan-hint {
+    position: absolute;
+    left: 12px;
+    top: 10px;
+    padding: 4px 8px;
+    color: var(--dr-board-paper);
+    background-color: var(--dr-board-route);
+}
+
+.plan-scale {
+    position: absolute;
+    left: 16px;
+    bottom: 12px;
+    flex-direction: row;
+    align-items: flex-end;
+    padding: 4px 8px;
+    background-color: rgba(232, 228, 218, 0.9);
+}
+
+.plan-scale__bar { height: 12px; }
+.plan-scale__label { margin-left: 8px; color: var(--dr-board-ink); }
+
+.plan-tip Label { color: var(--dr-paper-100); }
+.plan-tip #plan-tip-kind { color: var(--dr-paper-500); margin-top: 2px; }
+.plan-tip #plan-tip-facts { color: var(--dr-paper-300); margin-top: 6px; }
+
+/* ---- legend: shape, ink and word per kind, on the print ---- */
+.plan-legend {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding: 6px 12px 2px 12px;
+    background-color: var(--dr-board-paper);
+}
+
+.plan-legend__item { flex-direction: row; align-items: center; margin: 0 18px 4px 0; height: 22px; }
+.plan-legend__item Label { color: var(--dr-board-ink); margin-left: 6px; }
+.plan-legend__route { width: 22px; height: 4px; border-radius: 2px; background-color: var(--dr-board-route); }
+.plan-legend__unknown { width: 22px; height: 14px; background-color: rgba(90, 96, 104, 0.35); }
+
+/* ---- side panel ---- */
+.plan-panel {
+    width: 480px;
+    flex-shrink: 0;
+    margin-top: 48px;
+    padding: 20px 24px 24px 24px;
+}
+
+.plan-sections { flex-grow: 1; }
+.plan-section { margin-bottom: 14px; }
+.plan-selected__body { height: 132px; }
+.plan-selected__none { white-space: normal; margin-top: 4px; }
+.plan-selected__facts { white-space: normal; margin-top: 6px; margin-bottom: 8px; }
+.plan-row { flex-direction: row; }
+.plan-row > Button { margin-right: 8px; }
+
+.plan-grid { flex-direction: row; flex-wrap: wrap; }
+.plan-grid > Button { width: 211px; margin: 0 8px 8px 0; }
+.plan-none { white-space: normal; }
+
+.dr-choice__label { flex-grow: 1; flex-shrink: 1; overflow: hidden; }
+.plan-choice__price { margin-left: 8px; }
+
+Button.plan-chip { height: 40px; min-height: 40px; padding: 0 10px 0 8px; }
+.plan-chip__name { flex-grow: 1; flex-shrink: 1; }
+.plan-chip__slots { width: 16px; -unity-text-align: middle-right; margin-right: 10px; }
+.plan-chip__price { width: 52px; -unity-text-align: middle-right; }
+
+Button.dr-btn.is-active { border-color: var(--dr-brass); color: var(--dr-brass); }
+
+.plan-figures { flex-direction: row; justify-content: space-between; margin-top: 8px; }
+.plan-problems__head { margin-bottom: 6px; }
+
+.plan-buttons { flex-direction: row; }
+Button.plan-start { flex-grow: 1; margin-left: 12px; }
