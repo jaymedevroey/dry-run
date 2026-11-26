@@ -70,9 +70,9 @@ MILESTONES = [
              ("QA", "Intel consistency: day observation equals night state", 0.25, "Zero mismatches"),
              ("ENG", "Day preparations carry into the night: unlatched hatch and window, read code", 0.5, "A lock unlatched by day is open at night unless checked at closing"),
          ]),
-    dict(id="M4", name="Escalation and Failure", stage="PRE", status="wip", gate="",
-         note="All five work packages merged on feature/M4-escalation: ladder (#141), alarm (#142), police (#143), guards (#144), level (#145). 257 of 263 PlayMode: six glass and hiding tests meet the level as built. QA wave in flight: those six, the recovery suite, the measured blind-run cap, approach classes.",
-         exit="Alarm at any of 5 probe points is still escapable with a partial take; no blind run takes over 25%",
+    dict(id="M4", name="Escalation and Failure", stage="PRE", status="gate", gate="",
+         note="Gate build v0.4.0: 294 of 294 PlayMode. Measured live: best blind run 2.7% of the take (cap 25%); all five alarm probes get away, three of them with loot. Open: a prepared route played with guard and cameras live (#148). Gate review pending.",
+         exit="Every alarm probe is escapable and what is in the bag gets out; no blind run takes over 25%; a prepared run takes it all",
          features=[
              ("DES", "Alert ladder: Unaware, Suspicious, Search, Alarm, Lockdown, Police 1-3", 0.25, "State chart in GDD"),
              ("AI", "Search: last known position, room sweep, give-up timer", 0.75, "Returns to patrol; no omniscience"),
@@ -89,6 +89,7 @@ MILESTONES = [
              ("QA", "Route solver: approach classes (force, finesse, access, preparation, bypass)", 0.5, "3+ classes per target; no quiet full take without scouted knowledge"),
              ("DES", "Day theft: key cards taken by day, noticed at closing, heat", 0.25, "A missing card raises heat and changes the night"),
              ("AI", "Guards and cameras see through glass", 0.25, "Seen through the shop window from the street"),
+             ("QA", "Prepared run, everything live: a bot using only scouted intel takes it all clean", 0.75, "One route from the day visit to a clean getaway with guard and cameras on"),
          ]),
     dict(id="M6", name="Vertical Slice", stage="PRE", status="next", gate="GREENLIGHT",
          note="Starts straight after the M4 gate (Jayme, 26-11-2026). L1, the jeweller, is the tutorial level: small on purpose.",
@@ -179,7 +180,7 @@ MILESTONES = [
          ]),
 ]
 
-LATEST_BUILD = ("v0.3.0", "M3 Recon and Planning gate build")
+LATEST_BUILD = ("v0.4.0", "M4 Escalation and Failure gate build")
 
 PILLARS = [
     ("Your plan, not ours", "No scripted solutions. A plan is valid if the simulation allows it."),

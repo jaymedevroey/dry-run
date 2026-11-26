@@ -128,6 +128,9 @@ Designed in M4.01: section 13.1.
 
 ## 11. Levels
 
+L1, the jeweller, is the tutorial level (Jayme, 26-11-2026): small on purpose. M6 ships it at slice quality with the
+guided first heist (#146). L2 and L3 are the full-size levels.
+
 | ID | Target | Size | Security | Status |
 | --- | --- | --- | --- | --- |
 | L1 | Jeweller | 140 m2 + part basement, 12 rooms, 4 entries | 1 guard, 3 cameras, fuse box, locks, safe | Blockout done, encounter audited, lock pass and route solver (`docs/LEVEL_JEWELLER.md`) |
@@ -489,3 +492,34 @@ separate maglocked doors.
 | 13 | The closing checklist is day only: the closer takes it at closing (decided by the integrator in the M4 qa wave, pending the owner). Measured cause: read at night inside the entry delay it gave a blind player a quiet full take | Readable at night by interact |
 | 14 | A player made out partly (meter at least 0.4) and then lost for 2 s starts a search without an alarm, which gives up to Patrol (decided by the integrator in the M4 qa wave, pending the owner). Without it every search came with an alarm and "returns to patrol" was unreachable | Every search ends at Post |
 | 15 | The blind cap (13.12) is measured with the building fully live (guard, cameras, panel, police) and a bot that flees what a player perceives; guard-off runs are reported as the upper bound only (decided by the integrator in the M4 qa wave, pending the owner) | Cap measured on the alarm layer alone |
+
+### 13.14 Measured at the M4 gate (QA wave, 26-11-2026)
+
+Everything live (guard, cameras, panel, police). The test bot flees at first notice of the guard, a chase or a siren.
+
+| Blind run | Take, live | Take, guard off duty (upper bound) |
+| --- | ---: | ---: |
+| Smash and grab | 1,500 (2.7%) | 1,500 |
+| Front door, crowbar or pick | 0 | 3,000 |
+| Back door, crowbar | 0 | 11,000 |
+| Back door, crowbar, fuse box found blind | 0 | 19,000 (34.5%) |
+| Back door, safe code note read at night | 0 | 11,000 |
+
+Best blind run live: 1,500, under the cap of 13,750. Quiet full takes without a day resource in the solver: 0.
+
+| Recovery probe | Outcome | Take |
+| --- | --- | ---: |
+| 1 Front door forced | Got away empty | 0 |
+| 2 Seen by the showroom camera | Got away hot | 1,500 |
+| 3 Stockroom forced, out by break-glass | Got away empty | 0 |
+| 4 Drilling the safe | Got away hot | 8,000 |
+| 5 Chased from the far end of the corridor | Got away hot | 4,000 |
+
+No probe ends in an arrest. What is in the bag when the alarm comes gets out; where the alarm comes first (1, 3), a
+player who runs at first notice leaves with nothing.
+
+| Not measured | Why it matters |
+| --- | --- |
+| A prepared route played from the day visit to a clean getaway with guard and cameras live | The routes are proven in the solver and with staged tests only; lifting the guard's card while he walks may be too hard (#148) |
+| A bolder blind player who hides instead of fleeing | The live cap holds for a timid bot only |
+| Every affordable loadout | Representative ones were run |

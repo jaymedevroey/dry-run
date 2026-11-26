@@ -212,7 +212,9 @@ Unity Profiler, Frame Debugger, Memory Profiler, Rendering Debugger, Test Runner
 | Lids and grates cannot be closed | M0 | M2 world-state |
 | Ground slab underside shows room floor colour | M0 | M6 art |
 | Guards and cameras treat glass as a wall; the scouting player sees through it | M3 | M4.15 (guards package) |
-| Plan board and day HUD driven by tests and captures only, never by a real mouse | M3 | Eyes-on at the M3 gate |
+| Plan board and day HUD driven by tests and captures only, never by a real mouse | M3 | M6.08 UI |
+| Plan board look rejected by the owner as a placeholder | M3 | M6.08 UI |
+| No prepared route has been played with guard and cameras live | M4 | #148 before the tutorial design (#146) |
 | A customer skips a stop when his shortest path crosses a locked door, even with a detour | M3 | Doors as NavMesh links (M4 search) |
 | Guard chase reads the player position every repath, seen or not | M1 | M4.02 (guards package) |
 | Light leaks through door-leaf gaps | M1 | M6 art (frames, rebates) |

@@ -22,6 +22,8 @@ Load with ToolSearch: `select:mcp__remote-devices__device_bash,mcp__remote-devic
 
 - `device_bash`: Linux shell, repos mounted at `$HOME/mnt/repos/`; your worktree is `$HOME/mnt/repos/dry-run-wt/<wt>`.
   Read and edit files here (python read-modify-write, heredocs with a quoted `'EOF'`). No `rm`, no git (lock files).
+  The Linux `$HOME` is shared with every other session and keeps their scratch folders: use one folder of your own,
+  `$HOME/<wt>-scratch`, and never copy from another.
 - `Windows-MCP__PowerShell` with `timeout: 130`: git, gh, compile check, Unity. A call must return within about
   130 s, so long jobs are started and polled (the `Unity` helper below waits up to 100 s, then returns).
 - To look at an image: `device_stage_files` with its Windows path, then `Read` the returned `stagedPath`.

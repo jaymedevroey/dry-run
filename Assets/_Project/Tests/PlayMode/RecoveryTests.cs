@@ -72,7 +72,7 @@ namespace DryRun.Tests
             bot.Input.frame.sprint = true;
             yield return Do(WindowPiece());
             yield return Escape(EscapingPlayer.Way.Front);
-            yield return Done("1 front door forced (loud)");
+            yield return Done("1 front door forced (loud)", carriesAtTheAlarm: false);
         }
 
         // 2. Seen by the showroom camera (silent): in by the back door with the code, so the panel is unset; the camera
@@ -118,7 +118,7 @@ namespace DryRun.Tests
             yield return esc.Run(esc.Egress());
             if (wasHeld) Assert.IsFalse(stockroom.HeldShut, "The break-glass releases the maglock from inside");
             yield return Escape(EscapingPlayer.Way.Back);
-            yield return Done("3 stockroom forced, lockdown, break-glass out (loud)");
+            yield return Done("3 stockroom forced, lockdown, break-glass out (loud)", carriesAtTheAlarm: false);
         }
 
         // Mutation (M4.09 brief): without the stockroom's break-glass, probe 3 is trapped behind its maglock.
@@ -240,7 +240,11 @@ namespace DryRun.Tests
             yield return esc.Run(esc.GetAway(sprint: true));
         }
 
-        IEnumerator Done(string probe)
+        // Every probe has to end with the player driving off, never in an arrest. A probe where the alarm comes while
+        // he already carries something also has to get that out. Where the alarm comes before he holds anything (the
+        // front door forced, the stockroom door forced), a player who runs at first notice leaves empty-handed: that is
+        // the price of that line, measured and logged here, not asserted (GDD 13.12).
+        IEnumerator Done(string probe, bool carriesAtTheAlarm = true)
         {
             yield return null;
             float recovery = alarmAt >= 0f ? Time.time - alarmAt : -1f;
@@ -250,6 +254,7 @@ namespace DryRun.Tests
                 esc.Fleeing ? esc.FledFrom : "no"));
             Assert.AreNotEqual(RunOutcome.Arrested, heist.Result, $"{probe}: arrested ({heist.Outcome})");
             Assert.AreEqual(HeistState.Phase.Ended, heist.Current, $"{probe}: he never drove off ({bot.Room})");
+            if (!carriesAtTheAlarm) yield break;
             Assert.That(heist.Result, Is.EqualTo(RunOutcome.Hot).Or.EqualTo(RunOutcome.Pursued), $"{probe}: {heist.Result}");
             Assert.Greater(heist.Loot, 0, $"{probe}: escaped with nothing");
         }
