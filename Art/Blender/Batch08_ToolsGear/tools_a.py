@@ -66,16 +66,18 @@ def tray(m, outline, z0, z1, wall, floor_up, slot, lining_slot, lining_z):
     """A padded case half: a wall swept round the outline (chamfered outer edges) and a floor; lining on the floor.
     floor_up: the floor is at z0 (lower half) or at z1 (lid half)."""
     h = z1 - z0
-    sec = [(0.0015, 0.0), (wall, 0.0), (wall, h), (0.0015, h), (0.0, h - 0.0015), (0.0, 0.0015)]
-    path = [(x, y, z0) for x, y in outline] + [(outline[0][0], outline[0][1], z0)]
-    S.sweep(m, path, sec, slot, up=(0, 0, 1))
-    inner = S.rounded_rect(_w(outline) - 2 * wall + 0.002, _l(outline) - 2 * wall + 0.002, 0.008, seg=3)
     ft = 0.0040
+    zs, h = (z0 + ft - 0.0006, z1 - z0 - ft + 0.0006) if floor_up else (z0, z1 - z0 - ft + 0.0006)
+    sec = [(0.0015, 0.0), (wall, 0.0), (wall, h), (0.0015, h), (0.0, h - 0.0015), (0.0, 0.0015)]
+    path = [(x, y, zs) for x, y in outline] + [(outline[0][0], outline[0][1], zs)]
+    S.sweep(m, path, sec, slot, up=(0, 0, 1))
+    ft = 0.0040
+    # the outer panel covers the whole half (one sewn panel, piped to the side gusset: the wall ring)
     if floor_up:
-        S.plate(m, inner, z0, z0 + ft, slot)
+        S.plate(m, outline, z0, z0 + ft, slot, chamfer=0.0022)
         S.plate(m, S.rounded_rect(_w(outline) - 2 * wall, _l(outline) - 2 * wall, 0.007, seg=3), z0 + ft, lining_z, lining_slot)
     else:
-        S.plate(m, inner, z1 - ft, z1, slot)
+        S.plate(m, outline, z1 - ft, z1, slot, chamfer=0.0022)
         S.plate(m, S.rounded_rect(_w(outline) - 2 * wall, _l(outline) - 2 * wall, 0.007, seg=3), lining_z, z1 - ft, lining_slot)
 
 
@@ -149,8 +151,8 @@ def lock_pick_set():
                     motion=dict(kind="path", travel_m=[0.0, 0.385], note="along the zip round the three free edges: "
                                 "0 at the spine end y- (case open, as exported), 0.385 at the spine end y+ (closed)"))
     slider.box((-0.0034, -0.0055, -0.0018), (0.0034, 0.0055, 0.0018), TSD, bevel=0.0006)
-    slider.box((-0.0012, -0.0150, 0.0010), (0.0012, -0.0050, 0.0022), TSD, bevel=0.0004)
-    slider.box((-0.0028, -0.0270, 0.0008), (0.0028, -0.0145, 0.0034), RG, bevel=0.0010)
+    slider.box((-0.0012, -0.0110, -0.0012), (0.0012, -0.0045, 0.0004), TSD, bevel=0.0004)     # pull tab, hanging
+    slider.box((-0.0028, -0.0135, -0.0118), (0.0028, -0.0095, -0.0006), RG, bevel=0.0010)    # rubber pull, down the end
     lid = t.part("Case_Lid", parent=body, loc=(spine_x, 0, 0.0122),
                  motion=dict(kind="rotate", axis=(0, -1, 0), travel_deg=[0, 180], note="0 closed (as exported), 180 open flat"))
     lid.push(Matrix.Translation((-spine_x, 0, -0.0122)))           # author the closed lid in root coordinates
@@ -283,18 +285,28 @@ def crowbar():
             slot_fn=lambda i, k: TS if bright[i] and bright[i + 1] else PTB)
     p0, p1 = Vector(path[0]), Vector(path[1])
     d = (p0 - p1).normalized()
-    side = Vector((1, 0, 0))
-    nrm = side.cross(d)
     o = p0 - d * 0.004
-    at = Matrix(((side.x, d.x, nrm.x, o.x), (side.y, d.y, nrm.y, o.y), (side.z, d.z, nrm.z, o.z), (0, 0, 0, 1)))
-    claw = [(-0.013, 0.0), (0.013, 0.0), (0.013, 0.020), (0.010, 0.026), (0.0035, 0.026), (0.0010, 0.006),
-            (-0.0010, 0.006), (-0.0035, 0.026), (-0.010, 0.026), (-0.013, 0.020)]
-    S.plate(bar, claw, -0.0025, 0.0025, PTB, side=TS, chamfer=0.0008, at=at)
-    claw_tip = o + d * 0.026
+    # split claw: two tines forged from the flat, the nail slot opening from 1.6 to 7 mm, edges ground thin
+    n_t = 9
+    for sg in (-1, 1):
+        tp, ts, tb = [], [], []
+        for j in range(n_t):
+            f = j / (n_t - 1)
+            tp.append(tuple(o + d * (0.028 * f) + Vector((0, 0, 0))))
+            e_in, e_out = 0.0008 + 0.0027 * f ** 1.3, 0.0130 - 0.0018 * f ** 2
+            th = 0.0050 - 0.0036 * f ** 1.5
+            w = e_out - e_in
+            c = sg * (e_in + e_out) / 2
+            sec = [(x_, y_ + c) for x_, y_ in S.rounded_rect(th, w, min(th, w) * 0.35, seg=2)]
+            ts.append(sec)
+            tb.append(f > 0.55)
+        S.sweep(bar, tp, ts, PTB, up=(1, 0, 0), cap_slots=(PTB, TS),
+                slot_fn=lambda i, k, tb=tb: TS if tb[i] and tb[i + 1] else PTB)
+    claw_tip = o + d * 0.028
     t.empty("Grip_R", (0, -0.150, 0), note="right hand on the shank behind the gooseneck")
     t.empty("Grip_L", (0, 0.020, 0), note="left hand mid-shank: two-handed levering")
     t.empty("Use_Point", (0, ys + 0.062 * math.cos(ang), -0.062 * math.sin(ang)), note="chisel edge: door edge, glazing")
-    t.empty("Use_Point_Claw", tuple(o + d * 0.012), note="claw nail slot")
+    t.empty("Use_Point_Claw", tuple(o + d * 0.016), note="claw nail slot")
     t.checks["af"] = AF
     t.studio = rot("Y", 90)
     t.front = Vector((0, 0, 1))
@@ -381,7 +393,12 @@ def card_body(p, level, slot_hole):
             S.plate(p, S.rounded_rect(w, bh, 0.0022, seg=3, cx=cx, cy=y1 - bh / 2), face, face + 0.00004, band)
     else:
         S.plate(p, S.rounded_rect(CARD_W - 0.0018, bh, 0.0022, seg=3, cy=y1 - bh / 2), face, face + 0.00004, band)
-    S.text(p, str(level), 0.0260, band, depth=0.00005, resolution=3, at=Matrix.Translation((0.0290, -0.0110, face)))
+    if level == 1:
+        g = [(-4.0, -7.0), (4.0, -7.0), (4.0, -5.0), (1.5, -5.0), (1.5, 7.0), (-0.7, 7.0), (-4.3, 4.3), (-3.3, 2.8),
+             (-1.4, 4.2), (-1.4, -5.0), (-4.0, -5.0)]
+        S.plate(p, [(0.0290 + x_ * 0.00135, -0.0110 + y_ * 0.00135) for x_, y_ in g], face, face + 0.00005, band)
+    else:
+        S.text(p, str(level), 0.0260, band, depth=0.00005, resolution=3, at=Matrix.Translation((0.0290, -0.0110, face)))
     S.text(p, "STAFF", 0.0062, CI, depth=0.00004, resolution=2, at=Matrix.Translation((-0.0230, 0.0010, face)))
     S.text(p, "ACCESS LEVEL %d" % level, 0.0032, CI, depth=0.00004, resolution=1, at=Matrix.Translation((-0.0185, -0.0065, face)))
     S.text(p, "0417-%02d" % (12 + level), 0.0028, CI, depth=0.00004, resolution=1, at=Matrix.Translation((-0.0265, -0.0195, face)))
@@ -399,21 +416,34 @@ def key_card_l1():
     lan = t.part("Lanyard", note="20 mm polyester lanyard with a breakaway clip, laid flat (900 mm loop)",
                  motion=dict(kind="cloth", note="flat-laid rest shape; drape with cloth or bones in Unity"))
     hy = CARD_H / 2 - 0.0065
-    pts = []
-    n = 60
+    pts, ups = [], []
+    n = 64
+    y0 = hy + 0.040
     for i in range(n + 1):
-        a = math.radians(-90 + 360 * i / n)
         f = i / n
-        r = 1.0 - 0.80 * math.exp(-(f ** 2) / 0.006) - 0.80 * math.exp(-((f - 1.0) ** 2) / 0.006)
-        pts.append((0.105 * math.cos(a) * r, hy + 0.205 + 0.160 * math.sin(a), 0.0006 + 0.0020 * math.sin(math.pi * f) ** 2))
-    pts = pts[3:-3]
-    S.sweep(lan, pts, S.rect(0.020, 0.0008), NW, up=(0, 0, 1))
+        a = math.radians(-90 + 360 * f)
+        r = 1.0 - 0.84 * math.exp(-(f ** 2) / 0.004) - 0.84 * math.exp(-((f - 1.0) ** 2) / 0.004)
+        wob = 0.012 * math.sin(f * 11.0) + 0.006 * math.sin(f * 23.0 + 1.0)
+        x_ = (0.100 + wob) * math.cos(a) * r
+        y_ = hy + 0.200 + (0.150 + wob * 0.5) * math.sin(a)
+        tw = min(1.0, max(0.0, (f - 0.60) / 0.07))           # a half twist where the strap folded over
+        z_ = 0.0006 + 0.0090 * math.sin(math.pi * tw)
+        pts.append((x_, y_, z_))
+    pts = pts[2:-2]
+    pts = [(-0.0050, y0 - 0.004, 0.0012)] + pts + [(0.0050, y0 - 0.004, 0.0012)]
+    for i, p in enumerate(pts):
+        f = i / (len(pts) - 1)
+        tw = min(1.0, max(0.0, (f - 0.60) / 0.07)) * math.pi
+        a = Vector(pts[min(i + 1, len(pts) - 1)]) - Vector(pts[max(i - 1, 0)])
+        side = a.cross(Vector((0, 0, 1))).normalized()
+        ups.append(tuple(Vector((0, 0, 1)) * math.cos(tw) + side * math.sin(tw)))
+    S.sweep(lan, pts, S.rect(0.020, 0.0008), NW, up=ups)
     top = Vector(pts[len(pts) // 2])
     lan.box((top.x - 0.0125, top.y - 0.0075, top.z - 0.0018), (top.x + 0.0125, top.y + 0.0075, top.z + 0.0042), PD, bevel=0.0012)
     hook = t.part("Hook", note="nickel swivel J-hook with crimp ferrule",
                   motion=dict(kind="free", note="swivel: free rotation about the hook axis"))
-    y0 = min(Vector(pts[0]).y, Vector(pts[-1]).y)
-    hook.box((-0.0115, y0 - 0.010, 0.0001), (0.0115, y0 + 0.002, 0.0042), TSD, bevel=0.0008)
+    hook.box((-0.0115, y0 - 0.012, 0.0001), (0.0115, y0, 0.0042), TSD, bevel=0.0008)
+    y0 = y0 - 0.002
     S.lathe(hook, S.chamfered_cyl(0.0032, 0.0, 0.006, 0.0006), TS, segs=16,
             at=S.frame((0, y0 - 0.010, 0.0022), (1, 0, 0), (0, 0, 1)))
     jp = [(0, y0 - 0.016, 0.0022), (0, hy + 0.0045, 0.0022), (0, hy + 0.0012, 0.0012), (0, hy, 0.0),

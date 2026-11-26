@@ -112,7 +112,7 @@ def studio_place(t):
 def three_quarter(scene, t, out, log, cove, lights, tag="", az=35.0, el=24.0):
     mn, mx = C.bounds(C.meshes(t))
     centre = (mn + mx) / 2
-    radius = max((mx - mn).length / 2, 0.03)
+    radius = max((mx - mn).length / 2, 0.03) * 0.86
     aspect = scene.render.resolution_x / scene.render.resolution_y
     f = Vector((t.front.x, t.front.y, 0))
     if t.studio != Matrix.Identity(3):
@@ -135,10 +135,10 @@ def three_quarter(scene, t, out, log, cove, lights, tag="", az=35.0, el=24.0):
 HOLDS = {
     # tag: (grip empty, yaw, pitch, roll, distance, screen offset right/down in degrees, state)
     "LockPick": ("Grip_R_HookShort", -70.0, -8.0, 0.0, 0.42, (8.0, 14.0), "open"),
-    "Crowbar": ("Grip_R", -12.0, 8.0, 90.0, 0.50, (14.0, 22.0), "rest"),
-    "Drill": ("Grip_L", 35.0, 0.0, 0.0, 0.55, (4.0, 22.0), "rest"),
+    "Crowbar": ("Grip_R", -32.0, 12.0, 70.0, 0.48, (12.0, 16.0), "rest"),
+    "Drill": ("Grip_L", 155.0, 0.0, 0.0, 0.62, (4.0, 2.0), "rest"),
     "Bits": ("Grip_R", 0.0, 45.0, 0.0, 0.42, (4.0, 18.0), "open"),
-    "Cutter": ("Grip_R", 20.0, 0.0, 0.0, 0.50, (8.0, 20.0), "use"),
+    "Cutter": ("Grip_R", 20.0, 0.0, 0.0, 0.50, (6.0, 10.0), "use"),
     "CardL1": ("Grip_R", 10.0, 75.0, 0.0, 0.40, (6.0, 10.0), "rest"),
     "CardL2": ("Grip_R", -10.0, 80.0, 0.0, 0.40, (6.0, 10.0), "rest"),
     "BagFolded": ("Grip_R", 20.0, 30.0, 0.0, 0.50, (6.0, 20.0), "rest"),
@@ -148,30 +148,53 @@ HOLDS = {
 }
 
 
+LOOK_PITCH = -10.0
+
+
+def hold_point(dist, right, down):
+    eye = Vector((0, 0, R.EYE))
+    d = Matrix.Rotation(math.radians(LOOK_PITCH - down), 3, "X") @ Matrix.Rotation(math.radians(-right), 3, "Z") @ Vector((0, 1, 0))
+    return eye + d * dist
+
+
 def first_person(scene, t, out, log, cove, lights):
-    """Camera at the eye (1.65 m), 75 degree vertical field; the tool held at its grip about 0.5 m away."""
+    """Camera at the eye (1.65 m), 75 degree vertical field, looking 10 degrees down; the tool held at its grip about
+    0.5 m away, right of and below the view centre (no hands). The pick set is shown as it is used: hook pick in the
+    right hand, tension tool in the left, the case put away."""
     grip, yaw, pitch, roll, dist, (right, down), state = HOLDS[t.tag]
     pose(t, state)
     eye = Vector((0, 0, R.EYE))
-    look_pitch = -14.0
-    dirv = Vector((math.sin(math.radians(right)), math.cos(math.radians(right)), 0))
-    dirv = (Matrix.Rotation(math.radians(-(down + look_pitch * 0.0)), 3, Vector((1, 0, 0))) @ dirv).normalized()
-    gp = eye + dirv * dist
+    look_pitch = LOOK_PITCH
+    gp = hold_point(dist, right, down)
     rotm = (Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(pitch), 4, "X") @
             Matrix.Rotation(math.radians(roll), 4, "Y"))
     place(t, rotm)
     g = world_point(t, grip)
     place(t, Matrix.Translation(gp - g) @ rotm)
+    hidden = []
+    if t.tag == "LockPick":
+        pk, bok = t.get("Pick_HookShort"), t.get("Wrench_BOK")
+        for p in t.parts:
+            if p not in (pk, bok):
+                p.obj.hide_render = True
+                hidden.append(p)
+        # pick held blade-up and pointing forward-left, its profile to the eye; tension tool short leg forward
+        rp = Matrix.Rotation(math.radians(-62), 4, "Z") @ Matrix.Rotation(math.radians(14), 4, "X")
+        gl = Vector((0, -0.021, 0))
+        set_matrix(pk.obj, Matrix.Translation(hold_point(0.36, 7.0, 8.0) - rp.to_3x3() @ gl) @ rp)
+        rb = Matrix.Rotation(math.radians(-55), 4, "Z") @ Matrix.Rotation(math.radians(-10), 4, "Y")
+        set_matrix(bok.obj, Matrix.Translation(hold_point(0.36, -6.0, 12.0) - rb.to_3x3() @ Vector((0, 0, -0.045))) @ rb)
     target = eye + Vector((0, math.cos(math.radians(look_pitch)), math.sin(math.radians(look_pitch))))
     cam = R.camera(scene, "Cam", eye, target, fov=R.PLAYER_FOV)
     cam.data.clip_start = 0.01
     RV._place_studio(cove, lights, gp, Vector((0, -1, 0)), 0.6)
-    cove.location.z = gp.z - 1.25
+    cove.location.z = 0.0
     path = os.path.join(out, f"{t.name}_fp.png")
     entry = {"file": os.path.basename(path), "grip": grip, "grip_distance_m": round((gp - eye).length, 3),
              "camera": r4(eye), "framing": R.framing(scene, cam, C.meshes(t))}
     entry["stats"] = R.render(scene, path, log)
-    cove.location.z = 0.0
+    for p in hidden:
+        p.obj.hide_render = False
     return entry
 
 
@@ -255,7 +278,6 @@ def build_standins(coll, materials):
     for x0, x1 in ((7.80, 7.82), (8.88, 8.90)):
         stand_box(m, (x0, 0.0, 9.40), (x1, 2.10, 9.60), SP)
     stand_box(m, (7.80, 2.07, 9.40), (8.90, 2.10, 9.60), SP)
-    stand_box(m, (8.902, 0.95, 9.395), (8.94, 1.05, 9.400), SS_)        # strike side keep (approach face)
     fin(m)
     # safe (strong room): body on the builder box, door, dial, handle, hinges
     m = geo.Model("STAND_Safe", kind="architecture")
@@ -292,13 +314,10 @@ def build_standins(coll, materials):
     fin(m)
     g = geo.Model("STAND_Pane", kind="architecture")
     hx, hy, hr = HOLE[0], HOLE[1], 0.0898
-    o = [(8.41 - hx, -1.05 - hy), (8.80 - hx, -1.05 - hy), (8.80 - hx, -0.35 - hy), (8.41 - hx, -0.35 - hy)]
-    circ = S.circle(hr, 48, 0.0, 0.0, math.pi / 2)
-    hole_cw = [circ[0]] + circ[1:][::-1]
-    poly = o[:3] + [(0.000025, -0.35 - hy), (0.000025, hr)] + hole_cw[1:] + [(-0.000025, hr), (-0.000025, -0.35 - hy)] + o[3:]
-    S.plate(g, poly, 0.0, 0.004, "Glass_Laminated", at=Matrix(((1, 0, 0, hx), (0, 0, -1, 14.072), (0, 1, 0, hy), (0, 0, 0, 1))))
-    S.plate(g, [(7.90 - hx, -1.05 - hy), (8.37 - hx, -1.05 - hy), (8.37 - hx, -0.35 - hy), (7.90 - hx, -0.35 - hy)], 0.0, 0.004,
-            "Glass_Laminated", at=Matrix(((1, 0, 0, hx), (0, 0, -1, 14.072), (0, 1, 0, hy), (0, 0, 0, 1))))
+    at = S.frame((0.0, 14.068, 0.0), (1, 0, 0), (0, 0, 1))          # pane plane: local x = x, local y = height
+    at = Matrix(((1, 0, 0, 0), (0, 0, -1, 14.072), (0, 1, 0, 0), (0, 0, 0, 1)))
+    pane_with_hole(g, 8.41, 8.80, -1.05, -0.35, hx, hy, hr, 0.004, "Glass_Laminated", at)
+    S.plate(g, S.rect(8.37 - 7.90, 0.70, (7.90 + 8.37) / 2, -0.70), 0.0, 0.004, "Glass_Laminated", at=at)
     fin(g)
     # office door reader (level 2, square reader on a white back box, corridor face)
     m = geo.Model("STAND_ReaderB", kind="architecture")
@@ -331,6 +350,38 @@ def build_standins(coll, materials):
     for o in objs.values():
         o.hide_render = True
     return objs
+
+
+def pane_with_hole(m, x0, x1, y0, y1, cx, cy, r, t, slot, at, n=48):
+    """A flat pane (local x, y; thickness t along +z) with a round hole: a square ring round the hole (circle points
+    projected onto the square at the same angles, corners included) and four plates filling the rest."""
+    import bmesh as _b
+    h = r + 0.025
+    m.push(at)
+    ring_in, ring_out = [], []
+    for i in range(n):
+        a = 2 * math.pi * i / n + math.pi / 4
+        c, s = math.cos(a), math.sin(a)
+        k = h / max(abs(c), abs(s))
+        ring_in.append((cx + r * c, cy + r * s))
+        ring_out.append((cx + k * c, cy + k * s))
+    for z0, z1 in ((0.0, t),):
+        vin0 = [m._vert((p[0], p[1], z0), True) for p in ring_in]
+        vin1 = [m._vert((p[0], p[1], z1), True) for p in ring_in]
+        vo0 = [m._vert((p[0], p[1], z0), True) for p in ring_out]
+        vo1 = [m._vert((p[0], p[1], z1), True) for p in ring_out]
+        sl = m.slot(slot)
+        for i in range(n):
+            j = (i + 1) % n
+            m.bm.faces.new((vin1[i], vo1[i], vo1[j], vin1[j])).material_index = sl      # top
+            m.bm.faces.new((vin0[j], vo0[j], vo0[i], vin0[i])).material_index = sl      # bottom
+            m.bm.faces.new((vin0[i], vin1[i], vin1[j], vin0[j])).material_index = sl    # hole wall
+    m.pop()
+    m.parts += 1
+    # the rest of the pane round the square (left, right, below, above)
+    for (a0, a1, b0, b1) in ((x0, cx - h, y0, y1), (cx + h, x1, y0, y1), (cx - h, cx + h, y0, cy - h), (cx - h, cx + h, cy + h, y1)):
+        if a1 - a0 > 1e-4 and b1 - b0 > 1e-4:
+            S.plate(m, S.rect(a1 - a0, b1 - b0, (a0 + a1) / 2, (b0 + b1) / 2), 0.0, t, slot, at=at)
 
 
 def remove_grate(objs):
@@ -376,6 +427,7 @@ def set_matrix(obj, mw):
     bpy.context.view_layer.update()
 
 
+USE_FOV = 50.0           # in-use shots: a close-up lens on the work (the player's 75 degree view is the _fp images)
 HOLE = (8.56, -0.69)      # cut hole centre on the basement casement (Unity x, y), beside its handle
 USE = ["use_lockpick_back_door", "use_crowbar_stockroom_door", "use_drill_safe", "use_cutter_basement_window",
        "use_card_office_reader", "use_bag_strong_room", "use_torch_office"]
@@ -397,7 +449,7 @@ def render_use(scene, tools, materials, out, log, only=None):
     scene.view_settings.exposure = EXPOSURE["night"]
     results = {}
 
-    def shot(name, visible_tools, visible_stands, cam, target, fov=R.PLAYER_FOV, note=""):
+    def shot(name, visible_tools, visible_stands, cam, target, fov=USE_FOV, note=""):
         if only and name not in only:
             return
         show(tools, visible_tools)
@@ -426,19 +478,19 @@ def render_use(scene, tools, materials, out, log, only=None):
     rotb = Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Rotation(math.radians(14), 4, "Y")
     kb = Vector(B(4.85, 0.928 - 0.0042, 14.026))
     set_matrix(bok.obj, Matrix.Translation(kb - (rotb.to_3x3() @ Vector((0, 0.011, 0)))) @ rotb)
-    shot("use_lockpick_back_door", [t], ["STAND_BackDoor", "STAND_Keyway"], (4.70, 1.05, 14.40), (4.84, 0.93, 14.03),
+    shot("use_lockpick_back_door", [t], ["STAND_BackDoor", "STAND_Keyway"], (4.70, 1.07, 14.30), (4.845, 0.925, 14.03), fov=32.0,
          note="hook pick and BOK tension tool in the euro cylinder of the back door (alley face), case open on the "
               "paving; lit by the alley flood only")
     # 2 crowbar in the stockroom door edge, torch on the floor
     t, tt = by["Crowbar"], by["Torch"]
     pose(t, "rest")
-    f = Vector((-math.sin(math.radians(28)), math.cos(math.radians(28)), 0.06))
-    aim(t, "Use_Point", B(8.886, 1.00, 9.488), f, (1, 0, 0))
+    f = Vector((-math.sin(math.radians(18)), math.cos(math.radians(18)), 0.10))
+    aim(t, "Use_Point", B(8.886, 1.00, 9.490), f, (1, 0, 0))
     pose(tt, "rest")
-    aim(tt, "Grip_R", B(8.15, 0.013, 8.85), Vector(B(8.85, 0.9, 9.42)) - Vector(B(8.15, 0.013, 8.85)), (0, 0, 1))
+    aim(tt, "Grip_R", B(8.30, 0.013, 8.95), Vector(B(8.88, 0.95, 9.46)) - Vector(B(8.30, 0.013, 8.95)), (0, 0, 1))
     clear_lights()
-    torch_light(scene, lights, "Torch Beam", tt, 3.0, angle=26)
-    shot("use_crowbar_stockroom_door", [t, tt], ["STAND_StockroomDoor"], (8.25, 1.55, 8.70), (8.85, 1.0, 9.45),
+    torch_light(scene, lights, "Torch Beam", tt, 6.0, angle=24)
+    shot("use_crowbar_stockroom_door", [t, tt], ["STAND_StockroomDoor"], (8.02, 1.45, 8.45), (8.78, 0.98, 9.47), fov=55.0,
          note="chisel in the latch-side gap of the stockroom door at 1.0 m, workshop side; torch set down on the floor")
     # 3 drill rig on the safe door, fed 40 mm; torch propped on the tray stand; bit case open on the floor
     t, tb = by["Drill"], by["Bits"]
@@ -448,10 +500,10 @@ def render_use(scene, tools, materials, out, log, only=None):
     pose(tb, "use")
     place(tb, Matrix.Translation(B(8.45, 0.0, 13.05)) @ Matrix.Rotation(math.radians(70), 4, "Z"))
     pose(tt, "rest")
-    aim(tt, "Grip_R", B(8.90, 0.93, 12.98), Vector(B(8.99, 1.25, 13.30)) - Vector(B(8.90, 0.93, 12.98)), (0, 0, 1))
+    aim(tt, "Grip_R", B(8.86, 0.9135, 13.00), Vector(B(8.99, 1.00, 13.30)) - Vector(B(8.86, 0.9135, 13.00)), (0, 0, 1))
     clear_lights()
-    torch_light(scene, lights, "Torch Beam", tt, 2.5, angle=28)
-    shot("use_drill_safe", [t, tb, tt], ["STAND_Safe"], (8.05, 1.62, 12.70), (8.85, 1.20, 13.30),
+    torch_light(scene, lights, "Torch Beam", tt, 3.0, angle=40)
+    shot("use_drill_safe", [t, tb, tt], ["STAND_Safe"], (8.05, 1.55, 12.80), (8.80, 1.22, 13.28), fov=55.0,
          note="magnetic base on the safe door, bit fed 40 mm at the drill point (ArtPass DrillScars: face centre, 1.25 m); "
               "torch propped on the tray stand")
     # 4 glass cutter at the basement window, disc out on the cup; torch on the pit floor
@@ -464,9 +516,9 @@ def render_use(scene, tools, materials, out, log, only=None):
     pose(tt, "rest")
     aim(tt, "Grip_R", B(8.25, -1.388, 14.55), Vector(B(8.6, -0.7, 14.07)) - Vector(B(8.25, -1.388, 14.55)), (0, 0, 1))
     clear_lights()
-    torch_light(scene, lights, "Torch Beam", tt, 2.0, angle=30)
-    shot("use_cutter_basement_window", [t, tt], ["STAND_LightWell", "STAND_Pane"], (8.15, -0.52, 14.78),
-         (8.60, -0.72, 14.07), note="180 mm disc lifted out on the suction cup, hole beside the casement handle; grate "
+    torch_light(scene, lights, "Torch Beam", tt, 3.0, angle=30)
+    shot("use_cutter_basement_window", [t, tt], ["STAND_LightWell", "STAND_Pane"], (8.30, -0.55, 14.72),
+         (8.57, -0.70, 14.10), fov=55.0, note="180 mm disc lifted out on the suction cup, hole beside the casement handle; grate "
                                     "lifted off the light well; torch on the pit floor")
     # 5 level 2 card at the office reader (corridor face)
     t = by["CardL2"]
@@ -474,12 +526,12 @@ def render_use(scene, tools, materials, out, log, only=None):
     rk = C.basis((0, 1, 0), (0, 0, 1), (1, 0, 0))     # card face to the player (+x), reel up
     place(t, rk.to_4x4())
     u = world_point(t, "Use_Point")
-    place(t, Matrix.Translation(Vector(B(3.665, 1.0, 11.40)) - u) @ Matrix.Rotation(math.radians(8), 4, "Y") @ rk.to_4x4())
+    place(t, Matrix.Translation(Vector(B(3.680, 1.0, 11.40)) - u) @ Matrix.Rotation(math.radians(8), 4, "Y") @ rk.to_4x4())
     pose(tt, "rest")
     aim(tt, "Grip_R", B(4.05, 1.25, 10.80), Vector(B(3.62, 1.0, 11.40)) - Vector(B(4.05, 1.25, 10.80)), (0, 0, 1))
     clear_lights()
     torch_light(scene, lights, "Torch Beam", tt, 2.0, angle=26)
-    shot("use_card_office_reader", [t], ["STAND_ReaderB"], (4.20, 1.50, 10.95), (3.62, 1.0, 11.40),
+    shot("use_card_office_reader", [t], ["STAND_ReaderB"], (4.05, 1.30, 11.05), (3.64, 1.0, 11.40), fov=45.0,
          note="the guard's level 2 card (holder and reel) presented to the office door's square reader; torch in the "
               "other hand (light only)")
     # 6 the open bag in the strong room, a tray going in
@@ -488,23 +540,23 @@ def render_use(scene, tools, materials, out, log, only=None):
     place(t, Matrix.Translation(B(8.15, 0.0, 13.20)) @ Matrix.Rotation(math.radians(-8), 4, "Z"))
     set_matrix(stands["STAND_Loot"], Matrix.Translation(B(8.10, 0.03, 13.18)) @ Matrix.Rotation(math.radians(90), 4, "X") @ Matrix.Rotation(math.radians(5), 4, "Y"))
     set_matrix(stands["STAND_Tray"], Matrix.Translation(B(8.16, 0.52, 13.25)) @ Matrix.Rotation(math.radians(90), 4, "X") @ Matrix.Rotation(math.radians(-20), 4, "Z"))
-    pose(tt, "rest")
-    aim(tt, "Grip_R", B(8.84, 0.93, 12.95), Vector(B(8.2, 0.2, 13.2)) - Vector(B(8.84, 0.93, 12.95)), (0, 0, 1))
     clear_lights()
-    torch_light(scene, lights, "Torch Beam", tt, 2.5, angle=36)
-    shot("use_bag_strong_room", [t, tt], ["STAND_Safe", "STAND_Loot", "STAND_Tray"], (7.55, 1.55, 12.55), (8.18, 0.18, 13.22),
-         note="open bag on the strong room floor by the safe, a jewellery tray going in; torch on the tray stand")
+    # the player's torch, held in the other hand beside the camera (light only)
+    R.light(scene, lights, "Torch Beam", "SPOT", B(7.62, 1.05, 12.62), B(8.15, 0.12, 13.22), power=7.0, colour="#FFF4E0",
+            angle=38, blend=0.45, radius=0.008)
+    shot("use_bag_strong_room", [t], ["STAND_Safe", "STAND_Loot", "STAND_Tray"], (7.50, 1.15, 12.70), (8.15, 0.22, 13.20), fov=55.0,
+         note="open bag on the strong room floor by the safe, a jewellery tray going in; lit by the player's torch (light only)")
     # 7 torch in use in the office: held at 0.5 m, beam on the desk and the note
     pose(tt, "rest")
     eye = Vector(B(2.25, 1.60, 10.85))
     tgt = Vector(B(0.62, 0.75, 11.30))
     d = (tgt - eye).normalized()
     side = d.cross(Vector((0, 0, 1))).normalized()
-    grip = eye + d * 0.45 + side * 0.13 + Vector((0, 0, -0.17))
+    grip = eye + d * 0.40 + side * 0.12 + Vector((0, 0, -0.15))
     aim(tt, "Grip_R", tuple(grip), tgt - grip, (0, 0, 1))
     clear_lights()
     torch_light(scene, lights, "Torch Beam", tt, 3.0, angle=22)
-    shot("use_torch_office", [tt], ["STAND_Note"], (2.25, 1.60, 10.85), (0.75, 0.80, 11.25),
+    shot("use_torch_office", [tt], ["STAND_Note"], (2.25, 1.60, 10.85), (0.85, 0.85, 11.20), fov=R.PLAYER_FOV,
          note="torch held at about 0.5 m, beam on the office desk and the safe code note")
     clear_lights()
     for t in tools:
@@ -519,7 +571,7 @@ def render_use(scene, tools, materials, out, log, only=None):
 # ---------------------------------------------------------------- loadout layout and contact sheet
 
 def bench_mat(coll, materials):
-    MAT.SET["SET_BenchMat"] = dict(albedo="#2B2D30", smooth=0.22, kind="plain")
+    MAT.SET["SET_BenchMat"] = dict(albedo="#26282B", smooth=0.22, kind="plain")
     mat = MAT.build("SET_BenchMat", MAT.SET["SET_BenchMat"])
     materials["SET_BenchMat"] = mat
     m = geo.Model("SET_Mat", kind="architecture")
@@ -529,16 +581,16 @@ def bench_mat(coll, materials):
 
 
 LAYOUT = [
-    # tag, state, (x, y), yaw, studio rotation?
-    ("BagFolded", "rest", (-0.43, 0.20), 8.0),
-    ("Drill", "rest", (0.42, 0.18), 120.0),
+    # tag, state, (x, y) on the mat, yaw (degrees) after the studio pose
+    ("BagFolded", "rest", (-0.42, 0.19), 0.0),
+    ("Drill", "rest", (0.43, 0.19), 160.0),
     ("Crowbar", "rest", (0.0, -0.31), 90.0),
-    ("LockPick", "open", (-0.06, 0.10), 0.0),
-    ("Bits", "open", (0.17, -0.06), 0.0),
-    ("Cutter", "rest", (-0.36, -0.10), 30.0),
-    ("CardL1", "rest", (0.08, 0.27), -12.0),
-    ("CardL2", "rest", (0.27, -0.17), 15.0),
-    ("Torch", "rest", (-0.17, -0.13), 75.0),
+    ("LockPick", "open", (-0.08, 0.20), 0.0),
+    ("Bits", "open", (0.16, 0.21), 0.0),
+    ("Cutter", "rest", (-0.30, -0.09), 30.0),
+    ("CardL1", "rest", (0.10, -0.05), -90.0),
+    ("CardL2", "rest", (0.43, -0.10), 10.0),
+    ("Torch", "rest", (-0.52, -0.11), 80.0),
 ]
 
 
@@ -561,8 +613,8 @@ def layout(scene, tools, materials, out, log, cove, lights):
     cove.location = (0, 1.4, -0.0005)
     cove.rotation_euler = (0, 0, 0)
     key, fill, rim = lights
-    for obj, off, p, size in ((key, Vector((-1.6, -1.8, 2.6)), 900, 2.0), (fill, Vector((2.2, -1.6, 1.6)), 260, 3.0),
-                              (rim, Vector((0.5, 2.2, 2.0)), 420, 2.0)):
+    for obj, off, p, size in ((key, Vector((-1.6, -1.8, 2.6)), 330, 2.0), (fill, Vector((2.2, -1.6, 1.6)), 90, 3.0),
+                              (rim, Vector((0.5, 2.2, 2.0)), 200, 2.0)):
         obj.location = centre + off
         R.look_at(obj, centre)
         obj.data.energy = p
@@ -577,10 +629,10 @@ def layout(scene, tools, materials, out, log, cove, lights):
 
 
 SHEET = [
-    ["BagFull", "BagOpen", "Drill", "BagFolded"],
-    ["Crowbar", "Cutter", "Torch", "Bits"],
-    ["LockPick", "CardL1", "CardL2"],
+    ["BagFull", "BagOpen", "BagFolded", "Drill"],
+    ["Crowbar", "Cutter", "Torch", "Bits", "LockPick", "CardL1", "CardL2"],
 ]
+SHEET_YAW = {"Crowbar": 90.0, "CardL1": -90.0}
 
 
 def contact_sheet(scene, tools, metrics, materials, out, log, cove, lights):
@@ -595,15 +647,19 @@ def contact_sheet(scene, tools, metrics, materials, out, log, cove, lights):
         for tag in row:
             t = by[tag]
             pose(t, "open" if tag in ("LockPick", "Bits") else "rest")
-            mn, mx = studio_place(t)
+            studio_place(t)
+            place(t, Matrix.Rotation(math.radians(SHEET_YAW.get(tag, 0.0)), 4, "Z") @ t.root.matrix_world)
+            mn, mx = C.bounds(C.meshes(t))
+            place(t, Matrix.Translation((-(mn.x + mx.x) / 2, -(mn.y + mx.y) / 2, 0)) @ t.root.matrix_world)
+            mn, mx = C.bounds(C.meshes(t))
             w = mx.x - mn.x
             place(t, Matrix.Translation((x + w / 2, -y - (mx.y - mn.y) / 2, 0)) @ t.root.matrix_world)
             size = metrics[t.name]["size_unity"]
             txt = f"{t.name}\n{size[0] * 1000:.0f} x {size[1] * 1000:.0f} x {size[2] * 1000:.0f} mm\n{metrics[t.name]['triangles']} tris"
-            labels.append(RV._label(coll, t.name + "_label", txt, (x + w / 2, -y - (mx.y - mn.y) - 0.035, 0.001), 0.022,
+            labels.append(RV._label(coll, t.name + "_label", txt, (x + w / 2, -y - (mx.y - mn.y) - 0.030, 0.001), 0.020,
                                     materials["SET_Label"]))
             used.append(t)
-            x += max(w, 0.20) + 0.14
+            x += max(w, 0.16) + 0.10
             depth = max(depth, mx.y - mn.y)
         y += depth + 0.20
     show(tools, used)
@@ -624,7 +680,7 @@ def contact_sheet(scene, tools, metrics, materials, out, log, cove, lights):
     cove.location = (centre.x, mx.y + 1.0, 0)
     cove.rotation_euler = (0, 0, 0)
     key, fill, rim = lights
-    for obj, off, p in ((key, Vector((-2, -3, 3.5)), 1300), (fill, Vector((3, -3, 2)), 420), (rim, Vector((0, 3, 3)), 600)):
+    for obj, off, p in ((key, Vector((-2, -3, 3.5)), 520), (fill, Vector((3, -3, 2)), 160), (rim, Vector((0, 3, 3)), 260)):
         obj.location = centre + off
         R.look_at(obj, centre)
         obj.data.energy = p

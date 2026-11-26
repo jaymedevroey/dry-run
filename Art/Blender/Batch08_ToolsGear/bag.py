@@ -11,7 +11,7 @@ from mathutils import Matrix, Vector, noise
 
 from common import (FN, NW, PD, RG, S, TS, TSD, Tool, rot)
 
-L, W, H = 0.711, 0.400, 0.400        # The North Face Base Camp Duffel L class: 71.1 x 40.6 x 40.6 cm, 95 L
+L, W, H = 0.711, 0.388, 0.400        # duffel L class: 71.1 x 40.6 x 40.6 cm, 95 L (W is net of the side bulges)
 RE = 0.070
 NSE = 3.0
 PHI_R, PHI_L = 40.0, 140.0           # shoulder seams (hinges) of the right and left flap
@@ -65,6 +65,11 @@ class Shape:
             if 0 < (phi % 360) < 180:
                 d -= 0.018 * math.sin(math.radians(phi % 360)) * s
         crease = 0.0025 * math.sin(math.radians(phi) * 9 + y * 30) * max(0.0, (abs(y) - (L / 2 - RE - 0.05)) / 0.12)
+        # horizontal wrinkles on the side panels, broken up by noise (stronger on the slack bag)
+        side = abs(math.cos(math.radians(phi)))
+        amp = 0.0040 if self.state == "full" else 0.0055
+        crease += amp * side * math.sin(z * 55 + 3.0 * noise.noise(q * 0.8 + Vector((7, 3, 1)))) * \
+            (0.5 + 0.5 * noise.noise(q * 0.5 + Vector((2, 9, 4))))
         p += n * (d + crease) * s
         p.z = max(p.z, 0.0)
         return p
@@ -95,7 +100,17 @@ def bag(state):
     # decreasing angles: (d phi) x (d y) then points out of the bag, as shapes.shell expects
     tub_phis = [360 + PHI_R - (360 + PHI_R - PHI_L) * i / (nu - 1) for i in range(nu)]
     body = t.part("Body", note="tub: sides, base and end panels, 2 mm coated nylon")
-    S.shell(body, _grid(sh, tub_phis, rws), 0.002, FN)
+    grid = _grid(sh, tub_phis, rws)
+    BOOT = 0.075            # ballistic base panel ('boot') up to 75 mm, piped where it meets the body
+    S.shell(body, grid, 0.002, FN, slot_fn=lambda i, k: NW if (grid[i][k].z + grid[i + 1][(k + 1) % nu].z) / 2 < BOOT else FN)
+    for sx_ in (1, -1):
+        path = []
+        for (yy, ss) in rws:
+            if ss < 0.55:
+                continue
+            best = min(range(0, 181, 2), key=lambda a: abs(sh.point(270 + sx_ * a * 0.5, yy, ss).z - BOOT))
+            path.append(tuple(sh.point(270 + sx_ * best * 0.5, yy, ss) + Vector((sx_ * 0.0008, 0, 0))))
+        S.sweep(body, path, S.circle(0.0028, 5), NW, up=(0, 0, 1))
     # piping along the shoulder seams and round both end panels
     seam_rows = [r for r in rws if r[1] > 0.3]
     for ph in (PHI_R, PHI_L):
@@ -131,11 +146,17 @@ def bag(state):
             f = i / 16
             yv = -hy + 2 * hy * f
             lift = math.sin(math.pi * f)
-            xv = start.x + (ax - start.x) * min(1.0, lift * 1.6)
-            zv = start.z + (apex_z - start.z) * min(1.0, lift * 1.6)
             if state == "full":
+                xv = start.x + (ax - start.x) * min(1.0, lift * 1.6)
+                zv = start.z + (apex_z - start.z) * min(1.0, lift * 1.6)
                 zv = max(zv, sh.point(90 - sx * 25 * (1 - abs(2 * f - 1)), yv, 1.0).z + 0.012)
-            loop.append((xv, yv, zv))
+                loop.append((xv, yv, zv))
+            else:
+                # open: the loop has fallen down the side and lies on it
+                ph = ph1 - sx * 62.0 * min(1.0, lift * 1.4)
+                p = sh.point(ph, yv, 1.0)
+                nrm = Vector((p.x, 0, p.z - sh.h / 2)).normalized()
+                loop.append(tuple(p + nrm * 0.0055))
         up = (sx, 0, 0) if state == "open" else (sx * 0.3, 0, 1)
         S.sweep(body, loop, S.rect(0.038, 0.0028), NW, up=up)
         wrap = [loop[i] for i in range(5, 12)]
@@ -154,25 +175,26 @@ def bag(state):
     fp = 8
     for side, (a0, a1, hinge_phi, axis) in (("Right", (PHI_R, 90.0, PHI_R, (0, 1, 0))), ("Left", (90.0, PHI_L, PHI_L, (0, -1, 0)))):
         hp = sh.point(hinge_phi, 0.0, 1.0)
-        ang = 0.0 if state == "full" else 195.0
+        ang = 0.0 if state == "full" else 212.0
         flap = t.part(f"Flap_{side}", loc=(hp.x, 0.0, hp.z), rot3=Matrix.Rotation(math.radians(ang), 3, Vector(axis)),
-                      motion=dict(kind="rotate", axis=axis, travel_deg=[0, 195], note="mouth: 0 closed at the zip (full), "
-                                  "195 folded out over the side (open)"))
-        flap.tool_frame()
+                      motion=dict(kind="rotate", axis=axis, travel_deg=[0, 212], note="mouth: 0 closed at the zip (full), "
+                                  "212 folded out down the side (open)"))
+        flap.push(Matrix.Translation((-hp.x, 0.0, -hp.z)))      # authored closed, about its hinge
         phis = [a1 - (a1 - a0) * i / (fp - 1) for i in range(fp)]
         closed = Shape("full") if state == "full" else Shape("open")
-        grid = _grid(closed, phis, rws)
+        frows = rws if state == "full" else [r for r in rws if r[1] >= 0.45]     # open: the zip's end runs stay on the body
+        grid = _grid(closed, phis, frows)
         if state == "open":       # a slack flap: let its free edge droop when it lies open
             for i, row in enumerate(grid):
                 for k, p in enumerate(row):
                     f = 1 - k / (fp - 1) if side == "Right" else k / (fp - 1)
-                    row[k] = p + Vector((0, 0, 0.030 * f * f))
+                    row[k] = p + Vector((0, 0, 0.022 * f * f))
         S.shell(flap, grid, 0.002, FN)
         # coil zip tape and teeth along the free edge
         edge = [row[0] if side == "Right" else row[-1] for row in grid]
         inner = [row[1] if side == "Right" else row[-2] for row in grid]
         path = []
-        for (y, s), p, q in zip(rws, edge, inner):
+        for (y, s), p, q in zip(frows, edge, inner):
             if s < 0.25:
                 continue
             d = (q - p).normalized()
@@ -186,7 +208,8 @@ def bag(state):
     if state == "full":
         spots = [Vector((0.0, yy, sh.point(90, yy, 1.0).z + 0.006)) for yy in (-0.022, 0.022)]
     else:
-        spots = [right_flap.root_matrix @ Vector(right_path[i]) for i in (0, -1)]
+        hpr = sh.point(PHI_R, 0.0, 1.0)
+        spots = [right_flap.root_matrix @ (Vector(right_path[i]) - Vector((hpr.x, 0.0, hpr.z))) for i in (0, -1)]
     for k, spot in enumerate(spots):
         sl = t.part(f"Zip_Slider_{k + 1}", loc=tuple(spot),
                     motion=dict(kind="path", travel_m=[0.0, 0.62], note="double slider along the zip: together at the "
@@ -199,18 +222,31 @@ def bag(state):
         sl.box((-0.0045, y0, 0.002), (0.0045, y1, 0.009), RG, bevel=0.003)
     # shoulder strap: over the top of the full bag, lying beside the open bag
     if state == "full":
-        sp = []
-        for i in range(25):
-            f = i / 24
-            y = -L / 2 - 0.015 + (L + 0.03) * f
-            ends = min(f, 1 - f)
-            z = sh.h * 0.62 + 0.012 + (sh.point(90, 0, 1).z + 0.035 - sh.h * 0.62) * min(1.0, ends / 0.12)
-            sp.append((-0.11 + 0.03 * math.sin(f * 6), y, z if ends > 0.01 else sh.h * 0.62 + 0.012))
+        # lying on the bag: from one D-ring up over the end, along the top beside the zip, down to the other
+        sp = [(0.0, -L / 2 - 0.016, sh.h * 0.62 + 0.012)]
+        for (yy, ss) in rws:
+            if ss < 0.35:
+                continue
+            ph = 112 + 6 * math.sin(yy * 9)
+            p = sh.point(ph, yy, ss)
+            nrm = Vector((p.x, 0, p.z - sh.h / 2)).normalized()
+            sp.append(tuple(p + nrm * 0.0035))
+        sp.append((0.0, L / 2 + 0.016, sh.h * 0.62 + 0.012))
     else:
         sp = [(W / 2 + 0.10 + 0.05 * math.sin(i / 24 * 7), -0.42 + 0.84 * i / 24, 0.0015) for i in range(25)]
-    S.sweep(body, sp, S.rect(0.038, 0.0024), NW, up=(0, 0, 1))
-    pad = sp[9:16]
-    S.sweep(body, pad, S.rounded_rect(0.070, 0.012, 0.005, seg=2), NW, up=(0, 0, 1))
+    if state == "full":
+        ups = []
+        for p in sp:
+            v = Vector((p[0], 0, p[2] - sh.h / 2))
+            ups.append(tuple(v.normalized()) if v.length > 0.05 else (0, 0, 1))
+        S.sweep(body, sp, S.rect(0.038, 0.0024), NW, up=ups)
+    else:
+        S.sweep(body, sp, S.rect(0.038, 0.0024), NW, up=(0, 0, 1))
+    pad = sp[len(sp) // 2 - 3:len(sp) // 2 + 4]
+    if state == "full":
+        S.sweep(body, pad, S.rounded_rect(0.070, 0.012, 0.005, seg=2), NW, up=ups[len(sp) // 2 - 3:len(sp) // 2 + 4])
+    else:
+        S.sweep(body, pad, S.rounded_rect(0.070, 0.012, 0.005, seg=2), NW, up=(0, 0, 1))
     for end in (sp[0], sp[-1]):
         e = Vector(end)
         S.lathe(body, S.chamfered_cyl(0.007, 0.0, 0.040, 0.002), TSD, segs=10,
@@ -228,13 +264,10 @@ def folded(t):
     """The empty bag folded in three and rolled flat, strapped with its shoulder strap; the handles on top."""
     body = t.part("Body", note="bag folded into a 360 x 270 x 70 mm pack")
     Lf, Wf, Hf = 0.360, 0.270, 0.070
-    rws = []
-    for i in range(18):
-        f = i / 17
-        y = -Lf / 2 + Lf * f
-        e = min(f, 1 - f)
-        s = min(1.0, math.sin(math.pi / 2 * min(1.0, e / 0.12))) if e < 0.12 else 1.0
-        rws.append((y, max(0.05, s)))
+    rws = [(-Lf / 2, 0.70), (-Lf / 2 + 0.006, 0.92)]
+    for i in range(1, 15):
+        rws.append((-Lf / 2 + 0.012 + (Lf - 0.024) * i / 15, 1.0))
+    rws += [(Lf / 2 - 0.006, 0.92), (Lf / 2, 0.70)]
     nu = 24
 
     def point(i, k):
@@ -249,6 +282,11 @@ def folded(t):
         return Vector((x, y, max(0.0, z)))
 
     S.tube(body, point, nu, len(rws), FN)
+    # the top fold: one more layer of the bag folded over, a little shorter and narrower
+    def point2(i, k):
+        p = point(i, k)
+        return Vector((p.x * 0.86, p.y * 0.92, Hf - 0.010 + p.z * (0.022 / Hf)))
+    S.tube(body, point2, nu, len(rws), FN)
     for yy in (-0.10, 0.10):                                   # shoulder strap wrapped twice round
         ring = []
         for k in range(nu + 1):
@@ -257,12 +295,16 @@ def folded(t):
             n = (p - c)
             n.y = 0
             n.normalize()
+            if p.z > Hf * 0.75 and abs(p.x) < Wf * 0.43:
+                p = Vector((p.x, p.y, max(p.z, Hf + 0.012 + 0.0005)))
             ring.append(tuple(Vector((p.x, yy, p.z)) + n * 0.0016))
         S.sweep(body, ring, S.rect(0.0024, 0.038), NW, up=(0, 1, 0))
-    body.box((-0.034, -0.118, Hf - 0.002), (0.034, -0.082, Hf + 0.008), TSD, bevel=0.002)      # strap buckle
+    tz = Hf + 0.012 + 0.0025
+    body.box((-0.026, -0.112, tz), (0.026, -0.088, tz + 0.007), TSD, bevel=0.0015)      # strap buckle
     for sx in (-1, 1):
-        hp = [(sx * 0.06, -0.16, Hf + 0.003), (sx * 0.05, -0.08, Hf + 0.006), (sx * 0.04, 0.0, Hf + 0.008),
-              (sx * 0.05, 0.08, Hf + 0.006), (sx * 0.06, 0.16, Hf + 0.003)]
+        top = Hf + 0.012 + 0.0040
+        hp = [(sx * 0.075, -0.15, top - 0.001), (sx * 0.06, -0.08, top), (sx * 0.05, 0.0, top + 0.0015),
+              (sx * 0.06, 0.08, top), (sx * 0.075, 0.15, top - 0.001)]
         S.sweep(body, hp, S.rect(0.038, 0.0028), NW, up=(0, 0, 1))
     t.empty("Grip_R", (0.0, 0.0, Hf), note="the pack in one hand")
     t.empty("Use_Point", (0.0, 0.0, Hf), note="none: unfold to use")

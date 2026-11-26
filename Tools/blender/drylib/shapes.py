@@ -303,7 +303,7 @@ def text(m, body, size, slot, depth=0.0002, at=None, align="CENTER", width=None,
     m.parts += 1
 
 
-def shell(m, grid, thickness, slot, closed_u=False, inner_slot=None, rim_slot=None, core=True):
+def shell(m, grid, thickness, slot, closed_u=False, inner_slot=None, rim_slot=None, core=True, slot_fn=None):
     """A sheet of cloth with thickness: grid[i][k] points (i along v, k along u). The outer surface is the grid with
     (du x dv) as its outward side; the inner surface sits `thickness` inside along the vertex normals. Open borders
     get a rim. Returns (outer rings, inner rings) of BMVerts."""
@@ -326,7 +326,7 @@ def shell(m, grid, thickness, slot, closed_u=False, inner_slot=None, rim_slot=No
     for i in range(nv - 1):
         for k in range(ku):
             j = (k + 1) % nu
-            _face(m, (outer[i][k], outer[i][j], outer[i + 1][j], outer[i + 1][k]), slot)
+            _face(m, (outer[i][k], outer[i][j], outer[i + 1][j], outer[i + 1][k]), slot_fn(i, k) if slot_fn else slot)
             _face(m, (inner[i][k], inner[i + 1][k], inner[i + 1][j], inner[i][j]), ins)
     # rims: v borders
     for i, sgn in ((0, 1), (nv - 1, -1)):

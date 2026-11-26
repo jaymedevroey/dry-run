@@ -10,7 +10,7 @@ from common import (AB, AC, CI, GL, NW, PD, PM, PW, RG, S, SS, TS, TSD, Tool, ba
 DIN338 = {0.006: (0.093, 0.057), 0.008: (0.117, 0.075), 0.010: (0.133, 0.087), 0.013: (0.151, 0.101)}
 
 
-def bit(m, d, at, slot_flute=TSD, slot_tip=TS, nu=12):
+def bit(m, d, at, slot_flute=TSD, slot_tip=TS, nu=16):
     """A carbide-tipped twist drill along local -z from z = 0 (shank end) to the point; two flutes, 30 degree helix,
     118 degree point, brazed carbide plate at the tip. `at` places the shank end."""
     L, F = DIN338[d]
@@ -19,7 +19,7 @@ def bit(m, d, at, slot_flute=TSD, slot_tip=TS, nu=12):
     m.push(at)
     shank = L - F
     S.lathe(m, [(0.0, -shank), (R, -shank), (R, -0.0005), (R - 0.0004, 0.0), (0.0, 0.0)], slot_flute, segs=nu)
-    rows = max(8, int(F / 0.0045))
+    rows = max(10, int(F / 0.0038))
 
     def section(phi):
         c = math.cos(2 * phi)
@@ -150,7 +150,7 @@ def drill():
     chuck = t.part("Chuck", parent=car, loc=(0, 0, -0.030),
                    motion=dict(kind="rotate", axis=(0, 0, 1), travel_deg=["continuous"], note="spindle 130 to 520 rpm"))
     chuck.tool_frame()
-    S.lathe(chuck, [(0.0, 0.0960), (0.0045, 0.0960), (0.0110, 0.1000), (0.0185, 0.1060), (0.0205, 0.1100), (0.0205, 0.1460),
+    S.lathe(chuck, [(0.0, 0.0975), (0.0095, 0.0975), (0.0125, 0.0995), (0.0195, 0.1035), (0.0205, 0.1060), (0.0205, 0.1460),
                     (0.0215, 0.1470), (0.0215, 0.1530), (0.0170, 0.1580), (0.0120, 0.1620), (0.0110, 0.1700), (0.0, 0.1700)],
             TSD, segs=20, slots=[TS, TS, TS, TS, TSD, TSD, TS, TS, TS, TSD, TSD])
     for i in range(20):                               # bevel gear teeth the key drives
@@ -170,7 +170,7 @@ def drill():
         chuck.push(Matrix(((c, -s, 0, 0), (s, c, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))))
         chuck.box((0.0040, -0.0020, 0.0935), (0.0072, 0.0020, 0.0975), TS, bevel=0.0004)
         chuck.pop()
-    bit_len = bit(chuck, 0.008, Matrix.Translation((0, 0, 0.0975 + 0.030)))
+    bit_len = bit(chuck, 0.008, Matrix.Translation((0, 0, 0.0975 + 0.030)), nu=14)
     chuck.pop()
     # feed capstan (rotates about +x on the column's right side)
     feed = t.part("Feed_Handles", loc=(0.046, -0.111, 0.300),
@@ -230,21 +230,23 @@ def drill_bits():
                 "(6.0: 93/57, 10.0: 133/87, 13.0: 151/101)", key="bits")]
     t = Tool("SM_Tool_Drill_Bits_A", "Bits", "Drill bit case: carbide-tipped twist drills 6, 10 and 13 mm (the 8 mm is "
              "in the drill's chuck), moulded case with a hinged lid", ref)
-    case = t.part("Case_Base", note="moulded polypropylene base with a cradle per bit and size marks")
-    W, D, H = 0.172, 0.058, 0.012
-    S.plate(case, S.rounded_rect(W, D, 0.006, seg=3), 0.0, H, PD, chamfer=0.0012)
+    case = t.part("Case_Base", note="moulded polypropylene base: tray with a cradle insert and size marks")
+    W, D, H = 0.172, 0.058, 0.014
+    import tools_a
+    tools_a.tray(case, S.rounded_rect(W, D, 0.006, seg=3), 0.0, H, 0.0025, True, PD, PD, 0.0042)
+    case.box((-0.082, -0.026, 0.0040), (0.082, 0.026, 0.0080), PM, bevel=0.0008)        # cradle insert
     sizes = [0.006, 0.008, 0.010, 0.013]
     ys = [-0.019, -0.007, 0.006, 0.020]
     for d, y in zip(sizes, ys):
-        case.box((-0.080, y - d / 2 - 0.0012, H - 0.0002), (-0.074, y + d / 2 + 0.0012, H + d * 0.35), PM, bevel=0.0006)
-        case.box((0.066, y - d / 2 - 0.0012, H - 0.0002), (0.072, y + d / 2 + 0.0012, H + d * 0.35), PM, bevel=0.0006)
-        S.text(case, str(int(round(d * 1000))), 0.0045, PW, depth=0.0001, resolution=1,
-               at=Matrix.Translation((-0.084, y, H)) @ Matrix.Rotation(math.pi / 2, 4, "Z"))
+        for x0, x1 in ((-0.080, -0.075), (0.064, 0.069)):
+            case.box((x0, y - d / 2 - 0.0012, 0.0078), (x1, y + d / 2 + 0.0012, 0.0080 + d * 0.30), PM, bevel=0.0005)
+        S.text(case, str(int(round(d * 1000))), 0.0040, PW, depth=0.0001, resolution=1,
+               at=Matrix.Translation((-0.0778, y, 0.0080 + d * 0.30)) @ Matrix.Rotation(math.pi / 2, 4, "Z"))
     case.box((-0.010, -D / 2 - 0.0030, 0.004), (0.010, -D / 2 + 0.001, 0.010), PM, bevel=0.0008)       # latch tab
     for i, (d, y) in enumerate(zip(sizes, ys)):
         if d == 0.008:
             continue
-        b = t.part(f"Bit_{int(round(d * 1000))}", parent=case, loc=(-0.077, y, H + d * 0.15),
+        b = t.part(f"Bit_{int(round(d * 1000))}", parent=case, loc=(-0.077, y, 0.0080 + d * 0.5),
 
                    note=f"{int(round(d * 1000))} mm carbide-tipped twist drill, DIN 338",
                    motion=dict(kind="free", note="fitted in the chuck"))
@@ -254,9 +256,9 @@ def drill_bits():
     lid = t.part("Case_Lid", parent=case, loc=(0, D / 2, H),
                  motion=dict(kind="rotate", axis=(-1, 0, 0), travel_deg=[0, 180], note="0 closed (as exported), 110 propped open"))
     lid.tool_frame()
-    S.plate(lid, S.rounded_rect(W, D, 0.006, seg=3), H, H + 0.010, PD, chamfer=0.0012)
-    lid.box((-0.060, -0.018, H + 0.010), (0.060, 0.018, H + 0.0104), PM, bevel=0.0003)
-    S.text(lid, "CARBIDE TIPPED  6-13", 0.0050, PW, depth=0.0001, resolution=1, at=Matrix.Translation((0, 0, H + 0.0104)))
+    tools_a.tray(lid, S.rounded_rect(W, D, 0.006, seg=3), H, H + 0.012, 0.0025, False, PD, PD, H + 0.012 - 0.0042)
+    lid.box((-0.060, -0.018, H + 0.012), (0.060, 0.018, H + 0.0124), PM, bevel=0.0003)
+    S.text(lid, "CARBIDE TIPPED  6-13", 0.0050, PW, depth=0.0001, resolution=1, at=Matrix.Translation((0, 0, H + 0.0124)))
     for x in (-0.050, 0.050):
         S.lathe(lid, [(0.0, -0.012), (0.0025, -0.012), (0.0025, 0.012), (0.0, 0.012)], PM, segs=10,
                 at=S.frame((x, D / 2, H), (0, 1, 0), (0, 0, 1)))
