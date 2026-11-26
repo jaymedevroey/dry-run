@@ -118,7 +118,7 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 <summary><b>M4 Escalation and Failure</b> · In progress · 7 d · 15 features</summary>
 
 **Exit:** Alarm at any of 5 probe points is still escapable with a partial take; no blind run takes over 25%  
-**Note:** Design (GDD section 13) and contract merged on feature/M4-escalation (#140). Merged: ladder (#141), alarm (#142). In flight: guards, police, level. A QA wave follows: recovery suite, blind-run cap, approach classes.  
+**Note:** Design (GDD section 13) and contract merged on feature/M4-escalation (#140). Merged: ladder (#141), alarm (#142), police (#143). In flight: guards, level. A QA wave follows: recovery suite, blind-run cap, approach classes.  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M4+Escalation+and+Failure%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M4+Escalation+and+Failure%22) · gate [#5](https://github.com/jaymedevroey/dry-run/issues/5)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |

@@ -71,7 +71,7 @@ MILESTONES = [
              ("ENG", "Day preparations carry into the night: unlatched hatch and window, read code", 0.5, "A lock unlatched by day is open at night unless checked at closing"),
          ]),
     dict(id="M4", name="Escalation and Failure", stage="PRE", status="wip", gate="",
-         note="Design (GDD section 13) and contract merged on feature/M4-escalation (#140). Merged: ladder (#141), alarm (#142). In flight: guards, police, level. A QA wave follows: recovery suite, blind-run cap, approach classes.",
+         note="Design (GDD section 13) and contract merged on feature/M4-escalation (#140). Merged: ladder (#141), alarm (#142), police (#143). In flight: guards, level. A QA wave follows: recovery suite, blind-run cap, approach classes.",
          exit="Alarm at any of 5 probe points is still escapable with a partial take; no blind run takes over 25%",
          features=[
              ("DES", "Alert ladder: Unaware, Suspicious, Search, Alarm, Lockdown, Police 1-3", 0.25, "State chart in GDD"),
