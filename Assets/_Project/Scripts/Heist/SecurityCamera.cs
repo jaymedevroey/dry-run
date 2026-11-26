@@ -54,7 +54,8 @@ namespace DryRun.Heist
                 return;
             }
 
-            float yaw = baseYaw + Mathf.Sin(Time.time * 2f * Mathf.PI / period) * sweep;
+            // The sweep runs from the scene load, the same in every run (lesson 12), not from the global clock.
+            float yaw = baseYaw + Mathf.Sin(Time.timeSinceLevelLoad * 2f * Mathf.PI / period) * sweep;
             head.rotation = Quaternion.Euler(pitch, yaw, 0f);
 
             bool visible = Sight.CanSee(head.position, head.forward, fov, range, heist.Player, out float distance);

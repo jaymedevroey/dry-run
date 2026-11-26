@@ -381,8 +381,7 @@ namespace DryRun.EditorTools
                 layout.pickups.Add(new RouteSolver.Pickup { name = $"guard card L{belt.level}", onGuard = true, cardLevel = belt.level });
             foreach (SafeCodeNote note in level.GetComponentsInChildren<SafeCodeNote>())
                 layout.pickups.Add(new RouteSolver.Pickup { name = "safe code note", room = RoomOf(note.transform.position), grantsCode = true });
-            foreach (AlarmCodeNote checklist in level.GetComponentsInChildren<AlarmCodeNote>())
-                layout.pickups.Add(new RouteSolver.Pickup { name = "checklist (alarm code)", room = RoomOf(checklist.transform.position), grantsAlarmCode = true });
+            // The closing checklist is day only (GDD 13.3): the closer takes it at closing, so it is no night pickup.
 
             // M4.13 day resources (GDD 12, 13.9): what a visit can carry into the night.
             const RouteSolver.Origin Day = RouteSolver.Origin.Day;

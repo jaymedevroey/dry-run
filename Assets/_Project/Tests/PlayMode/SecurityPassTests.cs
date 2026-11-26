@@ -131,10 +131,11 @@ namespace DryRun.Tests
             Assert.Less(Vector3.Distance(keypad.transform.position, new Vector3(5.08f, 1.4f, 13.88f)), 0.1f, "Keypad on the latch side of the back door (GDD 13.3 put it behind the open leaf)");
             Assert.AreEqual("Corridor", RoomVolume.At(keypad.transform.position - Vector3.up * 1.4f).roomName);
 
-            AlarmCodeNote checklist = GameObject.Find(Alarm + "/Closing Checklist").GetComponent<AlarmCodeNote>();
+            AlarmCodeNote checklist = FindInactive(Alarm + "/Closing Checklist").GetComponent<AlarmCodeNote>();
             Transform rota = GameObject.Find("Level/Ground/Props/Notice Board/Rota").transform;
             Assert.Less(Vector3.Distance(checklist.transform.position, rota.position), 0.4f, "The checklist hangs beside the rota");
             Assert.AreEqual(rota.position.y, checklist.transform.position.y, 0.05f);
+            Assert.IsFalse(checklist.gameObject.activeInHierarchy, "At night the closer has taken the checklist home (GDD 13.3)");
 
             foreach (var (door, egress) in new[] { ("Stockroom Door", "Stockroom"), ("Strong Room Door", "Strong Room") })
             {
@@ -283,9 +284,9 @@ namespace DryRun.Tests
             IntelRecord keypad = GameObject.Find(Alarm + "/Keypad").GetComponent<IntelSubject>().Describe();
             StringAssert.Contains("BATTERY FAULT", keypad.facts);
             StringAssert.Contains("Z7 Safe", keypad.facts);
-            IntelRecord checklist = GameObject.Find(Alarm + "/Closing Checklist").GetComponent<IntelSubject>().Describe();
+            IntelRecord checklist = FindInactive(Alarm + "/Closing Checklist").GetComponent<IntelSubject>().Describe();
             Assert.AreEqual("alarm code 2481; checked at closing: front door, back door", checklist.facts);
-            Assert.IsTrue(GameObject.Find(Alarm + "/Closing Checklist").GetComponent<IntelSubject>().closeOnly);
+            Assert.IsTrue(FindInactive(Alarm + "/Closing Checklist").GetComponent<IntelSubject>().closeOnly);
             Assert.IsTrue(GameObject.Find(Alarm + "/Keypad").GetComponent<IntelSubject>().closeOnly);
             IntelRecord magnet = GameObject.Find("Level/Doors/Strong Room Door/Maglock").GetComponent<IntelSubject>().Describe();
             Assert.AreEqual("maglock; green break-glass on the strong room side", magnet.facts);

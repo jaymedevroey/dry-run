@@ -319,27 +319,24 @@ namespace DryRun.Tests
             Assert.AreEqual(-1f, rig.Panel.EntryDelayRemaining);
         }
 
+        // GDD 13.3 (integrator decision, M4 qa wave): the checklist is day only. At night the closer has taken it home,
+        // so nothing in the building gives the code; read by day, it is known at night.
         [UnityTest]
-        public IEnumerator The_Checklist_Read_At_Night_Or_Known_From_The_Day_Gives_The_Code()
+        public IEnumerator The_Checklist_Is_Gone_At_Night_And_Known_From_The_Day_Gives_The_Code()
         {
             yield return Build();
             GameObject board = rig.Box("Checklist", new Vector3(0f, 1.4f, 0.6f), new Vector3(0.3f, 0.4f, 0.02f));
-            AlarmCodeNote note = board.AddComponent<AlarmCodeNote>();
             var subject = board.AddComponent<IntelSubject>();
             subject.id = "Note/Closing Checklist";
             subject.kind = IntelKind.Note;
+            board.AddComponent<AlarmCodeNote>();
             Keypad keypad = MakeKeypad(KeypadAt);
             yield return rig.Settle();
 
+            Assert.IsFalse(board.activeInHierarchy, "At night the checklist is not in the building");
             Assert.IsFalse(Keypad.KnowsCode(rig.Player), "Control: nothing known yet");
             Assert.AreEqual("Alarm keypad (needs the code)", keypad.Prompt(rig.Player));
 
-            yield return rig.Bot.Interact(board.GetComponent<Collider>());
-            Assert.IsTrue(rig.Inventory.KnowsAlarmCode, "Reading the checklist at night teaches the code");
-            Assert.AreEqual("Enter the alarm code", keypad.Prompt(rig.Player));
-
-            rig.Inventory.KnowsAlarmCode = false;
-            Assert.IsFalse(Keypad.KnowsCode(rig.Player));
             Session.Intel.Learn(new IntelRecord { id = subject.id, kind = IntelKind.Note, label = "Closing checklist" });
             Assert.IsTrue(Keypad.KnowsCode(rig.Player), "The checklist read by day gives the code at night");
             keypad.Interact(rig.Player);

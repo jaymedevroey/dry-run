@@ -282,7 +282,7 @@ sensors (those are M7).
 | Set at closing | Every zone is set. A zone that is open at that moment is omitted for the night (the panel force-sets, a common installer setting). Doors are closed by staff; an opening left unlatched by day is ajar (the hatch on its gas struts, the window off its seal) and is omitted |
 | Entry delay | 30 s from the back door opening; the keypad beeps the whole time (audible cue; HUD line "The keypad is beeping") |
 | Keypad | Corridor, west wall by the back door (3.6, 1.4, 13.8). The code unsets every zone except Z8. Silent, instant |
-| Code | 2481. Written on the closing checklist on the staff room board (staff open and close the shop). Read by day from 2.5 m, or at night by interact |
+| Code | 2481. Written on the closing checklist on the staff room board (staff open and close the shop). Read by day from 2.5 m. Day only: the closer takes the checklist with him at closing, so it is not in the building at night (13.13 #13) |
 | Panel power | Mains only on L1: the standby battery is dead and the keypad shows BATTERY FAULT (read from 2.5 m by day). Power off: every zone dead, no siren, no lockdown. L2 has a working battery |
 | Power back | The panel resumes set. Any zone that is open at that moment (door or lid standing open, pane smashed, Z6 door standing open after a tool) trips after 1 s; the back door restarts its 30 s delay instead |
 | Not on the panel | The interior card doors (staff, workshop, office): a small shop does not alarm them |
@@ -333,8 +333,8 @@ changes only when he perceives the player. Guards, cameras and officers see thro
 | State | Enter | Behaviour | Exit |
 | --- | --- | --- | --- |
 | Patrol | Start; give-up without alarm | Route at 1.4 m/s, 3 s look-around per waypoint | Any stimulus below |
-| Investigate | Meter >= 0.4 in sight; noise heard; an open door noticed | To the point at 2.2 m/s, look around 5 s, close the door | Timeout: Patrol. Evidence: Search. Meter 1.0: Chase |
-| Search | Evidence noticed; chase lost for 2 s; Respond arrived with nothing seen | LKP at 2.2 m/s (3.2 in an alarm), look 4 s, then up to 3 rooms nearest by room graph, 4 s look-around at each anchor; a hiding spot only if the LKP is within 2 m of its opening | Sweep done or 60 s (90 vigilant): Patrol, or Post during an alarm. Sight: Chase |
+| Investigate | Meter >= 0.4 in sight; noise heard; an open door noticed | To the point at 2.2 m/s, look around 5 s, close the door | Timeout: Patrol. Evidence: Search. Meter 1.0: Chase. The player made out (meter >= 0.4) and lost for 2 s: Search, no alarm |
+| Search | Evidence noticed; chase lost for 2 s; Respond arrived with nothing seen; a partial sighting (meter >= 0.4) lost for 2 s, with no alarm (13.13 #14) | LKP at 2.2 m/s (3.2 in an alarm), look 4 s, then up to 3 rooms nearest by room graph, 4 s look-around at each anchor; a hiding spot only if the LKP is within 2 m of its opening | Sweep done or 60 s (90 vigilant): Patrol, or Post during an alarm. Sight: Chase |
 | Respond | Loud alarm from a sensor | To the sensor at 3.2 m/s | Arrived: Search. Sight: Chase |
 | Chase | Meter 1.0 (raises a loud alarm: his pendant to the panel) | Pursue the LKP at 4.3 m/s, repath 0.25 s; LKP follows the player only while seen | Arrest at 1.3 m with a clear line. 2 s unseen: Search |
 | RestorePower | Power cut, not chasing | Fuse box at 2.2 m/s (3.2 in an alarm), repair 4 s | Power on: previous task |
@@ -416,7 +416,7 @@ around it: another way, the power, the break-glass).
 | Obstacle | Force | Finesse | Access | Preparation | Bypass |
 | --- | --- | --- | --- | --- | --- |
 | Entry contact (Z1, Z3, Z4) | Open it and take the alarm | | | Leave it ajar by day (omitted) | Another entry; power cut (from inside) |
-| Back door delay (Z2) | Open it and work 30 s | Reach the keypad in time | Code read at night inside 30 s | Code read by day | Cut the power inside 30 s |
+| Back door delay (Z2) | Open it and work 30 s | Reach the keypad in time | | Code read by day | Cut the power inside 30 s |
 | Glass-break (Z5) | Smash and grab inside 3 s | | | | Reach the display from inside |
 | Secure door report (Z6) | Crowbar and take the alarm | Pick while unset or unpowered, shut it before power returns | Guard's card | Code by day | Power cut |
 | Seismic (Z7) | Drill and race the silent clock | | Safe code at night | Safe code by day; alarm code | Power cut |
@@ -486,3 +486,6 @@ separate maglocked doors.
 | 10 | Panic buttons: the guard's pendant only | Fixed buttons at the till and office (nobody presses them at night) |
 | 11 | Smash-and-grab piece left in the window at night | Windows emptied at closing (real practice), no smash-and-grab loot |
 | 12 | Secure-wing forced door is loud | Silent (catch him in the act); kept loud so lockdown seals the strong room |
+| 13 | The closing checklist is day only: the closer takes it at closing (decided by the integrator in the M4 qa wave, pending the owner). Measured cause: read at night inside the entry delay it gave a blind player a quiet full take | Readable at night by interact |
+| 14 | A player made out partly (meter at least 0.4) and then lost for 2 s starts a search without an alarm, which gives up to Patrol (decided by the integrator in the M4 qa wave, pending the owner). Without it every search came with an alarm and "returns to patrol" was unreachable | Every search ends at Post |
+| 15 | The blind cap (13.12) is measured with the building fully live (guard, cameras, panel, police) and a bot that flees what a player perceives; guard-off runs are reported as the upper bound only (decided by the integrator in the M4 qa wave, pending the owner) | Cap measured on the alarm layer alone |

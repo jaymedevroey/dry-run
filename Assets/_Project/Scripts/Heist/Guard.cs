@@ -76,6 +76,7 @@ namespace DryRun.Heist
         float unseen;
         float blocked;
         bool reported;
+        bool sighted;       // this investigation was started by making the player out (meter >= 0.4), not by a noise or a door
         PanicButton pendant;
         readonly List<Step> steps = new List<Step>();
         readonly List<string> searchRooms = new List<string>();
@@ -140,7 +141,11 @@ namespace DryRun.Heist
             else if (visible && Meter >= 1f) StartChase(player);
             else
             {
-                if (visible && Meter >= 0.4f) Perceived(player.transform.position);
+                if (visible && Meter >= 0.4f)
+                {
+                    Perceived(player.transform.position);
+                    if (Current == State.Investigate) sighted = true;
+                }
                 else NoticeWorld();
                 Tick(player);
             }
@@ -192,6 +197,7 @@ namespace DryRun.Heist
         void InvestigateAt(Vector3 position, Door doorToClose)
         {
             if (Current == State.Chase) return;
+            if (Current != State.Investigate) sighted = false;
             if (Current == State.Investigate && (position - interest).sqrMagnitude < 1f)
             {
                 if (doorToClose != null) closeDoor = doorToClose;
@@ -306,6 +312,7 @@ namespace DryRun.Heist
         // anchors of the origin's room and the nearest rooms by the room graph, a look-around at each.
         void StartSearch(Vector3 origin)
         {
+            sighted = false;
             Current = State.Search;
             SearchOrigin = origin;
             SearchElapsed = 0f;
@@ -410,6 +417,14 @@ namespace DryRun.Heist
                     GoTo(route[index], patrolSpeed);
                     break;
                 case State.Investigate:
+                    // GDD 13.6, 13.13 #14: he made the player out and lost him for 2 s: a search, no alarm. It gives
+                    // up to Patrol, since he knows of no alarm (Resume).
+                    if (sighted && unseen >= EscalationRules.LostContactSeconds && LastKnown.HasValue)
+                    {
+                        StartSearch(LastKnown.Value);
+                        return;
+                    }
+
                     if (!Arrived())
                     {
                         wait = 0f;

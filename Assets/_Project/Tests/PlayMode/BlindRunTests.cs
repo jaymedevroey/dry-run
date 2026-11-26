@@ -22,7 +22,7 @@ namespace DryRun.Tests
     {
         const int LevelValue = 55000;
         const int Cap = LevelValue / 4;   // 13,750
-        static readonly Vector3 VanStand = new Vector3(11.2f, 0f, -4.5f);
+        static readonly Vector3 VanStand = EscapingPlayer.VanStand;
         static readonly Vector3 StreetAtWindow = new Vector3(7.8f, 0f, -0.5f);
         static readonly Vector3 FrontDoorOutside = new Vector3(5f, 0f, -0.9f);
         static readonly Vector3 ShowcaseStand = new Vector3(7.6f, 0f, 1.75f);
@@ -39,6 +39,7 @@ namespace DryRun.Tests
         Interactor interactor;
         HeistState heist;
         AlarmPanel panel;
+        EscapingPlayer esc;
         bool leave;
         string firstAlarm;
         float nightStart;
@@ -56,6 +57,7 @@ namespace DryRun.Tests
             interactor = bot.Player.GetComponent<Interactor>();
             heist = HeistState.Instance;
             panel = AlarmPanel.Instance;
+            esc = new EscapingPlayer(bot, heist);
             leave = false;
             firstAlarm = null;
             nightStart = Time.time;
@@ -65,12 +67,13 @@ namespace DryRun.Tests
             Assert.IsTrue(GameObject.Find("Level/Security/Guard").activeInHierarchy, "Control: the night guard is on duty");
         }
 
-        // Guard on duty: the night as built, the gate. Off duty: what the building alone gives a blind player who keeps
-        // out of the guard's way by luck (the alarm layer only, as the estimates of GDD 13.12 are made). Both are held
-        // to the cap; cameras, panel and police run in both.
-        void Duty(bool onDuty)
+        // Guard on duty: the night as built, the gate (held to the cap). Off duty: what the building alone gives a blind
+        // player who keeps out of the guard's way by luck (the alarm layer only, as the estimates of GDD 13.12 are made),
+        // reported as the upper bound. Cameras, panel and police run in both.
+        void Duty(bool guardOnDuty)
         {
-            if (onDuty) return;
+            onDuty = guardOnDuty;
+            if (guardOnDuty) return;
             GameObject guard = GameObject.Find("Level/Security/Guard");
             guard.GetComponent<Guard>().enabled = false;
             guard.GetComponent<NavMeshAgent>().enabled = false;
@@ -102,6 +105,7 @@ namespace DryRun.Tests
         {
             Duty(guard);
             Loadout(tool);
+            esc.CameIn = EscapingPlayer.Way.Front;
             yield return Do(bot.WalkTo(FrontDoorOutside));
             yield return Do(Defeat(Door("Front Door")));
             yield return Do(Open(Door("Front Door")));
@@ -134,7 +138,7 @@ namespace DryRun.Tests
             yield return Do(BackDoorIn());
             yield return Do(bot.WalkTo(FuseStand));
             yield return Do(bot.Interact(GameObject.Find("Level/Basement/Props/Fuse Box").GetComponent<Collider>()));
-            if (!Over) Assert.IsFalse(heist.PowerOn, "Control: the power is off");
+            if (!Over && !esc.Fleeing) Assert.IsFalse(heist.PowerOn, "Control: the power is off");
             yield return Do(SecureWing());
             yield return Do(Office());
             yield return Do(Through("Staff Door", "Corridor"));
@@ -142,25 +146,39 @@ namespace DryRun.Tests
             yield return Finish("Back door, crowbar, fuse box blind inside 30 s, " + DutyName(guard));
         }
 
-        // A first-timer at the back door hears the keypad beep; the staff room door beside it is open and the closing
-        // checklist on its board reads "alarm code" (GDD 13.3: readable at night by interact). He reads it and types it.
-        // Then the nearest target first, the safe code note on the office desk read the same way.
+        // The luckiest reasonable blind line now that the checklist is day only (GDD 13.3): in by the back door, the
+        // nearest target first, and the safe code note on the office desk read at night (GDD 13.10 Access).
         [UnityTest]
-        public IEnumerator Back_Door_Reads_The_Checklist_At_Night([Values(ToolId.LockPick, ToolId.Crowbar)] ToolId tool, [Values(true, false)] bool guard)
+        public IEnumerator Back_Door_Reads_The_Safe_Code_Note_At_Night([Values(ToolId.LockPick, ToolId.Crowbar)] ToolId tool, [Values(true, false)] bool guard)
         {
             Duty(guard);
             Loadout(tool);
             yield return Do(BackDoorIn());
-            yield return Do(bot.WalkTo(ChecklistStand));
-            yield return Do(bot.Interact(GameObject.Find("Level/Security/Alarm/Closing Checklist").GetComponent<Collider>()));
-            yield return Do(bot.WalkTo(KeypadStand));
-            yield return Do(bot.Interact(GameObject.Find("Level/Security/Alarm/Keypad").GetComponent<Collider>()));
-            if (!Over) Assert.IsFalse(panel.IsSet, "Control: the checklist's code unset the panel");
             yield return Do(Office(readNote: true));
             yield return Do(SecureWing());
             yield return Do(Through("Staff Door", "Corridor"));
             yield return Do(WindowPiece());
-            yield return Finish($"Back door, {ToolCatalog.Get(tool).name.ToLowerInvariant()}, checklist read at night, {DutyName(guard)}");
+            yield return Finish($"Back door, {ToolCatalog.Get(tool).name.ToLowerInvariant()}, safe code note read at night, {DutyName(guard)}");
+        }
+
+        // Mutation (M4.12 brief): the secure doors unarmed (Z6 gone). The building's bound (guard off duty) must then go
+        // over the cap, or the cap is not what holds the secure wing.
+        [UnityTest]
+        public IEnumerator Mutation_Unarmed_Z6_Takes_The_Back_Door_Crowbar_Run_Over_The_Cap()
+        {
+            Duty(false);
+            foreach (string contact in new[] { "Stockroom Door Contact", "Strong Room Door Contact" })
+                GameObject.Find("Level/Security/Alarm/" + contact).SetActive(false);
+            Loadout(ToolId.Crowbar);
+            yield return Do(BackDoorIn());
+            yield return Do(Office());
+            yield return Do(SecureWing());
+            yield return Do(Through("Staff Door", "Corridor"));
+            yield return Do(WindowPiece());
+            yield return esc.Run(esc.GetAway());
+            int take = heist.Won ? heist.Loot : 0;
+            Debug.Log($"[DryRun] Mutation: Z6 unarmed, back door crowbar, guard off duty: take {take:N0} ({heist.Result})");
+            Assert.Greater(take, Cap, $"With Z6 unarmed the back door crowbar run took {take:N0}: the cap does not see the mutation");
         }
 
         // ---------------------------------------------------------------------------------------------------------
@@ -168,6 +186,7 @@ namespace DryRun.Tests
 
         IEnumerator BackDoorIn()
         {
+            esc.CameIn = EscapingPlayer.Way.Back;
             yield return bot.WalkTo(RoomVolume.Find("Side Passage").anchor);
             yield return Through("Back Door", "Alley");
             yield return Open(Door("Back Door"));
@@ -215,7 +234,7 @@ namespace DryRun.Tests
             if (safe.IsOpen)
                 foreach (GameObject tray in safe.contents)
                     if (tray != null && tray.activeInHierarchy && !Due()) yield return bot.Interact(tray.GetComponent<Collider>());
-            yield return Egress();
+            yield return Do(esc.Egress());
         }
 
         // Out of the secure wing past a maglock that holds a shut door: its green break-glass (GDD 13.4).
@@ -252,29 +271,18 @@ namespace DryRun.Tests
         // ---------------------------------------------------------------------------------------------------------
         // Steps
 
-        bool Over => heist.Current == HeistState.Phase.Ended;
+        bool Over => esc.Over;
 
-        // Runs a step unless the night is over, and stops it the moment the night ends (an arrest freezes the player).
-        IEnumerator Do(IEnumerator step)
-        {
-            var stack = new Stack<IEnumerator>();
-            stack.Push(step);
-            while (stack.Count > 0)
-            {
-                if (Over) yield break;
-                IEnumerator top = stack.Peek();
-                if (!top.MoveNext()) { stack.Pop(); continue; }
-                if (top.Current is IEnumerator inner) stack.Push(inner);
-                else yield return top.Current;
-            }
-        }
+        // Every step goes through the escaping player: it breaks off on a threat he perceives.
+        IEnumerator Do(IEnumerator step) => esc.Do(step);
 
-        // GDD 13.12 leave rule: police stage 1 nearer than the walk to the van plus 10 s.
+        // GDD 13.12 leave rule: police stage 1 nearer than the walk to the van plus 10 s, counted from an alarm the player
+        // hears (the siren). A silent alarm he cannot know about.
         bool Due()
         {
-            if (leave || Over) return true;
+            if (leave || Over || esc.Fleeing) return true;
             PoliceResponse police = heist.Police;
-            if (police == null || !police.Alarmed) return false;
+            if (police == null || !police.Alarmed || !esc.HearsAlarm) return false;
             float left = EscalationRules.StageSeconds(1, Session.Heat) - police.SinceAlarm;
             leave = left < WalkToVanSeconds() + 10f;
             return leave;
@@ -290,35 +298,24 @@ namespace DryRun.Tests
             return length / (bot.Player.walkSpeed * inventory.SpeedMultiplier);
         }
 
-        // Out by the nearest way to the van and drive off; then the take is recorded and held to the cap.
+        // Out the way he came and drive off; then the take is recorded and held to the cap.
+        bool onDuty = true;
+
         IEnumerator Finish(string run)
         {
-            if (!Over)
-            {
-                string room = bot.Room;
-                if (room == "Showroom" || room == "Consultation" || room == "Street")
-                {
-                    if (room != "Street") yield return Do(bot.WalkTo(FrontDoorOutside));
-                }
-                else if (room != "Side Passage" && room != "Alley")
-                {
-                    yield return Do(bot.WalkTo(new Vector3(4.4f, 0f, 13.2f)));
-                    yield return Do(bot.WalkTo(new Vector3(4.4f, 0f, 15.2f)));
-                }
-
-                if (room != "Street" && room != "Showroom" && room != "Consultation") yield return Do(bot.WalkTo(RoomVolume.Find("Side Passage").anchor));
-                yield return Do(bot.WalkTo(VanStand));
-                if (!Over) yield return Do(bot.Interact(GameObject.Find("Level/Heist/Getaway Van").GetComponent<Collider>()));
-            }
+            yield return esc.Run(esc.GetAway());
 
             int carried = heist.Loot;
             int take = heist.Won ? heist.Loot : 0;
             string alarm = firstAlarm ?? "none";
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                "[DryRun] Blind run | {0} | alarm: {1} | outcome {2} | carried {3:N0} | take {4:N0} | share {5:0.0}%",
-                run, alarm, heist.Result, carried, take, 100f * take / LevelValue));
+                "[DryRun] Blind run | {0} | alarm: {1} | fled: {6} | outcome {2} | carried {3:N0} | take {4:N0} | share {5:0.0}%",
+                run, alarm, heist.Result, carried, take, 100f * take / LevelValue,
+                esc.Fleeing ? $"{esc.FledFrom} at {esc.FledAt - nightStart:0} s" : "no"));
             Assert.AreEqual(HeistState.Phase.Ended, heist.Current, $"{run}: the night did not end ({bot.Room})");
-            Assert.Less(take, Cap, $"{run} drove off with {take:N0}, over the blind cap of {Cap:N0} (GDD 13.12)");
+            // The gate is the building fully live (integrator decision, M4 qa wave). Guard off duty is the upper bound:
+            // reported, not asserted.
+            if (onDuty) Assert.Less(take, Cap, $"{run} drove off with {take:N0}, over the blind cap of {Cap:N0} (GDD 13.12)");
         }
 
         void Loadout(params ToolId[] tools) => Assert.IsTrue(inventory.SetLoadout(tools), "Loadout " + string.Join(", ", tools));

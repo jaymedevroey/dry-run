@@ -214,7 +214,6 @@ Unity Profiler, Frame Debugger, Memory Profiler, Rendering Debugger, Test Runner
 | Guards and cameras treat glass as a wall; the scouting player sees through it | M3 | M4.15 (guards package) |
 | Plan board and day HUD driven by tests and captures only, never by a real mouse | M3 | Eyes-on at the M3 gate |
 | A customer skips a stop when his shortest path crosses a locked door, even with a detour | M3 | Doors as NavMesh links (M4 search) |
-| Camera sweep phase reads the global clock | M1 | Seeded phase with M9 replay seeds |
 | Guard chase reads the player position every repath, seen or not | M1 | M4.02 (guards package) |
 | Light leaks through door-leaf gaps | M1 | M6 art (frames, rebates) |
 | HUD seen only through `-smoke` captures of a built player | M1 | Eyes-on at the gate reviews |

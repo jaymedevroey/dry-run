@@ -110,6 +110,38 @@ namespace DryRun.Tests
             Assert.Less(heist.Police.SinceAlarm, 1f, "The police clock runs from the first alarm, not the second");
         }
 
+        // GDD 13.6 and 13.13 #14: a guard who made the player out partly (meter at least 0.4) and lost him for 2 s
+        // searches without an alarm, and that search gives up to Patrol: he looks around and lets it go.
+        [UnityTest]
+        public IEnumerator Partial_Sighting_Lost_Starts_A_Search_Without_An_Alarm_That_Gives_Up_To_Patrol()
+        {
+            yield return LoadNight();
+            foreach (SecurityCamera camera in UnityEngine.Object.FindObjectsByType<SecurityCamera>()) camera.gameObject.SetActive(false);
+            NavMeshAgent agent = guard.GetComponent<NavMeshAgent>();
+            Vector3 stand = new Vector3(5f, 0f, 2f);
+            bot.Player.Teleport(new Vector3(5f, 0.02f, 6.2f), 180f);
+            yield return null;
+            for (float t = 0f; guard.Meter < 0.4f && t < 3f; t += Time.deltaTime)
+            {
+                agent.Warp(stand);
+                guard.transform.rotation = Quaternion.identity;
+                yield return null;
+            }
+
+            Assert.GreaterOrEqual(guard.Meter, 0.4f, "Control: the guard half makes him out");
+            Assert.Less(guard.Meter, 1f, "Control: not a full sighting");
+            bot.Player.Teleport(StaffRoom, 0f);
+            yield return Until(() => guard.Current == Guard.State.Search, 6f, "A partial sighting lost for 2 s must start a search");
+            Assert.AreEqual(HeistState.Phase.Stealth, heist.Current, "No alarm: he thinks he saw something");
+            Assert.IsFalse(heist.Kind.HasValue);
+            Assert.IsFalse(guard.KnowsAlarm);
+            Assert.AreEqual(AlertLevel.Search, heist.Alert, "The ladder shows the search");
+
+            yield return Until(() => guard.Current == Guard.State.Patrol, guard.GiveUpSeconds + 10f, "The search must give up to Patrol");
+            Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
+            Assert.AreEqual(AlertLevel.Unaware, heist.Alert, "Below the alarm the ladder falls back with the guard");
+        }
+
         // GDD 13.3 Z6: a picked lock is not a credential. A keyholder opening the door later still opens a door whose lock
         // was last opened by a tool, so the contact reports it; a lock last opened by a card does not.
         [UnityTest]

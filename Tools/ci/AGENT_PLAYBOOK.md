@@ -53,6 +53,10 @@ $x.SelectNodes('//test-case[@result="Failed"]') | % { "--- " + $_.name; $_.failu
 # no results.xml: look for 'error CS' in test.log
 ```
 
+A worktree whose `Library` was copied in can be corrupt: nearly every test fails with "No room volume" or "The referenced
+script (Unknown) on this Behaviour is missing", and a rebuilt scene holds `m_Script: {fileID: N}` with no guid. Move
+`Library` aside (Unity closed) and let Unity rebuild it on the next run; then rebuild the level.
+
 Snapshots: `Unity "-quit -executeMethod DryRun.EditorTools.LevelSnapshot.Capture -logFile $wt\snap.log"`, output in `Builds\Snapshots`.
 A level change needs a rebuild before tests see it. Runtime-only changes do not.
 
