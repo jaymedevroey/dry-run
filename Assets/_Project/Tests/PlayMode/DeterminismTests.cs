@@ -129,8 +129,9 @@ namespace DryRun.Tests
             yield return null;
         }
 
-        // Every rota point he stops at for two laps after the first, with the time he came within 0.35 m of it and the
-        // last time he was there, from the load. The player stands in the street, idle; cameras and panel as built.
+        // Every rota point he comes within 0.35 m of, with the first and the last time he was there, from the load, for
+        // two laps from his first departure from rota point 0 (a point he only passes on his way counts too). The player
+        // stands in the street, idle; cameras and panel as built.
         IEnumerator Round(Action stage, Action<List<(int, float, float)>> done)
         {
             yield return LoadNight(stage);
@@ -140,8 +141,7 @@ namespace DryRun.Tests
             var stops = new List<(int, float, float)>();
             int at = -1;
             float arrived = 0f, last = 0f;
-            int wanted = route.Length * 3;
-            while (stops.Count < wanted)
+            while (stops.Count(s => s.Item1 == 0) < 3)
             {
                 Assert.Less(Time.timeSinceLevelLoad, 300f, $"The guard stopped at only {stops.Count} rota points in 300 s");
                 Assert.AreEqual(Guard.State.Patrol, guard.Current, "Nobody is in the building: he only patrols");
@@ -172,7 +172,8 @@ namespace DryRun.Tests
 
             Assert.AreEqual(0f, HeistState.Instance.Awareness, "Nobody saw the player in the street");
             bot.Input.frame = default;
-            done(stops.Skip(route.Length).ToList());
+            int first = stops.FindIndex(s => s.Item1 == 0);
+            done(stops.Skip(first).Take(stops.Count - first - 1).ToList());
         }
 
         // Switches every door and the guard off and on again, the guard first or last: the engine updates scripts of the
@@ -205,10 +206,10 @@ namespace DryRun.Tests
 
         static void Report(string what, List<(int point, float arrived, float left)> round)
         {
-            int n = round.Count / 2;
+            int n = round.FindIndex(1, r => r.point == round[0].point);
             float lap = round[n].left - round[0].left;
-            float dwell = round.Average(r => r.left - r.arrived);
-            Debug.Log($"[DryRun] Determinism: {what}: lap {F(lap)} s, mean dwell {F(dwell)} s, left point {round[0].point} at {F(round[0].left)} and {F(round[n].left)} s");
+            float dwell = round.Where(r => r.left - r.arrived > 1f).Average(r => r.left - r.arrived);
+            Debug.Log($"[DryRun] Determinism: {what}: lap {F(lap)} s, dwell {F(dwell)} s, left rota point {round[0].point} at {F(round[0].left)} and {F(round[n].left)} s");
         }
 
         static string F(float v) => v.ToString("0.00", CultureInfo.InvariantCulture);

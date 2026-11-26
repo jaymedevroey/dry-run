@@ -68,12 +68,12 @@ namespace DryRun.Level
         static string Millimetres(Vector3 v) =>
             Mathf.RoundToInt(v.x * 1000f) + "," + Mathf.RoundToInt(v.y * 1000f) + "," + Mathf.RoundToInt(v.z * 1000f);
 
-        // What the level is built and played from: every C# file of the runtime and editor assemblies, path and text
-        // (line ends ignored), in path order, from the project folder. Read in the editor only (the builder and the
+        // What the level is built and played from: every C# file of the runtime, editor and test assemblies, path and
+        // text (line ends ignored), in path order, from the project folder. Read in the editor only (the builder and the
         // tests); a player build has no sources and gets "no sources".
         public static string CodeHash()
         {
-            string[] roots = { "Assets/_Project/Scripts", "Assets/_Project/Editor" };
+            string[] roots = { "Assets/_Project/Scripts", "Assets/_Project/Editor", "Assets/_Project/Tests" };
             if (!roots.All(Directory.Exists)) return "no sources";
             IEnumerable<string> files = roots
                 .SelectMany(root => Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories))
