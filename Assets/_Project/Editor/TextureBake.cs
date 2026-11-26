@@ -48,8 +48,8 @@ namespace DryRun.EditorTools
         // 1.8 m, 4 x 4 paving slabs of 600 mm in 2.4 m, 10 x 30 bricks of 225 x 75 mm pitch in 2.25 m.
         static readonly Surface[] Surfaces =
         {
-            new Surface { name = "PlasterFront", bump = 1.5f, pattern = (u, v) => Plaster(u, v, Hex(0xDFD9CE), 11u, false) },
-            new Surface { name = "PlasterBack", bump = 1.5f, pattern = (u, v) => Plaster(u, v, Hex(0xC9C4BA), 13u, true) },
+            new Surface { name = "PlasterFront", bump = 1f, pattern = (u, v) => Plaster(u, v, Hex(0xDFD9CE), 11u, false) },
+            new Surface { name = "PlasterBack", bump = 1f, pattern = (u, v) => Plaster(u, v, Hex(0xC9C4BA), 13u, true) },
             new Surface { name = "CeilingTile", bump = 3f, pattern = CeilingTile },
             new Surface { name = "Terrazzo", bump = 1f, pattern = Terrazzo },
             new Surface { name = "Vinyl", bump = 1f, pattern = Vinyl },
@@ -348,6 +348,7 @@ namespace DryRun.EditorTools
 
         static ulong GlyphBits(char ch)
         {
+            if (ch == ' ') return 0;
             if (!Glyphs.TryGetValue(ch, out string rows)) rows = Glyphs['?'];
             ulong bits = 0;
             int k = 0;
@@ -432,14 +433,14 @@ namespace DryRun.EditorTools
             float mottle = Fbm(u, v, 6, 6, 5, seed);
             float roller = Fbm(u, v, 64, 4, 3, seed + 7);
             float stipple = Value(u, v, 512, 512, seed + 3);
-            float k = 1f + (mottle - 0.5f) * 0.06f + (roller - 0.5f) * 0.04f + (stipple - 0.5f) * 0.04f;
+            float k = 1f + (mottle - 0.5f) * 0.06f + (roller - 0.5f) * 0.025f + (stipple - 0.5f) * 0.04f;
             float h = mottle * 0.3f + roller * 0.3f + stipple * 0.4f;
             if (scuffed)
             {
                 // Back of house: scuffs and trolley marks in the 0.9 to 1.1 m band of a 2 m tile.
                 float band = Mathf.Clamp01(1f - Mathf.Abs(v - 0.5f) / 0.06f);
                 float scuff = Fbm(u, v, 48, 6, 4, seed + 11);
-                if (scuff > 0.6f) k *= 1f - band * (scuff - 0.6f) * 0.9f;
+                if (scuff > 0.6f) k *= 1f - band * (scuff - 0.6f) * 0.6f;
             }
 
             return T(colour * k, h, 0f, 0.88f + 0.12f * (1f - stipple), 1f);

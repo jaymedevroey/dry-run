@@ -172,23 +172,10 @@ namespace DryRun.Tests
             Assert.AreEqual(1024f, Density(holder, heroMesh, 0, loot.mainTexture.width, Vector3.up), 102.4f, "0.3 m hero box");
             UnityEngine.Object.Destroy(holder.gameObject);
 
-            // And what the builder placed: the longest ground-floor wall and a watch box.
-            MeshRenderer longest = null;
-            foreach (Transform child in Find("Level/Ground").transform)
-                if (child.name == "Wall" && (longest == null || child.lossyScale.x > longest.transform.lossyScale.x))
-                    longest = child.GetComponent<MeshRenderer>();
-            Assert.IsNotNull(longest);
-            Material face = null;
-            int sub = -1;
-            Mesh mesh = longest.GetComponent<MeshFilter>().sharedMesh;
-            for (int i = 0; i < mesh.subMeshCount && sub < 0; i++)
-                foreach (int index in mesh.GetTriangles(i))
-                    if (longest.transform.TransformDirection(mesh.normals[index]).z < -0.99f) { sub = i; face = longest.sharedMaterials[i]; break; }
-            Assert.GreaterOrEqual(sub, 0);
-            float tile = (float)Call("MaterialLibrary", "TileOf", new[] { typeof(Material) }, face);
-            Assert.AreEqual(1024f / tile, Density(longest.transform, mesh, sub, face.mainTexture.width, Vector3.back), 102.4f / tile, "built wall " + face.name);
-            Assert.LessOrEqual(Mathf.Abs(1024f / tile - 512f), 512f * 0.12f, "wall finish tile off the 512 px/m target: " + face.name);
-
+            // And what the builder placed (static boxes are batched in play mode, so the probes are two that are not):
+            // the getaway van at the 2 m architecture tile and a watch box at the 1 m hero tile.
+            MeshRenderer van = Find("Level/Heist/Getaway Van").GetComponent<MeshRenderer>();
+            Assert.AreEqual(512f, Density(van.transform, van.GetComponent<MeshFilter>().sharedMesh, 0, van.sharedMaterial.mainTexture.width, Vector3.back), 51.2f, "built van");
             MeshRenderer watch = Find("Level/Loot/watch box").GetComponent<MeshRenderer>();
             Assert.AreEqual(1024f, Density(watch.transform, watch.GetComponent<MeshFilter>().sharedMesh, 0, watch.sharedMaterial.mainTexture.width, Vector3.up), 102.4f, "built watch box");
         }
@@ -243,24 +230,32 @@ namespace DryRun.Tests
             yield return Load(LevelPhase.Night);
             GameObject level = Find("Level");
             Assert.IsEmpty(level.GetComponentsInChildren<MeshCollider>(true), "A render mesh became a collider");
-            int boxes = 0;
-            foreach (MeshFilter filter in level.GetComponentsInChildren<MeshFilter>(true))
+            int boxes = 0, named = 0;
+            foreach (BoxCollider box in level.GetComponentsInChildren<BoxCollider>(true))
             {
-                Mesh mesh = filter.sharedMesh;
-                if (mesh == null || !mesh.name.StartsWith("SM_Box ", StringComparison.Ordinal)) continue;
+                var renderer = box.GetComponent<MeshRenderer>();
+                if (renderer == null) continue;
+                boxes++;
+                Assert.Less((box.size - Vector3.one).magnitude, 1e-4f, box.name + ": collider size changed");
+                Assert.Less(box.center.magnitude, 1e-4f, box.name + ": collider centre changed");
+                Assert.AreEqual(1, box.GetComponents<Collider>().Length, box.name + " has several colliders");
+                if (box.enabled && box.gameObject.activeInHierarchy)
+                {
+                    Bounds r = renderer.bounds, c = box.bounds;
+                    Assert.Less((r.min - c.min).magnitude + (r.max - c.max).magnitude, 0.004f, box.name + ": render mesh and collider differ");
+                }
+
+                // Boxes the static batcher left alone still show their generated mesh, named after the size passed in.
+                Mesh mesh = box.GetComponent<MeshFilter>().sharedMesh;
+                if (renderer.isPartOfStaticBatch || mesh == null || !mesh.name.StartsWith("SM_Box ", StringComparison.Ordinal)) continue;
+                named++;
                 string[] size = mesh.name.Substring(7).Split(' ')[0].Split('x');
                 var encoded = new Vector3(float.Parse(size[0], System.Globalization.CultureInfo.InvariantCulture),
                     float.Parse(size[1], System.Globalization.CultureInfo.InvariantCulture), float.Parse(size[2], System.Globalization.CultureInfo.InvariantCulture));
-                Assert.Less((encoded - filter.transform.localScale).magnitude, 0.002f, filter.name + ": mesh size is not the box size");
-                Assert.AreEqual(1, filter.GetComponents<Collider>().Length <= 1 ? 1 : 0, filter.name + " has several colliders");
-                var box = filter.GetComponent<BoxCollider>();
-                if (box == null) continue;
-                boxes++;
-                Assert.Less((box.size - Vector3.one).magnitude, 1e-4f, filter.name + ": collider size changed");
-                Assert.Less(box.center.magnitude, 1e-4f, filter.name + ": collider centre changed");
+                Assert.Less((encoded - box.transform.localScale).magnitude, 0.002f, box.name + ": mesh size is not the box size");
             }
 
-            Assert.Greater(boxes, 150, "Too few builder boxes with colliders found");
+            Assert.Greater(named, 10, "Too few unbatched generated boxes to check");            Assert.Greater(boxes, 150, "Too few builder boxes with colliders found");
         }
 
         static bool Shown(DamageMarks marks)
@@ -332,18 +327,13 @@ namespace DryRun.Tests
                 RoomVolume room = RoomVolume.Find(name);
                 Vector3 from = new Vector3(room.bounds.center.x, -1.5f, room.bounds.center.z);
                 Assert.IsTrue(Physics.Raycast(from, Vector3.up, out RaycastHit hit, 3f, ~0, QueryTriggerInteraction.Ignore), name + ": nothing overhead");
+                // The slab is static-batched in play mode: its per-face materials are what is left to read. The builder
+                // gives the top face the room's floor key; the art pass the underside.
                 var renderer = hit.collider.GetComponent<MeshRenderer>();
-                Mesh mesh = hit.collider.GetComponent<MeshFilter>().sharedMesh;
-                Material under = null, over = null;
-                for (int i = 0; i < mesh.subMeshCount; i++)
-                    foreach (int index in mesh.GetTriangles(i))
-                    {
-                        float y = hit.collider.transform.TransformDirection(mesh.normals[index]).y;
-                        if (y < -0.99f) under = renderer.sharedMaterials[Mathf.Min(i, renderer.sharedMaterials.Length - 1)];
-                        if (y > 0.99f) over = renderer.sharedMaterials[Mathf.Min(i, renderer.sharedMaterials.Length - 1)];
-                    }
-
-                Assert.IsNotNull(under);
+                Material over = renderer.sharedMaterials[0], under = null;
+                foreach (Material m in renderer.sharedMaterials)
+                    if (m != null && !m.name.StartsWith("M_Floor", StringComparison.Ordinal)) under = m;
+                StringAssert.StartsWith("M_Floor", over.name, name + ": the slab overhead is not a floor slab (" + hit.collider.name + ")");                Assert.IsNotNull(under);
                 Assert.AreNotSame(over, under, name + ": the soffit shows the floor above");
                 Assert.IsFalse(under.name.StartsWith("M_Floor", StringComparison.Ordinal), name + ": soffit is " + under.name);
             }
