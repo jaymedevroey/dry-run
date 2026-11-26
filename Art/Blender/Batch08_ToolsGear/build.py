@@ -431,12 +431,15 @@ def build_standins(coll, materials):
     S.plate(g, S.rect(8.37 - 7.90, 0.70, (7.90 + 8.37) / 2, -0.70), 0.0, 0.004, "Glass_Laminated", at=at)
     fin(g)
     # office door reader (level 2, square reader on a white back box, corridor face)
+    def reader_b(m):
+        stand_box(m, (3.600, 0.930, 11.345), (3.612, 1.095, 11.455), "Plastic_White", bevel=0.002)
+        stand_box(m, (3.612, 0.957, 11.357), (3.637, 1.043, 11.443), "Plastic_Dark", bevel=0.003)
+        stand_box(m, (3.637, 0.975, 11.372), (3.638, 1.025, 11.428), "Plastic_White")
+        S.text(m, "2", 0.020, "Plastic_Dark", depth=0.0003, at=S.frame((3.612, 11.400, 1.070), (0, 1, 0), (0, 0, 1)))
+        stand_box(m, (3.637, 1.033, 11.432), (3.6385, 1.039, 11.438), "Card_Print_Red")    # reader LED
+
     m = geo.Model("STAND_ReaderB", kind="architecture")
-    stand_box(m, (3.600, 0.930, 11.345), (3.612, 1.095, 11.455), "Plastic_White", bevel=0.002)
-    stand_box(m, (3.612, 0.957, 11.357), (3.637, 1.043, 11.443), "Plastic_Dark", bevel=0.003)
-    stand_box(m, (3.637, 0.975, 11.372), (3.638, 1.025, 11.428), "Plastic_White")
-    S.text(m, "2", 0.020, "Plastic_Dark", depth=0.0003, at=S.frame((3.612, 11.400, 1.070), (0, 1, 0), (0, 0, 1)))
-    stand_box(m, (3.637, 1.033, 11.432), (3.6385, 1.039, 11.438), "Card_Print_Red")    # reader LED
+    reader_b(m)
     stand_box(m, (3.48, 0.01, 10.22), (3.52, 2.07, 11.28), "Wood_Veneer", bevel=0.002)
     for z0, z1 in ((10.18, 10.22), (11.28, 11.32)):
         stand_box(m, (3.40, 0.0, z0), (3.62, 2.10, z1), "Wood_Veneer")
@@ -448,7 +451,17 @@ def build_standins(coll, materials):
     hinge = Vector((3.52, 10.22, 0.0))
     m.push(Matrix.Translation(hinge) @ Matrix.Rotation(math.radians(-0.43), 4, "Z") @ Matrix.Translation(-hinge))
     stand_box(m, (3.48, 0.01, 10.22), (3.52, 2.07, 11.28), "Wood_Veneer", bevel=0.002)
+    # round 3: the leaf's lever handle (1.085 m) and the euro cylinder under it, 60 mm in from the latch edge, so
+    # the place reads; they ride with the sprung leaf
+    out_x = lambda y, z: S.frame(B(3.52, y, z), (0, 1, 0), (0, 0, 1))        # local z = out of the corridor face
+    S.lathe(m, S.chamfered_cyl(0.026, 0.0, 0.008, 0.002), SS_, segs=32, at=out_x(1.085, 11.22))
+    m.cyl(B(3.527, 1.085, 11.22), B(3.575, 1.085, 11.22), 0.009, SS_, segs=12)
+    m.cyl(B(3.566, 1.085, 11.229), B(3.566, 1.085, 11.095), 0.0095, SS_, segs=12)
+    S.lathe(m, S.chamfered_cyl(0.0245, 0.0, 0.007, 0.002), SS_, segs=32, at=out_x(1.013, 11.22))
+    S.lathe(m, S.chamfered_cyl(0.0085, 0.007, 0.010, 0.0008), SS_, segs=20, at=out_x(1.013, 11.22))
+    stand_box(m, (3.5299, 1.0085, 11.2192), (3.5303, 1.0175, 11.2208), DK)                   # keyway
     m.pop()
+    reader_b(m)                                                                # reader B on the wall by the latch
     for z0, z1 in ((10.18, 10.22), (11.285, 11.32)):
         stand_box(m, (3.40, 0.0, z0), (3.62, 2.10, z1), "Wood_Veneer")
     stand_box(m, (3.40, 2.07, 10.18), (3.62, 2.12, 11.32), "Wood_Veneer")
@@ -733,24 +746,29 @@ def render_use(scene, tools, materials, out, log, only=None):
     occ.obj.visible_camera = False
     occ.obj.visible_glossy = False
     stands["REVIEW_PlayerShadow"] = occ.obj
-    shot("use_lockpick_back_door", [t], ["STAND_BackDoor", "STAND_Keyway", "REVIEW_PlayerShadow"], (4.50, 1.30, 14.95), (4.83, 0.90, 14.03),
-         fov=36.0, note="hook pick and BOK tension tool in the euro cylinder of the back door (alley face), case open on "
-                        "the paving; lit by the alley flood only, the crouching player's shadow on the lock (a shadow-only "
-                        "stand-in for the body): into the outside night band")
+    # round 3: round 1's close framing (pick and cylinder a third of the frame height) under round 2's light
+    shot("use_lockpick_back_door", [t], ["STAND_BackDoor", "STAND_Keyway", "REVIEW_PlayerShadow"], (4.70, 1.07, 14.30), (4.845, 0.925, 14.03),
+         fov=32.0, note="hook pick and BOK tension tool in the euro cylinder of the back door (alley face); round 1's "
+                        "close framing, round 2's light: the alley flood only, the crouching player's shadow on the lock "
+                        "(a shadow-only stand-in for the body), inside the outside night band")
     # 2 crowbar biting in the latch gap of the office door (veneer, no latch-edge guard), levering: bar 30 degrees off
     # the leaf face, leaf sprung 8 mm, splinters at the bite; the player's torch from beside the camera
     t, tt = by["Crowbar"], by["Torch"]
     pose(t, "rest")
-    tip = Vector(B(3.531, 1.0, 11.282))
-    d_in = Vector(B(-math.sin(math.radians(30)), 0.02, math.cos(math.radians(30))))
-    aim(t, "Use_Point", tuple(tip), d_in, (0, 0, 1))
+    # round 3, re-staged: the bar level at 1.0 m and square to the gap (the blade's 25 mm width upright in it), swung
+    # 30 degrees off the leaf in plan with the offset chisel diving into the gap; the camera level with the lock
+    tip = Vector(B(3.520, 1.0, 11.288))
+    d_in = Vector(B(-math.sin(math.radians(30)), 0.0, math.cos(math.radians(30))))
+    aim(t, "Use_Point", tuple(tip), d_in, B(math.cos(math.radians(30)), 0.0, math.sin(math.radians(30))))
     clear_lights()
-    R.light(scene, lights, "Torch Beam", "SPOT", B(4.00, 1.50, 10.60), B(3.55, 1.0, 11.20), power=3.0, colour="#FFF4E0",
-            angle=26, blend=0.5, radius=0.008)
-    shot("use_crowbar_office_door", [t], ["STAND_OfficeDoorPry"], (4.08, 1.58, 10.50), (3.62, 0.98, 11.12), fov=44.0,
-         note="chisel in the latch gap of the office door at 1.0 m from the corridor, bar swung 30 degrees off the leaf "
-              "face, leaf edge sprung 8 mm, splinters and a crushed arris at the bite; the office door has no latch-edge "
-              "guard (the stockroom's guard, Batch02 Secure #2, would stop this); torch light only")
+    R.light(scene, lights, "Torch Beam", "SPOT", B(4.38, 1.45, 10.72), B(3.56, 1.02, 11.24), power=4.0, colour="#FFF4E0",
+            angle=32, blend=0.5, radius=0.008)
+    shot("use_crowbar_office_door", [t], ["STAND_OfficeDoorPry"], (4.45, 1.04, 10.80), (3.62, 1.03, 11.12), fov=44.0,
+         note="chisel in the latch gap of the office door at 1.0 m from the corridor: bar level, square to the gap, "
+              "swung 30 degrees off the leaf, leaf edge sprung 8 mm, splinters and a crushed arris at the bite; camera "
+              "level with the bar at 1.04 m; the leaf's lever handle and euro cylinder and reader B on the wall in frame (stand-ins); the "
+              "office door has no latch-edge guard (the stockroom's guard, Batch02 Secure #2, would stop this); torch "
+              "light only")
     # 3 drill on the safe door: point on the lock side 81 mm from the dial; bit fed 40 mm into the plate with swarf,
     # chips on the door and the floor; a 25 mm ratchet strap round the safe through the base's strap eye
     t, tb = by["Drill"], by["Bits"]
@@ -960,6 +978,8 @@ def contact_sheet(scene, tools, metrics, materials, out, log, cove, lights):
             place(t, Matrix.Translation((x + w / 2, -y - (mx.y - mn.y) / 2, 0)) @ t.root.matrix_world)
             size = metrics[t.name]["size_unity"]
             txt = f"{t.name}\n{size[0] * 1000:.0f} x {size[1] * 1000:.0f} x {size[2] * 1000:.0f} mm\n{metrics[t.name]['triangles']} tris"
+            if STATUS.get(t.name) == PLACEHOLDER:
+                txt += "\nin-repo placeholder"
             labels.append(RV._label(coll, t.name + "_label", txt, (x + w / 2, -y - (mx.y - mn.y) - 0.030, 0.001), 0.020,
                                     materials["SET_Label"]))
             used.append(t)
@@ -1198,7 +1218,54 @@ STATUS = {
     "SM_Gear_Bag_Open": PLACEHOLDER,
     "SM_Gear_Bag_Full": PLACEHOLDER,
 }
-ROUND3 = {}
+ROUND3 = {
+    "SM_Tool_Crowbar_A": [
+        "chisel: one straight wedge 48 mm long from the 16 mm bar to a 1.8 mm edge, 25 mm wide at the edge, the ground "
+        "bevel its last 12 mm; the width never shrinks toward the bar (no waist); numbers under chisel_* in this entry",
+        "claw: the tines taper straight to their tips over the last 30 mm, ends rounded 3 mm in plan; nail slot unchanged",
+        "no Stainless_Brushed patches on the bar: bare steel is the wear mask's fourth value (Wear alpha), solid on the "
+        "bevel and the tips, fading over 5 to 10 mm into scratches along the bar that end 40 to 60 mm back; chips on the "
+        "arrises only; the grime mask in the bend (the mottle) removed",
+    ],
+    "SM_Tool_LockPick_Set": [
+        "each case half is one closed soft shell: panel crowned 2.6 mm above an 8 mm binding, convex side walls (1.2 mm "
+        "of belly), 13 mm corners in 8 segments; closed thickness 23 mm (was 30)",
+        "coil zip on both tapes: a 2.5 mm bead each (slot Zip_Coil, rib every 1.25 mm along U, UVs along the chain); the "
+        "square blocks are gone",
+        "the four outer corners rubbed pale (Wear alpha), patches of about 9 mm on both halves",
+        "handles: eight real ribs, 0.5 mm deep at a 3 mm pitch, under the thumb; the handle loops moved to the smooth "
+        "tail of the handles so the ribs show; Rubber_Grip stipple 0.1 mm at 0.5 mm",
+    ],
+    "SM_Tool_GlassCutter_A": [
+        "suction cup: smooth rubber on its own slot Rubber_Smooth, no stipple, a fifth of the dust mask",
+        "knob: 28 segments round, 12 profile rings, 25 mm across",
+        "_cut_34 re-shot with the disc 1 mm off the studio floor (review only)",
+    ],
+    "SM_Tool_Drill_Mag_A": [
+        "'18V 9000N' back on the rating plate, printed as glyph faces (16 segments round a curve)",
+        "carry handle: a round bar, 8 segments per 90 degree bend, smooth shaded",
+        "column housing: a split line up both sides, four screw bosses on the control side",
+        "chuck key holes: three real 6 mm blind holes",
+        "gearbox: the white pointer and the two white speed marks removed (the pointer is a rib of the knob's finish)",
+        "to stay inside 8,000 triangles: no chamfers on the dovetail, the battery rail, the slide plate and gibs, the "
+        "brush caps and the spindle nose (hidden or under a millimetre)",
+    ],
+    "SM_Tool_Drill_Bits_A": [
+        "'CARBIDE TIPPED 6-13' back on the lid label, printed as glyph faces",
+        "shank sizes etched 2.5 mm high, with their decimal point",
+    ],
+    "SM_Tool_KeyCard_L1": [
+        "wear blotches at half contrast: Card_PVC takes the new 'card' wear profile (review material; the mesh and its "
+        "FBX are unchanged). The level 2 card's face uses the same class",
+    ],
+    "SM_Gear_Torch_A": ["none to the model; its two buttons are Rubber_Grip and take the finer stipple (review material)"],
+}
+HOW_IT_ENDS = {
+    "ready": ["SM_Gear_Torch_A", "SM_Tool_KeyCard_L1", "SM_Tool_KeyCard_L2", "SM_Tool_Drill_Mag_A", "SM_Tool_Drill_Bits_A"],
+    "small fixes done in round3_fixes, to Jayme without a reviewer round": ["SM_Tool_Crowbar_A", "SM_Tool_LockPick_Set",
+                                                                            "SM_Tool_GlassCutter_A"],
+    PLACEHOLDER: ["SM_Gear_Bag_Folded", "SM_Gear_Bag_Open", "SM_Gear_Bag_Full"],
+}
 
 DECISIONS = [
     "Tool list from the code, not the brief: ToolCatalog has LockPick, Crowbar, Drill, GlassCutter; Inventory adds key "
@@ -1254,6 +1321,16 @@ DECISIONS = [
     "Views: _fp keeps the player camera (1.65 m eye, 75 degree vertical field, true size); _vm is a viewmodel camera "
     "proposal (grip 0.32 m from the eye, 52 degree vertical field, the same hold): design ticket, the numbers are not "
     "fixed. _detail views at 0.3 m (0.11 to 0.4 m for the extra details).",
+    "Round 3 (the remaining change lists of the round 2 review, no reviewer round): per model under 'round3_fixes' in "
+    "its entry, and 'status' says how each model ends. The three bags are not touched: in-repo placeholder, to be "
+    "rebuilt as their own batch; their FBX files are those of round 2.",
+    "Round 3, open points decided as the real object would be: (1) the lettering on the drill's rating plate and the "
+    "bit case label is printed, not raised: glyph faces cut into the plate's own top face, which is what a rating "
+    "plate and a label are and what keeps both models inside 8,000 triangles; (2) the drill housing's split is the "
+    "plane between its front and rear shell, so the line runs up both sides, and the four bosses sit on the control "
+    "side the review looked at; (3) the lock pick wallet's zip stops at the corners by the spine, as a wallet's does; "
+    "(4) the crowbar is levered with its offset chisel diving into the latch gap and its flat face on the leaf edge; "
+    "(5) the pick handles' ribs sit under thumb and finger and the loops hold the smooth tail.",
     "Night in-use shots: the L1 building with the review night key (ART_BIBLE 5.2 via drylib.level_l1) at the fixed night "
     "exposure +3.42; where a burglar would have no other light the player's torch adds a spot from beside the camera "
     "(the torch is not in the code: these shots assume a design decision not yet made).",
@@ -1264,7 +1341,14 @@ INTEGRATION = [
     "metrics.json 'parent'), pivots on the real axes, empties for grips and working ends. Import with the batch 01/02 "
     "axis settings and Unity's 'Bake Axis Conversion' off (the conversion is on the root). Motion axes in metrics.json "
     "are Unity root-local, positive by Unity's left-hand rule.",
-    "Vertex colours 'Wear' (R chips, G polish, B dust) on every exported mesh: keep 'Import vertex colours' on.",
+    "Vertex colours 'Wear' (R chips, G polish, B dust) on every exported mesh: keep 'Import vertex colours' on. "
+    "Round 3: alpha is 1 - 'worn through' (the crowbar's bare steel at both ends, the lock pick wallet's rubbed "
+    "corners); it is 1 on every other mesh.",
+    "Round 3, new slots: Rubber_Smooth (the glass cutter's suction cup: Rubber_Grip without the stipple normal) and "
+    "Zip_Coil (the lock pick wallet's coil chain: a rib normal along U at a 1.25 mm pitch; those faces' UV0 has u in "
+    "metres along the chain, not the box projection). Printed lettering (drill plate, bit case label) is faces in "
+    "Plastic_Dark or Plastic_White inside the plate's top face: no decal, nothing coplanar.",
+    "The three bags are in-repo placeholders (status in each entry): usable from 1.5 m, to be replaced by their own batch.",
     "LOD1 and LOD2 are separate FBX files of one static mesh each: put them in the LODGroup under the model's root.",
     "GlassCutter_A: Disc is hidden in the rest pose; show it when the cut completes and move it with the cup. Cup_Lever "
     "is the vacuum cam (0 holding, 95 released).",
@@ -1345,7 +1429,7 @@ def main():
         metrics[t.name]["fbx_round_trip"] = trips[t.name]
         metrics[t.name]["fbx_hierarchy"] = trips[t.name]["mode"]
     extra = {"decisions": DECISIONS, "integration": INTEGRATION, "materials_added": material_table(),
-             "exposure_fixed": EXPOSURE}
+             "exposure_fixed": EXPOSURE, "how_the_batch_ends": HOW_IT_ENDS}
     views = {}
     for t in tools:
         if t.tag == "Cutter":
