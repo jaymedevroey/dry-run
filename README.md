@@ -5,7 +5,7 @@ Systemic first-person stealth heist. Recon the target, author the plan, execute 
 <!-- plan:start -->
 ![Status](docs/roadmap/status.svg)
 
-**Latest build:** [v0.4.0](https://github.com/jaymedevroey/dry-run/releases/tag/v0.4.0) M4 Escalation and Failure gate build · [all releases](https://github.com/jaymedevroey/dry-run/releases)
+**Latest build:** [v0.4.1](https://github.com/jaymedevroey/dry-run/releases/tag/v0.4.1) M4 Escalation and Failure gate build, prepared run verified · [all releases](https://github.com/jaymedevroey/dry-run/releases)
 
 **[Roadmap](#roadmap)** · **[Milestones](#milestones)** · **[Tickets](#tickets)** · **[Reference](#reference)** · **[GDD](docs/GDD.md)** · **[TDD](docs/TDD.md)**
 
@@ -118,7 +118,7 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 <summary><b>M4 Escalation and Failure</b> · At gate · 7.75 d · 16 features</summary>
 
 **Exit:** Every alarm probe is escapable and what is in the bag gets out; no blind run takes over 25%; a prepared run takes it all  
-**Note:** Gate build v0.4.0: 294 of 294 PlayMode. Measured live: best blind run 2.7% of the take (cap 25%); all five alarm probes get away, three of them with loot. Open: a prepared route played with guard and cameras live (#148). Gate review pending.  
+**Note:** Gate build v0.4.1: 298 of 298 PlayMode. Measured live: best blind run 2.7% of the take (cap 25%); all five alarm probes get away; prepared route A played from the day visit to a clean getaway with the full take, guard, cameras, panel and police live (#148). Two rule changes from that run wait for sign-off (GDD 13.13 #16 and #17). Routes B and C not played live. Gate review pending.  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M4+Escalation+and+Failure%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M4+Escalation+and+Failure%22) · gate [#5](https://github.com/jaymedevroey/dry-run/issues/5)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |
@@ -147,7 +147,7 @@ Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone c
 <summary><b>M6 Vertical Slice</b> · In progress · 12.75 d · 12 features · gate: Greenlight</summary>
 
 **Exit:** L1, the tutorial heist, at ship quality (art, audio, UI) at 60 fps on min spec; production approved  
-**Note:** L1, the jeweller, is the tutorial level (Jayme, 26-11-2026). Design in progress on feature/M6-slice: art bible, UI style guide, tutorial design, contract and briefs. Art that needs files from outside waits for his yes on the source.  
+**Note:** L1, the jeweller, is the tutorial level (Jayme, 26-11-2026). On feature/M6-slice: design and contract (art bible, UI style guide, tutorial design, GDD 14, TDD 8e, briefs; PR #150) and the shared hooks (PR #152). Wave 1 in progress: UI Toolkit screens, lighting and post, feedback, synthesised audio, procedural materials, tutorial guidance. Characters, arms, photographic textures and recorded audio wait for his yes on the outside source.  
 **Tickets:** [open](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+is%3Aopen+milestone%3A%22M6+Vertical+Slice%22) · [all](https://github.com/jaymedevroey/dry-run/issues?q=is%3Aissue+milestone%3A%22M6+Vertical+Slice%22) · gate [#7](https://github.com/jaymedevroey/dry-run/issues/7)
 
 | ID | Disc | Feature | Days | Acceptance | Ticket |

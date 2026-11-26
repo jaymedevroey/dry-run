@@ -1,7 +1,7 @@
 # Handoff
 
 For a session that starts cold on this project, also a scheduled one. Keep this file true: update it at every state
-change, together with the README. Last update: 26-11-2026 05:55 (Europe/Brussels).
+change, together with the README. Last update: 26-11-2026 07:20 (Europe/Brussels, the PC clock).
 
 ## 1. Is someone working? Check before touching anything
 
@@ -33,27 +33,38 @@ while a Unity process has it open; remove the worktree when no process uses it.
 
 | | |
 | --- | --- |
-| Released | v0.4.0 (M4 gate build), 294 of 294 PlayMode. M1 to M4 at gate, reviews deferred by Jayme |
-| Measured at the M4 gate | GDD 13.14: best blind run 2.7% of the take with everything live; all five alarm probes get away, three with loot |
-| Open from M4 | #148 prepared run with guard and cameras live (never played; lifting the guard's card while he walks may be too hard). #130 stays open until #148 is done. #43 CI needs Jayme's secrets |
-| Order | M6 Vertical Slice next, then M5 (Jayme, 26-11-2026). L1, the jeweller, is the tutorial level |
-| In flight (26-11 05:55) | Two Opus agents, restarted by the 05:49 scheduled session after the earlier session died with both worktrees untouched: #148 in `dry-run-wt\prepared` (branch `feature/M4.16-prepared-run`, PR to `main`, brief `docs/briefs/M4-prepared.md` in the worktree), and the M6 design in `dry-run-wt\m6-contract` (branch `feature/M6-contract`, PR to `feature/M6-slice`, brief `docs/briefs/M6-design.md` in the worktree). Both push work in progress to their branches. Check `Builds\session.lock` and the open pull requests |
+| Released | v0.4.1 (M4 gate build, prepared run verified), 298 of 298 PlayMode on `main`. M1 to M4 at gate, reviews deferred by Jayme |
+| Measured at the M4 gate | GDD 13.14: best blind run 2.7% of the take with everything live; all five alarm probes get away, four with loot; prepared route A played from the day visit to a clean getaway with the full 55,000, guard, cameras, panel and police live (`PreparedRunTests`, #148, PR #151) |
+| Open from M4 | Routes B and C not played live from the day visit (TDD 10). #43 CI needs Jayme's secrets. Two rule changes from #148 wait for his sign-off (section 5) |
+| Order | M6 Vertical Slice now, then M5 (Jayme, 26-11-2026). L1, the jeweller, is the tutorial level |
+| M6 integration branch | `feature/M6-slice`, checked out in `dry-run-wt\m6-slice` (the integrator's worktree: merges, level rebuild, full suite). It holds `main` with v0.4.1's game code, the design and contract (PR #150) and the shared hooks (PR #152, 305 of 305 in the package worktree) |
+| M6 design | `docs/ART_BIBLE.md`, `docs/UI_STYLE_GUIDE.md`, `docs/TUTORIAL_L1.md`, GDD 14, TDD 8e (contract: packages, file ownership, hot files, interfaces, merge order), briefs `docs/briefs/M6-*.md`. All on `feature/M6-slice`, not yet on `main` |
+| In flight | See `Builds\session.lock` and the open pull requests. Wave 1 of TDD 8e.1 is six Opus agents, one per worktree `dry-run-wt\m6-ui`, `m6-materials`, `m6-lighting`, `m6-audio`, `m6-feedback`, `m6-tutorial`, each from its brief, each PR to `feature/M6-slice` |
 
 A worktree with changes, no open PR and nothing working (section 1) means its agent died with its session: start a new
-Opus agent on the same worktree from the same brief, telling it to keep what compiles.
+Opus agent on the same worktree from the same brief, telling it to keep what compiles. Agents push work in progress to
+their branch, so look at `git log origin/<branch>` first.
+
+The scene `Assets/_Project/Scenes/Jeweller.unity` is tracked and generated. Packages never commit it; the integrator
+rebuilds the level after every merge and commits the scene with the integration commit. A checkout that was not
+rebuilt after a builder change fails `PreparedRunTests` (seen on 26-11): rebuild before believing a red suite.
+The full PlayMode suite takes about 2.5 minutes.
 
 ## 4. Next steps
 
-1. #148: an Opus QA agent builds a bot that plays one prepared route (A or C first) from the day visit through the
-   plan board to a clean getaway with the full take, guard and cameras live, using only scouted intel (rota route,
-   camera sweeps, codes). If no route can be played clean, that is a design finding for L1 as the tutorial level:
-   report the blocker (the card lift, the strong-room camera over the safe) and fix by the fiction where GDD 13 is
-   clear. Close #130 and #148 when it passes; tag v0.4.1 if the game changed.
-2. M6 Vertical Slice, in parallel with step 1 (README has the tickets; #146 is L1 as the tutorial heist). An Opus
-   design agent first: art bible, UI style guide, contract, briefs under `docs/briefs/M6-*.md`. Start with what needs
-   nothing from outside the repo: UI Toolkit screens replacing IMGUI (M6.08), lighting and post (M6.04), feedback
-   (M6.09), performance (M6.10), the tutorial design (#146). Art that needs files from outside waits for section 5.
-3. M5 Meta Loop after the slice.
+1. M6 wave 1 (TDD 8e.1, 8e.9): merge the six package PRs into `feature/M6-slice` in the contract order: ui,
+   materials, lighting, audio, feedback, tutorial. After every merge: rebuild the level in `dry-run-wt\m6-slice`, full
+   suite, fix or send back before the next merge (lesson 13). A package whose PR conflicts rebases on
+   `feature/M6-slice` first (send its agent back or start a new one on the same worktree).
+2. M6 wave 2: `docs/briefs/M6-perf.md` (M6.10) on the merged six. Do not change Windows settings for the GPU proxy
+   (the per-app graphics preference of TDD 8e.8): use a command line switch if the player honours one, otherwise
+   record the GPU side as not measured on min-spec class hardware.
+3. M6 wave 3: `docs/briefs/M6-qa.md` (M6.11): slice suite, footage, gate build preparation. Look at snapshots and
+   smoke frames yourself before calling anything done (lesson 5). The slice is not at gate while art and audio are
+   in-repo placeholders: say so plainly (lesson 2, rule 5).
+4. When Jayme says yes to the outside art source (section 5): the four parked packages of
+   `docs/briefs/M6-art-parked.md`.
+5. Routes B and C played live from the day visit (TDD 10), then M5 Meta Loop after the slice.
 
 For a gate build: `bundleVersion`; full suite green on the rebuilt level; `BuildScript.BuildWindows`; `-smoke` capture
 and look at the frames; zip `Builds\Windows` without the `DoNotShip` folder; plan.py (status `gate`, note,
@@ -64,7 +75,10 @@ feature issues, comment on its gate issue; remove worktrees and merged branches.
 
 | Item | What he has to do or decide |
 | --- | --- |
-| M6 art source | Proposed to him on 26-11-2026: CC0 material from Poly Haven, ambientCG, Kenney and Quaternius plus what is built in Unity, nothing paid. Waiting for his yes; nothing is downloaded or bought before it |
-| GDD 13.13 | Fifteen M4 design decisions, built on unless he objects |
+| M6 art source | Proposed to him on 26-11-2026: CC0 material from Poly Haven, ambientCG, Kenney and Quaternius plus what is built in Unity, nothing paid. Waiting for his yes; nothing is downloaded or bought before it. The exact file list per source is in `docs/briefs/M6-art-parked.md` and `docs/ART_BIBLE.md` 10 (on `feature/M6-slice`). Not covered by those four sources at all: first-person arms, a safe model, grounded (not stylised) characters, recorded foley and ambience, any voice. Until then art and audio stay in-repo placeholders (procedural textures, box props, capsule characters, synthesised sound) |
+| GDD 13.13 #16 and #17 | Two rules changed in #148 because no prepared route could be played clean without them: the night guard no longer opens an exterior (alarmed) door on his round, only in a chase; every L1 piece is an eighth of a bag, so the full take is one bag. Built on unless he objects |
+| GDD 14.9 | Twenty-seven M6 look, UI, audio, tutorial and tech decisions with the rejected alternative, built on unless he objects. Among them: fonts Inter and Roboto Mono copied from the Unity install; the plan board as an architect's print; the awareness bar replaced by directional indicators; Oskar, the fence, speaks the tutorial guidance as text |
+| GDD 13.13 #1 to #15 | Fifteen M4 design decisions, built on unless he objects |
+| Min spec | The 60 fps gate can only be measured on this PC (RTX 4090, i7-13700K) through proxies. A GTX 1060 class machine, or his word that the proxy is enough |
 | CI (#43) | Workflow is on the branch and passes with a notice. Needs UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD as repository secrets; this PC has no `.ulf` at `C:\ProgramData\Unity\Unity_lic.ulf` |
 | Projects board | `gh auth refresh -h github.com -s project`, or drop the board |
