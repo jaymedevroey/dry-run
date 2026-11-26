@@ -112,7 +112,7 @@ namespace DryRun.Heist
             while (accumulator >= NoiseInterval)
             {
                 accumulator -= NoiseInterval;
-                Noise.Emit(at, tool.noiseRadius);
+                Noise.Emit(new NoiseEvent(at, tool.noiseRadius, NoiseSource.Tool, Inventory.Of(by), true));
             }
         }
 
@@ -125,7 +125,7 @@ namespace DryRun.Heist
             if (target == null || target.SecondsWith(tool) <= 0f) return false;
 
             target.Unlock(tool.forces, LockOpener.Tool);
-            if (!tool.continuousNoise) Noise.Emit(at, tool.noiseRadius);
+            if (!tool.continuousNoise) Noise.Emit(new NoiseEvent(at, tool.noiseRadius, NoiseSource.Tool, Inventory.Of(by), true));
             return true;
         }
     }

@@ -93,7 +93,7 @@ namespace DryRun.Level
 
             if (IsOpen) Close();
             else Open(by.transform.position);
-            Noise.Emit(DoorwayCenter, 3f);
+            Noise.Emit(new NoiseEvent(DoorwayCenter, 3f, NoiseSource.Door, this, true));
         }
 
         public bool CanHold(FirstPersonController by, out float seconds, out string prompt)
