@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using DryRun.Heist;
+using DryRun.Level;
 using DryRun.Player;
 using NUnit.Framework;
 using UnityEngine;
@@ -58,6 +59,110 @@ namespace DryRun.Tests
             Assert.AreEqual(55000, heist.Loot, "The full take");
         }
 
+        // Control 1: the same night, the same plan and the same tools, but no day visit. The bot has no code and no
+        // round to time, so it refuses; a player who goes in by the back door anyway cannot unset the panel and the
+        // night ends in a loud alarm (the entry delay, or the guard on his round first).
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Control_Without_The_Day_Visit_The_Night_Cannot_Finish_Clean()
+        {
+            Session.Begin(LevelPhase.Night);
+            Session.Plan = new Plan { entryId = "Doors/Back Door", getawayId = "Getaway Spots/Street", loadout = new List<ToolId> { ToolId.LockPick } };
+            SceneManager.LoadScene("Jeweller");
+            yield return NightLoaded();
+            AssertEverythingLive();
+            Assert.AreEqual(0, Session.Intel.Count, "Control: nothing scouted");
+
+            var player = new PreparedPlayer();
+            yield return player.Night();
+            Assert.IsNotNull(player.Aborted, "Without a day visit the prepared run must not start");
+            StringAssert.Contains("no alarm code", player.Aborted);
+
+            // Played anyway: the back door picked and opened, the keypad tried without the code.
+            Bot bot = player.Bot;
+            Door back = GameObject.Find("Level/Doors/Back Door").GetComponent<Door>();
+            yield return bot.WalkTo(PreparedPlayer.BackOutside);
+            yield return bot.Hold(back.leaf, 14.2f);
+            yield return bot.Interact(back.leaf);
+            Assert.IsTrue(back.IsOpen);
+            yield return bot.WalkTo(PreparedPlayer.KeypadStand);
+            yield return bot.Interact(GameObject.Find("Level/Security/Alarm/Keypad").GetComponent<Collider>());
+            Assert.IsTrue(AlarmPanel.Instance.IsSet, "No code, no unset");
+            float waited = 0f;
+            while (HeistState.Instance.Kind == null && waited < EscalationRules.EntryDelaySeconds + 2f)
+            {
+                waited += Time.deltaTime;
+                yield return null;
+            }
+
+            Assert.AreEqual(AlarmKind.Loud, HeistState.Instance.Kind, "A loud alarm (the entry delay or the guard): " + HeistState.Instance.AlarmReason);
+            Debug.Log("[DryRun] Prepared control: no day visit, back door tried anyway: " + HeistState.Instance.AlarmReason);
+        }
+
+        // Control 2: the day visit with the rota taken out of the intel afterwards. The checklist is known, but the guard's round is not: no
+        // window in the building can be timed, and the bot aborts before it goes in.
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator Control_Without_The_Rota_The_Run_Has_To_Abort()
+        {
+            var player = new PreparedPlayer();
+            yield return Day(player);
+            Assert.IsNull(player.Aborted, player.Aborted);
+
+            // The rota hangs beside the checklist, so a player who reads one sees the other. The control takes the rota's
+            // records (the round and the belt card) out of what the day left.
+            var kept = new Intel();
+            foreach (IntelRecord record in Session.Intel.Records)
+                if (record.kind != IntelKind.Guard && !(record.kind == IntelKind.KeyCard && record.facts != null && record.facts.Contains("on a belt"))) kept.Learn(record);
+            Session.Intel = kept;
+            Assert.IsNull(PlayerSenses.GuardRoute(), "Control: the rota was not read");
+            Assert.IsTrue(PlayerSenses.KnowsAlarmCode(), "Control: the checklist was read");
+            yield return player.PlanBoard();
+            yield return NightLoaded();
+            yield return player.Night();
+            Assert.IsNotNull(player.Aborted, "Without the rota the run must not go ahead");
+            StringAssert.Contains("rota", player.Aborted);
+            Assert.AreNotEqual(HeistState.Phase.Ended, HeistState.Instance.Current, "He never drove off clean");
+            Debug.Log("[DryRun] Prepared control: no rota: " + player.Aborted);
+        }
+
+        // Control 3 (mutation): the guard's look-around at every rota point cut from 3 s to 2 s, by day and by night (so
+        // the rota still tells the truth). His lap is 6 s shorter and the windows the run lives on close: the run fails
+        // or has to abort.
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator Mutation_A_Shorter_Dwell_Closes_The_Windows_And_The_Run_Fails()
+        {
+            UnityEngine.Events.UnityAction<Scene, LoadSceneMode> mutate = (scene, mode) =>
+            {
+                foreach (Guard guard in UnityEngine.Object.FindObjectsByType<Guard>(FindObjectsInactive.Include)) guard.waitAtPoint = 2f;
+            };
+            SceneManager.sceneLoaded += mutate;
+            try
+            {
+                var player = new PreparedPlayer();
+                yield return Day(player);
+                yield return player.PlanBoard();
+                yield return NightLoaded();
+                Assert.AreEqual(2f, GameObject.Find("Level/Security/Guard").GetComponent<Guard>().waitAtPoint, "Control: the mutation is on");
+                NightWatch watch = NightWatch.Begin();
+                watch.Bot = player;
+                try
+                {
+                    yield return player.Night();
+                }
+                finally
+                {
+                    watch.Report(player);
+                }
+
+                HeistState heist = HeistState.Instance;
+                bool clean = player.Aborted == null && heist.Current == HeistState.Phase.Ended && heist.Result == RunOutcome.Clean && heist.Loot == 55000;
+                Debug.Log($"[DryRun] Prepared mutation: dwell 2 s, aborted '{player.Aborted}', result {heist.Result}, take {heist.Loot}, alarms {watch.Alarms.Count}");
+                Assert.IsFalse(clean, "With the guard's dwell cut to 2 s the prepared run must not finish clean");
+            }
+            finally
+            {
+                SceneManager.sceneLoaded -= mutate;
+            }
+        }
         // ---- Shared -------------------------------------------------------------------------------------------------
 
         static IEnumerator Day(PreparedPlayer player)

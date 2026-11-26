@@ -292,51 +292,6 @@ namespace DryRun.Tests
             Vector3.Angle(forward, point - Head) <= Fov * 0.5f &&
             !Physics.Linecast(Head, point, Sight.WatcherMask, QueryTriggerInteraction.Ignore);
 
-        // The highest the camera's meter would get (GDD 4: 0.4 s at 2 m to 2.5 s at range, x1.6 crouched, decays
-        // 0.5/s) along a walk that starts at `start`, holding still at the end for `hold` seconds.
-        public float Exposure(IList<Vector3> path, float speed, bool crouching, float start, float hold = 0f)
-        {
-            float meter = 0f, peak = 0f, t = start;
-            const float dt = 0.04f;
-            var points = new List<Vector3>();
-            for (int k = 1; k < path.Count; k++)
-            {
-                float length = Vector3.Distance(path[k - 1], path[k]);
-                int steps = Mathf.Max(1, Mathf.CeilToInt(length / (speed * dt)));
-                for (int s = 0; s < steps; s++) points.Add(Vector3.Lerp(path[k - 1], path[k], (float)s / steps));
-            }
-
-            points.Add(path[path.Count - 1]);
-            int holdSteps = Mathf.CeilToInt(hold / dt);
-            for (int i = 0; i < points.Count + holdSteps; i++, t += dt)
-            {
-                Vector3 p = points[Mathf.Min(i, points.Count - 1)];
-                if (Sees(p, crouching, t, out float distance))
-                {
-                    float seconds = Mathf.Lerp(0.4f, 2.5f, Mathf.InverseLerp(2f, Range, distance)) * (crouching ? 1.6f : 1f);
-                    meter = Mathf.Min(1f, meter + dt / seconds);
-                }
-                else meter = Mathf.Max(0f, meter - 0.5f * dt);
-
-                peak = Mathf.Max(peak, meter);
-            }
-
-            return peak;
-        }
-
-        // The earliest start from `from` within `horizon` seconds whose walk stays under `limit`; -1 when none does.
-        public float FirstWindow(IList<Vector3> path, float speed, bool crouching, float from, float horizon, float limit, out float peak, float hold = 0f)
-        {
-            for (float s = from; s <= from + horizon; s += 0.1f)
-            {
-                peak = Exposure(path, speed, crouching, s, hold);
-                if (peak < limit) return s;
-            }
-
-            peak = 1f;
-            return -1f;
-        }
-
         static float Yaw(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
     }
 }

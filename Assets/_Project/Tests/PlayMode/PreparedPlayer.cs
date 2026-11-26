@@ -35,9 +35,6 @@ namespace DryRun.Tests
         public float PeakAwareness { get; private set; }
         public string PeakAwarenessAt { get; private set; }
 
-        // Mutation hooks for the control tests: what the day leaves out.
-        public bool SkipRota, SkipChecklist;
-
         string legName;
         float legStart;
         string where = "start";
@@ -576,8 +573,8 @@ namespace DryRun.Tests
             Door staffRoomDoor = DoorNamed("Staff Room Door");
             yield return Open(staffRoomDoor);
             yield return Bot.WalkTo(new Vector3(2.2f, 0f, 13.35f));
-            if (!SkipRota) yield return Study(Subject("Ground/Props/Notice Board/Rota").Focus, 1f);
-            if (!SkipChecklist) yield return Study(Subject("Security/Alarm/Closing Checklist").Focus, 1f);
+            yield return Study(Subject("Ground/Props/Notice Board/Rota").Focus, 1f);
+            yield return Study(Subject("Security/Alarm/Closing Checklist").Focus, 1f);
             Note($"recon state {Recon.Instance.Current}, rota {(PlayerSenses.GuardRoute() != null ? "read" : "not read")}, checklist {(PlayerSenses.KnowsAlarmCode() ? "read" : "not read")}");
 
             // Out by the back door, which opens by hand from inside, to the alley: a public place again.

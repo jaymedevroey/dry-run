@@ -58,14 +58,6 @@ namespace DryRun.Tests
             return false;
         }
 
-        // The card on the guard's belt, from the rota.
-        public static bool KnowsBeltCard()
-        {
-            foreach (IntelRecord record in Session.Intel.OfKind(IntelKind.KeyCard))
-                if (record.facts != null && record.facts.Contains("on a belt")) return true;
-            return false;
-        }
-
         // ---- (b) What a player perceives now ----------------------------------------------------------------------
 
         // The guard's body (chest or head) with nothing solid but glass in between, within sight range. A player looks
