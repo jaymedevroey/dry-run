@@ -909,12 +909,17 @@ namespace DryRun.EditorTools
             return route;
         }
 
+        // GDD 8 counts load in bags; GDD 13.13 #17: a bag takes eight pieces of jewellery, watches, cash or a small
+        // bullion case, so every L1 piece is an eighth of a bag and the whole take (eight pieces) is one bag.
+        public const float PieceLoad = 0.125f;
+
         static GameObject MakeLoot(Transform parent, string label, int value, Vector3 min, Vector3 max, Material material)
         {
             GameObject box = Box(label, parent, min, max, material, true, false);
             var loot = box.AddComponent<Loot>();
             loot.label = label;
             loot.value = value;
+            loot.load = PieceLoad;
             return box;
         }
 
