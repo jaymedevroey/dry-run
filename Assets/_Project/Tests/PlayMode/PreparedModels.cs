@@ -124,6 +124,12 @@ namespace DryRun.Tests
         // The first time from `from` on at which the lap is at `offset`.
         public float Next(float from, float offset) => from + Mod(offset - Phase(from));
 
+        // How long ago (0 to one lap) the lap was last at `offset`, seen from `time`.
+        public float Since(float time, float offset) => Mod(Phase(time) - offset);
+
+        // The length of the stretch of lap from offset `a` on to offset `b`.
+        public float Span(float a, float b) => Mod(b - a);
+
         // Where the model has him at a time.
         public Vector3 PositionAt(float time)
         {

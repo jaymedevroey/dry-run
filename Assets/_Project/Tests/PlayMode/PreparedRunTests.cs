@@ -25,22 +25,65 @@ namespace DryRun.Tests
             yield return null;
         }
 
-        // The dwell mutation's sceneLoaded hook. A test that fails inside its coroutine never reaches its own finally, so
-        // the hook is also taken off here, or the 2 s dwell leaks into the next test (lesson 12).
+        // A change to the guard, made in every load of the level (day and night, so the rota stays true). A test that fails
+        // inside its coroutine never reaches its own finally, so the hook is taken off in TearDown, or the change leaks
+        // into the next test (lesson 12: a 2 s dwell was measured in Route A after the mutation failed).
         UnityEngine.Events.UnityAction<Scene, LoadSceneMode> mutation;
+        PreparedPlayer running;
+        NightWatch watching;
+
+        void MutateGuard(Action<Guard> change)
+        {
+            mutation = (scene, mode) =>
+            {
+                foreach (Guard guard in UnityEngine.Object.FindObjectsByType<Guard>(FindObjectsInactive.Include)) change(guard);
+            };
+            SceneManager.sceneLoaded += mutation;
+        }
 
         [TearDown]
         public void TearDown()
         {
             if (mutation != null) SceneManager.sceneLoaded -= mutation;
             mutation = null;
+            // The same for the record of the night: a failure inside it skips the test's own finally.
+            if (watching != null && running != null && !watching.Reported)
+            {
+                watching.Report(running);
+                Vector3 at = running.Bot != null ? running.Bot.Player.transform.position : Vector3.zero;
+                HeistState heist = HeistState.Instance;
+                Debug.Log($"[DryRun] Prepared watch: the night ended in a failure with the bot at ({PreparedPlayer.F(at.x)}, {PreparedPlayer.F(at.z)}) in {(running.Bot != null ? running.Bot.Room : "?")} at t={PreparedPlayer.F(Time.timeSinceLevelLoad)}; alarm {(heist != null ? heist.Kind?.ToString() ?? "none" : "?")} {(heist != null ? heist.AlarmReason : "")}");
+                if (running.Bot != null)
+                    foreach (Collider near in Physics.OverlapSphere(at + Vector3.up, 1.2f))
+                        Debug.Log($"[DryRun] Prepared watch: near the bot {near.name} ({near.transform.parent?.name}) trigger {near.isTrigger} at ({PreparedPlayer.F(near.bounds.center.x)}, {PreparedPlayer.F(near.bounds.center.z)})");
+            }
+
+            watching = null;
+            running = null;
             Time.captureFramerate = 0;
         }
 
         [UnityTest, Timeout(1800000)]
         public IEnumerator Route_A_From_The_Day_Visit_To_A_Clean_Getaway_With_Everything_Live()
         {
+            yield return RouteA();
+        }
+
+        // The route plans from the lap it measures, not from a lap it was tuned on. With the guard a frame and a half
+        // longer or shorter at every rota point (his lap 0.18 s longer or shorter, the spread that rebuilds of the level
+        // gave before the execution order was made explicit: 45.76 to 45.94 s) it still finishes clean. A margin probe,
+        // not a rule: GDD 13 keeps his 3 s look-around.
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator Route_A_Plans_From_The_Lap_It_Measures([Values(-0.03f, 0.03f)] float dwellChange)
+        {
+            MutateGuard(guard => guard.waitAtPoint += dwellChange);
+            yield return RouteA();
+        }
+
+        IEnumerator RouteA()
+        {
             var player = new PreparedPlayer();
+            running = player;
             yield return Day(player);
             Assert.IsNull(player.Aborted, player.Aborted);
             Assert.AreEqual(0, Session.Heat, "Never thrown out by day");
@@ -48,6 +91,7 @@ namespace DryRun.Tests
             yield return NightLoaded();
             NightWatch watch = NightWatch.Begin();
             watch.Bot = player;
+            watching = watch;
             AssertEverythingLive();
 
             try
@@ -139,39 +183,29 @@ namespace DryRun.Tests
         [UnityTest, Timeout(1800000)]
         public IEnumerator Mutation_A_Shorter_Dwell_Closes_The_Windows_And_The_Run_Fails()
         {
-            UnityEngine.Events.UnityAction<Scene, LoadSceneMode> mutate = (scene, mode) =>
-            {
-                foreach (Guard guard in UnityEngine.Object.FindObjectsByType<Guard>(FindObjectsInactive.Include)) guard.waitAtPoint = 2f;
-            };
-            mutation = mutate;
-            SceneManager.sceneLoaded += mutate;
+            MutateGuard(guard => guard.waitAtPoint = 2f);
+            var player = new PreparedPlayer();
+            running = player;
+            yield return Day(player);
+            yield return player.PlanBoard();
+            yield return NightLoaded();
+            Assert.AreEqual(2f, GameObject.Find("Level/Security/Guard").GetComponent<Guard>().waitAtPoint, "Control: the mutation is on");
+            NightWatch watch = NightWatch.Begin();
+            watch.Bot = player;
+            watching = watch;
             try
             {
-                var player = new PreparedPlayer();
-                yield return Day(player);
-                yield return player.PlanBoard();
-                yield return NightLoaded();
-                Assert.AreEqual(2f, GameObject.Find("Level/Security/Guard").GetComponent<Guard>().waitAtPoint, "Control: the mutation is on");
-                NightWatch watch = NightWatch.Begin();
-                watch.Bot = player;
-                try
-                {
-                    yield return player.Night();
-                }
-                finally
-                {
-                    watch.Report(player);
-                }
-
-                HeistState heist = HeistState.Instance;
-                bool clean = player.Aborted == null && heist.Current == HeistState.Phase.Ended && heist.Result == RunOutcome.Clean && heist.Loot == 55000;
-                Debug.Log($"[DryRun] Prepared mutation: dwell 2 s, aborted '{player.Aborted}', result {heist.Result}, take {heist.Loot}, alarms {watch.Alarms.Count}");
-                Assert.IsFalse(clean, "With the guard's dwell cut to 2 s the prepared run must not finish clean");
+                yield return player.Night();
             }
             finally
             {
-                SceneManager.sceneLoaded -= mutate;
+                watch.Report(player);
             }
+
+            HeistState heist = HeistState.Instance;
+            bool clean = player.Aborted == null && heist.Current == HeistState.Phase.Ended && heist.Result == RunOutcome.Clean && heist.Loot == 55000;
+            Debug.Log($"[DryRun] Prepared mutation: dwell 2 s, aborted '{player.Aborted}', result {heist.Result}, take {heist.Loot}, alarms {watch.Alarms.Count}");
+            Assert.IsFalse(clean, "With the guard's dwell cut to 2 s the prepared run must not finish clean");
         }
         // ---- Shared -------------------------------------------------------------------------------------------------
 
@@ -253,8 +287,12 @@ namespace DryRun.Tests
             peakWhere[who] = $"t={PreparedPlayer.F(Time.timeSinceLevelLoad)} at ({PreparedPlayer.F(p.x)}, {PreparedPlayer.F(p.z)})";
         }
 
+        public bool Reported { get; private set; }
+
         public void Report(PreparedPlayer bot)
         {
+            if (Reported) return;
+            Reported = true;
             foreach (string line in GuardStates) Debug.Log("[DryRun] Prepared watch: guard " + line);
             foreach (string line in Alarms) Debug.Log("[DryRun] Prepared watch: ALARM " + line);
             foreach (var pair in peaks) Debug.Log($"[DryRun] Prepared watch: peak meter {pair.Key} {PreparedPlayer.F(pair.Value)} {peakWhere[pair.Key]}");
