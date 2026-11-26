@@ -1,7 +1,7 @@
 # Handoff
 
 For a session that starts cold on this project, also a scheduled one. Keep this file true: update it at every state
-change, together with the README. Last update: 26-11-2026 13:35 (Europe/Brussels, the PC clock).
+change, together with the README. Last update: 26-11-2026 14:05 (Europe/Brussels, the PC clock).
 
 ## 1. Is someone working? Check before touching anything
 
@@ -37,9 +37,9 @@ while a Unity process has it open; remove the worktree when no process uses it.
 | Measured at the M4 gate | GDD 13.14: best blind run 2.7% of the take with everything live; all five alarm probes get away, four with loot; prepared route A played from the day visit to a clean getaway with the full 55,000, guard, cameras, panel and police live (`PreparedRunTests`, #148, PR #151) |
 | Open from M4 | Routes B and C not played live from the day visit (TDD 10). #43 CI needs Jayme's secrets. Two rule changes from #148 wait for his sign-off (section 5) |
 | Order | M6 Vertical Slice now, then M5 (Jayme, 26-11-2026). L1, the jeweller, is the tutorial level |
-| M6 integration branch | `feature/M6-slice`, checked out in `dry-run-wt\m6-slice` (the integrator's worktree: merges, level rebuild, full suite). It holds `main` with v0.4.1's game code, the design and contract (PR #150), the shared hooks (PR #152) and three wave 1 packages, each measured on the rebuilt level after its merge: ui (PR #155) 328 of 330, the two red are the rebuild order defect; materials (PR #156) 341 of 341; lighting (PR #158) 348 of 351; then the lighting integration (PR #159) and the determinism fix (PR #160): 357 of 357 on two consecutive rebuilds at 721ec8f with identical guard laps (26-11 13:30). Green; the rebuilt scene stays uncommitted in the worktree until the six are in. Per-merge results: `dry-run-wt\m6-slice\Builds\integ\summary.txt` and the folder per merge beside it (not in git) |
+| M6 integration branch | `feature/M6-slice`, checked out in `dry-run-wt\m6-slice` (the integrator's worktree: merges, level rebuild, full suite). It holds `main` with v0.4.1's game code, the design and contract (PR #150), the shared hooks (PR #152) and all six wave 1 packages, each measured on the rebuilt level after its merge: ui (PR #155) 328 of 330, the two red are the rebuild order defect; materials (PR #156) 341 of 341; lighting (PR #158) 348 of 351; the lighting integration (PR #159) and the determinism fix (PR #160): 357 of 357 twice at 721ec8f; audio (PR #153) 366 of 366 at 400ffde; feedback (PR #154) 378 of 379 at 2efea3f, one skipped (`FeedbackTests.Capture_Feedback_States`, explicit, run by name); tutorial (PR #157) 392 of 394 at 9ba9870, one red (`AudioTests.Master_Volume_Follows_The_Option` caught the new "Guidance: off" log with `LogAssert.NoUnexpectedReceived` in an empty world), fixed in 4c30269 (Guidance is silent when the scene has no Level): 393 of 394, 0 failed, 1 skipped, guard laps identical to every run since #160. The rebuilt scene is committed with the integration commit 89b1a41 (26-11 14:00). Wave 1 is complete and green. Per-merge results: `dry-run-wt\m6-slice\Builds\integ\summary.txt` and the folder per merge beside it (not in git) |
 | M6 design | `docs/ART_BIBLE.md`, `docs/UI_STYLE_GUIDE.md`, `docs/TUTORIAL_L1.md`, GDD 14, TDD 8e (contract: packages, file ownership, hot files, interfaces, merge order), briefs `docs/briefs/M6-*.md`. All on `feature/M6-slice`, not yet on `main` |
-| In flight (26-11 13:35) | Jayme stopped scheduled run 01QMf1Pc at 13:30 and works from an interactive chat session, which holds `Builds\session.lock`. One Opus agent started from that chat as integrator in `dry-run-wt\m6-slice`: it merges audio #153, feedback #154 and tutorial #157 in the contract order by the procedure of next steps 1 |
+| In flight (26-11 14:05) | Jayme works from an interactive chat session (01QMf1Pad), which holds `Builds\session.lock`. Its integrator agent finished: wave 1 merged and green at 89b1a41, no Unity process left. The lock also named an art agent in `dry-run-wt\art` (Blender pipeline, batch 1) started from the same chat at 13:36; the integrator did not look at it. Wave 2 (perf) is not started |
 
 A worktree with changes, no open PR and nothing working (section 1) means its agent died with its session: start a new
 Opus agent on the same worktree from the same brief, telling it to keep what compiles. Agents push work in progress to
@@ -52,9 +52,8 @@ The full PlayMode suite takes about 2.5 minutes.
 
 ## 4. Next steps
 
-1. M6 wave 1 (TDD 8e.1, 8e.9). Merged into `feature/M6-slice`: ui, materials, lighting. Steps a and b are done
-   (PR #159, PR #160; 357 of 357 twice on 26-11 13:30): continue at audio #153. The branch must be green
-   before the next package goes in (lesson 13), so first:
+1. Done 26-11 14:00: M6 wave 1 (TDD 8e.1, 8e.9), all six merged into `feature/M6-slice` and green on the rebuilt level
+   (393 of 394, 1 explicit skip, at 89b1a41; section 3). Kept for the record and for the next wave's merges:
    a. the lighting integration PR from `feature/M6-lighting-integration`: `LightingTests.Exposure_Is_Keyed_Per_Phase`
       (the lights were keyed on greybox, the art materials are darker) and the beam cone material failing
       `MaterialTests.Art_Materials_Are_Srp_Batcher_Compatible` and `No_Greybox_Material_In_Shot`;
@@ -67,7 +66,7 @@ The full PlayMode suite takes about 2.5 minutes.
    before the next merge. A package whose PR conflicts rebases on `feature/M6-slice` first (send its agent back or
    start a new one on the same worktree). Commit the rebuilt scene on `feature/M6-slice` when the six are in and
    green.
-2. M6 wave 2: `docs/briefs/M6-perf.md` (M6.10) on the merged six. Do not change Windows settings for the GPU proxy
+2. Next: M6 wave 2: `docs/briefs/M6-perf.md` (M6.10) on the merged six, branched from `feature/M6-slice` at 89b1a41 or later. Do not change Windows settings for the GPU proxy
    (the per-app graphics preference of TDD 8e.8): use a command line switch if the player honours one, otherwise
    record the GPU side as not measured on min-spec class hardware.
 3. M6 wave 3: `docs/briefs/M6-qa.md` (M6.11): slice suite, footage, gate build preparation. Look at snapshots and
