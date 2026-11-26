@@ -1,7 +1,7 @@
 # Handoff
 
 For a session that starts cold on this project, also a scheduled one. Keep this file true: update it at every state
-change, together with the README. Last update: 26-11-2026 07:20 (Europe/Brussels, the PC clock).
+change, together with the README. Last update: 26-11-2026 12:10 (Europe/Brussels, the PC clock).
 
 ## 1. Is someone working? Check before touching anything
 
@@ -37,9 +37,9 @@ while a Unity process has it open; remove the worktree when no process uses it.
 | Measured at the M4 gate | GDD 13.14: best blind run 2.7% of the take with everything live; all five alarm probes get away, four with loot; prepared route A played from the day visit to a clean getaway with the full 55,000, guard, cameras, panel and police live (`PreparedRunTests`, #148, PR #151) |
 | Open from M4 | Routes B and C not played live from the day visit (TDD 10). #43 CI needs Jayme's secrets. Two rule changes from #148 wait for his sign-off (section 5) |
 | Order | M6 Vertical Slice now, then M5 (Jayme, 26-11-2026). L1, the jeweller, is the tutorial level |
-| M6 integration branch | `feature/M6-slice`, checked out in `dry-run-wt\m6-slice` (the integrator's worktree: merges, level rebuild, full suite). It holds `main` with v0.4.1's game code, the design and contract (PR #150) and the shared hooks (PR #152, 305 of 305 in the package worktree) |
+| M6 integration branch | `feature/M6-slice`, checked out in `dry-run-wt\m6-slice` (the integrator's worktree: merges, level rebuild, full suite). It holds `main` with v0.4.1's game code, the design and contract (PR #150), the shared hooks (PR #152) and three wave 1 packages, each measured on the rebuilt level after its merge: ui (PR #155) 328 of 330, the two red are the rebuild order defect; materials (PR #156) 341 of 341; lighting (PR #158) 348 of 351, three integration failures (next steps 1a). Not green, so nothing of wave 1 is done yet (lesson 13). Per-merge results: `dry-run-wt\m6-slice\Builds\integ\summary.txt` and the folder per merge beside it (not in git) |
 | M6 design | `docs/ART_BIBLE.md`, `docs/UI_STYLE_GUIDE.md`, `docs/TUTORIAL_L1.md`, GDD 14, TDD 8e (contract: packages, file ownership, hot files, interfaces, merge order), briefs `docs/briefs/M6-*.md`. All on `feature/M6-slice`, not yet on `main` |
-| In flight | See `Builds\session.lock` and the open pull requests. Wave 1 of TDD 8e.1 is six Opus agents, one per worktree `dry-run-wt\m6-ui`, `m6-materials`, `m6-lighting`, `m6-audio`, `m6-feedback`, `m6-tutorial`, each from its brief, each PR to `feature/M6-slice` |
+| In flight | See `Builds\session.lock` and the open pull requests. Two Opus agents, started 26-11-2026 12:10, each from the brief on its branch: `dry-run-wt\m6-determinism` on `feature/M6-determinism` (`docs/briefs/M6-determinism.md`; the first agent's measurements are in its `Builds\det`) and `dry-run-wt\m6-lighting` on `feature/M6-lighting-integration` (`docs/briefs/M6-lighting-integration.md`). Open, mergeable and waiting in the contract order: audio #153, feedback #154, tutorial #157 |
 
 A worktree with changes, no open PR and nothing working (section 1) means its agent died with its session: start a new
 Opus agent on the same worktree from the same brief, telling it to keep what compiles. Agents push work in progress to
@@ -52,10 +52,20 @@ The full PlayMode suite takes about 2.5 minutes.
 
 ## 4. Next steps
 
-1. M6 wave 1 (TDD 8e.1, 8e.9): merge the six package PRs into `feature/M6-slice` in the contract order: ui,
-   materials, lighting, audio, feedback, tutorial. After every merge: rebuild the level in `dry-run-wt\m6-slice`, full
-   suite, fix or send back before the next merge (lesson 13). A package whose PR conflicts rebases on
-   `feature/M6-slice` first (send its agent back or start a new one on the same worktree).
+1. M6 wave 1 (TDD 8e.1, 8e.9). Merged into `feature/M6-slice`: ui, materials, lighting. The branch must be green
+   before the next package goes in (lesson 13), so first:
+   a. the lighting integration PR from `feature/M6-lighting-integration`: `LightingTests.Exposure_Is_Keyed_Per_Phase`
+      (the lights were keyed on greybox, the art materials are darker) and the beam cone material failing
+      `MaterialTests.Art_Materials_Are_Srp_Batcher_Compatible` and `No_Greybox_Material_In_Shot`;
+   b. the determinism PR from `feature/M6-determinism`: the guard's lap moves by frames with the scene's file ids
+      and the prepared route has no margin, so `PreparedRunTests` is red on about one rebuild in four.
+   Then audio #153, feedback #154, tutorial #157, in that order. Per merge: `gh pr merge <n> --merge`, pull in
+   `dry-run-wt\m6-slice` (first `git checkout -- Assets/_Project/UI/Fonts`, the font atlas is rewritten by every run),
+   `Tools\ci\compile-check.ps1`, rebuild the level, full suite (`Builds\integ\cycle.ps1 -Tag <name>` there does both
+   and appends to `Builds\integ\summary.txt`; it is not in git, the playbook has the commands). Fix or send back
+   before the next merge. A package whose PR conflicts rebases on `feature/M6-slice` first (send its agent back or
+   start a new one on the same worktree). Commit the rebuilt scene on `feature/M6-slice` when the six are in and
+   green.
 2. M6 wave 2: `docs/briefs/M6-perf.md` (M6.10) on the merged six. Do not change Windows settings for the GPU proxy
    (the per-app graphics preference of TDD 8e.8): use a command line switch if the player honours one, otherwise
    record the GPU side as not measured on min-spec class hardware.
