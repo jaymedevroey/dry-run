@@ -1,7 +1,7 @@
 # Handoff
 
 For a session that starts cold on this project, also a scheduled one. Keep this file true: update it at every state
-change, together with the README. Last update: 26-11-2026 14:05 (Europe/Brussels, the PC clock).
+change, together with the README. Last update: 26-11-2026 14:55 (Europe/Brussels, the PC clock).
 
 ## 1. Is someone working? Check before touching anything
 
@@ -26,6 +26,8 @@ while a Unity process has it open; remove the worktree when no process uses it.
 - Unity and built players only through `Tools\ci\unity.ps1` (hidden desktop). He is often using the PC.
 - README on `main` is the status board: regenerate (`python Tools/roadmap/build.py`) and push at every state change.
 - Do not ask him to test, and no questions about look or feel before the slice is done (lessons 9, 19, 20).
+- Art is made in Blender by script, in whole batches, through the review loop of `docs/ART_PIPELINE.md` 4: builder agent,
+  then a separate reviewer agent, then Jayme sees the pictures and the verdict. No downloaded assets.
 - Never enter credentials. No purchases, downloads from the internet or paid generation without his yes: write the
   question under section 5 and go on with other work. No force pushes.
 
@@ -39,7 +41,8 @@ while a Unity process has it open; remove the worktree when no process uses it.
 | Order | M6 Vertical Slice now, then M5 (Jayme, 26-11-2026). L1, the jeweller, is the tutorial level |
 | M6 integration branch | `feature/M6-slice`, checked out in `dry-run-wt\m6-slice` (the integrator's worktree: merges, level rebuild, full suite). It holds `main` with v0.4.1's game code, the design and contract (PR #150), the shared hooks (PR #152) and all six wave 1 packages, each measured on the rebuilt level after its merge: ui (PR #155) 328 of 330, the two red are the rebuild order defect; materials (PR #156) 341 of 341; lighting (PR #158) 348 of 351; the lighting integration (PR #159) and the determinism fix (PR #160): 357 of 357 twice at 721ec8f; audio (PR #153) 366 of 366 at 400ffde; feedback (PR #154) 378 of 379 at 2efea3f, one skipped (`FeedbackTests.Capture_Feedback_States`, explicit, run by name); tutorial (PR #157) 392 of 394 at 9ba9870, one red (`AudioTests.Master_Volume_Follows_The_Option` caught the new "Guidance: off" log with `LogAssert.NoUnexpectedReceived` in an empty world), fixed in 4c30269 (Guidance is silent when the scene has no Level): 393 of 394, 0 failed, 1 skipped, guard laps identical to every run since #160. The rebuilt scene is committed with the integration commit 89b1a41 (26-11 14:00). Wave 1 is complete and green. Per-merge results: `dry-run-wt\m6-slice\Builds\integ\summary.txt` and the folder per merge beside it (not in git) |
 | M6 design | `docs/ART_BIBLE.md`, `docs/UI_STYLE_GUIDE.md`, `docs/TUTORIAL_L1.md`, GDD 14, TDD 8e (contract: packages, file ownership, hot files, interfaces, merge order), briefs `docs/briefs/M6-*.md`. All on `feature/M6-slice`, not yet on `main` |
-| In flight (26-11 14:05) | Jayme works from an interactive chat session (01QMf1Pad), which holds `Builds\session.lock`. Its integrator agent finished: wave 1 merged and green at 89b1a41, no Unity process left. The lock also named an art agent in `dry-run-wt\art` (Blender pipeline, batch 1) started from the same chat at 13:36; the integrator did not look at it. Wave 2 (perf) is not started |
+| M6 art (Blender) | Branch `feature/M6-art-blender`, worktree `dry-run-wt\art`: pipeline `Tools/blender/`, batch scripts `Art/Blender/<Batch>/`, exports `Art/Export/<Batch>/` (Git LFS), rules and batch list `docs/ART_PIPELINE.md`. Nothing under `Assets/` yet. Review loop (Jayme, 26-11-2026): a builder agent builds a whole batch, a separate reviewer agent that has read the whole art bible judges it from the renders and metrics and writes `docs/art-review/<Batch>.md`, at most two rework rounds, and after every review Jayme is shown the pictures and the verdict in the chat; no batches of single small objects. Batch 01 showroom fit-out (12 models): round 1 rework, round 2 approved at 2f03ad6. Renders: `dry-run-wt\art\Builds\art-review\<Batch>\round<N>\` (not in git). The FBX import into Unity is untested |
+| In flight (26-11 14:55) | Jayme works from an interactive chat session (01QMf1Pad), which holds `Builds\session.lock`. Two Opus agents started from that chat: art-import in `dry-run-wt\m6-art-import` (branch `feature/M6-art-import`, brings batch 01 into Unity, PR to `feature/M6-slice`, not to be merged by the agent) and the batch 02 doors builder in `dry-run-wt\art`. The chat session starts the reviewer agent when a batch is built and shows Jayme the pictures and the verdict. Wave 2 (perf) is held until the Blender models are in the level, because they change the triangle count |
 
 A worktree with changes, no open PR and nothing working (section 1) means its agent died with its session: start a new
 Opus agent on the same worktree from the same brief, telling it to keep what compiles. Agents push work in progress to
@@ -86,6 +89,7 @@ feature issues, comment on its gate issue; remove worktrees and merged branches.
 
 | Item | What he has to do or decide |
 | --- | --- |
+| Front door: glazed or opaque | A real jeweller has a glazed laminated front door; batch 01 keeps the leaf opaque because the builder leaf blocks sight and guards see through glass (`Sight.ThroughGlassMask`). Glazing changes sight lines and adds a glass entry, so it is his call; asked in the chat on 26-11-2026, recommended yes. If yes: a gameplay ticket (level data, sight, `PreparedRunTests` re-measured) plus a glazed leaf model |
 | M6 art source (decided, nothing to wait for) | Jayme, 26-11-2026: no downloaded assets, free or paid. The game's own assets are made in Blender (5.2 is installed under `C:\Program Files\Blender Foundation`). Animation and audio assets come later, by his word. The outside-file lists in `docs/briefs/M6-art-parked.md` 2 and `docs/ART_BIBLE.md` 9.1 are rejected. Until the Blender assets exist, art and audio stay in-repo placeholders |
 | GDD 13.13 #16 and #17 | Two rules changed in #148 because no prepared route could be played clean without them: the night guard no longer opens an exterior (alarmed) door on his round, only in a chase; every L1 piece is an eighth of a bag, so the full take is one bag. Built on unless he objects |
 | GDD 14.9 | Twenty-seven M6 look, UI, audio, tutorial and tech decisions with the rejected alternative, built on unless he objects. Among them: fonts Inter and Roboto Mono copied from the Unity install; the plan board as an architect's print; the awareness bar replaced by directional indicators; Oskar, the fence, speaks the tutorial guidance as text |
