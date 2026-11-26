@@ -503,6 +503,7 @@ namespace DryRun.Tests
             while (Vector3.Distance(Patrol.PositionAt(t), doorway) < radius + 1f && t - from < 30f) t += 0.02f;
             return t;
         }
+
         // Footsteps of `radius` along the hop stay out of the guard's earshot, by the model of his round.
         bool OutOfEarshot(Vector3 from, IList<Stop> stops, float start, float duration, float radius)
         {
@@ -747,13 +748,14 @@ namespace DryRun.Tests
             return -1;
         }
 
-        // The cash box leg: how many laps ahead he plans it, the time it must leave before he comes back up the corridor,
-        // the slack each estimate of the plan ahead gets, and a door's open at a crouch.
+        // The cash box leg: how many laps ahead he plans it, the time its plan must leave over before he comes back up the
+        // corridor, the slack each estimate of the plan ahead gets, and the time to open a door at a crouch.
         const int LapsAhead = 6;
         const float FinalSpare = 1f, PlanTolerance = 0.3f, DoorTime = 0.3f;
 
         // The walk from the workshop door through the stockroom door, timed the first time he makes it.
         float workshopCrossing = 3f;
+
         public IEnumerator Night()
         {
             Attach();
