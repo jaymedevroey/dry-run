@@ -66,6 +66,7 @@ namespace DryRun.EditorTools
             Plan("m4_plan_basement", level, new Vector3(6.75f, 40f, 7.5f), 4.5f, "Ceilings", "Roof", "Ground", "Outside", "Doors");
             Night(level);
             Day(level);
+            StandPointViews(level);
             ApplyPhase(level, LevelPhase.Night);
             Debug.Log("[DryRun] Snapshots written to " + Folder);
         }
@@ -79,10 +80,18 @@ namespace DryRun.EditorTools
 
             PhaseLighting lighting = level.GetComponentInChildren<PhaseLighting>(true);
             bool day = phase == LevelPhase.Day;
-            lighting.sun.intensity = day ? lighting.daySunIntensity : lighting.nightSunIntensity;
-            RenderSettings.ambientLight = day ? lighting.dayAmbient : lighting.nightAmbient;
-            foreach (Light light in lighting.dayOnly) light.enabled = day;
-            foreach (Light light in lighting.nightOnly) light.enabled = !day;
+            lighting.ApplyLights(day);
+            lighting.ApplyProbes(day);
+            foreach (Practical practical in level.GetComponentsInChildren<Practical>(true))
+            {
+                if (practical.kind != Practical.Kind.Mains) continue;
+                bool on = day ? practical.day : practical.night;
+                foreach (Light light in practical.lights) if (light != null) light.enabled = on;
+                foreach (Renderer emitter in practical.emitters)
+                    if (emitter != null && (on ? practical.onMaterial : practical.offMaterial) != null)
+                        emitter.sharedMaterial = on ? practical.onMaterial : practical.offMaterial;
+            }
+
             sky = day ? lighting.daySky : lighting.nightSky;
         }
 
@@ -156,6 +165,59 @@ namespace DryRun.EditorTools
             guard.transform.SetPositionAndRotation(new Vector3(5f, 0f, 1.4f), Quaternion.identity);
         }
 
+        // M6.04: every reference view in both phases, with post, and the measures the lighting tests gate on
+        // (ART_BIBLE 5.1 mean log luminance after tonemapping; real-time shadow-casting lights in view) to
+        // Builds/exposure.txt.
+        static void StandPointViews(Transform level)
+        {
+            StandPoints stands = level.GetComponentInChildren<StandPoints>(true);
+            if (stands == null) return;
+            var report = new System.Collections.Generic.List<string>();
+            foreach (LevelPhase phase in new[] { LevelPhase.Day, LevelPhase.Night })
+            {
+                ApplyPhase(level, phase);
+                string tag = phase == LevelPhase.Day ? "day" : "night";
+                PhaseLighting pl = level.GetComponentInChildren<PhaseLighting>(true);
+                report.Add($"# {tag} sun enabled={pl.sun.enabled} active={pl.sun.isActiveAndEnabled} i={pl.sun.intensity} bake={pl.sun.bakingOutput.lightmapBakeType}/{pl.sun.bakingOutput.mixedLightingMode} isBaked={pl.sun.bakingOutput.isBaked} ambient={RenderSettings.ambientLight} probe={RenderSettings.ambientProbe[0, 0]:F3} scenario={PhaseLighting.LoadedScenario} profile={(pl.ActiveProfile != null ? pl.ActiveProfile.name : "none")}");
+                foreach (StandPoints.Point point in stands.points)
+                {
+                    string name = point.name.Replace(' ', '_').ToLowerInvariant();
+                    Shot($"sp_{tag}_{name}", point.eye, point.Rotation.eulerAngles);
+                    var holder = new GameObject("ExposureCamera");
+                    var camera = holder.AddComponent<Camera>();
+                    camera.transform.SetPositionAndRotation(point.eye, point.Rotation);
+                    camera.fieldOfView = 75f;
+                    camera.nearClipPlane = 0.05f;
+                    camera.farClipPlane = 200f;
+                    camera.clearFlags = CameraClearFlags.SolidColor;
+                    camera.backgroundColor = sky;
+                    CameraRig.Configure(camera);
+                    StandPoints.Render(camera, 480, 270);
+                    float log = StandPoints.MeanLogLuminance(camera, 480, 270);
+                    int shadowed = ShadowCasters(camera);
+                    report.Add($"{tag}\t{point.name}\t{point.place}\t{(point.litByDay ? "lit" : "dark-by-day")}\t{log:F4}\t{shadowed}");
+                    Object.DestroyImmediate(holder);
+                }
+            }
+
+            File.WriteAllLines("Builds/exposure.txt", report);
+        }
+
+        // Real-time shadow-casting lights whose range touches the view (TDD 8e.8); a directional light always does.
+        public static int ShadowCasters(Camera camera)
+        {
+            Plane[] planes = GeometryUtility.CalculateFrustumPlanes(camera);
+            int count = 0;
+            foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude))
+            {
+                if (!light.isActiveAndEnabled || light.shadows == LightShadows.None || light.lightmapBakeType == LightmapBakeType.Baked) continue;
+                if (light.type == LightType.Directional ||
+                    GeometryUtility.TestPlanesAABB(planes, new Bounds(light.transform.position, Vector3.one * 2f * light.range))) count++;
+            }
+
+            return count;
+        }
+
         static void Sweep(SecurityCamera[] cameras, float s)
         {
             foreach (SecurityCamera cam in cameras)
@@ -180,6 +242,7 @@ namespace DryRun.EditorTools
             camera.farClipPlane = 200f;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = sky;
+            CameraRig.Configure(camera);
             if (orthographicSize > 0f)
             {
                 camera.orthographic = true;

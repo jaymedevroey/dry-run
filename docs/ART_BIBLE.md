@@ -177,7 +177,7 @@ the lighting package tunes within the ranges and records the final values here.
 | Effect | Day | Night | Range allowed | Why |
 | --- | --- | --- | --- | --- |
 | Tonemapping | ACES | ACES | fixed | Filmic shoulder for torch and LED hotspots |
-| Color adjustments: post exposure | 0.0 | +1.5 | day -0.5..0.5, night 1..2.5 | Section 5.1 |
+| Color adjustments: post exposure | 0.0 | +2.0 | day -0.5..0.5, night 1..2.5 | Section 5.1; final value, tuned with the exposure test |
 | Color adjustments: contrast | +8 | +12 | 0..20 | |
 | Color adjustments: saturation | -5 | -18 | night -25..-10 | Pillar 3 |
 | White balance: temperature, tint | 0, 0 | -12, +2 | night -20..-5 | Cool night read |

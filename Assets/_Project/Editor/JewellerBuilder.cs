@@ -794,49 +794,69 @@ namespace DryRun.EditorTools
             window.opens = new[] { grate, pane };
         }
 
-        // Night: dim flat ambient so rooms stay readable, with the torch and camera beams standing out.
-        // The scene is saved in its night state; PhaseLighting holds both sets and the day-only lights start disabled.
+        // Night and day keys of ART_BIBLE 5.2 and 5.3. The scene is saved in its night state; PhaseLighting holds both
+        // sets and the day-only lights start disabled. LightingPass adds the practicals, the probes and the post volume
+        // on the final geometry and bakes the Day and Night probe scenarios.
         static void BuildLighting(Transform level)
         {
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = NightAmbient;
             RenderSettings.fog = false;
 
+            // Moon fill: very low, baked into the probes only (no real-time shadow map, no leak through the roof).
             var moon = new GameObject("Moon").AddComponent<Light>();
             moon.type = LightType.Directional;
-            moon.color = new Color(0.62f, 0.72f, 1f);
-            moon.intensity = 0.35f;
+            moon.color = Hex(0x6E86B8);
+            moon.intensity = 0.08f;
             moon.shadows = LightShadows.Soft;
+            moon.lightmapBakeType = LightmapBakeType.Baked;
             moon.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
 
             Transform group = Group("Lighting", level);
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.transform.SetParent(group, false);
             sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.96f, 0.88f);
+            sun.color = Hex(0xF3EDE2);
             sun.intensity = 0f;
             sun.shadows = LightShadows.Soft;
+            sun.lightmapBakeType = LightmapBakeType.Mixed;
             sun.transform.rotation = Quaternion.Euler(48f, 160f, 0f);
             sun.enabled = false;
 
             var dayOnly = new List<Light> { sun };
             foreach (var row in DayLights)
             {
-                var light = new GameObject("Day Light " + row.room).AddComponent<Light>();
+                var light = new GameObject("Day Light " + row.name).AddComponent<Light>();
                 light.transform.SetParent(group, false);
                 light.transform.position = row.at;
-                light.type = LightType.Point;
-                light.color = new Color(1f, 0.95f, 0.86f);
                 light.intensity = row.intensity;
                 light.range = row.range;
-                light.shadows = LightShadows.None;
+                if (row.spot)
+                {
+                    light.type = LightType.Spot;
+                    light.spotAngle = 60f;
+                    light.innerSpotAngle = 40f;
+                    light.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+                    light.color = Hex(0xFFF1DC);
+                }
+                else
+                {
+                    light.type = LightType.Point;
+                    light.color = Hex(0xF4F7FF);
+                }
+
+                // Real-time with shadows over the counters; everything else is carried by the baked Day probes.
+                light.shadows = LightShadows.Soft;
+                light.shadowBias = 0.02f;
+                light.shadowNormalBias = 0.3f;
+                light.lightmapBakeType = row.shadows ? LightmapBakeType.Mixed : LightmapBakeType.Baked;
                 light.enabled = false;
                 dayOnly.Add(light);
             }
 
             var phase = group.gameObject.AddComponent<PhaseLighting>();
             phase.sun = sun;
-            phase.daySunIntensity = 1.1f;
+            phase.daySunIntensity = DaySunIntensity;
             phase.nightSunIntensity = 0f;
             phase.dayAmbient = DayAmbient;
             phase.nightAmbient = NightAmbient;
@@ -846,26 +866,34 @@ namespace DryRun.EditorTools
             phase.nightOnly = new[] { moon };
         }
 
-        public static readonly Color NightSky = new Color(0.04f, 0.05f, 0.09f);
-        public static readonly Color NightAmbient = new Color(0.3f, 0.32f, 0.4f);
-        public static readonly Color DaySky = new Color(0.62f, 0.68f, 0.74f);
-        public static readonly Color DayAmbient = new Color(0.58f, 0.58f, 0.56f);
+        static Color Hex(int rgb) => new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
 
-        // Interior lights that are on while the shop is open, 0.25 m under the 3 m ceiling. The basement, stockroom
-        // and strong room stay dark by day: staff switch those on when they go in.
-        static readonly (string room, Vector3 at, float intensity, float range)[] DayLights =
+        // ART_BIBLE 3.1: sky #0A0D16 at night, overcast #9EADBD by day; night ambient #1A2030.
+        public static readonly Color NightSky = new Color(0.039f, 0.051f, 0.086f);
+        public static readonly Color NightAmbient = new Color(0.102f, 0.125f, 0.188f);
+        public static readonly Color DaySky = new Color(0.62f, 0.678f, 0.741f);
+        public static readonly Color DayAmbient = new Color(0.6f, 0.62f, 0.65f);
+        public const float DaySunIntensity = 0.55f;
+
+        // Interior lights while the shop is open (ART_BIBLE 5.3): six showroom downlights at 2.9 m (the two over the
+        // counters real-time with shadows, four baked) and one fluorescent batten per staff room, baked. The stockroom,
+        // strong room, stairs and basement stay dark by day: staff switch those on when they go in.
+        static readonly (string name, Vector3 at, float intensity, float range, bool spot, bool shadows)[] DayLights =
         {
-            ("Showroom West", V(2.5f, 2.75f, 3.5f), 2.2f, 7f),
-            ("Showroom East", V(7.5f, 2.75f, 3.5f), 2.2f, 7f),
-            ("Showroom Till", V(7.3f, 2.75f, 6.2f), 1.4f, 4f),
-            ("Consultation", V(1.75f, 2.75f, 8.25f), 1.4f, 4f),
-            ("Corridor South", V(4.4f, 2.75f, 8.8f), 1.2f, 4.5f),
-            ("Corridor North", V(4.4f, 2.75f, 12.2f), 1.2f, 4.5f),
-            ("Office", V(1.75f, 2.75f, 10.75f), 1.4f, 4f),
-            ("Staff Room", V(2.4f, 2.75f, 13f), 1.2f, 4f),
-            ("Workshop", V(7.65f, 2.75f, 8.25f), 1.6f, 5f),
+            ("Showroom Counter West", V(1.9f, 2.9f, 3.5f), 12f, 6f, true, true),
+            ("Showroom Counter East", V(8.4f, 2.9f, 3.5f), 12f, 6f, true, true),
+            ("Showroom South West", V(3.6f, 2.6f, 1.9f), 2.8f, 6f, false, false),
+            ("Showroom South East", V(6.4f, 2.6f, 1.9f), 2.8f, 6f, false, false),
+            ("Showroom North West", V(3.6f, 2.6f, 5.3f), 2.8f, 6f, false, false),
+            ("Showroom North East", V(6.4f, 2.6f, 5.3f), 2.8f, 6f, false, false),
+            ("Consultation", V(1.75f, 2.8f, 8.25f), 1.8f, 5f, false, false),
+            ("Corridor South", V(4.4f, 2.8f, 8.8f), 0.75f, 5f, false, false),
+            ("Corridor North", V(4.4f, 2.8f, 12.2f), 0.75f, 5f, false, false),
+            ("Office", V(1.75f, 2.8f, 10.75f), 1.5f, 5f, false, false),
+            ("Staff Room", V(2.4f, 2.8f, 13f), 1.4f, 5f, false, false),
+            ("Workshop", V(7.65f, 2.8f, 8.25f), 2.8f, 6f, false, false),
+            ("Stairwell", V(6f, 2.8f, 13.3f), 1.4f, 4f, false, false),
         };
-
         // Everything that makes the building a heist: loot, the guard, cameras, the fuse box and the van.
         static Vector3[] BuildHeist(Transform level, Transform loot, Transform security, Transform pickups,
             Transform ground, Transform basement, Material gold, Material guardMaterial, Material device, Material van,
