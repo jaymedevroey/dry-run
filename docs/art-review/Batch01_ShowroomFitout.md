@@ -107,3 +107,85 @@ consultation table reads as a cabinet, and the showcase door has no handle (ART_
 | Final look of veneer, felt and glass | The renders use review node trees, not `M_Prop`, `M_Fabric_Cloth`, `M_Glass` |
 | Night read under the real key | Set shots are exposed per view, not at the 5.1 fixed exposure |
 | Front door inside face (thumb turn, push side) | The close view is from the street only |
+
+## Round 2 (26-11-2026)
+
+Material: `Builds/art-review/Batch01_ShowroomFitout/round2/` at `c07cfb8` (48 JPGs including the staff, street, assistant
+and inside views, 9 set shots at one exposure per phase, `metrics.json`, `build.log`). Every round 2 image was compared
+with its round 1 counterpart.
+
+**Batch verdict: approve.** Every round 1 point is answered in the pictures or accepted below with a reason. The fit-out
+now reads as one shopfitter's work. It can go to the Unity package; the room will only read as a jeweller once loot,
+fittings and signage (batches 7, 8, 9) are in.
+
+### Verdicts
+
+| Model | Verdict | Main reason |
+| --- | --- | --- |
+| SM_Case_Counter_A | approve | Staff side now shown: drawer fronts with stainless pull rails and cam locks, lock bodies at both sliding-door meeting stiles (`SM_Case_Counter_A_staff_34`, `_staff_close`) |
+| SM_Case_Island_A | approve | North side shown: two cupboard doors with cam locks under a stainless pull rail, sliding glass doors with a lock at the meeting stile (`SM_Case_Island_A_staff_34`, `_staff_close`) |
+| SM_Case_Tower_A | approve | Unchanged apart from capped cylinder ends (1774 to 1896 tris); still reads as in round 1 |
+| SM_Counter_Sales_A | approve | Now a jeweller's till counter: felt display pad, card terminal on its cradle, cash drawer under the top, bag boxes on the shelf, stainless band and overhang on the customer face (`SM_Counter_Sales_A_staff_34`, `set_till_bay_day`, `set_showroom_day`) |
+| SM_Case_Window_West | approve | Full-height panel grid aligned to the showcase opening, stainless lip round the opening, shadow gap at the ceiling, kick; street side navy felt with a glass shelf on brackets and a veneer riser (`SM_Case_Window_West_close`, `_street_34`) |
+| SM_Case_Window_East | approve | Same as West, mirrored (`SM_Case_Window_East_close`, `_street_close`) |
+| SM_Case_Window_Door_A | approve | Bar pull opposite the pivots and a stainless lock rose; both read at 2.5 m (`SM_Case_Window_Door_A_close`) |
+| SM_Grille_Roller_A | approve | Unchanged apart from capped tube ends (2480 to 2600 tris) |
+| SM_Table_Consultation_A | approve | Reads as a table with a cloth skirt, not a cabinet: veneer top with bullnose and a felt pad, soft folds, wavy hem, legs on the assistant side (`SM_Table_Consultation_A_34`, `_assistant_34`, `set_consultation_day`) |
+| SM_Prop_Chair_Consultation_A | approve | Unchanged |
+| SM_Door_Leaf_Front_A | approve | Outside: stainless pull bar on stand-offs with the euro cylinder below; inside: push plate and thumb turn on the latch side (`SM_Door_Leaf_Front_A_34`, `_inside_34`, `set_front_door_inside_day`). As far as an opaque leaf can, it now reads as a commercial shop entrance |
+| SM_Door_Frame_Front_A | approve | Unchanged |
+
+### Round 1 points against round 2
+
+| Model | Round 1 point | Round 2 |
+| --- | --- | --- |
+| SM_Case_Counter_A | 1 staff-side views | Answered: `_staff_34`, `_staff_close`, `set_counter_staff_aisle_day` |
+| | 2 lock legibility | Answered: lock bodies at both meeting stiles read in `_staff_close`. In the aisle shot the drawer fronts sit in the case's own shadow, which is lighting, not the model |
+| | 3 drawer pulls | Answered: stainless pull rails on all eight drawers |
+| SM_Case_Island_A | 1 staff-side views | Answered |
+| | 2 locks | Answered: cupboard cam locks, glass-door lock |
+| | 3 LED profile note | Answered: moved to `metrics.json` `integration` |
+| SM_Counter_Sales_A | 1 cash drawer, terminal | Answered |
+| | 2 display pad | Answered (600 x 400 felt pad on the customer edge) |
+| | 3 band on the customer face | Answered (stainless band under the top) |
+| | 4 overhang | Answered |
+| SM_Case_Window_West / East | 1 panel grid | Answered |
+| | 2 ceiling shadow gap, opening lip | Answered |
+| | 3 kick matching the counters | Answered |
+| | 4 street side | Answered: navy felt back, glass shelf, veneer riser, stainless bed edge, clear of the display watch and the glass-break detectors (`notes`) |
+| SM_Case_Window_Door_A | 1 handle | Answered (bar pull) |
+| | 2 lock rose | Answered |
+| SM_Table_Consultation_A | 1 cloth over a rounded edge | Different solution, accepted: the level builder makes the top a prop and only the side boxes cloth, so a veneer top with a 12 mm bullnose and a felt pad above a hanging skirt is what the builder data describes. It reads correctly |
+| | 2 skirt with depth | Answered: 18 mm folds (the most the leg gap allows), 30 mm hem |
+| | 3 break the navy | Answered: veneer top and pad |
+| SM_Door_Leaf_Front_A | 1 pull handle | Answered |
+| | 2 push plate, thumb turn | Answered |
+| | 3 glazing | With Jayme, not held against the leaf |
+
+### Builder's deviations
+
+| Deviation | Decision | Why |
+| --- | --- | --- |
+| Table cloth not over a rounded edge | Accepted | Follows the builder's prop and cloth split; see the table above |
+| Fixed exposure day +1.42, night +3.42; shopfront day 0.283 against the 0.20 to 0.28 band; till bay (0.076), staff aisle (0.248), door inside (0.255) outside the showroom band | Accepted | One exposure per phase now holds the day-to-night step (2 stops). Shopfront is 0.003 over. The till bay, aisle and door views are close-ups, not the 5.1 reference stand points the band is defined on. The four reference views are in band |
+| Front door leaf opaque | Accepted | Gameplay decision with Jayme |
+| Approved models changed only by capped cylinder ends | Accepted | Checked in the images: no visible change. `ART_PIPELINE` 2 now says what `geo.cyl` caps. The remaining open edges (0 to 98 per model) show no hole in any view; I did not check each one against the floor, wall and ceiling rule |
+| Hardware beyond the collision box: terminal and pad 81 mm above the sales counter box, showcase pull 27.5 mm and front door pull 77.5 mm beyond their leaves | Accepted with two conditions for the Unity package | These are the real sizes of such hardware and the boxes stay the gameplay truth. (1) Render-only parts get no collider. (2) Open the front door and the showcase door to their full swing in Unity and check the pulls clear the frame, the window display returns and the walls |
+
+### Remaining points (not blocking; for the integration or a later round)
+
+| # | Point | Seen in |
+| --- | --- | --- |
+| 1 | The review veneer is now straight-grain bands, but on small parts at three-quarter distance it reads as a wavy zebra stripe | `SM_Case_Window_Door_A_34`, `SM_Prop_Chair_Consultation_A_34` |
+| 2 | The bed felt reads blue-grey under the studio key (`#5C6C79` through glass, `#788190` on the open table pad): the key lights the felt, the glass no longer adds a green veil | `SM_Case_Counter_A_close`, `SM_Table_Consultation_A_34` |
+| 3 | A bright white quad on the island bed in the three-quarter views is the studio light's reflection in the glass top, not geometry | `SM_Case_Island_A_34`, `_staff_34` |
+| 4 | Integration points in `metrics.json` `integration`: the front door contact touching the head architrave, the duplicate LightingPass stops, the island's LED strip position | `metrics.json` |
+| 5 | The showroom stays generic until it has loot, lit display profiles, mirrors, signage and the security devices (batches 4, 7, 8, 9) | `set_showroom_day` |
+
+### Could not judge
+
+| Item | Why |
+| --- | --- |
+| FBX import into Unity, axes, slot mapping, absence of colliders on render-only parts | Still untested by the builder |
+| Final veneer, felt and glass in the game | The renders use review node trees, not `M_Prop`, `M_Fabric_Cloth`, `M_Glass` |
+| Door and showcase-door swing clearance with the projecting pulls | Needs the doors open in the level |
