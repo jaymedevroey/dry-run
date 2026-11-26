@@ -65,6 +65,30 @@ def area2d(pts):
                      for i in range(len(pts)))
 
 
+def smooth2d(pts, n=2, keep=()):
+    """Chaikin corner cutting of a closed control outline: n passes turn a polygon into a fair curve. Indices in
+    `keep` stay sharp corners (their points are repeated through every pass)."""
+    pts = [tuple(p) for p in pts]
+    hard = {pts[i] for i in keep}
+    for _ in range(n):
+        out = []
+        m = len(pts)
+        for i in range(m):
+            a, b = pts[i], pts[(i + 1) % m]
+            if a in hard:
+                out.append(a)
+            else:
+                pass
+            q = (0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1])
+            r = (0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1])
+            if a not in hard:
+                out.append(q)
+            if b not in hard:
+                out.append(r)
+        pts = out
+    return clean2d(pts)
+
+
 def clean2d(pts, tol=1e-6):
     out = []
     for p in pts:
@@ -113,6 +137,41 @@ class Solid(geo.Model):
             self._bevel_sharp(faces, bevel, seg, slot, angle)
         self.parts += 1
         return faces
+
+    def absorb(self, other):
+        """Append another Solid's geometry (same frame, metres) with its slots."""
+        tmp = bpy.data.meshes.new("tmp_absorb")
+        other.bm.to_mesh(tmp)
+        nf = len(self.bm.faces)
+        self.bm.from_mesh(tmp)
+        self.bm.faces.ensure_lookup_table()
+        for f in list(self.bm.faces)[nf:]:
+            f.material_index = self.slot(other.slots[f.material_index])
+        bpy.data.meshes.remove(tmp)
+        self.parts += other.parts
+
+    def body(self, outline, half, slot, width=None, bevel=3.0, seg=3, smooth=2, keep=(), paint=None, angle=25.0):
+        """A moulded or forged body from its real side outline (mm, y forward, z up): the control outline is faired
+        (smooth2d), extruded to +-half, every edge rounded with `bevel` (seg segments), then the section width is
+        shaped by width(y, z) -> half width (taper, palm swell, flare into the frame). paint(y, z, x) -> slot name
+        re-assigns faces (grip texture zones)."""
+        t = Solid(self.name + ".body")
+        if self.unit != 1.0:
+            t.mm()
+        pts = smooth2d(outline, smooth, keep) if smooth else outline
+        t.prism(pts, -half, half, slot, bevel=bevel, seg=seg, angle=angle)
+        if width is not None:
+            for v in t.bm.verts:
+                y, z = v.co.y * 1000, v.co.z * 1000
+                v.co.x = v.co.x * width(y, z) / half
+        if paint is not None:
+            for f in t.bm.faces:
+                c = f.calc_center_median() * 1000
+                sname = paint(c.y, c.z, c.x)
+                if sname:
+                    f.material_index = t.slot(sname)
+        self.absorb(t)
+        return t
 
     def prism(self, pts, a0, a1, slot, plane="yz", bevel=0.0, seg=1, angle=30.0, core=True):
         """A 2D profile (simple polygon, any winding, concave allowed) extruded from depth a0 to a1."""
@@ -520,6 +579,8 @@ def finish_part(p, collection, materials, log=None):
         bpy.data.collections.remove(cc)
     bm = bmesh.new()
     bm.from_mesh(obj.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=2e-6)
     if len(p.after.bm.faces):
         names = [m.name for m in obj.data.materials]
         nf = len(bm.faces)
@@ -534,8 +595,9 @@ def finish_part(p, collection, materials, log=None):
                 names.append(s)
             f.material_index = names.index(s)
         bpy.data.meshes.remove(tmp)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
-    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-6)
+    bad = [f for f in bm.faces if f.calc_area() < 1e-10]
+    if bad:
+        bmesh.ops.delete(bm, geom=bad, context="FACES_ONLY")
     ngons = [f for f in bm.faces if len(f.verts) > 4]
     if ngons:
         bmesh.ops.triangulate(bm, faces=ngons, quad_method="BEAUTY", ngon_method="BEAUTY")
@@ -559,6 +621,7 @@ def finish_part(p, collection, materials, log=None):
             else:
                 u, v = c.x, c.y * (1 if n.z > 0 else -1)
             loop[uv].uv = (u * scale, v * scale)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-5)
     p.degenerate_faces = sum(1 for f in bm.faces if f.calc_area() < 1e-10)
     p.open_edges = sum(1 for e in bm.edges if len(e.link_faces) < 2)
     p.nonmanifold_edges = sum(1 for e in bm.edges if len(e.link_faces) > 2)

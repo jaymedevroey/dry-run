@@ -41,6 +41,7 @@ SB, PB, PT, BR, RB, NW = ("Steel_Blued", "Polymer_Black", "Polymer_Black_Texture
                           "Nylon_Webbing")
 WN, SX, PW, SS = "Wood_Walnut_Oiled", "Steel_Bare", "Plastic_White", "Stainless_Brushed"
 RAKE = 22.0
+VM_FOV = 54.0       # review viewmodel framing (vertical); with each weapon's vm_eye. The design still has to fix both
 
 
 def V(*a):
@@ -99,34 +100,48 @@ def build_pistol():
         barrel_mm=102.0, width_mm=34.0, other="slide 174 x 25.5 mm, sight radius 153 mm, grip rake 22 deg"))
     A.breech_y = 0.0
     # ---------------------------------------------------------------- frame (polymer)
-    f = A.part("Frame", desc="Polymer frame: dust cover, rail, grip with moulded texture, trigger guard").mm()
+    f = A.part("Frame", desc="Polymer frame: one outline from the tang through the backstrap, grip and front strap to "
+               "the dust cover; rail cut in; guard moulded on").mm()
     f.rail_slot = PB
-    upper = [(92, -17), (-80, -17), (-82.2, -19.2), (-82.2, -23.2), (-80, -25.8), (-72, -28.5), (-64, -31.5),
-             (-57.5, -35.5), (-54.3, -40), (-9.5, -40), (-3.5, -31), (40, -31), (40, -33), (89, -33), (91.4, -31.8),
-             (92, -29.5)]
-    f.prism(upper, -13.2, 13.2, PB, bevel=1.0)
-    grip = [(-59.5, -32), (-56.0, -36), (-54.3, -40), (-60.4, -52), (-67.0, -67), (-72.4, -82), (-76.5, -95), (-77.1, -97.2), (-75.5, -98.4), (-33.5, -104.2),
-            (-31.8, -103.3), (-4.8, -37), (-5.0, -33), (-29.5, -31.5)]
-    f.prism(grip, -15.4, 15.4, PT, bevel=3.2, seg=2)
-    # trigger guard: squared front, 10 mm wide
-    f.sweep([(-10.5, -51.5), (-8.0, -56.0), (-4.5, -57.3), (35.1, -57.3), (39.2, -55.6), (40.5, -51.5),
-             (40.5, -36.0), (39.6, -31.5)], 10.0, 4.6, PB, bevel=1.0)
-    # accessory rail under the dust cover
-    pic_rail(f, 50.0, 89.0, -33.0, h=3.4, down=True, pitch=10.0)
+    outline = [(92, -17), (-79, -17), (-81.5, -19.5), (-80.5, -23.0), (-77.5, -25.0), (-72, -26.5), (-66, -29.5),
+               (-61.5, -34), (-60.5, -42), (-63.5, -55), (-67, -70), (-70.5, -85), (-72.5, -95), (-71.5, -100.5),
+               (-67.5, -102.6), (-36, -104.6), (-32.0, -102.8), (-29, -95), (-24, -80), (-19.5, -66), (-15.5, -55),
+               (-13.0, -49.0), (-10.0, -44.0), (-5.0, -36.0), (2.0, -31.6), (38, -31.6), (41, -33), (88, -33),
+               (91.6, -30.6), (92, -24)]
+
+    def fw(y, z):
+        if z > -31.0:
+            return 12.6 if y < -66.0 else 13.2
+        t = min(1.0, (-31.0 - z) / 9.0)
+        w = 13.2 + t * 2.0
+        w += 0.9 * math.exp(-((z + 68.0) / 13.0) ** 2) * (1.0 if y < -45.0 else 0.4)
+        if z < -94.0:
+            w -= 0.08 * (-94.0 - z)
+        return w
+
+    f.body(outline, 13.2, PB, width=fw, bevel=3.2, seg=2, smooth=2, keep=(0, 1),
+           paint=lambda y, z, x: PT if z < -41.0 and y < -8.0 else None)
+    # trigger guard: squared front, 11 x 6 mm polymer section, moulded into the frame at both ends
+    f.body([(-14.5, -47.0), (-11.5, -54.0), (-6.0, -58.6), (38.5, -58.6), (43.2, -55.0), (43.2, -31.0),
+            (37.6, -31.0), (37.6, -49.4), (35.0, -52.6), (-3.0, -52.6), (-8.0, -49.5), (-9.5, -46.0)],
+           5.6, PB, bevel=1.8, seg=3, smooth=1)
     c = f.cutter()
-    c.prism([(-3.5, -31.2), (-9.7, -50.5), (-6.7, -53.3), (34.4, -53.3), (38.2, -50.6), (38.2, -36.0), (36.6, -31.2)],
-            -20, 20, PB)                                                    # guard opening (clears the trigger)
     c.push(tr(0, -55.0, -101.3) @ rot_x(-RAKE))
     c.box((-11.6, -16.4, -15.0), (11.6, 16.4, 112.0), PB)                   # magazine well, open into the slide
-    c.box((-12.6, -17.4, -15.0), (12.6, 17.4, 1.2), PB)                     # flared mouth (one step)
+    c.box((-12.6, -17.4, -15.0), (12.6, 17.4, 1.2), PB)                     # flared mouth
     c.pop()
-    c.rod((-20, -27.6, -106.0), (20, -27.6, -106.0), 7.0, PB, segs=16)     # front cut-out at the well mouth
-    # takedown lever and pins (steel), mag release recess
-    for s in (-1, 1):
-        f.after.box((s * 13.2 if s > 0 else -14.0, 35.0, -24.6), (14.0 if s > 0 else -13.2, 40.0, -19.8), SB, bevel=0.4)
-        for (y, z) in ((20.0, -29.0), (31.5, -26.5)):
-            p0, p1 = (s * 13.15, y, z), (s * 13.6, y, z)
-            f.after.rod(p0 if s > 0 else p1, p1 if s > 0 else p0, 1.15, SB, segs=10)
+    c.rod((-20, -27.6, -106.5), (20, -27.6, -106.5), 6.5, PB, segs=16)     # front cut-out at the well mouth
+    for sx in (-1, 1):                                                      # rail: side grooves in the dust cover
+        c.box((11.7 if sx > 0 else -16.0, 50.0, -30.3), (16.0 if sx > 0 else -11.7, 90.0, -28.7), PB)
+    c.box((-16.0, 66.0, -36.0), (16.0, 71.2, -31.0), PB)                    # one cross slot
+    # takedown lever (both sides), pins, generic serial field
+    for sx in (-1, 1):
+        f.after.prism(rrect(33.0, -25.2, 40.5, -20.6, 1.4, 2), sx * 13.15 if sx > 0 else -14.1,
+                      14.1 if sx > 0 else -13.15, SB, bevel=0.3)
+        for (y, z) in ((20.0, -27.5), (31.5, -26.5)):
+            p0, p1 = (sx * 13.1, y, z), (sx * 13.55, y, z)
+            f.after.rod(p0 if sx > 0 else p1, p1 if sx > 0 else p0, 1.15, SB, segs=10)
+    f.after.text("No 26-0417", 2.2, (13.25, 64.0, -24.0), (0, 1, 0), (0, 0, 1), 0.1, PB)
     # ---------------------------------------------------------------- slide (steel)
     sl = A.part("Slide", parent="Frame", pivot=V(0, 0, 0), desc="Slide: optics cut, rear and front serrations, "
                 "ejection port, extractor, sights", motion=dict(type="translate", axis=(0, -1, 0), travel=0.041,
@@ -138,7 +153,7 @@ def build_pistol():
     sl.prism(sec, -71.0, 103.0, SB, plane="xz", bevel=0.7)
     # rear sight (U notch, white outline) and front post (white dot)
     sl.prism([(-58.0, 13.6), (-58.0, 18.2), (-59.5, 20.0), (-66.6, 20.0), (-66.6, 13.6)], -5.6, 5.6, SB, bevel=0.4)
-    sl.prism([(92.3, 13.6), (92.3, 16.8), (91.4, 17.8), (88.2, 17.8), (87.6, 13.6)], -1.7, 1.7, SB, bevel=0.25)
+    sl.prism([(92.3, 13.6), (92.3, 19.0), (91.4, 20.0), (88.2, 20.0), (87.6, 13.6)], -1.7, 1.7, SB, bevel=0.25)
     c = sl.cutter()
     c.box((-9.8, 0.0, -18.0), (9.8, 95.0, 9.5), SB)                       # barrel and spring channel
     c.box((-9.8, -66.0, -18.0), (9.8, 0.5, -8.6), SB)                     # under the breech face: passes the magazine
@@ -164,7 +179,7 @@ def build_pistol():
     sl.after.box((-6.6, -71.45, -13.4), (6.6, -70.95, 6.2), PB, bevel=0.2)
     sl.after.text("9x19", 3.2, (-12.76, 30.0, -6.0), (0, -1, 0), (0, 0, 1), 0.12, SB)
     # sight inserts: white dot on the front post, white U round the rear notch
-    sl.after.rod((0, 88.0, 15.9), (0, 88.18, 15.9), 0.95, PW, segs=12)
+    sl.after.rod((0, 87.45, 17.6), (0, 87.62, 17.6), 1.0, PW, segs=12)
     sl.after.sweep([(-2.65, 19.8), (-2.65, 17.7)] + arc((0, 17.7), 2.65, 180, 360, 6)[1:] + [(2.65, 19.8)],
                    0.25, 0.75, PW, plane="xz", depth=-66.72)
     # optics cover plate (removed for a red dot, W2) and the striker indicator
@@ -172,7 +187,7 @@ def build_pistol():
                 explode=V(0, 0, 32)).mm()
     op.box((-8.7, -55.5, 12.0), (8.7, -18.5, 13.95), SB, bevel=0.35)
     for y in (-50.0, -24.0):
-        op.rod((0, y, 13.9), (0, y, 14.35), 2.3, SB, segs=12, chamfer=0.2)
+        op.rod((0, y, 13.9), (0, y, 14.35), 2.3, SB, segs=8, chamfer=0.2)
     c = op.cutter()
     for y in (-50.0, -24.0):
         c.prism(circle((0, y), 0.85, 6), 13.9 + 0.0, 14.6, SB, plane="xy")
@@ -190,16 +205,16 @@ def build_pistol():
                                     "the slide"), explode=V(0, 0, 50 if alt is None else 75)).mm()
         b.box((-8.2, 0.4, -8.9), (8.2, 29.0, 9.2), SB, bevel=0.5)
         b.box((-5.0, 6.0, -15.0), (5.0, 24.0, -8.0), SB, bevel=0.5)
-        b.tube((0, 28.0, 0), (0, 102.0, 0), 6.8, 0.0, SB, segs=20, chamfer=0.5)
+        b.tube((0, 28.0, 0), (0, 102.0, 0), 6.8, 0.0, SB, segs=16, chamfer=0.5)
         if alt:
-            b.tube((0, 102.0, 0), (0, 103.6, 0), 6.8, 0.0, SB, segs=20, chamfer=0.3)
+            b.tube((0, 102.0, 0), (0, 103.6, 0), 6.8, 0.0, SB, segs=16, chamfer=0.3)
             prof = [(0, 103.6), (6.0, 103.6)]
             y = 103.6
             while y < 114.4:
-                prof += [(6.25, y + 0.2), (5.75, y + 0.65)]
-                y += 0.907
+                prof += [(6.25, y + 0.3), (5.75, y + 0.9)]
+                y += 1.27
             prof += [(5.9, 115.4), (0, 115.4)]
-            b.lathe(prof, (0, 0, 0), (0, 1, 0), SB, segs=16)
+            b.lathe(prof, (0, 0, 0), (0, 1, 0), SB, segs=10)
         c = b.cutter()
         top = 115.6 if alt else 102.2
         c.rod((0, -1.0, 0), (0, top, 0), 4.5, SX, segs=16)
@@ -215,13 +230,9 @@ def build_pistol():
                 motion=dict(type="translate", axis=(0, -1, 0), travel=0.0, note="static; the spring compresses "
                             "60 mm with the slide (not modelled as a shape change)"), explode=V(0, 0, 26)).mm()
     rs.lathe([(0, 22.5), (4.6, 22.5), (4.6, 25.5), (1.9, 26.0), (1.9, 97.0), (0, 97.4)], (0, 0, -11.6), (0, 1, 0), SB,
-             segs=12)
-    prof = [(2.3, 26.0)]
-    for k in range(17):
-        y = 26.5 + k * 4.0
-        prof += [(3.0, y), (3.9, y + 1.0), (3.9, y + 2.0), (3.0, y + 3.0)]
-    prof += [(2.3, 95.0)]
-    rs.lathe(prof, (0, 0, -11.6), (0, 1, 0), SB, segs=10)
+             segs=8)
+    prof = [(2.3, 26.0)] + [(3.9 if k % 2 else 3.2, 27.0 + k * 5.0) for k in range(14)] + [(2.3, 95.0)]
+    rs.lathe(prof, (0, 0, -11.6), (0, 1, 0), SB, segs=8)     # hidden inside the slide: kept under 400 triangles
     # ---------------------------------------------------------------- trigger, slide stop, magazine release
     tg = A.part("Trigger", parent="Frame", pivot=V(0, 6.0, -29.0), desc="Trigger with blade safety",
                 motion=dict(type="rotate", axis=(1, 0, 0), travel=-12.0, note="pull: blade foot 6 mm back"),
@@ -234,10 +245,10 @@ def build_pistol():
                 explode=V(0, 150, 6)).mm()
     ss.prism([(0.0, -19.4), (14.0, -19.4), (17.5, -18.6), (18.0, -21.4), (14.5, -23.2), (0.0, -22.4)], -15.2, -13.2, SB,
              bevel=0.35)
-    mr = A.part("MagRelease", parent="Frame", pivot=V(-15.4, -5.1, -42.0), desc="Magazine release button (left)",
+    mr = A.part("MagRelease", parent="Frame", pivot=V(-15.4, -7.0, -41.5), desc="Magazine release button (left), 10 x 7 mm, 1.5 mm proud",
                 motion=dict(type="translate", axis=(1, 0, 0), travel=0.0022, note="pressed 2.2 mm inward"),
                 explode=V(0, 168, 0)).mm()
-    mr.prism(rrect(-9.5, -46.4, -0.9, -37.6, 2.4, 3), -17.0, -13.0, PB, bevel=0.6)
+    mr.prism(rrect(-12.0, -45.0, -2.0, -38.0, 2.0, 3), -16.9, -13.0, PB, bevel=0.5)
     # ---------------------------------------------------------------- magazine (15 rounds)
     mg = A.part("Magazine", parent="Frame", pivot=V(0, -55.0, -101.3), desc="15-round magazine: body, witness "
                 "holes, floor plate, top round", motion=dict(type="translate", axis=(0, -math.sin(math.radians(RAKE)),
@@ -251,17 +262,12 @@ def build_pistol():
     c.push(tr(0, -55.0, -101.3) @ rot_x(-RAKE))
     c.box((-6.4, -14.0, 88.0), (6.4, 14.0, 98.0), PB)                     # mouth between the lips
     holes = []
-    for k, n in enumerate((6, 9, 12, 15)):
+    for k, n in enumerate((5, 10, 15)):
         zz = 82.0 - (n - 1) * 4.7
         for s in (-1, 1):
-            c.rod((s * 9.6, -9.0, zz), (s * 11.6, -9.0, zz), 1.55, PB, segs=10)
+            c.rod((s * 9.0, -9.0, zz), (s * 11.6, -9.0, zz), 1.55, PB, segs=8)
             holes.append((s, zz))
     c.pop()
-    mg.after.push(tr(0, -55.0, -101.3) @ rot_x(-RAKE))
-    for s, zz in holes:
-        p0, p1 = (s * 9.45, -9.0, zz), (s * 9.75, -9.0, zz)
-        mg.after.rod(p0 if s > 0 else p1, p1 if s > 0 else p0, 1.5, BR, segs=10)
-    mg.after.pop()
     mg.pop()
     # floor plate: follows the frame's bottom line, finger lip at the front
     bot = [(-75.5, -98.6), (-33.5, -104.4), (-30.7, -104.0), (-30.1, -106.2), (-33.7, -108.4), (-76.9, -102.7),
@@ -269,8 +275,8 @@ def build_pistol():
     mg.prism(bot, -12.4, 12.4, PB, bevel=0.9)
     # top round (brass case, jacketed bullet) between the feed lips
     mg.push(tr(0, -55.0, -101.3) @ rot_x(-RAKE) @ tr(0, 0, 95.5) @ rot_x(RAKE + 3.0))
-    mg.rod((0, -15.0, 0), (0, 4.0, 0), 4.92, BR, segs=14, chamfer=0.3)
-    mg.lathe([(0, 4.0), (4.5, 4.0), (4.4, 7.5), (3.4, 10.8), (1.6, 12.4), (0, 12.6)], (0, 0, 0), (0, 1, 0), BR, segs=14)
+    mg.rod((0, -15.0, 0), (0, 4.0, 0), 4.92, BR, segs=10, chamfer=0.3)
+    mg.lathe([(0, 4.0), (4.5, 4.0), (4.4, 7.5), (3.4, 10.8), (1.6, 12.4), (0, 12.6)], (0, 0, 0), (0, 1, 0), BR, segs=10)
     mg.pop()
     A.empty("Mount_Magazine", V(0, -55.0, -101.3), parent="Frame", fwd=(0, math.cos(math.radians(RAKE)),
             -math.sin(math.radians(RAKE))), up=(0, math.sin(math.radians(RAKE)), math.cos(math.radians(RAKE))),
@@ -284,10 +290,11 @@ def build_pistol():
     A.empty("Grip_R", V(0, -39.1, -62.0), parent="Frame", up=up, info="Firing hand: palm centre on the grip axis")
     A.empty("Grip_L", V(-22.0, -31.5, -72.0), parent="Frame", up=up, info="Support hand: palm over the firing hand's "
             "fingers, left side")
-    A.empty("Aim_Eye", V(0, -66.0 - 400.0, 17.8), parent=None, info="Eye on the sight line (rear notch floor = front "
-            "post top, z 17.8 mm), 400 mm behind the rear sight")
-    A.eye = V(0, -466.0, 17.8)
-    A.hip = (0.125, -0.06, -0.15, 5.0, 2.0, -8.0)
+    A.empty("Aim_Eye", V(0, -66.0 - 400.0, 20.0), parent=None, info="Eye on the sight line (rear blade tops = front "
+            "post top, z 20 mm; the front dot sits in the white U), 400 mm behind the rear sight")
+    A.eye = V(0, -466.0, 20.0)
+    A.vm_eye = V(0, -66.0 - 240.0, 20.0)
+    A.hip = (0.085, 0.03, -0.085, 6.0, 3.0, -8.0)
     A.open_state = {"Slide": 38.0 / 41.0, "SlideStop": 1.0, "Barrel": 1.0, "Barrel_Threaded": 1.0}
     A.open_view = dict(target=V(4, -22, -2), view=(0.75, 0.2, 0.9))
     A.names = {"Frame": "frame", "Slide": "slide", "OpticPlate": "optic plate", "StrikerIndicator": "striker ind.",
@@ -313,62 +320,75 @@ def build_revolver():
               "cylinder's front face"))
     CZ, CR, CF = -10.8, 16.65, 41.9            # cylinder axis height, radius, front face
     A.breech_y = CF / 1000.0
-    f = A.part("Frame", desc="Frame: top strap with sight groove, recoil shield, window, trigger guard, grip frame").mm()
+    f = A.part("Frame", desc="Small frame from one outline: rounded top strap flowing into the hammer hump, slim "
+               "front post, round recoil shield, frame cut round the cylinder").mm()
     f.rail_slot = SB
-    f.prism([(-8.0, 6.8), (57.0, 6.8), (57.0, 12.2), (54.0, 12.6), (-6.0, 12.6), (-8.0, 11.0)], -7.2, 7.2, SB, bevel=0.8)
-    f.prism(rrect(42.3, -21.0, 57.0, 12.4, (0.5, 3.0, 2.0, 0.5), 3), -9.6, 9.6, SB, bevel=0.8)     # frame front
-    f.prism([(-2.0, -27.6), (57.0, -27.6), (57.0, -21.0), (42.3, -21.0), (42.3, -28.4), (40.0, -29.6), (2.0, -29.6),
-             (-2.0, -28.6)], -8.8, 8.8, SB, bevel=0.6)                                          # bottom of the window
-    f.lathe([(0, -3.5), (CR + 0.4, -3.5), (CR + 0.4, -0.6), (CR - 0.2, 0.0), (0, 0.0)], (0, 0, CZ), (0, 1, 0), SB, segs=24)
-    rear = [(-3.5, 12.4), (-3.5, -30.0), (-8.0, -38.0), (-14.0, -41.0), (-27.0, -40.0), (-28.5, -28.0),
-            (-25.5, -14.0), (-20.0, -3.0), (-13.0, 6.0), (-6.0, 11.4)]
-    f.prism(rear, -8.6, 8.6, SB, bevel=0.9)
-    f.sweep([(-10.5, -40.0), (-10.0, -45.5)] + arc((8.0, -44.0), 11.5, 205, 360, 7)[1:] + [(19.5, -36.0), (18.0, -29.0)],
-            7.6, 3.6, SB, bevel=0.8)
+    outline = [(55.5, 12.4), (57.0, 8.0), (57.0, -12.0), (55.0, -18.5), (49.0, -22.5), (43.5, -24.5), (40.0, -29.0),
+               (30.0, -31.4), (10.0, -31.4), (2.0, -31.0), (-4.0, -33.5), (-9.0, -38.0), (-14.0, -45.0),
+               (-26.0, -45.0), (-29.5, -30.0), (-26.5, -17.0), (-20.5, -6.0), (-14.5, 3.0), (-8.5, 9.5), (-2.0, 12.6)]
+
+    def fw(y, z):
+        if y > 42.0:
+            return 9.0
+        if z > 6.0 and y > -1.0:
+            return 7.0
+        if z < -36.0:
+            return 6.5
+        return 8.6
+
+    f.body(outline, 8.6, SB, width=fw, bevel=2.2, seg=2, smooth=1)
+    f.lathe([(0, -3.5), (CR + 0.5, -3.5), (CR + 0.5, -0.8), (CR, 0.0), (0, 0.0)], (0, 0, CZ), (0, 1, 0), SB, segs=24)
+    f.body([(-11.0, -40.0), (-10.0, -47.0), (-4.0, -55.5), (8.0, -57.5), (17.0, -53.0), (20.0, -44.0),
+            (19.5, -31.0), (14.5, -31.0), (14.8, -43.0), (12.5, -50.0), (7.0, -52.5), (-1.5, -51.0), (-5.5, -45.0),
+            (-6.5, -39.0)], 3.8, SB, bevel=1.4, seg=2, smooth=2)                      # trigger guard, moulded in
     c = f.cutter()
-    c.box((-1.4, -9.0, 11.3), (1.4, 41.0, 14.0), SB)                           # rear sight groove
-    c.box((-3.3, -32.0, -12.0), (3.3, -4.0, 14.0), SB)                         # hammer slot
-    c.box((-4.0, -10.0, -36.0), (4.0, 14.0, -26.0), SB)                        # trigger slot
+    c.box((-20.0, 0.4, -27.7), (20.0, 42.3, 7.0), SB)                          # cylinder window
+    c.box((-1.4, -9.0, 11.2), (1.4, 41.0, 14.0), SB)                           # rear sight groove in the strap
+    c.box((-3.3, -32.0, -12.0), (3.3, -4.0, 16.0), SB)                         # hammer slot
+    c.box((-4.0, -10.0, -38.0), (4.0, 14.0, -26.0), SB)                        # trigger slot
     c.rod((0, -6.0, 0), (0, 1.0, 0), 1.3, SB, segs=8)                          # firing pin hole
-    for (y, z) in ((-20.0, -20.0), (-34.0, -24.0), (24.0, -24.0)):             # side plate screws (right)
-        f.after.lathe([(0, 8.6), (2.6, 8.6), (2.4, 9.2), (0, 9.4)], (0, y, z), (1, 0, 0), SB, segs=12)
-    # barrel: tapered, ramp front sight, crowned
-    b = A.part("Barrel", parent="Frame", pivot=V(0, CF, 0), desc="Barrel 47.6 mm with ramp front sight",
+    for (y, z) in ((-18.0, -22.0), (24.0, -26.5)):                             # side plate screws (right)
+        f.after.lathe([(0, 8.45), (2.6, 8.45), (2.4, 9.0), (0, 9.2)], (0, y, z), (1, 0, 0), SB, segs=12)
+    f.after.text("No 38-1192", 2.0, (8.65, 18.0, -29.6), (0, 1, 0), (0, 0, 1), 0.1, SB, resolution=2)
+    # barrel: tapered, ramp front sight level with the strap, ejector rod lug, crowned
+    b = A.part("Barrel", parent="Frame", pivot=V(0, CF, 0), desc="Barrel 47.6 mm: ramp front sight, ejector lug",
                explode=V(0, 45, 40)).mm()
     b.lathe([(0, 42.2), (6.6, 42.2), (6.6, 57.0), (7.7, 57.0), (7.4, 87.0), (6.9, 89.5), (0, 89.5)], (0, 0, 0),
             (0, 1, 0), SB, segs=20)
-    b.prism([(66.0, 6.0), (85.5, 11.6), (88.6, 11.6), (89.2, 6.0)], -1.6, 1.6, SB, bevel=0.3)
+    b.prism([(64.0, 6.0), (85.5, 12.6), (88.6, 12.6), (89.2, 6.0)], -1.6, 1.6, SB, bevel=0.3)
+    b.body([(62.0, -4.0), (79.0, -4.0), (79.5, -9.0), (77.0, -14.8), (66.0, -14.8), (62.0, -10.0)], 4.2, SB,
+           bevel=1.2, seg=2, smooth=1)
     c = b.cutter()
     c.rod((0, 41.0, 0), (0, 90.5, 0), 4.5, SX, segs=16)
     c.lathe([(0, 88.0), (4.5, 88.0), (5.7, 89.7), (0, 89.7)], (0, 0, 0), (0, 1, 0), SX, segs=16)
+    c.rod((0, 60.0, CZ), (0, 71.0, CZ), 1.8, SB, segs=10)
     for k in range(6):                                                         # serrations on the ramp
         y = 70.0 + k * 2.6
-        c.box((-2.0, y, 6.0 + (y - 66.0) * 0.29 - 0.4), (2.0, y + 1.0, 13.0), SB)
+        c.box((-2.0, y, 6.0 + (y - 64.0) * 0.3 - 0.4), (2.0, y + 1.0, 14.0), SB)
     # crane (swings the cylinder out to the left on its pivot under the cylinder)
     CX, CPZ = -3.5, -26.0
     cr = A.part("Crane", parent="Frame", pivot=V(CX, 50.0, CPZ), desc="Crane (yoke) on its pivot rod",
                 motion=dict(type="rotate", axis=(0, 1, 0), travel=-80.0, note="swings out to the left"),
                 explode=V(0, 95, -48)).mm()
     cr.rod((CX, 42.2, CPZ), (CX, 56.5, CPZ), 3.9, SB, segs=12, chamfer=0.4)
-    cr.prism([(-4.4, CZ + 1.0), (4.4, CZ + 1.0), (CX + 4.0, CPZ), (CX - 4.0, CPZ)], 42.2, 49.0, SB, plane="xz",
-             bevel=0.6)
+    cr.prism([(-5.6, CZ + 2.0), (5.6, CZ + 2.0), (CX + 5.0, CPZ - 1.0), (CX - 5.0, CPZ - 1.0)], 42.2, 50.0, SB,
+             plane="xz", bevel=0.8)
     cr.rod((0, 42.0, CZ), (0, 47.0, CZ), 4.6, SB, segs=14, chamfer=0.4)
     # cylinder: five chambers, flutes, stop notches, ejector recess
     cy = A.part("Cylinder", parent="Crane", pivot=V(0, 20.0, CZ), desc="Cylinder, 5 chambers, fluted",
                 motion=dict(type="rotate", axis=(0, 1, 0), travel=72.0, note="indexes one chamber per trigger pull "
                             "(72 deg)"), explode=V(0, 0, 0)).mm()
-    cy.lathe([(2.6, 1.5), (CR - 0.6, 1.5), (CR, 2.1), (CR, CF - 2.2), (CR - 1.6, CF), (2.6, CF)], (0, 0, CZ),
-             (0, 1, 0), SB, segs=40, phase=math.radians(36))
+    cy.lathe([(2.6, 1.45), (CR - 0.6, 1.45), (CR, 2.05), (CR, CF - 2.2), (CR - 1.6, CF), (2.6, CF)], (0, 0, CZ),
+             (0, 1, 0), SB, segs=30, phase=math.radians(36))
     c = cy.cutter()
     for k in range(5):
         a = math.radians(90 + 72 * k)
         cx, cz = 10.8 * math.cos(a), CZ + 10.8 * math.sin(a)
-        c.rod((cx, 0.0, cz), (cx, CF + 1.0, cz), 4.85, SB, segs=14)
-        c.rod((cx, 0.0, cz), (cx, 1.9, cz), 5.75, SB, segs=14)                 # rim counterbore
+        c.rod((cx, 0.0, cz), (cx, CF + 1.0, cz), 4.85, SB, segs=10)
         fa = a + math.radians(36)
         fx, fz = 18.9 * math.cos(fa), CZ + 18.9 * math.sin(fa)
         c.lathe([(0, 9.0), (2.4, 9.5), (3.6, 11.5), (3.6, 31.0), (2.4, 33.0), (0, 33.5)], (fx, 0, fz), (0, 1, 0), SB,
-                segs=10)                                                        # flute
+                segs=8)                                                         # flute
         nx, nz = (CR + 0.2) * math.cos(a), CZ + (CR + 0.2) * math.sin(a)
         c.push(tr(nx, 0, nz) @ Matrix.Rotation(a - math.pi / 2, 4, "Y").inverted())
         c.box((-1.6, 8.0, -1.0), (1.6, 12.5, 1.0), SB)                          # stop notch
@@ -384,34 +404,35 @@ def build_revolver():
         star += [(8.2 * math.cos(a0 - 0.32), CZ + 8.2 * math.sin(a0 - 0.32)), (8.2 * math.cos(a0 + 0.32),
                  CZ + 8.2 * math.sin(a0 + 0.32)), (4.0 * math.cos(a0 + 0.63), CZ + 4.0 * math.sin(a0 + 0.63))]
     ej.prism(star, 1.0, 3.0, SB, plane="xz", bevel=0.2)
-    ej.rod((0, 2.0, CZ), (0, 66.0, CZ), 2.35, SB, segs=10)
-    ej.lathe([(0, 65.0), (3.3, 65.0), (3.5, 66.0), (3.5, 71.0), (3.0, 72.0), (0, 72.0)], (0, 0, CZ), (0, 1, 0), SB,
-             segs=12)
+    ej.rod((0, 2.0, CZ), (0, 58.0, CZ), 2.35, SB, segs=10)
+    ej.lathe([(0, 57.5), (3.3, 57.5), (3.5, 58.5), (3.5, 62.0), (1.6, 62.6), (1.6, 66.0), (0, 66.2)], (0, 0, CZ),
+             (0, 1, 0), SB, segs=12)                                     # knurled head, tip into the barrel lug
     c = ej.cutter()
     for k in range(12):                                                        # knurled head
         a = 2 * math.pi * k / 12
         c.push(tr(0, 0, CZ) @ Matrix.Rotation(a, 4, "Y"))
-        c.box((-0.4, 66.4, 3.1), (0.4, 70.8, 4.0), SB)
+        c.box((-0.4, 58.6, 3.1), (0.4, 61.6, 4.0), SB)
         c.pop()
     rd = A.part("Rounds", parent="Ejector", pivot=V(0, 1.5, CZ), desc="Five .38 Special cartridges (lead round "
                 "nose); move out with the ejector", explode=V(0, -50, 0), union=False).mm()
     for k in range(5):
         a = math.radians(90 + 72 * k)
         cx, cz = 10.8 * math.cos(a), CZ + 10.8 * math.sin(a)
-        rd.lathe([(0, 0.15), (5.55, 0.15), (5.6, 0.4), (5.6, 1.4), (4.75, 1.55), (4.75, 29.4), (4.45, 29.4),
-                  (4.45, 33.0), (3.6, 36.5), (2.0, 38.6), (0, 39.1)], (cx, 0, cz), (0, 1, 0), BR, segs=12)
-        rd.after.lathe([(0, 0.05), (2.2, 0.05), (2.2, 0.2), (0, 0.2)], (cx, 0, cz), (0, 1, 0), SX, segs=10)
+        rd.lathe([(0, 0.05), (5.55, 0.05), (5.6, 0.3), (5.6, 1.35), (4.75, 1.45), (4.75, 29.4), (4.45, 29.4),
+                  (4.45, 33.0), (3.6, 36.5), (2.0, 38.6), (0, 39.1)], (cx, 0, cz), (0, 1, 0), BR, segs=8)
+        rd.after.lathe([(0, -0.05), (2.2, -0.05), (2.2, 0.05), (0, 0.05)], (cx, 0, cz), (0, 1, 0), SX, segs=8)
     # hammer (exposed spur), trigger, cylinder latch
     hm = A.part("Hammer", parent="Frame", pivot=V(0, -14.0, -7.0), desc="Hammer with spur and firing pin",
                 motion=dict(type="rotate", axis=(1, 0, 0), travel=52.0, note="cocked: spur back 52 deg (single "
                             "action); double action carries it through on the pull"), explode=V(0, -30, 32)).mm()
-    hm.prism([(-3.6, -12.0), (-3.6, 9.5), (-7.0, 13.0), (-16.0, 14.4), (-26.0, 15.4), (-31.5, 15.0), (-32.5, 12.4),
-              (-27.0, 10.2), (-18.0, 7.0), (-14.5, 2.0), (-15.0, -10.0), (-11.0, -14.0)], -3.1, 3.1, SB, bevel=0.5)
+    hm.body([(-4.0, -12.0), (-3.6, 7.0), (-6.5, 10.8), (-11.5, 12.2), (-17.0, 12.2), (-22.0, 10.6), (-26.5, 7.0),
+             (-27.4, 4.0), (-24.0, 5.0), (-19.5, 6.8), (-15.0, 5.6), (-14.5, -10.0), (-11.0, -14.0)], 3.1, SB,
+            bevel=0.9, seg=2, smooth=1)                                       # spur 15 mm, curved down over the grip
     hm.rod((0, -4.2, 0), (0, -1.2, 0), 1.0, SX, segs=8)
     c = hm.cutter()
-    for k in range(6):                                                         # spur checkering
-        y = -30.0 + k * 2.4
-        c.box((-4.0, y, 14.2 - (y + 30) * 0.05), (4.0, y + 1.0, 18.0), SB)
+    for k in range(5):                                                         # spur checkering
+        y = -24.0 + k * 2.2
+        c.box((-4.0, y, 11.4), (4.0, y + 0.9, 16.0), SB)
     tg = A.part("Trigger", parent="Frame", pivot=V(0, 0.0, -30.0), desc="Trigger, smooth double-action face",
                 motion=dict(type="rotate", axis=(1, 0, 0), travel=-18.0, note="double-action pull"),
                 explode=V(0, 20, -80)).mm()
@@ -427,22 +448,25 @@ def build_revolver():
     # rubber boot grip with finger grooves
     g = A.part("Grip", parent="Frame", pivot=V(0, -30.0, -40.0), desc="Rubber boot grip, finger grooves",
                explode=V(0, -45, -30)).mm()
-    gp = [(-8.0, -36.0), (-10.0, -42.0), (-12.5, -48.0), (-10.5, -54.0), (-13.5, -61.0), (-11.5, -67.0),
-          (-15.0, -74.0), (-13.5, -81.0), (-17.0, -88.0), (-20.0, -92.0), (-28.0, -93.6), (-52.0, -93.0),
-          (-63.0, -89.0), (-68.5, -80.0), (-66.5, -66.0), (-57.0, -48.0), (-43.0, -30.0), (-34.0, -18.0),
-          (-28.0, -10.5), (-22.5, -9.5), (-19.0, -15.0), (-15.0, -28.0)]
-    g.prism(gp, -15.6, 15.6, RB, bevel=4.5, seg=3)
-    c = g.cutter()
-    c.prism([(-2.0, -26.0), (-8.0, -40.0), (-11.0, -40.5), (-12.0, -36.0), (-6.5, -24.0)], -9.0, 9.0, RB)
+    gp = [(-8.5, -30.0), (-7.5, -37.0), (-10.5, -44.0), (-9.0, -50.0), (-12.5, -57.0), (-11.0, -63.0), (-14.5, -70.0),
+          (-13.5, -77.0), (-17.0, -85.0), (-22.0, -92.5), (-30.0, -94.8), (-50.0, -94.2), (-62.0, -91.0),
+          (-68.5, -84.0), (-69.5, -74.0), (-64.0, -56.0), (-52.0, -38.0), (-38.0, -20.0), (-28.0, -8.0),
+          (-21.0, -2.5), (-15.5, -4.0), (-12.0, -14.0), (-10.0, -24.0)]
+
+    def gw(y, z):
+        return 11.5 + 3.4 * math.exp(-((z + 62.0) / 26.0) ** 2) + (0.8 if z < -80 else 0.0)
+
+    g.body(gp, 14.0, RB, width=gw, bevel=4.0, seg=2, smooth=1)
     A.empty("Mount_Magazine", V(0, 0.2, CZ), parent="Cylinder", fwd=(0, 1, 0), up=(0, 0, 1),
             info="Speedloader seat: the cylinder's rear face on its axis; a speedloader's rounds enter along +forward")
     up = (0, math.sin(math.radians(20)), math.cos(math.radians(20)))
     A.empty("Grip_R", V(0, -40.0, -60.0), parent="Frame", up=up, info="Firing hand: palm centre on the grip")
     A.empty("Grip_L", V(-24.0, -34.0, -68.0), parent="Frame", up=up, info="Support hand over the firing hand")
-    A.empty("Aim_Eye", V(0, -409.0, 11.5), info="Eye on the sight line (groove floor = blade top, z 11.5 mm), "
-            "400 mm behind the rear end of the top-strap groove")
-    A.eye = V(0, -409.0, 11.5)
-    A.hip = (0.125, -0.06, -0.15, 5.0, 2.0, -8.0)
+    A.empty("Aim_Eye", V(0, -409.0, 12.6), info="Eye on the sight line (groove edges on the strap top = blade top, "
+            "z 12.6 mm), 400 mm behind the rear end of the top-strap groove")
+    A.eye = V(0, -409.0, 12.6)
+    A.vm_eye = V(0, -249.0, 12.6)
+    A.hip = (0.085, 0.03, -0.085, 6.0, 3.0, -8.0)
     A.open_state = {"Crane": 1.0, "Ejector": 1.0}
     A.open_view = dict(target=V(-22, 10, -18), view=(-0.55, -0.7, 0.45))
     A.names = {"Frame": "frame", "Barrel": "barrel", "Crane": "crane", "Cylinder": "cylinder", "Ejector":
@@ -601,134 +625,164 @@ def build_replica():
 # =================================================================================================== sawn-off pump
 
 def build_shotgun():
-    """Sawn-off pump shotgun, 12 gauge: an old hunting pump cut down; barrel sawn to 30 cm (bright steel at the cut,
-    no bead: it went with the cut), magazine tube cut flush, walnut stock sawn behind the wrist and rasped. Options
-    (group 'full'): the 51 cm barrel with its bead and the full walnut stock with a rubber pad.
+    """Sawn-off pump shotgun, 12 gauge: an old hunting pump cut down. Barrel sawn to 30 cm (bright steel at the cut,
+    a 3.5 mm brass bead refitted 8 mm behind it), magazine tube cut flush (3 + 1 of 70 mm shells), walnut stock sawn
+    behind the wrist and rasped to a pistol grip, the saw marks left on the cut face. Options (group 'full'): the 51 cm
+    barrel with its bead, the full-length magazine tube and the full walnut stock with a rubber pad.
 
-    Reference: Remington 870 class (steel receiver, twin action bars, 4-shell tube), maker's figures from memory:
-    full gun with a 20 in (508 mm) barrel 1029 mm (40.5 in) overall; a 14 in barrel and a short grip gives 668 mm
-    (26.3 in), so the 300 mm barrel gives 612 mm; receiver 37 mm wide. Height has no reliable figure from memory
-    and is not checked. Generic construction; none of its marks. Pump stroke 95 mm.
+    Reference: Remington 870 class (steel receiver, twin action bars), maker's figures from memory: full gun with a
+    20 in (508 mm) barrel 1029 mm (40.5 in) overall, receiver 37 mm wide. The short build's 612 mm is derived from
+    those figures (receiver and grip behind the breech face 312 mm + the 300 mm barrel), not a factory figure. Height
+    has no reliable figure from memory and is not checked. Pump stroke 85 mm.
     """
     A = rig.Assembly("SHG", "SM_Weapon_Shotgun_A", "Shotgun", "Shotgun", dict(
-        example="Remington 870 class pump, cut down (TAC-14 class figures for the short build)", length_mm=612.0,
-        barrel_mm=300.0, full_length_mm=1029.0, full_barrel_mm=510.0,
-        other="receiver 37 mm wide (the pump is 45); height not checked (no reliable figure); stroke 95 mm; full "
-              "build checked separately"))
+        example="Remington 870 class pump, cut down (short-build length derived from the full 870 figures)",
+        length_mm=612.0, barrel_mm=300.0, full_length_mm=1029.0, full_barrel_mm=510.0,
+        other="receiver 37 mm wide (the pump is 45); height not checked (no reliable figure); stroke 85 mm"))
     A.breech_y = 0.0
-    MZ = -27.0                                                   # magazine tube axis
-    r = A.part("Receiver", desc="Steel receiver: ejection port, trigger plate and guard, safety").mm()
+    MZ = -27.0
+    r = A.part("Receiver", desc="Steel receiver: rounded top, rear taper into the wrist, ejection port, loading port "
+               "and shell latch underneath, trigger plate, guard").mm()
     r.rail_slot = SB
-    r.prism([(27.0, 16.0), (-196.0, 16.0), (-205.0, 9.0), (-205.0, -38.0), (-120.0, -40.0), (27.0, -40.0)],
-            -18.5, 18.5, SB, bevel=1.2)
-    r.prism([(-40.0, -40.0), (-128.0, -40.0), (-132.0, -47.0), (-124.0, -51.0), (-40.0, -51.0)], -12.0, 12.0, SB,
-            bevel=0.8)
-    r.sweep([(-110.0, -50.0), (-112.0, -60.0)] + arc((-86.0, -58.0), 22.0, 200, 360, 8)[1:] + [(-64.0, -50.0)],
-            11.0, 4.8, SB, bevel=1.0)
+    r.body([(27, 16), (-186, 16), (-198, 11), (-205, 2), (-206, -14), (-202, -28), (-194, -36), (-120, -40),
+            (27, -40)], 18.5, SB, bevel=5.0, seg=2, smooth=1, keep=(0, 8))
+    r.body([(-36, -38), (-128, -38), (-134, -44), (-128, -53), (-40, -53), (-35, -46)], 12.5, SB, bevel=2.0, seg=2,
+           smooth=1)
+    r.body([(-112, -50), (-114, -60), (-108, -72), (-94, -79), (-78, -79), (-66, -72), (-62, -60), (-63, -50),
+            (-68, -50), (-68, -60), (-72, -69), (-80, -74), (-92, -74), (-102, -69), (-107, -60), (-106, -50)],
+           5.5, SB, bevel=1.5, seg=2, smooth=2)
     c = r.cutter()
-    c.prism([(-108.0, -50.5), (-104.0, -60.0)] + arc((-86.0, -58.0), 17.0, 210, 350, 7)[1:] + [(-69.0, -50.5)],
-            -20, 20, SB)                                                          # guard opening
-    c.box((6.0, -78.0, -10.0), (25.0, 2.0, 13.0), SB)                             # ejection port (right)
+    c.box((6.0, -88.0, -10.0), (25.0, 6.0, 13.0), SB)                             # ejection port (right)
     c.box((-15.0, -196.0, -36.0), (15.0, 2.0, 12.0), SB)                          # bolt way, shell way
-    c.box((-11.5, -60.0, -46.0), (11.5, 2.0, -30.0), SB)                          # loading port (underside)
+    c.box((-11.5, -62.0, -47.0), (11.5, 2.0, -30.0), SB)                          # loading port (underside)
     c.rod((0, 24.0, MZ), (0, 30.0, MZ), 11.2, SB, segs=16)
-    for (y, z) in ((-62.0, -33.0), (-150.0, -33.0)):                              # trigger plate pins
-        r.after.rod((-18.6, y, z), (18.6, y, z), 2.2, SX, segs=10)
-    r.after.text("12 GA", 4.0, (-18.6, -40.0, 0.0), (0, -1, 0), (0, 0, 1), 0.15, SB)
+    r.after.box((-11.4, -56.0, -38.0), (-9.2, -8.0, -35.6), SX, bevel=0.3)         # shell latch (left)
+    for (y, z) in ((-62.0, -45.5), (-110.0, -45.5)):                              # trigger plate pins
+        r.after.rod((-12.6, y, z), (12.6, y, z), 2.0, SX, segs=8)
+    r.after.text("12 GA", 4.0, (-18.6, -40.0, -2.0), (0, -1, 0), (0, 0, 1), 0.15, SB)
+    r.after.text("No 12-7730", 2.4, (18.6, -150.0, -30.0), (0, 1, 0), (0, 0, 1), 0.1, SB)
     # barrels
     for alt, L in ((None, 300.0), ("full", 510.0)):
         b = A.part("Barrel" if alt is None else "Barrel_Full", parent="Receiver", pivot=V(0, 0, 0), alt=alt,
-                   desc=("Barrel sawn to 300 mm, cut face bright" if alt is None else "Full 510 mm barrel with bead"),
-                   explode=V(0, 0, 60 if alt is None else 120)).mm()
-        b.tube((0, 0.0, 0), (0, 40.0, 0), 13.5, 0.0, SB, segs=24, chamfer=0.8)        # barrel extension
-        b.tube((0, 40.0, 0), (0, L - 1.2, 0), 11.0, 0.0, SB, segs=24, chamfer=0.4)
-        b.box((-6.0, 26.0, -26.0), (6.0, 40.0, -10.0), SB, bevel=0.6)              # hanger lug onto the tube
+                   desc=("Barrel sawn to 300 mm, cut bright, bead refitted" if alt is None else
+                         "Full 510 mm barrel, bead, barrel ring"), explode=V(0, 0, 80 if alt is None else 140)).mm()
+        b.tube((0, 0.0, 0), (0, 40.0, 0), 13.5, 0.0, SB, segs=24, chamfer=0.8)         # barrel extension
+        b.tube((0, 40.0, 0), (0, L, 0), 11.0, 0.0, SB, segs=24, chamfer=0.3 if alt else 0.0)
+        b.box((-6.0, 26.0, -26.0), (6.0, 40.0, -10.0), SB, bevel=0.6)                # hanger lug onto the tube
+        b.lathe([(0, 0), (1.75, 0.6), (1.75, 2.6), (0, 3.4)], (0, L - 8.0, 10.8), (0, 0, 1), BR, segs=10)
         c = b.cutter()
         c.rod((0, -1.0, 0), (0, L + 1.0, 0), 9.3, SX, segs=20)
+        c.rod((0, -2.0, 0), (0, 2.0, 0), 10.6, SX, segs=20)                          # chamber mouth, bright
         if alt is None:
-            b.tube((0, L - 1.2, 0), (0, L, 0), 11.0, 9.3, SX, segs=24)               # the fresh cut
+            c.box((-15.0, L - 0.05, -15.0), (15.0, L + 2.0, 15.0), SX)               # the fresh saw cut
             b.replaced_by = "full"
         else:
-            b.tube((0, L - 1.2, 0), (0, L, 0), 11.0, 9.3, SB, segs=24, chamfer=0.3)
-            b.lathe([(0, 0), (1.9, 0), (1.9, 1.5), (0, 3.4)], (0, L - 12.0, 10.6), (0, 0, 1), BR, segs=10)
-            b.box((-7.0, 280.0, -40.0), (7.0, 296.0, -10.0), SB, bevel=0.8)        # barrel ring on the tube
+            b.body([(455.0, 12.0), (470.0, 12.0), (470.0, -38.5), (455.0, -38.5)], 6.5, SB, bevel=1.0, seg=2, smooth=0)
     A.empty("Mount_Barrel", V(0, 0, 0), parent="Receiver", info="Breech face on the bore axis: barrel parts' origin")
-    mt = A.part("MagTube", parent="Receiver", pivot=V(0, 27.0, MZ), desc="Magazine tube, cut flush; cap").mm()
-    mt.tube((0, 27.0, MZ), (0, 288.0, MZ), 11.0, 0.0, SB, segs=20)
-    mt.lathe([(0, 288.0), (12.2, 288.0), (12.6, 290.0), (12.6, 297.0), (11.4, 299.0), (0, 299.0)], (0, 0, MZ),
-             (0, 1, 0), SB, segs=20)
-    c = mt.cutter()
-    for k in range(16):
-        a = 2 * math.pi * k / 16
-        c.push(tr(0, 0, MZ) @ Matrix.Rotation(a, 4, "Y"))
-        c.box((-0.6, 290.5, 11.8), (0.6, 296.5, 13.0), SB)
-        c.pop()
-    A.empty("Mount_TubeClamp", V(0, 270.0, MZ - 11.0), parent="MagTube", up=(0, 0, -1),
-            info="Weapon-light clamp seat on the magazine tube (GDD 15.5: light by clamp); tube 22 mm diameter")
-    # pump (fore-end with action bars) and bolt
-    pm = A.part("Pump", parent="Receiver", pivot=V(0, 125.0, MZ), desc="Walnut fore-end on its slide sleeve with "
-                "twin action bars", motion=dict(type="translate", axis=(0, -1, 0), travel=0.095,
-                                                note="pump stroke 95 mm; carries the bolt"), explode=V(0, 0, -55)).mm()
-    pr = [(0, 125.0), (13.5, 125.0), (14.0, 126.0)]
-    for k in range(9):
-        y0 = 131.0 + k * 16.0
-        pr += [(21.5, y0), (22.5, y0 + 2.0), (22.5, y0 + 11.0), (21.5, y0 + 13.0), (20.4, y0 + 14.5), (20.4, y0 + 16.0)]
-    pr += [(21.5, 278.0), (18.0, 284.0), (14.0, 285.0), (0, 285.0)]
+    for alt, end in ((None, 288.0), ("full", 488.0)):
+        mt = A.part("MagTube" if alt is None else "MagTube_Full", parent="Receiver", pivot=V(0, 27.0, MZ), alt=alt,
+                    desc="Magazine tube, " + ("cut flush (3 shells)" if alt is None else "full length (4 shells)")
+                    + "; knurled cap", explode=V(0, 0, -60)).mm()
+        mt.tube((0, 27.0, MZ), (0, end, MZ), 11.0, 0.0, SB, segs=20)
+        mt.lathe([(0, end), (12.2, end), (12.6, end + 2), (12.6, end + 9), (11.4, end + 11), (0, end + 11)],
+                 (0, 0, MZ), (0, 1, 0), SB, segs=20)
+        c = mt.cutter()
+        for k in range(16):
+            a = 2 * math.pi * k / 16
+            c.push(tr(0, 0, MZ) @ Matrix.Rotation(a, 4, "Y"))
+            c.box((-0.6, end + 2.5, 11.8), (0.6, end + 8.5, 13.0), SB)
+            c.pop()
+        if alt is None:
+            mt.replaced_by = "full"
+    A.empty("Mount_TubeClamp", V(0, 279.0, MZ - 11.0), parent="MagTube", up=(0, 0, -1),
+            info="Light clamp seat on the cut tube, 18 mm wide clamp (270 to 288): 8 mm clear of the pump's front at "
+                 "rest (262), 93 mm with the pump back; the tube cap starts at 288")
+    A.empty("Mount_TubeClamp_Full", V(0, 430.0, MZ - 11.0), parent="MagTube_Full", up=(0, 0, -1),
+            info="Light clamp seat for the full build (421 to 439), clear of the pump (262) and the barrel ring (455)")
+    # pump (135 mm fore-end with action bars), bolt, carrier with a shell
+    pm = A.part("Pump", parent="Receiver", pivot=V(0, 127.0, MZ), desc="Walnut fore-end, 135 mm, on its slide "
+                "sleeve with twin action bars", motion=dict(type="translate", axis=(0, -1, 0), travel=0.085,
+                                                            note="pump stroke 85 mm; carries the bolt"),
+                explode=V(0, 0, -115)).mm()
+    pr = [(0, 127.0), (13.5, 127.0), (14.0, 128.0)]
+    for k in range(7):
+        y0 = 132.0 + k * 17.0
+        pr += [(21.0, y0), (22.5, y0 + 2.5), (22.5, y0 + 12.5), (21.0, y0 + 15.0), (20.2, y0 + 17.0)]
+    pr += [(21.5, 253.0), (18.0, 260.0), (14.0, 262.0), (0, 262.0)]
     pm.lathe(pr, (0, 0, MZ), (0, 1, 0), WN, segs=20)
     c = pm.cutter()
-    c.rod((0, 120.0, MZ), (0, 290.0, MZ), 11.2, WN, segs=20)
+    c.rod((0, 120.0, MZ), (0, 270.0, MZ), 11.2, WN, segs=20)
     for sx in (-1, 1):
-        pm.box((sx * 9.0 - 1.2, 22.0, MZ + 6.0), (sx * 9.0 + 1.2, 131.0, MZ + 11.0), SB, bevel=0.3)
-    pm.tube((0, 121.0, MZ), (0, 131.0, MZ), 12.6, 11.1, SB, segs=20)
-    bo = A.part("Bolt", parent="Receiver", pivot=V(0, 0, 0), desc="Bolt (rides the action bars)",
-                motion=dict(type="translate", axis=(0, -1, 0), travel=0.095, note="moves with the pump"),
-                explode=V(0, -40, 70)).mm()
+        pm.box((sx * 9.0 - 1.2, 22.0, MZ + 6.0), (sx * 9.0 + 1.2, 133.0, MZ + 11.0), SB, bevel=0.3)
+    pm.tube((0, 123.0, MZ), (0, 133.0, MZ), 12.6, 11.1, SB, segs=20)
+    bo = A.part("Bolt", parent="Receiver", pivot=V(0, 0, 0), desc="Bolt: face with extractor claw and firing pin "
+                "hole", motion=dict(type="translate", axis=(0, -1, 0), travel=0.085, note="moves with the pump"),
+                explode=V(0, -150, 40)).mm()
     bo.box((-11.0, -82.0, -9.5), (11.0, 0.0, 10.5), SB, bevel=0.8)
-    bo.box((11.0, -60.0, -2.0), (11.6, -12.0, 4.0), SX, bevel=0.2)                 # extractor side, polished
     bo.box((-12.5, -82.0, -26.0), (12.5, -20.0, -9.5), SB, bevel=0.6)
-    bo.rod((0, -1.0, 2.0), (0, 0.0, 2.0), 4.0, SX, segs=12)
+    bo.after.box((9.2, -6.0, -2.5), (11.8, 0.8, 5.5), SX, bevel=0.3)              # extractor claw (right)
+    bo.after.lathe([(0, 0.0), (10.6, 0.0), (10.6, 0.2), (0, 0.2)], (0, -0.1, 0), (0, 1, 0), SX, segs=20)
+    c = bo.cutter()
+    c.rod((0, -3.0, 0), (0, 1.0, 0), 1.4, SB, segs=8)
+    ca = A.part("Carrier", parent="Receiver", pivot=V(0, -90.0, -32.0), desc="Carrier (lifter) with a shell on it",
+                motion=dict(type="rotate", axis=(1, 0, 0), travel=17.0, note="lifts the shell to the chamber line "
+                            "as the pump comes back"), explode=V(0, -120, -75)).mm()
+    ca.body([(-90.0, -36.0), (-14.0, -36.0), (-12.0, -33.0), (-90.0, -33.0)], 10.5, SB, bevel=0.6, seg=1, smooth=0)
+    for sx in (-1, 1):
+        ca.box((sx * 10.5 - (1.5 if sx > 0 else 0), -86.0, -34.0), (sx * 10.5 + (0 if sx > 0 else 1.5), -20.0, -24.0),
+               SB, bevel=0.4)
+    ca.lathe([(0, -84.0), (11.2, -84.0), (11.2, -82.8), (10.3, -82.6), (10.3, -14.5), (9.6, -14.0), (0, -14.0)],
+             (0, 0, -22.6), (0, 1, 0), "Plastic_Dark", segs=16)
+    ca.lathe([(10.32, -84.0), (11.25, -84.0), (11.25, -71.0), (10.32, -71.0)], (0, 0, -22.6), (0, 1, 0), BR, segs=16)
     # trigger, safety, action release
-    tg = A.part("Trigger", parent="Receiver", pivot=V(0, -78.0, -46.0), desc="Trigger", explode=V(0, 0, -45),
+    tg = A.part("Trigger", parent="Receiver", pivot=V(0, -78.0, -46.0), desc="Trigger", explode=V(0, 40, -150),
                 motion=dict(type="rotate", axis=(1, 0, 0), travel=-12.0, note="pull")).mm()
-    tg.box((-3.0, -82.0, -48.0), (3.0, -74.0, -44.0), SB, bevel=0.4)
-    tg.sweep([(-76.0, -48.0), (-74.0, -55.0), (-74.5, -62.0), (-77.0, -68.0)], 7.0, 5.0, SB, bevel=0.8)
-    sf = A.part("Safety", parent="Receiver", pivot=V(0, -112.0, -45.0), desc="Cross-bolt safety behind the guard",
+    tg.body([(-82.0, -47.0), (-74.0, -47.0), (-72.5, -55.0), (-73.0, -63.0), (-75.5, -69.0), (-79.0, -68.0),
+             (-77.0, -62.0), (-77.0, -55.0), (-81.0, -51.0)], 3.4, SB, bevel=0.8, seg=2, smooth=1)
+    sf = A.part("Safety", parent="Receiver", pivot=V(0, -118.0, -45.0), desc="Cross-bolt safety behind the guard",
                 motion=dict(type="translate", axis=(1, 0, 0), travel=0.004, note="pushed right: safe"),
-                explode=V(0, -30, -40)).mm()
-    sf.rod((-15.0, -112.0, -45.0), (15.0, -112.0, -45.0), 3.3, SB, segs=12, chamfer=0.5)
-    ar = A.part("ActionRelease", parent="Receiver", pivot=V(-12.5, -62.0, -45.0), desc="Action release lever "
+                explode=V(0, 150, -150)).mm()
+    sf.rod((-14.5, -118.0, -45.0), (14.5, -118.0, -45.0), 3.3, SB, segs=12, chamfer=0.5)
+    ar = A.part("ActionRelease", parent="Receiver", pivot=V(-12.5, -58.0, -45.0), desc="Action release lever "
                 "(left, front of the guard)", motion=dict(type="rotate", axis=(1, 0, 0), travel=12.0,
                                                            note="pressed up to unlock the pump"),
-                explode=V(-0, 30, -40)).mm()
-    ar.prism([(-62.0, -42.0), (-46.0, -46.0), (-44.0, -50.0), (-62.0, -49.0)], -14.0, -12.0, SB, bevel=0.3)
-    # stock: sawn-off grip (default) and the full stock (option)
-    g = A.part("Grip", parent="Receiver", pivot=V(0, -205.0, -12.0), desc="Walnut stock sawn behind the wrist, "
-               "cut face rasped", explode=V(0, -45, 0)).mm()
-    g.prism([(-204.0, 9.0), (-240.0, 2.0), (-303.0, -8.0), (-309.0, -14.0), (-298.0, -52.0), (-284.0, -66.0),
-             (-264.0, -71.0), (-247.0, -63.0), (-232.0, -49.0), (-216.0, -40.0), (-204.0, -38.0)],
-            -18.0, 18.0, WN, bevel=3.0, seg=2)
+                explode=V(0, 100, -150)).mm()
+    ar.body([(-58.0, -42.0), (-44.0, -46.0), (-42.0, -50.0), (-58.0, -49.0)], 1.0, SB, bevel=0.3, seg=1, smooth=0)
+    # sawn stock: rasped pistol grip, angled cut face with saw marks; full stock option
+    g = A.part("Grip", parent="Receiver", pivot=V(0, -205.0, -12.0), desc="Walnut stock sawn behind the wrist and "
+               "rasped to a pistol grip; saw marks on the angled cut", explode=V(0, -70, 0)).mm()
+    g.body([(-203, 10), (-226, 4), (-262, -4), (-300, -10), (-309, -20), (-302, -48), (-292, -62), (-276, -72),
+            (-258, -73), (-244, -64), (-230, -50), (-216, -42), (-203, -38)], 18.0, WN,
+           width=lambda y, z: 18.0 - max(0.0, (-215.0 - y)) * 0.045, bevel=6.0, seg=2, smooth=2)
+    c = g.cutter()
+    yl = lambda z: -301.0 - (z - 25.0) * 0.0917
+    c.prism([(-301.0, 25.0), (-360.0, 25.0), (-360.0, -95.0), (-290.0, -95.0)], -30.0, 30.0, WN)
+    for k in range(14):
+        z = 8.0 - k * 5.5
+        c.box((-30.0, yl(z) - 0.45, z), (30.0, yl(z) + 1.0, z + 0.9), WN)
     g.replaced_by = "full"
     fs = A.part("Stock_Full", parent="Receiver", pivot=V(0, -205.0, -12.0), alt="full", desc="Full walnut stock "
                 "with rubber butt pad", explode=V(0, -45, 0)).mm()
-    fs.prism([(-204.0, 9.0), (-260.0, 1.0), (-400.0, -18.0), (-498.0, -24.0), (-498.0, -128.0), (-470.0, -124.0),
-              (-330.0, -72.0), (-270.0, -78.0), (-252.0, -76.0), (-236.0, -62.0), (-218.0, -45.0), (-204.0, -38.0)],
-             -18.0, 18.0, WN, bevel=3.0, seg=2)
-    fs.prism([(-498.0, -23.0), (-519.0, -23.0), (-519.0, -130.0), (-498.0, -129.0)], -19.0, 19.0, RB, bevel=3.0,
-             seg=2)
+    fs.body([(-203.0, 10.0), (-260.0, 1.0), (-400.0, -18.0), (-498.0, -24.0), (-498.0, -128.0), (-470.0, -124.0),
+             (-330.0, -72.0), (-270.0, -78.0), (-252.0, -76.0), (-236.0, -62.0), (-218.0, -45.0), (-203.0, -38.0)],
+            18.0, WN, bevel=6.0, seg=2, smooth=1, keep=(3, 4))
+    fs.body([(-498.0, -23.0), (-519.0, -23.0), (-519.0, -130.0), (-498.0, -129.0)], 19.0, RB, bevel=3.0, seg=2,
+            smooth=0)
     A.empty("Mount_Stock", V(0, -205.0, -12.0), parent="Receiver", info="Receiver rear face: stock parts' origin")
     A.empty("Mount_Magazine", V(-18.5, -95.0, -2.0), parent="Receiver", fwd=(0, 1, 0), up=(-1, 0, 0),
-            info="Left receiver wall, side-saddle seat (its back plate centre); shells load from here")
-    A.empty("Grip_R", V(0, -255.0, -50.0), parent="Receiver", up=(0, 0.45, 0.89), info="Firing hand on the sawn wrist")
-    A.empty("Grip_L", V(0, 205.0, MZ - 10.0), parent="Pump", up=(0, 0, 1), info="Support hand round the pump")
-    A.empty("Aim_Eye", V(0, -535.0, 30.0), info="No sights (the bead went with the cut): eye 330 mm behind the "
-            "receiver, 14 mm over its flat, looking along the barrel")
-    A.eye = V(0, -535.0, 30.0)
-    A.hip = (0.13, -0.02, -0.17, 3.0, 2.0, -5.0)
-    A.open_state = {"Pump": 1.0, "Bolt": 1.0}
-    A.open_view = dict(target=V(10, -40, -5), view=(1.0, 0.15, 0.5))
+            info="Left receiver wall, side-saddle seat (its back plate centre)")
+    A.empty("Grip_R", V(0, -262.0, -48.0), parent="Receiver", up=(0, 0.45, 0.89), info="Firing hand on the sawn grip")
+    A.empty("Grip_L", V(0, 200.0, MZ - 10.0), parent="Pump", up=(0, 0, 1), info="Support hand round the pump")
+    A.empty("Aim_Eye", V(0, -535.0, 17.1), info="Eye on the line from the bead top over the receiver's rear edge "
+            "(the bead sits on that edge), 330 mm behind the receiver")
+    A.eye = V(0, -535.0, 17.1)
+    A.vm_eye = V(0, -470.0, 16.9)
+    A.hip = (0.10, 0.02, -0.11, 3.0, 2.0, -5.0)
+    A.open_state = {"Pump": 1.0, "Bolt": 1.0, "Carrier": 1.0}
+    A.open_view = dict(target=V(12, -40, -2), view=(1.0, 0.1, 0.55))
     A.names = {"Receiver": "receiver", "Barrel": "barrel, sawn 300", "MagTube": "magazine tube", "Pump": "pump",
-               "Bolt": "bolt", "Trigger": "trigger", "Safety": "safety", "ActionRelease": "action release",
-               "Grip": "sawn stock"}
+               "Bolt": "bolt", "Carrier": "carrier + shell", "Trigger": "trigger", "Safety": "safety",
+               "ActionRelease": "action release", "Grip": "sawn stock"}
     return A
 
 
@@ -1121,11 +1175,20 @@ def main():
                                          cove, L, label=lab)
             if want("34"):
                 v["three_quarter"] = RR.three_quarter(scene, a, os.path.join(out, f"{a.name}_34.png"), log, cove, L)
-            if want("fp_aim") and getattr(a, "eye", None) is not None:
-                v["fp_aim"] = RR.first_person(scene, a, os.path.join(out, f"{a.name}_fp_aim.png"), log, cove, L, a.eye)
-            if want("fp_hip") and getattr(a, "eye", None) is not None:
-                v["fp_hip"] = RR.first_person(scene, a, os.path.join(out, f"{a.name}_fp_hip.png"), log, cove, L, a.eye,
-                                              hip=a.hip)
+            vm = getattr(a, "vm_eye", None) or getattr(a, "eye", None)
+            if vm is not None:
+                if want("fp_aim") and a.key != "HMR":
+                    v["fp_aim"] = RR.first_person(scene, a, os.path.join(out, f"{a.name}_fp_aim.png"), log, cove, L, vm,
+                                                  fov=VM_FOV, materials=materials)
+                if want("fp_aim") and a.key != "HMR":
+                    v["fp_aim_detail"] = RR.first_person(scene, a, os.path.join(out, f"{a.name}_fp_aim_detail.png"),
+                                                         log, cove, L, vm, fov=20.0, materials=materials)
+                if want("fp_hip"):
+                    v["fp_hip"] = RR.first_person(scene, a, os.path.join(out, f"{a.name}_fp_hip.png"), log, cove, L,
+                                                  vm, hip=a.hip, fov=VM_FOV, materials=materials)
+            if want("silhouette"):
+                v["silhouette"] = RR.silhouette(scene, a, os.path.join(out, f"{a.name}_silhouette.png"), log, cove, L,
+                                                materials)
             if want("open") and getattr(a, "open_state", None):
                 a.pose(a.open_state)
                 ov = a.open_view

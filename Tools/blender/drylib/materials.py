@@ -27,12 +27,12 @@ CLASSES = {
     "Sign_Blue":         dict(albedo="#1F4E8C", metallic=0.0, smooth=0.50, kind="plain",   unity="M_Sign_Blue (new variant: Plastic tinted #1F4E8C, mandatory-sign blue)"),
     # Added for BatchW1_Firearms (docs/briefs/M7-art-batches.md, acceptance "Materials"); new keys only.
     "Steel_Blued":       dict(albedo="#2B2E33", metallic=1.0, smooth=0.55, kind="blued",   unity="M_Steel_Blued (new: blued or black-oxide steel, slides, barrels, receivers)"),
-    "Polymer_Black":     dict(albedo="#1F2124", metallic=0.0, smooth=0.35, kind="polymer", unity="M_Polymer_Black (new: glass-filled nylon frames, magazines, furniture)"),
+    "Polymer_Black":     dict(albedo="#2E3033", metallic=0.0, smooth=0.35, kind="polymer", unity="M_Polymer_Black (new: glass-filled nylon frames, magazines, furniture)"),
     "Brass_Cartridge":   dict(albedo="#B08D57", metallic=1.0, smooth=0.60, kind="plain",   unity="M_Brass_Cartridge (new: cartridge brass, bullets, followers' rounds)"),
     "Rubber_Black":      dict(albedo="#2A2A2A", metallic=0.0, smooth=0.20, kind="rubber",  unity="M_Rubber_Black (new: grip sleeves, butt pads, hand grips)"),
     "Nylon_Webbing":     dict(albedo="#2E3033", metallic=0.0, smooth=0.22, kind="webbing", unity="M_Nylon_Webbing (new: slings, straps, pouches; W4 uses it most)"),
     # Added for BatchW1_Firearms beyond the brief's list (decisions in the batch's metrics.json).
-    "Polymer_Black_Textured": dict(albedo="#1F2124", metallic=0.0, smooth=0.30, kind="stipple", unity="M_Polymer_Black_Textured (variant: Polymer_Black with the moulded grip-texture normal map)"),
+    "Polymer_Black_Textured": dict(albedo="#2E3033", metallic=0.0, smooth=0.30, kind="stipple", unity="M_Polymer_Black_Textured (variant: Polymer_Black with the moulded grip-texture normal map)"),
     "Wood_Walnut_Oiled": dict(albedo="#5C3D28", metallic=0.0, smooth=0.45, kind="walnut",  unity="M_Wood_Walnut_Oiled (new: oiled walnut gun stocks and fore-ends)"),
     "Steel_Bare":        dict(albedo="#9A9DA1", metallic=1.0, smooth=0.50, kind="brushed", unity="M_Steel_Bare (new: freshly cut or ground steel: saw cuts, hammer faces, crowns)"),
 }
@@ -305,12 +305,62 @@ def _gun_finish(nt, bsdf, base, kind, spec):
         nt.links.new(sock, b.inputs["Height"])
         nt.links.new(b.outputs["Normal"], bsdf.inputs["Normal"])
 
+    def edge_mask(radius, lo, hi, breakup):
+        """Cycles bevel-normal edge mask (as Steel_Painted_Worn), broken up by noise: wear only where hands and
+        holsters rub."""
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        bev = nt.nodes.new("ShaderNodeBevel")
+        bev.samples = 8
+        bev.inputs["Radius"].default_value = radius
+        dot = nt.nodes.new("ShaderNodeVectorMath")
+        dot.operation = "DOT_PRODUCT"
+        nt.links.new(bev.outputs["Normal"], dot.inputs[0])
+        nt.links.new(geo.outputs["Normal"], dot.inputs[1])
+        e = nt.nodes.new("ShaderNodeMath")
+        e.operation = "MULTIPLY_ADD"
+        e.use_clamp = True
+        nt.links.new(dot.outputs["Value"], e.inputs[0])
+        e.inputs[1].default_value = -1.0 / (lo - hi)      # flat (dot 1) -> 0, arris (dot <= hi) -> 1
+        e.inputs[2].default_value = lo / (lo - hi)
+        n = noise(breakup, 3.0)
+        g = nt.nodes.new("ShaderNodeMath")
+        g.operation = "MULTIPLY_ADD"
+        g.use_clamp = True
+        nt.links.new(n.outputs["Fac"], g.inputs[0])
+        g.inputs[1].default_value = 6.0
+        g.inputs[2].default_value = -2.6
+        m = nt.nodes.new("ShaderNodeMath")
+        m.operation = "MULTIPLY"
+        nt.links.new(e.outputs["Value"], m.inputs[0])
+        nt.links.new(g.outputs["Value"], m.inputs[1])
+        return m.outputs["Value"]
+
+    def mix_col(fac, a, b_hex):
+        mx = nt.nodes.new("ShaderNodeMix")
+        mx.data_type = "RGBA"
+        sock = lambda n, ident: next(k for k in list(n.inputs) + list(n.outputs) if k.identifier == ident)
+        sock(mx, "A_Color").default_value = a
+        sock(mx, "B_Color").default_value = hex_lin(b_hex)
+        nt.links.new(fac, sock(mx, "Factor_Float"))
+        nt.links.new(sock(mx, "Result_Color"), bsdf.inputs["Base Color"])
+
     if kind == "blued":
-        # Bead-blasted blued steel: a faint mottle in roughness, no pattern a player could read as texture.
-        nt.links.new(rng(noise(180.0).outputs["Fac"], rough - 0.05, rough + 0.06), bsdf.inputs["Roughness"])
+        # Blued steel with holster wear: bare steel on arrises, broken by noise; roughness mottle.
+        w = edge_mask(0.0012, 0.985, 0.90, 260.0)
+        mix_col(w, base, "#7C7F84")
+        r = nt.nodes.new("ShaderNodeMath")
+        r.operation = "MULTIPLY_ADD"
+        nt.links.new(w, r.inputs[0])
+        r.inputs[1].default_value = -0.12
+        nt.links.new(rng(noise(180.0).outputs["Fac"], rough - 0.05, rough + 0.06), r.inputs[2])
+        nt.links.new(r.outputs["Value"], bsdf.inputs["Roughness"])
     elif kind == "polymer":
+        w = edge_mask(0.0015, 0.985, 0.92, 200.0)
+        mix_col(w, base, "#4A4C50")
         nt.links.new(rng(noise(600.0).outputs["Fac"], rough - 0.04, rough + 0.04), bsdf.inputs["Roughness"])
     elif kind == "stipple":
+        w = edge_mask(0.002, 0.985, 0.92, 150.0)
+        mix_col(w, base, "#505256")
         # Moulded grip texture: dense 0.6 to 0.8 mm stipple.
         vor = nt.nodes.new("ShaderNodeTexVoronoi")
         vor.inputs["Scale"].default_value = 1400.0
@@ -344,6 +394,29 @@ def _gun_finish(nt, bsdf, base, kind, spec):
         r.color_ramp.elements[1].position = 0.85
         nt.links.new(wv.outputs["Fac"], r.inputs["Fac"])
         nt.links.new(r.outputs["Color"], bsdf.inputs["Base Color"])
+        # scratches: thin bright streaks across the grain, and handling wear on edges
+        sc = nt.nodes.new("ShaderNodeTexWave")
+        sc.wave_type = "BANDS"
+        sc.inputs["Scale"].default_value = 45.0
+        sc.inputs["Distortion"].default_value = 12.0
+        sc.inputs["Detail"].default_value = 2.0
+        nt.links.new(mp.outputs["Vector"], sc.inputs["Vector"])
+        th = nt.nodes.new("ShaderNodeMath")
+        th.operation = "GREATER_THAN"
+        th.inputs[1].default_value = 0.992
+        nt.links.new(sc.outputs["Fac"], th.inputs[0])
+        w = edge_mask(0.003, 0.98, 0.9, 120.0)
+        mx = nt.nodes.new("ShaderNodeMath")
+        mx.operation = "MAXIMUM"
+        mx.inputs[0].default_value = 0.0      # scratch streaks off: they read as blotches at review scale
+        nt.links.new(w, mx.inputs[1])
+        mxc = nt.nodes.new("ShaderNodeMix")
+        mxc.data_type = "RGBA"
+        sock = lambda n, ident: next(k for k in list(n.inputs) + list(n.outputs) if k.identifier == ident)
+        nt.links.new(r.outputs["Color"], sock(mxc, "A_Color"))
+        sock(mxc, "B_Color").default_value = hex_lin("#6E5038")
+        nt.links.new(mx.outputs["Value"], sock(mxc, "Factor_Float"))
+        nt.links.new(sock(mxc, "Result_Color"), bsdf.inputs["Base Color"])
         bump(noise(1500.0, 1.0).outputs["Fac"], 0.15, 0.0002)
 
 

@@ -169,29 +169,111 @@ def three_quarter(scene, asm, path, log, cove, L, yaw=35.0, elev=20.0, fov=24.0)
     return {"file": os.path.basename(path), "stats": st, "framing": R.framing(scene, cam, asm.objects())}
 
 
-def first_person(scene, asm, path, log, cove, L, eye, hip=None):
-    """Camera at the aiming eye looking along +Y (Unity's 75 degree vertical field of view); no hands. hip: the
-    weapon's offset from the aimed position (dx, dy, dz in metres, yaw, pitch, roll in degrees)."""
+def room(scene, materials, eye):
+    """A plain back-of-house room round the eye (4 x 6 x 3 m, plaster, vinyl, two ceiling battens at 4500 K) so the
+    first-person views are lit as a room, not over a cyclorama floor."""
+    coll = _coll(scene, "FPRoom")
+    if not coll.objects:
+        s = Solid("FPRoom")
+        x0, x1, y0, y1, z0, z1 = -2.0, 2.0, -2.0, 5.0, -1.65, 1.35
+        t = 0.1
+        s.box((x0, y0, z0 - t), (x1, y1, z0), "SET_Vinyl")
+        s.box((x0, y0, z1), (x1, y1, z1 + t), "SET_Ceiling")
+        s.box((x0 - t, y0, z0), (x0, y1, z1), "SET_PlasterBack")
+        s.box((x1, y0, z0), (x1 + t, y1, z1), "SET_PlasterBack")
+        s.box((x0, y1, z0), (x1, y1 + t, z1), "SET_PlasterBack")
+        s.box((x0, y0 - t, z0), (x1, y0, z1), "SET_PlasterBack")
+        _to_object(s, coll, materials, "FPRoom")
+        for i, y in enumerate((0.6, 3.0)):
+            L = R.light(scene, coll, f"FP Batten {i}", "AREA", (0.0, y, z1 - 0.02), power=110, colour="#F4F7FF")
+            L.data.shape = "RECTANGLE"
+            L.data.size, L.data.size_y = 1.2, 0.15
+            L.rotation_euler = (0, 0, 0)
+            L["offset"] = (0.0, y, z1 - 0.02)
+    for o in coll.objects:
+        off = Vector(o["offset"]) if "offset" in o else Vector((0, 0, 0))
+        o.location = eye + off
+        o.hide_render = False
+    return coll
+
+
+def first_person(scene, asm, path, log, cove, L, eye, hip=None, fov=None, materials=None, aim=None):
+    """Camera at `eye` looking along +Y; no hands; lit as a room. The weapon is moved so its aiming eye `aim`
+    (Aim_Eye) coincides with the camera (viewmodel placement); hip: offset from the aimed placement (dx, dy, dz in
+    metres, yaw, pitch, roll in degrees)."""
+    aim = aim if aim is not None else eye
+    base = Matrix.Translation(eye - aim)
     if hip:
         dx, dy, dz, yaw, pitch, roll = hip
         rot = (Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(pitch), 4, "X")
                @ Matrix.Rotation(math.radians(roll), 4, "Y"))
-        asm.root.matrix_world = Matrix.Translation(eye + Vector((dx, dy, dz))) @ rot @ Matrix.Translation(-eye)
+        asm.root.matrix_world = Matrix.Translation(eye + Vector((dx, dy, dz))) @ rot @ Matrix.Translation(-eye) @ base
     else:
-        asm.root.matrix_world = Matrix.Identity(4)
+        asm.root.matrix_world = base
     bpy.context.view_layer.update()
-    cam = R.camera(scene, "Cam", eye, eye + Vector((0, 1, 0)), fov=R.PLAYER_FOV)
+    cam = R.camera(scene, "Cam", eye, eye + Vector((0, 1, 0)), fov=fov or R.PLAYER_FOV)
     cam.data.clip_start = 0.01
-    place_cove(cove, eye + Vector((0, 2.2, 0)), Vector((0, -1, 0)), eye.z - 1.4, back=1.6)
-    place_lights(L, eye + Vector((0, 0.35, -0.08)), Vector((0.3, -1, 0)).normalized(), dist=1.2, k=1.0)
+    cove.hide_render = True
+    for o in L.values():
+        o.hide_render = True
+    rc = room(scene, materials, eye)
     st = R.render(scene, path, log)
+    for o in rc.objects:
+        o.hide_render = True
+    cove.hide_render = False
+    for o in L.values():
+        o.hide_render = False
     asm.root.matrix_world = Matrix.Identity(4)
     bpy.context.view_layer.update()
-    return {"file": os.path.basename(path), "stats": st, "eye_unity": [round(eye.x, 4), round(eye.z, 4),
-                                                                         round(eye.y, 4)], "hip_offset": hip}
+    return {"file": os.path.basename(path), "stats": st, "camera_eye_unity": [round(eye.x, 4), round(eye.z, 4),
+            round(eye.y, 4)], "fov_vertical_deg": fov or R.PLAYER_FOV, "hip_offset": hip}
 
 
-def detail(scene, asm, path, log, cove, L, target, view, width=0.25, fov=24.0):
+def silhouette(scene, asm, path, log, cove, L, materials):
+    """The right elevation filled black on white: the outline test (would it be recognised as its class?)."""
+    blk = bpy.data.materials.get("SIL_Black") or MAT_emissive("SIL_Black")
+    mn, mx = asm.bounds()
+    centre = (mn + mx) / 2
+    aspect = scene.render.resolution_x / scene.render.resolution_y
+    scale = max(mx.z - mn.z, (mx.y - mn.y) / aspect) * 1.15
+    R.camera(scene, "Cam", (centre.x + 3.0, centre.y, centre.z), (centre.x, centre.y, centre.z), ortho=scale)
+    vl = scene.view_layers[0]
+    old = vl.material_override
+    vl.material_override = blk
+    cove.hide_render = True
+    w = scene.world.node_tree.nodes.get("Background")
+    oc, os_ = tuple(w.inputs["Color"].default_value), w.inputs["Strength"].default_value
+    w.inputs["Color"].default_value = (1, 1, 1, 1)
+    w.inputs["Strength"].default_value = 1.0
+    vt = scene.view_settings.view_transform
+    scene.view_settings.view_transform = "Standard"
+    st = R.render(scene, path, log)
+    scene.view_settings.view_transform = vt
+    w.inputs["Color"].default_value = oc
+    w.inputs["Strength"].default_value = os_
+    vl.material_override = old
+    cove.hide_render = False
+    return {"file": os.path.basename(path), "stats": st}
+
+
+def MAT_emissive(name):
+    """Pure black: an emission shader of strength 0 (no specular from the white world)."""
+    m = bpy.data.materials.new(name)
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = 0.0
+    nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+    return m
+
+
+def detail(scene, asm, path, log, cove, L, target, view, width=0.25, fov=24.0):  # noqa: C901
     """A close view framing `width` metres (horizontal) round target, seen from direction `view` (towards camera)."""
     v = Vector(view).normalized()
     aspect = scene.render.resolution_x / scene.render.resolution_y
