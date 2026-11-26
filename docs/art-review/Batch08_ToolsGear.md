@@ -214,3 +214,189 @@ plastic, worn-steel and sign rows from Batch02.
 | Torch beam direction in `use_torch_office` | The lens is not visible in frame |
 | Viewmodel read at the real hold distance | No viewmodel camera exists |
 | Weight and handling of the full bag (gold bar case in a soft bag) | Not shown; GDD load is per piece |
+
+## Round 2 (26-11-2026)
+
+Reviewer: a separate agent, neither the builder nor the round 1 reviewer. Material:
+`Builds/art-review/Batch08_ToolsGear/round2/` at `567f9c6` (all 63 JPGs, `metrics.json`, `build.log`), each reworked
+model compared with its round 1 images. Image names below are that folder's JPGs. This is the last rework round the
+project allows for this batch, so every `rework` says how it ends.
+
+**Batch verdict: rework.** Five of the eleven models are ready for the player's hands: the torch, both key cards, the
+magnetic drill and the bit case. Three are close and need small, fully specified fixes with no further reviewer round:
+the crowbar (both working ends are still blunt), the lock pick set and the glass cutter (one shared rubber material
+reads as pumice; a zip, a knob). The loot bag fails in all three states: it is assembled from rigid slabs and planks
+and does not read as fabric, the folded state worst. It must be rebuilt as soft goods. The hard tools no longer read as
+a catalogue (wear, value steps, real twist drills), and seven of the eight in-use shots show the tool working.
+
+### Verdicts per model
+
+| Model | Verdict | How it ends | Main reason (image) |
+| --- | --- | --- | --- |
+| SM_Tool_LockPick_Set | rework | small fix, no review | Picks, tension tools, lifted elastic loops, lighter lining and a visible zip pull are right (`_detail`, `_closed_34`). The handles read as pumice, not ribbed rubber (`_detail`, `_vm`). The zip is a row of square blocks standing on one half's rim. The case keeps straight 15 mm walls, flat panels and corners of a few facets, so it still reads half as a moulded tray (`_detail`, `_closed_34`) |
+| SM_Tool_Crowbar_A | rework | small fix, no review; Jayme sees the re-rendered detail views | No longer a blockout: one forged bar, smooth gooseneck, hex carried through, a curved claw with a real nail slot, chips, a "600" stamp (`_detail_claw`, `_vm`). But both working ends are blunt. The chisel is a stub cut off by one steep bevel, with a hard-edged bright square on it (`_detail`; side profile in `contact_sheet`). The claw tips are square-cut and about 5 mm thick (`_detail_claw`) |
+| SM_Tool_Drill_Mag_A | approve | ready | All eight points answered. A real twist drill held by jaws inside the nose, vented motor, cast gearbox, round hub, chipped base, ground pole faces, swarf (`_detail`, `_detail_chuck`, `_detail_base`, `_34`). Reads as a machine at work on the safe (`use_drill_safe`). Notes below go with the export |
+| SM_Tool_Drill_Bits_A | approve | ready | Real two-flute bits with margins and brazed tips; clips, hinge barrels, snap catch; the empty cradle marked 8 says where the fourth bit is (`_detail`, `_open_34`). Notes below |
+| SM_Tool_GlassCutter_A | rework | small fix, no review | The build answers all five points: six-wheel turret on pins, engraved scale with figures, cam lever, mushroom knob, green disc edge (`_detail_turret`, `_detail`, `_fp`). But the suction cup, smooth dark rubber in round 1, now reads as cast iron or stone (`_detail`, `_34`, `use_cutter_basement_window`), and the knob shows its facets (`_detail`) |
+| SM_Tool_KeyCard_L1 | approve | ready | Clean glyphs, a hairline scratch, rubbed patches. The lanyard is a smooth ribbed loop with a two-half breakaway clip and no tent (`_detail`, `_34`, `_vm`) |
+| SM_Tool_KeyCard_L2 | approve | ready | Clean glyphs, 0 faces under 0.01 mm2 (`_detail`, `_vm`, `metrics.json`) |
+| SM_Gear_Bag_Folded | rework | rebuild | About 15 flat rectangular slabs with square ends stacked on a box; a strap end and the slider parts stand clear of the pack and project past its edge (`_34`, `_vm`, `_detail`). It carries the zip line, handles, D-rings and base panel round 1 asked for, but under 1 m it does not read as folded fabric |
+| SM_Gear_Bag_Open | rework | rebuild, with the shared pattern | Flap edges clean, strap clipped, lining lighter (`_34`, `use_bag_strong_room`). But the flaps are rigid boards standing out like trunk lids, the strap is five straight pieces with hard kinks (`_34`), pointed shards stand at both mouth corners and the lining shows its facets (`_vm`) |
+| SM_Gear_Bag_Full | rework | rebuild, with the shared pattern | Reads as a duffel from 1.5 m: harness with box-X tacks, loop handles, piping, darker base, strap hooked to a D-ring (`_34`). At 0.3 m the handles, wrap and strap are rigid ribbed slabs 4 to 10 mm thick (`_detail`, `_vm`). The shell is a smooth cushion: no contents pressing through, no stitch rows (`_34`, `contact_sheet`) |
+| SM_Gear_Torch_A | approve | ready (round 1) | Unchanged; `Use_Point` note corrected to +z |
+
+### Round 1 points against round 2
+
+| Model | Round 1 point | Round 2 (image) |
+| --- | --- | --- |
+| Crowbar | 1 claw | Partly. Forged from the hex, curved, 30 mm, no collar, no square prongs. The slot is built 10 mm at the tips narrowing to a 2.5 mm throat: that is the real nail slot and is accepted (round 1's numbers were the wrong way round). Tips not tapered to 2 mm: square-cut, about 5 mm (`_detail_claw`) |
+| | 2 gooseneck | Answered (`_detail_claw`) |
+| | 3 chisel | Partly. The 12 degree offset is there. The wedge is not 16 to 1.5 mm over 40 mm: close to full thickness to the end, then one steep bevel; the bright face is still a hard-edged square (`_detail`, `contact_sheet`) |
+| | 4 wear | Partly. Chips near both ends and grip polish read (`_detail`, `_vm`). The bare steel on the claw is an even 3 to 5 mm mottle that reads as a cast surface, not scratched steel (`_detail_claw`) |
+| | 5 seam, stamp | Answered (`_detail_claw`, `_vm`) |
+| Drill | 1 bit, 2 chuck, 3 motor and gearbox, 4 hub and knobs, 5 wear | Answered (`_detail`, `_detail_chuck`, `_34`, `_detail_controls`, `_detail_base`) |
+| | 6 budget, LODs | Answered: 7544 of 8000, LOD1 3772, LOD2 1886 |
+| | 7 `Mount_Point` | Answered: normal -y |
+| | 8 strap | Answered (`use_drill_safe`) |
+| Bits | 1 bit geometry | Answered (`_detail`) |
+| | 2 sizes | Partly. Cradle numbers read; the shank etching is about 1 mm high and reads as specks at 0.3 m (`_detail`) |
+| | 3 case | Answered (`_open_34`, `_detail`) |
+| Bags | 1 one pattern | Answered as a parts list on all three (`_34` of each). Read as one bag: full and open yes, folded only by its parts |
+| | 2 full | Partly. Loop handles sewn down, strap hooked D-ring to D-ring, no ends in the air (`_Full_34`). Contents pressing through: seen in no image |
+| | 3 open | Partly. Clean bound flap edges, strap clipped and draped, no floating clips (`_Open_34`). Shards at the mouth corners (`_Open_vm`). Slivers inside: not judged, `_Open_detail` is a dark gradient |
+| | 4 folded | Not answered. Folded in thirds with one strap round it as asked, but it reads as slabs on a box and a strap end is in the air (`_Folded_34`, `_Folded_vm`) |
+| | 5 fabric | Partly. Basket weave and rib normals read at 0.3 m (`_Full_detail`, `_Folded_detail`), but a rib on a 4 to 10 mm slab reads as corrugated plastic. Box-X tacks yes, stitch rows none |
+| | 6 lining | Answered in `use_bag_strong_room`. `_Open_detail` still shows nothing |
+| | 7 wear | Partly. Darker base reads; scuffs, dust and frayed tacks are visible in no view |
+| Lock pick | 1 soft case | Partly. Binding and a visible slider with pull: yes (`_closed_34`). Coil zip: blocks about 2.5 mm at 6 mm pitch on one half only, a plain ridge when closed. Crown: none reads, the panel lies inside a raised rim |
+| | 2 elastic | Answered (`_detail`) |
+| | 3 handles | Partly. Rounded section yes; the eight ribs do not read under the stipple (`_detail`, `_vm`) |
+| | 4 wear | Partly. Blades bright; rubbed corners not seen |
+| Cutter | 1 turret, 2 scale, 3 cam lever, 4 knob | Answered (`_detail_turret`, `_detail`) |
+| | 5 disc | Answered in `_fp`, `_vm` and the in-use shot. `_cut_34` still shows grey bands across the disc: a studio reflection, not the model |
+| Card L1 | 1 lanyard, 2 glyphs, 3 wear | Answered (`_34`, `_detail`) |
+| Card L2 | 1 glyphs | Answered (`_detail`) |
+| Torch | 1 note | Answered. 2 (optional worn anodising): not done |
+
+### In-use shots
+
+| Shot | Tool reads as working? | What is seen |
+| --- | --- | --- |
+| `use_lockpick_back_door` | yes | 0.084, inside the 0.05 to 0.09 band. The camera moved back: pick and cylinder are about 100 px, where round 1's framing read best |
+| `use_crowbar_office_door` | partly | The chisel touches the leaf edge with two splinters. The bar hangs down the leaf face (the builder's own note); a bar levers a latch from the side. No lever handle, cylinder or reader in frame, no sprung gap to see. Still the weakest shot |
+| `use_drill_safe` | yes | Base beside the dial, bit in the plate, swarf curl and chips, strap through the eye. Best shot of the batch. 0.0191, 0.001 under the floor: accepted |
+| `use_cutter_basement_window` | yes | Hole and disc both read by their green edges. The two circles still overlap in the frame but read as two objects. 0.0217 |
+| `use_card_l1_workshop_reader` | yes | Level 1 card flat to slim reader A; the lanyard is one taut straight band |
+| `use_card_l2_office_reader` | yes | Level 2 holder flat to square reader B, cord out of frame, no floating reel |
+| `use_bag_strong_room` | yes | Lining lighter than the shell, trays read inside |
+| `use_torch_office` | yes | Lit lens and a cone leaving it. 0.079 against the office band 0.02 to 0.05 (the review haze); desk and note are out of frame |
+
+### Remaining change lists (most important first)
+
+**Shared: materials and lettering** (fixes the main fault of the lock pick set and the cutter)
+
+| # | Change |
+| --- | --- |
+| S1 | `Rubber_Grip`: stipple no higher than 0.1 mm at 0.4 to 0.6 mm pitch. Now the pits read 0.5 to 1 mm: pick handles, cutter knob and torch buttons look like pumice |
+| S2 | Cutter suction cup: no stipple and at most 20 percent of the dust mask. Smooth moulded rubber, smoothness about 0.45, on its own slot (`Rubber_Smooth`, albedo as `Rubber_Grip`) |
+| S3 | Ground steel on the crowbar: no `Stainless_Brushed` patch with a straight boundary. Bare steel comes from the wear mask and fades over 5 to 10 mm |
+| S4 | Lettering lost since round 1: restore "18V 9000N" on the drill plate (now three bars: `SM_Tool_Drill_Mag_A_detail_base`) and "CARBIDE TIPPED 6-13" on the bit case lid (now a blank label: `SM_Tool_Drill_Bits_A_34`), as glyph geometry at 16 segments per curve like the cards |
+
+**SM_Tool_Crowbar_A** (small; accepted by the numbers in `metrics.json`; Jayme sees the re-rendered views)
+
+| # | Change |
+| --- | --- |
+| 1 | Chisel: behind the 12 degree offset one straight wedge 45 to 50 mm long, 25 mm wide at the edge, 16 mm thick tapering to a 1.5 to 2 mm edge; the ground bevel on the last 12 mm only. Remove the pinched waist behind it. Report `chisel_edge_mm` and `chisel_taper_mm` |
+| 2 | Claw tips: taper to 2 to 2.5 mm over the last 30 mm (now about 5 mm, square-cut), tip ends rounded in plan (radius about 3 mm). Slot unchanged. Report `claw_tip_mm` |
+| 3 | S3 |
+| 4 | Bare steel on the last 40 to 60 mm of both ends: scratches running along the bar and 1 to 4 mm chips on the arrises, in place of the even mottle |
+| 5 | Re-render `_detail`, `_detail_claw` and one side profile of each end at 0.3 m |
+
+**SM_Tool_LockPick_Set** (small)
+
+| # | Change |
+| --- | --- |
+| 1 | S1, so the eight handle ribs read (ribs 0.5 mm deep at about 3 mm pitch) |
+| 2 | Zip: coil on both tapes at a pitch of 1.5 mm or less, as a ribbed bead about 2.5 mm wide (normal detail is enough). Remove the square blocks on the lower rim |
+| 3 | Shell: panels crowned 2 to 3 mm above the binding, side walls convex, closed thickness 24 mm or less (now 30) |
+| 4 | Corners: radius 12 mm or more, 8 or more segments each |
+| 5 | Wear mask on the four outer corners, patches of 8 to 10 mm |
+
+**SM_Tool_GlassCutter_A** (small)
+
+| # | Change |
+| --- | --- |
+| 1 | S2 |
+| 2 | Knob: 24 or more segments round and 10 or more rings on the profile; check the diameter against round 1's 25 mm (it reads wider than the head block in `_34`) |
+| 3 | Review render only: `_cut_34` on a darker card or tilted 10 degrees, so the disc reads clear as it does in `_fp` |
+
+**SM_Gear_Bag_Folded / _Open / _Full** (rebuild as soft goods; pattern, shell size, hardware and materials stay)
+
+| # | Change |
+| --- | --- |
+| 1 | Webbing, handles, shoulder strap and grip wrap as soft strips 2 mm thick (now 4 to 10 mm slabs with square ends): swept ribbons with 12 or more segments per 100 mm, lying on the shell, sagging 5 to 15 mm between tacks. No straight unsupported run, no end in the air |
+| 2 | Folded: fold rolls of 10 to 20 mm radius continuous round the three layers; the top layer sags 5 to 10 mm; the strap pulls the pack in 5 to 8 mm where it wraps; handles lie flat and curved; the cam buckle has a slot, a bar and a tail. At most 8 separate strips visible on top (now about 15) |
+| 3 | Full: three corners of the contents 10 to 20 mm proud (the builder states five; none is seen); the harness bites 3 to 5 mm into the shell; the top sags 10 to 15 mm along the zip between the handles; two stitch rows (3 mm stitch) along webbing edges and piping, as normal detail |
+| 4 | Open: flaps as fabric: each slumps over the side with a 20 to 40 mm droop. Remove the shards where the flap ends meet the end panels. Lining at 24 or more segments round the section. Strap as one soft curve |
+| 5 | Zip as lock pick #2, on a 12 mm tape each side |
+| 6 | `_Open_detail` aimed at the mouth edge: binding, zip tape and lining in one lit frame. `_vm` at a distance that frames the bag |
+
+**Approved models: notes to carry with the next export** (no review)
+
+| Model | Note |
+| --- | --- |
+| Drill | Carry handle: 8 or more segments per 90 degree bend, round section, smooth shaded; it is flat-shaded facets in `_vm` and `use_drill_safe`. S4. Column housing: one split line and four screw bosses on the side, the largest face is a blank slab (`use_drill_safe`). Chuck key holes as 6 mm round blind holes (hex patches in `_detail_chuck`). The three white squares on the gearbox (`_detail_controls`) become a selector legend or go |
+| Bits | S4. Shank sizes etched 2.5 mm high |
+| Card L1 | The rubbed patches read as pale blotches beside "STAFF" and the "1" (`_detail`, `use_card_l1_workshop_reader`): halve their contrast |
+
+**In-use set** (set dressing, no model change, no review)
+
+| # | Change |
+| --- | --- |
+| 1 | Crowbar: bar level at lock height (1.0 m), square to the gap, swung 30 degrees off the leaf in plan; camera level with the lock at 1.0 to 1.2 m; lever handle, cylinder and reader B in frame; the 8 mm sprung gap against a lit frame edge |
+| 2 | Lock pick: keep the key (0.084), go back to round 1's framing (pick and cylinder about a third of the frame height) |
+
+### Batch-level points
+
+| Point | Round 2 | Seen in |
+| --- | --- | --- |
+| Round 1 #1, tone | Answered for the hard tools: chipped paint, ground faces, swarf, a scratched card. The bags show no use | `SM_Tool_Drill_Mag_A_detail_base`, `SM_Tool_KeyCard_L1_detail` |
+| Round 1 #2, value | Answered: drill housing mid grey, webbing charcoal, lining lighter; the dark classes now span luma 46 to 98 | `loadout_layout`, `metrics.json` |
+| Round 1 #3, maker marks | Holds: none | all `_detail` views |
+| Round 1 #5, #6, #7 | Answered: cutter clear of the folded bag; LOD1 and LOD2 for crowbar, drill, three bags and the level 1 card; `integration` and the lid note agree | `loadout_layout`, `metrics.json` |
+| Material rulings | Followed: `Tool_Steel` and `Card_Print_Ink` merged, `Tool_Steel_Dark` dielectric, `Led_Phosphor` under Emissive, weave and rib normals added. `Rubber_Grip` texture overdone (S1). New `Fabric_Ballistic` `#2C2E32` (luma 46) and `Fabric_Lining` `#4E535A` (luma 82): accepted | `metrics.json` `materials_added` |
+| New: wear in Unity | The wear is a vertex colour mask (`Wear`: R chips, G polish, B dust). URP Lit does not read vertex colours. **Tech ticket**: one wear shader graph or baked mask textures; until then the tools import unworn, and what these renders show is not what the game shows | `metrics.json` `integration` |
+| New: viewmodel | The proposed viewmodel camera (0.32 m, 52 degrees) does not frame the crowbar or any bag (`framing.inside` false). The design ticket of round 1 stays open | `_vm` of crowbar and bags |
+
+### Numbers
+
+| Check | Result |
+| --- | --- |
+| 3 percent rule | Holds on every referenced dimension (pick 0.635 mm, BOK 0.838 x 2.54, bar 600 and 16 mm, mass +2.4 percent, base 195 x 70, stroke 135, DIN 338 bits, cutter 65 to 300 and the 180 mm hole, ID-1 cards, torch). Bag 711 x 412 x 402 against 711 x 406 x 406 (+1.4, -0.9 percent); 90.7 L holds the 79.5 L take |
+| Estimates changed | Pick case 94 x 174 x 30 (was 86 x 160 x 24): thick for a pick case, see lock pick #3. Folded bag 284 x 112 x 391 (was 275 x 94 x 360): follows the fold in thirds, accepted |
+| Triangles | All within 8 k: drill 7544, torch 7228, full bag 7060, pick set 6960, open bag 6844, bits 6442, cutter 6202, crowbar 5404, card L2 3404, card L1 3246, folded bag 2996 |
+| LODs | 50 and 25 percent on the six models over 0.3 m. Cutter (0.24 m), pick case, bits, card L2 and torch: one LOD, as ART_BIBLE 7 |
+| Mesh faults | 0 open edges, 0 zero-area faces, 0 faces under 0.01 mm2 on all 11 |
+| FBX | Nested hierarchy, round trip 0.0 mm on all 11 (the builder's own Blender re-import); 23 files in `Art/Export/Batch08_ToolsGear/` |
+
+### How the batch ends (no further rework round)
+
+| Group | Models | Next step |
+| --- | --- | --- |
+| Ready | Torch, key cards L1 and L2, drill, bit case | To the Unity package, with the notes above |
+| Small fixes | Crowbar, lock pick set, glass cutter; S1 to S4; two in-use shots | The builder works the lists, re-renders the named views and writes the measured numbers to `metrics.json`; the integrator shows Jayme those views. No reviewer round |
+| Rebuild | Bag folded, open, full | A new build as its own batch, with its own review. Until then the three bags are `in-repo placeholder` (ART_BIBLE pillar 5), usable from 1.5 m, not final |
+
+### Could not judge
+
+| Item | Why |
+| --- | --- |
+| FBX import, axes, slot mapping, the nested hierarchy in Unity | Nothing imported into Unity |
+| Wear in the game | No shader reads the vertex colour mask yet |
+| Final look of the 15 material classes in Unity | No Unity materials yet; the review materials are the reference |
+| Crowbar edge and tip thickness | Estimated from the pictures; `metrics.json` carries no such number |
+| Inside of the open bag (slivers, lining) | `SM_Gear_Bag_Open_detail` is a dark gradient |
+| The five box corners in the full bag | Not visible; whether they exist in the mesh is not in `metrics.json` |
+| LOD1 and LOD2 meshes | Triangle counts only, no image |
+| Viewmodel read of the crowbar and the bags | `_vm` crops them |
+| Wear under the night key | The in-use shots are too dark to show it |
