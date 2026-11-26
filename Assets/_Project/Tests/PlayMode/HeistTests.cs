@@ -101,6 +101,10 @@ namespace DryRun.Tests
 
             Assert.AreEqual(HeistState.Phase.Alarm, heist.Current);
             Assert.AreEqual("A camera saw you.", heist.AlarmReason);
+            Assert.AreEqual(AlarmKind.Silent, heist.Kind, "Remotely monitored CCTV: a silent alarm (GDD 13.2)");
+            Assert.IsTrue(heist.AlarmSource.HasValue);
+            Assert.Less(Vector3.Distance(heist.AlarmSource.Value, camera.head.position), 0.01f, "The source is the camera head");
+            Assert.IsFalse(heist.LockdownEngaged, "A silent alarm never locks down");
             Assert.GreaterOrEqual(camera.Meter, 0.99f);
             foreach (string name in new[] { "Camera Corridor", "Camera Strong Room" })
                 Assert.AreEqual(0f, Camera(name).Meter, name + " saw a player it has no line to");
@@ -150,7 +154,7 @@ namespace DryRun.Tests
             // Take the wall away and the same position is seen.
             Vector3 chest = hidden + Vector3.up * 0.95f;
             int removed = 0;
-            while (Physics.Linecast(camera.head.position, chest, out RaycastHit hit, Sight.Mask, QueryTriggerInteraction.Ignore))
+            while (Physics.Linecast(camera.head.position, chest, out RaycastHit hit, Sight.WatcherMask, QueryTriggerInteraction.Ignore))
             {
                 Assert.Less(removed, 4, "Too many obstacles in the way");
                 hit.collider.enabled = false;
