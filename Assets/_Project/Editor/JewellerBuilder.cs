@@ -199,6 +199,7 @@ namespace DryRun.EditorTools
             player.GetComponentInChildren<Camera>().backgroundColor = NightSky;
 
             NavMeshData navMesh = BakeNavMesh(level, doors, traversals, loot, security, pickups, day, player.transform);
+            LevelFingerprint.Record(level, navMesh, problems);
             CheckReachability(navMesh, roomVolumes, route, problems);
             List<EncounterAudit.Doorway> doorways = Doorways(rooms, openings, storeys);
             AddRoomGraph(level, doorways);

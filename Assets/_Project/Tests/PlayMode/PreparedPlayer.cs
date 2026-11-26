@@ -106,6 +106,29 @@ namespace DryRun.Tests
 
         IEnumerator Wait(float seconds) => Until(Now + seconds);
 
+        // What an act at a stop (a door, a pick-up) takes on top of the hold a hop plans for it, by stance: the settle of
+        // StepTo and the swing of a leaf. It starts from StepTo's own settle (0.3 s standing up again, 0.04 s staying
+        // down) and grows with every hop he times against its plan, so later hops plan from what he measured.
+        readonly float[] actExtra = { 0.06f, 0.4f };   // [0] at a crouch, [1] on foot
+
+        // How far the execution of a hop may drift from its plan (a frame of reaction, a step of steering) with the
+        // camera still not filling: every candidate start is also checked this much early and this much late.
+        // At its plan a hop keeps the meter under half; that much early or late, under JitterPeak (0.3 short of the alarm).
+        const float HopJitter = 0.2f, JitterPeak = 0.7f;
+        static readonly float[] Shifts = { 0f, -HopJitter, HopJitter };
+
+        // The stops of a hop as he plans them: each act held for as long as he has measured acts to take.
+        List<Stop> Padded(IEnumerable<Stop> stops, bool crouching) =>
+            stops.Select(s => s.act != null ? new Stop(s.at, s.hold + actExtra[crouching ? 0 : 1], s.act) : s).ToList();
+
+        // How long a hop takes him without any wait, by the plan: the NavMesh path at his pace and the measured acts.
+        float HopTime(Vector3 from, IList<Stop> stops, bool crouching)
+        {
+            float speed = (crouching ? Bot.Player.crouchSpeed : Bot.Player.walkSpeed) * Inventory.Of(Bot.Player).SpeedMultiplier;
+            Peak(null, from, Padded(stops, crouching), speed, crouching, 0f, out float duration);
+            return duration;
+        }
+
         // The last few centimetres at a crouch, where a slot of a view is narrow.
         IEnumerator StepTo(Vector3 point, bool stayCrouched = false)
         {
@@ -293,10 +316,14 @@ namespace DryRun.Tests
             hopTrace.Add(new Vector4(p.x, p.z, Now, Senses.Awareness));
         }
 
-        float Peak(CameraModel camera, Vector3 from, IList<Stop> stops, float speed, bool crouching, float start, out float duration)
+        // meter0: the HUD meter when he plans (a camera that saw him a moment ago has not let go yet). shift: the camera's
+        // clock against his, for the jitter check. peakFrom: a meter still falling from before he sets off is not a peak
+        // of this hop; a rise while he waits is. Without a camera it only times the hop.
+        float Peak(CameraModel camera, Vector3 from, IList<Stop> stops, float speed, bool crouching, float start, out float duration,
+            float meter0 = 0f, float shift = 0f, float peakFrom = float.NegativeInfinity)
         {
             var path = new NavMeshPath();
-            float t = start, meter = 0f, peak = 0f;
+            float t = start, meter = meter0, peak = 0f;
             const float dt = 0.04f;
             Vector3 here = from;
             foreach (Stop stop in stops)
@@ -319,14 +346,16 @@ namespace DryRun.Tests
                 for (int h = 0; h < holdSteps; h++) points.Add(corners[corners.Count - 1]);
                 foreach (Vector3 p in points)
                 {
-                    if (camera.Sees(p, crouching, t, out float distance))
+                    bool seen = false;
+                    if (camera != null && camera.Sees(p, crouching, t + shift, out float distance))
                     {
+                        seen = true;
                         float seconds = Mathf.Lerp(0.4f, 2.5f, Mathf.InverseLerp(2f, camera.Range, distance)) * (crouching ? 1.6f : 1f);
                         meter = Mathf.Min(1f, meter + dt / seconds);
                     }
                     else meter = Mathf.Max(0f, meter - 0.5f * dt);
 
-                    peak = Mathf.Max(peak, meter);
+                    if (seen || t >= peakFrom) peak = Mathf.Max(peak, meter);
                     if (trace != null) trace.Add(new Vector4(p.x, p.z, t, meter));
                     t += dt;
                 }
@@ -346,44 +375,27 @@ namespace DryRun.Tests
             var models = cameras.Select(Cam).ToList();
             string camera = string.Join(" and ", cameras);
             Vector3 from = Bot.Player.transform.position;
-            float start = -1f, peak = 1f, duration = 0f;
-            bool stance = crouching;
-            float[] bestPeak = { 9f, 9f };
-            for (float s = Now; s + 0.5f < latest && start < 0f; s += 0.1f)
+            float meter0 = Senses.Awareness;
+            HopPlan plan = PlanHop(models, from, stops, Now, latest, meter0, Senses.Load);
+            if (!plan.Ok)
             {
-                foreach (bool crouch in new[] { false, true })
-                {
-                    float speed = (crouch ? Bot.Player.crouchSpeed : Bot.Player.walkSpeed) * Inventory.Of(Bot.Player).SpeedMultiplier;
-                    float p = 0f, d = 0f;
-                    // The wait at the start counts too: standing where he is from now until he sets off.
-                    var withWait = new List<Stop> { new Stop(from, s - Now) };
-                    withWait.AddRange(stops);
-                    foreach (CameraModel model in models) p = Mathf.Max(p, Peak(model, from, withWait, speed, crouch, Now, out d));
-                    d -= s - Now;
-                    if (p < bestPeak[crouch ? 0 : 1]) bestPeak[crouch ? 0 : 1] = p;
-                    if (p >= 0.5f || s + d > latest) continue;
-                    if (!crouch && !OutOfEarshot(from, stops, s, d, 3.5f + 1.5f * Senses.Load)) continue;
-                    if (start >= 0f && s + d >= start + duration) continue;
-                    start = s;
-                    peak = p;
-                    duration = d;
-                    stance = crouch;
-                }
-            }
-
-            if (start < 0f)
-            {
-                Abort($"{label}: no gap in the sweep of {camera} before t={F(latest)} (lowest expected meter: crouched {F(bestPeak[0])}, on foot {F(bestPeak[1])})");
+                Abort($"{label}: no gap in the sweep of {camera} before t={F(latest)} (lowest expected meter: crouched {F(plan.BestCrouched)}, on foot {F(plan.BestOnFoot)})");
                 yield break;
             }
 
-            Window($"{label}: past {camera} {(stance ? "at a crouch" : "on foot")}, waited {F(start - Now)} s, hop {F(duration)} s, expected meter peak {F(peak)}, {F(latest - start - duration)} s to spare");
+            float start = plan.Start, peak = plan.Peak, peakJitter = plan.PeakJitter, duration = plan.Duration;
+            bool stance = plan.Crouch;
+            Window($"{label}: past {camera} {(stance ? "at a crouch" : "on foot")}, waited {F(start - Now)} s, hop {F(duration)} s, expected meter peak {F(peak)}, {F(peakJitter)} {F(HopJitter)} s early or late (HUD meter {F(meter0)} when planned), {F(latest - start - duration)} s to spare");
             trace = new List<Vector4>();
             foreach (CameraModel model in models)
             {
                 float speedUsed = (stance ? Bot.Player.crouchSpeed : Bot.Player.walkSpeed) * Inventory.Of(Bot.Player).SpeedMultiplier;
-                Peak(model, from, stops, speedUsed, stance, start, out _);
+                var planned = new List<Stop> { new Stop(from, start - Now) };
+                planned.AddRange(Padded(stops, stance));
+                Peak(model, from, planned, speedUsed, stance, Now, out _, meter0);
             }
+
+            trace = trace.Where(r => r.z >= start).ToList();
 
             List<Vector4> predicted = trace;
             trace = null;
@@ -418,6 +430,78 @@ namespace DryRun.Tests
             }
 
             Note($"{label}: HUD meter peaked at {F(top.w)} at t={F(top.z)} at ({F(top.x)}, {F(top.y)}); the plan had him at ({F(then.x)}, {F(then.y)}) with {F(then.w)} then; took {F(Now - start)} s against {F(duration)} s planned");
+
+            // He times his own acts: what the hop took over or under its plan is shared out over its acts, for the next plans.
+            int acts = stops.Count(x => x.act != null);
+            float overrun = Now - start - duration;
+            if (acts > 0 && Mathf.Abs(overrun) > 0.02f)
+            {
+                int k = stance ? 0 : 1;
+                actExtra[k] = Mathf.Max(0.02f, actExtra[k] + overrun / acts);
+                Note($"{label}: {F(overrun)} s against the plan in {acts} act(s); an act {(stance ? "at a crouch" : "on foot")} is now planned {F(actExtra[k])} s over its hold");
+            }
+        }
+
+        sealed class HopPlan
+        {
+            public float Start = -1f, Duration, Peak = 1f, PeakJitter = 1f, BestCrouched = 9f, BestOnFoot = 9f;
+            public bool Crouch;
+            public bool Ok => Start >= 0f;
+            public float End => Start + Duration;
+        }
+
+        // The first hop from `from` that sets off at `earliest` or later (he stands there until then): by the plan every
+        // camera's meter stays under half, HopJitter early or late under JitterPeak; it is over by `latest`; on foot its
+        // footsteps stay out of the guard's earshot (at a crouch it is silent). Of the two stances, the one over first.
+        // meter0 is the HUD meter at `earliest`; speedScale slows his pace for a load he does not carry yet.
+        HopPlan PlanHop(List<CameraModel> models, Vector3 from, IList<Stop> stops, float earliest, float latest, float meter0, float load,
+            float speedScale = 1f)
+        {
+            var plan = new HopPlan();
+            for (float s = earliest; s + 0.5f < latest && !plan.Ok; s += 0.1f)
+            {
+                foreach (bool crouch in new[] { false, true })
+                {
+                    float speed = (crouch ? Bot.Player.crouchSpeed : Bot.Player.walkSpeed) * Inventory.Of(Bot.Player).SpeedMultiplier * speedScale;
+                    float p = 0f, pj = 0f, d = 0f;
+                    // The wait at the start counts too: standing where he is until he sets off.
+                    var withWait = new List<Stop> { new Stop(from, s - earliest) };
+                    withWait.AddRange(Padded(stops, crouch));
+                    foreach (CameraModel model in models)
+                    foreach (float shift in Shifts)
+                    {
+                        float m = Peak(model, from, withWait, speed, crouch, earliest, out float timed, meter0, shift, s);
+                        if (shift == 0f)
+                        {
+                            p = Mathf.Max(p, m);
+                            d = timed;
+                        }
+                        else pj = Mathf.Max(pj, m);
+                    }
+
+                    d -= s - earliest;
+                    if (crouch) plan.BestCrouched = Mathf.Min(plan.BestCrouched, p);
+                    else plan.BestOnFoot = Mathf.Min(plan.BestOnFoot, p);
+                    if (p >= 0.5f || pj >= JitterPeak || s + d > latest) continue;
+                    if (!crouch && !OutOfEarshot(from, stops, s, d, 3.5f + 1.5f * load)) continue;
+                    if (plan.Ok && s + d >= plan.End) continue;
+                    plan.Start = s;
+                    plan.Duration = d;
+                    plan.Peak = p;
+                    plan.PeakJitter = pj;
+                    plan.Crouch = crouch;
+                }
+            }
+
+            return plan;
+        }
+
+        // When the model has the guard out of earshot of a door (GDD 5: 3 m), from `from` on; what Quiet waits for.
+        float QuietAt(float from, Vector3 doorway, float radius = 3f)
+        {
+            float t = from;
+            while (Vector3.Distance(Patrol.PositionAt(t), doorway) < radius + 1f && t - from < 30f) t += 0.02f;
+            return t;
         }
 
         // Footsteps of `radius` along the hop stay out of the guard's earshot, by the model of his round.
@@ -664,6 +748,14 @@ namespace DryRun.Tests
             return -1;
         }
 
+        // The cash box leg: how many laps ahead he plans it, the time its plan must leave over before he comes back up the
+        // corridor, the slack each estimate of the plan ahead gets, and the time to open a door at a crouch.
+        const int LapsAhead = 6;
+        const float FinalSpare = 1f, PlanTolerance = 0.3f, DoorTime = 0.3f;
+
+        // The walk from the workshop door through the stockroom door, timed the first time he makes it.
+        float workshopCrossing = 3f;
+
         public IEnumerator Night()
         {
             Attach();
@@ -830,10 +922,12 @@ namespace DryRun.Tests
             yield return Shut(workshop);
             Crouch = false;
             yield return Quiet(stockroom.DoorwayCenter, "the stockroom door");
+            float crossFrom = Now;
             yield return Bot.WalkTo(new Vector3(8.35f, 0f, 9.0f));
             yield return Open(stockroom);
             yield return Bot.WalkTo(new Vector3(8.35f, 0f, 10.1f));
             yield return Shut(stockroom);
+            workshopCrossing = Now - crossFrom;
             Window($"secure wing: in the stockroom {F(floorUntil + 1.2f - Now)} s before the guard comes back up the corridor");
 
             // 6. The stockroom shelf, then the strong room under its camera.
@@ -879,33 +973,90 @@ namespace DryRun.Tests
             //    piece (the shop floor). The cash box while he is on the shop floor, out by the back door; the window
             //    piece from the street through the front door once he has gone back up the corridor; then the van.
             Leg("night: the stockroom to the workshop door while he walks down to the shop floor");
-            float leaveStock = Patrol.Next(Now, officeOut + 0.5f);
-            Window($"stockroom: waiting {F(leaveStock - Now)} s for the guard to leave his office");
+            Vector3 workshopStand = new Vector3(6.3f, 0f, 8.3f);
+            Stop[] toCashBox =
+            {
+                new Stop(new Vector3(4.4f, 0f, 8.75f), 0.15f, () => Shut(workshop)),
+                new Stop(new Vector3(4.0f, 0f, 11.35f), 0.25f, () => Open(office)),
+                new Stop(new Vector3(2.0f, 0f, 11.3f), 0.15f, () => Take("cash box")),
+            };
+            Stop[] toBackDoor =
+            {
+                new Stop(new Vector3(4.2f, 0f, 11.5f), 0.15f, () => Shut(office)),
+                new Stop(new Vector3(4.4f, 0f, 13.35f), 0.25f, () => Open(back)),
+                new Stop(new Vector3(4.4f, 0f, 15.1f), 0.15f, () => Shut(back)),
+            };
+
+            // The cash box and the back door go in one stay of his on the shop floor: from just after he passes the staff
+            // door going down (floorOpen) to just before he comes back up (floorClose), past the corridor camera twice.
+            // Where the camera's gaps fall in that stay moves from lap to lap (a 9 s sweep against his lap), so he plans
+            // the coming laps from his two models and takes the first in which both hops fit with FinalSpare left over,
+            // waiting for it in the stockroom, which is not on the round. Planned for one lap only, the leg had 0.2 s to
+            // spare on some laps and none on others: a rebuild that moved the lap by two frames turned it red.
+            float floorOpen = staffInto + 0.3f, floorClose = staffOut - 1.2f;
+            float floorSpan = Patrol.Span(floorOpen, floorClose);
+            var corridorModels = new List<CameraModel> { Cam(Corridor) };
+            int chosen = -1;
+            float bestSpare = float.NegativeInfinity, leaveStock = 0f;
+            string lapPlans = "";
+            for (int k = 0; k < LapsAhead && chosen < 0; k++)
+            {
+                float leave = Patrol.Next(Now, officeOut + 0.5f) + k * Patrol.Lap;
+                float arrive = QuietAt(leave, stockroom.DoorwayCenter) + workshopCrossing + PlanTolerance;
+                float goAt = Patrol.Since(arrive, floorOpen) < floorSpan ? arrive : Patrol.Next(arrive, floorOpen);
+                float until = Patrol.Next(goAt, staffOut) - 1.2f;
+                float earliest = QuietAt(goAt, workshop.DoorwayCenter) + DoorTime + PlanTolerance;
+                HopPlan first = PlanHop(corridorModels, workshopStand, toCashBox, earliest, until, 0f, Senses.Load);
+                HopPlan second = first.Ok ? PlanHop(corridorModels, toCashBox[toCashBox.Length - 1].at, toBackDoor, first.End + PlanTolerance, until, 0f, Senses.Load + 0.25f, 0.95f) : null;
+                float spare = second != null && second.Ok ? until - second.End : float.NegativeInfinity;
+                lapPlans += $" | lap {k}: out at t={F(leave)}, {(spare > float.NegativeInfinity ? F(spare) + " s to spare" : first.Ok ? "no gap for the back door" : "no gap for the cash box")}";
+                if (spare > bestSpare)
+                {
+                    bestSpare = spare;
+                    leaveStock = leave;
+                }
+
+                if (spare >= FinalSpare) chosen = k;
+            }
+
+            Window($"stockroom: the cash box leg planned over {LapsAhead} laps{lapPlans}");
+            if (bestSpare < 0f)
+            {
+                Abort($"no lap in the next {LapsAhead} leaves time for the cash box and the back door in his stay on the shop floor");
+                yield break;
+            }
+
+            Window($"stockroom: waiting {F(leaveStock - Now)} s ({(chosen >= 0 ? "lap " + chosen : "the best lap, under " + F(FinalSpare) + " s")}), {F(bestSpare)} s to spare by the plan");
             yield return Until(leaveStock);
             yield return Quiet(stockroom.DoorwayCenter, "the stockroom door");
             Crouch = false;
             yield return Open(stockroom);
             yield return Bot.WalkTo(new Vector3(8.35f, 0f, 9.0f));
             yield return Shut(stockroom);
-            yield return Bot.WalkTo(new Vector3(6.3f, 0f, 8.3f));
-            float go = Patrol.Next(Now, staffInto + 0.3f);
-            Window($"workshop: waiting {F(go - Now)} s for the guard to pass the staff door to the shop floor");
+            yield return Bot.WalkTo(workshopStand);
+
+            // At the workshop door any moment of his stay on the floor will do that still leaves the two hops their time.
+            float need = HopTime(Bot.Player.transform.position, toCashBox, true) + HopTime(toCashBox[toCashBox.Length - 1].at, toBackDoor, true);
+            float into = Patrol.Since(Now, floorOpen);
+            float go = into <= floorSpan - need ? Now : Patrol.Next(Now, floorOpen);
+            float guardInWorkshop = Patrol.Next(Now, workshopInto);
+            Window($"workshop: the shop floor is clear for {F(floorSpan)} s of the lap, the cash box and the back door take {F(need)} s of it without a wait; {F(into)} s into it now, going at t={F(go)} ({F(go - Now)} s from now)");
+            if (go >= guardInWorkshop - 2f)
+            {
+                Abort($"missed the shop floor window by {F(into - (floorSpan - need))} s: the next one comes after he walks into the workshop at t={F(guardInWorkshop)}");
+                yield break;
+            }
+
             yield return Until(go);
             floorUntil = Patrol.Next(Now, staffOut) - 1.2f;
             yield return Quiet(workshop.DoorwayCenter, "the workshop door");
             yield return Open(workshop);
             Leg("night: the cash box, out by the back door");
-            yield return Hop("workshop to the office", corridorCamera, true, floorUntil,
-                new Stop(new Vector3(4.4f, 0f, 8.75f), 0.15f, () => Shut(workshop)),
-                new Stop(new Vector3(4.0f, 0f, 11.35f), 0.25f, () => Open(office)),
-                new Stop(new Vector3(2.0f, 0f, 11.3f), 0.15f, () => Take("cash box")));
+            yield return Hop("workshop to the office", corridorCamera, true, floorUntil, toCashBox);
             if (Aborted != null) yield break;
             float missedAt = Patrol.Next(Now, officeInto);
             Window($"cash box: taken at t={F(Now)}; he would miss it at t={F(missedAt)}");
-            yield return Hop("office to the back door", corridorCamera, true, floorUntil,
-                new Stop(new Vector3(4.2f, 0f, 11.5f), 0.15f, () => Shut(office)),
-                new Stop(new Vector3(4.4f, 0f, 13.35f), 0.25f, () => Open(back)),
-                new Stop(new Vector3(4.4f, 0f, 15.1f), 0.15f, () => Shut(back)));
+            yield return Hop("office to the back door", corridorCamera, true, floorUntil, toBackDoor);
             if (Aborted != null) yield break;
 
             Leg("night: round to the front door, the window piece");

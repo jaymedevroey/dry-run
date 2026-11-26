@@ -13,6 +13,9 @@ namespace DryRun.Level
     }
 
     // A hinged leaf. Closed it is solid; open it turns into a trigger so it never blocks movement.
+    // Runs after everyone who opens or waits on a door (the player, the guard, civilians, police): left to the engine,
+    // the order follows the scene's random file ids and a rebuild of the level shifts the guard's lap by frames.
+    [DefaultExecutionOrder(50)]
     public sealed class Door : MonoBehaviour, IHoldInteractable
     {
         public Transform pivot;
