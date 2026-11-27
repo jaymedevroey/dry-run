@@ -130,3 +130,79 @@ def clear_frame(point, normal, up=(0, 0, 1)):
     x = u.cross(nz).normalized()
     y = nz.cross(x)
     return S.frame(point, x, y)
+
+
+def boolean_many(m, build_solid, cutters, weld=2e-5):
+    """S.boolean with several cutters applied one after another (each a builder of a closed solid in the identity
+    frame); faces cut by a cutter take its slot. The result is added to m in its current frame."""
+    import bmesh
+    import bpy
+    a = geo.Model("tmp_bool_a")
+    build_solid(a)
+
+    def to_obj(model, tag):
+        me = bpy.data.meshes.new(tag)
+        model.bm.to_mesh(me)
+        for s in model.slots:
+            mat = bpy.data.materials.get("__slot__" + s) or bpy.data.materials.new("__slot__" + s)
+            me.materials.append(mat)
+        ob = bpy.data.objects.new(tag, me)
+        bpy.context.scene.collection.objects.link(ob)
+        return ob
+
+    oa = to_obj(a, "tmpA")
+    for i, cut in enumerate(cutters):
+        b = geo.Model(f"tmp_bool_b{i}")
+        cut(b)
+        ob = to_obj(b, f"tmpB{i}")
+        mod = oa.modifiers.new("Bool", "BOOLEAN")
+        mod.operation = "DIFFERENCE"
+        mod.object = ob
+        mod.solver = "EXACT"
+        try:
+            mod.material_mode = "TRANSFER"
+        except Exception:
+            pass
+        with bpy.context.temp_override(object=oa, active_object=oa, selected_objects=[oa]):
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+        me = ob.data
+        bpy.data.objects.remove(ob, do_unlink=True)
+        bpy.data.meshes.remove(me)
+        b.bm.free()
+    names = [mt.name[len("__slot__"):] for mt in oa.data.materials]
+    bm2 = bmesh.new()
+    bm2.from_mesh(oa.data)
+    bmesh.ops.remove_doubles(bm2, verts=list(bm2.verts), dist=2e-6)
+    bmesh.ops.dissolve_degenerate(bm2, edges=list(bm2.edges), dist=weld)
+    bm2.verts.ensure_lookup_table()
+    bm2.verts.index_update()
+    M = m.stack[-1]
+    vmap = [m._vert(M @ v.co, True) for v in bm2.verts]
+    for f in bm2.faces:
+        try:
+            nf = m.bm.faces.new([vmap[v.index] for v in f.verts])
+        except ValueError:
+            continue
+        nf.material_index = m.slot(names[f.material_index] if f.material_index < len(names) else names[0])
+    bm2.free()
+    me = oa.data
+    bpy.data.objects.remove(oa, do_unlink=True)
+    bpy.data.meshes.remove(me)
+    a.bm.free()
+    m.parts += 1
+
+
+def grid_cuts(part, xs=(), ys=(), zs=()):
+    """Cut a part's mesh with axis planes given in tool coordinates (bmesh bisect, nothing removed): the vertices the
+    'Wear' vertex colour needs where a big flat face carries a local wear pattern (hands round a dial, a scuffed base)."""
+    import bmesh
+    inv = part.root_matrix.inverted()
+    for axis, vals in ((0, xs), (1, ys), (2, zs)):
+        for v in vals:
+            co = Vector((0.0, 0.0, 0.0))
+            co[axis] = v
+            no = Vector((0.0, 0.0, 0.0))
+            no[axis] = 1.0
+            geom = list(part.bm.verts) + list(part.bm.edges) + list(part.bm.faces)
+            bmesh.ops.bisect_plane(part.bm, geom=geom, dist=1e-7, plane_co=inv @ co,
+                                   plane_no=(inv.to_3x3() @ no).normalized())

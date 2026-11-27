@@ -108,10 +108,10 @@ def safe():
                   motion=dict(kind="slide", axis=(1, 0, 0), travel_m=[-BOLT_TRAVEL, 0.0],
                               note="four 28 mm round bolts on the lock edge; 0 thrown (as exported, locked), -0.030 "
                                    "withdrawn by the handle"))
-    top = t.part("Bolts_Top", parent=door, loc=(0.0, BOLT_Y - HINGE.y, DR_Z1),
+    top = t.part("Bolts_Top", parent=door, loc=(-HINGE.x, BOLT_Y - HINGE.y, DR_Z1),
                  motion=dict(kind="slide", axis=(0, 0, 1), travel_m=[-BOLT_TRAVEL, 0.0],
                              note="two bolts up into the head; 0 thrown, -0.030 withdrawn"))
-    bot = t.part("Bolts_Bottom", parent=door, loc=(0.0, BOLT_Y - HINGE.y, DR_Z0),
+    bot = t.part("Bolts_Bottom", parent=door, loc=(-HINGE.x, BOLT_Y - HINGE.y, DR_Z0),
                  motion=dict(kind="slide", axis=(0, 0, -1), travel_m=[-BOLT_TRAVEL, 0.0],
                              note="two bolts down into the sill; 0 thrown, -0.030 withdrawn"))
 
@@ -124,6 +124,10 @@ def safe():
     _dial(dial)
     _handle(handle)
     _bolts(side, top, bot)
+    # vertices for the wear mask on the big flat faces: a coarse grid round the dial and the handle, bands at the base
+    K.grid_cuts(face, zs=(0.22,))
+    K.grid_cuts(face_d, xs=(HOLE.x - 0.037, HOLE.x + 0.037), zs=(0.22, HOLE.z - MOUNT_DROP - 0.10))
+    K.grid_cuts(body, zs=(0.15, 0.28))
 
     # ---- empties
     mount = HOLE - Vector((0.0, 0.0, MOUNT_DROP))
@@ -145,39 +149,57 @@ def safe():
     def wear(part, p, n, conv):
         r = g = b = 0.0
         w = 0.0
+        dd = (Vector((p.x, p.z)) - Vector((DIAL.x, DIAL.z))).length
+        dh = (Vector((p.x, p.z)) - Vector((HANDLE.x, HANDLE.z))).length
+        on_face = p.y < YF + 0.001
+        if part == "Door" and abs(p.y - (YF - 0.0003)) < 0.00015 and not (dd < 0.0504):
+            # the hand-wear skins: rubbed through next to the dial ring and the rose, fading out
+            hd = (Vector((p.x, p.z)) - Vector((HANDLE.x + 0.030, HANDLE.z))).length
+            near_dial = dd < 0.12
+            t_ = K.ramp(dd, [(0.0505, 1.0), (0.075, 0.55), (0.11, 0.0)]) if near_dial else K.ramp(hd, [(0.036, 1.0), (0.07, 0.5), (0.115, 0.0)])
+            return (0.85 * t_, 0.7 * t_, 0.0, 0.85 * t_)
         if part in ("Body", "Door", "Door_Face", "Door_Face_Drilled"):
-            r = 0.28 * conv
+            chrome = part == "Door" and on_face and (dd < 0.052 or dh < 0.037)
+            r = (0.12 if chrome else 0.28) * conv
+            if chrome:
+                g = 0.6
             if p.z < 0.28:                                   # mop buckets, trolleys and shoes at the base
                 k = 1.0 - p.z / 0.28
-                r = max(r, (0.55 + 0.45 * conv) * k)
+                r = max(r, (0.45 + 0.5 * conv) * k)
                 if p.z < PLINTH + 0.004:
                     r = max(r, 0.85)
-                    w = 0.35 * conv
+                    w = 0.6 + 0.3 * conv
+                w = max(w, 0.75 * k * k)
             if n.z > 0.85 and p.z > H - 0.003:              # dust on top, thicker towards the back
-                b = 0.55 + 0.30 * min(1.0, max(0.0, (p.y + 0.3) / 0.6))
+                b = 0.30 + 0.25 * min(1.0, max(0.0, (p.y + 0.3) / 0.6))
             if part.startswith("Door_Face") and n.y < -0.8:
-                dd = (Vector((p.x, p.z)) - Vector((DIAL.x, DIAL.z))).length
-                dh = (Vector((p.x, p.z)) - Vector((HANDLE.x + 0.04, HANDLE.z))).length
                 # a ring of rubbed paint and key-bunch scratches round the dial and the handle; polish where hands rest
-                ring = K.ramp(dd, [(0.050, 0.0), (0.058, 0.85), (0.085, 0.55), (0.125, 0.0)])
-                hand = K.ramp(dh, [(0.035, 0.0), (0.045, 0.8), (0.090, 0.45), (0.150, 0.0)])
-                below = K.ramp(DIAL.z - p.z, [(0.03, 0.0), (0.06, 0.5), (0.16, 0.0)]) * K.ramp(abs(p.x - 0.0), [(0.04, 1.0), (0.09, 0.0)])
+                ring = K.ramp(dd, [(0.050, 0.0), (0.055, 0.85), (0.080, 0.55), (0.120, 0.0)])
+                hand = K.ramp((Vector((p.x, p.z)) - Vector((HANDLE.x + 0.04, HANDLE.z))).length,
+                              [(0.035, 0.0), (0.045, 0.8), (0.090, 0.45), (0.150, 0.0)])
+                below = K.ramp(DIAL.z - p.z, [(0.03, 0.0), (0.06, 0.5), (0.16, 0.0)]) * K.ramp(abs(p.x), [(0.04, 1.0), (0.09, 0.0)])
                 r = max(r, ring, hand, below)
                 g = max(ring, hand) * 0.7
-                w = max(w, ring * 0.45, hand * 0.35)
+                w = max(w, ring * 0.75, hand * 0.65, below * 0.5)
+                if part == "Door_Face_Drilled":
+                    # paint scraped by the magnet base's pole shoes (195 x 70 mm below the drill point)
+                    mz = HOLE.z - MOUNT_DROP
+                    if abs(p.x - HOLE.x) < 0.038 and abs(p.z - mz) < 0.101:
+                        r = max(r, 0.8)
+                        w = max(w, 0.55)
             if part == "Body" and n.y < -0.8 and abs(p.x) > OF_X - 0.004 and abs(p.x) < OF_X + 0.03:
                 r = max(r, 0.5 * conv + 0.25)                # the door rubs the frame's arrises
         elif part == "Dial":
             g = 0.95
-            r = 0.25 * conv
+            r = 0.12 * conv
         elif part == "Handle":
             g = 0.9 * K.zone(p, HANDLE + Vector((0.09, -0.06, 0)), 0.05, 1.0)
-            r = 0.3 * conv
+            r = 0.12 * conv
         elif part.startswith("Bolts"):
-            r = 0.55
-            g = 0.3
+            r = 0.12 * conv
+            g = 0.25
         elif part == "Drill_Damage":
-            r = 0.9
+            r = 0.5 * conv
         return (r, g, b, w)
 
     t.wear = wear
@@ -200,38 +222,29 @@ def _body(p):
 
     # recessed plinth (mop scuffs and chips are on it)
     K.box(p, (-W / 2 + 0.015, YF + 0.015, 0.0), (W / 2 - 0.015, YB - 0.015, PLINTH), PSW, bevel=0.002, skip=("-z",))
-    # back wall, side walls (outer strip), top and floor; reveal faces round the door in the outside paint, the
-    # cavity in the light inside paint
-    K.box(p, (-W / 2, CAV_Y1, PLINTH), (W / 2, YB, H), PSW, bevel=0.004, faces=faces(**{"-y": PSI}))
-    for sx in (-1, 1):
-        x0, x1 = (-W / 2, -OF_X) if sx < 0 else (OF_X, W / 2)
-        K.box(p, (x0, YF, PLINTH), (x1, CAV_Y1, H), PSW, bevel=0.004)
-    K.box(p, (-OF_X, YF, OF_Z1), (OF_X, Y_STEP, H), PSW, bevel=0.003)
-    K.box(p, (-OF_X, Y_STEP, OF_Z1), (OF_X, CAV_Y1, H), PSW, faces=faces(**{"-z": PSI}))
-    K.box(p, (-OF_X, YF, PLINTH), (OF_X, Y_STEP, OF_Z0), PSW, bevel=0.003)
-    K.box(p, (-OF_X, Y_STEP, PLINTH), (OF_X, CAV_Y1, OF_Z0), PSW, faces=faces(**{"+z": PSI}))
-    # rear zone of the rebate (the door's rear body sits in it) and the cavity walls: 28 mm strips each side, with
-    # the bolt keeps (lock side) and the dead-bolt keeps (hinge side) bored into them
-    for sx in (-1, 1):
-        x0, x1 = (-OF_X, -OR_X) if sx < 0 else (OR_X, OF_X)
+    # the shell: one bevelled block with the door rebate, the cavity and the bolt keeps cut out of it (no seams on the
+    # outside); cut faces take the cutter's paint: reveal round the door outside, cavity and rebate inside
+    def shell(m):
+        m.box((-W / 2, YF, PLINTH), (W / 2, YB, H), PSW, bevel=0.004)
 
-        def jamb(m, x0=x0, x1=x1):
-            m.box((x0, Y_STEP, OF_Z0), (x1, CAV_Y1, OF_Z1), PSI, faces={"-y": PSW})
+    def rebate_front(m):
+        m.box((-OF_X, YF - 0.01, OF_Z0), (OF_X, Y_STEP, OF_Z1), PSW)
 
-        def keeps(m, sx=sx):
+    def rebate_rear(m):
+        m.box((-OR_X, Y_STEP - 0.001, OR_Z0), (OR_X, CAV_Y0 + 0.001, OR_Z1), PSI, faces={"-y": PSW})
+
+    def cavity(m):
+        m.box((-CAV_X, CAV_Y0, CAV_Z0), (CAV_X, CAV_Y1, CAV_Z1), PSI)
+
+    def keeps(m):
+        for sx in (-1, 1):
             for z in SIDE_BOLTS_Z:
                 xi = OR_X * sx
-                m.cyl((xi - sx * 0.002, BOLT_Y, z), (xi + sx * 0.034, BOLT_Y, z), BOLT_R + 0.0015, PD, segs=10)
-        S.boolean(p, jamb, keeps)
-    # head and sill of the rear zone, with the top and bottom bolt keeps
-    for z0, z1, zk, sz in ((OR_Z1, OF_Z1, OR_Z1, 1), (OF_Z0, OR_Z0, OR_Z0, -1)):
-        def headsill(m, z0=z0, z1=z1):
-            m.box((-OR_X, Y_STEP, z0), (OR_X, CAV_Y0, z1), PSI, faces={"-y": PSW})
-
-        def keeps(m, zk=zk, sz=sz):
+                m.cyl((xi - sx * 0.002, BOLT_Y, z), (xi + sx * 0.030, BOLT_Y, z), BOLT_R + 0.0015, PD, segs=10)
+        for zk, sz in ((OR_Z1, 1), (OR_Z0, -1)):
             for x in TOPBOT_BOLTS_X:
-                m.cyl((x, BOLT_Y, zk - sz * 0.002), (x, BOLT_Y, zk + sz * 0.034), BOLT_R + 0.0015, PD, segs=10)
-        S.boolean(p, headsill, keeps)
+                m.cyl((x, BOLT_Y, zk - sz * 0.002), (x, BOLT_Y, zk + sz * 0.032), BOLT_R + 0.0015, PD, segs=10)
+    K.boolean_many(p, shell, [rebate_front, rebate_rear, cavity, keeps])
     # shelves: 2 mm sheet folded to a 20 mm front edge, felt on top, four pegs each
     for z in SHELF_Z:
         K.box(p, (-CAV_X + 0.004, CAV_Y0 + 0.012, z - 0.020), (CAV_X - 0.004, CAV_Y1 - 0.006, z), PSI, bevel=0.0015)
@@ -252,7 +265,7 @@ def _body(p):
     # body hinge leaves and lower knuckles (welded to the body's front left)
     for zc in HINGE_Z:
         K.box(p, (-W / 2 + 0.004, HINGE.y - 0.008, zc - 0.070), (HINGE.x - 0.004, YF, zc), PSW, bevel=0.0015)
-        S.lathe(p, S.chamfered_cyl(0.020, zc - 0.075, zc - 0.002, 0.002), PSW, segs=14,
+        S.lathe(p, S.chamfered_cyl(0.020, zc - 0.075, zc - 0.002, 0.002), PSW, segs=12,
                 at=Matrix.Translation((HINGE.x, HINGE.y, 0)))
     p.pop()
 
@@ -276,7 +289,7 @@ def _door(p):
     px, pz = 0.0, cz1 - 0.090
     n_lbl = S.label(p, "EN 1143-1 GRADE III", 0.0095, GV, PD, 0.150, 0.020, 0.0008, resolution=2, width=0.130,
                     at=S.frame((px, DR_Y1 + 0.0031, pz + 0.018), (-1, 0, 0), (0, 0, 1)))
-    n_lbl += S.label(p, "1997", 0.0080, GV, PD, 0.150, 0.022, 0.0008, resolution=2, width=0.040,
+    n_lbl += S.label(p, "1997", 0.0080, GV, PD, 0.150, 0.022, 0.0008, resolution=1, width=0.040,
                      at=S.frame((px, DR_Y1 + 0.0031, pz - 0.003), (-1, 0, 0), (0, 0, 1)))
     print(f"rating plate label triangles {n_lbl}")
     for x in (-0.068, 0.068):
@@ -299,14 +312,45 @@ def _door(p):
     at = K.clear_frame(HANDLE, (0, -1, 0))
     S.lathe(p, [(0.0, 0.0), (0.035, 0.0), (0.035, 0.004), (0.031, 0.009), (0.020, 0.011), (0.0, 0.011)], SS, segs=24,
             at=at)
+    # hand wear: thin skins of the same enamel 0.3 mm proud round the dial ring and the handle rose, their vertices
+    # carrying the rubbed-through ring that decades of hands and key bunches leave (the door's flat plate has too few
+    # vertices for the Wear mask to draw it); see the wear function: 'halo' points
+    for centre, r0, rx, rz, n in ((DIAL, 0.0505, 0.105, 0.115, 24), (HANDLE + Vector((0.030, 0, 0)), 0.0, 0.115, 0.085, 20)):
+        rings = []
+        for k, f in enumerate((0.0, 0.45, 1.0)):
+            ring_ = []
+            for i in range(n):
+                a_ = 2 * math.pi * i / n
+                if r0 > 0:
+                    rr_x = r0 + (rx - r0) * f
+                    rr_z = r0 + (rz - r0) * f
+                else:
+                    rr_x = 0.036 + (rx - 0.036) * f
+                    rr_z = 0.036 + (rz - 0.036) * f
+                ring_.append(p._vert((centre.x + rr_x * math.cos(a_), YF - 0.0003, centre.z + rr_z * math.sin(a_)), True))
+            rings.append(ring_)
+        sl = p.slot(PSW)
+        # (face corners ordered so every normal points out of the sliver: front -y, back +y, rims radial)
+        for ra, rb in zip(rings, rings[1:]):
+            for i in range(n):
+                j = (i + 1) % n
+                p.bm.faces.new((ra[i], rb[i], rb[j], ra[j])).material_index = sl
+        inv = p.stack[-1].inverted()
+        back = [[p._vert(tuple(Vector((q.x, YF, q.z))), True) for q in (inv @ v.co for v in ring_)] for ring_ in (rings[0], rings[-1])]
+        b0, b1, r0_, rl = back[0], back[1], rings[0], rings[-1]
+        for i in range(n):
+            j = (i + 1) % n
+            p.bm.faces.new((b0[i], r0_[i], r0_[j], b0[j])).material_index = sl
+            p.bm.faces.new((rl[i], b1[i], b1[j], rl[j])).material_index = sl
+            p.bm.faces.new((b1[i], b0[i], b0[j], b1[j])).material_index = sl
     # hinge-side dead bolts: welded, rear-engaging, 20 mm proud of the rear body's edge
     for z in SIDE_BOLTS_Z:
-        S.lathe(p, S.chamfered_cyl(BOLT_R, -0.004, 0.020, 0.0025), SS, segs=10,
+        S.lathe(p, S.chamfered_cyl(BOLT_R, -0.004, 0.020, 0.0025), SS, segs=8,
                 at=S.axis_frame((-DR_X, BOLT_Y, z), (-DR_X - 1.0, BOLT_Y, z)))
     # door hinge leaves and upper knuckles, pin caps
     for zc in HINGE_Z:
         K.box(p, (HINGE.x + 0.004, HINGE.y - 0.008, zc + 0.002), (-DF_X + 0.030, YF, zc + 0.072), PSW, bevel=0.0015)
-        S.lathe(p, S.chamfered_cyl(0.020, zc + 0.002, zc + 0.075, 0.002), PSW, segs=14,
+        S.lathe(p, S.chamfered_cyl(0.020, zc + 0.002, zc + 0.075, 0.002), PSW, segs=12,
                 at=Matrix.Translation((HINGE.x, HINGE.y, 0)))
         S.lathe(p, [(0.0, zc + 0.075), (0.012, zc + 0.075), (0.012, zc + 0.080), (0.009, zc + 0.083), (0.0, zc + 0.083)],
                 SS, segs=10, at=Matrix.Translation((HINGE.x, HINGE.y, 0)))
@@ -345,25 +389,20 @@ def _damage(p):
     rng = random.Random(5)
     p.tool_frame()
     hx, hy, hz = HOLE
-    # scraped footprint of the magnet base: a 0.2 mm skin of scuffed paint 195 x 70 below the hole, two pole tracks
-    y = YF - 0.0002
-    z0, z1 = hz - MOUNT_DROP - 0.0975, hz - MOUNT_DROP + 0.0975
-    for x0, x1 in ((hx - 0.035, hx - 0.0015), (hx + 0.0015, hx + 0.035)):
-        K.box(p, (x0, y - 0.0002, z0), (x1, y, z1), PSW)
     # burr ring at the hole mouth
     at = K.clear_frame(Vector((hx, YF, hz)), (0, -1, 0))
     K.lathe_ring(p, HOLE_D / 2, HOLE_D / 2 + 0.0012, 0.0, 0.0006, SS, segs=12, at=at)
     # two swarf curls hanging from the hole
     for k, (a0, drop) in enumerate(((0.6, 0.0), (2.4, 0.012))):
         pts = []
-        for s in range(12):
-            f = s / 11
+        for s in range(10):
+            f = s / 9
             a = a0 + f * 7.0
             r = 0.0046 + 0.009 * f
             pts.append((hx + r * math.cos(a), YF - 0.0015 - 0.016 * f, hz + r * math.sin(a) - 0.010 * f * f - drop * f))
         S.sweep(p, pts, S.rect(0.0019, 0.00028), SS, up=(0, -1, 0))
     # chips clinging round and below the hole
-    for i in range(10):
+    for i in range(5):
         a = math.radians(rng.uniform(190, 350))
         rr = rng.uniform(0.008, 0.038)
         c = Vector((hx + rr * math.cos(a), YF - 0.0005, hz + rr * math.sin(a) - 0.006))
@@ -377,7 +416,7 @@ def _floor_chips(p):
     import random
     rng = random.Random(9)
     p.tool_frame()
-    for i in range(12):
+    for i in range(6):
         c = Vector((HOLE.x + rng.uniform(-0.07, 0.07), YF - rng.uniform(0.01, 0.16), 0.0))
         p.push(Matrix.Translation(c) @ Matrix.Rotation(rng.uniform(0, 6.28), 4, "Z"))
         p.box((-0.0018, -0.0004, 0.0), (0.0018, 0.0004, 0.0008), SS)
@@ -573,9 +612,9 @@ def _bolts(side, top, bot):
         S.lathe(side, S.chamfered_cyl(BOLT_R, -0.050, BOLT_TRAVEL - 0.001, 0.003), SS, segs=10,
                 at=S.axis_frame((0, 0, z), (1.0, 0, z)))
     for x in TOPBOT_BOLTS_X:
-        S.lathe(top, S.chamfered_cyl(BOLT_R, -0.050, BOLT_TRAVEL - 0.001, 0.003), SS, segs=10,
+        S.lathe(top, S.chamfered_cyl(BOLT_R, -0.050, BOLT_TRAVEL - 0.001, 0.003), SS, segs=8,
                 at=Matrix.Translation((x, 0, 0)))
-        S.lathe(bot, S.chamfered_cyl(BOLT_R, -0.050, BOLT_TRAVEL - 0.001, 0.003), SS, segs=10,
+        S.lathe(bot, S.chamfered_cyl(BOLT_R, -0.050, BOLT_TRAVEL - 0.001, 0.003), SS, segs=8,
                 at=Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.pi, 4, "X"))
 
 

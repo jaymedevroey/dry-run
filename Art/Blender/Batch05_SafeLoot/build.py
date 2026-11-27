@@ -43,6 +43,7 @@ except ImportError:
 C = K.C
 BATCH = "Batch05_SafeLoot"
 EXPOSURE = {"day": 1.42, "night": 3.42}  # the pipeline's fixed exposure (batch 01 round 2), as batches 02 and 08
+TORCH_SCALE = 0.4                        # round 1 look: the first key burnt the torch pool out at +3.42 stops
 DETAIL_FOV = 28.0
 U = geo.blender_to_unity
 B = L1.B
@@ -150,7 +151,7 @@ def review_materials():
     bw.inputs["Roughness"].default_value = 0.7
     wf = nt.nodes.new("ShaderNodeWireframe")
     wf.use_pixel_size = True
-    wf.inputs["Size"].default_value = 0.9
+    wf.inputs["Size"].default_value = 1.1
     mix = nt.nodes.new("ShaderNodeMixRGB")
     mix.inputs[1].default_value = MAT.hex_lin("#B9B7B2")
     mix.inputs[2].default_value = MAT.hex_lin("#1E2A3A")
@@ -215,11 +216,12 @@ def elevation(scene, entry, out, log, cove, lights, materials, coll):
         length, step, label = 0.1, 0.01, "100 mm (10 mm steps)"
     else:
         length, step, label = 0.05, 0.005, "50 mm (5 mm steps)"
-    bar = scale_bar(coll, materials, length, step, (mn.x, mn.y - 0.002 - big * 0.02, mn.z), label)
-    centre = Vector(((mn.x + mx.x) / 2 + 0.0, mn.y, (mn.z + mx.z) / 2 + big * 0.04))
+    gap = big * 0.12
+    bar = scale_bar(coll, materials, length, step, (mx.x + gap, mn.y, mn.z), label)
     aspect = scene.render.resolution_x / scene.render.resolution_y
-    scale = max(h * 1.30 + big * 0.10, (max(w, length) * 1.25) / aspect * aspect)
-    scale = max(h * 1.30, max(w, length) * 1.25 / aspect) + big * 0.08
+    span_x = (mx.x + gap + length) - mn.x
+    centre = Vector(((mn.x + mx.x + gap + length) / 2, mn.y, (mn.z + mx.z) / 2))
+    scale = max((mx.z - mn.z) * 1.18, span_x * 1.12 / aspect)
     cam = R.camera(scene, "Cam", centre - Vector((0, 20, 0)), centre, ortho=scale)
     RV._place_studio(cove, lights, Vector(((mn.x + mx.x) / 2, (mn.y + mx.y) / 2, (mn.z + mx.z) / 2)), Vector((0, -1, 0)),
                      max((mx - mn).length / 2, 0.05))
@@ -323,14 +325,16 @@ def contact_sheet(scene, entries, metrics, materials, out, log, cove, lights):
             place(t, Matrix.Translation((x + w / 2, -y - (mx.y - mn.y) / 2, 0)) @ t.root.matrix_world)
             size = metrics[t.name]["size_unity"]
             txt = f"{t.name}\n{size[0] * 1000:.0f} x {size[1] * 1000:.0f} x {size[2] * 1000:.0f} mm\n{metrics[t.name]['triangles']} tris"
-            lsize = 0.030 if t.tag in ("Safe", "Stand") else 0.012
+            lsize = 0.045 if t.tag in ("Safe", "Stand") else 0.016
             labels.append(RV._label(coll, t.name + "_label", txt, (x + w / 2, -y - (mx.y - mn.y) - 0.03, 0.001), lsize,
                                     materials["SET_Label"]))
             used.append(e)
             x += max(w, 0.10) + (0.25 if t.tag in ("Safe", "Stand") else 0.10)
             depth = max(depth, mx.y - mn.y)
+        if row is rows[0]:
+            x_row1 = x
         y += depth + 0.30
-    bar = scale_bar(coll, materials, 1.0, 0.1, (0.0, 0.25, 0.0), "1 m (0.1 m steps)")
+    bar = scale_bar(coll, materials, 1.0, 0.1, (x_row1 + 0.1, -0.1, 0.0), "1 m (0.1 m steps)")
     bpy.context.view_layer.update()
     objs = [o for e in used for o in C.meshes(e["tool"])] + labels + bar
     mn, mx, pts = R.world_bounds(objs)
@@ -421,6 +425,12 @@ def model_metrics(entry, fbx):
                                round(max(v.y for v in vs) - min(v.y for v in vs), 4))
         hv = [(t.get("Handle").obj.matrix_world @ v.co).y for v in t.get("Handle").obj.data.vertices]
         t.checks["handle"] = round(SAFE.YF - min(hv), 4)
+    if "box" in t.checks and t.checks["box"] is None and entry.get("place"):
+        n_, pos_, yaw_, _ = entry["place"][0]
+        place(t, unity_matrix(pos_, yaw_))
+        pts = [U(o.matrix_world @ v.co) for o in C.meshes(t) for v in o.data.vertices]
+        t.checks["box"] = tuple(round(max(p_[i] for p_ in pts) - min(p_[i] for p_ in pts), 4) for i in range(3))
+        place(t, Matrix.Identity(4))
     refs = []
     for r in t.reference:
         e = dict(r)
@@ -608,6 +618,7 @@ def set_shell(coll, materials):
     0.04 m, boards topped at 0.45, 0.9, 1.35, 1.8 m)."""
     objs, boxes = L1.build_building(coll, materials, [])
     blocks = next(o for o in objs if o.name.startswith("SET_PropBlocks"))
+    objs = [o for o in objs if o is not blocks]
     bpy.data.objects.remove(blocks, do_unlink=True)
     p = geo.Model("SET_PropBlocks5", kind="architecture")
     skip = {"Safe", "Safe Tray Stand", "Stock Shelves", "Strong Room Shelves"}
@@ -623,8 +634,15 @@ def set_shell(coll, materials):
         while top < mx[1]:
             p.box(B(mn[0] + pn, top - pn, mn[2] + pn), B(mx[0], top, mx[2] - pn), "SET_Prop")
             top += 0.45
+    # the two window displays as SecurityPass.BuildDisplay builds them (bed, side panel, partition, grille housing),
+    # navy felt on the street faces as batch 01's approved windows; review dressing only
+    for x0, x1, s0, s1 in ((0.1, 3.25, 3.25, 3.3), (6.75, 9.9, 6.7, 6.75)):
+        p.box(B(x0, 0.0, 0.1), B(x1, 0.9, 0.9), "Fabric_Felt", skip=("-z",))
+        p.box(B(min(x0, s0), 0.9, 0.85), B(max(x1, s1), 3.0, 0.9), "Fabric_Felt")
+        p.box(B(s0, 0.0, 0.1), B(s1, 3.0, 0.85), "Fabric_Felt")
+        p.box(B(x0, 1.95, 0.1), B(x1, 3.0, 0.3), "Steel_Painted")
     X.finish(p, coll, materials)
-    return [o for o in objs if o.name != blocks.name] + [p.obj]
+    return objs + [p.obj]
 
 
 def instance(t, mw, coll, tag):
@@ -639,11 +657,12 @@ def instance(t, mw, coll, tag):
     return out
 
 
-def import_fbx(path, materials, name_hint):
-    """Import a batch FBX (nested, as Unity reads it) and put this pipeline's review materials on its slots."""
+def import_fbx(path, materials, name_hint, flat=False):
+    """Import a batch FBX as Unity reads it (nested: the axis conversion on the root; flat: baked, batches 01 and
+    02) and put this pipeline's review materials on its slots."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.fbx(filepath=path, use_manual_orientation=True, axis_forward="Z", axis_up="Y",
-                             global_scale=1.0, bake_space_transform=False)
+                             global_scale=1.0, bake_space_transform=flat)
     new = [o for o in bpy.data.objects if o not in before]
     for o in new:
         if o.type != "MESH":
@@ -679,7 +698,7 @@ def render_sets(scene, entries, materials, out, log, only=None):
     torch_coll = bpy.data.collections.new("Torch")
     scene.collection.children.link(torch_coll)
     torch = R.light(scene, torch_coll, "Player Torch", "SPOT", (0, 0, 0), None, power=30.0, colour="#FFF4E0",
-                    angle=36, blend=0.55, radius=0.01)
+                    angle=40, blend=0.9, radius=0.01)
     # every model at its level placement, in its rest state
     for e in entries:
         t = e["tool"]
@@ -711,7 +730,7 @@ def render_sets(scene, entries, materials, out, log, only=None):
             if torch_at is not None:
                 torch.location = Vector(B(*torch_at))
                 R.look_at(torch, Vector(B(*(torch_to or target))))
-                torch.data.energy = torch_w
+                torch.data.energy = torch_w * TORCH_SCALE
             scene.view_settings.exposure = EXPOSURE[k]
             c = R.camera(scene, "Cam", B(*cam), B(*target), fov=fov)
             c.data.clip_start = 0.02
@@ -723,7 +742,7 @@ def render_sets(scene, entries, materials, out, log, only=None):
                            "note": note, "stats": st}
 
     se = by["Safe"]
-    st_ = by.get("Stand")
+
 
     def safe_state(state):
         def f(k):
@@ -922,6 +941,8 @@ def main():
             p.obj.hide_render = True
     extra = {"decisions": DECISIONS, "integration": INTEGRATION, "level_tickets": LEVEL_TICKETS,
              "materials_added": material_table(), "exposure_fixed": EXPOSURE}
+    if LOOT is not None:
+        extra["take_volumes"] = LOOT.take_volumes(entries)
     if LOOT is not None and hasattr(LOOT, "EXTRA"):
         for k, v in LOOT.EXTRA.items():
             extra[k] = extra.get(k, []) + v if isinstance(v, list) else v
