@@ -41,7 +41,7 @@ URP Lit ignores vertex colours, so the batch reads them in its own shader, insid
 | Point | How |
 | --- | --- |
 | Shader | `DryRun/Wear Lit`: URP 17.4 Lit with `ApplyWear` on the surface data in the forward pass, generated from the installed URP's `Lit.shader`, `LitInput.hlsl` and `LitForwardPass.hlsl` by `Tools/shaders/make_wear_shader.py`. Regenerate after a URP upgrade |
-| SRP batcher | One `UnityPerMaterial` buffer (Lit's plus eight wear values) in every pass. The editor's own compatibility query at build time answers 0 (compatible); the build writes it to `Builds/art-import.txt`, the test reads it |
+| SRP batcher | One `UnityPerMaterial` buffer (Lit's plus eight wear values) in every pass. The editor's own compatibility query, after the test has drawn the staff room counter, answers 0 (compatible) on all three subshaders, as for URP Lit (`GearImportTests.Wear_Shader_Compiles_And_Is_Srp_Batcher_Compatible`; before a draw it answers "Not initialized") |
 | Deferred | No GBuffer pass: on a deferred renderer the material draws forward and keeps its wear. The PC renderer is Forward+ |
 | Pattern | As the review nodes (`drylib/materials.py` `add_wear`): value noise at 420 and 900 per metre on the part's coordinates; chips where noise plus the mask clears a threshold, gathered on arrises by a curvature term (the change of the normal per metre across the pixel) in place of the bevel node; worn-through (alpha) solid where high, thinning to scratches; dust (B) matt `#7E786E`; polish (G) raises smoothness by up to 0.28 |
 | Per class | Paint and coat chip to bare steel or aluminium (metallic 1); metals scratch darker and rougher; plastics, rubber, fabrics and card scuff lighter. Values in `MaterialLibrary` (`Bare`, `Scratched`, `Scuffed`) |
@@ -86,7 +86,7 @@ so a new bag with old metrics fails on purpose.
 
 | Bug | Where | State |
 | --- | --- | --- |
+| `LightingTests.Exposure_Is_Keyed_Per_Phase` failed once, "Day Stairwell: 0.1195 outside 0.12..0.20", then passed on the next rebuild and run. Nothing of this package is in or near the stairwell; the lighting bake took 25 s on that build against 67 s on others | lighting | Not changed; a 0.0005 margin at the floor of the band |
 | Nested FBX import turned 180 degrees about y | `ArtImport` (new for nested files) | Fixed in the import rule, tested |
 | `metrics.json` of batch 08 not in git | art branch | Copied into `Art/Export/Batch08_ToolsGear/` |
 | Phase switched in one editor session: the metals keep the first phase's reflection cubemaps (steel black by day), and a phase applied before the first render after opening keeps the scene's saved light-probe scenario | `ArtSnapshots` (and so the existing `art_*` day views, which are taken after the night views in one scene) | Fixed for the tool views (each phase from a freshly opened scene, the phase applied before and after a first render). The `art_*` door and showroom day views still switch in one session: their steel may read darker than the game shows. Not changed here |
-| Rest-pose `metrics.json` bounds of the cutter leave out the hidden disc, as intended; `hidden_at_rest` is honoured | `GearPass` | As designed |
