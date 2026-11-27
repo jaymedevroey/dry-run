@@ -461,8 +461,63 @@ def dim_studio(scene, lights, k):
         bg.inputs["Strength"].default_value = scene.world["_w0"] * k
 
 
+PIR_CENTRE_HEIGHT = 2.40    # M7 corner mount (not placed in L1): centre height above the floor for the player view
+
+
+def installed_centre_height(rig):
+    """Height of the model's bounds centre above its storey's floor at its first placement (basement floor -2.6 m,
+    ground floor 0)."""
+    if not rig.placements:
+        return PIR_CENTRE_HEIGHT
+    pl = rig.placements[0]
+    rig.root.matrix_world = placement_matrix(pl)
+    bpy.context.view_layer.update()
+    mn, mx = RG.bounds(RG.meshes(rig))
+    floor = -2.6 if pl["unity_position"][1] < -0.05 else 0.0
+    return (mn.z + mx.z) / 2 - floor
+
+
+def player_view(scene, rig, out, log, cove, lights):
+    """ART_PIPELINE 4 player view: 2.5 m in front of the front face, eye 1.65 m, 75 degree vertical field of view,
+    the model at its installed height above the studio floor. Wall devices face the camera; ceiling pieces (front
+    down) keep their installed orientation and the camera stands 2.5 m off in plan, looking up."""
+    st = "lit" if "lit" in rig.states else "rest"
+    pose(rig, st, materials_ref[0])
+    h = installed_centre_height(rig)
+    down = rig.front.z < -0.5 or rig.tag == "Batten"
+    rot = Matrix.Identity(4)
+    rig.root.matrix_world = rot
+    bpy.context.view_layer.update()
+    mn, mx = RG.bounds(RG.meshes(rig))
+    rig.root.matrix_world = Matrix.Translation((-(mn.x + mx.x) / 2, -(mn.y + mx.y) / 2, h - (mn.z + mx.z) / 2)) @ rot
+    bpy.context.view_layer.update()
+    mn, mx = RG.bounds(RG.meshes(rig))
+    centre = (mn + mx) / 2
+    f = Vector((0, 1, 0))
+    face = Vector((centre.x, centre.y if down else mx.y, centre.z))
+    loc = face + f * R.REACH
+    loc.z = R.EYE
+    cam = R.camera(scene, "Cam", loc, face, fov=R.PLAYER_FOV)
+    cam.data.clip_start = 0.01
+    place_studio_lights(cove, lights, centre, f, max((mx - mn).length / 2, 0.08))
+    front = rig.root.matrix_world.to_3x3() @ Vector(rig.front)
+    if getattr(rig, "inner_light", None) is not None:
+        inner_light(scene, rig, rig.get("Diffuser").obj, front, st == "lit")
+    path = os.path.join(out, f"{rig.name}_close.png")
+    v = {"file": os.path.basename(path), "state": st, "installed_centre_height_m": round(h, 3),
+         "camera_local": [round(loc.x, 3), round(loc.y, 3), R.EYE], "fov_v_deg": R.PLAYER_FOV,
+         "framing": R.framing(scene, cam, RG.meshes(rig)), "stats": R.render(scene, path, log)}
+    if getattr(rig, "inner_light", None) is not None:
+        inner_light(scene, rig, rig.get("Diffuser").obj, front, False)
+    pose(rig, "rest", materials_ref[0])
+    return v
+
+
+materials_ref = [None]
+
 def studio_views(scene, rig, rigs, materials, out, log, cove, lights, clay, wire):
     views = {}
+    materials_ref[0] = materials
     show_only(rigs, rig)
     fitting = rig.tag in FITTING_TAGS
 
@@ -510,6 +565,7 @@ def studio_views(scene, rig, rigs, materials, out, log, cove, lights, clay, wire
                 "stats": R.render(scene, path, log)}
 
     views["three_quarter"] = three_quarter("")
+    views["player_2_5m"] = player_view(scene, rig, out, log, cove, lights)
     scene.view_layers[0].material_override = clay
     views["clay"] = three_quarter("_clay")
     scene.view_layers[0].material_override = wire
