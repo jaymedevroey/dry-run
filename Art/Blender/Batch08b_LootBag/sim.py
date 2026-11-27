@@ -7,7 +7,7 @@ key), so the solver always pulls the panels back to their cut lengths:
 
     full   the shell starts 6 to 8 percent oversize round collision proxies of the packed level 1 take (pattern.PACK)
            and is drawn onto them by its own tension, gravity and a light internal pressure
-    open   the zip is split between its stops; the two top panels start swung 100 degrees out over the shoulder seams;
+    open   the zip is split between its stops; the two top panels start swung 160 degrees out over the shoulder seams;
            gravity, the floor and self-collision do the rest (sides slump and crease, the flaps fall over the sides)
     flat   the closed, empty bag under a plate pressed down to 35 mm (the first step of folding it; build.py folds the
            result in thirds)
@@ -35,16 +35,16 @@ CACHE = os.path.join(REPO, "Builds", "bag-cache")
 
 # Blender cloth units. Tuned on renders against the behaviour of a coated 1000D nylon duffel: holds a soft shape on
 # its own, slumps and creases in broad folds when empty, does not drape like a cloth.
-COMMON = dict(quality=12, mass=0.30, air_damping=1.0, time_scale=1.0,
-              tension_stiffness=40.0, compression_stiffness=40.0, shear_stiffness=20.0, bending_stiffness=6.0,
+COMMON = dict(quality=12, mass=0.50, air_damping=1.0, time_scale=1.0,
+              tension_stiffness=40.0, compression_stiffness=80.0, shear_stiffness=20.0, bending_stiffness=60.0,
               tension_damping=8.0, compression_damping=8.0, shear_damping=8.0, bending_damping=1.0,
               collision_distance=0.0030, collision_quality=4, friction=10.0,
               self_distance=0.0025, self_friction=8.0)
 STATES = {
-    "full": dict(frames=100, split=False, self_collision=False, pressure=True, pressure_force=3.0,
-                 start_scale=(1.06, 1.08, 1.08), gravity=-9.81),
-    "open": dict(frames=140, split=True, self_collision=True, pressure=False, open_deg=100.0, gravity=-9.81),
-    "flat": dict(frames=120, split=False, self_collision=True, pressure=False, plate=(0.47, 0.035, 70), gravity=-9.81),
+    "full": dict(frames=100, split=False, self_collision=False, pressure=True, pressure_force=0.3,
+                 grow=(0.86, 40), gravity=-9.81),
+    "open": dict(frames=110, split=True, self_collision=True, pressure=False, open_deg=160.0, gravity=-9.81),
+    "flat": dict(frames=120, split=False, self_collision=True, pressure=False, plate=(0.47, 0.016, 70), gravity=-9.81),
 }
 
 
@@ -86,13 +86,7 @@ def smooth(a, b, x):
 def start_shape(pat, state, cfg):
     """Initial vertex positions of the run (the rest shape is always the nominal sewn bag)."""
     vs = [v.copy() for v in pat.verts]
-    if state == "full":
-        sx, sy, sz = cfg["start_scale"]
-        for v in vs:
-            v.x *= sx
-            v.y *= sy
-            v.z = PT.FLOOR_GAP + (v.z - PT.FLOOR_GAP) * sz
-    elif state == "open":
+    if state == "open":
         mouth_b = set(pat.mouth_b)
         for k, v in enumerate(vs):
             kind, s, y = pat.pat[k]
@@ -140,8 +134,18 @@ def run(state, out_dir=CACHE, preview=False, log=print):
     collider(floor, 0.001, 20.0)
     extra = []
     if state == "full":
+        # the take is packed in: the proxies grow from 86 percent (about the bag's centre) to full size by frame 40
+        k0, fr = cfg["grow"]
+        c = Vector((0.0, 0.0, PT.H / 2 + PT.FLOOR_GAP))
         for i, b in enumerate(PT.loot_boxes()):
-            extra.append(collider(box_obj(f"Loot_{i}", b["half"], b["matrix"], coll), 0.0015, 10.0))
+            o = collider(box_obj(f"Loot_{i}", b["half"], b["matrix"], coll), 0.001, 2.0)
+            loc = b["matrix"].translation.copy()
+            for f, k in ((1, k0), (fr, 1.0)):
+                o.location = c + (loc - c) * k
+                o.scale = (k, k, k)
+                o.keyframe_insert("location", frame=f)
+                o.keyframe_insert("scale", frame=f)
+            extra.append(o)
     if state == "flat":
         z0, z1, fr = cfg["plate"]
         plate = collider(box_obj("Plate", (0.75, 0.75, 0.01), Matrix.Translation((0, 0, z0 + 0.01)), coll), 0.001, 30.0)
@@ -256,6 +260,14 @@ if __name__ == "__main__":
     out = argv[argv.index("--out") + 1] if "--out" in argv else CACHE
     if "--frames" in argv:
         STATES[state]["frames"] = int(argv[argv.index("--frames") + 1])
+    for a in argv:
+        if "=" in a:                       # tuning overrides: key=value
+            k, v = a.split("=", 1)
+            d = COMMON if k in COMMON else STATES[state]
+            d[k] = (v == "True") if isinstance(d.get(k), bool) else type(d.get(k, 0.0))(v)
+    if "--tag" in argv:
+        out = os.path.join(out, argv[argv.index("--tag") + 1])
+        os.makedirs(out, exist_ok=True)
     logf = open(os.path.join(out if os.path.isdir(out) else REPO, f"sim_{state}.log"), "w", encoding="utf-8") if os.path.isdir(out) else None
 
     def log(m):

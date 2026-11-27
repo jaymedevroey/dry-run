@@ -254,21 +254,21 @@ LOOT = [
     ("cash box", (0.30, 0.30, 0.15), (0.30, 0.15, 0.30), 1500),
 ]
 
-# packed by hand: (index into LOOT, centre x, centre y, base z, yaw degrees, roll degrees). Bottom layer a watch box
-# and the cash box; the gold bar case on the watch box, the second watch box on top of it; two trays side by side on
-# the cash box and the third on them. Gaps of 4 to 6 mm between pieces; the top layer sits a few degrees off square.
+# packed by hand: (index into LOOT, centre x, centre y, base z, yaw degrees, roll degrees). Bottom layer: a watch box and
+# the cash box; on the watch box the second watch box and on that the gold bar case, which reaches 45 mm over the
+# trays; two trays side by side on the cash box, the third across them. Gaps of 2 to 6 mm between pieces; the upper
+# pieces sit a degree or two off square. Length of the pack 710 mm (the bag is 711 mm), height 404 mm.
 PACK = [
-    (4, 0.000, -0.152, 0.000, 0.0, 0.0),        # watch box A: y -0.352 .. 0.048
-    (6, 0.000, 0.203, 0.000, 1.5, 0.0),         # cash box: y 0.053 .. 0.353
-    (3, 0.004, -0.131, 0.154, 0.0, 0.0),        # gold bar case: y -0.356 .. 0.094
-    (5, -0.006, -0.155, 0.258, 3.0, 0.0),       # watch box B: y -0.355 .. 0.045, z 0.258 .. 0.408
-    (0, -0.092, 0.232, 0.154, 90.0, 0.0),       # tray: 160 along x (rotated), 270 along y: y 0.097 .. 0.367
-    (1, 0.090, 0.232, 0.154, 90.0, 0.0),
-    (2, 0.000, 0.228, 0.278, 88.0, 2.0),        # third tray on the two
+    (4, 0.000, -0.153, 0.000, 0.0, 0.0),        # watch box A: y -0.353 .. 0.047, z 0 .. 0.150
+    (6, 0.000, 0.203, 0.000, 0.0, 0.0),         # cash box:    y  0.053 .. 0.353, z 0 .. 0.150
+    (5, 0.003, -0.152, 0.152, 1.0, 0.0),        # watch box B: y -0.355 .. 0.051, z 0.152 .. 0.302
+    (0, -0.088, 0.219, 0.152, 90.0, 0.0),       # tray, 160 across, 270 along: y 0.084 .. 0.354, z 0.152 .. 0.272
+    (1, 0.088, 0.219, 0.152, 90.0, 0.0),
+    (3, -0.002, -0.130, 0.304, -1.0, 0.0),      # gold bar case: y -0.358 .. 0.098, z 0.304 .. 0.404
+    (2, 0.004, 0.186, 0.274, 2.0, 0.0),         # third tray across the two: y 0.106 .. 0.266, z 0.274 .. 0.394
 ]
 
-
-def loot_boxes(base_z=FLOOR_GAP + 0.0045):
+def loot_boxes(base_z=FLOOR_GAP + 0.0015):
     """World matrices and half sizes of the packed take (for the collision proxies and the review renders)."""
     out = []
     for k, cx, cy, z0, yaw, roll in PACK:
