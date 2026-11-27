@@ -106,3 +106,68 @@ hold and progress, the equipped tool, the lock, `Inventory.Load`, the player's p
 
 Views: `Builds/Snapshots/{night,day}_gear_*.jpg` (`GearSnapshots.Capture`). Tests: `GearRuntimeTests`; the full suite
 run with `-no-gear` gives the same results, guard laps and NavMesh fingerprint as without it.
+
+## Batch 08b in the game
+
+`feature/M6-bag-import` (from `feature/M6-slice` at `ff9e0a6`, `feature/M6-art-bag` at `0af9608` merged) puts the loot bag
+of `Batch08b_LootBag` in as its final review ruled (`docs/art-review/Batch08b_LootBag.md`, round 3). Visual only: the
+presenter's placement code is unchanged (it never read the bag mesh); NavMesh fingerprint and guard laps as the slice.
+
+| State | Ruling | In the game |
+| --- | --- | --- |
+| `SM_Gear_Bag_Full` | approve (1 m and further) | Batch 08b's FBX and LODs, same names and `.meta` (GUIDs held) |
+| `SM_Gear_Bag_Open` | `in-repo placeholder`, ships from 08b (1.2 m and further at night, about 2 m by day) | Batch 08b's FBX and LODs, same names and `.meta` |
+| `SM_Gear_Bag_Folded` | `in-repo placeholder`, batch 08's ships | Batch 08's scripted model, unchanged; the 08b roll is not imported |
+
+`Art/Export/Batch08_ToolsGear/metrics.json` carries batch 08b's round 3 entries for Full and Open (marked `"batch":
+"Batch08b_LootBag"`); the round 3 file is copied to `Art/Export/Batch08b_LootBag/metrics.json` (review folders are not in
+git). `GearImportTests.Every_Tool_File_Is_Its_Batchs_Export` checks each file in `Art/Tools`, LODs and maps included, byte
+for byte against the export of the batch its entry names, and the 08b entries against the 08b file.
+
+### The normal map path
+
+| Point | How |
+| --- | --- |
+| Maps | `T_Gear_Bag_Full_N.png`, `T_Gear_Bag_Open_N.png` beside the FBX (`ArtImport.UniqueNormalMap`: `T_<name without SM_>_N.png`): normal map, linear, green not flipped (OpenGL +Y, as Blender bakes and as Unity reads), mips, clamp, trilinear, aniso 4, 2048, compressed HQ (BC7 on PC) |
+| Tangents | Unity computes tangents from UV0 only. A model with a unique map gets the tangents of UV1 (`BakeUV`) in UV channel 3 (TEXCOORD3, w the bitangent sign) at import: Unity's tangent pass on a copy whose UV0 is UV1. On these bags the UV0 and UV1 frames coincide (both are the same flattened pattern, unrotated in the atlas, 0.02 degrees apart), but a rebake may rotate islands, so the map does not lean on that |
+| Shader | `DryRun/Wear Lit`, not a second material path: the generator (`Tools/shaders/make_wear_shader.py`) adds `_BagNormalMap`, `_BagNormalScale` and the keyword `_BAGNORMALMAP` to the forward and depth-normals passes (the PC renderer's SSAO reads the latter). The UV1 normal bends the interpolated normal; the class's tiling detail normal (`_BumpMap` on UV0) goes on top, so a bag keeps its wear and weave and the same shader as every batch 8 model. `_BagNormalScale` sits in the one `UnityPerMaterial` buffer of every pass and the texture outside it, so the SRP batcher still takes the shader (`Wear_Shader_Compiles_And_Is_Srp_Batcher_Compatible` green) |
+| Materials | `MaterialLibrary.BagSlot`: on a model with a map, `Fabric_Nylon`, `Fabric_Ballistic` and `Nylon_Webbing` take `M_<slot>_Gear_Bag_<State>` with that map. `Zip_Coil`, the hardware and the open bag's lining have UV1 collapsed onto the map's flat corner and keep their class. Faces of the mapped slots without UV1 area (the webbing's grip wrap, the open bag's binding) read that corner: flat, checked |
+| Floor | Both 08b bags rest with their lowest point on the floor: 0.0 mm gap by the safe, by the trays and on the bench (`BagSnapshots` log), and `GearRuntimeTests` now asserts it within 1.5 mm where the presenter puts the bag down. The bench spots of `ArtSnapshots` lost the 5.5 mm lift the batch 08 bags needed |
+| `Fabric_Ballistic` | `#26282B` in `MaterialLibrary` too (Batch08b round 2), so the base separates from the shell in the game as in the renders |
+
+### Orientation, measured (`GearImportTests.Bag_Normal_Maps_Agree_With_Blender`)
+
+`Tools/blender/bag_normal_probe.py` imports each exported FBX in Blender as the batch's round trip does, computes
+MikkTSpace tangents on `BakeUV`, and writes 160 sample points per state (shell and webbing, where the map tilts the normal
+by 0.25 or more) with their UV1, position and the normal the map gives there (`Tests/PlayMode/Data/BagNormalProbe.json`).
+`Editor/BagNormalCheck` finds each point in Unity's imported mesh by its UV1, checks the position, and rebuilds the normal as
+the shader does.
+
+| Check | Full | Open |
+| --- | --- | --- |
+| Shader frame against Blender (median, 95th, max) | 0.00, 0.84, 1.34 degrees (158 samples) | 0.16, 5.41, 57.3 degrees (135 samples) |
+| Control: the same with the green flipped | 23.1 median, 170 at the 95th | 41.2 median, 114 at the 95th |
+| Samples found at Blender's position | 158 of 160 | 135 of 160 (15 off by 1 to 12 mm, 10 in triangles whose UV1 tangent sign changes across them) |
+| Imported (BC7) texture against the PNG at the samples | 0.40 median, 3.4 at the 95th | 0.31, 1.9 |
+| Texels pointing into the surface | PNG 0; in Unity none can: the compressed map keeps x and y and the shader rebuilds z >= 0. 537 texels decode with x and y beyond the unit circle (BC7 error on steep texels) and read as lying in the surface | PNG 0; 9010 texels beyond the unit circle |
+
+So the tangent space and the green convention are Blender's: OpenGL +Y needs no flip, and the frame agrees within about
+a degree wherever Unity's triangle is Blender's. The misses have one cause found: the FBX carries quads, Blender baked
+against its own split of them (0-2, or 1-3 on a concave quad), and Unity splits some along the other diagonal. With the
+quads split by Blender's rule (a trial with Keep Quads) Full matched 160 of 160; Keep Quads cannot ship, because it splits
+each slot into a quad and a triangle submesh and the materials no longer line up. The open bag's large errors sit on its
+webbing, which has more concave quads (43 of 952) and UV1 triangles that fold over (the sign changes). Fix on the export
+side, not in Unity: triangulate the game mesh before the bake and export it triangulated. The test bounds the share of
+misses (95 percent found on Full, 80 percent on Open) so it cannot get worse unseen.
+
+### What the snapshots show (`Builds/Snapshots/{night,day}_bag_*.jpg`, `BagSnapshots.Capture`)
+
+| View | Seen |
+| --- | --- |
+| Full by the safe, eye 1.2 m and close 0.5 m, night and day | Reads as a loaded holdall on the floor beside the open safe, harness and handles lighter than the shell, shadow under it, no gap or sinking. Close up the shell is near black and smooth; the map's creases barely show under the strong room key. The flat flanges at the end-panel tops (review round 3) show at 0.5 m |
+| Open by the safe and by the trays, same distances | The presenter puts it on the same spot for both (BagPlace from either stand point); the safe with its trays is in frame. It reads as an open bag with a lighter lining collar and a handle laid out on the floor toward the player. The shards at the mouth ends show at 0.5 m. By day the strong room is dim (staff-only key): the review's pale patches do not show at 1.2 m in either view |
+| Raking light, 0.5 m, from the side and from the end, map on and off | Full: the map adds the side panels' soft creases, the box-X tacks and stitch lines on the webbing, lit on the side that faces the light in both light directions; no inverted fold, no seam across a panel. Open: the map adds the creases too; the difference image shows straight-edged bands beside the harness straps, flatter and a step lighter than the panel round them. They are the neighbour-filled texels the review found along the harness; here they read only under the raking spot at 0.5 m |
+| Workshop bench, all three bags (`bench_three`, `_low`, `folded_full`) | Same colours on all three (one material set), so from 1.65 m they sit together. From 0.75 m and lower the mismatch shows: batch 08's folded bag is a crisp slab with hard edges and flat straps, next to the soft, creased 08b bags; it reads as a strapped case more than folded fabric. A later folded bag fixes it (review round 3) |
+
+Not shown by the Blender renders: the BC7 error on the steepest texels (they flatten slightly), and the webbing shading
+misses of the open bag where Unity's triangles differ from the bake's (local, on webbing, not seen at 1.2 m).

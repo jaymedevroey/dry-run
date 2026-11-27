@@ -80,8 +80,9 @@ namespace DryRun.EditorTools
             ("SM_Tool_KeyCard_L1", new Vector3(9.3f, 0.9039f, 8.82f), 90f),
             ("SM_Tool_KeyCard_L2", new Vector3(9.45f, 0.909f, 9.08f), 0f),
             ("SM_Gear_Bag_Folded", new Vector3(8.15f, 0.0039f, 9.25f), 0f),
-            ("SM_Gear_Bag_Open", new Vector3(8.6f, 0.0056f, 7.75f), 0f),
-            ("SM_Gear_Bag_Full", new Vector3(8.6f, 0.0055f, 8.85f), 0f),
+            // Batch 08b's open and full bags rest on their body at 0 (the folded bag, batch 08's, 3.9 mm below).
+            ("SM_Gear_Bag_Open", new Vector3(8.6f, 0f, 7.75f), 0f),
+            ("SM_Gear_Bag_Full", new Vector3(8.6f, 0f, 8.85f), 0f),
         };
 
         // Each door of the refit file, both faces, from 2.5 m on the doorway's axis (or as near as the room allows, then

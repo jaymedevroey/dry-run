@@ -303,7 +303,7 @@ TOOL_CLASSES = {
     "Plastic_Mid":      dict(albedo="#5E6268", metallic=0.0, smooth=0.42, kind="plain",   unity="M_Plastic_Mid (new: mid-grey glass-filled nylon housings)"),
     "Nylon_Webbing":    dict(albedo="#4A4E54", metallic=0.0, smooth=0.28, kind="fabric",  unity="M_Nylon_Webbing (new: charcoal woven nylon webbing, lanyards, straps, elastic; 1 mm rib normal)"),
     "Fabric_Nylon":     dict(albedo="#3A3D42", metallic=0.0, smooth=0.32, kind="fabric",  unity="M_Fabric_Nylon (new: 1000D coated nylon shell, bag and case bodies; 0.5 mm basket-weave normal)"),
-    "Fabric_Ballistic": dict(albedo="#2C2E32", metallic=0.0, smooth=0.30, kind="fabric",  unity="M_Fabric_Ballistic (new: 840D ballistic nylon base panel, a step darker than the shell)"),
+    "Fabric_Ballistic": dict(albedo="#26282B", metallic=0.0, smooth=0.30, kind="fabric",  unity="M_Fabric_Ballistic (new: 840D ballistic nylon base panel, a step darker than the shell; Batch08b round 2: #2C2E32 to #26282B, luma 40, so the base separates from the shell)"),
     "Fabric_Lining":    dict(albedo="#4E535A", metallic=0.0, smooth=0.34, kind="fabric",  unity="M_Fabric_Lining (new: 210D coated lining, a step lighter than the shell so the inside reads at night)"),
     "Card_PVC":         dict(albedo="#E3E1DA", metallic=0.0, smooth=0.70, kind="plain",   unity="M_Card_PVC (new: white gloss PVC card stock)"),
     "Card_Print_Green": dict(albedo="#3F9A5A", metallic=0.0, smooth=0.70, kind="plain",   unity="M_KeyCard1 (existing: MaterialLibrary key KeyCard1, Plastic tint 3F9A5A)"),

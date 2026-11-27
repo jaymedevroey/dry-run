@@ -180,11 +180,12 @@ namespace DryRun.EditorTools
             model.transform.SetParent(parent, false);
             model.transform.SetPositionAndRotation(position, rotation);
             Unscale(model.transform, problems);
+            string normalMap = ArtImport.UniqueNormalMap(AssetPathOf(name));
 
             var lod0 = new List<Renderer>();
             foreach (MeshRenderer r in model.GetComponentsInChildren<MeshRenderer>(true))
             {
-                Map(r, lit, problems);
+                Map(r, name, normalMap, lit, problems);
                 r.receiveGI = ReceiveGI.LightProbes;
                 if (Metrics.HiddenAtRest(name, r.name)) r.enabled = false;
                 else lod0.Add(r);
@@ -207,7 +208,7 @@ namespace DryRun.EditorTools
                     child.AddComponent<MeshFilter>().sharedMesh = source.sharedMesh;
                     var r = child.AddComponent<MeshRenderer>();
                     r.sharedMaterials = lodAsset.GetComponent<MeshRenderer>().sharedMaterials;
-                    Map(r, lit, problems);
+                    Map(r, name, normalMap, lit, problems);
                     r.receiveGI = ReceiveGI.LightProbes;
                     levels.Add(new LOD(LodHeights[Mathf.Min(k + 1, LodHeights.Length - 1)], new Renderer[] { r }));
                 }
@@ -239,13 +240,18 @@ namespace DryRun.EditorTools
             return go != null ? AssetDatabase.GetAssetPath(go) : null;
         }
 
-        // Every slot of a renderer, from its imported placeholder's name (the slot name), to its art material.
-        static void Map(MeshRenderer r, bool lit, List<string> problems)
+        // Every slot of a renderer, from its imported placeholder's name (the slot name), to its art material; on a model
+        // with a unique normal map (batch 08b) the slots that carry UV1 take the model's variant (MaterialLibrary.BagSlot).
+        static void Map(MeshRenderer r, string model, string normalMap, bool lit, List<string> problems)
         {
             Material[] slots = r.sharedMaterials;
             var materials = new Material[slots.Length];
             for (int i = 0; i < slots.Length; i++)
-                materials[i] = MaterialLibrary.GearSlot(SlotName(slots[i]), lit, problems);
+            {
+                string slot = SlotName(slots[i]);
+                materials[i] = MaterialLibrary.BagSlot(model, slot, normalMap) ?? MaterialLibrary.GearSlot(slot, lit, problems);
+            }
+
             r.sharedMaterials = materials;
         }
 

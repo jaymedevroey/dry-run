@@ -14,11 +14,15 @@ using UnityEngine.TestTools;
 namespace DryRun.Tests
 {
     // Batch 08, tools and gear (docs/ART_PIPELINE.md; docs/art-review/Batch08_ToolsGear_UnityImport.md). Each imported
-    // model against the batch's metrics.json, and the models where the level shows a stand-in. Editor types (GearPass, the
+    // model against the batch's metrics.json, and the models where the level shows a stand-in. Batch 08b replaced the
+    // full and open loot bags: their entries in that file are batch 08b's (with "batch": "Batch08b_LootBag"), and each
+    // file is checked against the export of the batch it comes from. Editor types (GearPass, the
     // JSON reader, ShaderUtil) are reached by reflection: the test assembly does not reference the editor one.
     public class GearImportTests
     {
         const string MetricsPath = "Art/Export/Batch08_ToolsGear/metrics.json";
+        const string Batch08 = "Batch08_ToolsGear";
+        const string Batch08b = "Batch08b_LootBag";
         const string ToolFolder = "Assets/_Project/Art/Tools/";
         const string ArtFolder = "Assets/_Project/Materials/Art/M_";
         const string WearShader = "DryRun/Wear Lit";
@@ -142,18 +146,20 @@ namespace DryRun.Tests
                 Assert.IsEmpty(asset.GetComponentsInChildren<Camera>(true), name + ": camera");
                 Assert.IsEmpty(asset.GetComponentsInChildren<Light>(true), name + ": light");
 
-                // Hierarchy: every part under the part it rides on, its pivot where metrics.json has it (root space).
+                // Hierarchy: every part under the part it rides on, its pivot where metrics.json has it (root space). Batch 08b
+                // lists its three meshes by triangles only (triangles_by_part): each hangs under the model's root.
                 var hidden = new HashSet<string>();
                 long total = 0;
-                foreach (object o in L(m["parts"]))
+                var parts = m.TryGetValue("parts", out object listed) ? L(listed).Select(D).ToList()
+                    : D(m["triangles_by_part"]).Select(kv => new Dictionary<string, object> { ["name"] = kv.Key, ["parent"] = name, ["triangles"] = kv.Value }).ToList();
+                foreach (Dictionary<string, object> part in parts)
                 {
-                    Dictionary<string, object> part = D(o);
                     string partName = (string)part["name"];
                     Transform t = Find(root, partName);
                     if (t == null) { report.Add($"{name}: no part {partName}"); continue; }
                     if (t.parent.name != (string)part["parent"]) report.Add($"{name}: {partName} hangs under {t.parent.name}, metrics {part["parent"]}");
                     Vector3 pivot = root.InverseTransformPoint(t.position);
-                    if ((pivot - V(part["pivot_unity"])).magnitude > Millimetre) report.Add($"{name}: {partName} pivot {pivot:F4}, metrics {V(part["pivot_unity"]):F4}");
+                    if (part.ContainsKey("pivot_unity") && (pivot - V(part["pivot_unity"])).magnitude > Millimetre) report.Add($"{name}: {partName} pivot {pivot:F4}, metrics {V(part["pivot_unity"]):F4}");
                     var filter = t.GetComponent<MeshFilter>();
                     if (filter == null || filter.sharedMesh == null) { report.Add($"{name}: {partName} has no mesh"); continue; }
                     long tris = Triangles(filter.sharedMesh);
@@ -172,7 +178,8 @@ namespace DryRun.Tests
                     Transform t = Find(root, (string)e["name"]);
                     if (t == null) { report.Add($"{name}: no empty {e["name"]}"); continue; }
                     if (t.GetComponent<MeshFilter>() != null) report.Add($"{name}: {e["name"]} is a mesh, not an empty");
-                    if (t.parent.name != (string)e["parent"]) report.Add($"{name}: {e["name"]} under {t.parent.name}, metrics {e["parent"]}");
+                    string parent = e.TryGetValue("parent", out object p) ? (string)p : name;
+                    if (t.parent.name != parent) report.Add($"{name}: {e["name"]} under {t.parent.name}, metrics {parent}");
                     Vector3 at = root.InverseTransformPoint(t.position);
                     if ((at - V(e["unity_local"])).magnitude > Millimetre) report.Add($"{name}: {e["name"]} at {at:F4}, metrics {V(e["unity_local"]):F4}");
                 }
@@ -272,6 +279,72 @@ namespace DryRun.Tests
             Assert.IsTrue(model.gameObject.activeInHierarchy);
             card.SetActive(false);
             Assert.IsFalse(model.gameObject.activeInHierarchy, "A taken card leaves its model behind");
+        }
+
+        static bool Same(object a, object b)
+        {
+            if (a is Dictionary<string, object> da && b is Dictionary<string, object> db)
+                return da.Count == db.Count && da.All(kv => db.TryGetValue(kv.Key, out object v) && Same(kv.Value, v));
+            if (a is List<object> la && b is List<object> lb) return la.Count == lb.Count && la.Zip(lb, Same).All(x => x);
+            return Equals(a, b);
+        }
+
+        // Each model file in Art/Tools (and its LODs) is, byte for byte, the export of the batch its metrics entry names:
+        // the full and open bags from batch 08b (and their entries are batch 08b's own, as exported), the folded bag and
+        // the tools from batch 08. The two unique normal maps are batch 08b's too; the folded bag has none.
+        [Test]
+        public void Every_Tool_File_Is_Its_Batchs_Export()
+        {
+            var report = new List<string>();
+            MethodInfo parse = Editor("DoorRefit+Json").GetMethod("Parse", BindingFlags.Public | BindingFlags.Static);
+            var b08b = D(D(parse.Invoke(null, new object[] { File.ReadAllText($"Art/Export/{Batch08b}/metrics.json") }))["models"]);
+            var from = new Dictionary<string, int>();
+            foreach (var pair in ModelsOf())
+            {
+                Dictionary<string, object> m = D(pair.Value);
+                string batch = m.TryGetValue("batch", out object b) ? (string)b : Batch08;
+                from[batch] = from.TryGetValue(batch, out int n) ? n + 1 : 1;
+                var files = new List<string> { pair.Key };
+                if (m.TryGetValue("lods", out object lods)) files.AddRange(L(lods).Select(o => Path.GetFileNameWithoutExtension((string)D(o)["fbx"])));
+                foreach (string file in files)
+                {
+                    string export = $"Art/Export/{batch}/{file}.fbx", asset = ToolFolder + file + ".fbx";
+                    if (!File.Exists(export)) { report.Add($"{file}: no {export}"); continue; }
+                    if (!File.ReadAllBytes(asset).SequenceEqual(File.ReadAllBytes(export))) report.Add($"{asset} is not {export}");
+                }
+
+                if (batch == Batch08b)
+                {
+                    var own = m.Where(kv => kv.Key != "batch" && kv.Key != "metrics" && kv.Key != "note").ToDictionary(kv => kv.Key, kv => kv.Value);
+                    if (!b08b.TryGetValue(pair.Key, out object exported) || !Same(own, exported)) report.Add($"{pair.Key}: entry differs from Art/Export/{Batch08b}/metrics.json");
+                    string map = $"T_{pair.Key.Substring(3)}_N.png";
+                    if (!File.Exists(ToolFolder + map) || !File.ReadAllBytes(ToolFolder + map).SequenceEqual(File.ReadAllBytes($"Art/Export/{Batch08b}/{map}")))
+                        report.Add($"{ToolFolder}{map} is not batch 08b's map");
+                }
+            }
+
+            Assert.IsEmpty(report, string.Join("\n", report));
+            Assert.AreEqual(2, from.TryGetValue(Batch08b, out int c) ? c : 0, "Control: the full and open bags come from batch 08b");
+            Assert.AreEqual(Models - 2, from[Batch08], "Control: the folded bag and the tools come from batch 08");
+            Assert.IsFalse(D(ModelsOf()["SM_Gear_Bag_Folded"]).ContainsKey("batch"), "The folded bag ships from batch 08 (Batch08b round 3 ruling)");
+            Assert.IsFalse(File.ReadAllBytes(ToolFolder + "SM_Gear_Bag_Folded.fbx").SequenceEqual(File.ReadAllBytes($"Art/Export/{Batch08b}/SM_Gear_Bag_Folded.fbx")),
+                "Control: batch 08b's folded bag differs from the one that ships");
+            Assert.IsFalse(File.Exists(ToolFolder + "T_Gear_Bag_Folded_N.png"), "The folded bag (batch 08) has no unique map");
+        }
+
+        // Batch 08b's unique normal maps in Unity against Blender's reading of the same files (Editor/BagNormalCheck,
+        // Tools/blender/bag_normal_probe.py): import settings, the imported texture against the PNG, the shader's UV1
+        // tangent frame and green convention at Blender's sample points, and which submeshes take the map.
+        [Test]
+        public void Bag_Normal_Maps_Agree_With_Blender()
+        {
+            Type check = Editor("BagNormalCheck");
+            check.GetMethod("Run", BindingFlags.Public | BindingFlags.Static).Invoke(null, null);
+            var lines = (List<string>)check.GetField("Lines").GetValue(null);
+            var problems = (List<string>)check.GetField("Problems").GetValue(null);
+            foreach (string line in lines) Debug.Log("[DryRun] Bag normal check: " + line);
+            Assert.IsEmpty(problems, string.Join("\n", problems) + "\n" + string.Join("\n", lines));
+            Assert.Greater(lines.Count, 10, "Control: both states measured");
         }
 
         static object ShaderUtilCall(string method, params object[] args)
