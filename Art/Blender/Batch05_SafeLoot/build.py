@@ -793,17 +793,19 @@ def render_sets(scene, entries, materials, out, log, only=None):
             factor = 1.0
             if band is not None:
                 lo, hi = BANDS[band][k]
-                m = st["mean_log_luminance"]
-                if not lo <= m <= hi:
-                    coll_ = day if k == "day" else night
-                    lights_ = [o for o in coll_.objects if o.type == "LIGHT" and any(o.name.startswith(f) for f in fills)]
-                    if lights_:
-                        factor = max(0.25, min(10.0, ((lo + hi) / 2 / max(m, 1e-4)) ** 1.6))
-                        for o in lights_:
-                            o.data.energy *= factor
-                        st = R.render(scene, path, log)
-                        for o in lights_:
-                            o.data.energy /= factor
+                coll_ = day if k == "day" else night
+                lights_ = [o for o in coll_.objects if o.type == "LIGHT" and any(o.name.startswith(f) for f in fills)]
+                base_e = [o.data.energy for o in lights_]
+                for _ in range(3):                  # up to three corrections of the room's review fills
+                    m = st["mean_log_luminance"]
+                    if lo <= m <= hi or not lights_:
+                        break
+                    factor = max(0.05, min(30.0, factor * (lo + hi) / 2 / max(m, 1e-4)))
+                    for o, e0 in zip(lights_, base_e):
+                        o.data.energy = e0 * factor
+                    st = R.render(scene, path, log)
+                for o, e0 in zip(lights_, base_e):
+                    o.data.energy = e0
             results[nm] = {"file": nm + ".png", "key": k + " (ART_BIBLE 5.2 / 5.3, L1 review keys)",
                            "exposure_stops": EXPOSURE[k], "camera_unity": list(cam), "target_unity": list(target),
                            "fov_v_deg": fov, "player_torch": bool(k == "night" and torch_at is not None),
@@ -820,7 +822,7 @@ def render_sets(scene, entries, materials, out, log, only=None):
             for o in drill_objs:
                 o.hide_render = True
             if LOOT is not None and hasattr(LOOT, "set_trays"):
-                LOOT.set_trays(entries, visible=state in ("open", "drilled_open"))
+                LOOT.set_trays(entries, visible=state in ("open", "drilled_open", "drilled_open_60"))
             bpy.context.view_layer.update()
         return f
 
@@ -830,14 +832,19 @@ def render_sets(scene, entries, materials, out, log, only=None):
          torch_to=(9.25, 0.95, 13.2), torch_w=45.0, prep=safe_state("closed"), **sr,
          note="from the strong room door, eye 1.65 m, 75 degrees: the safe shut, the shelf with the gold bar case on the "
               "left; night: the room fill and the player's torch (the torch is a design question, GDD 12)")
+    # 1b the player at the safe, door shut: where he stands to dial or to set the drill (0.9 m off the door face)
+    shot("safe_front", (8.10, 1.65, 13.12), (9.00, 1.02, 13.17), 75.0, torch_at=(8.16, 1.52, 13.10),
+         torch_to=(9.0, 1.15, 13.12), torch_w=12.0, prep=safe_state("closed"), **sr,
+         note="game view: the player at the safe, 0.9 m off the door face, eye 1.65 m, 75 degrees, door shut: dial, "
+              "handle and the plate below the dial where the drill's magnet base seats (Mount_Point)")
     # 2 the door open on the trays: from the proposed tray stand point (8.4, 13.0), eye 1.65 m, 75 degrees
     shot("safe_open", (8.40, 1.65, 13.00), (9.20, 0.95, 13.20), 75.0, torch_at=(8.46, 1.52, 13.02),
          torch_to=(9.2, 0.95, 13.2), torch_w=35.0, prep=safe_state("open"), **sr,
          note="the door open at 105 degrees, bolts withdrawn, the three trays side by side on the middle shelf; from "
               "the proposed tray stand point (Unity 8.4, 13.0; PreparedPlayer.TrayStand moves there), eye 1.65 m")
     shot("trays_in_safe", (8.62, 1.30, 13.02), (9.22, 0.88, 13.18), 50.0, torch_at=(8.66, 1.36, 13.04),
-         torch_to=(9.22, 0.88, 13.18), torch_w=12.0, prep=safe_state("open"),
-         note="close-up into the open safe: rings, chains and earrings trays on the middle shelf, 50 degree lens")
+         torch_to=(9.22, 0.88, 13.18), torch_w=40.0, prep=safe_state("open"), keys=("night",),
+         note="close-up into the open safe under the torch (night; by day the cavity is near black, 0.002): rings, chains and earrings trays on the middle shelf, 50 degree lens")
     # 3 the batch 08 drill seated on the Mount_Point, the bit 40 mm into the plate, the drilled state
     if drill_root is not None:
         strap = []
@@ -856,16 +863,24 @@ def render_sets(scene, entries, materials, out, log, only=None):
                   "on the safe's Mount_Point, resting on the door only: magnet base below the drill point, the carriage "
                   "fed 50 mm so the bit tip is at the bottom of the 40 mm hole; a 25 mm ratchet strap through the base's "
                   "eye round the safe; 50 degree close-up lens")
+        shot("safe_front_drill", (8.10, 1.65, 13.12), (9.00, 1.02, 13.17), 75.0, torch_at=(8.16, 1.52, 13.10),
+             torch_to=(9.0, 1.15, 13.12), torch_w=12.0, prep=drill_prep, **sr,
+             note="game view: the same stand point as set_safe_front with the batch 08 drill seated on Mount_Point "
+                  "and strapped round the safe, eye 1.65 m, 75 degrees")
         shot("drill_bit_entry", (8.80, 1.26, 12.86), (9.00, 1.23, 13.085), 40.0, torch_at=(8.78, 1.32, 12.88),
              torch_to=(9.0, 1.23, 13.085), torch_w=6.0, prep=drill_prep, keys=("night",),
              note="low along the door from the south: the bit entering the plate at the drill point, swarf at the hole")
+        shot("drill_strap", (8.25, 1.30, 12.40), (8.98, 0.92, 13.05), 60.0, torch_at=(8.30, 1.40, 12.45),
+             torch_to=(8.98, 0.92, 13.05), torch_w=20.0, prep=drill_prep,
+             note="the batch 08 ratchet strap through the magnet base's eye and round the safe at 0.90 m, from the "
+                  "south-west, 60 degree lens")
         for o in drill_objs:
             o.hide_render = True
         for o in strap:
             o.hide_render = True
     # 4 the drilled door opened, at 0.5 m under the torch
     def drilled_open(k):
-        safe_state("drilled_open")(k)
+        safe_state("drilled_open_60")(k)
     drilled_open("night")
     bpy.context.view_layer.update()
     ds = next(e for e in se["tool"].empties if e["name"] == "Drill_Scar")["obj"].matrix_world
@@ -877,7 +892,8 @@ def render_sets(scene, entries, materials, out, log, only=None):
     shot("drilled_open_door", tuple(round(v, 3) for v in cu), tuple(round(v, 3) for v in pu), 50.0,
          torch_at=tuple(round(v, 3) for v in U(cam_b + Vector((0.05, 0, 0.05)))), torch_to=tuple(round(v, 3) for v in pu),
          torch_w=4.0, prep=drilled_open, keys=("night",),
-         note="the drilled door swung open, its outer face at 0.5 m under the torch: bore, bare ring, swarf, footprint")
+         note="the drilled door swung open to 60 degrees (at 105 its outer face is 0.2 to 0.5 m from the north wall), "
+              "the face at 0.5 m under the torch: bore, bare ring, swarf, footprint")
     SAFE.pose(se["tool"], "closed")
     if LOOT is not None and hasattr(LOOT, "set_shots"):
         LOOT.set_shots(shot, entries)

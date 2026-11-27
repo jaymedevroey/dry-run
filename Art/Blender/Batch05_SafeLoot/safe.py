@@ -504,13 +504,14 @@ def _dial(p):
     for i in range(32):                        # under the knob: a fan to the centre (covered by the knob's base)
         j = (i + 1) % 32
         p.bm.faces.new((inner[i], inner[j], centre)).material_index = sl_d
-    # knob: 20 regular V flutes round the grip (40 points round), domed chromed cap
+    # knob: 20 regular rounded flutes round the grip (80 points round, smooth shaded), domed chromed cap. Round 2
+    # follow-up: flat-faced V flutes mirrored the room as a ring of hard black and white teeth at 0.3 m
     flutes = 20
-    nsec = 2 * flutes
+    nsec = 4 * flutes
     sec = []
-    for i in range(nsec):                      # 20 regular V flutes: ridge and root alternate, flat-faced
+    for i in range(nsec):                      # scalloped: r follows a cosine, every edge under the smoothing angle
         a = 2 * math.pi * i / nsec
-        r = 0.0258 if i % 2 == 0 else 0.0234   # every edge over the 40 degree smoothing angle: crisp flutes
+        r = 0.0246 + 0.0011 * math.cos(flutes * a)
         sec.append((r * math.cos(a), r * math.sin(a)))
     z0, z1 = 0.0094, 0.0285
     rings = []
@@ -682,13 +683,16 @@ def pose(t, state):
     open_thrown (door open, handle back, bolts thrown: the bolt detail), drilled, drilled_open."""
     C = K.C
     C.reset(t)
+    swing = DOOR_SWING_MAX
+    if state == "drilled_open_60":              # the review's look at the drilled face: at 105 it faces the wall
+        state, swing = "drilled_open", 60
     if state in ("open", "drilled_open"):
         C.move(t.get("Handle"), axis=(0, 1, 0), deg=90)
         C.move(t.get("Bolts_Side"), translate=(-BOLT_TRAVEL, 0, 0))
         C.move(t.get("Bolts_Top"), translate=(0, 0, -BOLT_TRAVEL))
         C.move(t.get("Bolts_Bottom"), translate=(0, 0, BOLT_TRAVEL))
     if state in ("open", "open_thrown", "drilled_open"):
-        C.move(t.get("Door"), axis=(0, 0, 1), deg=-DOOR_SWING_MAX)
+        C.move(t.get("Door"), axis=(0, 0, 1), deg=-swing)
     if state in ("drilled", "drilled_open"):
         t.get("Door_Face").obj.hide_render = True
         for n in ("Door_Face_Drilled", "Drill_Damage", "Drill_Chips_Floor"):

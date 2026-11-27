@@ -1234,27 +1234,45 @@ def set_trays(entries, visible):
 
 
 def set_shots(shot, entries):
-    """Each loot piece where the level puts it, by night (room fill and the player's torch) and by day."""
+    """Each loot piece where the level puts it, by night (room fill and the player's torch) and by day: first from a
+    game viewpoint (eye 1.65 m, the player's 75 degrees, inside the room's ART_BIBLE 5.1 band), then a close-up that is
+    no stand point."""
     def closed(k):
         for e in entries:
             if e.get("pose"):
                 e["pose"](e["tool"], e["rest"])
         set_trays(entries, False)
-    shot("gold_case_shelf", (8.05, 1.55, 12.10), (7.10, 0.95, 12.52), 60.0, torch_at=(8.10, 1.50, 12.14),
+    sr = dict(band="secure", fills=("Fill Strong Room",))
+    shot("gold_case_shelf", (8.30, 1.65, 12.30), (7.10, 0.95, 12.52), 75.0, torch_at=(8.34, 1.52, 12.32),
+         torch_to=(7.10, 0.95, 12.52), torch_w=30.0, prep=closed, **sr,
+         note="game view: from inside the strong room door, eye 1.65 m, 75 degrees, 1.4 m from the gold bar case on the "
+              "shelf's 0.9 m board (grey shelf unit: batch 3)")
+    shot("gold_case_close", (8.05, 1.55, 12.10), (7.10, 0.95, 12.52), 60.0, torch_at=(8.10, 1.50, 12.14),
          torch_to=(7.10, 0.95, 12.52), torch_w=22.0, prep=closed,
-         note="the gold bar case on the strong room shelf's 0.9 m board (grey shelf unit: batch 3)")
-    shot("watch_boxes_shelf", (8.25, 1.55, 10.05), (7.10, 0.97, 10.50), 60.0, torch_at=(8.30, 1.50, 10.10),
-         torch_to=(7.10, 0.97, 10.5), torch_w=22.0, prep=closed,
-         note="the two watch boxes on the stockroom shelf's 0.9 m board (grey shelf unit: batch 3)")
-    shot("cash_box_desk", (2.15, 1.50, 10.35), (0.80, 0.80, 10.80), 60.0, torch_at=(2.10, 1.45, 10.40),
-         torch_to=(0.80, 0.80, 10.8), torch_w=22.0, prep=closed,
-         note="the cash box on the office desk (grey block: the desk is a later batch), the code note beside it is "
-              "ArtPass paper")
-    shot("display_watch_window", (7.72, 1.45, -0.55), (7.80, 0.93, 0.50), 30.0, torch_at=(7.62, 1.40, -0.50),
+         note="close-up, no stand point: the case on its shelf")
+    st = dict(band="secure", fills=("Fill Stockroom",))
+    shot("watch_boxes_shelf", (8.30, 1.65, 10.45), (7.10, 0.97, 10.50), 75.0, torch_at=(8.34, 1.52, 10.47),
+         torch_to=(7.10, 0.97, 10.5), torch_w=30.0, prep=closed, **st,
+         note="game view: in the stockroom, eye 1.65 m, 75 degrees, 1.4 m from the two watch boxes on the shelf's 0.9 m "
+              "board (grey shelf unit: batch 3)")
+    shot("watch_boxes_close", (8.25, 1.55, 10.05), (7.10, 0.97, 10.50), 60.0, torch_at=(8.30, 1.50, 10.10),
+         torch_to=(7.10, 0.97, 10.5), torch_w=22.0, prep=closed, note="close-up, no stand point")
+    of = dict(band="office", fills=("Fill Office",))
+    shot("cash_box_desk", (2.05, 1.65, 10.55), (0.80, 0.82, 10.80), 75.0, torch_at=(2.08, 1.52, 10.57),
+         torch_to=(0.80, 0.82, 10.8), torch_w=30.0, prep=closed, **of,
+         note="game view: in the office, eye 1.65 m, 75 degrees, 1.5 m from the cash box on the desk (grey block: the "
+              "desk is a later batch)")
+    shot("cash_box_close", (2.15, 1.50, 10.35), (0.80, 0.80, 10.80), 60.0, torch_at=(2.10, 1.45, 10.40),
+         torch_to=(0.80, 0.80, 10.8), torch_w=22.0, prep=closed, note="close-up, no stand point")
+    sw = dict(band="street", fills=("Street Lamp",))
+    shot("display_watch_window", (7.80, 1.65, -1.80), (7.80, 0.93, 0.50), 75.0, torch_at=(7.70, 1.50, -1.75),
+         torch_to=(7.80, 0.93, 0.50), torch_w=30.0, prep=closed, **sw,
+         note="game view: from the pavement, eye 1.65 m, 75 degrees, 2.3 m from the display watch on its cuff in the "
+              "east window bed (bed, partition and housing as SecurityPass builds them); grille up; street lamps and "
+              "the player's torch through the glass by night")
+    shot("display_watch_close", (7.72, 1.45, -0.55), (7.80, 0.93, 0.50), 30.0, torch_at=(7.62, 1.40, -0.50),
          torch_to=(7.80, 0.93, 0.50), torch_w=10.0, prep=closed,
-         note="the display watch on its cuff in the east window bed (bed, partition and housing as SecurityPass builds "
-              "them, felt as batch 01's windows), from the pavement 0.55 m off the glass, 30 degree lens; grille up; "
-              "street lamps and the player's torch through the glass by night")
+         note="close-up, no stand point: 0.55 m off the glass, 30 degree lens")
 
 
 def take_layout(scene, entries, materials, out, log, cove, lights, import_fbx):

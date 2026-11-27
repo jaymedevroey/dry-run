@@ -87,10 +87,11 @@ Unity package maps the slot name to an existing art material:
 | `Emissive` | `#D6C98E` | 0 | 0.50 | `M_Led` (off); `M_Led_Lit`, HDR 4 x `#FFF4E0`, where the model's torch is on (the night guard's) (batch 8) |
 | `Paint_Safe_Worn` | `#5A5F66` | 0 | 0.42 | New `M_Paint_Safe_Worn`, a wear class (`DryRun/Wear Lit`): the safe's and the tray stand's enamel at the light end of 3.2 so the safe is no black slab in its dark room; chips to bare steel on arrises and at the base, rubbed through and polished round the dial and the handle, dust on top. `Steel_Painted_Worn`'s baked door mask does not fit a free-standing body (batch 5) |
 | `Paint_Safe_Interior` | `#A9ADA8` | 0 | 0.40 | New `M_Paint_Safe_Interior`, a wear class: the light grey inside enamel safes are finished in, so the open safe reads by torch light (batch 5) |
-| `Gold_Polished` | `#F2D38E` | 1 | 0.90 | New `M_Gold_Polished`: 18 carat yellow gold, polished: rings, chains, earrings, the watch bezels and centre links, the bars' stamped figures (batch 5) |
-| `Gold_Cast` | `#FFE19B` | 1 | 0.66 | New `M_Gold_Cast`: 999.9 fine gold as cast, frosted: the investment bars, rougher than the jewellery so the two read apart (batch 5) |
-| `Fabric_Velvet` | `#3A4250` | 0 | 0.12 | New `M_Fabric_Velvet`: jeweller's velvet (tray inserts, ring rolls, watch pillows, the window cuff); a grazing sheen that `Fabric_Felt`'s flat nap does not have (batch 5) |
+| `Gold_Polished` | `#EED39A` | 1 | 0.90 | New `M_Gold_Polished`: 18 carat yellow gold, polished: rings, chains, earrings, the watch bezels and centre links; paler and less saturated than fine gold (batch 5, round 2 value) |
+| `Gold_Cast` | `#F5CC78` | 1 | 0.66 | New `M_Gold_Cast`: 999.9 fine gold as cast, frosted: the investment bars and their stamped figures; deeper yellow and rougher than the jewellery so the two read apart (batch 5, round 2 value) |
+| `Fabric_Velvet` | `#3A4250` | 0 | 0.12 | `M_Fabric_Cloth` (variant at this albedo): jeweller's velvet (tray inserts, ring rolls, watch pillows, the window cuff); the review renders a grazing sheen and a bump no higher than 0.1 mm, URP Lit has no sheen (batch 5) |
 | `Paper_Banknote` | `#A9B09A` | 0 | 0.14 | New `M_Paper_Banknote` (ART_BIBLE 4 Paper): generic note stock, no real design; the print is `Plastic_Dark` ink (batch 5) |
+| `Aluminium_Sheet` | `#B9BDC1` | 1 | 0.48 | New `M_Aluminium_Sheet`: smooth rolled aluminium sheet, the gold case's shell and frame; `Aluminium_Cast`'s speckle reads as hammertone on sheet (batch 5, round 2) |
 | `Paper_Band` | `#D6CDB2` | 0 | 0.12 | New `M_Paper_Band` (Paper): the strap round a bundle of notes, lighter than the notes so a bundle reads as one (batch 5) |
 
 Batch 8 (`Art/Tools/`, nested FBX) reads the `Wear` vertex colour mask (R chips, G hand polish, B dust, A 1 - worn
