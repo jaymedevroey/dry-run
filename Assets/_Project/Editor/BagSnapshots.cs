@@ -15,8 +15,8 @@ namespace DryRun.EditorTools
     // Batch08_ToolsGear_UnityImport.md, "Batch 08b"). Placed as the game places them (GearPresenter.BagPlace on the
     // GearKit prefabs): the open bag by the safe and by the tray stand, the full bag by the safe, each from the player's
     // eye at 1.2 m and close from 0.5 m; the three bags in front of the workshop bench (ArtSnapshots.Kit's spots) with
-    // batch 08's folded bag beside the two new ones; and the full and open bag close under a raking light, with and
-    // without the unique map. Each placed bag's lowest point against the floor under it goes to the log.
+    // batch 08's folded bag beside the two new ones; and the full and open bag by the safe at night, close under a raking
+    // light from the side and from the end, with and without the unique map. Each placed bag's lowest point against the floor under it goes to the log.
     //   Unity -quit -executeMethod DryRun.EditorTools.BagSnapshots.Capture
     public static class BagSnapshots
     {
@@ -70,6 +70,11 @@ namespace DryRun.EditorTools
                 Placed(kit.bagOpen, trayFeet, tray, p + "open_trays", phase);
                 safe.contents[1].SetActive(true);
                 foreach (GameObject t in safe.contents) t.SetActive(false);
+                if (phase == LevelPhase.Night)
+                {
+                    Raking(kit.bagFull, feet, safe.contents[0].transform.position, p + "full");
+                    Raking(kit.bagOpen, feet, safe.contents[0].transform.position, p + "open");
+                }
 
                 BenchViews(p, phase);
             }
@@ -119,45 +124,56 @@ namespace DryRun.EditorTools
             Shoot(p + "bench_three_low", new Vector3(7.35f, 0.75f, 8.7f), new Vector3(8.4f, 0.12f, 8.6f), 70f);
             Shoot(p + "bench_folded_full", new Vector3(7.45f, 0.95f, 9.1f), new Vector3(8.4f, 0.12f, 9.05f), 55f);
 
-            if (phase == LevelPhase.Night)
-            {
-                // Raking light: one spot grazing the bag's long side from 12 cm above the floor, the room as at night.
-                foreach (GameObject bag in bags.Where(b => b.name != "SM_Gear_Bag_Folded"))
-                {
-                    Vector3 c = Centre(bag);
-                    var holder = new GameObject("Raking Light");
-                    var light = holder.AddComponent<Light>();
-                    light.type = LightType.Spot;
-                    light.spotAngle = 70f;
-                    light.range = 4f;
-                    light.intensity = 6f;
-                    light.color = new Color(1f, 0.96f, 0.9f);
-                    light.shadows = LightShadows.Soft;
-                    holder.transform.position = new Vector3(c.x - 1.1f, 0.12f + c.y * 0.6f, c.z - 0.25f);
-                    holder.transform.LookAt(c);
-                    string state = bag.name.Substring("SM_Gear_Bag_".Length).ToLowerInvariant();
-                    Vector3 eye = c + new Vector3(-0.3f, 0.32f, -0.25f).normalized * 0.5f;
-                    Shoot(p + state + "_raking_map", eye, c, 60f);
-                    var saved = new Dictionary<Renderer, Material[]>();
-                    foreach (MeshRenderer r in bag.GetComponentsInChildren<MeshRenderer>(true))
-                    {
-                        saved[r] = r.sharedMaterials;
-                        r.sharedMaterials = r.sharedMaterials.Select(m =>
-                        {
-                            if (m == null || !m.IsKeywordEnabled("_BAGNORMALMAP")) return m;
-                            var copy = new Material(m);
-                            copy.DisableKeyword("_BAGNORMALMAP");
-                            return copy;
-                        }).ToArray();
-                    }
+            foreach (GameObject bag in bags) UnityEngine.Object.DestroyImmediate(bag);
+        }
 
-                    Shoot(p + state + "_raking_nomap", eye, c, 60f);
-                    foreach (var kv in saved) kv.Key.sharedMaterials = kv.Value;
-                    UnityEngine.Object.DestroyImmediate(holder);
+        // Close (0.5 m) under one raking spot, 6 cm over the floor beside the bag's long side and then from above its
+        // end, the strong room as at night: each with the unique map and with the map switched off on the same materials.
+        static void Raking(GameObject prefab, Vector3 feet, Vector3 toward, string name)
+        {
+            if (!GearPresenter.BagPlace(feet, toward, out Vector3 spot, out Quaternion rotation)) return;
+            GameObject bag = Spawn(prefab);
+            bag.transform.SetPositionAndRotation(spot, rotation);
+            Vector3 c = Centre(bag);
+            Vector3 right = bag.transform.right, forward = bag.transform.forward;
+            var lights = new (string tag, Vector3 at)[]
+            {
+                ("side", new Vector3(c.x, spot.y + 0.06f, c.z) + right * 0.9f),
+                ("end", c + forward * 0.9f + Vector3.up * 0.35f),
+            };
+            Vector3 eye = c + (right * 0.55f + forward * 0.25f + Vector3.up * 0.55f).normalized * 0.5f;
+            foreach (var l in lights)
+            {
+                var holder = new GameObject("Raking Light");
+                var light = holder.AddComponent<Light>();
+                light.type = LightType.Spot;
+                light.spotAngle = 80f;
+                light.range = 3f;
+                light.intensity = 1.2f;
+                light.color = new Color(1f, 0.97f, 0.92f);
+                light.shadows = LightShadows.Soft;
+                holder.transform.position = l.at;
+                holder.transform.LookAt(c);
+                Shoot($"{name}_raking_{l.tag}_map", eye, c, 60f);
+                var saved = new Dictionary<Renderer, Material[]>();
+                foreach (MeshRenderer r in bag.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    saved[r] = r.sharedMaterials;
+                    r.sharedMaterials = r.sharedMaterials.Select(m =>
+                    {
+                        if (m == null || !m.IsKeywordEnabled("_BAGNORMALMAP")) return m;
+                        var copy = new Material(m);
+                        copy.DisableKeyword("_BAGNORMALMAP");
+                        return copy;
+                    }).ToArray();
                 }
+
+                Shoot($"{name}_raking_{l.tag}_nomap", eye, c, 60f);
+                foreach (var kv in saved) kv.Key.sharedMaterials = kv.Value;
+                UnityEngine.Object.DestroyImmediate(holder);
             }
 
-            foreach (GameObject bag in bags) UnityEngine.Object.DestroyImmediate(bag);
+            UnityEngine.Object.DestroyImmediate(bag);
         }
 
         static Vector3 Centre(GameObject bag)
