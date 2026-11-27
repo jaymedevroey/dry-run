@@ -87,9 +87,9 @@ def dims(side, views, metrics):
           fmt("trigger_distance", "trigger distance"), up=True)
     ylab = b["max"][1] + 8 if side == "right" else b["min"][1] - 8
     vline(ylab, b["min"][2], b["max"][2], fmt("height_incl_magazine", "height"))
-    d.text((20, img.height - 70), f"grip: front strap {dm['grip_angle_deg']['built']:.1f} deg, backstrap "
-           f"{dm['backstrap_angle_deg']['built']:.1f} deg from the bore perpendicular (published 22, definition not "
-           f"given); width {dm['width_overall']['built']:.1f} mm (published 34, {dm['width_overall']['deviation_pct']:+.1f} %)",
+    d.text((20, img.height - 70), f"grip angle (backstrap) {dm['grip_angle_deg']['built']:.1f} deg from the bore "
+           f"perpendicular (published 22, line not defined by the source), magazine axis "
+           f"{dm['magazine_axis_deg']['built']:.0f}, front strap {dm['front_strap_angle_deg']['built']:.1f}; width {dm['width_overall']['built']:.1f} mm (published 34, {dm['width_overall']['deviation_pct']:+.1f} %)",
            fill=col, font=fs)
     d.text((20, img.height - 45), "Figures: maker's specification table (eu.glock.com, G19 Gen5 MOS class); "
            "scale bar 100 mm. Generic markings only.", fill=(60, 60, 60), font=fs)

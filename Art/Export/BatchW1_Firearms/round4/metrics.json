@@ -1,0 +1,1915 @@
+{
+ "batch": "BatchW1_Firearms",
+ "round": 4,
+ "model": "SM_Weapon_Pistol_A",
+ "units": "mm unless named",
+ "class": "compact striker-fired polymer-framed 9 x 19 service pistol with an optics cut (Glock 19 Gen5 MOS class); generic markings only",
+ "method": "Art/Blender/BatchW1_Firearms/METHOD.md",
+ "fbx": "Art/Export/BatchW1_Firearms/round4/SM_Weapon_Pistol_A.fbx",
+ "dimensions": {
+  "length_overall": {
+   "published": 185.0,
+   "source": "maker's table (eu.glock.com G19 Gen5 MOS)",
+   "built": 185.74,
+   "deviation_pct": 0.4,
+   "measured_by": "bounds, default build at rest"
+  },
+  "slide_length": {
+   "published": 174.0,
+   "source": "maker's table",
+   "built": 174.3,
+   "deviation_pct": 0.17,
+   "measured_by": "slide mesh"
+  },
+  "width_overall": {
+   "published": 34.0,
+   "source": "maker's table",
+   "built": 33.6,
+   "deviation_pct": -1.18,
+   "measured_by": "bounds (slide stop wings)"
+  },
+  "slide_width": {
+   "published": 25.5,
+   "source": "maker's table",
+   "built": 25.5,
+   "deviation_pct": 0.0,
+   "measured_by": "slide mesh below the sights"
+  },
+  "height_incl_magazine": {
+   "published": 128.0,
+   "source": "maker's table",
+   "built": 127.58,
+   "deviation_pct": -0.33,
+   "measured_by": "bounds (sight tops to floor plate)"
+  },
+  "sight_radius_polymer": {
+   "published": 157.0,
+   "source": "maker's table",
+   "built": 157.0,
+   "deviation_pct": 0.0,
+   "measured_by": "centre of the rear notch to the centre of the front post (construction)"
+  },
+  "trigger_distance": {
+   "published": 70.0,
+   "source": "maker's table",
+   "built": 70.47,
+   "deviation_pct": 0.66,
+   "measured_by": "ray at z -40 mm: backstrap to the trigger face"
+  },
+  "barrel_length": {
+   "published": 102.0,
+   "source": "maker's table",
+   "built": 102.0,
+   "deviation_pct": 0.0,
+   "measured_by": "breech face (y 0) to the muzzle face"
+  },
+  "magazine_capacity": {
+   "published": 15,
+   "source": "maker's table",
+   "built": 15,
+   "deviation_pct": 0.0,
+   "measured_by": "construction value"
+  },
+  "grip_angle_deg": {
+   "published": 22.0,
+   "source": "American Rifleman, 'All In The Grip' (line not defined; taken as the backstrap)",
+   "built": 22.01,
+   "deviation_pct": 0.04,
+   "measured_by": "backstrap rays at z -50 and -85 mm (above the floor plate), from the bore perpendicular"
+  },
+  "cartridge_overall": {
+   "published": 29.69,
+   "source": "Wikipedia 9x19mm Parabellum (C.I.P.)",
+   "built": 29.69,
+   "deviation_pct": 0.0,
+   "measured_by": "construction value"
+  },
+  "case_length": {
+   "published": 19.15,
+   "source": "Wikipedia 9x19mm Parabellum",
+   "built": 19.15,
+   "deviation_pct": 0.0,
+   "measured_by": "construction value"
+  },
+  "bullet_diameter": {
+   "published": 9.01,
+   "source": "Wikipedia 9x19mm Parabellum",
+   "built": 9.01,
+   "deviation_pct": 0.0,
+   "measured_by": "construction value"
+  },
+  "case_base_diameter": {
+   "published": 9.93,
+   "source": "Wikipedia 9x19mm Parabellum",
+   "built": 9.93,
+   "deviation_pct": 0.0,
+   "measured_by": "construction value"
+  },
+  "rim_diameter": {
+   "published": 9.96,
+   "source": "Wikipedia 9x19mm Parabellum",
+   "built": 9.96,
+   "deviation_pct": 0.0,
+   "measured_by": "construction value"
+  },
+  "rail_slot_width": {
+   "published": 5.23,
+   "source": "Wikipedia Picatinny rail",
+   "built": 5.2,
+   "deviation_pct": -0.57,
+   "measured_by": "construction value"
+  },
+  "rail_width_over_flanks": {
+   "published": 21.2,
+   "source": "MIL-STD-1913 0.835 in, from memory (not in the fetched page)",
+   "built": 21.2,
+   "deviation_pct": 0.0,
+   "measured_by": "construction value"
+  },
+  "_trigger_points": {
+   "back_y": -63.43,
+   "trigger_y": 7.04,
+   "z": -40.0
+  },
+  "_bounds_mm": {
+   "min": [
+    -16.8,
+    -82.74,
+    -107.58
+   ],
+   "max": [
+    16.8,
+    103.0,
+    20.0
+   ]
+  },
+  "front_strap_angle_deg": {
+   "built": 18.0,
+   "measured_by": "front strap rays at z -64 and -85 mm"
+  },
+  "magazine_axis_deg": {
+   "built": 18.0,
+   "measured_by": "construction value (well and magazine axis)"
+  },
+  "_not_published_built_from_construction": {
+   "slide_height_mm": 29.5,
+   "ejection_port_length_mm": 32.0,
+   "barrel_od_mm": [
+    12.6,
+    13.5
+   ],
+   "bore_mm": 9.0,
+   "chamber_mm": [
+    9.94,
+    19.15
+   ],
+   "magazine_section_mm": [
+    22.4,
+    32.6
+   ],
+   "grip_width_mm": [
+    28.6,
+    29.8
+   ],
+   "rear_notch_mm": 4.0,
+   "front_post_width_mm": 3.3,
+   "front_dot_mm": 1.6,
+   "serration_pitch_mm": 3.2,
+   "grip_texture": "square pyramids 1.05 mm pitch, 0.22 mm high (displacement)",
+   "edge_breaks_mm": {
+    "Slide": 0.45,
+    "OpticPlate": 0.3,
+    "Extractor": 0.25,
+    "Barrel": 0.35,
+    "Barrel_Threaded": 0.35,
+    "RecoilGuide": 0.2,
+    "RecoilSpring": 0.15,
+    "SlideStop": 0.25,
+    "SlideLock": 0.2,
+    "Rounds": 0.1
+   },
+   "moulded_radius": {
+    "Frame": 0.2,
+    "Trigger": 0.12,
+    "TriggerSafety": 0.1,
+    "MagRelease": 0.1,
+    "Magazine": 0.14,
+    "Follower": 0.12
+   }
+  }
+ },
+ "bounds_mm": {
+  "min": [
+   -16.8,
+   -82.74,
+   -107.58
+  ],
+  "max": [
+   16.8,
+   103.0,
+   20.0
+  ]
+ },
+ "triangles": {
+  "budget_lod0": 8000,
+  "default_build": {
+   "LOD0": 4988,
+   "LOD1": 2490,
+   "LOD2": 1236
+  },
+  "threaded_barrel_build": {
+   "LOD0": 5180,
+   "LOD1": 2586,
+   "LOD2": 1284
+  },
+  "lod_rule": "ART_BIBLE 7: LOD1 50 %, LOD2 25 %"
+ },
+ "textures": {
+  "size_px": 2048,
+  "maps": {
+   "BC": "Art/Export/BatchW1_Firearms/round4/Textures/T_Weapon_Pistol_A_BC.png",
+   "MS": "Art/Export/BatchW1_Firearms/round4/Textures/T_Weapon_Pistol_A_MS.png",
+   "AO": "Art/Export/BatchW1_Firearms/round4/Textures/T_Weapon_Pistol_A_AO.png",
+   "Curvature": "Art/Export/BatchW1_Firearms/round4/Textures/T_Weapon_Pistol_A_Curvature.png",
+   "N": "Art/Export/BatchW1_Firearms/round4/Textures/T_Weapon_Pistol_A_N.png"
+  },
+  "material_slot": "M_Weapon_Pistol_A",
+  "texel_density_px_per_m": 4294.0,
+  "atlas_used_pct": 45.61,
+  "normal_texels_from_wide_cage": 274
+ },
+ "bake": {
+  "cage_mm": 0.35,
+  "cage_mm_by_part": {
+   "Frame_lo": 0.6,
+   "Slide_lo": 0.35,
+   "OpticPlate_lo": 0.6,
+   "Extractor_lo": 0.6,
+   "Barrel_lo": 0.6,
+   "Barrel_Threaded_lo": 0.6,
+   "RecoilGuide_lo": 0.6,
+   "RecoilSpring_lo": 0.6,
+   "Trigger_lo": 0.6,
+   "TriggerSafety_lo": 0.6,
+   "SlideStop_lo": 0.6,
+   "SlideLock_lo": 0.6,
+   "MagRelease_lo": 0.6,
+   "Magazine_lo": 0.6,
+   "Follower_lo": 0.6,
+   "Rounds_lo": 0.6
+  },
+  "ray_mm": 2.5,
+  "ao_mm": 4.0,
+  "edge_mm": 0.6,
+  "px": 2048,
+  "seconds": {
+   "normal": 17.1,
+   "normal_wide": 15.2,
+   "ao": 23.3,
+   "edge": 25.7,
+   "pos": 19.7,
+   "id": 18.0,
+   "hit": 18.9,
+   "total": 137.9
+  }
+ },
+ "bake_checks": {
+  "flattened_texels": 512,
+  "used_texels": 1912983,
+  "used_pct_of_atlas": 45.61,
+  "inward_texels": 0,
+  "inward_pct": 0.0,
+  "normal_z_below_0p3_pct": 0.278,
+  "missed_texels": 3108,
+  "overlap_texels": 15,
+  "unusable_pct": 0.188,
+  "limits": {
+   "inward_texels_max": 0,
+   "unusable_pct_max": 3.0
+  },
+  "pass": true,
+  "inward_by_part": {},
+  "unusable_by_part": {
+   "Frame": 1038,
+   "Slide": 300,
+   "OpticPlate": 4,
+   "Extractor": 1,
+   "Barrel": 220,
+   "Barrel_Threaded": 166,
+   "RecoilGuide": 2,
+   "RecoilSpring": 1160,
+   "Trigger": 41,
+   "TriggerSafety": 2,
+   "SlideStop": 303,
+   "SlideLock": 48,
+   "MagRelease": 23,
+   "Magazine": 242,
+   "Rounds": 53
+  }
+ },
+ "materials": {
+  "Polymer_Frame": {
+   "texels": 458042,
+   "albedo_luma_srgb_median": 46.8,
+   "albedo_luma_srgb_min": 43.7,
+   "albedo_luma_srgb_max": 72.3,
+   "metallic_mean": 0.0,
+   "smoothness_mean": 0.318
+  },
+  "Polymer_Grip": {
+   "texels": 208910,
+   "albedo_luma_srgb_median": 49.8,
+   "albedo_luma_srgb_min": 45.2,
+   "albedo_luma_srgb_max": 59.4,
+   "metallic_mean": 0.0,
+   "smoothness_mean": 0.22
+  },
+  "Steel_Slide": {
+   "texels": 444115,
+   "albedo_luma_srgb_median": 84.5,
+   "albedo_luma_srgb_min": 62.3,
+   "albedo_luma_srgb_max": 145.8,
+   "metallic_mean": 0.977,
+   "smoothness_mean": 0.462
+  },
+  "Steel_Barrel": {
+   "texels": 303354,
+   "albedo_luma_srgb_median": 93.4,
+   "albedo_luma_srgb_min": 66.8,
+   "albedo_luma_srgb_max": 146.7,
+   "metallic_mean": 0.993,
+   "smoothness_mean": 0.512
+  },
+  "Steel_Small": {
+   "texels": 99599,
+   "albedo_luma_srgb_median": 77.4,
+   "albedo_luma_srgb_min": 57.2,
+   "albedo_luma_srgb_max": 145.1,
+   "metallic_mean": 0.956,
+   "smoothness_mean": 0.428
+  },
+  "Steel_Bare": {
+   "texels": 3537,
+   "albedo_luma_srgb_median": 146.0,
+   "albedo_luma_srgb_min": 104.8,
+   "albedo_luma_srgb_max": 156.8,
+   "metallic_mean": 0.936,
+   "smoothness_mean": 0.607
+  },
+  "Paint_White": {
+   "texels": 993,
+   "albedo_luma_srgb_median": 224.6,
+   "albedo_luma_srgb_min": 143.8,
+   "albedo_luma_srgb_max": 226.4,
+   "metallic_mean": 0.0,
+   "smoothness_mean": 0.414
+  },
+  "Brass_Case": {
+   "texels": 12032,
+   "albedo_luma_srgb_median": 144.6,
+   "albedo_luma_srgb_min": 95.0,
+   "albedo_luma_srgb_max": 154.8,
+   "metallic_mean": 0.984,
+   "smoothness_mean": 0.572
+  },
+  "Copper_Jacket": {
+   "texels": 4754,
+   "albedo_luma_srgb_median": 132.9,
+   "albedo_luma_srgb_min": 120.4,
+   "albedo_luma_srgb_max": 151.1,
+   "metallic_mean": 0.999,
+   "smoothness_mean": 0.597
+  },
+  "Polymer_Mag": {
+   "texels": 335300,
+   "albedo_luma_srgb_median": 46.8,
+   "albedo_luma_srgb_min": 43.7,
+   "albedo_luma_srgb_max": 76.3,
+   "metallic_mean": 0.0,
+   "smoothness_mean": 0.325
+  },
+  "Polymer_Follower": {
+   "texels": 30803,
+   "albedo_luma_srgb_median": 106.2,
+   "albedo_luma_srgb_min": 100.4,
+   "albedo_luma_srgb_max": 106.9,
+   "metallic_mean": 0.0,
+   "smoothness_mean": 0.402
+  },
+  "Steel_Spring": {
+   "texels": 11497,
+   "albedo_luma_srgb_median": 72.0,
+   "albedo_luma_srgb_min": 54.8,
+   "albedo_luma_srgb_max": 122.1,
+   "metallic_mean": 0.997,
+   "smoothness_mean": 0.509
+  },
+  "Steel_Marking": {
+   "texels": 47,
+   "albedo_luma_srgb_median": 108.1,
+   "albedo_luma_srgb_min": 100.6,
+   "albedo_luma_srgb_max": 125.9,
+   "metallic_mean": 0.998,
+   "smoothness_mean": 0.432
+  },
+  "_layers_pct_of_used": {
+   "grime_over_0p3": 2.02,
+   "holster_over_0p3": 14.36,
+   "edge_wear_over_0p3": 0.89,
+   "scratch_texels": 0.09
+  }
+ },
+ "classes": [
+  {
+   "name": "Polymer_Frame",
+   "albedo": "#2D2F32",
+   "metallic": 0,
+   "smooth": 0.3,
+   "desc": "glass-filled nylon frame, sights, trigger"
+  },
+  {
+   "name": "Polymer_Grip",
+   "albedo": "#303235",
+   "metallic": 0,
+   "smooth": 0.22,
+   "desc": "moulded grip texture zone of the frame"
+  },
+  {
+   "name": "Steel_Slide",
+   "albedo": "#50545A",
+   "metallic": 1,
+   "smooth": 0.44,
+   "metal_floor_luma": 60,
+   "desc": "slide, nitrided black steel"
+  },
+  {
+   "name": "Steel_Barrel",
+   "albedo": "#5A5E63",
+   "metallic": 1,
+   "smooth": 0.5,
+   "metal_floor_luma": 60,
+   "desc": "barrel, nitrided steel"
+  },
+  {
+   "name": "Steel_Small",
+   "albedo": "#4A4E53",
+   "metallic": 1,
+   "smooth": 0.44,
+   "metal_floor_luma": 56,
+   "desc": "small steel parts: controls, pins, extractor, plate, guide rod, serial plate"
+  },
+  {
+   "name": "Steel_Bare",
+   "albedo": "#9A9DA1",
+   "metallic": 1,
+   "smooth": 0.62,
+   "desc": "bare steel: crown, feed ramp"
+  },
+  {
+   "name": "Paint_White",
+   "albedo": "#E2E2DC",
+   "metallic": 0,
+   "smooth": 0.4,
+   "desc": "white sight inserts"
+  },
+  {
+   "name": "Brass_Case",
+   "albedo": "#B08D57",
+   "metallic": 1,
+   "smooth": 0.58,
+   "desc": "cartridge brass"
+  },
+  {
+   "name": "Copper_Jacket",
+   "albedo": "#B87A5E",
+   "metallic": 1,
+   "smooth": 0.6,
+   "desc": "copper bullet jacket"
+  },
+  {
+   "name": "Polymer_Mag",
+   "albedo": "#2D2F32",
+   "metallic": 0,
+   "smooth": 0.32,
+   "desc": "magazine body and floor plate (polymer over steel)"
+  },
+  {
+   "name": "Polymer_Follower",
+   "albedo": "#A0602E",
+   "metallic": 0,
+   "smooth": 0.4,
+   "desc": "magazine follower (the class's orange polymer)"
+  },
+  {
+   "name": "Steel_Spring",
+   "albedo": "#45484D",
+   "metallic": 1,
+   "smooth": 0.5,
+   "metal_floor_luma": 46,
+   "desc": "recoil spring wire"
+  },
+  {
+   "name": "Steel_Marking",
+   "albedo": "#6A6E73",
+   "metallic": 1,
+   "smooth": 0.4,
+   "desc": "laser-etched markings"
+  }
+ ],
+ "parts": {
+  "Frame": {
+   "description": "Polymer frame: tang and beavertail, grip with the moulded texture, flared well and front cut-out, undercut, squared guard, dust cover with the one-slot rail; steel pins and serial plate",
+   "parent": null,
+   "option": null,
+   "pivot_mm": [
+    0,
+    0,
+    0
+   ],
+   "motion": null,
+   "triangles_lod": [
+    1178,
+    588,
+    294
+   ],
+   "high_poly": {
+    "method": "remesh",
+    "voxel_mm": 0.2,
+    "smooth": [
+     4,
+     0.5
+    ],
+    "displace": {
+     "displaced_vertices": 394646,
+     "max_mm": 0.187
+    },
+    "triangles": 1993232,
+    "seconds": 5.6
+   },
+   "low_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 1178
+   },
+   "high_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 1993232
+   },
+   "texel_density": {
+    "surface_mm2": 35286.5,
+    "uv_fraction": 0.1428,
+    "px_per_m": 4120.0
+   }
+  },
+  "Slide": {
+   "description": "Slide: optics cut, rear and front serrations, 30.5 mm port, extractor recess, bull nose, polymer sights with white inserts, rear cover plate",
+   "parent": "Frame",
+   "option": null,
+   "pivot_mm": [
+    0,
+    0,
+    0
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "travel": 0.041,
+    "note": "recoil stroke 41 mm; held open by the slide stop at 38 mm"
+   },
+   "triangles_lod": [
+    1076,
+    538,
+    268
+   ],
+   "high_poly": {
+    "method": "bevel",
+    "width_mm": 0.45,
+    "segments": 3,
+    "triangles": 17128,
+    "seconds": 0.3
+   },
+   "low_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 1076
+   },
+   "high_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 17128
+   },
+   "texel_density": {
+    "surface_mm2": 26880.7,
+    "uv_fraction": 0.1182,
+    "px_per_m": 4294.0
+   }
+  },
+  "OpticPlate": {
+   "description": "Optics cover plate with two screws (removed for a red dot, W2)",
+   "parent": "Slide",
+   "option": null,
+   "pivot_mm": [
+    0,
+    -38.5,
+    11.75
+   ],
+   "motion": null,
+   "triangles_lod": [
+    128,
+    64,
+    32
+   ],
+   "high_poly": {
+    "method": "bevel",
+    "width_mm": 0.3,
+    "segments": 3,
+    "triangles": 1692,
+    "seconds": 0.0
+   },
+   "low_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 128
+   },
+   "high_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 1692
+   },
+   "texel_density": {
+    "surface_mm2": 1536.6,
+    "uv_fraction": 0.0062,
+    "px_per_m": 4120.0
+   }
+  },
+  "Extractor": {
+   "description": "Extractor (right), doubles as the loaded-chamber indicator",
+   "parent": "Slide",
+   "option": null,
+   "pivot_mm": [
+    12.5,
+    -14.0,
+    0.4
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "travel": 0.0005,
+    "note": "loaded-chamber indicator: stands 0.5 mm further out with a round chambered (the class has no separate striker indicator)"
+   },
+   "triangles_lod": [
+    60,
+    30,
+    14
+   ],
+   "high_poly": {
+    "method": "bevel",
+    "width_mm": 0.25,
+    "segments": 3,
+    "triangles": 348,
+    "seconds": 0.0
+   },
+   "low_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 60
+   },
+   "high_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 348
+   },
+   "texel_density": {
+    "surface_mm2": 238.6,
+    "uv_fraction": 0.001,
+    "px_per_m": 4120.0
+   }
+  },
+  "Barrel": {
+   "description": "Barrel 102 mm: hood, chamber 9.93 x 19.15, lug with cam cut, feed ramp, six-groove bore, recessed crown",
+   "parent": "Frame",
+   "option": null,
+   "pivot_mm": [
+    0,
+    96.0,
+    0
+   ],
+   "motion": {
+    "type": "rotate",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "travel": 1.49,
+    "pre": [
+     0,
+     -0.003,
+     0
+    ],
+    "note": "moves 3 mm back with the slide, then the breech drops 2.5 mm: 1.49 deg about the muzzle lock-up"
+   },
+   "triangles_lod": [
+    854,
+    426,
+    212
+   ],
+   "high_poly": {
+    "method": "bevel",
+    "width_mm": 0.35,
+    "segments": 3,
+    "triangles": 1384,
+    "seconds": 0.4
+   },
+   "low_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 854
+   },
+   "high_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 1384
+   },
+   "texel_density": {
+    "surface_mm2": 8624.0,
+    "uv_fraction": 0.0349,
+    "px_per_m": 4120.0
+   }
+  },
+  "Barrel_Threaded": {
+   "description": "Option barrel: +12 mm, 1/2-28 class thread, shoulder at 102 mm",
+   "parent": "Frame",
+   "option": "threaded",
+   "pivot_mm": [
+    0,
+    96.0,
+    0
+   ],
+   "motion": {
+    "type": "rotate",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "travel": 1.49,
+    "pre": [
+     0,
+     -0.003,
+     0
+    ],
+    "note": "as Barrel"
+   },
+   "triangles_lod": [
+    1046,
+    522,
+    260
+   ],
+   "high_poly": {
+    "method": "bevel",
+    "width_mm": 0.35,
+    "segments": 3,
+    "triangles": 15984,
+    "seconds": 0.6
+   },
+   "low_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 1046
+   },
+   "high_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 15984
+   },
+   "texel_density": {
+    "surface_mm2": 9440.9,
+    "uv_fraction": 0.0382,
+    "px_per_m": 4120.0
+   }
+  },
+  "RecoilGuide": {
+   "description": "Captive guide rod",
+   "parent": "Frame",
+   "option": null,
+   "pivot_mm": [
+    0,
+    21.6,
+    -10.9
+   ],
+   "motion": null,
+   "triangles_lod": [
+    168,
+    84,
+    42
+   ],
+   "high_poly": {
+    "method": "bevel",
+    "width_mm": 0.2,
+    "segments": 3,
+    "triangles": 1788,
+    "seconds": 0.1
+   },
+   "low_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 168
+   },
+   "high_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 1788
+   },
+   "texel_density": {
+    "surface_mm2": 1118.4,
+    "uv_fraction": 0.0045,
+    "px_per_m": 4120.0
+   }
+  },
+  "RecoilSpring": {
+   "description": "Flat-wire recoil spring and front cup",
+   "parent": "Frame",
+   "option": null,
+   "pivot_mm": [
+    0,
+    24.6,
+    -10.9
+   ],
+   "motion": {
+    "type": "scale",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "travel": 0.5,
+    "note": "compresses from 74.9 to 37.4 mm with the slide at 38 mm (scale along Y about its rear end)"
+   },
+   "triangles_lod": [
+    48,
+    24,
+    12
+   ],
+   "high_poly": {
+    "method": "remesh_fallback",
+    "triangles": 2661304,
+    "seconds": 9.5
+   },
+   "low_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 48
+   },
+   "high_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 2661304
+   },
+   "texel_density": {
+    "surface_mm2": 2345.3,
+    "uv_fraction": 0.0095,
+    "px_per_m": 4120.0
+   }
+  },
+  "Trigger": {
+   "description": "Trigger shoe",
+   "parent": "Frame",
+   "option": null,
+   "pivot_mm": [
+    0,
+    9.0,
+    -25.0
+   ],
+   "motion": {
+    "type": "rotate",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "travel": -24.0,
+    "note": "pull: rotates 24 deg about the trigger pin"
+   },
+   "triangles_lod": [
+    172,
+    86,
+    42
+   ],
+   "high_poly": {
+    "method": "remesh",
+    "voxel_mm": 0.12,
+    "smooth": [
+     4,
+     0.5
+    ],
+    "triangles": 109272,
+    "seconds": 0.3
+   },
+   "low_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 172
+   },
+   "high_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 109272
+   },
+   "texel_density": {
+    "surface_mm2": 741.1,
+    "uv_fraction": 0.003,
+    "px_per_m": 4120.0
+   }
+  },
+  "TriggerSafety": {
+   "description": "Trigger safety blade",
+   "parent": "Trigger",
+   "option": null,
+   "pivot_mm": [
+    0,
+    5.95,
+    -33.5
+   ],
+   "motion": {
+    "type": "rotate",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "travel": -9.0,
+    "note": "the finger presses the blade 9 deg back into the shoe"
+   },
+   "triangles_lod": [
+    36,
+    18,
+    8
+   ],
+   "high_poly": {
+    "method": "remesh",
+    "voxel_mm": 0.1,
+    "smooth": [
+     4,
+     0.5
+    ],
+    "triangles": 32556,
+    "seconds": 0.1
+   },
+   "low_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 36
+   },
+   "high_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 32556
+   },
+   "texel_density": {
+    "surface_mm2": 152.8,
+    "uv_fraction": 0.0006,
+    "px_per_m": 4120.0
+   }
+  },
+  "SlideStop": {
+   "description": "Slide stop lever, both sides (the class has an ambidextrous stop)",
+   "parent": "Frame",
+   "option": null,
+   "pivot_mm": [
+    0,
+    9.0,
+    -19.2
+   ],
+   "motion": {
+    "type": "rotate",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "travel": -6.6,
+    "note": "thumb lifts the pad: the lug rises 2 mm into the slide notch"
+   },
+   "triangles_lod": [
+    154,
+    76,
+    38
+   ],
+   "high_poly": {
+    "method": "remesh_fallback",
+    "triangles": 499472,
+    "seconds": 1.4
+   },
+   "low_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 154
+   },
+   "high_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 499472
+   },
+   "texel_density": {
+    "surface_mm2": 845.9,
+    "uv_fraction": 0.0034,
+    "px_per_m": 4120.0
+   }
+  },
+  "SlideLock": {
+   "description": "Takedown lever (slide lock), both sides",
+   "parent": "Frame",
+   "option": null,
+   "pivot_mm": [
+    0,
+    27.8,
+    -21.0
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "travel": 0.002,
+    "note": "pulled down 2 mm to take the slide off"
+   },
+   "triangles_lod": [
+    140,
+    70,
+    34
+   ],
+   "high_poly": {
+    "method": "bevel",
+    "width_mm": 0.2,
+    "segments": 3,
+    "triangles": 2972,
+    "seconds": 0.0
+   },
+   "low_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 140
+   },
+   "high_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 2972
+   },
+   "texel_density": {
+    "surface_mm2": 373.4,
+    "uv_fraction": 0.0015,
+    "px_per_m": 4120.0
+   }
+  },
+  "MagRelease": {
+   "description": "Magazine release button (left, right-handed shooter's thumb)",
+   "parent": "Frame",
+   "option": null,
+   "pivot_mm": [
+    -12.7,
+    -22.0,
+    -40.0
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "travel": 0.0022,
+    "note": "pressed 2.2 mm inward"
+   },
+   "triangles_lod": [
+    60,
+    30,
+    14
+   ],
+   "high_poly": {
+    "method": "remesh",
+    "voxel_mm": 0.1,
+    "smooth": [
+     4,
+     0.5
+    ],
+    "triangles": 51668,
+    "seconds": 0.1
+   },
+   "low_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 60
+   },
+   "high_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 51668
+   },
+   "texel_density": {
+    "surface_mm2": 226.5,
+    "uv_fraction": 0.0009,
+    "px_per_m": 4120.0
+   }
+  },
+  "Magazine": {
+   "description": "15-round magazine: body with steel lips, catch notch, witness holes, floor plate with front lip",
+   "parent": "Frame",
+   "option": null,
+   "pivot_mm": [
+    0.0,
+    -56.3,
+    -96.37
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     -0.0,
+     -0.30901700258255005,
+     -0.9510565400123596
+    ],
+    "travel": 0.11,
+    "note": "drops free along the well"
+   },
+   "triangles_lod": [
+    490,
+    244,
+    122
+   ],
+   "high_poly": {
+    "method": "remesh",
+    "voxel_mm": 0.14,
+    "smooth": [
+     4,
+     0.5
+    ],
+    "triangles": 2409852,
+    "seconds": 5.9
+   },
+   "low_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 490
+   },
+   "high_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 2409852
+   },
+   "texel_density": {
+    "surface_mm2": 19761.4,
+    "uv_fraction": 0.08,
+    "px_per_m": 4120.0
+   }
+  },
+  "Follower": {
+   "description": "Follower (at the full-magazine position)",
+   "parent": "Magazine",
+   "option": null,
+   "pivot_mm": [
+    0.0,
+    -51.51,
+    -81.63
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.30901700258255005,
+     0.9510565400123596
+    ],
+    "travel": 0.068,
+    "note": "rises to the lips when empty"
+   },
+   "triangles_lod": [
+    60,
+    30,
+    14
+   ],
+   "high_poly": {
+    "method": "remesh",
+    "voxel_mm": 0.12,
+    "smooth": [
+     4,
+     0.5
+    ],
+    "triangles": 308364,
+    "seconds": 0.6
+   },
+   "low_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 60
+   },
+   "high_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 308364
+   },
+   "texel_density": {
+    "surface_mm2": 1804.8,
+    "uv_fraction": 0.0073,
+    "px_per_m": 4120.0
+   }
+  },
+  "Rounds": {
+   "description": "Top round, 9 x 19 FMJ (brass case, copper jacket)",
+   "parent": "Magazine",
+   "option": null,
+   "pivot_mm": [
+    1.4,
+    -35.0,
+    -13.6
+   ],
+   "motion": null,
+   "triangles_lod": [
+    364,
+    182,
+    90
+   ],
+   "high_poly": {
+    "method": "remesh_fallback",
+    "triangles": 710388,
+    "seconds": 2.2
+   },
+   "low_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 364
+   },
+   "high_poly_faults": {
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "loose_vertices": 0,
+    "triangles": 710388
+   },
+   "texel_density": {
+    "surface_mm2": 976.0,
+    "uv_fraction": 0.0039,
+    "px_per_m": 4120.0
+   }
+  }
+ },
+ "mounts": {
+  "Aim_Eye": {
+   "parent": "PST.root",
+   "position_mm": [
+    0.0,
+    -464.5,
+    20.0
+   ],
+   "forward": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "seat": "sight line z 20 mm, 400 mm behind the rear sight"
+  },
+  "Grip_L": {
+   "parent": "Frame_lo",
+   "position_mm": [
+    -22.0,
+    -45.59,
+    -69.88
+   ],
+   "forward": [
+    0.0,
+    0.9511,
+    -0.309
+   ],
+   "up": [
+    0.0,
+    0.309,
+    0.9511
+   ],
+   "seat": "support palm (left)"
+  },
+  "Grip_R": {
+   "parent": "Frame_lo",
+   "position_mm": [
+    0.0,
+    -53.25,
+    -61.09
+   ],
+   "forward": [
+    0.0,
+    0.9511,
+    -0.309
+   ],
+   "up": [
+    0.0,
+    0.309,
+    0.9511
+   ],
+   "seat": "firing palm"
+  },
+  "Mount_Magazine": {
+   "parent": "Frame_lo",
+   "position_mm": [
+    0.0,
+    -56.3,
+    -96.37
+   ],
+   "forward": [
+    0.0,
+    0.9511,
+    -0.309
+   ],
+   "up": [
+    0.0,
+    0.309,
+    0.9511
+   ],
+   "seat": "well mouth on the 18 deg grip axis"
+  },
+  "Mount_Muzzle": {
+   "parent": "Barrel_Threaded_lo",
+   "position_mm": [
+    0.0,
+    102.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "seat": "threaded barrel shoulder at y 102; 1/2-28 class thread 12.7 major, 12 mm long; the standard barrel has no muzzle mount (GDD 15.5)"
+  },
+  "Mount_Optic": {
+   "parent": "Slide_lo",
+   "position_mm": [
+    0.0,
+    -38.5,
+    11.7
+   ],
+   "forward": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "seat": "optics cut floor 37.0 x 17.9 mm, 2.3 deep, screw holes on the centre line at y -51 and -26 mm (plate removed for a red dot, W2)"
+  },
+  "Mount_UnderRail": {
+   "parent": "Frame_lo",
+   "position_mm": [
+    0.0,
+    66.6,
+    -33.6
+   ],
+   "forward": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "seat": "rail face, flanks 21.2 mm, one cross slot 5.2 x 3.0 mm at y 64.0 to 69.2 mm, rail from y 36 to 98.5"
+  },
+  "Serial_Field": {
+   "parent": "Frame_lo",
+   "position_mm": [
+    0.0,
+    42.25,
+    -33.62
+   ],
+   "forward": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "seat": "serial plate 9 x 7.5 mm"
+  }
+ },
+ "first_person": {
+  "eye_distance_m": 0.4,
+  "fov_vertical_deg": 75.0,
+  "detail_fov_vertical_deg": 20.0,
+  "hip_offset": [
+   0.085,
+   0.02,
+   -0.08,
+   4.0,
+   3.0,
+   -6.0
+  ],
+  "why": "GDD 15.13 leaves eye distance and viewmodel field open: 0.40 m and the game camera's 75 deg (PlayerFactory.cs)"
+ },
+ "open_state": {
+  "Slide": 0.926829268292683,
+  "SlideStop": 1.0,
+  "Barrel": 1.0,
+  "Barrel_Threaded": 1.0,
+  "RecoilSpring": 1.0
+ },
+ "views": {
+  "right": {
+   "file": "SM_Weapon_Pistol_A_right.png",
+   "stats": {
+    "mean_log_luminance": 0.1529,
+    "mean_luminance": 0.1753,
+    "clipped": 0.0,
+    "crushed": 0.0012,
+    "seconds": 1.6
+   },
+   "ortho_height_m": 0.2197,
+   "camera": {
+    "loc_mm": [
+     3000.0,
+     10.13,
+     -59.501
+    ],
+    "ortho_m": 0.21968801319599152,
+    "fov_deg": 26.99,
+    "rot": [
+     1.5708,
+     -0.0,
+     1.5708
+    ],
+    "res": [
+     1920,
+     1080
+    ]
+   }
+  },
+  "left": {
+   "file": "SM_Weapon_Pistol_A_left.png",
+   "stats": {
+    "mean_log_luminance": 0.1524,
+    "mean_luminance": 0.1751,
+    "clipped": 0.0,
+    "crushed": 0.0013,
+    "seconds": 1.5
+   },
+   "ortho_height_m": 0.2197,
+   "camera": {
+    "loc_mm": [
+     -3000.0,
+     10.13,
+     -59.501
+    ],
+    "ortho_m": 0.21968801319599152,
+    "fov_deg": 26.99,
+    "rot": [
+     1.5708,
+     -0.0,
+     -1.5708
+    ],
+    "res": [
+     1920,
+     1080
+    ]
+   }
+  },
+  "top": {
+   "file": "SM_Weapon_Pistol_A_top.png",
+   "stats": {
+    "mean_log_luminance": 0.7189,
+    "mean_luminance": 0.7401,
+    "clipped": 0.0,
+    "crushed": 0.0001,
+    "seconds": 2.0
+   },
+   "camera": {
+    "loc_mm": [
+     0.0,
+     10.13,
+     1000.0
+    ],
+    "ortho_m": 0.11999999731779099,
+    "fov_deg": 26.99,
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "res": [
+     1920,
+     1080
+    ]
+   }
+  },
+  "rear": {
+   "file": "SM_Weapon_Pistol_A_rear.png",
+   "stats": {
+    "mean_log_luminance": 0.1673,
+    "mean_luminance": 0.1797,
+    "clipped": 0.0,
+    "crushed": 0.0015,
+    "seconds": 1.6
+   },
+   "camera": {
+    "loc_mm": [
+     0.0,
+     -1000.0,
+     -43.788
+    ],
+    "ortho_m": 0.15000000596046448,
+    "fov_deg": 26.99,
+    "rot": [
+     1.5708,
+     -0.0,
+     0.0
+    ],
+    "res": [
+     1920,
+     1080
+    ]
+   }
+  },
+  "front": {
+   "file": "SM_Weapon_Pistol_A_front.png",
+   "stats": {
+    "mean_log_luminance": 0.158,
+    "mean_luminance": 0.1765,
+    "clipped": 0.0,
+    "crushed": 0.0038,
+    "seconds": 1.6
+   },
+   "camera": {
+    "loc_mm": [
+     0.0,
+     1000.0,
+     -43.788
+    ],
+    "ortho_m": 0.15000000596046448,
+    "fov_deg": 26.99,
+    "rot": [
+     -1.5708,
+     3.14159,
+     -0.0
+    ],
+    "res": [
+     1920,
+     1080
+    ]
+   }
+  },
+  "34": {
+   "file": "SM_Weapon_Pistol_A_34.png",
+   "stats": {
+    "mean_log_luminance": 0.5068,
+    "mean_luminance": 0.6499,
+    "clipped": 0.0,
+    "crushed": 0.0024,
+    "seconds": 2.0
+   },
+   "framing": {
+    "x": [
+     0.298,
+     0.738
+    ],
+    "y": [
+     0.138,
+     0.83
+    ],
+    "inside": true
+   }
+  },
+  "34_back": {
+   "file": "SM_Weapon_Pistol_A_34_back.png",
+   "stats": {
+    "mean_log_luminance": 0.5303,
+    "mean_luminance": 0.6778,
+    "clipped": 0.0,
+    "crushed": 0.0022,
+    "seconds": 2.0
+   },
+   "framing": {
+    "x": [
+     0.289,
+     0.739
+    ],
+    "y": [
+     0.122,
+     0.845
+    ],
+    "inside": true
+   }
+  },
+  "fp_hip": {
+   "file": "SM_Weapon_Pistol_A_fp_hip.png",
+   "stats": {
+    "mean_log_luminance": 0.388,
+    "mean_luminance": 0.4559,
+    "clipped": 0.0007,
+    "crushed": 0.0,
+    "seconds": 2.5
+   },
+   "eye_behind_rear_sight_m": 0.4,
+   "fov_vertical_deg": 75.0,
+   "hip_offset": [
+    0.085,
+    0.02,
+    -0.08,
+    4.0,
+    3.0,
+    -6.0
+   ]
+  },
+  "fp_aim": {
+   "file": "SM_Weapon_Pistol_A_fp_aim.png",
+   "stats": {
+    "mean_log_luminance": 0.3884,
+    "mean_luminance": 0.4559,
+    "clipped": 0.0007,
+    "crushed": 0.0,
+    "seconds": 2.8
+   },
+   "eye_behind_rear_sight_m": 0.4,
+   "fov_vertical_deg": 75.0,
+   "hip_offset": null
+  },
+  "fp_aim_detail": {
+   "file": "SM_Weapon_Pistol_A_fp_aim_detail.png",
+   "stats": {
+    "mean_log_luminance": 0.5411,
+    "mean_luminance": 0.5972,
+    "clipped": 0.0,
+    "crushed": 0.0,
+    "seconds": 3.0
+   },
+   "eye_behind_rear_sight_m": 0.4,
+   "fov_vertical_deg": 20.0,
+   "hip_offset": null
+  },
+  "action_open": {
+   "file": "SM_Weapon_Pistol_A_action_open.png",
+   "stats": {
+    "mean_log_luminance": 0.1595,
+    "mean_luminance": 0.3075,
+    "clipped": 0.0,
+    "crushed": 0.0078,
+    "seconds": 1.7
+   },
+   "width_m": 0.16
+  },
+  "action_open_front": {
+   "file": "SM_Weapon_Pistol_A_action_open_front.png",
+   "stats": {
+    "mean_log_luminance": 0.128,
+    "mean_luminance": 0.2789,
+    "clipped": 0.0,
+    "crushed": 0.0508,
+    "seconds": 1.8
+   },
+   "width_m": 0.075
+  },
+  "action_open_port": {
+   "file": "SM_Weapon_Pistol_A_action_open_port.png",
+   "stats": {
+    "mean_log_luminance": 0.0715,
+    "mean_luminance": 0.2026,
+    "clipped": 0.0,
+    "crushed": 0.0502,
+    "seconds": 1.9
+   },
+   "width_m": 0.07
+  },
+  "magazine_out": {
+   "file": "SM_Weapon_Pistol_A_magazine_out.png",
+   "stats": {
+    "mean_log_luminance": 0.4754,
+    "mean_luminance": 0.5885,
+    "clipped": 0.0,
+    "crushed": 0.0015,
+    "seconds": 1.7
+   },
+   "framing": {
+    "x": [
+     0.341,
+     0.691
+    ],
+    "y": [
+     0.166,
+     0.892
+    ],
+    "inside": true
+   }
+  },
+  "magazine_top": {
+   "file": "SM_Weapon_Pistol_A_magazine_top.png",
+   "stats": {
+    "mean_log_luminance": 0.1367,
+    "mean_luminance": 0.3175,
+    "clipped": 0.0,
+    "crushed": 0.0292,
+    "seconds": 1.8
+   },
+   "width_m": 0.07
+  },
+  "muzzle": {
+   "file": "SM_Weapon_Pistol_A_muzzle.png",
+   "stats": {
+    "mean_log_luminance": 0.1082,
+    "mean_luminance": 0.2211,
+    "clipped": 0.0,
+    "crushed": 0.0549,
+    "seconds": 1.8
+   },
+   "width_m": 0.06
+  },
+  "threaded": {
+   "file": "SM_Weapon_Pistol_A_threaded.png",
+   "stats": {
+    "mean_log_luminance": 0.1259,
+    "mean_luminance": 0.2679,
+    "clipped": 0.0005,
+    "crushed": 0.0301,
+    "seconds": 1.8
+   },
+   "width_m": 0.07
+  },
+  "exploded": {
+   "file": "SM_Weapon_Pistol_A_exploded.png",
+   "stats": {
+    "mean_log_luminance": 0.1587,
+    "mean_luminance": 0.1683,
+    "clipped": 0.0,
+    "crushed": 0.0005,
+    "seconds": 1.4
+   }
+  },
+  "silhouette": {
+   "file": "SM_Weapon_Pistol_A_silhouette.png",
+   "stats": {
+    "mean_log_luminance": 0.0593,
+    "mean_luminance": 0.687,
+    "clipped": 0.6849,
+    "crushed": 0.3095,
+    "seconds": 0.5
+   }
+  },
+  "wireframe": {
+   "file": "SM_Weapon_Pistol_A_wireframe.png",
+   "stats": {
+    "mean_log_luminance": 0.2213,
+    "mean_luminance": 0.2516,
+    "clipped": 0.0,
+    "crushed": 0.0,
+    "seconds": 1.4
+   },
+   "ortho_height_m": 0.2197
+  },
+  "wireframe_34": {
+   "file": "SM_Weapon_Pistol_A_wireframe_34.png",
+   "stats": {
+    "mean_log_luminance": 0.6971,
+    "mean_luminance": 0.715,
+    "clipped": 0.0,
+    "crushed": 0.0,
+    "seconds": 1.6
+   },
+   "framing": {
+    "x": [
+     0.298,
+     0.738
+    ],
+    "y": [
+     0.138,
+     0.83
+    ],
+    "inside": true
+   }
+  },
+  "clay_high": {
+   "file": "SM_Weapon_Pistol_A_clay_high.png",
+   "stats": {
+    "mean_log_luminance": 0.6727,
+    "mean_luminance": 0.7002,
+    "clipped": 0.0,
+    "crushed": 0.0004,
+    "seconds": 2.2
+   },
+   "framing": {
+    "x": [
+     0.298,
+     0.738
+    ],
+    "y": [
+     0.138,
+     0.83
+    ],
+    "inside": true
+   }
+  },
+  "textured_low": {
+   "file": "SM_Weapon_Pistol_A_textured_low.png",
+   "stats": {
+    "mean_log_luminance": 0.5068,
+    "mean_luminance": 0.6499,
+    "clipped": 0.0,
+    "crushed": 0.0024,
+    "seconds": 2.0
+   },
+   "framing": {
+    "x": [
+     0.298,
+     0.738
+    ],
+    "y": [
+     0.138,
+     0.83
+    ],
+    "inside": true
+   }
+  }
+ }
+}

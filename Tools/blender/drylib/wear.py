@@ -136,12 +136,13 @@ def compose(cls_idx, part_idx, pos, ao, edge, used, classes, part_names, rules, 
     bc = bc * (1 - hm[..., None]) + rub_m * hm[..., None]
     smooth = smooth + hol * np.where(is_metal, 0.12, 0.14)
     # edge wear
-    brk = np.clip((fbm3(pos, 1.6, seed + 5) - 0.38) * 3.2, 0, 1)
+    # breakup in 4 mm cells: worn runs a few mm to a few cm long (1.6 mm cells read as a dotted line)
+    brk = np.clip((fbm3(pos, 4.0, seed + 5) - 0.42) * 3.0, 0, 1)
     ew = np.clip((edge - 0.08) * 2.6, 0, 1) * brk * np.clip(rules["edge_region"](pos, pname), 0, 1)
     ew *= np.clip((ao - 0.55) * 4.0, 0, 1)
     bare = srgb_to_lin(hex_srgb("#9A9DA1"))
     scuff = srgb_to_lin(hex_srgb("#56595D"))
-    em = ew * is_metal
+    em = ew * is_metal * 0.8
     bc = bc * (1 - em[..., None]) + bare * em[..., None]
     smooth = smooth * (1 - em) + 0.68 * em
     metal = np.where(is_metal, metal * (1 - em) + em, metal)

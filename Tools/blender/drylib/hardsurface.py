@@ -229,6 +229,15 @@ def finish_machined(obj, width_mm=0.5, segments=3, angle=30.0, log=None):
     """Every edge sharper than `angle` gets a round of width_mm (machined steel edge break). Falls back to a fine
     remesh if the bevel leaves open or non-manifold edges (reported)."""
     before = faults(obj)
+    # merge the coplanar triangles a boolean leaves on a flat into one n-gon first: weighted normals then see the
+    # whole flat's area, not slivers (slivers let the round's normals bleed into the flat as diamond shading)
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.5), use_dissolve_boundaries=False, verts=bm.verts,
+                             edges=bm.edges, delimit={"MATERIAL"})
+    bm.to_mesh(obj.data)
+    bm.free()
     keep = obj.data.copy()
     mod = obj.modifiers.new("EdgeBreak", "BEVEL")
     mod.width = width_mm * 0.001

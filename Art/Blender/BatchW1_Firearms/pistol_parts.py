@@ -98,7 +98,7 @@ def slide(c):
     k = c.cut()
     k.box((-9.65, -0.5, -16.5), (9.65, 100.0, 9.7), SS)                    # barrel and spring channel
     k.box((-9.65, -66.5, -16.5), (9.65, 0.5, -8.6), SS)                    # breech block underside: over the magazine
-    k.rod((0, 98.0, 0), (0, 104.0, 0), 6.95, SS, segs=c.n(64, 20))         # muzzle opening
+    k.rod((0, 98.0, 0), (0, 104.0, 0), 6.95, SS, segs=c.n(64, 28))         # muzzle opening
     k.rod((0, 98.0, -10.9), (0, 104.0, -10.9), 2.6, SS, segs=c.n(32, 10))  # guide rod tip
     k.prism([(13.5, 91.0), (13.5, 104.0), (11.15, 104.0)], -20.0, 20.0, SS, plane="xy")   # nose taper, right
     k.prism([(-13.5, 91.0), (-11.15, 104.0), (-13.5, 104.0)], -20.0, 20.0, SS, plane="xy")  # nose taper, left
@@ -191,14 +191,14 @@ def barrel(c, threaded=False):
                 prof += [(6.35, y), (5.95, y + 0.63)]
                 y += 1.27
         prof += [(6.35, front + 11.6), (6.0, front + 12.0), (0, front + 12.0)]
-    S.lathe(prof, (0, 0, 0), (0, 1, 0), SBR, segs=c.n(64, 18))
+    S.lathe(prof, (0, 0, 0), (0, 1, 0), SBR, segs=c.n(64, 24))
     tip = front + (12.0 if threaded else 0.0)
     k = c.cut()
-    k.rod((0, -1.0, 0), (0, tip + 1.0, 0), 4.5, SBR, segs=c.n(48, 14))       # bore
+    k.rod((0, -1.0, 0), (0, tip + 1.0, 0), 4.5, SBR, segs=c.n(48, 24))       # bore
     k.lathe([(0, -1.0), (4.97, -1.0), (4.97, 19.15), (4.5, 21.0), (0, 21.0)], (0, 0, 0), (0, 1, 0), SBR,
             segs=c.n(48, 14))                                                 # chamber 9.93 x 19.15
     k.lathe([(0, tip - 1.4), (4.5, tip - 1.4), (5.7, tip + 0.05), (0, tip + 0.05)], (0, 0, 0), (0, 1, 0), SX,
-            segs=c.n(48, 14))                                                 # recessed crown
+            segs=c.n(48, 24))                                                 # recessed crown
     k.prism([(-1.0, -5.4), (4.2, -5.4), (1.6, -2.6), (-1.0, -2.6)], -3.4, 3.4, SX)   # feed ramp (inside the hood)
     k.prism([(8.5, -15.5), (14.5, -11.0), (17.0, -11.0), (17.0, -15.5)], -6.0, 6.0, SBR)   # cam cut in the lug
     if c.hi:
@@ -213,7 +213,7 @@ def barrel(c, threaded=False):
 
 def guide_rod(c):
     c.S.lathe([(0, 21.6), (4.8, 21.6), (4.8, 24.6), (2.6, 25.0), (1.9, 25.6), (1.9, 96.0), (2.25, 96.4),
-               (2.25, 99.6), (0, 99.6)], (0, 0, -10.9), (0, 1, 0), SM, segs=c.n(32, 8))
+               (2.25, 99.6), (0, 99.6)], (0, 0, -10.9), (0, 1, 0), SM, segs=c.n(32, 12))
 
 
 def recoil_spring(c):
@@ -285,7 +285,10 @@ def frame(c):
     k.box((-5.2, 18.0, -16.8), (5.2, 99.5, -15.0), PF)
     k.box((-3.4, -3.0, -37.0), (3.4, 16.0, -24.0), PF)
     k.box((-5.4, -16.0, -19.5), (5.4, -1.5, -14.0), PF)                     # feed cut ahead of the well (top round nose)
-    k.box((-13.5, SLIDE_LOCK_Y[0] - 0.2, -22.7), (13.5, SLIDE_LOCK_Y[1] + 0.2, -19.3), PF)
+    for s in (-1, 1):                                                       # takedown lever recesses, both sides
+        xa, xb = (FRAME_HW - 0.6, FRAME_HW + 1.0) if s > 0 else (-FRAME_HW - 1.0, -FRAME_HW + 0.6)
+        k.box((xa, SLIDE_LOCK_Y[0] - 0.2, -22.7), (xb, SLIDE_LOCK_Y[1] + 0.2, -19.3), PF)
+    k.box((-13.5, 26.0, -22.2), (13.5, 29.6, -19.8), PF)                     # cross shaft hole
     y0, z0, y1, z1 = MAG_RELEASE
     k.prism(rrect(y0 - 0.4, z0 - 0.4, y1 + 0.4, z1 + 0.4, 2.4, 4), -16.0, -11.4, PF)
     if c.hi:

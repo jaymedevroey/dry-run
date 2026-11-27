@@ -297,7 +297,7 @@ def wear_rules():
     def scratch_region(pos, pn):
         y = pos[:, 1]
         w = np.zeros(len(pos))
-        w = np.where(pn == "Slide", 1.0, w)
+        w = np.where(pn == "Slide", 1.0 * (np.abs(pos[:, 0]) > 11.0), w)       # flanks only (draw direction)
         w = np.where(pn == "Frame", 0.5 * (y > 30.0), w)
         w = np.where(pn == "Magazine", 0.7, w)
         return w
