@@ -22,8 +22,9 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector, geometry
 
-L, W, H, RC = 0.645, 0.406, 0.406, 0.060     # as cut: the tube 645 long, the end panels 406 x 406; loaded, the
-#                                               end panels dome out to the 711 mm class length
+L, W, H, RC = 0.645, 0.420, 0.406, 0.060     # as cut: the tube 645 long, the end panels 420 x 406; loaded, the
+#                                               end panels dome out to the 711 mm class length and the sides
+#                                               hang out to the 406 mm class width (round 2: 406 wide measured 393)
 STEP = 0.0125
 S_SHOULDER, S_BASE = 0.190, 0.503
 ZIP_HALF = 0.290                 # the zip runs y -290 .. +290 mm; past it the top panels are sewn shut

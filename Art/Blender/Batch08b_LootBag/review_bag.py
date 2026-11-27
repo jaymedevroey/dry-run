@@ -72,7 +72,7 @@ def review_materials(bags, materials, log):
         for o in meshes(bag):
             me = o.data
             for i, m in enumerate(me.materials):
-                if m is None or m.name not in ("Fabric_Nylon", "Fabric_Ballistic", "Fabric_Lining", "Nylon_Webbing"):
+                if m is None or m.name not in ("Fabric_Nylon", "Fabric_Ballistic", "Nylon_Webbing"):
                     continue
                 c = m.copy()
                 c.name = f"{m.name}__{st}"
@@ -176,7 +176,8 @@ def inside_open(scene, bags, out, log, cove, lights, coll):
     show(bags, [bag])
     floor_place(bag)
     u = empty_pos(bag, "Use_Point")
-    cam = R.camera(scene, "Cam", u + Vector((0.18, -0.42, 0.55)), u + Vector((0.0, 0.03, -0.04)), fov=40.0)
+    # round 2: along the opening, from above one end of the mouth: binding, zip tape, lining and the bag's floor
+    cam = R.camera(scene, "Cam", u + Vector((0.05, -0.55, 0.42)), u + Vector((0.0, 0.05, -0.10)), fov=45.0)
     RV._place_studio(cove, lights, u, Vector((0.3, -1, 0)).normalized(), 0.4)
     lt = R.light(scene, coll, "Inside Fill", "AREA", tuple(u + Vector((-0.10, -0.25, 0.60))), tuple(u), power=28.0,
                  colour="#FFF4E8", size=0.35)
@@ -467,22 +468,67 @@ def in_use(scene, bags, materials, out, log, coll):
                     power=L1.BOH_DAY * 2.0, colour="#F4F7FF", size=1.2)
             note = "full bag set down by the safe; the strong room batten switched on (by day it is off until staff go in; review light keyed as the workshop batten)"
         shot(f"use_bag_by_safe_{key}", key, (7.65, 1.45, 11.72), (8.50, 0.30, 13.12), 55.0, note, ("STAND_Safe",))
-    # 2 carried at the hip, walking out of the strong room
-    place(full, Matrix.Rotation(math.radians(180), 4, "Z"))
-    g = empty_pos(full, "Grip_R")
-    place(full, Matrix.Translation(hand - g) @ full.root.matrix_world)
+    # 2 carried at the right hip by the handles, pulled taut through the grip wrap to the hand (review variant of the
+    # webbing, build.carried_variant); seen from the carrier's eye looking down at the hip; the capsule is hidden
+    for k in ("webbing", "hardware"):
+        full.objs[k].hide_render = True
+        full.objs["carried_" + k].hide_render = False
+    hand_l = Vector(full.info["carried_hand_point_m"])
+    foot = Vector(B(8.25, 0, 12.15))
+    hand_w = Vector((foot.x - 0.24, foot.y, 0.98))             # right hand of a carrier facing -y (Unity -z)
+    place(full, Matrix.Translation(hand_w - hand_l))
+    eye = Vector((foot.x, foot.y - 0.08, 1.65))
+    cam_u = (eye.x, eye.z, eye.y)
+    mn, mx = bounds(full)
+    tgt = (mn + mx) / 2 + Vector((0.0, 0.0, 0.10))
+    tgt_u = (tgt.x, tgt.z, tgt.y)
     for key in ("night", "day"):
         clear()
         if key == "night":
-            R.light(scene, lights, "Torch Beam", "SPOT", B(7.62, 1.60, 11.66), B(8.0, 0.55, 12.20), power=6.0,
-                    colour="#FFF4E8", angle=50, blend=0.45, radius=0.008)
-            note = "full bag carried at the right hip by its handles (grip wrap at Grip_R in the hand) by a capsule stand-in of the player; a second torch from beside the camera"
+            power = 2.5
+            for _ in range(3):
+                clear()
+                R.light(scene, lights, "Torch Beam", "SPOT", tuple(eye + Vector((0.05, -0.05, -0.1))), tuple(tgt),
+                        power=power, colour="#FFF4E8", angle=55, blend=0.5, radius=0.008)
+                shot("use_bag_carried_night", key, cam_u, tgt_u, 62.0,
+                     "full bag carried at the right hip, hanging from the hand by its handles (taut through the grip "
+                     "wrap; review variant of the webbing); from the carrier's eye at 1.65 m, the player's torch",
+                     ("STAND_Safe",), False)
+                m = res["use_bag_carried_night"]["stats"]["mean_log_luminance"]
+                if 0.025 <= m <= 0.045:
+                    break
+                power *= max(0.25, min(4.0, 0.035 / max(m, 1e-4)))
+            res["use_bag_carried_night"]["torch_power_w"] = round(power, 3)
         else:
             R.light(scene, lights, "Batten Light Strong Room", "AREA", B(8.35, 2.93, 12.75), B(8.35, 0, 12.75),
                     power=L1.BOH_DAY * 2.0, colour="#F4F7FF", size=1.2)
-            note = "the same carry under the strong room batten"
-        shot(f"use_bag_carried_{key}", key, (7.50, 1.25, 11.60), (8.05, 0.62, 12.22), 62.0, note, ("STAND_Safe",), True)
-    clear()
+            shot("use_bag_carried_day", key, cam_u, tgt_u, 62.0, "the same carry under the strong room batten",
+                 ("STAND_Safe",), False)
+    for k in ("webbing", "hardware"):
+        full.objs[k].hide_render = False
+        full.objs["carried_" + k].hide_render = True
+    floor_place(full)
+    # 3 the open bag beside the safe, a jewellery tray going in at its Use_Point
+    ob_ = bags["open"]
+    show(bags, [ob_])
+    floor_place(ob_, yaw=80.0, at=B(8.40, 0, 13.05)[:2])
+    u = empty_pos(ob_, "Use_Point")
+    tray = stands.get("STAND_Tray")
+    if tray is not None:
+        tray.matrix_world = (Matrix.Translation(u + Vector((0.02, -0.04, 0.16))) @ Matrix.Rotation(math.radians(90), 4, "X")
+                             @ Matrix.Rotation(math.radians(-35), 4, "Y"))
+    for key in ("night", "day"):
+        clear()
+        if key == "night":
+            R.light(scene, lights, "Torch Beam", "SPOT", B(7.75, 1.55, 11.80), B(8.40, 0.15, 13.05), power=8.0,
+                    colour="#FFF4E8", angle=42, blend=0.45, radius=0.008)
+        else:
+            R.light(scene, lights, "Batten Light Strong Room", "AREA", B(8.35, 2.93, 12.75), B(8.35, 0, 12.75),
+                    power=L1.BOH_DAY * 2.0, colour="#F4F7FF", size=1.2)
+        shot(f"use_bag_open_by_safe_{key}", key, (7.60, 1.45, 11.80), (8.40, 0.20, 13.05), 52.0,
+             "the open bag on the strong room floor by the safe, a jewellery tray (stand-in) going in at its Use_Point",
+             ("STAND_Safe", "STAND_Tray"))
+    show(bags, [full])    clear()
     set_coll.hide_render = True
     day.hide_render = night.hide_render = True
     lights.hide_render = True

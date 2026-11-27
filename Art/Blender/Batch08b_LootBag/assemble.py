@@ -10,7 +10,7 @@ import pattern as PT
 import surface as SF
 from bagparts import FB, FN, NW, PD, TSD, ZC, WEB_T, WEB_W, HY, S_ROOT
 
-ROPE = dict(steps=900, iters=4, dt=1 / 240, bend=1.0, damping=0.985, seg_strap=0.030, seg_handle=0.020,
+ROPE = dict(steps=900, iters=4, dt=1 / 240, bend=1.0, damping=0.985, seg_strap=0.060, seg_handle=0.019,
             strap_length=1.35, handle_free_length=0.46)
 
 
@@ -144,17 +144,26 @@ def assemble_sewn(state, pat, co, low_ob, ropes, log, with_high=True):
             info["stitches"] += BP.stitch_row(hi, [a for a, _ in pr], [b for _, b in pr])
     # harness: two bands round the sides and under the base, the handles' roots at their top ends
     for yh in (-HY, HY):
-        rest = [tube_rest(s, yh) for s in arange(S_ROOT, PT.P - S_ROOT, 0.012 if state == "folded" else 0.030)]
-        pts, ups = L.path(rest, WEB_T / 2 + 0.0014)
-        BP.ribbon(web, pts, ups, WEB_W, WEB_T, NW, atlas)
+        if state == "folded":
+            ss_h = arange(S_ROOT, PT.P - S_ROOT, 0.030)
+        else:   # the game shell's own step up the sides, long steps under the flat base
+            ss_h = [s for s in arange(S_ROOT, PT.P - S_ROOT, 0.033) if min(s, PT.P - s) < PT.S_BASE + 0.04]
+            ss_h = sorted(set(ss_h + arange(PT.S_BASE + 0.04, PT.P - PT.S_BASE - 0.04, 0.08)))
+        rest = [tube_rest(s, yh) for s in ss_h]
+        pts, ups = L.path(rest, WEB_T / 2 + 0.0004)
+        ups = SF.smooth_ups(ups, 1)
+        BP.ribbon(web, pts, ups, WEB_W, WEB_T, NW, atlas, sewn=True)
         edges(pts, ups, WEB_W, WEB_T)
         for k in (2, len(pts) - 3):
             tack(pts, ups, k, WEB_T)
+        for sb in (PT.S_BASE, PT.P - PT.S_BASE):           # where the harness crosses the base seam
+            kb = min(range(len(ss_h)), key=lambda i: abs(ss_h[i] - sb))
+            tack(pts, ups, kb, WEB_T)
     # zip: tape, coil, end covers, double slider
     def closed_zip(y0, y1, sliders=()):
-        rest = [tube_rest(0.0, y) for y in arange(y0, y1, 0.020)]
+        rest = [tube_rest(0.0, y) for y in arange(y0, y1, 0.040)]
         pts, ups = L.path(rest, 0.0007)
-        BP.ribbon(web, pts, ups, 0.030, 0.0012, NW, atlas)
+        BP.ribbon(web, pts, ups, 0.030, 0.0012, NW, atlas, sewn=True)
         BP.tube(hard, [p + u * 0.0016 for p, u in zip(pts, ups)], ups, BP.rect(0.0058, 0.0022), ZC)
         if with_high:
             fr = SF.frames_along(pts, ups)
@@ -167,9 +176,9 @@ def assemble_sewn(state, pat, co, low_ob, ropes, log, with_high=True):
             BP.slider(hard, BP.frame(p2 - p, n, p), pull_dir=d)
 
     for sg in (-1, 1):
-        rest = [tube_rest(0.0, sg * y) for y in arange(PT.ZIP_HALF, PT.L / 2 - 0.004, 0.008)]
-        pts, ups = L.path(rest, 0.0024)
-        BP.ribbon(web, pts, ups, 0.036, 0.0030, NW, atlas)
+        rest = [tube_rest(0.0, sg * y) for y in arange(PT.ZIP_HALF - 0.005, PT.ZIP_HALF + 0.022, 0.009)]
+        pts, ups = L.path(rest, 0.0017)
+        BP.ribbon(web, pts, ups, 0.036, 0.0030, NW, atlas, sewn=True)
         tack(pts, ups, 2, 0.0030, 0.024, 0.018)
     if state != "open":
         closed_zip(-PT.ZIP_HALF - 0.012, PT.ZIP_HALF + 0.012, sliders=((-0.019, -1.0), (0.019, 1.0)))
@@ -179,7 +188,7 @@ def assemble_sewn(state, pat, co, low_ob, ropes, log, with_high=True):
         closed_zip(PT.ZIP_HALF - 0.012, PT.ZIP_HALF + 0.018, sliders=((PT.ZIP_HALF, 1.0),))
         ns = len(pat.ss)
         rows = [j for j, y in enumerate(pat.ys) if -PT.ZIP_HALF - 1e-6 <= y <= PT.ZIP_HALF + 1e-6]
-        rows = rows[::2] if (len(rows) - 1) % 2 == 0 else rows[::2] + [rows[-1]]
+        rows = rows[::4] if (len(rows) - 1) % 4 == 0 else rows[::4] + [rows[-1]]
         dup = dict(zip(pat.mouth_a, pat.mouth_b))
         mids = []
         for side in ("a", "b"):
@@ -204,14 +213,14 @@ def assemble_sewn(state, pat, co, low_ob, ropes, log, with_high=True):
         info["mouth_open_m"] = round((mids[0] - mids[1]).length, 3)
     # end-seam piping (5 mm cord in the seam) round both end panels
     for j in (0, len(pat.ys) - 1):
-        ring = [L.onto(Vector(co[pat.grid[j][i]]), 0.0024) for i in range(0, len(pat.ss), 4)]
-        BP.tube(web, [r[0] for r in ring], [r[1] for r in ring], BP.circle(0.0025, 4, math.pi / 4), NW, closed=True)
+        ring = [L.onto(Vector(co[pat.grid[j][i]]), 0.0016) for i in range(0, len(pat.ss), 7)]
+        BP.tube(web, [r[0] for r in ring], [r[1] for r in ring], BP.circle(0.0025, 5), NW, closed=True)
     # D-ring tabs on the end panels
     dr = {}
     for sg in (-1, 1):
         rest = [end_rest(sg, 0.0, z) for z in arange(0.300, 0.356, 0.008)]
-        pts, ups = L.path(rest, 0.0026)
-        BP.ribbon(web, pts, ups, 0.038, 0.0036, NW, atlas)
+        pts, ups = L.path(rest, 0.0020)
+        BP.ribbon(web, pts, ups, 0.038, 0.0036, NW, atlas, sewn=True)
         tack(pts, ups, 3, 0.0036, 0.026, 0.024)
         P, n = L.lay(end_rest(sg, 0.0, 0.362), 0.0040)
         ex = (L.lay(end_rest(sg, 0.012, 0.362), 0)[0] - L.lay(end_rest(sg, -0.012, 0.362), 0)[0]).normalized()
@@ -222,7 +231,7 @@ def assemble_sewn(state, pat, co, low_ob, ropes, log, with_high=True):
         mw = Matrix((tuple(ex), tuple(d), tuple(z))).transposed().to_4x4()
         mw.translation = P
         BP.d_ring(hard, mw)
-        loop = [P + (d * math.cos(a) + z * math.sin(a)) * 0.0046 for a in [2 * math.pi * k / 10 for k in range(10)]]
+        loop = [P + (d * math.cos(a) + z * math.sin(a)) * 0.0046 for a in [2 * math.pi * k / 6 for k in range(6)]]
         BP.tube(web, loop, [(q - P).normalized() for q in loop], BP.rrect(0.036, 0.0016, 0.0006), NW, closed=True)
         dr[sg] = (P + d * 0.030, d, ex, n)
     return sf, L, web, hard, hi, atlas, emp, info, dr, centre, cmin, cmax
@@ -231,7 +240,8 @@ def _rope_init_arc(E0, E1, bulge, length, n):
     return handle_arc(E0, E1, bulge, length, n)
 
 
-def assemble(state, pat, co, low_ob, ropes, log, with_high=True):
+def assemble(state, pat, co, low_ob, ropes, log, with_high=True, carry=None):
+    """carry: a hand point (bag frame) the handles are pulled taut to, both loops through the wrap (review only)."""
     sf, L, web, hard, hi, atlas, emp, info, dr, centre, cmin, cmax = assemble_sewn(state, pat, co, low_ob, ropes, log,
                                                                                   with_high)
 
@@ -261,10 +271,16 @@ def assemble(state, pat, co, low_ob, ropes, log, with_high=True):
         R0, n0 = L.lay(tube_rest(s_r, -HY), WEB_T + 0.0016)
         Q1, _ = L.lay(tube_rest(s_lead, HY), WEB_T + 0.0016)
         R1, n1 = L.lay(tube_rest(s_r, HY), WEB_T + 0.0016)
-        rise = (n0 + n1).normalized() * 0.6 + Vector((0, 0, 1)) * 0.8
+        # round 2: the loops start leaning over the top towards the zip, so they fall flat onto it, not into an arch
+        mid = (R0 + R1) / 2
+        zipdir = L.lay(tube_rest(0.0, 0.0), 0.0)[0] - mid
+        zipdir = Vector((zipdir.x, 0.0, 0.0)).normalized() if abs(zipdir.x) > 1e-4 else Vector((-side, 0.0, 0.0))
+        rise = zipdir + Vector((0, 0, 0.35))
         if state == "open":                # the flaps lie turned out over the sides: the handles fall outward
-            out = (R0 + R1) / 2 - centre
+            out = mid - centre
             rise = Vector((out.x, 0.0, 0.0)).normalized() + Vector((0, 0, 0.3))
+        if carry is not None:
+            rise = Vector((0, 0, 1))
         arc = handle_arc(R0, R1, rise.normalized(), ROPE["handle_free_length"], nfree)
         base = sum(len(c) for c in chains)
         chain = [Q0] + arc + [Q1]
@@ -272,16 +288,21 @@ def assemble(state, pat, co, low_ob, ropes, log, with_high=True):
             pins[base + k] = q
         roots[side] = (R0, R1, n0, n1, base, len(chain))
         chains.append(chain)
-    key = "handles"
+    key = "handles" if carry is None else "handles_carried"
     if key not in ropes:
         init = chains[0] + chains[1]
         breaks = (len(chains[0]) - 1,)
         joins = ()
-        if state != "open":
-            ma = len(chains[0]) // 2
-            mb = len(chains[0]) + len(chains[1]) // 2
-            joins = ((ma, mb, 0.010),)
-        ropes[key] = SF.rope(init, pins, surf, WEB_T + 0.0035, joins=joins, breaks=breaks, **rr)
+        ma = len(chains[0]) // 2
+        mb = len(chains[0]) + len(chains[1]) // 2
+        if carry is not None:
+            pins = dict(pins)
+            pins[ma] = Vector(carry) + Vector((0.004, 0, 0))
+            pins[mb] = Vector(carry) - Vector((0.004, 0, 0))
+        elif state != "open":
+            joins = ((ma, mb, 0.006),)
+        ropes[key] = SF.rope(init, pins, surf, WEB_T + 0.0035, joins=joins, breaks=breaks,
+                             floor=(-2.0 if carry is not None else 0.0), **rr)
         log(f"  {state}: handles solved ({len(init)} points)")
     sol = ropes[key]
     hp = {}
@@ -304,37 +325,38 @@ def assemble(state, pat, co, low_ob, ropes, log, with_high=True):
     a_pts, a_ups = hp[1]
     b_pts, b_ups = hp[-1]
     ia, ib = len(a_pts) // 2, len(b_pts) // 2
+    # the grip wrap: a soft padded strip (about 2.5 mm) wrapped round both handles, following their curve
     if state != "open":
-        c = (a_pts[ia] + b_pts[ib]) / 2
-        ax = ((a_pts[ia + 1] - a_pts[ia - 1]) + (b_pts[ib + 1] - b_pts[ib - 1])).normalized()
-        up = (a_ups[ia] + b_ups[ib]).normalized()
-        sec = BP.rrect(0.050, 0.022, 0.009, 1)
+        wpts = [(a_pts[ia + k] + b_pts[ib + k]) / 2 for k in range(-3, 4)]
+        wups = [(a_ups[ia + k] + b_ups[ib + k]).normalized() for k in range(-3, 4)]
+        sec = BP.rrect(0.046, 0.011, 0.0045, 1)
     else:
-        c = a_pts[ia]
-        ax = (a_pts[ia + 1] - a_pts[ia - 1]).normalized()
-        up = a_ups[ia]
-        sec = BP.rrect(0.046, 0.013, 0.005, 1)
-    wpts = [c + ax * t for t in arange(-0.06, 0.06, 0.02)]
-    BP.tube(web, wpts, [up] * len(wpts), sec, FN)
+        wpts = [a_pts[ia + k] for k in range(-3, 4)]
+        wups = [a_ups[ia + k] for k in range(-3, 4)]
+        sec = BP.rrect(0.044, 0.008, 0.0035, 1)
+    c = wpts[3]
+    BP.tube(web, wpts, wups, sec, FN)
+    up = wups[3]
     if with_high:
-        fr = SF.frames_along(wpts, [up] * len(wpts))
+        fr = SF.frames_along(wpts, wups)
         hh = max(b for a, b in sec)
         row = [p + f[2] * (hh + 0.0001) for p, f in zip(wpts, fr)]
         info["stitches"] += BP.stitch_row(hi, row, [f[2] for f in fr])
     emp["Grip_R"] = c
     info["handles_apex_above_floor_m"] = round(max(p.z for p in a_pts + b_pts), 3)
+    info["handles_above_shell_max_m"] = round(max(sf.nearest(p)[2] for p in a_pts + b_pts), 3)
     # ---- shoulder strap
     if state in ("full", "open"):
         segs = ROPE["seg_strap"]
         ns_ = int(round(ROPE["strap_length"] / segs))
-        key = "strap"
+        key = "strap" if carry is None else "strap_carried"
         if key not in ropes:
             # the strap (with its hooks) hangs from the two D-ring apexes; it falls over the +x side
             A0, A1 = dr[-1][0], dr[1][0]
             bulge = Vector((1.0, 0.0, 0.15)) if state == "full" else Vector((1.0, 0.0, 0.10))
             init = handle_arc(A0, A1, bulge.normalized(), ROPE["strap_length"] + 0.15, ns_ + 5)
             pn = {0: A0, len(init) - 1: A1}
-            ropes[key] = SF.rope(init, pn, surf, 0.0009 + 0.0035, **rr)
+            ropes[key] = SF.rope(init, pn, surf, 0.0009 + 0.0035, floor=(-2.0 if carry is not None else 0.0), **rr)
             log(f"  {state}: strap solved ({len(init)} points)")
         sol = ropes[key]
         H = {}
@@ -386,8 +408,8 @@ def assemble(state, pat, co, low_ob, ropes, log, with_high=True):
         curl = (_hash(k, 7.7) - 0.5) * 2.0
         dirv = (n0 * 0.7 + Vector((0, 0, -1)) * 0.3 + tg * curl * 0.4).normalized()
         side = dirv.cross(tg).normalized()
-        pts = [p0 + tg * o + dirv * (ln * f) + side * (0.003 * curl * f * f) for f in (0.0, 0.35, 0.7, 1.0)]
-        BP.tube(web, pts, [side] * 4, BP.circle(0.00035, 3), NW)
+        pts = [p0 + tg * o + dirv * (ln * f) + side * (0.003 * curl * f * f) for f in (0.0, 0.5, 1.0)]
+        BP.tube(web, pts, [side] * 3, BP.circle(0.00035, 3), NW)
     info["fray"] = "5 loose threads, 6 to 16 mm, at the +x base corner piping of the -y end panel"
     R0, R1, n0, n1, _, _ = roots[1]
     info["points"] = {"handle_root": [list(R0), list(n0)], "d_ring": [list(dr[-1][0]), list(dr[-1][3])],
@@ -407,13 +429,13 @@ def folded_strap(co, L, web, hard, hi, atlas, sf, low_ob, info, with_high):
     x_s = (mn.x + mx.x) / 2 + 0.03
     c = Vector((x_s, (mn.y + mx.y) / 2, (mn.z + mx.z) / 2))
     loop, ups = [], []
-    for k in range(0, 72 + 9):
-        a = math.radians(90 - k * 5)
+    for k in range(0, 30 + 4):
+        a = math.radians(90 - k * 12)
         dv = Vector((0.0, math.cos(a), math.sin(a)))
         loc, n, _, _ = bvh.ray_cast(c, dv)
         if loc is None:
             continue
-        layer = 1 if k >= 72 else 0
+        layer = 1 if k >= 30 else 0
         loop.append(loc + n * (0.0012 + layer * 0.0020))
         ups.append(n)
     BP.ribbon(web, loop, ups, 0.038, 0.0018, NW, atlas, bottom_atlas=True)

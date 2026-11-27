@@ -33,17 +33,21 @@ import pattern as PT   # noqa: E402
 
 CACHE = os.path.join(REPO, "Builds", "bag-cache")
 
-# Blender cloth units. Tuned on renders against the behaviour of a coated 1000D nylon duffel: holds a soft shape on
-# its own, slumps and creases in broad folds when empty, does not drape like a cloth.
+# Blender cloth units. Tuned on renders against the behaviour of a coated 1000D nylon duffel (reference for the
+# tuning: coated 1000D stands in folds about 10 to 20 mm wide and holds a crease; it does not crumple like foil).
+# shrink 0.01: the sewn and stuffed shell is under a little tension, so the take's edges show through it.
 COMMON = dict(quality=12, mass=0.50, air_damping=1.0, time_scale=1.0,
               tension_stiffness=40.0, compression_stiffness=80.0, shear_stiffness=20.0, bending_stiffness=60.0,
               tension_damping=8.0, compression_damping=8.0, shear_damping=8.0, bending_damping=1.0,
               collision_distance=0.0020, collision_quality=4, friction=10.0,
-              self_distance=0.0025, self_friction=8.0)
+              self_distance=0.0025, self_friction=8.0, shrink=0.01, webbing_bending_max=300.0)
 STATES = {
     "full": dict(frames=100, split=False, self_collision=False, pressure=True, pressure_force=0.3,
                  grow=(0.86, 40), gravity=-9.81),
-    "open": dict(frames=110, split=True, self_collision=True, pressure=False, open_deg=160.0, gravity=-9.81),
+    "open": dict(frames=120, split=True, self_collision=True, pressure=False, gravity=-9.81, mouth=(0.170, 0.24, 40),
+                 pin_stiffness=0.8, proxy=(0.290, 0.560, 0.150)),
+    "fold": dict(frames=110, split=False, self_collision=True, pressure=False, gravity=-9.81, hinge=(1, 35, 45, 80),
+                 free_band=0.045, pin_stiffness=1.0),
     "flat": dict(frames=120, split=False, self_collision=True, pressure=False, plate=(0.47, 0.016, 70), gravity=-9.81),
 }
 
@@ -86,24 +90,77 @@ def smooth(a, b, x):
 def start_shape(pat, state, cfg):
     """Initial vertex positions of the run (the rest shape is always the nominal sewn bag)."""
     vs = [v.copy() for v in pat.verts]
-    if state == "open":
-        mouth_b = set(pat.mouth_b)
-        for k, v in enumerate(vs):
-            kind, s, y = pat.pat[k]
-            if kind != "tube":
-                continue
-            d = min(s % PT.P, PT.P - s % PT.P) if k not in mouth_b else 0.0
-            if d >= PT.S_SHOULDER or abs(y) >= PT.ZIP_HALF:
-                continue
-            plus = (s % PT.P) < PT.P / 2 and k not in mouth_b
-            w = smooth(PT.ZIP_HALF, PT.ZIP_HALF - 0.10, abs(y))
-            ang = math.radians(cfg["open_deg"]) * w * (1.0 if plus else -1.0)
-            px, pz, _, _ = PT.section_point(PT.S_SHOULDER if plus else PT.P - PT.S_SHOULDER)
-            pz += PT.FLOOR_GAP
-            rx, rz = v.x - px, v.z - pz
-            c, sn = math.cos(ang), math.sin(ang)
-            v.x, v.z = px + rx * c + rz * sn, pz - rx * sn + rz * c
     return vs
+
+
+def open_pins(ob, pat, cfg):
+    """Open run: the two zip edges are pinned (soft, pin_stiffness) to targets that a shape key carries out to a
+    rounded mouth of 2 x half_w by 2 x ZIP_HALF at height z over the first `frames` frames, then holds."""
+    half_w, z, fr = cfg["mouth"]
+    g = ob.vertex_groups.new(name="Mouth")
+    idx = list(pat.mouth_a) + list(pat.mouth_b)
+    g.add(idx, 1.0, "REPLACE")
+    key = ob.shape_key_add(name="Open", from_mix=False)
+    side = {v: 1.0 for v in pat.mouth_a}
+    side.update({v: -1.0 for v in pat.mouth_b})
+    for v in idx:
+        y = pat.verts[v].y
+        f = max(0.0, 1.0 - (abs(y) / PT.ZIP_HALF) ** 4) ** 0.5
+        key.data[v].co = Vector((side[v] * half_w * f, y, z + PT.FLOOR_GAP))
+    key.value = 0.0
+    key.keyframe_insert("value", frame=1)
+    key.value = 1.0
+    key.keyframe_insert("value", frame=fr)
+    return g.name
+
+
+def fold_start(pat, out_dir, cfg):
+    """Fold run start: the pressed flat bag (flat.npz), turned zip side down so the last third folded over shows the
+    zip on top, centred, lowest point on the floor."""
+    import fold as FO
+    co = np.load(os.path.join(out_dir, "flat.npz"))["co"]
+    rest = np.array([tuple(v) for v in pat.verts])
+    co, spin = FO.align(rest, co)
+    co[:, 2] = co[:, 2].max() - co[:, 2]
+    co[:, 0] = -co[:, 0]
+    co[:, 2] += 0.001
+    cfg["flat_spin_removed_deg"] = round(spin, 2)
+    cfg["flat_thickness_m"] = round(float(co[:, 2].max() - co[:, 2].min()), 4)
+    return [Vector(c) for c in co]
+
+
+def fold_hinges(ob, pat, vs, cfg, coll):
+    """Fold run: the two end thirds are pinned beyond a free band either side of the fold lines and carried 180
+    degrees over the middle by hooks turning about hinge axes across the bag; the free band forms the roll."""
+    ys = [v.y for v in vs]
+    zs = [v.z for v in vs]
+    y0, y1 = min(ys), max(ys)
+    T = max(zs) - min(zs)
+    a, b = y0 + (y1 - y0) / 3, y1 - (y1 - y0) / 3
+    za1 = T + 0.006
+    za2 = za1 + T / 2 + 0.004
+    band = cfg["free_band"]
+    f0, f1, f2, f3 = cfg["hinge"]
+    pin = ob.vertex_groups.new(name="Pins")
+    for name, at, za, sel, ang, (fa, fb) in (("Hinge_A", a, za1, [k for k, y in enumerate(ys) if y < a - band], -180.0, (f0, f1)),
+                                             ("Hinge_B", b, za2, [k for k, y in enumerate(ys) if y > b + band], 180.0, (f2, f3))):
+        e = bpy.data.objects.new(name, None)
+        coll.objects.link(e)
+        e.location = (0.0, at, za)
+        e.rotation_euler = (0.0, 0.0, 0.0)
+        e.keyframe_insert("rotation_euler", index=0, frame=fa)
+        e.rotation_euler = (math.radians(ang), 0.0, 0.0)
+        e.keyframe_insert("rotation_euler", index=0, frame=fb)
+        bpy.context.view_layer.update()
+        h = ob.modifiers.new(name, "HOOK")
+        h.object = e
+        h.vertex_indices_set(sel)
+        h.center = e.location
+        h.matrix_inverse = Matrix.Translation(e.location).inverted()
+        pin.add(sel, 1.0, "REPLACE")
+    cfg["fold_lines_y_m"] = [round(a, 4), round(b, 4)]
+    cfg["hinge_heights_m"] = [round(za1, 4), round(za2, 4)]
+    return pin.name
 
 
 def run(state, out_dir=CACHE, preview=False, log=print):
@@ -118,17 +175,30 @@ def run(state, out_dir=CACHE, preview=False, log=print):
     pat = PT.Pattern(split_zip=cfg["split"])
     ob = pat.mesh("BagSim", coll)
     log(f"{state}: pattern {pat.n} vertices, {len(pat.faces)} faces")
-    # shape keys: Basis = start, Rest = nominal sewn bag
+    # shape keys: Basis = start, Rest = the cloth's rest shape (the nominal sewn bag; for the fold, the pressed bag)
     ob.shape_key_add(name="Basis")
     rest = ob.shape_key_add(name="Rest", from_mix=False)
     vs = start_shape(pat, state, cfg)
+    rest_vs = pat.verts
+    if state == "fold":
+        vs = fold_start(pat, out_dir, cfg)
+        rest_vs = vs
     basis = ob.data.shape_keys.key_blocks["Basis"]
     for k, v in enumerate(vs):
         basis.data[k].co = v
         ob.data.vertices[k].co = v
-    for k, v in enumerate(pat.verts):
+    for k, v in enumerate(rest_vs):
         rest.data[k].co = v
-    # floor
+    # the webbing harness is sewn through the shell: the bands are a stiffer part of the same cloth
+    web = ob.vertex_groups.new(name="Webbing")
+    wv = [k for k, (kind, s, y) in enumerate(pat.pat) if kind == "tube" and abs(abs(y) - PT.HARNESS_Y) <= 0.020 and
+          min(s % PT.P, PT.P - s % PT.P) >= 0.14]
+    web.add(wv, 1.0, "REPLACE")
+    pin = None
+    if state == "open":
+        pin = open_pins(ob, pat, cfg)
+    if state == "fold":
+        pin = fold_hinges(ob, pat, vs, cfg, coll)    # floor
     bpy.ops.mesh.primitive_plane_add(size=6.0, location=(0, 0, 0))
     floor = bpy.context.active_object
     collider(floor, 0.001, 20.0)
@@ -146,6 +216,11 @@ def run(state, out_dir=CACHE, preview=False, log=print):
                 o.keyframe_insert("location", frame=f)
                 o.keyframe_insert("scale", frame=f)
             extra.append(o)
+    if state == "open":
+        # a low block in the base (about the cash box and a watch box) gives the bag a floor and some wall
+        px, py, pz = cfg["proxy"]
+        extra.append(collider(box_obj("Proxy", (px / 2, py / 2, pz / 2), Matrix.Translation((0, 0, PT.FLOOR_GAP + 0.004 + pz / 2)),
+                                      coll), 0.001, 5.0))
     if state == "flat":
         z0, z1, fr = cfg["plate"]
         plate = collider(box_obj("Plate", (0.75, 0.75, 0.01), Matrix.Translation((0, 0, z0 + 0.01)), coll), 0.001, 30.0)
@@ -172,6 +247,12 @@ def run(state, out_dir=CACHE, preview=False, log=print):
     st.shear_damping = cfg["shear_damping"]
     st.bending_damping = cfg["bending_damping"]
     st.rest_shape_key = rest
+    st.shrink_min = cfg["shrink"]
+    st.vertex_group_bending = "Webbing"
+    st.bending_stiffness_max = cfg["webbing_bending_max"]
+    if pin is not None:
+        st.vertex_group_mass = pin
+        st.pin_stiffness = cfg["pin_stiffness"]
     st.use_pressure = cfg["pressure"]
     if cfg["pressure"]:
         st.uniform_pressure_force = cfg["pressure_force"]
@@ -264,6 +345,7 @@ if __name__ == "__main__":
         if a.startswith("PT."):            # pattern overrides for tuning runs: PT.L=0.68
             k, v = a[3:].split("=", 1)
             setattr(PT, k, float(v))
+            PT.P = 2 * PT.half_perimeter()
             continue
         if "=" in a:                       # tuning overrides: key=value
             k, v = a.split("=", 1)

@@ -27,7 +27,7 @@ ATLAS = 1.6
 WEB_W, WEB_T = 0.038, 0.0018
 HY = PT.HARNESS_Y
 S_ROOT = 0.150
-COLLAPSED = (0.9995, 0.9995)
+COLLAPSED = (0.9990, 0.9990)          # a neutral corner of the normal map that no island reaches
 END_UV = {"end_neg": (0.0, 0.73), "end_pos": (0.43, 0.73)}
 
 
@@ -86,7 +86,7 @@ class Atlas:
     """Shelf packing of the webbing strips into the free part of the UV1 square (metres, 1.6 m square)."""
 
     def __init__(self):
-        self.regions = [[0.86, 0.73, 1.6, 1.16], [0.0, 1.16, 1.6, 1.6]]
+        self.regions = [[0.86, 0.73, 1.55, 1.16], [0.0, 1.16, 1.55, 1.55]]
         self.cur = [[r[0], r[1], 0.0] for r in self.regions]
 
     def alloc(self, w, h, pad=0.010):
@@ -108,7 +108,7 @@ def _uv1(at, a, b):
     return ((at[0] + a) / ATLAS, (at[1] + b) / ATLAS) if at is not None else COLLAPSED
 
 
-def ribbon(m, pts, ups, w, t, slot, atlas=None, bottom_atlas=False, centre=0.0):
+def ribbon(m, pts, ups, w, t, slot, atlas=None, bottom_atlas=False, centre=0.0, sewn=False):
     """Flat strip (webbing, tape, binding) of width w and thickness t along pts, its broad faces facing ups.
     centre: shift across the strip. UV0: metres along and across (the rib follows the run). UV1: the top face (and
     optionally the bottom face) packed into the atlas; edges and caps collapsed."""
@@ -126,6 +126,8 @@ def ribbon(m, pts, ups, w, t, slot, atlas=None, bottom_atlas=False, centre=0.0):
     bot = atlas.alloc(total, w) if (atlas is not None and bottom_atlas) else None
     for i in range(len(pts) - 1):
         for k in range(4):
+            if sewn and k == 0:            # sewn flat on the shell: no underside (round 2 budget)
+                continue
             k2 = (k + 1) % 4
             vs = (rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k])
             ca, cb = corners[k], corners[k2]
@@ -138,8 +140,9 @@ def ribbon(m, pts, ups, w, t, slot, atlas=None, bottom_atlas=False, centre=0.0):
                 uv0 = [(along[i], ca[1]), (along[i], cb[1]), (along[i + 1], cb[1]), (along[i + 1], ca[1])]
                 uv1 = None
             m.f(vs, slot, uv0, uv1)
-    m.f(list(reversed(rings[0])), slot)
-    m.f(rings[-1], slot)
+    if not sewn:
+        m.f(list(reversed(rings[0])), slot)
+        m.f(rings[-1], slot)
     return rings, top
 
 
@@ -342,7 +345,7 @@ def solidify_inside(ob, t, materials, log=None):
         nf.smooth = True
         for lp, sl in zip(nf.loops, src):
             for L in layers:
-                lp[L].uv = sl[L].uv
+                lp[L].uv = COLLAPSED if L.name == "BakeUV" else sl[L].uv
     rim = 0
     for e in open_edges:
         f0 = e.link_faces[0]
@@ -370,39 +373,37 @@ def solidify_inside(ob, t, materials, log=None):
 
 def d_ring(m, mw, w=0.040, depth=0.030, r=0.0022):
     """A welded steel D-ring: straight bar (w) along x, the D bulging along +y, wire radius r; mw places it."""
-    pts = [Vector((-w / 2 + w * k / 3, 0.0, 0.0)) for k in range(3)]
-    for k in range(10):
-        a = math.pi * k / 9
+    pts = [Vector((-w / 2 + w * k / 2, 0.0, 0.0)) for k in range(2)]
+    for k in range(9):
+        a = math.pi * k / 8
         pts.append(Vector((w / 2 * math.cos(a), depth * math.sin(a), 0.0)))
     pts = [mw @ p for p in pts[:-1]]
     n = mw.to_3x3() @ Vector((0, 0, 1))
-    tube(m, pts, [n] * len(pts), circle(r, 5), TSD, closed=True)
+    tube(m, pts, [n] * len(pts), circle(r, 4, math.pi / 4), TSD, closed=True)
 
 
 def snap_hook(m, mw):
-    """Swivel snap hook, about 70 x 28 mm: hook end at the origin, body along +y, the gate on the -x side, the
-    swivel eye at y = 66 mm; mw places it."""
-    body = [(0.0, 0.056, 0.0), (0.0, 0.032, 0.0), (0.0, 0.016, 0.0), (-0.004, 0.005, 0.0), (-0.011, 0.000, 0.0),
-            (-0.018, 0.004, 0.0), (-0.020, 0.013, 0.0)]
-    pts = [mw @ Vector(p) for p in body]
+    """Swivel snap hook, about 75 x 28 mm: forged hook (hook end at the origin, body along +y, the gate on the -x
+    side, sprung against the hook tip), a swivel barrel and a round eye of 12 segments at y = 70 mm; mw places it."""
     n = mw.to_3x3() @ Vector((0, 0, 1))
-    tube(m, pts, [n] * len(pts), rect(0.0090, 0.0055), TSD)
-    g0, g1 = mw @ Vector((-0.019, 0.013, 0.0)), mw @ Vector((-0.003, 0.036, 0.0))
-    tube(m, [g0, g1], [n, n], circle(0.0016, 5), TSD)
-    eye = [mw @ Vector((0.011 * math.cos(a), 0.067 + 0.010 * math.sin(a), 0.0))
-           for a in [math.radians(-90 + 45 * k) for k in range(8)]]
-    tube(m, eye, [n] * len(eye), circle(0.0022, 5), TSD, closed=True)
-    box(m, mw @ Matrix.Translation((0, 0.058, 0)), (0.0035, 0.004, 0.0035), TSD)
-
+    body = [(0.0, 0.050, 0.0), (0.0, 0.030, 0.0), (0.001, 0.014, 0.0), (-0.004, 0.004, 0.0), (-0.011, 0.000, 0.0),
+            (-0.018, 0.004, 0.0), (-0.020, 0.013, 0.0)]
+    tube(m, [mw @ Vector(p) for p in body], [n] * len(body), [(0.0, -0.0025), (0.00425, 0.0), (0.0, 0.0025), (-0.00425, 0.0)], TSD)
+    g = [mw @ Vector(p) for p in ((-0.019, 0.014, 0.0), (-0.010, 0.026, 0.0), (-0.002, 0.038, 0.0))]
+    tube(m, g, [n] * 3, circle(0.0014, 4), TSD)
+    barrel = [mw @ Vector((0.0, y, 0.0)) for y in (0.050, 0.056)]
+    tube(m, barrel, [mw.to_3x3() @ Vector((1, 0, 0))] * 2, circle(0.0040, 6), TSD)
+    eye = [mw @ Vector((0.011 * math.sin(a), 0.067 - 0.010 * math.cos(a), 0.0)) for a in [2 * math.pi * k / 12 for k in range(12)]]
+    tube(m, eye, [n] * 12, circle(0.0021, 3), TSD, closed=True)
 
 def slider(m, mw, pull_dir=1.0):
     """Coil zip slider (#10, 30 x 14 x 9 mm) with its puller and a plastic pull tab; x along the chain."""
     box(m, mw @ Matrix.Translation((0, 0, 0.0040)), (0.0150, 0.0070, 0.0035), TSD, bevel=0.0012)
     box(m, mw @ Matrix.Translation((pull_dir * 0.004, 0, 0.0085)), (0.0070, 0.0028, 0.0013), TSD)
     ring = [mw @ Vector((pull_dir * (0.012 + 0.004 * math.cos(a)), 0.0035 * math.sin(a), 0.0075))
-            for a in [2 * math.pi * k / 8 for k in range(8)]]
+            for a in [2 * math.pi * k / 6 for k in range(6)]]
     n = mw.to_3x3() @ Vector((0, 1, 0))
-    tube(m, ring, [n] * 8, circle(0.0009, 4), TSD, closed=True)
+    tube(m, ring, [n] * 6, circle(0.0009, 3), TSD, closed=True)
     box(m, mw @ Matrix.Translation((pull_dir * 0.034, 0, 0.0035)), (0.017, 0.0055, 0.0016), PD)
 
 

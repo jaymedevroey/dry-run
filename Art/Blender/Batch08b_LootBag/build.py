@@ -43,7 +43,7 @@ NAMES = {"full": "SM_Gear_Bag_Full", "open": "SM_Gear_Bag_Open", "folded": "SM_G
 STATES = ("full", "open", "folded")
 BUDGET = 8000
 TEX = 2048
-LINING_T = 0.0022
+LINING_T = 0.005
 WEAR_SEED = 808
 EXPORT = os.path.join(REPO, "Art", "Export", BATCH)
 U = geo.blender_to_unity
@@ -69,8 +69,13 @@ def shell_positions(state, caches, log):
         lift = max(0.0, -float(co[:, 2].min()))
         co[:, 2] += lift                    # the solver lets the base sink up to a few mm into the floor
         return [Vector(c) for c in co], {"lifted_out_of_floor_mm": round(lift * 1000, 1)}
-    rest = np.array([tuple(v) for v in PT.Pattern().verts])
-    co, info = FO.fold_in_thirds(rest, caches["flat"][0], log=log)
+    # round 2: the fold is simulated (sim.py state 'fold': the pressed bag folded in thirds over two hinges)
+    co = caches["fold"][0].copy()
+    co[:, 0] -= (co[:, 0].min() + co[:, 0].max()) / 2
+    co[:, 1] -= (co[:, 1].min() + co[:, 1].max()) / 2
+    co[:, 2] -= co[:, 2].min()
+    info = {k: caches["fold"][1]["settings"].get(k) for k in ("fold_lines_y_m", "hinge_heights_m", "flat_thickness_m",
+                                                               "flat_spin_removed_deg")}
     x_s = (co[:, 0].min() + co[:, 0].max()) / 2 + 0.03
     co = FO.strap_squeeze(co, x_s)
     co[:, 2] += 0.0035                      # the pack rests on the strap that runs under it
@@ -95,9 +100,9 @@ def shell_wear(kind, a, b_, base, world):
         corner = max(0.0, (abs(b_) - (PT.L / 2 - 0.09)) / 0.09)
         d = min(a, PT.P - a)
         edge = max(0.0, 1.0 - abs(d - PT.S_BASE) / 0.05) * 0.6
-        b = 0.55 + 0.25 * _n(world, 40)
-        r = min(1.0, 0.25 + 0.75 * max(corner, edge) * _n(world, 90))
-        worn = 0.65 * corner * (0.5 + 0.5 * _n(world, 60))
+        b = 0.70 + 0.25 * _n(world, 40)
+        r = min(1.0, 0.45 + 0.35 * max(corner, edge) + 0.25 * _n(world, 25))
+        worn = 0.75 * corner * (0.5 + 0.5 * _n(world, 60))
     elif kind == "tube":
         d = min(a, PT.P - a)
         b = 0.45 * max(0.0, (d - 0.38) / (PT.S_BASE - 0.38)) * (0.6 + 0.4 * _n(world, 30))
@@ -109,8 +114,8 @@ def shell_wear(kind, a, b_, base, world):
     else:
         x, z = a, b_
         low = max(0.0, 1.0 - (z - PT.FLOOR_GAP) / 0.08)
-        b = 0.15 + 0.45 * low
-        r = 0.1 + 0.5 * low * _n(world, 80)
+        b = 0.15 + 0.6 * low
+        r = 0.1 + 0.6 * low * (0.5 + 0.5 * _n(world, 25))
         worn = 0.35 * low * max(0.0, (abs(x) - 0.12) / 0.08)
     return (min(1.0, r), min(1.0, g), min(1.0, b), max(0.0, min(1.0, 1.0 - worn)))
 
@@ -150,7 +155,9 @@ def write_wear(ob, kind):
                     kind, a, b_ = _pattern_of(uv[li].uv)
                     c = shell_wear(kind, a, b_, slot == BP.FB, co)
             elif kind == "webbing":
-                c = (0.15 + 0.25 * _n(co, 60), 0.0, 0.10 + 0.2 * max(0.0, 0.08 - co.z) / 0.08, 1.0)
+                pol = 0.8 if slot == BP.FN else 0.0       # the grip wrap is polished by hands
+                c = (0.15 + 0.25 * _n(co, 60), pol, 0.10 + 0.4 * max(0.0, 0.08 - co.z) / 0.08,
+                     0.55 if slot == BP.FN else 1.0)
             else:
                 c = (0.45, 0.10, 0.05, 1.0)
             attr.data[li].color = c
@@ -162,29 +169,18 @@ def plain_material():
     return m
 
 
-def bake_normal(scene, name, targets, highs, path, log):
-    """Tangent-space normal map on UV1 ('BakeUV') of the targets (game shell and webbing, joined in a temporary
-    copy) from the high poly (the simulated shell with one level of subdivision, the webbing, the stitches)."""
-    t0 = time.time()
+BAKE = dict(cage_extrusion_m=0.003, max_ray_distance_m=0.006, margin_px=8,
+            note="rays start 3 mm outside the game mesh and search 6 mm inward: +-3 mm about the game surface, so a "
+                 "ray cannot reach another cloth layer; each part is baked against its own high poly only")
+
+
+def _bake_part(scene, img, target, highs):
     coll = scene.collection
-    copies = []
-    for o in targets:
-        c = o.copy()
-        c.data = o.data.copy()
-        coll.objects.link(c)
-        copies.append(c)
-    for o in scene.objects:
-        o.select_set(False)
-    for c in copies:
-        c.select_set(True)
-    bpy.context.view_layer.objects.active = copies[0]
-    bpy.ops.object.join()
-    low = copies[0]
+    low = target.copy()
+    low.data = target.data.copy()
+    coll.objects.link(low)
     low.data.uv_layers.active = low.data.uv_layers["BakeUV"]
-    img = bpy.data.images.new(name, TEX, TEX, alpha=False)
-    img.colorspace_settings.name = "Non-Color"
-    img.generated_color = (0.5, 0.5, 1.0, 1.0)        # rays that find nothing leave a flat normal, not black
-    mat = bpy.data.materials.new("BAKE_" + name)
+    mat = bpy.data.materials.new("BAKE_target")
     mat.use_nodes = True
     node = mat.node_tree.nodes.new("ShaderNodeTexImage")
     node.image = img
@@ -209,20 +205,51 @@ def bake_normal(scene, name, targets, highs, path, log):
         c.select_set(True)
     low.select_set(True)
     bpy.context.view_layer.objects.active = low
-    scene.render.engine = "CYCLES"
-    scene.cycles.samples = 4
-    scene.render.bake.margin = 8
-    bpy.ops.object.bake(type="NORMAL", normal_space="TANGENT", use_selected_to_active=True, cage_extrusion=0.005,
-                        max_ray_distance=0.020, margin=8, use_clear=False, target="IMAGE_TEXTURES")
-    img.filepath_raw = path
-    img.file_format = "PNG"
-    img.save()
+    bpy.ops.object.bake(type="NORMAL", normal_space="TANGENT", use_selected_to_active=True,
+                        cage_extrusion=BAKE["cage_extrusion_m"], max_ray_distance=BAKE["max_ray_distance_m"],
+                        margin=BAKE["margin_px"], use_clear=False, target="IMAGE_TEXTURES")
     for o in hcopies + [low]:
         bpy.data.objects.remove(o, do_unlink=True)
     bpy.data.materials.remove(mat)
-    log(f"  baked {os.path.basename(path)} ({TEX} px) in {time.time() - t0:.0f} s")
-    return img
 
+
+def normal_check(px):
+    """px: (n, 4) float pixels. Shares of texels whose tangent-space normal points into the surface (blue < 128,
+    z < 0) and of texels far from flat (blue < 192, z < 0.5)."""
+    z = px[:, 2] * 2.0 - 1.0
+    return {"into_surface_share": round(float((z < 0.0).mean()), 6), "far_from_flat_share": round(float((z < 0.5).mean()), 6),
+            "texels": int(px.shape[0])}
+
+
+def bake_normal(scene, name, parts, path, log):
+    """Tangent-space normal map on UV1 ('BakeUV'): each part (game shell, webbing) against its own high poly only,
+    into one 2048 image filled flat first. Texels whose normal still points into the surface are counted, set flat
+    and counted again; the build fails if any remain."""
+    t0 = time.time()
+    img = bpy.data.images.new(name, TEX, TEX, alpha=False)
+    img.colorspace_settings.name = "Non-Color"
+    img.generated_color = (0.5, 0.5, 1.0, 1.0)
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 4
+    scene.render.bake.margin = BAKE["margin_px"]
+    for target, highs in parts:
+        _bake_part(scene, img, target, highs)
+    px = np.empty(TEX * TEX * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(-1, 4)
+    before = normal_check(px)
+    bad = (px[:, 2] * 2.0 - 1.0) < 0.0
+    px[bad] = (0.5, 0.5, 1.0, 1.0)
+    after = normal_check(px)
+    img.pixels.foreach_set(px.ravel())
+    img.filepath_raw = path
+    img.file_format = "PNG"
+    img.save()
+    res = {"as_baked": before, "set_flat_texels": int(bad.sum()), "as_saved": after}
+    log(f"  baked {os.path.basename(path)} ({TEX} px) in {time.time() - t0:.0f} s: {res}")
+    if after["into_surface_share"] > 0:
+        raise RuntimeError(f"{name}: texels pointing into the surface remain")
+    return res
 
 # ---------------------------------------------------------------- one state
 
@@ -284,11 +311,19 @@ def build_state(scene, state, caches, materials, coll, log):
         p.use_smooth = True
     tex = os.path.join(EXPORT, f"T_Gear_Bag_{state.title()}_N.png")
     os.makedirs(EXPORT, exist_ok=True)
-    bake_normal(scene, f"T_Gear_Bag_{state.title()}_N", [low, wob], [high, wob, sob], tex, log)
+    bake = bake_normal(scene, f"T_Gear_Bag_{state.title()}_N", [(low, [high]), (wob, [wob, sob])], tex, log)
     if state == "open":
         BP.solidify_inside(low, LINING_T, materials, log)
     for o, kind in ((low, "shell"), (wob, "webbing"), (hob, "hardware")):
         write_wear(o, kind)
+    zmin = min((o.matrix_world @ v.co).z for o in (low, wob, hob) for v in o.data.vertices)
+    for o in (low, wob, hob, high, sob):
+        o.data.transform(Matrix.Translation((0, 0, -zmin)))
+    for k in list(emp):
+        emp[k] = emp[k] + Vector((0, 0, -zmin))
+    if "points" in info:
+        info["points"] = {k: [[p[0][0], p[0][1], p[0][2] - zmin], p[1]] for k, p in info["points"].items()}
+    bag.info["lifted_to_floor_mm"] = round(-zmin * 1000, 2)
     root = bpy.data.objects.new(bag.name, None)
     root.empty_display_size = 0.1
     coll.objects.link(root)
@@ -311,10 +346,33 @@ def build_state(scene, state, caches, materials, coll, log):
     bag.info["texture"] = {"file": os.path.relpath(tex, REPO).replace("\\", "/"), "size_px": [TEX, TEX],
                            "uv": "UV1 'BakeUV' (pattern packed in a 1.6 m square: 1280 px/m)",
                            "content": "tangent-space normal (MikkTSpace, OpenGL +Y as Blender bakes; Unity: import as normal map)"}
+    bag.info["bake"] = dict(bake, settings=BAKE)
     bag.info["high_poly_triangles"] = {"shell": tri_count(high) * 4, "stitches": tri_count(sob)}
     log(f"{bag.name}: shell {tri_count(low)}, webbing {tri_count(wob)}, hardware {tri_count(hob)} = "
         f"{tri_count(low) + tri_count(wob) + tri_count(hob)} triangles; stitches {info['stitches']}")
-    return bag, pat, co
+    return bag, pat, co, ropes
+
+def carried_variant(bag, pat, co, ropes, coll, materials, log):
+    """Review only (not exported): the full bag's handles pulled taut through the grip wrap to a hand point 120 mm
+    over the top, the strap hanging free, for the carried shots. The shell keeps the floor shape: a carried shape
+    (sag between the handle roots, bulging base) is a design ticket (review round 1, in-use #2)."""
+    lift = bag.info.get("lifted_to_floor_mm", 0.0) / 1000.0
+    col = [Vector(c) + Vector((0, 0, lift)) for c in co]
+    up = next(e["obj"] for e in bag.empties if e["name"] == "Use_Point").location
+    hand = Vector((up.x, up.y, up.z + 0.12))
+    web, hard, hi, emp, info = AS.assemble("full", pat, col, bag.objs["shell"], ropes, log, with_high=False, carry=hand)
+    hi.bm.free()
+    w = web.obj(coll, materials)
+    w.name = bag.name + "__CarriedWebbing"
+    h = hard.obj(coll, materials)
+    h.name = bag.name + "__CarriedHardware"
+    for o, k in ((w, "webbing"), (h, "hardware")):
+        write_wear(o, k)
+        o.parent = bag.root
+        o.hide_render = True
+    bag.objs["carried_webbing"], bag.objs["carried_hardware"] = w, h
+    bag.info["carried_hand_point_m"] = r4(hand)
+
 
 # ---------------------------------------------------------------- export
 
@@ -512,7 +570,7 @@ def main():
         logf.write(line + "\n")
         logf.flush()
 
-    caches = {s: load_cache(s, log, resim) for s in ("full", "open", "flat")}
+    caches = {s: load_cache(s, log, resim) for s in ("full", "open", "flat", "fold")}
     scene = bpy.context.scene
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
@@ -528,7 +586,10 @@ def main():
     bags = {}
     for st in STATES:
         log(f"state {st}")
-        bags[st] = build_state(scene, st, caches, materials, coll, log)[0]
+        bag, pat_, co_, ropes_ = build_state(scene, st, caches, materials, coll, log)
+        bags[st] = bag
+        if st == "full":
+            carried_variant(bag, pat_, co_, ropes_, coll, materials, log)
     metrics = {}
     for st in STATES:
         bag = bags[st]
