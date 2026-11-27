@@ -193,3 +193,163 @@ Doc ticket for the art lead: add the kept classes to ART_BIBLE 3.2 and 4.
 | LOD1 and LOD2 meshes | Triangle counts only, no image |
 | FBX import, axes, slot mapping, the `Wear` mask in `DryRun/Wear Lit` on these models | Nothing imported into Unity |
 | Back of house wear at night | The night views are lit by the review fills, not the game key |
+
+## Round 2 (28-11-2026)
+
+Material: `Builds/art-review/Batch04_SecurityFittings/round2/` at `26888b5` (all 198 JPGs: 165 views, 25 `pair_*`
+sheets, 7 `compare_*` sheets, the contact sheet; crops of the PNGs where a detail decided a verdict), `metrics.json`
+(identical to `Art/Export/Batch04_SecurityFittings/metrics.json`, same MD5), `build.log`. Same yardstick as round 1.
+
+**Batch verdict: approve.** All fourteen models go into the player's world. The points that held the batch back are
+fixed in the geometry: the fuse box is now the hero the power route needs (a red rotary main switch on a yellow plate,
+vertical for I, horizontal for O, a MAIN SWITCH label, a swing handle, trunking and an armoured supply to the slab, four
+full rows of breakers, a circuit chart with readable entries), the downlights are spots with a reflector that read lit
+against off, the PIR reads as a PIR, and no cable or conduit ends in the air. What is still open is not a modelling
+matter: wear on light paint (a shader decision, ruled below), the review torch, the review's camera beam stand-in, the
+exit legend's emission strength and the review set's night keys. Each goes to the Unity import or the lighting package;
+none is worth the last rework round, which is not used.
+
+The four play questions:
+
+| Question | Answer | Seen in |
+| --- | --- | --- |
+| Can the player find and read the fuse box and its switch state in the utility room by torch at night? | Yes. The box, its trunking and the supply read from the utility doorway by day and by torch; with the door open the red handle on the yellow plate reads its state from 2.5 m when the torch is not on the plate (`set_utility_torch_night` against `set_utility_powercut_torch_night`), and by its shape (tall against wide) at 1.2 and 0.4 m even where the review torch bleaches its colour (`pair_power_fusebox_12m`, `pair_power_fusebox_04m`) | `pair_power_utility_panel`, `pair_studio_fusebox_switch` |
+| Can he tell an armed panel from a disarmed one, a live camera from a dead one? | Panel: the model shows powered against cut (red LED lit or dark, readable to about 2.5 m by torch); set or unset is the keypad's to show (batch 2, GDD 13.3), not the panel's, and nothing on the panel should claim it. Camera: live against dead reads at once in the review, but it is carried by the beam stand-in, not by the model (the 5 mm LED is a close-range tell only, by design); the head stopping is the second tell and is the code's | `pair_studio_panel`, `pair_camera_showroom`, `pair_camera_corridor`, `pair_camera_strongroom` |
+| Does a power cut read at a glance in the showroom? | Inside, yes: the security downlight goes from a bright source in a glowing reflector to a dark cavity and the island goes dark; the view drops from 0.198 to 0.060 (in band). Part of that drop in the review is the camera beam stand-in going off with it. From the street, no: `pair_power_shopfront` is the same picture twice, because the window bed's back partition hides the island. That is a lighting and level question, not this batch's | `pair_power_showroom_night`, `pair_power_shopfront` |
+| Do the devices look like the real installed things, wired the way an installer would? | Yes. Every run ends at the slab, a trunking, a junction box or a grommet; the board is a credible shop distribution board; the detectors carry the yellowed ABS of an older install against batch 2's newer contacts | `SM_Sec_FuseBox_A_detail_board`, `_detail_top`, `SM_Sec_AlarmPanel_A_detail_top`, `SM_Sec_GlassBreak_A_elevation`, `SM_Sec_Contact_Window_A_34` |
+
+The builder's account was checked against the pictures and the numbers. Two of its "open" numbers are stale: they are
+from a run before the last two commits (`build.log` holds both runs). In the delivered `metrics.json` the showroom
+power-cut view measures 0.0596 (in band, not 0.005) and `set_utility_panel_night` measures 0.1558 (not 0.076: further
+out of band than the account says, three times the top of the band and six times the day view). Everything else in the
+account holds as stated.
+
+### Round 1 points
+
+| Round 1 point | Round 2 | From what I see |
+| --- | --- | --- |
+| FuseBox #1 rotary main switch, red on yellow, 90 degree throw | fixed | Red handle (`Plastic_Red` `#B0383A`) on a yellow square plate, I and O engraved, I vertical and O horizontal; `metrics.json` motion 0 to -90 (`pair_studio_fusebox_switch`) |
+| FuseBox #2 top left, MAIN SWITCH label, views at 0.4 and 1.2 m by torch | fixed | Top left of the board, label above it in real glyphs, readable at 1.2 m (`set_fusebox_12m_torch_night`); both distances rendered for both states |
+| FuseBox #3 visible door handle | fixed | Chromed swing handle with a key slot on the lock side; reads as a dark vertical handle at 2.5 m by day (`set_utility_panel_day`, `SM_Sec_FuseBox_A_detail_handle`) |
+| FuseBox #4 trunking and armoured supply to the slab | fixed | White aged trunking from the top to the soffit, black armoured cable on cleats into a gland plate (`SM_Sec_FuseBox_A_detail_top`, `set_utility_panel_day`) |
+| FuseBox #5 board density, real MCBs, dark gaps between rows | fixed | Four rows: main switch, two RCDs, SPD with green flag and a row of MCBs; then two full rows; then MCBs, wide modules and a timer; blanking plates; dark rails between rows. One MCB per row stands tripped, a good touch. The toggles are still plain black blocks: fine at 0.4 m, not worth geometry (`SM_Sec_FuseBox_A_detail_board`) |
+| FuseBox #6 a circuit chart a player can use | fixed | Full sheet in the door, CIRCUIT CHART heading, "15 ALARM PANEL" and "16 CCTV" in real glyphs, the rest ink bars; the two lines read at 1.2 m by torch (`SM_Sec_FuseBox_A_detail_door`, `set_fusebox_12m_torch_night`) |
+| FuseBox #7 wear where use makes it | partly | Present in the mask and at close range; the front reads factory-clean from 2.5 m. Not a modelling matter: ruling below |
+| AlarmPanel #1 conduits and flex to the soffit | fixed | Two 20 mm conduits and the flex run to the slab, saddled (`SM_Sec_AlarmPanel_A_34`, `set_utility_panel_day`) |
+| AlarmPanel #2 dust on top, scuffed lid edge | partly | Chips on the lid's opening edge and dust read at the detail distance only (`SM_Sec_AlarmPanel_A_detail`). Same ruling as the fuse box |
+| PIR #1 Fresnel lens | fixed | Curved lens over the upper front, a step darker than the body, vertical facets (`SM_Sec_PIR_A_34`, `_detail`) |
+| PIR #2 tapered front, corner bracket | fixed | Front angled down, corner bracket visible, body bisects the corner (`SM_Sec_PIR_A_detail_side`) |
+| PIR #3 cable through the bracket, no stub | fixed | Grommet at the foot of the bracket (`SM_Sec_PIR_A_elevation`) |
+| Downlight #1 spot, not panel | fixed | White surface cylinder, brushed reflector cone, 45 mm source set up inside; lit: bright source and glowing cone; off: dark cavity (`compare_SM_Fit_Downlight_A`, `pair_studio_downlight`) |
+| Downlight #2 security downlight narrower | fixed | Same family at 240 mm with a smaller, deeper reflector; reads as a different fitting from the six, which helps the player name the one left on (`compare_SM_Fit_Downlight_Security_A`) |
+| Downlight #3 rim at 64 segments or more | fixed | `SM_Fit_Downlight_Security_A_wire_34`; no facets in `_elevation` |
+| GlassBreak #1 cable into a grommet | fixed | Short lead into a black grommet under the base (`SM_Sec_GlassBreak_A_elevation`) |
+| ContactWindow #1 cable into a grommet | fixed | Same, within 30 mm of the switch (`SM_Sec_Contact_Window_A_34`) |
+| Camera note: LED under the housing | fixed | `SM_Sec_Camera_A_detail_led` |
+| Camera note: `Lens_Point` for beam and `Sight` | carried | Empty at (0, -0.0845, 0.1) on the head; the move is the gameplay ticket, unchanged |
+| Exit sign note: B5 and the halo | fixed in the data | Integration line now says `emitters = [Legend]` only with the figure and LED on their own always-lit materials; halo widened to 13 to 14 mm. Its edge looks ragged in `SM_Fit_ExitSign_A_detail`; an old sign's ghost is a straight-edged rectangle. Not visible at 2.3 m; ship |
+| Batten note: 32 open edges | fixed | 0 open edges in `metrics.json` |
+| Bell box note: grime runs a value step | not | No grime under the louvres shows at any distance. Not needed: the box reads from 8.5 m without it (`pair_alarm_bellbox_street`) |
+| Heavy-duty contact note: coarse mottle | accepted | Unchanged, as accepted |
+| B1 states at game strength | fixed, with two review-set faults | Every emitter at its `materials_added` strength (`review_emission_scale` 1.0); power-cut views switch the mains only; beams added. Faults: the beam stand-in floods the room when the view stands in its cone (showroom camera night 0.384, strong room 0.302, corridor 0.123) and leaves hard cone edges on walls and ceilings (`set_security_downlight_night`, `set_corridor_north_night`); no view shows a beam from outside its cone |
+| B2 no cable in the air | fixed | Checked on all fourteen, in the studio and in the sets |
+| B3 dust as a soft value lift | fixed | No white grains on any upward face (camera scanner, bell box, exit box, contacts) |
+| B4 enclosure fronts clean from 2.5 m | partly | Ruling below |
+| B5 exit sign practical | fixed in the data | Code ticket stays (`Practical.cs`, `LightingPass`) |
+| B6 fuse box door and switch in code | open, code | Ticket in `metrics.json`; the door motion now reads 0 to 110 in both places |
+| Ruling: PIR out of L1 | honoured | `level_status`; no L1 view shows it |
+| Ruling: battens in the five unlit rooms | carried | Level ticket in `metrics.json` |
+| Ruling: smaller real devices, boxes shrink | carried | Each integration line gives the new box |
+| Ruling: contacts in the reveal, hatch opening | carried | The review set cuts the opening; the level ticket stands |
+| Ruling: seismic detector with batch 5 | carried | Ticket in `metrics.json` |
+
+### Verdicts per model
+
+| Model | Verdict | Reasons | Holds from |
+| --- | --- | --- | --- |
+| SM_Sec_FuseBox_A | approve | The hero now carries the route: board, isolator, label, handle, trunking, supply and chart are what an electrician fits, and the state reads by shape and colour (above). 7900 of 8000 triangles: no headroom left; any later addition must take triangles from the toggles or the trunking. Fronts clean (wear ruling) | The box and its supply from 4 m (the utility doorway); the handle from 2.5 m; the switch state from 2.5 m by torch, by shape down to 0.4 m |
+| SM_Sec_AlarmPanel_A | approve | RAL 7035 panel with lid, screws, louvres, INTRUDER ALARM label, board, transformer and 12 V 17 Ah battery, conduits to the slab; powered against cut by the LED. 2938 of 3000 triangles | As a panel from 4 m; the LED from about 2.5 m by torch; the label at 1 m |
+| SM_Sec_Camera_A | approve | Unchanged and approved in round 1; LED moved under the housing. Live against dead is the beam's and the code's to show, not the model's | 4 to 8 m from below; the LED within about 1.5 m |
+| SM_Sec_GlassBreak_A | approve | Acoustic detector with grille, LED, label, screw and a grommeted lead. It sits on the street face of the partition, where an installer puts a detector that must hear the glass; that is why it cannot be seen from the showroom (design ticket below) | 2.3 m from the street through the glass by day; its tripped LED at about 1 m |
+| SM_Sec_PIR_A | approve (M7) | Reads as a PIR: curved Fresnel window, tapered body, corner bracket, grommet. Not in L1 by the ruling | Studio only; judged at 0.5 to 2.5 m |
+| SM_Sec_BellBox_A | approve | Unchanged; now seen from across the street: quiet it is a small pale box above the fascia, sounding it is the loudest thing in the frame | 8.5 m by day and night (`pair_alarm_bellbox_street`) |
+| SM_Sec_Contact_Window_A | approve | Reed and magnet in the reveal, lead into a grommet | Arm's length by torch (`set_basement_window_torch_night`) |
+| SM_Sec_Contact_HeavyDuty_A | approve | Unchanged; the junction box and armoured lead read from below the hatch | About 2 m from the staff room floor |
+| SM_Fit_ExitSign_A | approve | Model unchanged but for the halo. The lit legend clips to white at night and loses its green to the spill (`set_front_door_inside_night`): an emission strength matter for the Unity import, not the model | 2 to 10 m |
+| SM_Fit_Downlight_A | approve | A spot a jeweller's ceiling has; on and off read | 2 to 6 m under a 3 m ceiling |
+| SM_Fit_Downlight_Security_A | approve | Same family, wider plate, narrow reflector; the power cut reads on it | Same |
+| SM_Fit_Batten_A | approve | Unchanged, open edges closed | Room scale |
+| SM_Fit_LEDProfile_Window_A | approve | Unchanged; the lead loops up into the pelmet | As a line from 2 to 3 m |
+| SM_Fit_LEDStrip_Island_A | approve | Unchanged | As a line from 1 to 3 m |
+
+### Open points: last round or not
+
+| Open point | Ruling | Belongs to |
+| --- | --- | --- |
+| Wear on the fuse box and panel fronts not visible from 2.5 m | Not a modelling matter; ships as is from 2.5 m (see the wear ruling) | Unity import (`DryRun/Wear Lit`) |
+| Torch power assumed; its hotspot bleaches the switch at 0.4 and 1.2 m | Not a modelling matter. The state survives it by shape; the review torch is a hard-edged disc that clips, unlike a real LED torch's falloff. Re-check the 0.4 m read once the player's torch exists (GDD 12 question 2) | Player torch (lighting package) |
+| Showroom power-cut view under the floor | Resolved: 0.0596 in the delivered run | none |
+| `set_utility_panel_night` 0.156, brighter than by day (0.025) | Review set, not the models: the game measures the utility at 0.030 at night (ART_BIBLE 6.1). Probable cause, not proven: the room has no lit fitting by day, so the day view lives on the basement window, while the night view carries the room fill plus 2 stops of exposure; the fill's hot spot on the ceiling shows it | Review set, if a batch reuses it |
+| Glass-break not visible from the showroom | Not a modelling matter: the detector is where it must be. GDD 13.11 says glass-break sensors are read "from the showroom"; with this window bed that read can only come from the street by day (visible at 2.3 m through the glass) or through the showcase door. A design or level ticket for the owner's side | Level and GDD 13.11 |
+| Camera beam stand-in floods the room | Review set; the game's beam must stay an accent (ART_BIBLE 5.2) and the showroom must stay in its night band with the beams on | Lighting package in Unity |
+| Exit legend clips to white at night | Emission strength (x4) under +2 stops; lower the legend strength or tint until the face stays green | Unity import |
+| Panel and camera LEDs invisible in the studio pairs | By design: 5 mm LEDs are close-range tells. The panel LED reads at about 2.5 m by torch in the set | none |
+| A bright disc in the window bed (`set_window_profile_night`, `set_window_glassbreak_day`) | A review fill light rendered visible to the camera, not a model | Review set |
+| Street read of a power cut (`pair_power_shopfront`) | The island's pool is hidden behind the window bed partition from the street | Lighting and level |
+
+### Wear ruling (grime channel or not)
+
+No grime channel. The `Wear` mask stays three channels (R chips and scuffs, G polish, B dust), as batch 8 shipped it.
+What is missing is in the shader, not the mask: on light paint (`Paint_Enclosure_Grey` `#CBD0CC`, `Plastic_White_Aged`)
+a dust lift and a polish zone are invisible, because real dust and hand grease on light paint darken it. Ticket for the
+Unity import, in `DryRun/Wear Lit`, per material: dust (B) tints toward a dust colour of about `#8F897C` at no more than
+15 percent instead of lifting value, so it darkens light paint and lightens dark; polish (G) on the light classes also
+darkens albedo by about 10 percent (hand grease round the fuse box handle and the panel's lid screws). Check it on the
+fuse box from 2.5 m by torch. If that still does not show, the next step is a decal round the handle, not a new mask
+channel. ART_BIBLE 2 leaves "grime as decoration": a basement enclosure that reads clean is credible; the hand marks
+are the one wear a player should see.
+
+### What the Unity import needs
+
+| Model | Emitters and practicals | Moving parts | Mount and read points |
+| --- | --- | --- | --- |
+| Fuse box | none | `Door` 0 to 110 degrees about its hinge; `Main_Switch` 0 (I, vertical) to -90 (O, horizontal) about the plate normal. `FuseBox.Interact` opens the door and turns the switch to O; the guard's repair turns it to I and shuts the door (code ticket, B6) | Exact fit in the builder box at (9.9, -1.1, 11.3) yaw -90; `Focus` (door centre, intel and interaction), `Handle_Point`, `Switch_Point` |
+| Alarm panel | `LED_Power`: `Panel LED` practical (mains), red lit, dark on a cut | `Lid` (review only) | Back on the east wall at (9.9, -1.35, 12.0); box shrinks per the integration line; `Focus` on the lid |
+| Camera | `LED_Status`: Practical Standby | `Head` under the game's Head transform | Root at each camera position; `Lens_Point` for the beam and `Sight` (gameplay ticket) |
+| Bell box | `Lens_Strobe`: Practical Strobe | none | `Strobe_Point` for the `Alarm Strobe` light |
+| Exit sign | `Legend` only: Practical ExitSign, `Fittings.green`; `Legend_Figure` and `LED_Charge` on their own always-lit materials (B5); lower the legend's strength (above) | none | Replaces the three emitters; their lights stay |
+| Downlights | `Diffuser`: Practical Mains (day) for the six, Practical Mains (night) for the security one; on `Fittings.warm`, off `Emit_Diffuser` | none | Exact fit at y 3.0; spots stay at 60 and 50 degrees |
+| Batten | `Diffuser`: Practical Mains (day), `Fittings.cool` | none | Seven placements, junction box 0.7 m north; plus the five unlit rooms (level ticket) |
+| LED profile, LED strip | `Diffuser`, `Fittings.display` | none | Pelmet underside; island profile underside |
+| Glass-break | `LED_Alarm` stays dark in L1 | none | Street face of the partition; box shrinks |
+| Contacts | none | Magnets under the casement and the hatch lid | Reveal positions per the integration lines; hatch opening in the slab |
+| All | Slots through a Batch04 `MaterialLibrary` table on `DryRun/Wear Lit`; the wear ruling above; no colliders on the models | | |
+
+### Values (ART_BIBLE 5.1)
+
+30 of 47 set views are in their band. Out: the alarm (expected, 0.116); the bell box from the street by day (0.469 at
+the minimum key factor, sky-dominated) and from the pavement (0.284); the window views at night (0.046, 0.048, 0.022:
+key factor capped at 8); the showroom and corridor night views with a camera beam in them (0.097 to 0.384: the beam
+stand-in, see above); the utility at night (0.156); the window profile by day (0.322); the staff room hatch at night and
+the fuse box at 0.4 m with the torch (0.051 and 0.050, on the edge). None is a model's albedo; every albedo stays inside
+40 to 235 (`Plastic_Red` 81.7).
+
+### Numbers
+
+| Check | Result |
+| --- | --- |
+| Triangles | Fuse box 7900 of 8000, panel 2938, camera 2786, bell box 2638, exit sign 1624, glass-break 1372, downlights 1152 each, heavy-duty contact 1028, PIR 752, batten 464, window contact 460, LED profile 292, strip 100: all inside budget |
+| Mesh faults | 0 open edges, 0 zero-area faces, 0 faces under 0.01 mm2 on all fourteen |
+| LODs | 50 and 25 percent on the fuse box, panel, camera, bell box, exit sign, batten and profile; one LOD on the parts under 0.3 m (the PIR now included) |
+| FBX round trip | Nested, 0.0 mm and 0.0 degrees on every part, pivot and empty; hierarchy kept |
+
+### Could not judge
+
+| Item | Why |
+| --- | --- |
+| Camera live against dead as the game will show it | The review's beam is a stand-in that floods the room from inside its cone; no view shows a beam from the side |
+| The switch read under the real player torch | The torch is an assumption (GDD 12 question 2) |
+| The wear ruling's effect | Needs `DryRun/Wear Lit` in Unity |
+| LOD1 and LOD2 meshes, FBX import, slot mapping | Counts only; nothing imported into Unity |
+| The fuse box door and switch animating in play | Code ticket B6 |
+| The named products' published dimensions | Unchanged from round 1: plausible, no datasheet checked |
