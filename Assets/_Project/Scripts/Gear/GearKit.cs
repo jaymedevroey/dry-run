@@ -1,3 +1,4 @@
+using DryRun.Heist;
 using UnityEngine;
 
 namespace DryRun.Gear
@@ -13,6 +14,18 @@ namespace DryRun.Gear
         public GameObject cutter;     // SM_Tool_GlassCutter_A, one LOD (its arm sweeps)
         public GameObject bagOpen;    // SM_Gear_Bag_Open (in-repo placeholder until batch 08b)
         public GameObject bagFull;    // SM_Gear_Bag_Full (in-repo placeholder until batch 08b)
+
+        public GameObject lockPick;  // SM_Tool_LockPick_Set, the held view takes the pick and wrench out of the case
+        public GameObject crowbar;   // SM_Tool_Crowbar_A, one LOD for the held view
+
+        public GameObject HeldTool(ToolId tool) => tool switch
+        {
+            ToolId.LockPick => lockPick,
+            ToolId.Crowbar => crowbar,
+            ToolId.Drill => drill,
+            ToolId.GlassCutter => cutter,
+            _ => null,
+        };
 
         public static GearKit Instance { get; private set; }
 
