@@ -15,7 +15,7 @@ MAT.build_loot_details(mats)
 coll = bpy.data.collections.new("M")
 bpy.context.scene.collection.children.link(coll)
 import safe, loot
-fns = {"safe": safe.safe, "stand": safe.tray_stand, "rings": loot.tray_rings, "chains": loot.tray_chains,
+fns = {"safe": safe.safe, "rings": loot.tray_rings, "chains": loot.tray_chains,
        "earrings": loot.tray_earrings, "watch": loot.display_watch, "cuff": loot.watch_stand, "watchbox": loot.watch_box,
        "gold": loot.gold_case, "cash": loot.cash_box}
 for n in (names or list(fns)):

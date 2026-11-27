@@ -1,4 +1,4 @@
-"""Batch 05, safe and loot (L1): the strong room safe, its tray stand, and the eight pieces of the L1 take as the game
+"""Batch 05, safe and loot (L1): the strong room safe and the eight pieces of the L1 take as the game
 counts and carries them (JewellerBuilder.BuildHeist, SecurityPass display watch; GDD 13.13 #17: each an eighth of a bag).
 
     blender.exe --background --factory-startup --python Art/Blender/Batch05_SafeLoot/build.py -- --round 1
@@ -74,15 +74,13 @@ def registry():
             ("bolt_edge", "open_thrown", ("tool", (SAFE.DR_X, SAFE.BOLT_Y, 0.83)), (0.12, -1.0, 0.12), 1.75),
             ("drilled", "drilled", ("tool", tuple(SAFE.HOLE)), (0.25, -1.0, 0.20), 0.30),
             ("interior", "open", ("tool", (0.0, 0.0, 0.85)), (0.25, -1.0, 0.18), 1.35),
+            ("dust", "closed", ("tool", (0.10, 0.12, 1.600)), (0.35, -0.55, 0.45), 0.55),
+            ("base", "closed", ("tool", (0.30, -0.315, 0.05)), (0.45, -1.0, 0.25), 0.40),
         ],
         place=[("Safe", (9.315, 0.0, 13.175), 90.0, "Ground/Props/Safe")],
         builder=dict(name="Ground/Props/Safe", min=(9.0, 0.0, 12.8), max=(9.8, 1.6, 13.8)),
         model_box=dict(min=(9.0, 0.0, 12.8), max=(9.63, 1.6, 13.55)),
     ))
-    t = SAFE.tray_stand()
-    out.append(dict(tool=t, pose=None, states=["rest"], rest="rest", details=[],
-                    place=[("Safe Tray Stand", (8.9, 0.0, 13.3), 90.0, "Ground/Props/Safe Tray Stand")],
-                    builder=dict(name="Ground/Props/Safe Tray Stand", min=(8.8, 0.0, 12.85), max=(9.0, 0.9, 13.75))))
     if LOOT is not None:
         out += LOOT.registry()
     return out
@@ -136,6 +134,58 @@ def studio_place(t):
 
 
 # ---------------------------------------------------------------- review materials (clay, wireframe, scale bar)
+
+def review_overrides(materials):
+    """Round 2 review shaders for this batch's renders only (the slots and their Unity materials are unchanged):
+    Wood_Veneer as straight fine grain at the dark end of ART_BIBLE 3.2 (the drylib wave read as orange cloud stripes);
+    Fabric_Velvet with a pile no higher than 0.1 mm at 0.4 mm and a grazing sheen (the generic fabric bump read as
+    stucco)."""
+    m = materials["Wood_Veneer"]
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    for n in list(nt.nodes):
+        if n.type not in ("BSDF_PRINCIPLED", "OUTPUT_MATERIAL", "ATTRIBUTE", "SEPARATE_COLOR", "TEX_COORD"):
+            if n.type in ("TEX_WAVE", "VALTORGB", "MAPPING", "UVMAP"):
+                nt.nodes.remove(n)
+    uvn = nt.nodes.new("ShaderNodeUVMap")
+    uvn.uv_map = "UVMap"
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(uvn.outputs["UV"], sep.inputs["Vector"])
+    comb = nt.nodes.new("ShaderNodeCombineXYZ")
+    nt.links.new(MAT._math(nt, "MULTIPLY", sep.outputs["X"], 6.0), comb.inputs["X"])
+    nt.links.new(MAT._math(nt, "MULTIPLY", sep.outputs["Y"], 900.0), comb.inputs["Y"])
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 1.0
+    noise.inputs["Detail"].default_value = 3.0
+    nt.links.new(comb.outputs["Vector"], noise.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = MAT.hex_lin("#4F3624")
+    ramp.color_ramp.elements[0].position = 0.38
+    ramp.color_ramp.elements[1].color = MAT.hex_lin("#6B4A32")
+    ramp.color_ramp.elements[1].position = 0.62
+    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    m = materials["Fabric_Velvet"]
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    for n in list(nt.nodes):
+        if n.type in ("TEX_NOISE", "BUMP", "MAPPING", "TEX_COORD"):
+            nt.nodes.remove(n)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 2500.0
+    nz.inputs["Detail"].default_value = 1.0
+    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.25
+    bump.inputs["Distance"].default_value = 0.0001
+    nt.links.new(nz.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    bsdf.inputs["Sheen Weight"].default_value = 1.0
+    bsdf.inputs["Sheen Roughness"].default_value = 0.25
+    bsdf.inputs["Roughness"].default_value = 0.95
+    return materials
+
 
 def review_materials():
     clay = bpy.data.materials.new("REVIEW_Clay")
@@ -574,17 +624,15 @@ def safe_checks(entry):
         return pts
 
     wall_north = 13.9          # strong room north wall face (room z1 14.0, wall 0.2 thick)
-    stand = ((8.8, 0.0, 12.85), (9.0, 0.9, 13.75))
-    first_wall, first_stand = None, None
+    first_wall, leaf = None, None
     for ang in range(0, 181, 1):
         door.matrix_basis = rest @ Matrix.Rotation(math.radians(-ang), 4, "Z")
         bpy.context.view_layer.update()
         pts = [U(p) for p in door_pts()]
         if first_wall is None and max(p[2] for p in pts) > wall_north:
             first_wall = ang
-        if first_stand is None and any(stand[0][0] < p[0] < stand[1][0] and p[1] < stand[1][1] and stand[0][2] < p[2] < stand[1][2]
-                                       for p in pts):
-            first_stand = ang
+        if ang == int(SAFE.DOOR_SWING_MAX):
+            leaf = ([round(min(p[i] for p in pts), 3) for i in range(3)], [round(max(p[i] for p in pts), 3) for i in range(3)])
     door.matrix_basis = rest
     bpy.context.view_layer.update()
     # drill base footprint on the door (model frame): x hole.x +- 35 mm, z hole.z - 137.5 +- 97.5 mm
@@ -596,7 +644,7 @@ def safe_checks(entry):
     place(t, Matrix.Identity(4))
     return {
         "door_swing": {"hinge_axis_unity": r4(U(hinge_w)), "axis": "vertical", "travel_deg": [0, 180],
-                       "first_contact_north_wall_deg": first_wall, "first_contact_tray_stand_deg": first_stand,
+                       "first_contact_north_wall_deg": first_wall, "open_leaf_bounds_unity_at_open_state": leaf,
                        "open_state_deg": SAFE.DOOR_SWING_MAX,
                        "note": "sampled every degree on every third vertex of the door and its parts; the real door "
                                "opens 180 degrees, the room stops it at the north wall"},
@@ -717,8 +765,14 @@ def render_sets(scene, entries, materials, out, log, only=None):
             o.hide_render = True
     results = {}
 
+    BANDS = {"secure": {"day": (0.02, 0.05), "night": (0.02, 0.05)}, "office": {"day": (0.12, 0.20), "night": (0.02, 0.05)},
+             "street": {"day": (0.20, 0.28), "night": (0.05, 0.09)}}
+
     def shot(name, cam, target, fov, keys=("night", "day"), torch_at=None, torch_to=None, torch_w=30.0, note="",
-             prep=None):
+             prep=None, band=None, fills=()):
+        """band: the ART_BIBLE 5.1 band of the room (stand-point views); when a render lands outside it, the room's
+        review fills (point lights standing in for the baked probes, as batch 02 keyed them) are scaled once and the
+        view rendered again; the factor is recorded."""
         for k in keys:
             nm = f"set_{name}_{k}"
             if only and nm not in only and name not in only:
@@ -736,10 +790,26 @@ def render_sets(scene, entries, materials, out, log, only=None):
             c.data.clip_start = 0.02
             path = os.path.join(out, nm + ".png")
             st = R.render(scene, path, log)
+            factor = 1.0
+            if band is not None:
+                lo, hi = BANDS[band][k]
+                m = st["mean_log_luminance"]
+                if not lo <= m <= hi:
+                    coll_ = day if k == "day" else night
+                    lights_ = [o for o in coll_.objects if o.type == "LIGHT" and any(o.name.startswith(f) for f in fills)]
+                    if lights_:
+                        factor = max(0.25, min(10.0, ((lo + hi) / 2 / max(m, 1e-4)) ** 1.6))
+                        for o in lights_:
+                            o.data.energy *= factor
+                        st = R.render(scene, path, log)
+                        for o in lights_:
+                            o.data.energy /= factor
             results[nm] = {"file": nm + ".png", "key": k + " (ART_BIBLE 5.2 / 5.3, L1 review keys)",
                            "exposure_stops": EXPOSURE[k], "camera_unity": list(cam), "target_unity": list(target),
                            "fov_v_deg": fov, "player_torch": bool(k == "night" and torch_at is not None),
-                           "note": note, "stats": st}
+                           "note": note, "stats": st, "band": BANDS[band][k] if band else "close-up, not a 5.1 stand point",
+                           "in_band": (BANDS[band][k][0] <= st["mean_log_luminance"] <= BANDS[band][k][1]) if band else None,
+                           "review_fill_factor": round(factor, 2), "fills_scaled": list(fills) if factor != 1.0 else []}
 
     se = by["Safe"]
 
@@ -754,37 +824,79 @@ def render_sets(scene, entries, materials, out, log, only=None):
             bpy.context.view_layer.update()
         return f
 
+    sr = dict(band="secure", fills=("Fill Strong Room",))
     # 1 the safe as the player first sees it: from the strong room doorway, eye 1.65 m, the player's 75 degrees
     shot("strongroom_first", (8.35, 1.65, 11.62), (9.25, 0.85, 13.25), 75.0, torch_at=(8.50, 1.50, 11.66),
-         torch_to=(9.25, 0.95, 13.2), torch_w=45.0, prep=safe_state("closed"),
-         note="from the strong room door (Stockroom side open), eye 1.65 m, 75 degrees: the safe shut on the right, the "
-              "tray stand empty in front of it (the trays are hidden until it opens), the shelf with the gold bar case "
-              "on the left; night: the room fill and the player's torch (the torch is a design question, GDD 12)")
-    # 2 the door open on the trays
-    shot("safe_open", (8.05, 1.65, 12.30), (9.10, 0.95, 13.30), 75.0, torch_at=(8.15, 1.50, 12.32),
-         torch_to=(9.15, 1.0, 13.3), torch_w=40.0, prep=safe_state("open"),
-         note="the door open at 105 degrees, bolts withdrawn, the three trays on the stand in front of it, the light "
-              "interior and its shelves; player eye 1.65 m, 75 degrees")
+         torch_to=(9.25, 0.95, 13.2), torch_w=45.0, prep=safe_state("closed"), **sr,
+         note="from the strong room door, eye 1.65 m, 75 degrees: the safe shut, the shelf with the gold bar case on the "
+              "left; night: the room fill and the player's torch (the torch is a design question, GDD 12)")
+    # 2 the door open on the trays: from the proposed tray stand point (8.4, 13.0), eye 1.65 m, 75 degrees
+    shot("safe_open", (8.40, 1.65, 13.00), (9.20, 0.95, 13.20), 75.0, torch_at=(8.46, 1.52, 13.02),
+         torch_to=(9.2, 0.95, 13.2), torch_w=35.0, prep=safe_state("open"), **sr,
+         note="the door open at 105 degrees, bolts withdrawn, the three trays side by side on the middle shelf; from "
+              "the proposed tray stand point (Unity 8.4, 13.0; PreparedPlayer.TrayStand moves there), eye 1.65 m")
+    shot("trays_in_safe", (8.62, 1.30, 13.02), (9.22, 0.88, 13.18), 50.0, torch_at=(8.66, 1.36, 13.04),
+         torch_to=(9.22, 0.88, 13.18), torch_w=12.0, prep=safe_state("open"),
+         note="close-up into the open safe: rings, chains and earrings trays on the middle shelf, 50 degree lens")
     # 3 the batch 08 drill seated on the Mount_Point, the bit 40 mm into the plate, the drilled state
     if drill_root is not None:
+        strap = []
+
         def drill_prep(k):
             SAFE.pose(se["tool"], "drilled")
             if LOOT is not None and hasattr(LOOT, "set_trays"):
                 LOOT.set_trays(entries, visible=False)
             bpy.context.view_layer.update()
             seat_drill(se["tool"], drill_root, drill_objs)
+            if not strap:
+                strap.append(build_strap(coll, materials))
         shot("drill_on_safe", (8.40, 1.42, 12.72), (9.00, 1.15, 13.22), 50.0, torch_at=(8.45, 1.55, 12.80),
              torch_to=(8.99, 1.20, 13.20), torch_w=14.0, prep=drill_prep,
              note="SM_Tool_Drill_Mag_A (Art/Export/Batch08_ToolsGear, imported as Unity reads it) with its Mount_Point "
-                  "on the safe's Mount_Point: magnet base below the drill point, the carriage fed 50 mm so the bit "
-                  "tip is at the bottom of the 40 mm hole; drilled state shown (swarf, chips, scraped paint); 50 "
-                  "degree close-up lens")
+                  "on the safe's Mount_Point, resting on the door only: magnet base below the drill point, the carriage "
+                  "fed 50 mm so the bit tip is at the bottom of the 40 mm hole; a 25 mm ratchet strap through the base's "
+                  "eye round the safe; 50 degree close-up lens")
+        shot("drill_bit_entry", (8.80, 1.26, 12.86), (9.00, 1.23, 13.085), 40.0, torch_at=(8.78, 1.32, 12.88),
+             torch_to=(9.0, 1.23, 13.085), torch_w=6.0, prep=drill_prep, keys=("night",),
+             note="low along the door from the south: the bit entering the plate at the drill point, swarf at the hole")
         for o in drill_objs:
             o.hide_render = True
+        for o in strap:
+            o.hide_render = True
+    # 4 the drilled door opened, at 0.5 m under the torch
+    def drilled_open(k):
+        safe_state("drilled_open")(k)
+    drilled_open("night")
+    bpy.context.view_layer.update()
+    ds = next(e for e in se["tool"].empties if e["name"] == "Drill_Scar")["obj"].matrix_world
+    p_ = ds.translation
+    n_ = (ds.to_3x3() @ Vector((0, 0, 1))).normalized()
+    cam_b = p_ + n_ * 0.45 + Vector((0, 0, 0.12))
+    cu = U(cam_b)
+    pu = U(p_)
+    shot("drilled_open_door", tuple(round(v, 3) for v in cu), tuple(round(v, 3) for v in pu), 50.0,
+         torch_at=tuple(round(v, 3) for v in U(cam_b + Vector((0.05, 0, 0.05)))), torch_to=tuple(round(v, 3) for v in pu),
+         torch_w=4.0, prep=drilled_open, keys=("night",),
+         note="the drilled door swung open, its outer face at 0.5 m under the torch: bore, bare ring, swarf, footprint")
     SAFE.pose(se["tool"], "closed")
     if LOOT is not None and hasattr(LOOT, "set_shots"):
         LOOT.set_shots(shot, entries)
     return results
+
+
+def build_strap(coll, materials):
+    """Review dressing: a 25 mm ratchet strap from the drill base's strap eye round the safe at about 0.98 m (as the
+    batch 08 in-use set); the safe placed at its level transform, Unity coordinates."""
+    m = geo.Model("STAND_Strap", kind="architecture")
+    y = 0.900
+    eye = (8.955, 0.99, 13.085)
+    pts = [eye, (8.975, y, 13.03), (8.993, y, 12.86), (8.997, y, 12.797), (9.05, y, 12.794), (9.62, y, 12.794),
+           (9.634, y, 12.81), (9.634, y, 13.54), (9.62, y, 13.556), (9.05, y, 13.556), (8.997, y, 13.552),
+           (8.993, y, 13.40), (8.975, y, 13.14), eye]
+    S.sweep(m, [B(*q) for q in pts], S.rect(0.0016, 0.025), "Nylon_Webbing", up=(0, 0, 1))
+    m.box(B(8.958, y - 0.018, 13.30), B(8.985, y + 0.018, 13.38), "Tool_Steel_Dark", bevel=0.003)
+    X.finish(m, coll, materials)
+    return m.obj
 
 
 def seat_drill(safe_t, drill_root, drill_objs):
@@ -831,8 +943,14 @@ DECISIONS = [
     "8.5 mm through 6 mm plate, 28 mm armour fill and 6 mm hardplate to the relocker glass.",
     "Drilled state: two hidden parts that the game swaps in (Door_Face_Drilled for Door_Face, Drill_Damage on the door) "
     "and one on the floor (Drill_Chips_Floor); the scar decal anchor is the Drill_Scar empty.",
-    "Tray stand: built to the builder's box as a narrow welded loading stand. It is not real practice to keep a stand in "
-    "front of a safe's door: any hinged door sweeps through it (first contact in door_swing). Level ticket below.",
+    "Round 2 (review ruling): no tray stand. The three trays spend the night in the safe, side by side on its middle "
+    "shelf (3 x 160 = 480 of the 580 mm inside, 270 of the 362 mm shelf depth, felt top at Unity y 0.843), their front "
+    "edges 30 mm behind the rebate. SM_Safe_TrayStand_A is deleted from the batch.",
+    "Round 2 (review ruling, GDD values): the gold bar case holds two cast 50 g bars (100 g, the GDD's 8,000), its other "
+    "14 cavities empty; the cash box holds 20 x 50 and 20 x 20 under one rubber band and a few 10s loose (1,500 with "
+    "the coins), no bank straps.",
+    "Round 2: the hand wear is in the door face itself (its triangulation carries loops round the dial ring and the "
+    "rose, rubbed-through patches and key-bunch scratches as faces of bare steel); the round 1 wear skins are gone.",
 ]
 
 INTEGRATION = [
@@ -848,8 +966,10 @@ INTEGRATION = [
     "Drill_Scar empty (world position under SM_Safe_A drill_scar_world_unity) or read the empty after import. The "
     "batch 08 import doc's drill runtime aligns SM_Tool_Drill_Mag_A's Mount_Point to the safe's Mount_Point (same "
     "rotation; the drill's root then sits on the drill point).",
-    "SM_Safe_TrayStand_A replaces the renderer of Ground/Props/Safe Tray Stand: pivot Unity (8.9, 0, 13.3), yaw 90; "
-    "its tray floor is at 0.9 m where the trays' Loot boxes sit; the 15 mm lip stands above the box.",
+    "Trays (round 2): inside the safe on its middle shelf, yaw 0 (the 270 mm side runs into the safe), base at Unity y "
+    "0.843; centres x 9.285 and z 13.345 (rings, north), 13.175 (chains), 13.005 (earrings); each tray's plan x 9.15 to "
+    "9.42, z centre +- 0.08. The Loot boxes move there (see tray_positions); they stay Safe.contents, hidden until it "
+    "opens. The 'Safe Tray Stand' box and its renderer go.",
     "Wear: the Wear vertex colour mask (R chips, G hand polish, B dust, A 1 - worn through) on every part, read by "
     "DryRun/Wear Lit as batch 8. On batch 05 models the shared slots take worn variants as on batch 8 "
     "(Stainless_Brushed to M_Gear_Stainless_Brushed, Plastic_Dark, Plastic_White); Paint_Safe_Worn and "
@@ -861,11 +981,14 @@ LEVEL_TICKETS = [
     "Safe box (JewellerBuilder.BuildProps 'Safe'): 0.8 x 1.6 x 1.0 m to 0.63 x 1.6 x 0.75 m, x 9.0 to 9.63, z 12.8 to "
     "13.55, so the collider is the safe (now 0.17 m of invisible collider behind it and 0.25 m north of it, against "
     "the walls, where no player stands).",
-    "Tray stand and trays: the door of any hinged safe sweeps through the stand (first contact at the angle in "
-    "SM_Safe_A door_swing). Real practice keeps the trays inside the safe on its shelves. Either move the three tray "
-    "Loot boxes into the safe onto the shelves (the middle shelf top is at Unity y 0.843; inside 0.58 x 0.38 m: two "
-    "trays side by side per shelf) and drop the stand, or keep the stand and let the door open only after the trays "
-    "are taken. For sign-off (lesson 17).",
+    "Decided (review round 1): no tray stand. Delete JewellerBuilder's 'Safe Tray Stand' box; move the three tray Loot "
+    "boxes into the safe on its middle shelf (tray_positions in this file), still Safe.contents. The open leaf at 105 "
+    "degrees lies at SM_Safe_A door_swing.open_leaf_bounds_unity_at_open_state: PreparedPlayer.TrayStand (8.38, 13.38) "
+    "is inside the agent's 0.35 m of it; move it south to about (8.4, 13.0), re-measure the strong room camera meter "
+    "there (GDD 13.14), the GuidedBot and PreparedPlayer tray stops, and give the open leaf a thin box collider or "
+    "confirm nothing walks through it.",
+    "Tray Loot boxes stay 120 mm high as pick-up volumes; the GDD 14.4 corner brackets must frame the render bounds "
+    "(38 to 55 mm trays) or the boxes are cut to 0.06 m.",
     "Drill scar point (ArtPass.DrillScars): from the face centre at 1.25 m to the model's Drill_Scar empty.",
 ]
 
@@ -902,6 +1025,7 @@ def main():
     materials = MAT.build_all()
     MAT.build_tool_details(materials)
     MAT.build_loot_details(materials)
+    review_overrides(materials)
     coll = bpy.data.collections.new("Models")
     scene.collection.children.link(coll)
     entries = registry()
@@ -943,6 +1067,8 @@ def main():
              "materials_added": material_table(), "exposure_fixed": EXPOSURE}
     if LOOT is not None:
         extra["take_volumes"] = LOOT.take_volumes(entries)
+        extra["bag_list_for_batch08b_l"] = extra["take_volumes"]["builder_boxes_eight_pieces_l"]
+        extra["tray_positions"] = LOOT.TRAY_POSITIONS
     if LOOT is not None and hasattr(LOOT, "EXTRA"):
         for k, v in LOOT.EXTRA.items():
             extra[k] = extra.get(k, []) + v if isinstance(v, list) else v

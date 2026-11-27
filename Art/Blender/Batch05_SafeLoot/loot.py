@@ -20,10 +20,11 @@ import common5 as K
 from common5 import (AC, FF, GC, GL, GP, PB, PD, PN, PSW, PW, RG, S, SS, TSD, VEL, WV, Tool, mm)
 
 # builder boxes (Unity min, max) and their placements
+# round 2 (review ruling): the trays lie side by side on the safe's middle shelf; their Loot boxes move there
 BOX = {
-    "tray_rings": ((8.82, 0.9, 12.88), (8.98, 1.02, 13.15)),
-    "tray_chains": ((8.82, 0.9, 13.17), (8.98, 1.02, 13.44)),
-    "tray_earrings": ((8.82, 0.9, 13.46), (8.98, 1.02, 13.73)),
+    "tray_rings": ((9.15, 0.843, 13.265), (9.42, 0.963, 13.425)),
+    "tray_chains": ((9.15, 0.843, 13.095), (9.42, 0.963, 13.255)),
+    "tray_earrings": ((9.15, 0.843, 12.925), (9.42, 0.963, 13.085)),
     "gold": ((6.95, 0.9, 12.3), (7.25, 1.0, 12.75)),
     "watchbox1": ((6.95, 0.9, 10.0), (7.25, 1.05, 10.4)),
     "watchbox2": ((6.95, 0.9, 10.6), (7.25, 1.05, 11.0)),
@@ -32,6 +33,9 @@ BOX = {
 }
 TRAY_L, TRAY_W, TRAY_H = 0.270, 0.160, 0.038
 GOLD_DENSITY = 19.32e3          # kg/m3, 999.9 fine gold
+TRAY_POSITIONS = {k: {"unity_min": list(BOX[k][0]), "unity_max": list(BOX[k][1]), "yaw": 0.0,
+                      "note": "Loot box (pick-up volume, 120 mm); the tray model's base at y 0.843, 270 mm along x"}
+                  for k in ("tray_rings", "tray_chains", "tray_earrings")}
 
 
 def centre(key):
@@ -285,7 +289,7 @@ def bracelet_on_oval(p, at, ay, az, t_from, t_to, links, hero=True, outer=SS, ce
 def _tray_tool(name, tag, contents, key):
     sz = size(key)
     ref = [dict(what="builder box (Unity x, y, z)", ref_m=list(sz),
-                source=f"JewellerBuilder.BuildHeist jewellery tray: Unity min {BOX[key][0]}, max {BOX[key][1]}; the "
+                source=f"round 2 tray box in the safe (review ruling; JewellerBuilder to follow): Unity min {BOX[key][0]}, max {BOX[key][1]}; the "
                        "tray takes its 270 x 160 mm plan; the 120 mm box height is a pick-up volume (a display tray "
                        "is 30 to 50 mm deep): see integration", key="box", check="max"),
            dict(what="tray plan 270 x 160 mm", ref_m=[0.270, 0.160], source="builder box plan; real display trays run "
@@ -887,7 +891,7 @@ def registry():
         t = fn()
         out.append(dict(tool=t, pose=None, states=["rest"], rest="rest",
                         details=[("tray", "rest", ("tool", (0.0, 0.0, 0.030)), (0.10, -0.70, 0.72), 0.30)],
-                        place=[(f"jewellery tray ({tag})", centre(key), 90.0, "Loot/jewellery tray")],
+                        place=[(f"jewellery tray ({tag})", centre(key), 0.0, "Loot/jewellery tray")],
                         builder=dict(name="Loot/jewellery tray", min=BOX[key][0], max=BOX[key][1])))
     t = display_watch()
     out.append(dict(tool=t, pose=None, states=["rest"], rest="rest",
@@ -931,9 +935,6 @@ def set_shots(shot, entries):
             if e.get("pose"):
                 e["pose"](e["tool"], e["rest"])
         set_trays(entries, False)
-    shot("trays_on_stand", (8.30, 1.50, 12.62), (8.92, 0.93, 13.25), 50.0, torch_at=(8.36, 1.56, 12.66),
-         torch_to=(8.92, 0.95, 13.3), torch_w=16.0, prep=lambda k: set_trays(entries, True),
-         note="the three trays on the stand in front of the open safe (rings, chains, earrings), 50 degree close-up")
     shot("gold_case_shelf", (8.05, 1.55, 12.10), (7.10, 0.95, 12.52), 60.0, torch_at=(8.10, 1.50, 12.14),
          torch_to=(7.10, 0.95, 12.52), torch_w=22.0, prep=closed,
          note="the gold bar case on the strong room shelf's 0.9 m board (grey shelf unit: batch 3)")
