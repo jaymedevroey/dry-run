@@ -90,6 +90,9 @@ namespace DryRun.Tests
 
             float floorY = bot.Player.transform.position.y;
             Assert.AreEqual(floorY, gear.BitCase.transform.position.y, 0.03f, "The bit case is not on the floor");
+            Renderer lid = GearPart.Find(gear.BitCase.transform, "Bits_Case_Lid").GetComponent<Renderer>();
+            Assert.Greater(lid.bounds.max.y - gear.BitCase.transform.position.y, 0.05f, "The bit case's lid is not propped open");
+            Assert.Greater(lid.bounds.min.y - gear.BitCase.transform.position.y, -0.002f, "The bit case's lid goes through the floor");
 
             int checks = 0;
             while (interactor.IsHolding)

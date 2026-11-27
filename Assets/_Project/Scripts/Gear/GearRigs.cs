@@ -107,11 +107,14 @@ namespace DryRun.Gear
     }
 
     // SM_Tool_Drill_Bits_A open on the floor: its lid on the hinge, the 8 mm cradle empty (that bit is in the chuck).
+    // The hinge is the case's back (+z) edge and the lid reaches forward (-z) from it, so the lid opens up about +x.
+    // metrics.json gives the axis as -x, which under Unity's AngleAxis swings the lid down through the case and the floor
+    // (seen in the gear snapshots, 27-11-2026).
     public static class BitCaseRig
     {
         public const float LidOpen = 110f;
 
-        public static void Pose(GameObject root) => new GearPart(root.transform, "Bits_Case_Lid", Vector3.left).Turn(LidOpen);
+        public static void Pose(GameObject root) => new GearPart(root.transform, "Bits_Case_Lid", Vector3.right).Turn(LidOpen);
     }
 
     // SM_Tool_GlassCutter_A on a pane (metrics.json): the cup's face is the root's y = 0 plane on the glass, the pivot at

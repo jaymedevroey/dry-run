@@ -76,7 +76,9 @@ namespace DryRun.EditorTools
             if (bits.activeSelf)
             {
                 Vector3 c = bits.transform.position;
-                Shoot(shot, prefix + "drill_050_bit_case", c + mount.Normal * 0.9f + along * (Vector3.Dot(c - mount.Point, along) >= 0f ? 0.6f : -0.6f) + Vector3.up * 0.9f, Vector3.Lerp(c, mount.Point, 0.35f), 55f);
+                // From the room side of the case (toward the drill's other side), so the camera stays inside the room.
+                float side = Vector3.Dot(c - mount.Point, along) >= 0f ? 1f : -1f;
+                Shoot(shot, prefix + "drill_050_bit_case", c + mount.Normal * 0.55f - along * side * 0.3f + Vector3.up * 0.55f, c, 45f);
             }
             UnityEngine.Object.DestroyImmediate(drill.Root);
             UnityEngine.Object.DestroyImmediate(bits);
