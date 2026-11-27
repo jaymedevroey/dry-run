@@ -329,3 +329,86 @@ without it reads as a well kept enamel door, which is honest; the cloud of round
 | The open states of the loot in play | `Loot.cs` takes a piece whole and switches it off: the game never shows the cash box, gold case or watch box open. Their open states and contents are judged from the review frames only; if a later package adds an open state, the notes and bars hold at 0.3 m, the box watches at 0.5 m |
 | Whether the drill point meets the lock case | Lock case not modelled (round 1) |
 | The 20 g and 10 g bar plans and the jewellery sizes | Builder's estimates, plausible in the pictures, not measured against a source |
+
+## Round 3 (28-11-2026)
+
+Reviewer: separate agent (not the builder), against round 2's last-round list R1 to R4 and its rulings (the 8000
+triangle budget counts one drawn state; the polished wear zone is recorded debt), ART_BIBLE 3.2 and 4 and the code
+(`Art/Blender/Batch05_SafeLoot/safe.py`, diff `55091ee..2943a25`). Material: `Builds/art-review/Batch05_SafeLoot/round3/`
+at `2943a25`, all 26 JPGs (17 safe studio views, 8 set views, `compare_safe`), full-resolution PNGs and crops for
+`_detail_dial`, `_detail_drilled`, `_detail_interior`, `_detail_bolts`, `_detail_base`, `set_drilled_open_door_night`,
+`set_safe_front_night` and `set_safe_front_drill_night`; `Art/Export/Batch05_SafeLoot/metrics.json` against the round 2
+review copy; `build.log`. Scope: `SM_Safe_A` only; the other eight models stay approved as in round 2.
+
+**Verdict: `SM_Safe_A` approved.** All four points are fixed where the player looks: the knob is a satin black fluted
+knob with no mirror ghosts, the drilled door no longer carries a drawn rectangle, the pencil arcs are gone, the keeps are
+round beside the trays. It holds from 0.5 m (drilled hole and open door by torch at night), 0.9 m (the drill stand
+point) and arm's length (trays in the safe). Closer than 0.5 m one fault remains, the temper ring drawn as flat bands
+(debt 2); it is not worth a model round, since the player sees the hole at 0.5 m at the closest. Batch 05 is closed;
+all nine models can go to the Unity import.
+
+### R1 to R4
+
+| # | Round 3 | What I see |
+| --- | --- | --- |
+| R1 dial knob | Fixed | The grip is the knob itself: 20 regular rounded flutes on a 48 mm skirt (`safe.py`: `flutes, per = 20, 3`), a smaller 34 mm domed cap flush on its top, satin black (`Plastic_Dark`, polish to 0.50, was 0.95 chrome). No doubled or mirrored figures in any view (`_detail_dial`, `_detail_drilled`, `set_drilled_open_door_night`). Flute tips crisp, scallops smooth; the dome has a clean foot. At 0.9 m it reads as a dark domed knob on a numbered dial (`set_safe_front_night`). Remaining: the 27 mm tall knob hides the 30 to 50 figures in the oblique studio view; real dials do the same, and the player reads the index at the top. The chrome ring's outer silhouette still shows facets at 0.3 m (accepted in round 2) |
+| R2a magnet footprint | Fixed | No outline. Two short vertical scuffs on the base's long edges and a 9 mm nick, the same light strokes as the key scratches; at 0.5 m by night they read as two more scratches below the hole (`set_drilled_open_door_night`), which is what a magnet base leaves |
+| R2b bare ring and temper | Fixed, with a limit (debt 2) | Edges irregular, no repeating teeth; blue next to the bore, straw outside it, then a ragged halo of the light first coat (not bare steel: the builder grinds to the first coat, consistent with R3 and ART_BIBLE 4). The order is right (blue is the hotter colour, nearest the bit). But the bands are flat faces with hard polygonal edges: at 0.3 m in the studio the straw reads olive-khaki (`#665B44` rendered) and the whole reads as painted concentric zones, and the outer halo's straight segments show at 0.5 m. Under the torch at 0.5 m it reads as a cream abraded ring round a dark bore with two bright curls of swarf, which is the read the game needs (`set_drilled_open_door_night`). The builder's own note (straw a little olive-brown in the studio) is right |
+| R3 hand-wear scratches | Fixed | Seven short strokes, 21 to 36 mm, up to 0.5 mm wide, tapered, slightly bent, in no common direction, five below and right of the dial, two right of the rose; light (`Paint_Safe_Interior` `#A9ADA8`, the first coat) instead of dark arcs. In the studio they read as clean uniform light hairlines, a little "drawn" (no variation in width or brightness along a stroke), but not as pencil arcs. At 0.9 m they are barely visible (`set_safe_front_night`, crop); at 0.5 m by night they read as light scratches (`set_drilled_open_door_night`) |
+| R4 keeps and bolts | Fixed | 16 segments on keeps and bolts (`KEEP_SEGS = BOLT_SEGS = 16`): round holes in both jambs beside the trays (`set_trays_in_safe_night`, `_detail_interior`); at 0.2 m the bolt's tip chamfer shows its 16 facets (`_detail_bolts`), invisible at arm's length |
+
+### Changes outside the list (paid for R1 to R4)
+
+| Change | Ruling | Why |
+| --- | --- | --- |
+| Shelf pegs to one support rail per side (5 x 10 mm, front to back less 36 mm each end) | Accept | A ledge rail is how many safes carry shelves; under the shelf and behind its front lip it is not visible from the eye at 1.65 m in any view (`_detail_interior`, `set_safe_open_*`). I could not see the rails in any image |
+| Anchor bolt hardware: chamfer on the visible top edge only, flat caps; bolt chamfer on the visible tip only | Accept | The hidden ends are inside the door or against the floor; the floor anchors read the same in `_open_34` and `_drilled_open_34` |
+| Bore: armour fill and hardplate as one dark band (was steel, dark, steel) | Accept | The 8.5 mm bore reads dark with a bright 1 mm chamfer at 0.3 m and 0.5 m; the inner bright band was not readable down a 40 mm hole at any game distance |
+| Fewer swarf curls and chips on the door and the floor | Accept | Two to three bright curls at the hole and a few chips still read as freshly drilled (`_detail_drilled`, `set_drilled_open_door_night`) |
+| Polish loops round dial and rose removed | Accept | They carried the polish zone, which is debt (round 2 ruling); the door now reads as a well kept enamel door with key scratches |
+| Not stated by the builder: the bare ring is the light first coat (`Paint_Safe_Interior`), and the key scratches go to the first coat, not to primer `#7C8084` or bare steel as R3 asked | Accept | Consistent fiction (the safe was repainted once), recorded in ART_BIBLE 3.2 and 4. It reads lighter than a primer would, which is what made R3 readable |
+
+### Numbers
+
+| Check | Result |
+| --- | --- |
+| Markers and dimensions | No change against round 2 (`round2/metrics.json`): `Mount_Point` (9.0, 1.0925, 13.085), `Drill_Scar` (9.0, 1.23, 13.085), `Dial_Point` (8.966, 1.2, 13.175), `Handle_Point` (8.935, 1.0, 12.89), hinge axis (8.977, 0, 13.518), size 0.75 x 1.6 x 0.695, `door_swing`, `drill_fit`, empties, states, `tray_positions` (shelf top 0.843) and `level_tickets` identical. Only triangles, slots and one role text differ |
+| Triangles | Drawn per state: closed, open, open thrown 7332; drilled, drilled open 7968 of 8000 (round 2 ruling: within budget). All parts with hidden state parts: 8128, so `within_budget` is `false` in `metrics.json`; anything that reads that flag must read `triangles_visible_per_state` instead. No headroom left: a later change to the safe must pay for itself |
+| LODs | 3666 and 1832 (50 and 25 % of the closed state); counts only, no image |
+| Mesh and FBX | Open edges 8 (under the plinth, allowed), 0 small or zero-area faces; nested round trip 0.0 mm, wear colours present (`build.log`) |
+| Temper classes (ART_BIBLE 3.2 and 4) | Sound. Blue `#97A0B2` and straw `#BBAE8E`, metallic 1, smoothness 0.55, plain Lit, low saturation as asked; blue nearest the bore is the right order (straw forms first and lower, blue hotter). They skip the brown and purple between straw and blue, which is fine at this size. Straw is a desaturated tan rather than a clean pale yellow, so on a neutral grey environment it reads olive; under the warm torch it reads cream. Being metals, the 40 to 235 albedo rule does not apply; both values sit in the range of a steel specular colour |
+| Light setup | One setup, no per-view fill, review fill factor 1.0. The "10 W torch" is the build's `--torch 10`; the render multiplies it by `TORCH_SCALE` 0.4, so the torch in the frames is 4 W (`light_setup.player_torch.energy_w`). At 0.5 m the pool lifts the `#5A5F66` door to a near white `#C6C5C1` with a hard edge: a review-light look, not the model. `set_safe_open_day` 0.0176 under its 0.02 band (strong room lights off by day); `set_trays_in_safe_night` aims the pool at the back wall above the trays, which sit in its edge. Not held against the model |
+| Stale text | `decisions` and the `safe.py` header say 22 flutes; the code and ART_PIPELINE say 20 (20 is built). `Safe_Body` role still says "three shelves on pegs" (rails now). Round 2's nit on "two cast 50 g bars" stands. None affect the model |
+
+### Debt and recorded limits (no further rework round)
+
+| # | Debt | Owner |
+| --- | --- | --- |
+| 1 | Polished hand-wear zone round dial and rose (round 1 #2, round 2 ruling): needs a baked mask on the door face's metre UVs, read by `DryRun/Wear Lit`; the door face is a fan of long triangles and cannot carry a vertex mask | Material job (Unity side or a later art batch) |
+| 2 | Temper ring as flat bands with hard polygonal edges, straw olive in neutral light: a smooth blue to straw gradient needs a small radial texture or vertex colours on a denser ring. Holds from 0.5 m; at 0.3 m it reads as painted zones | Material job, with debt 1 (same door face) |
+| 3 | Key scratches are uniform light hairlines (no width or brightness variation along a stroke) | With debt 1: a baked mask would carry them better than faces |
+| 4 | Chrome dial ring silhouette faceted at 0.3 m; bolt tip chamfer facets at 0.2 m | Recorded limit, invisible at game distances |
+| 5 | Metadata: `within_budget: false` (all parts counted), 22 flutes in the text, "pegs" in the role | Next writer of `metrics.json`; the import must use `triangles_visible_per_state` |
+
+### For the Unity import (this round)
+
+| Point | Note |
+| --- | --- |
+| Two new material classes | `M_Steel_Temper_Blue` (`#97A0B2`) and `M_Steel_Temper_Straw` (`#BBAE8E`), metallic 1, smoothness 0.55, plain Lit (no wear mask), used only on `Door_Face_Drilled`. As full metals they show only reflection: in the strong room's dark box probe they may read near black except in the torch's highlight, as the bare steel ring and chamfer will. Check `set_drilled_open_door_night` against the game torch at 0.5 m; if the ring reads black, lower their metallic (about 0.5) rather than brighten the albedo. Do not give them the wear profile |
+| Slots per part | `Door_Face` now carries `Paint_Safe_Worn` and `Paint_Safe_Interior` (the scratches); `Door_Face_Drilled` seven slots (`Paint_Safe_Interior`, `Paint_Safe_Worn`, `Stainless_Brushed`, the two temper classes, `Tool_Steel_Dark`, `Glass_Laminated`); `Safe_Dial` lost `Stainless_Brushed` (knob is `Plastic_Dark`). Map them as ART_PIPELINE 3 |
+| Shelf rails | One 5 x 10 mm rail per side under each shelf, part of `Safe_Body` (`Stainless_Brushed`), render only: no collider needed. Shelf heights unchanged, so `tray_positions` (base at y 0.843) and the Loot boxes stand as in round 2 |
+| Drilled state | Unchanged hierarchy: `ArtPass.DrillScars` switches `Door_Face` off and `Door_Face_Drilled`, `Drill_Damage`, `Drill_Chips_Floor` on at `Drill_Scar`. The magnet-base scuffs are faces of `Door_Face_Drilled` at the base's long edges (hole x +- 34 mm): with the drill still mounted they sit at the base's edge, not as an outline |
+| Budget | Read `triangles_visible_per_state` (drilled 7968), not `within_budget` |
+| Round 2 notes | Gold under URP, velvet, tray brackets, tray stand point, open-leaf collider, bag: unchanged, as in round 2 |
+
+### Could not judge
+
+| Item | Why |
+| --- | --- |
+| Anything in Unity: the temper metals and the scratches in URP under the game torch, `DryRun/Wear Lit` on the new slots | Nothing imported; all frames are Cycles |
+| The shelf rails | Not visible in any of the 26 images (under the shelves) |
+| The drilled face with the drill still mounted | No view shows the drilled state under the drill; the scuffs' place is taken from `safe.py` |
+| The magnet base's nick | Not identifiable in any frame at the given resolutions |
+| Round 2 against round 3 one to one | Round 3 renders with one 4 W torch and no per-view fill; the trays and the open safe by day are darker for that, not for the model |
+| LOD1 and LOD2 looks | Counts only |
+| Whether the drill point meets the lock case | Lock case not modelled (round 1) |
