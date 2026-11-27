@@ -90,3 +90,19 @@ so a new bag with old metrics fails on purpose.
 | Nested FBX import turned 180 degrees about y | `ArtImport` (new for nested files) | Fixed in the import rule, tested |
 | `metrics.json` of batch 08 not in git | art branch | Copied into `Art/Export/Batch08_ToolsGear/` |
 | Phase switched in one editor session: the metals keep the first phase's reflection cubemaps (steel black by day), and a phase applied before the first render after opening keeps the scene's saved light-probe scenario | `ArtSnapshots` (and so the existing `art_*` day views, which are taken after the night views in one scene) | Fixed for the tool views (each phase from a freshly opened scene, the phase applied before and after a first render). The `art_*` door and showroom day views still switch in one session: their steel may read darker than the game shows. Not changed here |
+
+## In the game: the gear runtime package
+
+`feature/M6-gear-runtime` shows three rows of "Not in the game yet" while they are used. Visual only: `Scripts/Gear`
+(`GearPresenter`, `[PlayerPart(700)]`) poses the models from the state the systems already keep (the `Interactor`'s
+hold and progress, the equipped tool, the lock, `Inventory.Load`, the player's position) and keeps no timer of its own.
+`GearPass` writes one prefab per model to `Generated/Gear` and wires them to `Level/Gear Kit` (`GearKit`).
+
+| Row | Now |
+| --- | --- |
+| Drill on the safe door | On the drill point (`GearMounts.DrillPoint`: today the scar decal of `ArtPass.DrillScars`, the one place a later safe `Mount_Point` replaces), spindle on the point, magnet face on the door, base below; carriage fed 0 to 0.135 m by the hold's progress, capstan 430 degrees with it, chuck at 300 rpm over the hold's seconds, magnet lever on. Off on completion (the scar stays) and on release (a released hold keeps no progress). The bit case lies open (lid 110) on the floor beside it. LOD0 only |
+| Glass cutter and the cut disc | On the pane by its cup at the cut-hole decal's centre, head on the decal's ring (90 mm), arm swept 360 degrees by progress; only where the game lets the cutter hold (L1: the basement window). Through: the disc on the cup, the cutter set down flat on the floor below the hole, 1 mm clear; the disc stays there when the player goes. The cut-hole decal now scales to the cutter's 180 mm hole (it was 365 mm) |
+| Loot bag | `SM_Gear_Bag_Open` on the floor beside the player where he takes loot, `SM_Gear_Bag_Full` once `Inventory.Load` reaches a full bag (1.0); carried, and not drawn, once he is 3 m away or traversing (no body, shadow or reflection exists). Placement reads no bag mesh, so batch 08b drops in |
+
+Views: `Builds/Snapshots/{night,day}_gear_*.jpg` (`GearSnapshots.Capture`). Tests: `GearRuntimeTests`; the full suite
+run with `-no-gear` gives the same results, guard laps and NavMesh fingerprint as without it.
