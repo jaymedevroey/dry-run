@@ -182,7 +182,7 @@ def safe():
             if part == "Body" and n.y < -0.8 and abs(p.x) > OF_X - 0.004 and abs(p.x) < OF_X + 0.03:
                 r = max(r, 0.5 * conv + 0.25)                # the door rubs the frame's arrises
         elif part == "Dial":
-            g = 0.35            # round 3: satin (Plastic_Dark 0.45 + polish: about 0.55), no mirror
+            g = 0.18            # round 3: satin (Plastic_Dark 0.45 + polish: 0.50), no mirror
             r = 0.10 * conv
         elif part == "Handle":
             g = 0.9 * K.zone(p, HANDLE + Vector((0.09, -0.06, 0)), 0.05, 1.0)
@@ -356,8 +356,8 @@ def _face(p, drilled):
         loop(HOLE.x, HOLE.z, hole_r + 0.001, 16, tag="chamfer")
         # round 3 (R2b): the paint burnt and ground off round the bore to an irregular edge (no repeating teeth),
         # temper colours on its inner half: blue next to the chamfer, straw outside it, then bare steel
-        for tag, r0, amp, n, seed in (("blue", 0.0070, 0.0006, 12, 3), ("straw", 0.0094, 0.0008, 14, 4),
-                                      ("bare", 0.0138, 0.0024, 20, 5)):
+        for tag, r0, amp, n, seed in (("blue", 0.0070, 0.0008, 14, 3), ("straw", 0.0100, 0.0016, 18, 4),
+                                      ("bare", 0.0150, 0.0024, 20, 5)):
             closed(_ragged(HOLE.x, HOLE.z, r0, amp, n, seed), tag)
         # round 3 (R2a): no outline of the magnet base; two short bright scuffs where its long edges bit the enamel
         for pts in _foot_scuffs():
@@ -552,10 +552,8 @@ def _dial(p):
     outer, inner, centre = _dial_print(p, 0.0090)
     ring_b = [p._vert((0.0390 * math.cos(2 * math.pi * i / 32), 0.0390 * math.sin(2 * math.pi * i / 32), 0.0005), True)
               for i in range(32)]
-    ring_m = [p._vert((0.0390 * math.cos(2 * math.pi * i / 32), 0.0390 * math.sin(2 * math.pi * i / 32), 0.0045), True)
-              for i in range(32)]
     sl_d = p.slot(PD)
-    for a_, b_ in ((ring_b, ring_m), (ring_m, outer)):
+    for a_, b_ in ((ring_b, outer),):          # round 3: one band (a middle ring on the straight wall drew nothing)
         for i in range(32):
             j = (i + 1) % 32
             p.bm.faces.new((a_[i], a_[j], b_[j], b_[i])).material_index = sl_d
@@ -564,12 +562,12 @@ def _dial(p):
         j = (i + 1) % 32
         p.bm.faces.new((inner[i], inner[j], centre)).material_index = sl_d
     # knob (round 3, R1): the grip is the knob itself, a 48 mm skirt with 20 regular rounded flutes (concave scallops,
-    # 1.4 mm deep, 3 segments each: smooth inside a flute, a crease only at the tips), a 0.8 mm chamfer on top, and a
+    # 1.7 mm deep, 3 segments each: smooth inside a flute, a crease only at the tips), a 0.8 mm chamfer on top, and a
     # smaller 34 mm domed cap flush on its top face; satin black (Plastic_Dark, the Dial's wear polish takes it to
-    # about 0.55). Round 2's mirror-chrome cap over a collar of flutes showed the scale figures doubled in its faces.
+    # 0.50). Round 2's mirror-chrome cap over a collar of flutes showed the scale figures doubled in its faces.
     flutes, per = 20, 3
     nsec = flutes * per
-    r_tip, depth, cham = 0.0240, 0.0014, 0.0008
+    r_tip, depth, cham = 0.0240, 0.0017, 0.0008
     z0, zc, zt = 0.0094, 0.0262, 0.0270
     sec = []
     for i in range(nsec):
@@ -596,13 +594,17 @@ def _dial(p):
         k1 = (k + 1) % ncap
         for tri in ((o[i0], o[i1], cap0[k]), (o[i1], o[i2], cap0[k1]), (o[i1], cap0[k1], cap0[k])):
             p.bm.faces.new(tri).material_index = sl
-    # the domed cap, standing on cap0 (same vertices), 5 mm high
-    ring1 = [p._vert((0.0118 * math.cos(2 * math.pi * k / ncap), 0.0118 * math.sin(2 * math.pi * k / ncap), zt + 0.0038),
-                     True) for k in range(ncap)]
+    # the domed cap, standing on cap0 (same vertices), 5 mm high: a 1.3 mm steep foot (a crisp edge on the flat top:
+    # without it the smoothing ran the dome into the annulus and the whole knob read as one ball), then the dome
+    def ring_at(r, z):
+        return [p._vert((r * math.cos(2 * math.pi * k / ncap), r * math.sin(2 * math.pi * k / ncap), z), True)
+                for k in range(ncap)]
+    foot, ring1 = ring_at(0.0166, zt + 0.0013), ring_at(0.0118, zt + 0.0040)
     apex = p._vert((0.0, 0.0, zt + 0.0050), True)
     for k in range(ncap):
         k1 = (k + 1) % ncap
-        p.bm.faces.new((cap0[k], cap0[k1], ring1[k1], ring1[k])).material_index = sl
+        for a_, b_ in ((cap0, foot), (foot, ring1)):
+            p.bm.faces.new((a_[k], a_[k1], b_[k1], b_[k])).material_index = sl
         p.bm.faces.new((ring1[k], ring1[k1], apex)).material_index = sl
     p.parts += 1
     p.pop()

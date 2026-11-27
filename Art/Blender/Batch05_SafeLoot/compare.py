@@ -1,5 +1,6 @@
-"""Round 1 against round 2 sheets for Batch05_SafeLoot (Python with Pillow, run after the build):
-compare_<group>.png and .jpg in round<N>, each row one view, round 1 left, round 2 right, with the review point."""
+"""Round N-1 against round N sheets for Batch05_SafeLoot (Python with Pillow, run after the build):
+compare_<group>.png and .jpg in round<N>, each row one view, the older round left, the newer right, with the review
+point. --round 2: the five round 1 sheets; --round 3: compare_safe (R1 to R4)."""
 import os
 import sys
 
@@ -45,6 +46,18 @@ GROUPS = {
     ],
 }
 
+# round 3 (last rework, SM_Safe_A only): round 2 against round 3 on the review's R1 to R4
+GROUPS3 = {
+    "safe": [
+        ("SM_Safe_A_detail_dial", "SM_Safe_A_detail_dial", "R1: dial knob, 20 rounded flutes, smaller domed cap, satin black; R3 scratches"),
+        ("set_drilled_open_door_night", "set_drilled_open_door_night", "R2 and R3 at 0.5 m by night: no outline, ragged bare ring and tint, short light scratches"),
+        ("SM_Safe_A_detail_drilled", "SM_Safe_A_detail_drilled", "R2b: irregular bare ring, blue and straw temper on its inner half"),
+        ("set_trays_in_safe_night", "set_trays_in_safe_night", "R4: 16-sided keeps beside the trays (round 3: one torch, 10 W, every view)"),
+        ("SM_Safe_A_detail_handle", "SM_Safe_A_detail_handle", "R3: two short scratches at the rose"),
+        ("set_safe_front_night", "set_safe_front_night", "Player view, 0.9 m off the door, night"),
+    ],
+}
+
 
 def font(n):
     for f in ("arial.ttf", "segoeui.ttf", "DejaVuSans.ttf"):
@@ -72,7 +85,7 @@ def main():
     rnd = int(sys.argv[sys.argv.index("--round") + 1]) if "--round" in sys.argv else 2
     old, new = os.path.join(BASE, f"round{rnd - 1}"), os.path.join(BASE, f"round{rnd}")
     made = []
-    for g, rows in GROUPS.items():
+    for g, rows in (GROUPS3 if rnd == 3 else GROUPS).items():
         tiles = []
         for a, b, note in rows:
             ta = tile(os.path.join(old, a + ".png"), f"round {rnd - 1}: {a}")
