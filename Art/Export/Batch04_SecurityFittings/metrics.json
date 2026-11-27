@@ -1,0 +1,6517 @@
+{
+  "batch": "Batch04_SecurityFittings",
+  "round": 1,
+  "units": "metres, Unity axes (x east, y up, z north)",
+  "models": {
+    "SM_Sec_AlarmPanel_A": {
+      "role": "Intruder alarm control panel in a RAL 7035 steel casing: hinged lid (left) with two captive screws, power LED and the installer's label; inside the board on stand-offs, terminal strip, transformer, a 17 Ah battery and the lid tamper switch; two 20 mm conduits and a flex enter the top",
+      "kind": "prop",
+      "triangles": 2968,
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        0.33,
+        0.7016,
+        0.1245
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.1625,
+          -0.2025,
+          0.0
+        ],
+        "max": [
+          0.1675,
+          0.4991,
+          0.1245
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Plastic_Dark",
+        "Paint_Enclosure_Grey",
+        "Stainless_Brushed",
+        "Plastic_White",
+        "Plastic_Green",
+        "Sign_Blue",
+        "Galvanised",
+        "Plastic_White_Aged",
+        "Paper_Label",
+        "Emit_Red"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "casing W x H x D",
+          "ref_m": [
+            0.32,
+            0.398,
+            0.121
+          ],
+          "source": "Pulsar AWO250PU class: 320 x 398 x 121 mm",
+          "measured": [
+            0.32,
+            0.398,
+            0.1213
+          ],
+          "measured_how": "mesh: Body core (W, H), Body + Lid core (D)",
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.25
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "lid W x H",
+          "ref_m": [
+            0.325,
+            0.405
+          ],
+          "source": "same: front panel 325 x 405 mm",
+          "measured": [
+            0.325,
+            0.405
+          ],
+          "measured_how": "mesh: Lid core",
+          "deviation_pct": [
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "battery W x D x H",
+          "ref_m": [
+            0.181,
+            0.076,
+            0.167
+          ],
+          "source": "12 V 17 Ah VRLA block",
+          "measured": [
+            0.181,
+            0.076,
+            0.167
+          ],
+          "measured_how": "as authored",
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "builder": "SecurityPass.Apply: 'Alarm Panel' box (9.72, -1.6, 11.8)-(9.9, -1.1, 12.2), 0.18 x 0.5 x 0.4; the real casing is smaller (deviation, see decisions): centred on the box, back on the wall",
+      "parts": [
+        {
+          "name": "AlarmPanel_Body",
+          "short": "Body",
+          "parent": "SM_Sec_AlarmPanel_A",
+          "role": "Casing (back box), stand-offs, interior, conduits; fixed to the wall",
+          "triangles": 1690,
+          "slots": [
+            "Plastic_Dark",
+            "Paint_Enclosure_Grey",
+            "Stainless_Brushed",
+            "Plastic_White",
+            "Plastic_Green",
+            "Sign_Blue",
+            "Galvanised",
+            "Plastic_White_Aged"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_box_unity": {
+            "min": [
+              -0.16,
+              -0.199,
+              0.0
+            ],
+            "max": [
+              0.16,
+              0.199,
+              0.106
+            ]
+          }
+        },
+        {
+          "name": "AlarmPanel_Lid",
+          "short": "Lid",
+          "parent": "AlarmPanel_Body",
+          "role": "Lid: front, returns, louvres, label, captive screws, LED bezel",
+          "triangles": 1190,
+          "slots": [
+            "Paint_Enclosure_Grey",
+            "Plastic_Dark",
+            "Stainless_Brushed",
+            "Paper_Label"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.1625,
+            0.0,
+            0.111
+          ],
+          "motion": {
+            "kind": "rotate",
+            "min_deg": 0.0,
+            "max_deg": 110.0,
+            "note": "Hinged on the left as seen from the front; opens out of the wall. The game never opens it (AlarmPanel has no interaction): closed in the level",
+            "axis_unity_local": [
+              0.0,
+              -1.0,
+              0.0
+            ]
+          },
+          "core_box_unity": {
+            "min": [
+              -0.1625,
+              -0.2025,
+              0.103
+            ],
+            "max": [
+              0.1625,
+              0.2025,
+              0.1213
+            ]
+          }
+        },
+        {
+          "name": "AlarmPanel_LED_Power",
+          "short": "LED_Power",
+          "parent": "AlarmPanel_Lid",
+          "role": "Power LED, 5 mm, red",
+          "triangles": 88,
+          "slots": [
+            "Emit_Red"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.1,
+            0.15,
+            0.1228
+          ],
+          "emitter": {
+            "slot": "Emit_Red",
+            "state": "lit while the panel has power (Practical.Kind.PanelLed); dark when the power is cut (L1: no standby battery)",
+            "practical": "PanelLed"
+          },
+          "core_box_unity": {
+            "min": [
+              0.0975,
+              0.1475,
+              0.1228
+            ],
+            "max": [
+              0.1025,
+              0.1525,
+              0.1245
+            ]
+          }
+        }
+      ],
+      "empties": [
+        {
+          "name": "Focus",
+          "parent": "AlarmPanel_Lid",
+          "unity_local": [
+            0.0,
+            0.0,
+            0.121
+          ],
+          "note": "Front face centre: intel focus point"
+        }
+      ],
+      "pivot": "root at the placement; see each part's pivot_unity_local (model frame, Unity axes)",
+      "placements": [
+        {
+          "instance": "Alarm Panel",
+          "unity_position": [
+            9.9,
+            -1.35,
+            12.0
+          ],
+          "unity_yaw": -90.0,
+          "builder": "Level/Security/Alarm/Alarm Panel",
+          "replaces": "the box's MeshRenderer and MeshFilter (AlarmPanel and its collider stay)"
+        }
+      ],
+      "states": {
+        "rest": {
+          "desc": "Lid closed, power on: LED lit (the level at night and by day)",
+          "emit": {
+            "LED_Power": true
+          }
+        },
+        "power_cut": {
+          "desc": "Lid closed, power cut at the fuse box: LED dark, every zone dead",
+          "emit": {
+            "LED_Power": false
+          }
+        },
+        "open": {
+          "desc": "Lid open 100 degrees (review only: the game does not open it)",
+          "pose": {
+            "Lid": 100.0
+          },
+          "emit": {
+            "LED_Power": true
+          }
+        }
+      },
+      "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_AlarmPanel_A.fbx",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 5,
+        "meshes": 3,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "printed_text": [
+        "INTRUDER ALARM",
+        "CONTROL PANEL  ZONES 1-8",
+        "SERVICE: SEE LOG BOOK",
+        "TAMPER PROTECTED - DO NOT OPEN"
+      ],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_AlarmPanel_A_LOD1.fbx",
+          "triangles": 1482,
+          "ratio_of_lod0": 0.499,
+          "parts": {
+            "Body": 844,
+            "Lid": 594,
+            "LED_Power": 44
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_AlarmPanel_A_LOD2.fbx",
+          "triangles": 740,
+          "ratio_of_lod0": 0.249,
+          "parts": {
+            "Body": 422,
+            "Lid": 296,
+            "LED_Power": 22
+          }
+        }
+      ],
+      "footprint": {
+        "builder": "SecurityPass.Apply: 'Alarm Panel' box (9.72, -1.6, 11.8)-(9.9, -1.1, 12.2), 0.18 x 0.5 x 0.4; the real casing is smaller (deviation, see decisions): centred on the box, back on the wall",
+        "match": null,
+        "note": "no box the model is built in: real dimensions win, see decisions and integration"
+      },
+      "integration": [
+        "Replaces the 'Alarm Panel' box's renderer at (9.9, -1.35, 12.0) yaw -90 (back on the east wall). The box can shrink to the model (x 9.779..9.9, y -1.549..-1.151, z 11.8375..12.1625). Move LightingPass 'Panel LED' into LED_Power (world x 9.777, y -1.2, z 12.1): it now sits 59 mm in front of the lid."
+      ]
+    },
+    "SM_Sec_FuseBox_A": {
+      "role": "The building's distribution board in a RAL 7035 steel wall box: door hinged right with a quarter-turn double-bar lock and the electrical hazard sign; inside the galvanised mounting plate, three DIN rails behind a shroud (main switch, two RCDs, MCBs, blanks), labelled circuits, the circuit chart in the door pocket; three conduits into the top",
+      "kind": "hero",
+      "triangles": 7570,
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.6088,
+        1.148,
+        0.1562
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.3088,
+          -0.4,
+          0.0
+        ],
+        "max": [
+          0.3,
+          0.748,
+          0.1562
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Paint_Enclosure_Grey",
+        "Galvanised",
+        "Stainless_Brushed",
+        "Paper_Label",
+        "Plastic_White",
+        "Plastic_Dark",
+        "Sign_Yellow",
+        "Plastic_White_Aged",
+        "Sign_Blue"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "box H x W x D",
+          "ref_m": [
+            0.8,
+            0.6,
+            0.15
+          ],
+          "source": "Spacial S3D class 800 x 600 x 150 mm",
+          "measured": [
+            0.8,
+            0.6,
+            0.1503
+          ],
+          "measured_how": "mesh: Body + Door core (H, W, D)",
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.2
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "module width",
+          "ref_m": 0.0175,
+          "source": "EN 60898 modular device: 17.5 mm",
+          "measured": 0.0175,
+          "measured_how": "as authored (layout pitch)",
+          "deviation_pct": [
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "builder": "JewellerBuilder.BuildProps: 'Fuse Box' (9.75, -1.5, 11.0)-(9.9, -0.7, 11.6), 0.15 x 0.8 x 0.6 (FuseBox)",
+      "parts": [
+        {
+          "name": "FuseBox_Body",
+          "short": "Body",
+          "parent": "SM_Sec_FuseBox_A",
+          "role": "Wall box, mounting plate, rails and devices, shroud, conduits",
+          "triangles": 5510,
+          "slots": [
+            "Paint_Enclosure_Grey",
+            "Galvanised",
+            "Stainless_Brushed",
+            "Paper_Label",
+            "Plastic_White",
+            "Plastic_Dark",
+            "Sign_Yellow",
+            "Plastic_White_Aged",
+            "Sign_Blue"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_box_unity": {
+            "min": [
+              -0.298,
+              -0.398,
+              0.0
+            ],
+            "max": [
+              0.298,
+              0.398,
+              0.128
+            ]
+          }
+        },
+        {
+          "name": "FuseBox_Main_Switch",
+          "short": "Main_Switch",
+          "parent": "FuseBox_Body",
+          "role": "Main isolator handle, 4-pole",
+          "triangles": 152,
+          "slots": [
+            "Plastic_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.2275,
+            0.219,
+            0.106
+          ],
+          "motion": {
+            "kind": "rotate",
+            "min_deg": -42.0,
+            "max_deg": 0.0,
+            "note": "Rest (0) = I, power on, handle up; -42 = O, power cut, handle down (FuseBox.Interact: HeistState.SetPower(false); the guard's repair puts it back)",
+            "axis_unity_local": [
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "core_box_unity": {
+            "min": [
+              0.2035,
+              0.2127,
+              0.102
+            ],
+            "max": [
+              0.2515,
+              0.2313,
+              0.1302
+            ]
+          }
+        },
+        {
+          "name": "FuseBox_Door",
+          "short": "Door",
+          "parent": "FuseBox_Body",
+          "role": "Door: panel, returns, gasket, lock insert, hazard sign, label, pocket with the circuit chart",
+          "triangles": 1908,
+          "slots": [
+            "Paint_Enclosure_Grey",
+            "Plastic_Dark",
+            "Stainless_Brushed",
+            "Sign_Yellow",
+            "Paper_Label"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            -0.3,
+            0.0,
+            0.139
+          ],
+          "motion": {
+            "kind": "rotate",
+            "min_deg": 0.0,
+            "max_deg": 120.0,
+            "note": "Hinged on the right as seen from the front, opens away from the alarm panel; the game has no door state: open it when the player interacts, before the switch",
+            "axis_unity_local": [
+              0.0,
+              1.0,
+              0.0
+            ]
+          },
+          "core_box_unity": {
+            "min": [
+              -0.3,
+              -0.4,
+              0.1285
+            ],
+            "max": [
+              0.3,
+              0.4,
+              0.1503
+            ]
+          }
+        }
+      ],
+      "empties": [
+        {
+          "name": "Focus",
+          "parent": "FuseBox_Door",
+          "unity_local": [
+            0.0,
+            0.0,
+            0.15
+          ],
+          "note": "Door centre: intel focus and the interaction point"
+        },
+        {
+          "name": "Switch_Point",
+          "parent": "FuseBox_Body",
+          "unity_local": [
+            0.2275,
+            0.215,
+            0.124
+          ],
+          "note": "Where a hand works the main switch"
+        }
+      ],
+      "pivot": "root at the placement; see each part's pivot_unity_local (model frame, Unity axes)",
+      "placements": [
+        {
+          "instance": "Fuse Box",
+          "unity_position": [
+            9.9,
+            -1.1,
+            11.3
+          ],
+          "unity_yaw": -90.0,
+          "builder": "Level/Basement/Props/Fuse Box",
+          "replaces": "the box's MeshRenderer and MeshFilter (FuseBox and its collider stay)"
+        }
+      ],
+      "states": {
+        "rest": {
+          "desc": "Door shut, main switch I (power on)",
+          "emit": {}
+        },
+        "open": {
+          "desc": "Door open 110 degrees, switch I",
+          "pose": {
+            "Door": 110.0
+          }
+        },
+        "power_cut": {
+          "desc": "Door open, main switch O: the power is cut",
+          "pose": {
+            "Door": 110.0,
+            "Main_Switch": -42.0
+          }
+        }
+      },
+      "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_FuseBox_A.fbx",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 6,
+        "meshes": 3,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "printed_text": [
+        "row 1: MAIN",
+        "row 1: RCD 1",
+        "row 1: RCD 2",
+        "row 1: SPD",
+        "row 1: 1",
+        "row 1: 2",
+        "row 1: 3",
+        "row 1: 4",
+        "row 1: 5",
+        "row 2: SHOP L",
+        "row 2: WIND L",
+        "row 2: SEC L",
+        "row 2: SOCK S",
+        "row 2: SOCK S",
+        "row 2: TILL",
+        "row 2: OFFICE",
+        "row 2: WSHOP",
+        "row 2: WSHOP",
+        "row 2: KITCH",
+        "row 2: BOH L",
+        "row 2: STAIR L",
+        "row 2: BSMT L",
+        "row 2: BSMT S",
+        "row 2: ALARM",
+        "row 2: CCTV",
+        "row 3: EXIT",
+        "row 3: SIGN",
+        "row 3: BOILER",
+        "row 3: PUMP",
+        "row 3: SPARE",
+        "row 3: SPARE",
+        "row 3: VENT",
+        "row 3: WATER",
+        "row 3: AC",
+        "row 3: AC",
+        "row 3: TIMER",
+        "DISTRIBUTION BOARD",
+        "DANGER 400 V - ISOLATE BEFORE WORK",
+        "CIRCUIT CHART",
+        "1 SHOP LIGHTS     2 WINDOW LIGHTS",
+        "3 SECURITY LIGHT  4 SOCKETS SHOP",
+        "6 TILL           7 OFFICE",
+        "8 WORKSHOP       10 KITCHEN",
+        "15 ALARM PANEL  16 CCTV",
+        "TESTED: SEE CERTIFICATE"
+      ],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_FuseBox_A_LOD1.fbx",
+          "triangles": 3784,
+          "ratio_of_lod0": 0.5,
+          "parts": {
+            "Body": 2754,
+            "Main_Switch": 76,
+            "Door": 954
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_FuseBox_A_LOD2.fbx",
+          "triangles": 1890,
+          "ratio_of_lod0": 0.25,
+          "parts": {
+            "Body": 1376,
+            "Main_Switch": 38,
+            "Door": 476
+          }
+        }
+      ],
+      "footprint": {
+        "builder": "JewellerBuilder.BuildProps: 'Fuse Box' (9.75, -1.5, 11.0)-(9.9, -0.7, 11.6), 0.15 x 0.8 x 0.6 (FuseBox)",
+        "unity_min": [
+          -0.3,
+          -0.4,
+          0.0
+        ],
+        "unity_max": [
+          0.3,
+          0.4,
+          0.15
+        ],
+        "core_max_deviation_mm": 0.3,
+        "beyond_footprint_mm": 348.0,
+        "match": true
+      },
+      "integration": [
+        "Replaces 'Fuse Box' at (9.9, -1.1, 11.3) yaw -90: exact fit. FuseBox.Interact: open Door 0 to 110 degrees, then Main_Switch 0 to -42 (O); RestorePower turns Main_Switch back to 0 and shuts the door."
+      ]
+    },
+    "SM_Sec_Camera_A": {
+      "role": "CCTV box camera in an indoor cast housing on an auto-pan scanner, hung from the ceiling on a drop tube: the head (housing, window, lens, tally LED, tilt bracket and knuckle) turns on the pivot the game sweeps; flange, tube and scanner stay",
+      "kind": "prop",
+      "triangles": 2734,
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        0.124,
+        0.443,
+        0.3308
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.062,
+          -0.143,
+          -0.2298
+        ],
+        "max": [
+          0.062,
+          0.3,
+          0.101
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Plastic_White_Aged",
+        "Stainless_Brushed",
+        "Plastic_Dark",
+        "Aluminium_Cast",
+        "Paint_Enclosure_Grey",
+        "Anodised_Black",
+        "Glass_Laminated",
+        "Emit_Red"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "housing length",
+          "ref_m": 0.279,
+          "source": "Bosch LTC 9405/00 class (internal housing): 279 mm",
+          "measured": 0.2784,
+          "measured_how": "mesh: Head core along y (housing, rear cap to bezel)",
+          "deviation_pct": [
+            -0.22
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "pivot below the ceiling",
+          "ref_m": 0.3,
+          "source": "JewellerBuilder.AddCamera: head at 2.7 m, plate to 3.0 m",
+          "measured": 0.3,
+          "measured_how": "as authored (flange to pivot)",
+          "deviation_pct": [
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "builder": "JewellerBuilder.AddCamera: root at the head pivot; Plate (0.24 x 0.06 x 0.24) and Stem (0.06 x 0.24 x 0.06) above it, Head turning Euler(pitch, yaw, 0), housing 0.12 x 0.12 x 0.26 trailing the pivot",
+      "parts": [
+        {
+          "name": "Camera_Mount",
+          "short": "Mount",
+          "parent": "SM_Sec_Camera_A",
+          "role": "Ceiling flange, drop tube, scanner and turntable: fixed",
+          "triangles": 872,
+          "slots": [
+            "Plastic_White_Aged",
+            "Stainless_Brushed",
+            "Plastic_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_box_unity": {
+            "min": [
+              -0.06,
+              0.0145,
+              -0.06
+            ],
+            "max": [
+              0.06,
+              0.3,
+              0.06
+            ]
+          }
+        },
+        {
+          "name": "Camera_Head",
+          "short": "Head",
+          "parent": "Camera_Mount",
+          "role": "Turning head: knuckle, tilt bracket, housing, window, lens, cable",
+          "triangles": 1826,
+          "slots": [
+            "Aluminium_Cast",
+            "Stainless_Brushed",
+            "Paint_Enclosure_Grey",
+            "Plastic_Dark",
+            "Anodised_Black",
+            "Glass_Laminated"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motion": {
+            "kind": "rotate_euler",
+            "note": "SecurityCamera.Update: head.rotation = Euler(pitch, baseYaw + sin(2 pi t / period) * sweep, 0) about the pivot; the pitch is fixed per camera",
+            "axis_unity_local": [
+              0.0,
+              1.0,
+              0.0
+            ]
+          },
+          "core_box_unity": {
+            "min": [
+              -0.061,
+              -0.142,
+              -0.179
+            ],
+            "max": [
+              0.061,
+              0.0145,
+              0.0994
+            ]
+          }
+        },
+        {
+          "name": "Camera_LED_Status",
+          "short": "LED_Status",
+          "parent": "Camera_Head",
+          "role": "Tally LED, 3 mm, on the bezel",
+          "triangles": 36,
+          "slots": [
+            "Emit_Red"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            -0.04,
+            -0.13,
+            0.1
+          ],
+          "emitter": {
+            "slot": "Emit_Red",
+            "state": "lit while the power is on (the camera records; Practical.Kind.Standby on the head); dark with the power cut, when the beam is off too",
+            "practical": "Standby"
+          },
+          "core_box_unity": {
+            "min": [
+              -0.0418,
+              -0.1317,
+              0.0995
+            ],
+            "max": [
+              -0.0382,
+              -0.1283,
+              0.101
+            ]
+          }
+        }
+      ],
+      "empties": [
+        {
+          "name": "Lens_Point",
+          "parent": "Camera_Head",
+          "unity_local": [
+            0.0,
+            -0.0845,
+            0.1
+          ],
+          "note": "Window centre: where the beam and Sight should start (now the head pivot, 0.10 m behind and 0.08 m above it)"
+        }
+      ],
+      "pivot": "root at the placement; see each part's pivot_unity_local (model frame, Unity axes)",
+      "placements": [
+        {
+          "instance": "Camera Showroom",
+          "unity_position": [
+            9.5,
+            2.7,
+            6.5
+          ],
+          "unity_yaw": 0.0,
+          "pitch": 22.0,
+          "base_yaw": 225.0,
+          "sweep": 32.0,
+          "builder": "Level/Security/Camera Showroom",
+          "replaces": "Plate, Stem, Head/Housing renderers"
+        },
+        {
+          "instance": "Camera Corridor",
+          "unity_position": [
+            4.4,
+            2.7,
+            13.5
+          ],
+          "unity_yaw": 0.0,
+          "pitch": 20.0,
+          "base_yaw": 180.0,
+          "sweep": 38.0,
+          "builder": "Level/Security/Camera Corridor",
+          "replaces": "Plate, Stem, Head/Housing renderers"
+        },
+        {
+          "instance": "Camera Strong Room",
+          "unity_position": [
+            9.5,
+            2.7,
+            13.5
+          ],
+          "unity_yaw": 0.0,
+          "pitch": 30.0,
+          "base_yaw": 225.0,
+          "sweep": 32.0,
+          "builder": "Level/Security/Camera Strong Room",
+          "replaces": "Plate, Stem, Head/Housing renderers"
+        }
+      ],
+      "states": {
+        "rest": {
+          "desc": "Head at its base yaw, pitch 0 (as authored), LED lit",
+          "emit": {
+            "LED_Status": true
+          }
+        },
+        "installed": {
+          "desc": "As in the showroom: pitch 22 degrees, LED lit",
+          "pose": {
+            "Head": [
+              0.0,
+              22.0
+            ]
+          },
+          "emit": {
+            "LED_Status": true
+          }
+        },
+        "power_cut": {
+          "desc": "Power cut: LED dark, the head stops where it was",
+          "emit": {
+            "LED_Status": false
+          }
+        }
+      },
+      "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_Camera_A.fbx",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 5,
+        "meshes": 3,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "printed_text": [],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_Camera_A_LOD1.fbx",
+          "triangles": 1384,
+          "ratio_of_lod0": 0.506,
+          "parts": {
+            "Mount": 436,
+            "Head": 912,
+            "LED_Status": 36
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_Camera_A_LOD2.fbx",
+          "triangles": 710,
+          "ratio_of_lod0": 0.26,
+          "parts": {
+            "Mount": 218,
+            "Head": 456,
+            "LED_Status": 36
+          }
+        }
+      ],
+      "footprint": {
+        "builder": "JewellerBuilder.AddCamera: root at the head pivot; Plate (0.24 x 0.06 x 0.24) and Stem (0.06 x 0.24 x 0.06) above it, Head turning Euler(pitch, yaw, 0), housing 0.12 x 0.12 x 0.26 trailing the pivot",
+        "match": null,
+        "note": "no box the model is built in: real dimensions win, see decisions and integration"
+      },
+      "integration": [
+        "Root at each camera's position (identity rotation): Mount replaces Plate and Stem; Head goes under the game's Head transform at local identity and replaces Housing. Beam light and Sight origin: Lens_Point (a gameplay change of 0.13 m, optional). LED_Status: Practical Standby."
+      ]
+    },
+    "SM_Sec_GlassBreak_A": {
+      "role": "Acoustic glass-break detector on the street face of the window display partition, across from the pane: base, cover with the microphone grille and the alarm LED, cover screw, cable down the partition",
+      "kind": "prop",
+      "triangles": 1440,
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        0.05,
+        0.22,
+        0.0259
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.025,
+          -0.185,
+          0.0
+        ],
+        "max": [
+          0.025,
+          0.035,
+          0.0259
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Plastic_White_Aged",
+        "Plastic_Dark",
+        "Plastic_White",
+        "Stainless_Brushed",
+        "Emit_Red"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "W x H x D",
+          "ref_m": [
+            0.05,
+            0.07,
+            0.025
+          ],
+          "source": "ABUS GB2000 class: 50 x 70 x 25 mm",
+          "measured": [
+            0.05,
+            0.07,
+            0.025
+          ],
+          "measured_how": "mesh: Body core (W, H, D)",
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "builder": "SecurityPass.ZoneTable 'Glass Break West/East' boxes 0.12 x 0.12 x 0.02 on the partition (z 0.83..0.85)",
+      "parts": [
+        {
+          "name": "GlassBreak_Body",
+          "short": "Body",
+          "parent": "SM_Sec_GlassBreak_A",
+          "role": "Base and cover, fixed to the partition",
+          "triangles": 1404,
+          "slots": [
+            "Plastic_White_Aged",
+            "Plastic_Dark",
+            "Plastic_White",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_box_unity": {
+            "min": [
+              -0.025,
+              -0.035,
+              0.0
+            ],
+            "max": [
+              0.025,
+              0.035,
+              0.025
+            ]
+          }
+        },
+        {
+          "name": "GlassBreak_LED_Alarm",
+          "short": "LED_Alarm",
+          "parent": "GlassBreak_Body",
+          "role": "Alarm LED, 3 mm",
+          "triangles": 36,
+          "slots": [
+            "Emit_Red"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.014,
+            0.026,
+            0.025
+          ],
+          "emitter": {
+            "slot": "Emit_Red",
+            "state": "dark in normal; lit (latched alarm memory) once the zone tripped: the pane smashed (Sensor.IsOpen for GlassBreak)",
+            "practical": "new: Tripped"
+          },
+          "core_box_unity": {
+            "min": [
+              0.0123,
+              0.0244,
+              0.0248
+            ],
+            "max": [
+              0.0157,
+              0.0276,
+              0.0258
+            ]
+          }
+        }
+      ],
+      "empties": [],
+      "pivot": "root at the placement; see each part's pivot_unity_local (model frame, Unity axes)",
+      "placements": [
+        {
+          "instance": "Glass Break West",
+          "unity_position": [
+            0.96,
+            1.76,
+            0.85
+          ],
+          "unity_yaw": 180.0,
+          "builder": "Level/Security/Alarm/Glass Break West",
+          "replaces": "the box's renderer"
+        },
+        {
+          "instance": "Glass Break East",
+          "unity_position": [
+            9.06,
+            1.76,
+            0.85
+          ],
+          "unity_yaw": 180.0,
+          "builder": "Level/Security/Alarm/Glass Break East",
+          "replaces": "the box's renderer"
+        }
+      ],
+      "states": {
+        "rest": {
+          "desc": "Normal: LED dark",
+          "emit": {
+            "LED_Alarm": false
+          }
+        },
+        "tripped": {
+          "desc": "The pane was smashed: LED lit (alarm memory)",
+          "emit": {
+            "LED_Alarm": true
+          }
+        }
+      },
+      "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_GlassBreak_A.fbx",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 3,
+        "meshes": 2,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "printed_text": [],
+      "lods": [],
+      "lod_rule": "one LOD: largest side under 0.3 m (ART_BIBLE 7)",
+      "footprint": {
+        "builder": "SecurityPass.ZoneTable 'Glass Break West/East' boxes 0.12 x 0.12 x 0.02 on the partition (z 0.83..0.85)",
+        "match": null,
+        "note": "no box the model is built in: real dimensions win, see decisions and integration"
+      },
+      "integration": [
+        "Replaces 'Glass Break West/East' renderers at (0.96 / 9.06, 1.76, 0.85) yaw 180 on the partition's street face. LED_Alarm: new Practical kind or a Sensor listener, lit once the zone tripped."
+      ]
+    },
+    "SM_Sec_PIR_A": {
+      "role": "Wired passive-infrared detector on its corner bracket: body, Fresnel lens window, walk-test LED, cover screw, cable down the corner; mounted at 2.3 m in a room corner",
+      "kind": "prop",
+      "triangles": 1664,
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        0.06,
+        0.357,
+        0.0803
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.03,
+          -0.3035,
+          0.0008
+        ],
+        "max": [
+          0.03,
+          0.0535,
+          0.0811
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Plastic_White_Aged",
+        "Plastic_Dark",
+        "Plastic_White",
+        "Emit_Red"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "detector W x H x D",
+          "ref_m": [
+            0.06,
+            0.107,
+            0.048
+          ],
+          "source": "ABUS BW8080 class: 60 x 107 x 48 mm",
+          "measured": [
+            0.06,
+            0.107,
+            0.0491
+          ],
+          "measured_how": "mesh: Body core (W, H, D)",
+          "deviation_pct": [
+            0.0,
+            0.0,
+            2.29
+          ],
+          "within_3pct": true
+        }
+      ],
+      "builder": "render only: no builder box. GDD 13.3 sets the L1 panel in perimeter mode (interior motion is M7), so these heads are installed and not set at night; placement proposal",
+      "parts": [
+        {
+          "name": "PIR_Bracket",
+          "short": "Bracket",
+          "parent": "SM_Sec_PIR_A",
+          "role": "Corner bracket; the pivot is the corner line, +y bisects the corner into the room",
+          "triangles": 52,
+          "slots": [
+            "Plastic_White_Aged"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_box_unity": {
+            "min": [
+              -0.03,
+              -0.0495,
+              0.0008
+            ],
+            "max": [
+              0.03,
+              0.0495,
+              0.032
+            ]
+          }
+        },
+        {
+          "name": "PIR_Body",
+          "short": "Body",
+          "parent": "PIR_Bracket",
+          "role": "Detector body on the bracket",
+          "triangles": 1464,
+          "slots": [
+            "Plastic_White_Aged",
+            "Plastic_Dark",
+            "Plastic_White"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.032
+          ],
+          "core_box_unity": {
+            "min": [
+              -0.03,
+              -0.0535,
+              0.032
+            ],
+            "max": [
+              0.03,
+              0.0535,
+              0.0811
+            ]
+          }
+        },
+        {
+          "name": "PIR_LED_WalkTest",
+          "short": "LED_WalkTest",
+          "parent": "PIR_Body",
+          "role": "Walk-test LED, 3 mm",
+          "triangles": 36,
+          "slots": [
+            "Emit_Red"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            -0.006,
+            0.0795
+          ],
+          "emitter": {
+            "slot": "Emit_Red",
+            "state": "dark at night (zone not set in perimeter mode, GDD 13.3). Real heads flash it on movement when the walk-test LED is enabled: a design option by day, not in the code",
+            "practical": "none (proposal)"
+          },
+          "core_box_unity": {
+            "min": [
+              -0.0016,
+              -0.0075,
+              0.0791
+            ],
+            "max": [
+              0.0016,
+              -0.0045,
+              0.0801
+            ]
+          }
+        },
+        {
+          "name": "PIR_Cable",
+          "short": "Cable",
+          "parent": "PIR_Bracket",
+          "role": "Cable from the bracket down the corner (stub)",
+          "triangles": 112,
+          "slots": [
+            "Plastic_White_Aged"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "empties": [],
+      "pivot": "root at the placement; see each part's pivot_unity_local (model frame, Unity axes)",
+      "placements": [
+        {
+          "instance": "PIR Showroom",
+          "unity_position": [
+            0.1,
+            2.33,
+            6.9
+          ],
+          "unity_yaw": 135.0,
+          "builder": "none: proposal",
+          "replaces": "nothing",
+          "note": "NW corner, looks across the sales floor to the door"
+        },
+        {
+          "instance": "PIR Corridor",
+          "unity_position": [
+            5.2,
+            2.33,
+            7.1
+          ],
+          "unity_yaw": -45.0,
+          "builder": "none: proposal",
+          "replaces": "nothing",
+          "note": "SE corner by the staff door, looks up the corridor to the back door"
+        },
+        {
+          "instance": "PIR Stockroom",
+          "unity_position": [
+            9.9,
+            2.33,
+            11.4
+          ],
+          "unity_yaw": -135.0,
+          "builder": "none: proposal",
+          "replaces": "nothing",
+          "note": "NE corner, covers the stockroom door"
+        },
+        {
+          "instance": "PIR Strong Room",
+          "unity_position": [
+            6.8,
+            2.33,
+            13.9
+          ],
+          "unity_yaw": 135.0,
+          "builder": "none: proposal",
+          "replaces": "nothing",
+          "note": "NW corner, covers the safe and the door"
+        }
+      ],
+      "states": {
+        "rest": {
+          "desc": "Installed, not set (perimeter mode): LED dark",
+          "emit": {
+            "LED_WalkTest": false
+          }
+        },
+        "walk_test": {
+          "desc": "Walk-test LED lit (design option by day)",
+          "emit": {
+            "LED_WalkTest": true
+          }
+        }
+      },
+      "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_PIR_A.fbx",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 5,
+        "meshes": 4,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "printed_text": [],
+      "lods": [],
+      "lod_rule": "one LOD: under 100 triangles, a decimated level would save nothing",
+      "footprint": {
+        "builder": "render only: no builder box. GDD 13.3 sets the L1 panel in perimeter mode (interior motion is M7), so these heads are installed and not set at night; placement proposal",
+        "match": null,
+        "note": "no box the model is built in: real dimensions win, see decisions and integration"
+      },
+      "integration": [
+        "Render only (no stand-in, not on the panel): four corner placements in metrics; LED_WalkTest dark."
+      ]
+    },
+    "SM_Sec_BellBox_A": {
+      "role": "External sounder with strobe on the front wall between the east window head and the fascia: backplate, polycarbonate cover with sound louvres and the printed 'ALARM' panel, amber strobe lens across the foot, cover screw; weathered: grime runs under the louvres, yellowed",
+      "kind": "prop",
+      "triangles": 2638,
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        0.197,
+        0.325,
+        0.0605
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.0985,
+          -0.1625,
+          0.0
+        ],
+        "max": [
+          0.0985,
+          0.1625,
+          0.0605
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Plastic_White_Aged",
+        "Sign_Blue",
+        "Plastic_Dark",
+        "Stainless_Brushed",
+        "Emit_Orange"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "H x W x D",
+          "ref_m": [
+            0.325,
+            0.197,
+            0.055
+          ],
+          "source": "Kinetic Aztech 220 class: 325 x 197 x 55 mm",
+          "measured": [
+            0.325,
+            0.197,
+            0.0553
+          ],
+          "measured_how": "mesh: Base core (H, W); D to the cover front without the 2 mm legend panel",
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.55
+          ],
+          "within_3pct": true
+        }
+      ],
+      "builder": "LightingPass.BuildEvents: 'Bell Box' (8.3, 2.65, -0.2)-(8.7, 3.0, -0.1) and 'Bell Box Strobe' lens (8.42, 2.6, -0.18)-(8.58, 2.65, -0.11); the real unit is narrower and carries its lens",
+      "parts": [
+        {
+          "name": "BellBox_Base",
+          "short": "Base",
+          "parent": "SM_Sec_BellBox_A",
+          "role": "Backplate and cover, fixed to the brick",
+          "triangles": 2242,
+          "slots": [
+            "Plastic_White_Aged",
+            "Sign_Blue",
+            "Plastic_Dark",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_box_unity": {
+            "min": [
+              -0.0985,
+              -0.1625,
+              0.0
+            ],
+            "max": [
+              0.0985,
+              0.1625,
+              0.0573
+            ]
+          }
+        },
+        {
+          "name": "BellBox_Lens_Strobe",
+          "short": "Lens_Strobe",
+          "parent": "BellBox_Base",
+          "role": "Strobe lens, amber, across the foot",
+          "triangles": 396,
+          "slots": [
+            "Emit_Orange"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            -0.1315,
+            0.051
+          ],
+          "emitter": {
+            "slot": "Emit_Orange",
+            "state": "flashes at 2 Hz while the loud alarm sounds (Practical.Kind.Strobe: AlarmPanel.Sounding); dark otherwise and with the power cut",
+            "practical": "Strobe"
+          },
+          "core_box_unity": {
+            "min": [
+              -0.068,
+              -0.1465,
+              0.051
+            ],
+            "max": [
+              0.068,
+              -0.1165,
+              0.0605
+            ]
+          }
+        }
+      ],
+      "empties": [
+        {
+          "name": "Strobe_Point",
+          "parent": "BellBox_Lens_Strobe",
+          "unity_local": [
+            0.0,
+            -0.1315,
+            0.065
+          ],
+          "note": "Where the strobe light sits"
+        }
+      ],
+      "pivot": "root at the placement; see each part's pivot_unity_local (model frame, Unity axes)",
+      "placements": [
+        {
+          "instance": "Bell Box",
+          "unity_position": [
+            8.5,
+            2.8225,
+            -0.1
+          ],
+          "unity_yaw": 180.0,
+          "builder": "Level/Lighting/Night/Bell Box (+ Bell Box Strobe)",
+          "replaces": "'Bell Box' renderer; 'Bell Box Strobe' becomes this model's Lens_Strobe"
+        }
+      ],
+      "states": {
+        "rest": {
+          "desc": "Quiet: lens dark",
+          "emit": {
+            "Lens_Strobe": false
+          }
+        },
+        "sounding": {
+          "desc": "Loud alarm: strobe lit (the 2 Hz flash's on phase)",
+          "emit": {
+            "Lens_Strobe": true
+          }
+        }
+      },
+      "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_BellBox_A.fbx",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 4,
+        "meshes": 2,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "printed_text": [],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_BellBox_A_LOD1.fbx",
+          "triangles": 1318,
+          "ratio_of_lod0": 0.5,
+          "parts": {
+            "Base": 1120,
+            "Lens_Strobe": 198
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_BellBox_A_LOD2.fbx",
+          "triangles": 658,
+          "ratio_of_lod0": 0.249,
+          "parts": {
+            "Base": 560,
+            "Lens_Strobe": 98
+          }
+        }
+      ],
+      "footprint": {
+        "builder": "LightingPass.BuildEvents: 'Bell Box' (8.3, 2.65, -0.2)-(8.7, 3.0, -0.1) and 'Bell Box Strobe' lens (8.42, 2.6, -0.18)-(8.58, 2.65, -0.11); the real unit is narrower and carries its lens",
+        "match": null,
+        "note": "no box the model is built in: real dimensions win, see decisions and integration"
+      },
+      "integration": [
+        "Replaces 'Bell Box' (renderer) and 'Bell Box Strobe' (becomes Lens_Strobe: Practical Strobe emitters = [Lens_Strobe]); 'Alarm Strobe' light to Strobe_Point (world 8.5, 2.6875, -0.165), aimed as now."
+      ]
+    },
+    "SM_Sec_Contact_Window_A": {
+      "role": "Surface reed contact on the basement casement: the switch of batch 02's door contact (same product line, 15 years in a basement) on the east reveal, its magnet on the casement, cable down the reveal",
+      "kind": "prop",
+      "triangles": 488,
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        0.025,
+        0.29,
+        0.04
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.0115,
+          -0.26,
+          0.0
+        ],
+        "max": [
+          0.0135,
+          0.03,
+          0.04
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Plastic_White_Aged"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "switch L x W x H",
+          "ref_m": [
+            0.06,
+            0.023,
+            0.013
+          ],
+          "source": "SM_Door_Contact_A (batch 02): 60 x 23 x 13 mm",
+          "measured": [
+            0.06,
+            0.023,
+            0.013
+          ],
+          "measured_how": "mesh: Switch core (L, W, H)",
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "switch to magnet gap",
+          "ref_m": 0.015,
+          "source": "surface reed contacts: 15 mm working gap (estimate)",
+          "measured": 0.015,
+          "measured_how": "as authored (switch face to magnet face)",
+          "deviation_pct": [
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "builder": "SecurityPass.ZoneTable 'Basement Window Contact' box (8.87..8.95, -0.85..-0.75, 13.87..13.9) on the wall face, 80 mm from the pane: moved into the reveal next to the casement (integration)",
+      "parts": [
+        {
+          "name": "ContactWindow_Switch",
+          "short": "Switch",
+          "parent": "SM_Sec_Contact_Window_A",
+          "role": "Reed switch on the reveal; pivot at the centre of its mounting face",
+          "triangles": 380,
+          "slots": [
+            "Plastic_White_Aged"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_box_unity": {
+            "min": [
+              -0.0115,
+              -0.03,
+              0.0
+            ],
+            "max": [
+              0.0115,
+              0.03,
+              0.013
+            ]
+          }
+        },
+        {
+          "name": "ContactWindow_Magnet",
+          "short": "Magnet",
+          "parent": "ContactWindow_Switch",
+          "role": "Magnet on the casement's inside face; rides on the Window Pane leaf (parent it there in Unity)",
+          "triangles": 108,
+          "slots": [
+            "Plastic_White_Aged"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0135,
+            0.0,
+            0.034
+          ],
+          "motion": {
+            "kind": "rides",
+            "note": "moves with Traversals/Basement Window/Window Pane",
+            "axis_unity_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "core_box_unity": {
+            "min": [
+              0.0015,
+              -0.02,
+              0.028
+            ],
+            "max": [
+              0.0135,
+              0.02,
+              0.04
+            ]
+          }
+        }
+      ],
+      "empties": [],
+      "pivot": "root at the placement; see each part's pivot_unity_local (model frame, Unity axes)",
+      "placements": [
+        {
+          "instance": "Basement Window Contact",
+          "unity_position": [
+            8.85,
+            -0.7,
+            13.9665
+          ],
+          "unity_yaw": -90.0,
+          "builder": "Level/Security/Alarm/Basement Window Contact",
+          "replaces": "the box's renderer; the box moves to the switch (integration)"
+        }
+      ],
+      "states": {
+        "rest": {
+          "desc": "Casement shut: magnet 15 mm from the switch",
+          "emit": {}
+        }
+      },
+      "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_Contact_Window_A.fbx",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 3,
+        "meshes": 2,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "printed_text": [],
+      "lods": [],
+      "lod_rule": "one LOD: largest side under 0.3 m (ART_BIBLE 7)",
+      "footprint": {
+        "builder": "SecurityPass.ZoneTable 'Basement Window Contact' box (8.87..8.95, -0.85..-0.75, 13.87..13.9) on the wall face, 80 mm from the pane: moved into the reveal next to the casement (integration)",
+        "match": null,
+        "note": "no box the model is built in: real dimensions win, see decisions and integration"
+      },
+      "integration": [
+        "Switch at (8.85, -0.70, 13.9665) yaw -90 on the east reveal; Magnet under Traversals/Basement Window/Window Pane (keep its world pose). Move the sensor box to the switch (x 8.837..8.85, y -0.73..-0.67, z 13.955..13.978)."
+      ]
+    },
+    "SM_Sec_Contact_HeavyDuty_A": {
+      "role": "Heavy-duty die-cast contact on the roof hatch: switch on the east reveal of the opening just under the lid, magnet on the lid's underside, stainless armoured cable down the reveal to a junction box on the staff room ceiling",
+      "kind": "prop",
+      "triangles": 1028,
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        0.1755,
+        0.235,
+        0.1735
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.056,
+          -0.2,
+          -0.1575
+        ],
+        "max": [
+          0.1195,
+          0.035,
+          0.016
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Aluminium_Cast",
+        "Stainless_Brushed",
+        "Plastic_Dark",
+        "Plastic_White_Aged"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "switch L x W x H",
+          "ref_m": [
+            0.08,
+            0.025,
+            0.014
+          ],
+          "source": "heavy-duty contact class (estimate)",
+          "measured": [
+            0.08,
+            0.025,
+            0.014
+          ],
+          "measured_how": "body 80 as authored (the core includes the fixing lugs); H, D from the mesh",
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "builder": "SecurityPass.ZoneTable 'Roof Hatch Contact' box (1.2..1.28, 2.94..3.0, 13.0..13.1) on the ceiling, 200 mm under the lid: moved to the top of the opening (integration)",
+      "parts": [
+        {
+          "name": "ContactHatch_Switch",
+          "short": "Switch",
+          "parent": "SM_Sec_Contact_HeavyDuty_A",
+          "role": "Switch on the reveal; pivot at the centre of its mounting face",
+          "triangles": 920,
+          "slots": [
+            "Aluminium_Cast",
+            "Stainless_Brushed",
+            "Plastic_Dark",
+            "Plastic_White_Aged"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_box_unity": {
+            "min": [
+              -0.056,
+              -0.0125,
+              0.0
+            ],
+            "max": [
+              0.056,
+              0.0125,
+              0.014
+            ]
+          }
+        },
+        {
+          "name": "ContactHatch_Magnet",
+          "short": "Magnet",
+          "parent": "ContactHatch_Switch",
+          "role": "Magnet under the lid; rides on Traversals/Roof Hatch/Hatch Lid (parent it there in Unity)",
+          "triangles": 108,
+          "slots": [
+            "Aluminium_Cast"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.035,
+            0.009
+          ],
+          "motion": {
+            "kind": "rides",
+            "note": "moves with the Hatch Lid leaf",
+            "axis_unity_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "core_box_unity": {
+            "min": [
+              -0.03,
+              0.021,
+              0.002
+            ],
+            "max": [
+              0.03,
+              0.035,
+              0.016
+            ]
+          }
+        }
+      ],
+      "empties": [],
+      "pivot": "root at the placement; see each part's pivot_unity_local (model frame, Unity axes)",
+      "placements": [
+        {
+          "instance": "Roof Hatch Contact",
+          "unity_position": [
+            1.25,
+            3.165,
+            13.05
+          ],
+          "unity_yaw": -90.0,
+          "builder": "Level/Security/Alarm/Roof Hatch Contact",
+          "replaces": "the box's renderer; the box moves to the switch (integration)",
+          "note": "needs the hatch opening cut in the staff room ceiling (level: the slab is solid in the review set too, cut here by a boolean)"
+        }
+      ],
+      "states": {
+        "rest": {
+          "desc": "Lid shut: magnet 8 mm over the switch",
+          "emit": {}
+        }
+      },
+      "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_Contact_HeavyDuty_A.fbx",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 3,
+        "meshes": 2,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "printed_text": [],
+      "lods": [],
+      "lod_rule": "one LOD: largest side under 0.3 m (ART_BIBLE 7)",
+      "footprint": {
+        "builder": "SecurityPass.ZoneTable 'Roof Hatch Contact' box (1.2..1.28, 2.94..3.0, 13.0..13.1) on the ceiling, 200 mm under the lid: moved to the top of the opening (integration)",
+        "match": null,
+        "note": "no box the model is built in: real dimensions win, see decisions and integration"
+      },
+      "integration": [
+        "Switch at (1.25, 3.165, 13.05) yaw -90 on the opening's east reveal, under the lid; Magnet under Traversals/Roof Hatch/Hatch Lid. Needs the hatch opening in the staff room ceiling (the level's slab is solid there); the junction box hangs on the ceiling at x 1.37."
+      ]
+    },
+    "SM_Fit_ExitSign_A": {
+      "role": "Maintained LED exit box over an exit: white steel body, green legend with the white ISO 7010 running man and down arrow, charge LED and test button on the foot, mini-trunking up to the ceiling, the old paint left round it when the wall was repainted",
+      "kind": "prop",
+      "triangles": 1608,
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        0.4,
+        0.7794,
+        0.0619
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.2,
+          -0.1044,
+          0.0
+        ],
+        "max": [
+          0.2,
+          0.675,
+          0.0619
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Paint_White_Fitting",
+        "Plastic_White",
+        "Plastic_Dark",
+        "Plastic_White_Aged",
+        "Emit_ExitGreen",
+        "Emit_ExitWhite",
+        "Paint_Wall_Old"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "W x H x D",
+          "ref_m": [
+            0.39,
+            0.192,
+            0.06
+          ],
+          "source": "maintained LED exit box listing: 390 x 192 x 60 mm",
+          "measured": [
+            0.39,
+            0.1923,
+            0.06
+          ],
+          "measured_how": "mesh: Body core",
+          "deviation_pct": [
+            0.0,
+            0.16,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "builder": "LightingPass.ExitSign: 'Exit Sign Front / Back / Stair' emitters 0.5 x 0.15 x 0.03; the real box is 390 x 192 x 60 (deviation): centred on the emitter, back on the wall",
+      "parts": [
+        {
+          "name": "ExitSign_Body",
+          "short": "Body",
+          "parent": "SM_Fit_ExitSign_A",
+          "role": "Steel box, legend frame, trunking stub; fixed to the wall",
+          "triangles": 820,
+          "slots": [
+            "Paint_White_Fitting",
+            "Plastic_White",
+            "Plastic_Dark",
+            "Plastic_White_Aged"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_box_unity": {
+            "min": [
+              -0.195,
+              -0.0963,
+              0.0
+            ],
+            "max": [
+              0.195,
+              0.096,
+              0.06
+            ]
+          }
+        },
+        {
+          "name": "ExitSign_Legend",
+          "short": "Legend",
+          "parent": "ExitSign_Body",
+          "role": "Green legend panel",
+          "triangles": 44,
+          "slots": [
+            "Emit_ExitGreen"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.06
+          ],
+          "emitter": {
+            "slot": "Emit_ExitGreen",
+            "state": "always lit, mains or battery (Practical.Kind.ExitSign): also with the power cut",
+            "practical": "ExitSign"
+          },
+          "core_box_unity": {
+            "min": [
+              -0.175,
+              -0.076,
+              0.06
+            ],
+            "max": [
+              0.175,
+              0.076,
+              0.0612
+            ]
+          }
+        },
+        {
+          "name": "ExitSign_Legend_Figure",
+          "short": "Legend_Figure",
+          "parent": "ExitSign_Body",
+          "role": "White pictogram: running man, door, down arrow",
+          "triangles": 536,
+          "slots": [
+            "Emit_ExitWhite"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0612
+          ],
+          "emitter": {
+            "slot": "Emit_ExitWhite",
+            "state": "always lit with the legend",
+            "practical": "ExitSign"
+          },
+          "core_box_unity": {
+            "min": [
+              -0.0025,
+              0.0295,
+              0.0615
+            ],
+            "max": [
+              0.0185,
+              0.0505,
+              0.0619
+            ]
+          }
+        },
+        {
+          "name": "ExitSign_LED_Charge",
+          "short": "LED_Charge",
+          "parent": "ExitSign_Body",
+          "role": "Charge LED",
+          "triangles": 36,
+          "slots": [
+            "Emit_ExitGreen"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.15,
+            -0.099,
+            0.03
+          ],
+          "emitter": {
+            "slot": "Emit_ExitGreen",
+            "state": "lit while charging on mains; stays lit (the sign is lit either way; a real one goes dark on battery: a detail the game skips)",
+            "practical": "ExitSign"
+          },
+          "core_box_unity": {
+            "min": [
+              0.1479,
+              -0.1005,
+              0.0278
+            ],
+            "max": [
+              0.1521,
+              -0.099,
+              0.0322
+            ]
+          }
+        },
+        {
+          "name": "ExitSign_Halo",
+          "short": "Halo",
+          "parent": "ExitSign_Body",
+          "role": "Old paint round the box (1 mm, outside the back): hide front of house if wanted",
+          "triangles": 172,
+          "slots": [
+            "Paint_Wall_Old"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "empties": [],
+      "pivot": "root at the placement; see each part's pivot_unity_local (model frame, Unity axes)",
+      "placements": [
+        {
+          "instance": "Exit Sign Front",
+          "unity_position": [
+            5.0,
+            2.325,
+            0.1
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Night/Exit Sign Front",
+          "replaces": "the emitter's renderer (its light stays)"
+        },
+        {
+          "instance": "Exit Sign Back",
+          "unity_position": [
+            4.4,
+            2.325,
+            13.9
+          ],
+          "unity_yaw": 180.0,
+          "builder": "Level/Lighting/Night/Exit Sign Back",
+          "replaces": "the emitter's renderer"
+        },
+        {
+          "instance": "Exit Sign Stair",
+          "unity_position": [
+            5.2,
+            2.325,
+            13.3
+          ],
+          "unity_yaw": -90.0,
+          "builder": "Level/Lighting/Night/Exit Sign Stair",
+          "replaces": "the emitter's renderer"
+        }
+      ],
+      "states": {
+        "rest": {
+          "desc": "Lit (always)",
+          "emit": {
+            "Legend": true,
+            "Legend_Figure": true,
+            "LED_Charge": true
+          }
+        },
+        "unlit": {
+          "desc": "Review only: the legend unlit, to show the panel",
+          "emit": {
+            "Legend": false,
+            "Legend_Figure": false,
+            "LED_Charge": false
+          }
+        }
+      },
+      "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_ExitSign_A.fbx",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 6,
+        "meshes": 5,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "printed_text": [],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_ExitSign_A_LOD1.fbx",
+          "triangles": 844,
+          "ratio_of_lod0": 0.525,
+          "parts": {
+            "Body": 410,
+            "Legend": 44,
+            "Legend_Figure": 268,
+            "LED_Charge": 36,
+            "Halo": 86
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_ExitSign_A_LOD2.fbx",
+          "triangles": 460,
+          "ratio_of_lod0": 0.286,
+          "parts": {
+            "Body": 204,
+            "Legend": 44,
+            "Legend_Figure": 134,
+            "LED_Charge": 36,
+            "Halo": 42
+          }
+        }
+      ],
+      "footprint": {
+        "builder": "LightingPass.ExitSign: 'Exit Sign Front / Back / Stair' emitters 0.5 x 0.15 x 0.03; the real box is 390 x 192 x 60 (deviation): centred on the emitter, back on the wall",
+        "match": null,
+        "note": "no box the model is built in: real dimensions win, see decisions and integration"
+      },
+      "integration": [
+        "Replaces the three exit-sign emitters (renderers only, their lights stay): Practical ExitSign emitters = [Legend, Legend_Figure, LED_Charge]. Halo: hide on the front sign if the showroom wall reads freshly painted."
+      ]
+    },
+    "SM_Fit_Downlight_A": {
+      "role": "Showroom downlight: surface-mounted LED cylinder, 180 mm, warm 3500 K; six over the sales floor",
+      "kind": "prop",
+      "triangles": 864,
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        0.18,
+        0.04,
+        0.18
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.09,
+          -0.04,
+          -0.09
+        ],
+        "max": [
+          0.09,
+          0.0,
+          0.09
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Paint_White_Fitting",
+        "Emit_Warm"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "diameter x depth",
+          "ref_m": [
+            0.18,
+            0.04
+          ],
+          "source": "LightingPass.BuildDayFittings: showroom fitting 0.18 x 0.04 x 0.18 under the ceiling",
+          "measured": [
+            0.18,
+            0.04
+          ],
+          "measured_how": "mesh: Body core",
+          "deviation_pct": [
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "builder": "LightingPass.BuildDayFittings: showroom fitting 0.18 x 0.04 x 0.18 under the ceiling",
+      "parts": [
+        {
+          "name": "Downlight_Body",
+          "short": "Body",
+          "parent": "SM_Fit_Downlight_A",
+          "role": "Surface-mounted LED downlight: white aluminium can, reflector rim; pivot at the centre of its top on the ceiling, hanging down (-z)",
+          "triangles": 672,
+          "slots": [
+            "Paint_White_Fitting"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_box_unity": {
+            "min": [
+              -0.09,
+              -0.04,
+              -0.09
+            ],
+            "max": [
+              0.09,
+              0.0,
+              0.09
+            ]
+          }
+        },
+        {
+          "name": "Downlight_Diffuser",
+          "short": "Diffuser",
+          "parent": "Downlight_Body",
+          "role": "Opal diffuser in the rim",
+          "triangles": 192,
+          "slots": [
+            "Emit_Warm"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            -0.034,
+            0.0
+          ],
+          "emitter": {
+            "slot": "Emit_Warm",
+            "state": "lit by day while the power is on (Practical Mains, day only); dark at night and with the power cut",
+            "practical": "Mains"
+          },
+          "core_box_unity": {
+            "min": [
+              -0.076,
+              -0.0352,
+              -0.076
+            ],
+            "max": [
+              0.076,
+              -0.034,
+              0.076
+            ]
+          }
+        }
+      ],
+      "empties": [],
+      "pivot": "root at the placement; see each part's pivot_unity_local (model frame, Unity axes)",
+      "placements": [
+        {
+          "instance": "Day Light Showroom Counter West Fitting",
+          "unity_position": [
+            1.9,
+            3.0,
+            3.5
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Day/Day Light Showroom Counter West Fitting",
+          "replaces": "the emitter's renderer (Practical stays)"
+        },
+        {
+          "instance": "Day Light Showroom Counter East Fitting",
+          "unity_position": [
+            8.4,
+            3.0,
+            3.5
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Day/Day Light Showroom Counter East Fitting",
+          "replaces": "the emitter's renderer (Practical stays)"
+        },
+        {
+          "instance": "Day Light Showroom South West Fitting",
+          "unity_position": [
+            3.6,
+            3.0,
+            1.9
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Day/Day Light Showroom South West Fitting",
+          "replaces": "the emitter's renderer (Practical stays)"
+        },
+        {
+          "instance": "Day Light Showroom South East Fitting",
+          "unity_position": [
+            6.4,
+            3.0,
+            1.9
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Day/Day Light Showroom South East Fitting",
+          "replaces": "the emitter's renderer (Practical stays)"
+        },
+        {
+          "instance": "Day Light Showroom North West Fitting",
+          "unity_position": [
+            3.6,
+            3.0,
+            5.3
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Day/Day Light Showroom North West Fitting",
+          "replaces": "the emitter's renderer (Practical stays)"
+        },
+        {
+          "instance": "Day Light Showroom North East Fitting",
+          "unity_position": [
+            6.4,
+            3.0,
+            5.3
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Day/Day Light Showroom North East Fitting",
+          "replaces": "the emitter's renderer (Practical stays)"
+        }
+      ],
+      "states": {
+        "lit": {
+          "desc": "On",
+          "emit": {
+            "Diffuser": true
+          }
+        },
+        "off": {
+          "desc": "Off",
+          "emit": {
+            "Diffuser": false
+          }
+        }
+      },
+      "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_Downlight_A.fbx",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 3,
+        "meshes": 2,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "printed_text": [],
+      "lods": [],
+      "lod_rule": "one LOD: largest side under 0.3 m (ART_BIBLE 7)",
+      "footprint": {
+        "builder": "LightingPass.BuildDayFittings: showroom fitting 0.18 x 0.04 x 0.18 under the ceiling",
+        "unity_min": [
+          -0.09,
+          -0.04,
+          -0.09
+        ],
+        "unity_max": [
+          0.09,
+          0.0,
+          0.09
+        ],
+        "core_max_deviation_mm": 0.0,
+        "beyond_footprint_mm": 0.0,
+        "match": true
+      },
+      "integration": [
+        "Replaces the six showroom fitting emitters at y 3.0 (exact fit): Practical Mains (day) emitters = [Diffuser]."
+      ]
+    },
+    "SM_Fit_Downlight_Security_A": {
+      "role": "The security downlight over the display island: the same family at 240 mm, on the night circuit; the one light a closed jeweller leaves on for passing patrols",
+      "kind": "prop",
+      "triangles": 864,
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        0.24,
+        0.04,
+        0.24
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.12,
+          -0.04,
+          -0.12
+        ],
+        "max": [
+          0.12,
+          0.0,
+          0.12
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Paint_White_Fitting",
+        "Emit_Warm"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "diameter x depth",
+          "ref_m": [
+            0.24,
+            0.04
+          ],
+          "source": "LightingPass.BuildInteriorNight: 'Security Downlight Fitting' 0.24 x 0.04 x 0.24",
+          "measured": [
+            0.24,
+            0.04
+          ],
+          "measured_how": "mesh: Body core",
+          "deviation_pct": [
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "builder": "LightingPass.BuildInteriorNight: 'Security Downlight Fitting' 0.24 x 0.04 x 0.24",
+      "parts": [
+        {
+          "name": "DownlightSec_Body",
+          "short": "Body",
+          "parent": "SM_Fit_Downlight_Security_A",
+          "role": "Surface-mounted LED downlight: white aluminium can, reflector rim; pivot at the centre of its top on the ceiling, hanging down (-z)",
+          "triangles": 672,
+          "slots": [
+            "Paint_White_Fitting"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_box_unity": {
+            "min": [
+              -0.12,
+              -0.04,
+              -0.12
+            ],
+            "max": [
+              0.12,
+              0.0,
+              0.12
+            ]
+          }
+        },
+        {
+          "name": "DownlightSec_Diffuser",
+          "short": "Diffuser",
+          "parent": "DownlightSec_Body",
+          "role": "Opal diffuser in the rim",
+          "triangles": 192,
+          "slots": [
+            "Emit_Warm"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            -0.034,
+            0.0
+          ],
+          "emitter": {
+            "slot": "Emit_Warm",
+            "state": "lit at night while the power is on (Practical Mains, night only); dark by day and with the power cut: cutting the power puts the showroom in the dark",
+            "practical": "Mains"
+          },
+          "core_box_unity": {
+            "min": [
+              -0.106,
+              -0.0352,
+              -0.106
+            ],
+            "max": [
+              0.106,
+              -0.034,
+              0.106
+            ]
+          }
+        }
+      ],
+      "empties": [],
+      "pivot": "root at the placement; see each part's pivot_unity_local (model frame, Unity axes)",
+      "placements": [
+        {
+          "instance": "Security Downlight Fitting",
+          "unity_position": [
+            5.0,
+            3.0,
+            3.4
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Night/Security Downlight Fitting",
+          "replaces": "the emitter's renderer"
+        }
+      ],
+      "states": {
+        "lit": {
+          "desc": "On",
+          "emit": {
+            "Diffuser": true
+          }
+        },
+        "off": {
+          "desc": "Off",
+          "emit": {
+            "Diffuser": false
+          }
+        }
+      },
+      "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_Downlight_Security_A.fbx",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 3,
+        "meshes": 2,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "printed_text": [],
+      "lods": [],
+      "lod_rule": "one LOD: largest side under 0.3 m (ART_BIBLE 7)",
+      "footprint": {
+        "builder": "LightingPass.BuildInteriorNight: 'Security Downlight Fitting' 0.24 x 0.04 x 0.24",
+        "unity_min": [
+          -0.12,
+          -0.04,
+          -0.12
+        ],
+        "unity_max": [
+          0.12,
+          0.0,
+          0.12
+        ],
+        "core_max_deviation_mm": 0.0,
+        "beyond_footprint_mm": 0.0,
+        "match": true
+      },
+      "integration": [
+        "Replaces 'Security Downlight Fitting' at (5.0, 3.0, 3.4) (exact fit): Practical Mains (night)."
+      ]
+    },
+    "SM_Fit_Batten_A": {
+      "role": "Back-of-house fluorescent batten: white steel channel with end caps, clip-on opal diffuser, flex to a round ceiling junction box at the feed end; long axis along Unity z",
+      "kind": "prop",
+      "triangles": 434,
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        0.07,
+        0.082,
+        1.3525
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.035,
+          -0.082,
+          -0.615
+        ],
+        "max": [
+          0.035,
+          0.0,
+          0.7375
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Plastic_White_Aged",
+        "Paint_White_Fitting",
+        "Emit_Cool"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "batten L x W",
+          "ref_m": [
+            1.227,
+            0.061
+          ],
+          "source": "T8 4 ft single batten listing: 1227 x 61 x 82 mm",
+          "measured": [
+            1.227,
+            0.061
+          ],
+          "measured_how": "mesh: Body core (L, W)",
+          "deviation_pct": [
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "overall depth",
+          "ref_m": 0.082,
+          "source": "same: 82 mm deep",
+          "measured": 0.082,
+          "measured_how": "mesh: Body + Diffuser",
+          "deviation_pct": [
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "diffuser L x W",
+          "ref_m": [
+            1.23,
+            0.07
+          ],
+          "source": "T8 4 ft diffuser listing: 1230 x 70 x 50 mm",
+          "measured": [
+            1.23,
+            0.07
+          ],
+          "measured_how": "mesh (L, W)",
+          "deviation_pct": [
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "builder": "LightingPass.BuildDayFittings: '<Day Light> Batten' emitter 0.12 x 0.06 x 1.2 under the ceiling",
+      "parts": [
+        {
+          "name": "Batten_Body",
+          "short": "Body",
+          "parent": "SM_Fit_Batten_A",
+          "role": "Channel and end caps; pivot at the centre of its top on the ceiling",
+          "triangles": 350,
+          "slots": [
+            "Plastic_White_Aged",
+            "Paint_White_Fitting"
+          ],
+          "open_edges": 32,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_box_unity": {
+            "min": [
+              -0.0305,
+              -0.043,
+              -0.6135
+            ],
+            "max": [
+              0.0305,
+              0.0,
+              0.6135
+            ]
+          }
+        },
+        {
+          "name": "Batten_Diffuser",
+          "short": "Diffuser",
+          "parent": "Batten_Body",
+          "role": "Opal prismatic diffuser",
+          "triangles": 84,
+          "slots": [
+            "Emit_Cool"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            -0.041,
+            0.0
+          ],
+          "emitter": {
+            "slot": "Emit_Cool",
+            "state": "lit by day while the power is on (Practical Mains, day only); dark at night and with the power cut",
+            "practical": "Mains"
+          },
+          "core_box_unity": {
+            "min": [
+              -0.035,
+              -0.082,
+              -0.615
+            ],
+            "max": [
+              0.035,
+              -0.029,
+              0.615
+            ]
+          }
+        }
+      ],
+      "empties": [],
+      "pivot": "root at the placement; see each part's pivot_unity_local (model frame, Unity axes)",
+      "placements": [
+        {
+          "instance": "Day Light Consultation Batten",
+          "unity_position": [
+            1.75,
+            3.0,
+            8.25
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Day/Day Light Consultation Batten",
+          "replaces": "the emitter's renderer"
+        },
+        {
+          "instance": "Day Light Corridor South Batten",
+          "unity_position": [
+            4.4,
+            3.0,
+            8.8
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Day/Day Light Corridor South Batten",
+          "replaces": "the emitter's renderer"
+        },
+        {
+          "instance": "Day Light Corridor North Batten",
+          "unity_position": [
+            4.4,
+            3.0,
+            12.2
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Day/Day Light Corridor North Batten",
+          "replaces": "the emitter's renderer"
+        },
+        {
+          "instance": "Day Light Office Batten",
+          "unity_position": [
+            1.75,
+            3.0,
+            10.75
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Day/Day Light Office Batten",
+          "replaces": "the emitter's renderer"
+        },
+        {
+          "instance": "Day Light Staff Room Batten",
+          "unity_position": [
+            2.4,
+            3.0,
+            13.0
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Day/Day Light Staff Room Batten",
+          "replaces": "the emitter's renderer"
+        },
+        {
+          "instance": "Day Light Workshop Batten",
+          "unity_position": [
+            7.65,
+            3.0,
+            8.25
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Day/Day Light Workshop Batten",
+          "replaces": "the emitter's renderer"
+        },
+        {
+          "instance": "Day Light Stairwell Batten",
+          "unity_position": [
+            6.0,
+            3.0,
+            13.3
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Day/Day Light Stairwell Batten",
+          "replaces": "the emitter's renderer"
+        }
+      ],
+      "states": {
+        "lit": {
+          "desc": "On",
+          "emit": {
+            "Diffuser": true
+          }
+        },
+        "off": {
+          "desc": "Off",
+          "emit": {
+            "Diffuser": false
+          }
+        }
+      },
+      "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_Batten_A.fbx",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 3,
+        "meshes": 2,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "open_edges": 32,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "printed_text": [],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_Batten_A_LOD1.fbx",
+          "triangles": 216,
+          "ratio_of_lod0": 0.498,
+          "parts": {
+            "Body": 174,
+            "Diffuser": 42
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_Batten_A_LOD2.fbx",
+          "triangles": 107,
+          "ratio_of_lod0": 0.247,
+          "parts": {
+            "Body": 87,
+            "Diffuser": 20
+          }
+        }
+      ],
+      "footprint": {
+        "builder": "LightingPass.BuildDayFittings: '<Day Light> Batten' emitter 0.12 x 0.06 x 1.2 under the ceiling",
+        "match": null,
+        "note": "no box the model is built in: real dimensions win, see decisions and integration"
+      },
+      "integration": [
+        "Replaces the seven '<Day Light> Batten' emitters at y 3.0 (long axis along z): Practical Mains (day) emitters = [Diffuser]. The junction box stands 0.7 m north of each centre on the ceiling."
+      ]
+    },
+    "SM_Fit_LEDProfile_Window_A": {
+      "role": "Surface aluminium LED profile under the window display pelmet: profile, opal diffuser, end caps, clips, feed cable into the pelmet; one per window (west and east)",
+      "kind": "prop",
+      "triangles": 292,
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        2.9672,
+        0.0097,
+        0.0194
+      ],
+      "bounds_unity": {
+        "min": [
+          -1.4922,
+          -0.0085,
+          -0.0097
+        ],
+        "max": [
+          1.475,
+          0.0012,
+          0.0097
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Aluminium_Cast",
+        "Plastic_Dark",
+        "Stainless_Brushed",
+        "Emit_Display"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "profile W x H",
+          "ref_m": [
+            0.017,
+            0.008
+          ],
+          "source": "surface LED profile class 17 x 8 mm (estimate)",
+          "measured": [
+            0.017,
+            0.008
+          ],
+          "measured_how": "mesh: profile and diffuser core (W, H)",
+          "deviation_pct": [
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "length",
+          "ref_m": 2.95,
+          "source": "LightingPass 'Display Strip' x0 + 0.1 .. x1 - 0.1 = 2.95 m",
+          "measured": 2.942,
+          "measured_how": "mesh (without the end caps)",
+          "deviation_pct": [
+            -0.27
+          ],
+          "within_3pct": true
+        }
+      ],
+      "builder": "LightingPass.BuildDayFittings: 'Display Strip West/East' 2.95 x 0.02 x 0.04 under the pelmet (y 1.95)",
+      "parts": [
+        {
+          "name": "LEDWindow_Body",
+          "short": "Body",
+          "parent": "SM_Fit_LEDProfile_Window_A",
+          "role": "Profile, end caps, clips, cable; pivot at the centre of its top on the pelmet",
+          "triangles": 280,
+          "slots": [
+            "Aluminium_Cast",
+            "Plastic_Dark",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_box_unity": {
+            "min": [
+              -1.471,
+              -0.007,
+              -0.0085
+            ],
+            "max": [
+              1.471,
+              0.0,
+              0.0085
+            ]
+          }
+        },
+        {
+          "name": "LEDWindow_Diffuser",
+          "short": "Diffuser",
+          "parent": "LEDWindow_Body",
+          "role": "Opal diffuser",
+          "triangles": 12,
+          "slots": [
+            "Emit_Display"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            -0.0065,
+            0.0
+          ],
+          "emitter": {
+            "slot": "Emit_Display",
+            "state": "lit by day while the power is on (Practical Mains, day only)",
+            "practical": "Mains"
+          },
+          "core_box_unity": {
+            "min": [
+              -1.471,
+              -0.008,
+              -0.007
+            ],
+            "max": [
+              1.471,
+              -0.0012,
+              0.007
+            ]
+          }
+        }
+      ],
+      "empties": [],
+      "pivot": "root at the placement; see each part's pivot_unity_local (model frame, Unity axes)",
+      "placements": [
+        {
+          "instance": "Display Strip West",
+          "unity_position": [
+            1.675,
+            1.95,
+            0.27
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Day/Display Strip West",
+          "replaces": "the emitter's renderer"
+        },
+        {
+          "instance": "Display Strip East",
+          "unity_position": [
+            8.325,
+            1.95,
+            0.27
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Day/Display Strip East",
+          "replaces": "the emitter's renderer"
+        }
+      ],
+      "states": {
+        "lit": {
+          "desc": "On",
+          "emit": {
+            "Diffuser": true
+          }
+        },
+        "off": {
+          "desc": "Off",
+          "emit": {
+            "Diffuser": false
+          }
+        }
+      },
+      "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_LEDProfile_Window_A.fbx",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 3,
+        "meshes": 2,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "printed_text": [],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_LEDProfile_Window_A_LOD1.fbx",
+          "triangles": 152,
+          "ratio_of_lod0": 0.521,
+          "parts": {
+            "Body": 140,
+            "Diffuser": 12
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_LEDProfile_Window_A_LOD2.fbx",
+          "triangles": 82,
+          "ratio_of_lod0": 0.281,
+          "parts": {
+            "Body": 70,
+            "Diffuser": 12
+          }
+        }
+      ],
+      "footprint": {
+        "builder": "LightingPass.BuildDayFittings: 'Display Strip West/East' 2.95 x 0.02 x 0.04 under the pelmet (y 1.95)",
+        "match": null,
+        "note": "no box the model is built in: real dimensions win, see decisions and integration"
+      },
+      "integration": [
+        "Replaces 'Display Strip West/East' at (1.675 / 8.325, 1.95, 0.27) on the pelmet underside."
+      ]
+    },
+    "SM_Fit_LEDStrip_Island_A": {
+      "role": "The island case's LED: the opal diffuser and end caps on the underside of batch 01's stainless profile under the south top rail of SM_Case_Island_A (that profile is a solid bar: the emitter goes under it)",
+      "kind": "prop",
+      "triangles": 100,
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        1.94,
+        0.002,
+        0.014
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.97,
+          -0.002,
+          -0.007
+        ],
+        "max": [
+          0.97,
+          0.0,
+          0.007
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Plastic_Dark",
+        "Emit_Display"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "length",
+          "ref_m": 1.94,
+          "source": "LightingPass 'Display Strip Island' x 4.03..5.97",
+          "measured": 1.94,
+          "measured_how": "mesh",
+          "deviation_pct": [
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "builder": "LightingPass 'Display Strip Island' (4.03, 1.255, 2.822)-(5.97, 1.27, 2.836): inside batch 01's profile",
+      "parts": [
+        {
+          "name": "LEDIsland_Body",
+          "short": "Body",
+          "parent": "SM_Fit_LEDStrip_Island_A",
+          "role": "End caps; pivot at the centre of the diffuser's top, on the profile's underside",
+          "triangles": 88,
+          "slots": [
+            "Plastic_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_box_unity": {
+            "min": [
+              -0.97,
+              -0.002,
+              -0.007
+            ],
+            "max": [
+              0.97,
+              0.0,
+              0.007
+            ]
+          }
+        },
+        {
+          "name": "LEDIsland_Diffuser",
+          "short": "Diffuser",
+          "parent": "LEDIsland_Body",
+          "role": "Opal diffuser strip",
+          "triangles": 12,
+          "slots": [
+            "Emit_Display"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "hidden_at_rest": false,
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emitter": {
+            "slot": "Emit_Display",
+            "state": "lit by day (Practical Mains, day only)",
+            "practical": "Mains"
+          },
+          "core_box_unity": {
+            "min": [
+              -0.966,
+              -0.0015,
+              -0.006
+            ],
+            "max": [
+              0.966,
+              0.0,
+              0.006
+            ]
+          }
+        }
+      ],
+      "empties": [],
+      "pivot": "root at the placement; see each part's pivot_unity_local (model frame, Unity axes)",
+      "placements": [
+        {
+          "instance": "Display Strip Island",
+          "unity_position": [
+            5.0,
+            1.255,
+            2.829
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Level/Lighting/Day/Display Strip Island",
+          "replaces": "the emitter's renderer (move it under the profile: integration)"
+        }
+      ],
+      "states": {
+        "lit": {
+          "desc": "On",
+          "emit": {
+            "Diffuser": true
+          }
+        },
+        "off": {
+          "desc": "Off",
+          "emit": {
+            "Diffuser": false
+          }
+        }
+      },
+      "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_LEDStrip_Island_A.fbx",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 3,
+        "meshes": 2,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "printed_text": [],
+      "lods": [],
+      "lod_rule": "one LOD: under 100 triangles, a decimated level would save nothing",
+      "footprint": {
+        "builder": "LightingPass 'Display Strip Island' (4.03, 1.255, 2.822)-(5.97, 1.27, 2.836): inside batch 01's profile",
+        "match": null,
+        "note": "no box the model is built in: real dimensions win, see decisions and integration"
+      },
+      "integration": [
+        "Replaces 'Display Strip Island': the emitter box lies inside batch 01's solid profile; this strip sits on the profile's underside (y 1.2535..1.255)."
+      ]
+    }
+  },
+  "views": {
+    "SM_Sec_AlarmPanel_A": {
+      "elevation": {
+        "file": "SM_Sec_AlarmPanel_A_elevation.png",
+        "scale_bar_m": 0.1,
+        "ortho_scale_m": 0.94,
+        "stats": {
+          "mean_log_luminance": 0.322,
+          "mean_luminance": 0.3321,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 4.3
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Sec_AlarmPanel_A_34.png",
+        "framing": {
+          "x": [
+            0.375,
+            0.641
+          ],
+          "y": [
+            -0.002,
+            0.999
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.4538,
+          "mean_luminance": 0.4619,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.1
+        }
+      },
+      "clay": {
+        "file": "SM_Sec_AlarmPanel_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.375,
+            0.641
+          ],
+          "y": [
+            -0.002,
+            0.999
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.6753,
+          "mean_luminance": 0.6855,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.4
+        }
+      },
+      "wire": {
+        "file": "SM_Sec_AlarmPanel_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.375,
+            0.641
+          ],
+          "y": [
+            -0.002,
+            0.999
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.7064,
+          "mean_luminance": 0.7186,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.2
+        }
+      },
+      "state_power_cut": {
+        "file": "SM_Sec_AlarmPanel_A_power_cut_34.png",
+        "framing": {
+          "x": [
+            0.38,
+            0.639
+          ],
+          "y": [
+            -0.008,
+            1.001
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.4516,
+          "mean_luminance": 0.4604,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.6
+        }
+      },
+      "state_open": {
+        "file": "SM_Sec_AlarmPanel_A_open_34.png",
+        "framing": {
+          "x": [
+            0.163,
+            0.639
+          ],
+          "y": [
+            -0.006,
+            1.001
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.3929,
+          "mean_luminance": 0.4496,
+          "clipped": 0.0,
+          "crushed": 0.0002,
+          "seconds": 4.0
+        }
+      },
+      "detail": {
+        "file": "SM_Sec_AlarmPanel_A_detail.png",
+        "state": "rest",
+        "distance_m": 0.45,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4881,
+          "mean_luminance": 0.4963,
+          "clipped": 0.0002,
+          "crushed": 0.0,
+          "seconds": 4.5
+        }
+      },
+      "detail_inside": {
+        "file": "SM_Sec_AlarmPanel_A_detail_inside.png",
+        "state": "open",
+        "distance_m": 0.62,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.2121,
+          "mean_luminance": 0.3763,
+          "clipped": 0.0,
+          "crushed": 0.0019,
+          "seconds": 4.2
+        }
+      }
+    },
+    "SM_Sec_FuseBox_A": {
+      "elevation": {
+        "file": "SM_Sec_FuseBox_A_elevation.png",
+        "scale_bar_m": 0.2,
+        "ortho_scale_m": 1.498,
+        "stats": {
+          "mean_log_luminance": 0.1688,
+          "mean_luminance": 0.2026,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.4
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Sec_FuseBox_A_34.png",
+        "framing": {
+          "x": [
+            0.37,
+            0.645
+          ],
+          "y": [
+            0.006,
+            0.991
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3661,
+          "mean_luminance": 0.3814,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.9
+        }
+      },
+      "clay": {
+        "file": "SM_Sec_FuseBox_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.37,
+            0.645
+          ],
+          "y": [
+            0.006,
+            0.991
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6027,
+          "mean_luminance": 0.6156,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 4.0
+        }
+      },
+      "wire": {
+        "file": "SM_Sec_FuseBox_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.37,
+            0.645
+          ],
+          "y": [
+            0.006,
+            0.991
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6427,
+          "mean_luminance": 0.6555,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.1
+        }
+      },
+      "state_open": {
+        "file": "SM_Sec_FuseBox_A_open_34.png",
+        "framing": {
+          "x": [
+            0.379,
+            0.641
+          ],
+          "y": [
+            -0.337,
+            0.993
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.3439,
+          "mean_luminance": 0.3799,
+          "clipped": 0.0,
+          "crushed": 0.0003,
+          "seconds": 4.4
+        }
+      },
+      "state_power_cut": {
+        "file": "SM_Sec_FuseBox_A_power_cut_34.png",
+        "framing": {
+          "x": [
+            0.379,
+            0.641
+          ],
+          "y": [
+            -0.337,
+            0.993
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.3437,
+          "mean_luminance": 0.3799,
+          "clipped": 0.0,
+          "crushed": 0.0003,
+          "seconds": 3.3
+        }
+      },
+      "detail": {
+        "file": "SM_Sec_FuseBox_A_detail.png",
+        "state": "power_cut",
+        "distance_m": 0.55,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.307,
+          "mean_luminance": 0.4016,
+          "clipped": 0.0,
+          "crushed": 0.0023,
+          "seconds": 5.3
+        }
+      },
+      "detail_door": {
+        "file": "SM_Sec_FuseBox_A_detail_door.png",
+        "state": "open",
+        "distance_m": 0.7,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.441,
+          "mean_luminance": 0.4926,
+          "clipped": 0.0,
+          "crushed": 0.0006,
+          "seconds": 5.2
+        }
+      }
+    },
+    "SM_Sec_Camera_A": {
+      "elevation": {
+        "file": "SM_Sec_Camera_A_elevation.png",
+        "scale_bar_m": 0.05,
+        "ortho_scale_m": 0.616,
+        "stats": {
+          "mean_log_luminance": 0.4167,
+          "mean_luminance": 0.4293,
+          "clipped": 0.0,
+          "crushed": 0.0002,
+          "seconds": 3.6
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Sec_Camera_A_34.png",
+        "framing": {
+          "x": [
+            0.341,
+            0.635
+          ],
+          "y": [
+            -0.028,
+            0.918
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.4851,
+          "mean_luminance": 0.5006,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 4.6
+        }
+      },
+      "clay": {
+        "file": "SM_Sec_Camera_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.341,
+            0.635
+          ],
+          "y": [
+            -0.028,
+            0.918
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.7205,
+          "mean_luminance": 0.7256,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.8
+        }
+      },
+      "wire": {
+        "file": "SM_Sec_Camera_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.341,
+            0.635
+          ],
+          "y": [
+            -0.028,
+            0.918
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.7431,
+          "mean_luminance": 0.7512,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.9
+        }
+      },
+      "state_installed": {
+        "file": "SM_Sec_Camera_A_installed_34.png",
+        "framing": {
+          "x": [
+            0.344,
+            0.649
+          ],
+          "y": [
+            -0.013,
+            0.918
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.4842,
+          "mean_luminance": 0.4997,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 5.0
+        }
+      },
+      "state_power_cut": {
+        "file": "SM_Sec_Camera_A_power_cut_34.png",
+        "framing": {
+          "x": [
+            0.334,
+            0.645
+          ],
+          "y": [
+            -0.023,
+            0.92
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.4862,
+          "mean_luminance": 0.5011,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 4.2
+        }
+      },
+      "state_pan_left": {
+        "file": "SM_Sec_Camera_A_pan_left_34.png",
+        "framing": {
+          "x": [
+            0.355,
+            0.554
+          ],
+          "y": [
+            0.015,
+            0.918
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4807,
+          "mean_luminance": 0.4956,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 4.2
+        }
+      },
+      "state_pan_right": {
+        "file": "SM_Sec_Camera_A_pan_right_34.png",
+        "framing": {
+          "x": [
+            0.345,
+            0.731
+          ],
+          "y": [
+            -0.018,
+            0.918
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.4848,
+          "mean_luminance": 0.4997,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 5.0
+        }
+      },
+      "detail": {
+        "file": "SM_Sec_Camera_A_detail.png",
+        "state": "rest",
+        "distance_m": 0.55,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4375,
+          "mean_luminance": 0.4813,
+          "clipped": 0.0001,
+          "crushed": 0.0002,
+          "seconds": 3.7
+        }
+      },
+      "detail_mount": {
+        "file": "SM_Sec_Camera_A_detail_mount.png",
+        "state": "rest",
+        "distance_m": 0.5,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4856,
+          "mean_luminance": 0.5081,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.3
+        }
+      }
+    },
+    "SM_Sec_GlassBreak_A": {
+      "elevation": {
+        "file": "SM_Sec_GlassBreak_A_elevation.png",
+        "scale_bar_m": 0.02,
+        "ortho_scale_m": 0.338,
+        "stats": {
+          "mean_log_luminance": 0.5282,
+          "mean_luminance": 0.53,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Sec_GlassBreak_A_34.png",
+        "framing": {
+          "x": [
+            0.422,
+            0.58
+          ],
+          "y": [
+            0.012,
+            1.03
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.5138,
+          "mean_luminance": 0.5178,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.9
+        }
+      },
+      "clay": {
+        "file": "SM_Sec_GlassBreak_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.422,
+            0.58
+          ],
+          "y": [
+            0.012,
+            1.03
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.7439,
+          "mean_luminance": 0.7471,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.9
+        }
+      },
+      "wire": {
+        "file": "SM_Sec_GlassBreak_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.422,
+            0.58
+          ],
+          "y": [
+            0.012,
+            1.03
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.7654,
+          "mean_luminance": 0.7706,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "state_tripped": {
+        "file": "SM_Sec_GlassBreak_A_tripped_34.png",
+        "framing": {
+          "x": [
+            0.422,
+            0.58
+          ],
+          "y": [
+            0.012,
+            1.03
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.514,
+          "mean_luminance": 0.5178,
+          "clipped": 0.0001,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "detail": {
+        "file": "SM_Sec_GlassBreak_A_detail.png",
+        "state": "rest",
+        "distance_m": 0.28,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.521,
+          "mean_luminance": 0.5291,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.9
+        }
+      }
+    },
+    "SM_Sec_PIR_A": {
+      "elevation": {
+        "file": "SM_Sec_PIR_A_elevation.png",
+        "scale_bar_m": 0.02,
+        "ortho_scale_m": 0.509,
+        "stats": {
+          "mean_log_luminance": 0.4807,
+          "mean_luminance": 0.4817,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Sec_PIR_A_34.png",
+        "framing": {
+          "x": [
+            0.416,
+            0.581
+          ],
+          "y": [
+            0.106,
+            1.02
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.5095,
+          "mean_luminance": 0.5115,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "clay": {
+        "file": "SM_Sec_PIR_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.416,
+            0.581
+          ],
+          "y": [
+            0.106,
+            1.02
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.7407,
+          "mean_luminance": 0.7436,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "wire": {
+        "file": "SM_Sec_PIR_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.416,
+            0.581
+          ],
+          "y": [
+            0.106,
+            1.02
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.7626,
+          "mean_luminance": 0.7684,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "state_walk_test": {
+        "file": "SM_Sec_PIR_A_walk_test_34.png",
+        "framing": {
+          "x": [
+            0.416,
+            0.581
+          ],
+          "y": [
+            0.106,
+            1.02
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.5095,
+          "mean_luminance": 0.5115,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "detail": {
+        "file": "SM_Sec_PIR_A_detail.png",
+        "state": "rest",
+        "distance_m": 0.4,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.5066,
+          "mean_luminance": 0.5119,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      }
+    },
+    "SM_Sec_BellBox_A": {
+      "elevation": {
+        "file": "SM_Sec_BellBox_A_elevation.png",
+        "scale_bar_m": 0.05,
+        "ortho_scale_m": 0.469,
+        "stats": {
+          "mean_log_luminance": 0.4888,
+          "mean_luminance": 0.4962,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Sec_BellBox_A_34.png",
+        "framing": {
+          "x": [
+            0.348,
+            0.669
+          ],
+          "y": [
+            0.007,
+            0.979
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4634,
+          "mean_luminance": 0.4811,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.2
+        }
+      },
+      "clay": {
+        "file": "SM_Sec_BellBox_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.348,
+            0.669
+          ],
+          "y": [
+            0.007,
+            0.979
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6579,
+          "mean_luminance": 0.6745,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "wire": {
+        "file": "SM_Sec_BellBox_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.348,
+            0.669
+          ],
+          "y": [
+            0.007,
+            0.979
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6768,
+          "mean_luminance": 0.7021,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "state_sounding": {
+        "file": "SM_Sec_BellBox_A_sounding_34.png",
+        "framing": {
+          "x": [
+            0.348,
+            0.669
+          ],
+          "y": [
+            0.007,
+            0.979
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4718,
+          "mean_luminance": 0.4858,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "detail": {
+        "file": "SM_Sec_BellBox_A_detail.png",
+        "state": "rest",
+        "distance_m": 0.55,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4251,
+          "mean_luminance": 0.4734,
+          "clipped": 0.0,
+          "crushed": 0.0009,
+          "seconds": 1.9
+        }
+      }
+    },
+    "SM_Sec_Contact_Window_A": {
+      "elevation": {
+        "file": "SM_Sec_Contact_Window_A_elevation.png",
+        "scale_bar_m": 0.02,
+        "ortho_scale_m": 0.425,
+        "stats": {
+          "mean_log_luminance": 0.506,
+          "mean_luminance": 0.5066,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Sec_Contact_Window_A_34.png",
+        "framing": {
+          "x": [
+            0.452,
+            0.547
+          ],
+          "y": [
+            0.064,
+            1.036
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.516,
+          "mean_luminance": 0.5172,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "clay": {
+        "file": "SM_Sec_Contact_Window_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.452,
+            0.547
+          ],
+          "y": [
+            0.064,
+            1.036
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.7522,
+          "mean_luminance": 0.7535,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.4
+        }
+      },
+      "wire": {
+        "file": "SM_Sec_Contact_Window_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.452,
+            0.547
+          ],
+          "y": [
+            0.064,
+            1.036
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.775,
+          "mean_luminance": 0.7775,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.4
+        }
+      },
+      "detail": {
+        "file": "SM_Sec_Contact_Window_A_detail.png",
+        "state": "rest",
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.512,
+          "mean_luminance": 0.5144,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      }
+    },
+    "SM_Sec_Contact_HeavyDuty_A": {
+      "elevation": {
+        "file": "SM_Sec_Contact_HeavyDuty_A_elevation.png",
+        "scale_bar_m": 0.05,
+        "ortho_scale_m": 0.356,
+        "stats": {
+          "mean_log_luminance": 0.5039,
+          "mean_luminance": 0.5118,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Sec_Contact_HeavyDuty_A_34.png",
+        "framing": {
+          "x": [
+            0.276,
+            0.713
+          ],
+          "y": [
+            -0.021,
+            0.864
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.4968,
+          "mean_luminance": 0.5072,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.9
+        }
+      },
+      "clay": {
+        "file": "SM_Sec_Contact_HeavyDuty_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.276,
+            0.713
+          ],
+          "y": [
+            -0.021,
+            0.864
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.7426,
+          "mean_luminance": 0.7461,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "wire": {
+        "file": "SM_Sec_Contact_HeavyDuty_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.276,
+            0.713
+          ],
+          "y": [
+            -0.021,
+            0.864
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.7653,
+          "mean_luminance": 0.7701,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "detail": {
+        "file": "SM_Sec_Contact_HeavyDuty_A_detail.png",
+        "state": "rest",
+        "distance_m": 0.4,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.2068,
+          "mean_luminance": 0.2948,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      }
+    },
+    "SM_Fit_ExitSign_A": {
+      "elevation": {
+        "file": "SM_Fit_ExitSign_A_elevation.png",
+        "scale_bar_m": 0.1,
+        "ortho_scale_m": 1.037,
+        "stats": {
+          "mean_log_luminance": 0.2768,
+          "mean_luminance": 0.2855,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.9
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Fit_ExitSign_A_34.png",
+        "framing": {
+          "x": [
+            0.378,
+            0.636
+          ],
+          "y": [
+            0.024,
+            0.993
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.447,
+          "mean_luminance": 0.4558,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "clay": {
+        "file": "SM_Fit_ExitSign_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.378,
+            0.636
+          ],
+          "y": [
+            0.024,
+            0.993
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6917,
+          "mean_luminance": 0.6989,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "wire": {
+        "file": "SM_Fit_ExitSign_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.378,
+            0.636
+          ],
+          "y": [
+            0.024,
+            0.993
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.7201,
+          "mean_luminance": 0.7305,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "state_unlit": {
+        "file": "SM_Fit_ExitSign_A_unlit_34.png",
+        "framing": {
+          "x": [
+            0.378,
+            0.636
+          ],
+          "y": [
+            0.024,
+            0.993
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4351,
+          "mean_luminance": 0.4485,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "detail": {
+        "file": "SM_Fit_ExitSign_A_detail.png",
+        "state": "rest",
+        "distance_m": 0.75,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4735,
+          "mean_luminance": 0.5049,
+          "clipped": 0.0,
+          "crushed": 0.0039,
+          "seconds": 2.2
+        }
+      }
+    },
+    "SM_Fit_Downlight_A": {
+      "elevation": {
+        "file": "SM_Fit_Downlight_A_elevation.png",
+        "scale_bar_m": 0.05,
+        "ortho_scale_m": 0.288,
+        "stats": {
+          "mean_log_luminance": 0.5541,
+          "mean_luminance": 0.5575,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Fit_Downlight_A_34.png",
+        "framing": {
+          "x": [
+            0.307,
+            0.722
+          ],
+          "y": [
+            0.034,
+            0.914
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4934,
+          "mean_luminance": 0.5046,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.1
+        }
+      },
+      "clay": {
+        "file": "SM_Fit_Downlight_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.307,
+            0.722
+          ],
+          "y": [
+            0.034,
+            0.914
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6676,
+          "mean_luminance": 0.6842,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.0
+        }
+      },
+      "wire": {
+        "file": "SM_Fit_Downlight_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.307,
+            0.722
+          ],
+          "y": [
+            0.034,
+            0.914
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6936,
+          "mean_luminance": 0.7121,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.9
+        }
+      },
+      "state_off": {
+        "file": "SM_Fit_Downlight_A_off_34.png",
+        "framing": {
+          "x": [
+            0.307,
+            0.722
+          ],
+          "y": [
+            0.034,
+            0.914
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4934,
+          "mean_luminance": 0.5046,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.1
+        }
+      },
+      "state_lit": {
+        "file": "SM_Fit_Downlight_A_lit_34.png",
+        "framing": {
+          "x": [
+            0.307,
+            0.722
+          ],
+          "y": [
+            0.034,
+            0.914
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.5187,
+          "mean_luminance": 0.5318,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.9
+        }
+      },
+      "detail": {
+        "file": "SM_Fit_Downlight_A_detail.png",
+        "state": "lit",
+        "distance_m": 0.5,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.5429,
+          "mean_luminance": 0.5585,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.1
+        }
+      }
+    },
+    "SM_Fit_Downlight_Security_A": {
+      "elevation": {
+        "file": "SM_Fit_Downlight_Security_A_elevation.png",
+        "scale_bar_m": 0.1,
+        "ortho_scale_m": 0.362,
+        "stats": {
+          "mean_log_luminance": 0.5376,
+          "mean_luminance": 0.5422,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Fit_Downlight_Security_A_34.png",
+        "framing": {
+          "x": [
+            0.314,
+            0.718
+          ],
+          "y": [
+            0.042,
+            0.913
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4892,
+          "mean_luminance": 0.4994,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.1
+        }
+      },
+      "clay": {
+        "file": "SM_Fit_Downlight_Security_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.314,
+            0.718
+          ],
+          "y": [
+            0.042,
+            0.913
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6652,
+          "mean_luminance": 0.6815,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.0
+        }
+      },
+      "wire": {
+        "file": "SM_Fit_Downlight_Security_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.314,
+            0.718
+          ],
+          "y": [
+            0.042,
+            0.913
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6924,
+          "mean_luminance": 0.7107,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.9
+        }
+      },
+      "state_off": {
+        "file": "SM_Fit_Downlight_Security_A_off_34.png",
+        "framing": {
+          "x": [
+            0.314,
+            0.718
+          ],
+          "y": [
+            0.042,
+            0.913
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4892,
+          "mean_luminance": 0.4994,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.0
+        }
+      },
+      "state_lit": {
+        "file": "SM_Fit_Downlight_Security_A_lit_34.png",
+        "framing": {
+          "x": [
+            0.314,
+            0.718
+          ],
+          "y": [
+            0.042,
+            0.913
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.5164,
+          "mean_luminance": 0.529,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "detail": {
+        "file": "SM_Fit_Downlight_Security_A_detail.png",
+        "state": "lit",
+        "distance_m": 0.6,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.5513,
+          "mean_luminance": 0.5683,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.1
+        }
+      }
+    },
+    "SM_Fit_Batten_A": {
+      "elevation": {
+        "file": "SM_Fit_Batten_A_elevation.png",
+        "scale_bar_m": 0.5,
+        "ortho_scale_m": 0.951,
+        "stats": {
+          "mean_log_luminance": 0.2434,
+          "mean_luminance": 0.2603,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Fit_Batten_A_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.785
+          ],
+          "y": [
+            0.33,
+            0.626
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4649,
+          "mean_luminance": 0.4805,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "clay": {
+        "file": "SM_Fit_Batten_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.785
+          ],
+          "y": [
+            0.33,
+            0.626
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.7099,
+          "mean_luminance": 0.7189,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.9
+        }
+      },
+      "wire": {
+        "file": "SM_Fit_Batten_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.785
+          ],
+          "y": [
+            0.33,
+            0.626
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.7395,
+          "mean_luminance": 0.7501,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "state_off": {
+        "file": "SM_Fit_Batten_A_off_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.785
+          ],
+          "y": [
+            0.33,
+            0.626
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4649,
+          "mean_luminance": 0.4805,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "state_lit": {
+        "file": "SM_Fit_Batten_A_lit_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.785
+          ],
+          "y": [
+            0.33,
+            0.626
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.471,
+          "mean_luminance": 0.4837,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "detail": {
+        "file": "SM_Fit_Batten_A_detail.png",
+        "state": "lit",
+        "distance_m": 0.5,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.5344,
+          "mean_luminance": 0.5556,
+          "clipped": 0.0,
+          "crushed": 0.0001,
+          "seconds": 2.0
+        }
+      }
+    },
+    "SM_Fit_LEDProfile_Window_A": {
+      "elevation": {
+        "file": "SM_Fit_LEDProfile_Window_A_elevation.png",
+        "scale_bar_m": 1.0,
+        "ortho_scale_m": 2.086,
+        "stats": {
+          "mean_log_luminance": 0.0786,
+          "mean_luminance": 0.0853,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Fit_LEDProfile_Window_A_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.778
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.2691,
+          "mean_luminance": 0.3428,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "clay": {
+        "file": "SM_Fit_LEDProfile_Window_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.778
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.5257,
+          "mean_luminance": 0.5804,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "wire": {
+        "file": "SM_Fit_LEDProfile_Window_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.778
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.5635,
+          "mean_luminance": 0.618,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "state_off": {
+        "file": "SM_Fit_LEDProfile_Window_A_off_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.778
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.2691,
+          "mean_luminance": 0.3428,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "state_lit": {
+        "file": "SM_Fit_LEDProfile_Window_A_lit_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.778
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.2693,
+          "mean_luminance": 0.3432,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "detail": {
+        "file": "SM_Fit_LEDProfile_Window_A_detail.png",
+        "state": "lit",
+        "distance_m": 0.25,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.5109,
+          "mean_luminance": 0.5204,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.9
+        }
+      }
+    },
+    "SM_Fit_LEDStrip_Island_A": {
+      "elevation": {
+        "file": "SM_Fit_LEDStrip_Island_A_elevation.png",
+        "scale_bar_m": 0.5,
+        "ortho_scale_m": 1.364,
+        "stats": {
+          "mean_log_luminance": 0.1195,
+          "mean_luminance": 0.1324,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Fit_LEDStrip_Island_A_34.png",
+        "framing": {
+          "x": [
+            0.29,
+            0.777
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4131,
+          "mean_luminance": 0.4366,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "clay": {
+        "file": "SM_Fit_LEDStrip_Island_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.29,
+            0.777
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6783,
+          "mean_luminance": 0.6888,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "wire": {
+        "file": "SM_Fit_LEDStrip_Island_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.29,
+            0.777
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.7163,
+          "mean_luminance": 0.7252,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "state_off": {
+        "file": "SM_Fit_LEDStrip_Island_A_off_34.png",
+        "framing": {
+          "x": [
+            0.29,
+            0.777
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4131,
+          "mean_luminance": 0.4366,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.9
+        }
+      },
+      "state_lit": {
+        "file": "SM_Fit_LEDStrip_Island_A_lit_34.png",
+        "framing": {
+          "x": [
+            0.29,
+            0.777
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4136,
+          "mean_luminance": 0.4371,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "detail": {
+        "file": "SM_Fit_LEDStrip_Island_A_detail.png",
+        "state": "lit",
+        "distance_m": 0.18,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.5194,
+          "mean_luminance": 0.5265,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.0
+        }
+      }
+    }
+  },
+  "decisions": [
+    "Real product dimensions win over the greybox boxes where they differ (alarm panel 320 x 398 x 121 against a 180 x 500 x 400 box, glass-break 50 x 70 x 25 against 120 x 120 x 20, bell box 197 x 325 x 55 against 400 x 350 x 100, exit box 390 x 192 x 60 against a 500 x 150 x 30 emitter): each model is centred on its box with its back on the same wall face; integration gives the new box. The fuse box (800 x 600 x 150) and the downlights (the builder's boxes) fit exactly.",
+    "Contacts sit where a reed works: the window and hatch contacts move from the wall and ceiling (80 and 200 mm from their moving leaves) to the reveal next to the casement and the top of the hatch opening under the lid, each with its magnet as its own part that rides on the leaf.",
+    "The front door contact is batch 02's SM_Door_Contact_A (the installer uses one product line), at the head stop like the secure doors (door-local 0.53, 2.0548, 0.0385): not rebuilt here, placed in the set and in integration.",
+    "Camera: a box camera in a cast housing on an auto-pan scanner, the kind of sweeping camera a shop of this age has. The head part's pivot is the game's head origin; the knuckle ball sits on it, so the game's pitch and yaw turn the head as a real tilt and pan would. The lens is 0.10 m ahead of and 0.08 m below the pivot: a Lens_Point empty marks it for the beam.",
+    "PIR heads are installed in four corners and are not on the panel at night (GDD 13.3 perimeter mode): placement proposal, LED dark; they read as part of a real system and as the M7 interior zones.",
+    "Every emitter the game switches is its own part with one slot (Practical swaps a renderer's sharedMaterial).",
+    "Aged classes: detectors, contacts, the bell box and conduit are yellowed ABS (Plastic_White_Aged); the batch 02 keypad and contacts stay Plastic_White (a later replacement: real installations mix them).",
+    "Wear rides in the batch 08 'Wear' vertex colour mask (R chips and scuffs, G polish, B dust), read by DryRun/Wear Lit: dust on everything that looks up, chips on the enclosure corners, polish at the lid screws, fuse box lock, the main switch and the door's opening edge, grime runs under the bell box louvres.",
+    "The old paint halo (Paint_Wall_Old) is a part of the exit sign only (BOH walls repainted round it); the panel and fuse box are on the basement's sealed concrete, which nobody repaints.",
+    "LODs keep the hierarchy (export_lods_nested): a door, lid, switch or camera head keeps its pivot and state at a distance; parts under 60 triangles (LEDs, lenses) are copied whole.",
+    "Fine print (under about 5 mm cap height) is ink bars, not glyphs: geometry lettering cost 150 to 600 triangles a line and would have broken the 3 k budget of the panel and the 8 k of the fuse box. The strings are in each model's printed_text for a texture in the Unity package; headings (INTRUDER ALARM, ALARM, DISTRIBUTION BOARD, CIRCUIT CHART, CCTV, 12V 17Ah, MAIN SWITCH) are real glyphs.",
+    "Review set only (nothing exported): level_l1's grey prop blocks for the fuse box and the alarm panel are removed (these models replace them); the light keys are level_l1's as batches 01 and 02 used them, unchanged (its night fills are point lights 0.6 m under the ceiling: they paint ceiling hot spots the game's probes do not show); the roof hatch opening is cut into the staff room ceiling and a context lid, ladder and basement casement are added. The player's torch in the *_torch views is an assumption (GDD 12 question 2), as in batch 08."
+  ],
+  "integration": [
+    "Import every SM_Sec_* and SM_Fit_* FBX nested (root plus parts, as batch 08's ArtImport); map the slots through a new MaterialLibrary table: the Batch04 classes of ART_PIPELINE 3 on DryRun/Wear Lit (they carry the Wear mask), the Emit_* classes on LightingPass's Fittings materials as listed.",
+    "Practical: point each emitter part's MeshRenderer at the practical that drove the stand-in (emitters = [part]); onMaterial = the lit Fittings material, offMaterial = an unlit material of the class's albedo (opal for diffusers): Fittings.dark (#292929) reads as a black diffuser by day.",
+    "No colliders on any model; the builder boxes keep theirs (a stand-in that moves to the model's new box keeps its collider size: see each model's integration line)."
+  ],
+  "materials_added": {
+    "Paint_Enclosure_Grey": {
+      "albedo": "#CBD0CC",
+      "metallic": 0.0,
+      "smoothness": 0.42,
+      "luma_srgb": 206.6,
+      "albedo_rule_40_235": true,
+      "unity": "M_Paint_Enclosure_Grey (new: RAL 7035 powder-coated steel and painted cast aluminium enclosures: alarm panel, fuse box, camera housing; wear mask: chips to bare steel)"
+    },
+    "Plastic_White_Aged": {
+      "albedo": "#D8D2BE",
+      "metallic": 0.0,
+      "smoothness": 0.4,
+      "luma_srgb": 209.8,
+      "albedo_rule_40_235": true,
+      "unity": "M_Plastic_White_Aged (new: ABS and polycarbonate of detectors, contacts, bell box and conduit after 15 years of UV and heat, yellowed from Plastic_White #E2E2DC)"
+    },
+    "Paint_White_Fitting": {
+      "albedo": "#E3E2DC",
+      "metallic": 0.0,
+      "smoothness": 0.55,
+      "luma_srgb": 225.8,
+      "albedo_rule_40_235": true,
+      "unity": "M_Paint_White_Fitting (new: white powder-coated steel and aluminium of luminaires: batten, exit box, downlights)"
+    },
+    "Paint_Wall_Old": {
+      "albedo": "#BDB5A4",
+      "metallic": 0.0,
+      "smoothness": 0.25,
+      "luma_srgb": 181.5,
+      "albedo_rule_40_235": true,
+      "unity": "M_Paint_Wall_Old (new: the older, yellower wall paint left round a fitting when the wall was repainted without taking it down; a 1 mm halo part, no wear)"
+    },
+    "Paper_Label": {
+      "albedo": "#E6E2D2",
+      "metallic": 0.0,
+      "smoothness": 0.15,
+      "luma_srgb": 225.7,
+      "albedo_rule_40_235": true,
+      "unity": "M_Paper (existing LevelKit key Paper, aged: circuit chart, breaker labels, installer label; not a wear material)"
+    },
+    "Sign_Yellow": {
+      "albedo": "#E8A90E",
+      "metallic": 0.0,
+      "smoothness": 0.5,
+      "luma_srgb": 171.2,
+      "albedo_rule_40_235": true,
+      "unity": "M_Sign_Yellow (new variant: Plastic tint, ISO 7010 warning yellow, the electrical hazard triangle; sibling of Sign_Blue)"
+    },
+    "Emit_Warm": {
+      "albedo": "#E6E3DA",
+      "metallic": 0.0,
+      "smoothness": 0.5,
+      "luma_srgb": 227.0,
+      "albedo_rule_40_235": true,
+      "unity": "LightingPass Fittings.warm (Fitting Warm #FFF1DC x4) lit / an opal off material (see integration)",
+      "lit": {
+        "colour": "#FFF1DC",
+        "strength": 4.0
+      }
+    },
+    "Emit_Cool": {
+      "albedo": "#E6E6E2",
+      "metallic": 0.0,
+      "smoothness": 0.5,
+      "luma_srgb": 229.7,
+      "albedo_rule_40_235": true,
+      "unity": "LightingPass Fittings.cool (Fitting Batten #F4F7FF x3) lit / an opal off material",
+      "lit": {
+        "colour": "#F4F7FF",
+        "strength": 3.0
+      }
+    },
+    "Emit_Display": {
+      "albedo": "#E6E4DC",
+      "metallic": 0.0,
+      "smoothness": 0.5,
+      "luma_srgb": 227.8,
+      "albedo_rule_40_235": true,
+      "unity": "LightingPass Fittings.display (Fitting Display #FFF6E8 x3) lit / an opal off material",
+      "lit": {
+        "colour": "#FFF6E8",
+        "strength": 3.0
+      }
+    },
+    "Emit_ExitGreen": {
+      "albedo": "#3A9A62",
+      "metallic": 0.0,
+      "smoothness": 0.6,
+      "luma_srgb": 129.5,
+      "albedo_rule_40_235": true,
+      "unity": "LightingPass Fittings.green (Exit Green #3DDC84 x4), always lit (battery-backed)",
+      "lit": {
+        "colour": "#3DDC84",
+        "strength": 4.0
+      }
+    },
+    "Emit_ExitWhite": {
+      "albedo": "#E8E8E2",
+      "metallic": 0.0,
+      "smoothness": 0.6,
+      "luma_srgb": 231.6,
+      "albedo_rule_40_235": true,
+      "unity": "M_Exit_White (new: the white ISO 7010 pictogram of the exit legend, lit #F4FFF8 x4 with the green)",
+      "lit": {
+        "colour": "#F4FFF8",
+        "strength": 4.0
+      }
+    },
+    "Emit_Red": {
+      "albedo": "#5A1F1C",
+      "metallic": 0.0,
+      "smoothness": 0.7,
+      "luma_srgb": 43.3,
+      "albedo_rule_40_235": true,
+      "unity": "LightingPass Fittings.red (standby-red #FF3B2F) lit / Fittings.dark off: panel, camera and detector LEDs",
+      "lit": {
+        "colour": "#FF3B2F",
+        "strength": 6.0
+      }
+    },
+    "Emit_Orange": {
+      "albedo": "#C46A1C",
+      "metallic": 0.0,
+      "smoothness": 0.65,
+      "luma_srgb": 119.5,
+      "albedo_rule_40_235": true,
+      "unity": "LightingPass Fittings.orange (Strobe Orange #FF6A00 x6) lit / an amber lens off material: bell box strobe",
+      "lit": {
+        "colour": "#FF6A00",
+        "strength": 6.0
+      }
+    }
+  },
+  "exposure_fixed": {
+    "day": 1.42,
+    "night": 3.42
+  },
+  "review_emission_scale": {
+    "value": {
+      "studio": 0.15,
+      "day": 0.15,
+      "night": 0.05
+    },
+    "gain": {
+      "Emit_Red": 3.0,
+      "Emit_Orange": 2.0
+    },
+    "note": "the renders show emitters at this fraction of the Unity HDR strength (materials_added lit.strength); at full strength under the fixed review exposure they clip to white"
+  },
+  "sets": {
+    "set_shopfront_scout_day": {
+      "file": "set_shopfront_scout_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        6.2,
+        1.65,
+        -3.4
+      ],
+      "target_unity": [
+        7.4,
+        2.0,
+        0.0
+      ],
+      "exposure_stops": 1.42,
+      "band_5_1": [
+        0.2,
+        0.28
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.2469,
+        "mean_luminance": 0.2942,
+        "clipped": 0.0001,
+        "crushed": 0.0,
+        "seconds": 2.2
+      }
+    },
+    "set_shopfront_scout_night": {
+      "file": "set_shopfront_scout_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        6.2,
+        1.65,
+        -3.4
+      ],
+      "target_unity": [
+        7.4,
+        2.0,
+        0.0
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.05,
+        0.09
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0666,
+        "mean_luminance": 0.1926,
+        "clipped": 0.0002,
+        "crushed": 0.0366,
+        "seconds": 1.9
+      }
+    },
+    "set_shopfront_alarm_night": {
+      "file": "set_shopfront_alarm_night.png",
+      "key": "night",
+      "flags": [
+        "alarm"
+      ],
+      "player_torch": false,
+      "camera_unity": [
+        6.2,
+        1.65,
+        -3.4
+      ],
+      "target_unity": [
+        7.4,
+        2.0,
+        0.0
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.05,
+        0.09
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.1129,
+        "mean_luminance": 0.24,
+        "clipped": 0.0241,
+        "crushed": 0.0183,
+        "seconds": 2.1
+      }
+    },
+    "set_bellbox_scout_day": {
+      "file": "set_bellbox_scout_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.7,
+        1.65,
+        -2.4
+      ],
+      "target_unity": [
+        8.5,
+        2.7,
+        -0.1
+      ],
+      "exposure_stops": 1.42,
+      "band_5_1": [
+        0.2,
+        0.28
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.2946,
+        "mean_luminance": 0.3651,
+        "clipped": 0.0003,
+        "crushed": 0.0,
+        "seconds": 2.1
+      }
+    },
+    "set_bellbox_scout_night": {
+      "file": "set_bellbox_scout_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.7,
+        1.65,
+        -2.4
+      ],
+      "target_unity": [
+        8.5,
+        2.7,
+        -0.1
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.05,
+        0.09
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.0257,
+        "mean_luminance": 0.0688,
+        "clipped": 0.0,
+        "crushed": 0.1134,
+        "seconds": 2.1
+      }
+    },
+    "set_window_glassbreak_day": {
+      "file": "set_window_glassbreak_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        1.7,
+        1.65,
+        -1.3
+      ],
+      "target_unity": [
+        0.96,
+        1.62,
+        0.85
+      ],
+      "exposure_stops": 1.42,
+      "band_5_1": [
+        0.2,
+        0.28
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.2062,
+        "mean_luminance": 0.2552,
+        "clipped": 0.001,
+        "crushed": 0.0021,
+        "seconds": 2.7
+      }
+    },
+    "set_window_glassbreak_tripped_night": {
+      "file": "set_window_glassbreak_tripped_night.png",
+      "key": "night",
+      "flags": [
+        "tripped",
+        "alarm"
+      ],
+      "player_torch": false,
+      "camera_unity": [
+        1.05,
+        1.76,
+        -0.35
+      ],
+      "target_unity": [
+        0.96,
+        1.76,
+        0.85
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.05,
+        0.09
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.0093,
+        "mean_luminance": 0.0474,
+        "clipped": 0.0,
+        "crushed": 0.3059,
+        "seconds": 2.8
+      }
+    },
+    "set_showroom_camera_day": {
+      "file": "set_showroom_camera_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.4,
+        1.65,
+        4.3
+      ],
+      "target_unity": [
+        9.45,
+        2.55,
+        6.45
+      ],
+      "exposure_stops": 1.42,
+      "band_5_1": [
+        0.16,
+        0.24
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.35,
+        "mean_luminance": 0.3651,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 3.6
+      }
+    },
+    "set_showroom_camera_night": {
+      "file": "set_showroom_camera_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.4,
+        1.65,
+        4.3
+      ],
+      "target_unity": [
+        9.45,
+        2.55,
+        6.45
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.04,
+        0.08
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.1617,
+        "mean_luminance": 0.176,
+        "clipped": 0.0,
+        "crushed": 0.0002,
+        "seconds": 3.3
+      }
+    },
+    "set_showroom_ceiling_day": {
+      "file": "set_showroom_ceiling_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        1.6,
+        1.65,
+        1.2
+      ],
+      "target_unity": [
+        5.5,
+        2.75,
+        4.2
+      ],
+      "exposure_stops": 1.42,
+      "band_5_1": [
+        0.16,
+        0.24
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.355,
+        "mean_luminance": 0.4424,
+        "clipped": 0.0001,
+        "crushed": 0.0004,
+        "seconds": 3.6
+      }
+    },
+    "set_showroom_ceiling_night": {
+      "file": "set_showroom_ceiling_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        1.6,
+        1.65,
+        1.2
+      ],
+      "target_unity": [
+        5.5,
+        2.75,
+        4.2
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.04,
+        0.08
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.1167,
+        "mean_luminance": 0.1832,
+        "clipped": 0.0002,
+        "crushed": 0.0036,
+        "seconds": 3.1
+      }
+    },
+    "set_security_downlight_day": {
+      "file": "set_security_downlight_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        3.3,
+        1.65,
+        1.9
+      ],
+      "target_unity": [
+        5.0,
+        2.85,
+        3.4
+      ],
+      "exposure_stops": 1.42,
+      "band_5_1": [
+        0.16,
+        0.24
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.497,
+        "mean_luminance": 0.5422,
+        "clipped": 0.0002,
+        "crushed": 0.0,
+        "seconds": 3.7
+      }
+    },
+    "set_security_downlight_night": {
+      "file": "set_security_downlight_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        3.3,
+        1.65,
+        1.9
+      ],
+      "target_unity": [
+        5.0,
+        2.85,
+        3.4
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.04,
+        0.08
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.2725,
+        "mean_luminance": 0.3471,
+        "clipped": 0.0008,
+        "crushed": 0.0009,
+        "seconds": 3.3
+      }
+    },
+    "set_showroom_powercut_night": {
+      "file": "set_showroom_powercut_night.png",
+      "key": "night",
+      "flags": [
+        "powercut"
+      ],
+      "player_torch": false,
+      "camera_unity": [
+        3.3,
+        1.65,
+        1.9
+      ],
+      "target_unity": [
+        5.0,
+        2.85,
+        3.4
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.04,
+        0.08
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.2655,
+        "mean_luminance": 0.3413,
+        "clipped": 0.0006,
+        "crushed": 0.001,
+        "seconds": 2.9
+      }
+    },
+    "set_window_profile_day": {
+      "file": "set_window_profile_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        2.1,
+        1.65,
+        -0.45
+      ],
+      "target_unity": [
+        1.8,
+        1.94,
+        0.27
+      ],
+      "exposure_stops": 1.42,
+      "band_5_1": [
+        0.2,
+        0.28
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.3228,
+        "mean_luminance": 0.407,
+        "clipped": 0.0059,
+        "crushed": 0.0,
+        "seconds": 3.1
+      }
+    },
+    "set_window_profile_night": {
+      "file": "set_window_profile_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        2.1,
+        1.65,
+        -0.45
+      ],
+      "target_unity": [
+        1.8,
+        1.94,
+        0.27
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.05,
+        0.09
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.0053,
+        "mean_luminance": 0.0237,
+        "clipped": 0.0,
+        "crushed": 0.3122,
+        "seconds": 2.8
+      }
+    },
+    "set_island_strip_day": {
+      "file": "set_island_strip_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        5.0,
+        1.65,
+        1.75
+      ],
+      "target_unity": [
+        5.0,
+        1.22,
+        2.85
+      ],
+      "exposure_stops": 1.42,
+      "band_5_1": [
+        0.16,
+        0.24
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.3013,
+        "mean_luminance": 0.4009,
+        "clipped": 0.001,
+        "crushed": 0.0,
+        "seconds": 3.8
+      }
+    },
+    "set_island_strip_night": {
+      "file": "set_island_strip_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        5.0,
+        1.65,
+        1.75
+      ],
+      "target_unity": [
+        5.0,
+        1.22,
+        2.85
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.04,
+        0.08
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0722,
+        "mean_luminance": 0.1301,
+        "clipped": 0.0,
+        "crushed": 0.001,
+        "seconds": 3.2
+      }
+    },
+    "set_front_door_inside_day": {
+      "file": "set_front_door_inside_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        5.4,
+        1.65,
+        2.6
+      ],
+      "target_unity": [
+        5.0,
+        2.2,
+        0.1
+      ],
+      "exposure_stops": 1.42,
+      "band_5_1": [
+        0.16,
+        0.24
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.244,
+        "mean_luminance": 0.3485,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 3.2
+      }
+    },
+    "set_front_door_inside_night": {
+      "file": "set_front_door_inside_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        5.4,
+        1.65,
+        2.6
+      ],
+      "target_unity": [
+        5.0,
+        2.2,
+        0.1
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.04,
+        0.08
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.1039,
+        "mean_luminance": 0.1956,
+        "clipped": 0.0003,
+        "crushed": 0.0002,
+        "seconds": 2.8
+      }
+    },
+    "set_corridor_north_day": {
+      "file": "set_corridor_north_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        4.45,
+        1.65,
+        8.0
+      ],
+      "target_unity": [
+        4.6,
+        2.05,
+        13.9
+      ],
+      "exposure_stops": 1.42,
+      "band_5_1": [
+        0.12,
+        0.2
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.1293,
+        "mean_luminance": 0.2357,
+        "clipped": 0.0,
+        "crushed": 0.0145,
+        "seconds": 3.5
+      }
+    },
+    "set_corridor_north_night": {
+      "file": "set_corridor_north_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        4.45,
+        1.65,
+        8.0
+      ],
+      "target_unity": [
+        4.6,
+        2.05,
+        13.9
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.0682,
+        "mean_luminance": 0.1723,
+        "clipped": 0.0,
+        "crushed": 0.0766,
+        "seconds": 2.8
+      }
+    },
+    "set_corridor_pir_day": {
+      "file": "set_corridor_pir_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        4.1,
+        1.65,
+        11.6
+      ],
+      "target_unity": [
+        5.1,
+        2.15,
+        7.1
+      ],
+      "exposure_stops": 1.42,
+      "band_5_1": [
+        0.12,
+        0.2
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.0953,
+        "mean_luminance": 0.156,
+        "clipped": 0.0,
+        "crushed": 0.0204,
+        "seconds": 6.6
+      }
+    },
+    "set_corridor_pir_night": {
+      "file": "set_corridor_pir_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        4.1,
+        1.65,
+        11.6
+      ],
+      "target_unity": [
+        5.1,
+        2.15,
+        7.1
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.1499,
+        "mean_luminance": 0.2635,
+        "clipped": 0.0,
+        "crushed": 0.0088,
+        "seconds": 5.3
+      }
+    },
+    "set_utility_panel_day": {
+      "file": "set_utility_panel_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.5,
+        -0.95,
+        10.1
+      ],
+      "target_unity": [
+        9.9,
+        -1.25,
+        11.8
+      ],
+      "exposure_stops": 1.42,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.0115,
+        "mean_luminance": 0.0351,
+        "clipped": 0.0,
+        "crushed": 0.0118,
+        "seconds": 5.5
+      }
+    },
+    "set_utility_panel_night": {
+      "file": "set_utility_panel_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.5,
+        -0.95,
+        10.1
+      ],
+      "target_unity": [
+        9.9,
+        -1.25,
+        11.8
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0435,
+        "mean_luminance": 0.0646,
+        "clipped": 0.0,
+        "crushed": 0.0045,
+        "seconds": 5.7
+      }
+    },
+    "set_utility_torch_night": {
+      "file": "set_utility_torch_night.png",
+      "key": "night",
+      "flags": [
+        "open"
+      ],
+      "player_torch": true,
+      "camera_unity": [
+        8.75,
+        -0.95,
+        11.75
+      ],
+      "target_unity": [
+        9.9,
+        -1.15,
+        11.4
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.0808,
+        "mean_luminance": 0.1365,
+        "clipped": 0.0,
+        "crushed": 0.0002,
+        "seconds": 6.2
+      }
+    },
+    "set_utility_powercut_torch_night": {
+      "file": "set_utility_powercut_torch_night.png",
+      "key": "night",
+      "flags": [
+        "powercut",
+        "open"
+      ],
+      "player_torch": true,
+      "camera_unity": [
+        8.75,
+        -0.95,
+        11.75
+      ],
+      "target_unity": [
+        9.9,
+        -1.15,
+        11.4
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.0806,
+        "mean_luminance": 0.1361,
+        "clipped": 0.0,
+        "crushed": 0.0002,
+        "seconds": 4.6
+      }
+    },
+    "set_staffroom_hatch_day": {
+      "file": "set_staffroom_hatch_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        1.9,
+        1.65,
+        12.35
+      ],
+      "target_unity": [
+        1.15,
+        3.05,
+        13.05
+      ],
+      "exposure_stops": 1.42,
+      "band_5_1": [
+        0.12,
+        0.2
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.1585,
+        "mean_luminance": 0.2289,
+        "clipped": 0.0,
+        "crushed": 0.0003,
+        "seconds": 6.3
+      }
+    },
+    "set_staffroom_hatch_night": {
+      "file": "set_staffroom_hatch_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        1.9,
+        1.65,
+        12.35
+      ],
+      "target_unity": [
+        1.15,
+        3.05,
+        13.05
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.1351,
+        "mean_luminance": 0.1637,
+        "clipped": 0.0,
+        "crushed": 0.0001,
+        "seconds": 5.2
+      }
+    },
+    "set_basement_window_day": {
+      "file": "set_basement_window_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.8,
+        -0.95,
+        12.6
+      ],
+      "target_unity": [
+        8.8,
+        -0.85,
+        13.95
+      ],
+      "exposure_stops": 1.42,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.0119,
+        "mean_luminance": 0.0502,
+        "clipped": 0.0,
+        "crushed": 0.0003,
+        "seconds": 5.8
+      }
+    },
+    "set_basement_window_night": {
+      "file": "set_basement_window_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.8,
+        -0.95,
+        12.6
+      ],
+      "target_unity": [
+        8.8,
+        -0.85,
+        13.95
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0355,
+        "mean_luminance": 0.0402,
+        "clipped": 0.0,
+        "crushed": 0.0123,
+        "seconds": 4.8
+      }
+    },
+    "set_basement_window_torch_night": {
+      "file": "set_basement_window_torch_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": true,
+      "camera_unity": [
+        8.2,
+        -0.95,
+        13.0
+      ],
+      "target_unity": [
+        8.84,
+        -0.75,
+        13.96
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0293,
+        "mean_luminance": 0.0454,
+        "clipped": 0.0,
+        "crushed": 0.0486,
+        "seconds": 5.4
+      }
+    },
+    "set_staffroom_hatch_torch_night": {
+      "file": "set_staffroom_hatch_torch_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": true,
+      "camera_unity": [
+        0.85,
+        1.65,
+        12.55
+      ],
+      "target_unity": [
+        1.24,
+        3.15,
+        13.05
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.096,
+        "mean_luminance": 0.1365,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 5.4
+      }
+    },
+    "set_strongroom_camera_day": {
+      "file": "set_strongroom_camera_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.3,
+        1.65,
+        11.9
+      ],
+      "target_unity": [
+        9.4,
+        2.45,
+        13.4
+      ],
+      "exposure_stops": 1.42,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.058,
+        "mean_luminance": 0.1005,
+        "clipped": 0.0,
+        "crushed": 0.0474,
+        "seconds": 7.2
+      }
+    },
+    "set_strongroom_camera_night": {
+      "file": "set_strongroom_camera_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.3,
+        1.65,
+        11.9
+      ],
+      "target_unity": [
+        9.4,
+        2.45,
+        13.4
+      ],
+      "exposure_stops": 3.42,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.105,
+        "mean_luminance": 0.154,
+        "clipped": 0.0,
+        "crushed": 0.0088,
+        "seconds": 6.7
+      }
+    },
+    "set_stockroom_pir_day": {
+      "file": "set_stockroom_pir_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.3,
+        1.65,
+        9.8
+      ],
+      "target_unity": [
+        9.85,
+        2.25,
+        11.35
+      ],
+      "exposure_stops": 1.42,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0368,
+        "mean_luminance": 0.0853,
+        "clipped": 0.0,
+        "crushed": 0.0694,
+        "seconds": 6.7
+      }
+    }
+  },
+  "contact_sheet": {
+    "file": "contact_sheet.png",
+    "stats": {
+      "mean_log_luminance": 0.3986,
+      "mean_luminance": 0.413,
+      "clipped": 0.0,
+      "crushed": 0.0,
+      "seconds": 2.4
+    },
+    "ortho_scale_m": 2.431,
+    "note": "one orthographic scale for every model; emitters lit; camera head turned 30 degrees"
+  }
+}

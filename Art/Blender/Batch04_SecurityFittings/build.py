@@ -687,19 +687,6 @@ def remove_prop_blocks(obj, names):
     bm.free()
 
 
-def lower_fills(*colls):
-    """Review set only: level_l1 hangs the night room fills (stand-ins for baked probe light) 0.6 to 0.7 m under the
-    ceiling, where a point light paints a hot spot on the ceiling that the game's probes never show; here they hang
-    at 1.2 m and soften, so a fitting's own light reads."""
-    for c in colls:
-        for o in c.objects:
-            if o.type == "LIGHT" and o.name.startswith("Fill ") and not o.name.startswith("Fill Alley") \
-                    and o.data.type == "POINT":
-                floor = L1.BASEMENT if o.location.z < 0 else L1.GROUND
-                o.location.z = floor + 1.2
-                o.data.shadow_soft_size = 1.5
-
-
 REMOVE_STANDINS = ("Day Spot Fitting", "Display Strip ", "Security Downlight Fitting", "Exit Sign Front", "Exit Sign Back",
                    "Exit Sign Stair", "Batten ")
 
@@ -721,7 +708,6 @@ def build_set(scene, rigs, materials, log):
                 bpy.data.objects.remove(o, do_unlink=True)
                 removed += 1
     log(f"  set: {removed} stand-in emitters of the keys replaced by this batch's models")
-    lower_fills(day, night)
     inst = {}
     for r_ in rigs:
         for pl in r_.placements:
@@ -895,8 +881,9 @@ DECISIONS = [
     "model's printed_text for a texture in the Unity package; headings (INTRUDER ALARM, ALARM, DISTRIBUTION BOARD, "
     "CIRCUIT CHART, CCTV, 12V 17Ah, MAIN SWITCH) are real glyphs.",
     "Review set only (nothing exported): level_l1's grey prop blocks for the fuse box and the alarm panel are removed "
-    "(these models replace them); the night room fills hang at 1.2 m instead of 0.6 m under the ceiling (a point light "
-    "there paints a ceiling hot spot the game's baked probes do not show); the roof hatch opening is cut into the staff "
+    "(these models replace them); the light keys are level_l1's as batches 01 and 02 used them, unchanged "
+    "(its night fills are point lights 0.6 m under the ceiling: they paint ceiling hot spots the game's probes do not "
+    "show); the roof hatch opening is cut into the staff "
     "room ceiling and a context lid, ladder and basement casement are added. The player's torch in the *_torch views "
     "is an assumption (GDD 12 question 2), as in batch 08.",
 ]
