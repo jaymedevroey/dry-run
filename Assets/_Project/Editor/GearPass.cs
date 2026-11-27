@@ -73,6 +73,8 @@ namespace DryRun.EditorTools
         {
             ("SM_Tool_Drill_Mag_A", true), ("SM_Tool_Drill_Bits_A", false), ("SM_Tool_GlassCutter_A", true),
             ("SM_Gear_Bag_Open", false), ("SM_Gear_Bag_Full", false),
+            // The held view (HeldGearView) poses the lock pick and the crowbar in first person: LOD0 only, like the moving tools.
+            ("SM_Tool_LockPick_Set", true), ("SM_Tool_Crowbar_A", true),
         };
 
         static void Kit(Transform level, List<string> problems, List<string> report)
@@ -120,6 +122,9 @@ namespace DryRun.EditorTools
             kit.cutter = prefabs[2];
             kit.bagOpen = prefabs[3];
             kit.bagFull = prefabs[4];
+            kit.lockPick = prefabs[5];
+            kit.crowbar = prefabs[6];
+            if (kit.lockPick == null || kit.crowbar == null) problems.Add("Gear kit: a held tool model is missing; the held view will not show it");
             if (!kit.Complete) problems.Add("Gear kit: a model is missing; the presenter will show nothing");
         }
 

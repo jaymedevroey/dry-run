@@ -34,6 +34,8 @@ namespace DryRun.Player
         public float Yaw { get; private set; }
         public float Pitch { get; private set; }
         public Vector3 EyePosition => cameraPivot.position;
+        // How far through the current footstep the player is, 0..1 (the stride Footsteps measures); read by the held view.
+        public float StridePhase => Mathf.Clamp01(stride / 1.6f);
 
         CharacterController controller;
         Inventory inventory;
