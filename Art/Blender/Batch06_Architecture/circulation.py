@@ -350,12 +350,13 @@ def hatch():
     hc = _h(1.16, ly1, 13.05)
     hl = asm.part("Outside_Lever", parent=lid, loc=Vector(hc) - Vector(lid_piv), kind="hero",
                   motion=dict(kind="rotate", axis=(0, 0, 1), range=(0, 90), unit="deg"),
-                  note="roof-side lever on the latch spindle: along the edge = locked, turned 90 degrees into the lid = "
-                       "unlocked; the cylinder in the east skirt locks it")
+                  note="roof-side lever on the latch spindle, black nylon-coated, 180 mm: along the edge = locked, "
+                       "turned 90 degrees into the lid = unlocked; the cylinder in the east skirt locks it")
     hl.frame()
     hl.cyl(hc, (hc[0], hc[1], hc[2] + 0.006), 0.026, SS, segs=24, core=False)
-    hl.cyl((hc[0], hc[1], hc[2] + 0.006), (hc[0], hc[1], hc[2] + 0.02), 0.011, SS, segs=16, core=False)
-    hl.box((hc[0] - 0.011, hc[1] - 0.016, hc[2] + 0.02), (hc[0] + 0.011, hc[1] + 0.13, hc[2] + 0.032), SS, bevel=0.003,
+    hl.cyl((hc[0], hc[1], hc[2] + 0.006), (hc[0], hc[1], hc[2] + 0.02), 0.011, PD, segs=16, core=False)
+    # nylon-coated (black) lever, 180 mm: dark on the stainless lid, so its direction reads from the roof
+    hl.box((hc[0] - 0.013, hc[1] - 0.018, hc[2] + 0.02), (hc[0] + 0.013, hc[1] + 0.18, hc[2] + 0.034), PD, bevel=0.004,
            core=False)
     hl.pop()
     asm.group("Lid", ["Closed", "Ajar", "Open"], "Closed")
