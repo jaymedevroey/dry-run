@@ -38,6 +38,7 @@ from drylib import review as RV        # noqa: E402
 BATCH = "Batch04_SecurityFittings"
 EXPOSURE = {"day": 1.42, "night": 3.42}  # the pipeline's fixed exposure (batch 01 round 2)
 EMIT_REVIEW = {"studio": 0.15, "day": 0.15, "night": 0.05}   # review emission scale (materials.set_emit_scale)
+EMIT_GAIN = {"Emit_Red": 3.0, "Emit_Orange": 2.0}               # small LEDs and the strobe lens, review only
 BAND = {("public", "day"): (0.16, 0.24), ("public", "night"): (0.04, 0.08), ("staff", "day"): (0.12, 0.20),
         ("staff", "night"): (0.02, 0.05), ("dark", "day"): (0.02, 0.05), ("dark", "night"): (0.02, 0.05),
         ("street", "day"): (0.20, 0.28), ("street", "night"): (0.05, 0.09)}
@@ -666,6 +667,39 @@ def basement_casement(coll, materials):
     return [m.obj, g.obj]
 
 
+def remove_prop_blocks(obj, names):
+    """level_l1 shows JewellerBuilder's prop boxes as grey context blocks; the fuse box and the alarm panel are this
+    batch's models, so their blocks go (every vertex inside the box, 2 mm margin)."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    kill = set()
+    for name, mn, mx in L1.PROP_BOXES:
+        if name not in names:
+            continue
+        a, b = Vector(L1.B(*mn)), Vector(L1.B(*mx))
+        lo = Vector((min(a.x, b.x), min(a.y, b.y), min(a.z, b.z))) - Vector((0.002, 0.002, 0.002))
+        hi = Vector((max(a.x, b.x), max(a.y, b.y), max(a.z, b.z))) + Vector((0.002, 0.002, 0.002))
+        for v in bm.verts:
+            if all(lo[i] <= v.co[i] <= hi[i] for i in range(3)):
+                kill.add(v)
+    bmesh.ops.delete(bm, geom=list(kill), context="VERTS")
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
+def lower_fills(*colls):
+    """Review set only: level_l1 hangs the night room fills (stand-ins for baked probe light) 0.6 to 0.7 m under the
+    ceiling, where a point light paints a hot spot on the ceiling that the game's probes never show; here they hang
+    at 1.2 m and soften, so a fitting's own light reads."""
+    for c in colls:
+        for o in c.objects:
+            if o.type == "LIGHT" and o.name.startswith("Fill ") and not o.name.startswith("Fill Alley") \
+                    and o.data.type == "POINT":
+                floor = L1.BASEMENT if o.location.z < 0 else L1.GROUND
+                o.location.z = floor + 1.2
+                o.data.shadow_soft_size = 1.5
+
+
 REMOVE_STANDINS = ("Day Spot Fitting", "Display Strip ", "Security Downlight Fitting", "Exit Sign Front", "Exit Sign Back",
                    "Exit Sign Stair", "Batten ")
 
@@ -674,6 +708,7 @@ def build_set(scene, rigs, materials, log):
     coll = bpy.data.collections.new("Set")
     scene.collection.children.link(coll)
     objs, boxes = L1.build_building(coll, materials)
+    remove_prop_blocks(objs[2], ("Fuse Box", "Alarm Panel"))
     cut_hatch(objs[0], coll, materials)
     basement_casement(coll, materials)
     grilles = build_context(coll, materials, log)
@@ -686,6 +721,7 @@ def build_set(scene, rigs, materials, log):
                 bpy.data.objects.remove(o, do_unlink=True)
                 removed += 1
     log(f"  set: {removed} stand-in emitters of the keys replaced by this batch's models")
+    lower_fills(day, night)
     inst = {}
     for r_ in rigs:
         for pl in r_.placements:
@@ -773,12 +809,12 @@ VIEWS = [
     ("set_shopfront_alarm", "street", (6.2, 1.65, -3.4), (7.4, 2.0, 0.0), ("night",), ("alarm",), False),
     ("set_bellbox_scout", "street", (7.7, 1.65, -2.4), (8.5, 2.7, -0.1), ("day", "night"), (), False),
     ("set_window_glassbreak", "street", (1.7, 1.65, -1.3), (0.96, 1.62, 0.85), ("day",), (), False),
-    ("set_window_glassbreak_tripped", "street", (1.25, 1.65, -0.75), (0.96, 1.7, 0.85), ("night",), ("tripped", "alarm"), False),
+    ("set_window_glassbreak_tripped", "street", (1.05, 1.76, -0.35), (0.96, 1.76, 0.85), ("night",), ("tripped", "alarm"), False),
     ("set_showroom_camera", "public", (7.4, 1.65, 4.3), (9.45, 2.55, 6.45), ("day", "night"), (), False),
     ("set_showroom_ceiling", "public", (1.6, 1.65, 1.2), (5.5, 2.75, 4.2), ("day", "night"), (), False),
     ("set_security_downlight", "public", (3.3, 1.65, 1.9), (5.0, 2.85, 3.4), ("day", "night"), (), False),
     ("set_showroom_powercut", "public", (3.3, 1.65, 1.9), (5.0, 2.85, 3.4), ("night",), ("powercut",), False),
-    ("set_window_profile", "street", (2.6, 1.65, -1.5), (2.0, 1.75, 0.3), ("day", "night"), (), False),
+    ("set_window_profile", "street", (2.1, 1.65, -0.45), (1.8, 1.94, 0.27), ("day", "night"), (), False),
     ("set_island_strip", "public", (5.0, 1.65, 1.75), (5.0, 1.22, 2.85), ("day", "night"), (), False),
     ("set_front_door_inside", "public", (5.4, 1.65, 2.6), (5.0, 2.2, 0.1), ("day", "night"), (), False),
     ("set_corridor_north", "staff", (4.45, 1.65, 8.0), (4.6, 2.05, 13.9), ("day", "night"), (), False),
@@ -789,7 +825,7 @@ VIEWS = [
     ("set_staffroom_hatch", "staff", (1.9, 1.65, 12.35), (1.15, 3.05, 13.05), ("day", "night"), (), False),
     ("set_basement_window", "dark", (7.8, -0.95, 12.6), (8.8, -0.85, 13.95), ("day", "night"), (), False),
     ("set_basement_window_torch", "dark", (8.2, -0.95, 13.0), (8.84, -0.75, 13.96), ("night",), (), True),
-    ("set_staffroom_hatch_torch", "staff", (1.6, 1.65, 12.6), (1.22, 3.15, 13.05), ("night",), (), True),
+    ("set_staffroom_hatch_torch", "staff", (0.85, 1.65, 12.55), (1.24, 3.15, 13.05), ("night",), (), True),
     ("set_strongroom_camera", "dark", (7.3, 1.65, 11.9), (9.4, 2.45, 13.4), ("day", "night"), (), False),
     ("set_stockroom_pir", "dark", (7.3, 1.65, 9.8), (9.85, 2.25, 11.35), ("day",), (), False),
 ]
@@ -803,7 +839,7 @@ def render_set(scene, rigs, materials, out, log, only=None):
         if only and name not in only:
             continue
         for ph in phases:
-            MAT.set_emit_scale(materials, EMIT_REVIEW[ph])
+            MAT.set_emit_scale(materials, EMIT_REVIEW[ph], EMIT_GAIN)
             set_state(S_, materials, ph, flags)
             if fuse:
                 r_, made, root, pl = fuse
@@ -854,6 +890,15 @@ DECISIONS = [
     "fuse box are on the basement's sealed concrete, which nobody repaints.",
     "LODs keep the hierarchy (export_lods_nested): a door, lid, switch or camera head keeps its pivot and state at a "
     "distance; parts under 60 triangles (LEDs, lenses) are copied whole.",
+    "Fine print (under about 5 mm cap height) is ink bars, not glyphs: geometry lettering cost 150 to 600 triangles a "
+    "line and would have broken the 3 k budget of the panel and the 8 k of the fuse box. The strings are in each "
+    "model's printed_text for a texture in the Unity package; headings (INTRUDER ALARM, ALARM, DISTRIBUTION BOARD, "
+    "CIRCUIT CHART, CCTV, 12V 17Ah, MAIN SWITCH) are real glyphs.",
+    "Review set only (nothing exported): level_l1's grey prop blocks for the fuse box and the alarm panel are removed "
+    "(these models replace them); the night room fills hang at 1.2 m instead of 0.6 m under the ceiling (a point light "
+    "there paints a ceiling hot spot the game's baked probes do not show); the roof hatch opening is cut into the staff "
+    "room ceiling and a context lid, ladder and basement casement are added. The player's torch in the *_torch views "
+    "is an assumption (GDD 12 question 2), as in batch 08.",
 ]
 
 INTEGRATION_COMMON = [
@@ -969,14 +1014,14 @@ def main():
             f"lods {[d['triangles'] for d in e['lods']]}, trip {trip['ok']}")
     extra = {"decisions": DECISIONS, "integration": INTEGRATION_COMMON, "materials_added": material_table(),
              "exposure_fixed": EXPOSURE,
-             "review_emission_scale": {"value": EMIT_REVIEW, "note": "the renders show emitters at this fraction of the "
+             "review_emission_scale": {"value": EMIT_REVIEW, "gain": EMIT_GAIN, "note": "the renders show emitters at this fraction of the "
                                        "Unity HDR strength (materials_added lit.strength); at full strength under the "
                                        "fixed review exposure they clip to white"}}
     views = {}
     if not no_render:
         device = R.setup_cycles(scene, samples=96)
         log(f"cycles device {device}")
-        MAT.set_emit_scale(materials, EMIT_REVIEW["studio"])
+        MAT.set_emit_scale(materials, EMIT_REVIEW["studio"], EMIT_GAIN)
         studio_coll, cove, lights = RV.studio(scene, materials)
         clay, wire = clay_material(), wire_material()
         if not sets_only:
@@ -1007,6 +1052,9 @@ def main():
                 o2.update(extra[k])
                 extra[k] = o2
     RV.write_metrics(mpath, BATCH, round_no, metrics, views, extra)
+    # the Unity package reads the batch's metrics from the export folder (as GearPass does for batch 08)
+    import shutil
+    shutil.copyfile(mpath, os.path.join(export_dir, "metrics.json"))
     for o in scene.objects:
         o.select_set(False)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, BATCH + ".blend"), compress=True)

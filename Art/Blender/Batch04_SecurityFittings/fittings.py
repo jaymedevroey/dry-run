@@ -210,7 +210,7 @@ def batten():
     p.box((-BW / 2, -L / 2 + 0.004, -0.030), (BW / 2, L / 2 - 0.004, 0.0), PWF, bevel=0.0008)
     p.box((-BW / 2 + 0.006, -L / 2 + 0.004, -BD + 0.003), (BW / 2 - 0.006, L / 2 - 0.004, -0.030), PWF)
     # feed: round junction box on the ceiling beside the end, flex into the end cap
-    p.cyl((0.0, L / 2 + 0.09, -0.032), (0.0, L / 2 + 0.09, 0.0), 0.034, PWA, segs=24, caps=(True, False), core=False)
+    p.cyl((0.0, L / 2 + 0.09, -0.032), (0.0, L / 2 + 0.09, 0.0), 0.034, PWA, segs=32, caps=(True, False), core=False)
     tube_path(p, smooth_path([(0.0, L / 2 + 0.06, -0.022), (0.0, L / 2 + 0.03, -0.024), (0.0, L / 2 + 0.002, -0.020)]),
               0.0038, PWA, segs=8, core=False)
     p.pop()

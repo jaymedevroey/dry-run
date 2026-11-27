@@ -617,13 +617,15 @@ SECURITY_WEAR = {"Paint_Enclosure_Grey": "paint", "Plastic_White_Aged": "plastic
                  "Sign_Yellow": "plastic"}
 
 
-def set_emit_scale(mats, k):
-    """Review renders only: the lit copies at k x their EMIT_ON strength. EMIT_ON is the Unity HDR value (ART_BIBLE 4);
-    under the review exposures (+1.42 day, +3.42 night) it would clip to white, so the renders scale it down."""
+def set_emit_scale(mats, k, gain=None):
+    """Review renders only: the lit copies at k x their EMIT_ON strength (x gain[class] where given: a 3 mm LED needs
+    more than a sign to read in a render without bloom). EMIT_ON is the Unity HDR value (ART_BIBLE 4); under the
+    review exposures (+1.42 day, +3.42 night) it would clip to white, so the renders scale it down."""
     for name, (hexc, strength) in EMIT_ON.items():
         m = mats.get(name + "__on")
         if m is not None:
-            m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = strength * k
+            g = (gain or {}).get(name, 1.0)
+            m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = strength * k * g
 
 
 def build_security_details(mats):

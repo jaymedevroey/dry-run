@@ -178,8 +178,8 @@ def glass_break():
     # microphone grille: a round recessed boss with radial slots, as acoustic detectors have
     S.lathe(p, [(0.0, 0.0), (0.009, 0.0), (0.009, 0.0006), (0.0, 0.0006)], PD, segs=24,
             at=face_frame((0.0, D - 0.0002, 0.004), (0, 1, 0)), core=False)
-    for k in range(8):
-        a_ = math.radians(22.5 * k)
+    for k in range(12):
+        a_ = math.radians(30.0 * k)
         c, s_ = math.cos(a_), math.sin(a_)
         f = face_frame((0.0, D + 0.0004, 0.004), (0, 1, 0)) @ Matrix.Rotation(a_, 4, "Z")
         p.push(f)
@@ -241,10 +241,11 @@ def pir():
     # Fresnel lens window: upper part of the front, vertical ribs
     lz0, lz1 = 0.004, 0.044
     yl = y0 + 0.0475
-    q.box((-0.022, yl - 0.004, lz0), (0.022, yl + 0.0015, lz1), PW, bevel=0.0025, seg=3)
-    for i in range(4):
-        x = -0.0165 + i * 0.011
-        q.box((x - 0.0002, yl + 0.0015, lz0 + 0.003), (x + 0.0002, yl + 0.0017, lz1 - 0.003), PWA, core=False)
+    # Fresnel lens: five horizontal facets bowed forward (deepest in the middle), dark joints between them
+    q.box((-0.0225, yl - 0.004, lz0 - 0.0015), (0.0225, yl - 0.0002, lz1 + 0.0015), PD, bevel=0.001)
+    for i, dy in enumerate((0.0004, 0.0012, 0.0016, 0.0012, 0.0004)):
+        z0 = lz0 + i * 0.008
+        q.box((-0.022, yl - 0.004, z0 + 0.0003), (0.022, yl + dy, z0 + 0.0077), PW, bevel=0.0007)
     screw(q, (0.0, y0 + 0.0475, -0.044), (0, 1, 0), r=0.0024, h=0.0007, slot=PWA, recess=PD, segs=8)
     q.pop()
     led = r.part("LED_WalkTest", parent=body, loc=(0.0, y0 + 0.0475 - (yf + 0.002), -0.006),
