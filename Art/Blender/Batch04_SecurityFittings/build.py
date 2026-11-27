@@ -510,6 +510,7 @@ def player_view(scene, rig, out, log, cove, lights):
     if getattr(rig, "inner_light", None) is not None:
         inner_light(scene, rig, rig.get("Diffuser").obj, front, False)
     pose(rig, "rest", materials_ref[0])
+    place_studio_rig(rig, 0.0)          # back to the studio placement the other views are framed on
     return v
 
 
