@@ -1153,6 +1153,10 @@ def _calibrate(scene, S_, materials, out, log, cam, target, zone, ph, flags, roo
     for i in range(5):
         key[room] = k
         set_state(S_, materials, ph, flags, key)
+        # the room is keyed without the camera beams: in the game the baked fill does not depend on them, and keyed
+        # with them a beam's flood drove the room to the 0.05 floor and its power-cut view to black
+        for b, c in S_["beams"].values():
+            b.hide_render = c.hide_render = True
         torch(scene, S_["coll"], cam, target, use_torch)
         R.camera(scene, "Cam", geo.unity_to_blender(cam), geo.unity_to_blender(target), fov=R.PLAYER_FOV)
         scene.view_settings.exposure = EXPOSURE[ph]
