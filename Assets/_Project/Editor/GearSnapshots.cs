@@ -73,6 +73,11 @@ namespace DryRun.EditorTools
             drill.Pose(0.5f, 45f);
             Shoot(shot, prefix + "drill_050_player", player, mount.Point - Vector3.up * 0.1f, 75f);
             Shoot(shot, prefix + "drill_050_side", mount.Point + along * 0.6f + mount.Normal * 0.12f, mount.Point + mount.Normal * 0.12f, 50f);
+            if (bits.activeSelf)
+            {
+                Vector3 c = bits.transform.position;
+                Shoot(shot, prefix + "drill_050_bit_case", c + mount.Normal * 0.9f + along * (Vector3.Dot(c - mount.Point, along) >= 0f ? 0.6f : -0.6f) + Vector3.up * 0.9f, Vector3.Lerp(c, mount.Point, 0.35f), 55f);
+            }
             UnityEngine.Object.DestroyImmediate(drill.Root);
             UnityEngine.Object.DestroyImmediate(bits);
         }
