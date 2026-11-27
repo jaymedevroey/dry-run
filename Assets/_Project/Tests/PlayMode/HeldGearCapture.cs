@@ -100,7 +100,7 @@ namespace DryRun.Tests
             gear = GearPresenter.Of(bot.Player);
             GameObject security = GameObject.Find("Level/Security");
             if (security != null) security.SetActive(false);
-            for (int i = 0; i < 60; i++) yield return null;
+            for (int i = 0; i < 200; i++) yield return null;   // the eye adaptation settles
         }
 
         void Stand(Vector3 at, Vector3 facing)
@@ -117,6 +117,7 @@ namespace DryRun.Tests
             inventory.SetLoadout(new[] { tool, Partner(tool) });
             for (int i = 0; i < 40; i++) yield return null;
             Shot($"{place}-{tool}-rest");
+            Reference($"{place}-{tool}-rest");
             bot.Input.frame.equip = 2;
             for (int i = 0; i < 3; i++) yield return null;   // a quarter of the way down
             Shot($"{place}-{tool}-switch");
@@ -166,6 +167,41 @@ namespace DryRun.Tests
             File.WriteAllBytes(Path.Combine(folder, name + ".png"), image.EncodeToPNG());
             Object.Destroy(image);
             log.AppendLine(System.FormattableString.Invariant($"{name} | {Measure(cam)}") + System.FormattableString.Invariant($" | {view.InHands?.ToString() ?? "none"} | {view.Raised:0.00} | {view.Work:0.00} | {(interactor.IsHolding ? interactor.HoldProgress : 0f):0.000} | world drill {gear.DrillShown} cutter {gear.CutterShown}"));
+        }
+
+        // The lighting reference: a copy of the held tool where it is, drawn by the world camera as an ordinary world object
+        // (every light, its shadows, the probes), at the view camera's field of view, the held one hidden. The held tool
+        // should read the same, without the shadows.
+        void Reference(string name)
+        {
+            Transform shown = view.InHands.HasValue && view.Rig != null ? view.Rig.Find("Held " + view.InHands.Value) : null;
+            if (shown == null) return;
+            Camera cam = bot.Player.cameraPivot.GetComponent<Camera>();
+            GameObject copy = Object.Instantiate(shown.gameObject);
+            copy.transform.SetPositionAndRotation(shown.position, shown.rotation);
+            copy.transform.localScale = shown.lossyScale;
+            foreach (Transform t in copy.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 0;
+            foreach (Renderer r in copy.GetComponentsInChildren<Renderer>(true))
+            {
+                r.forceRenderingOff = false;
+                r.renderingLayerMask = 1;
+                r.receiveShadows = true;
+            }
+
+            shown.gameObject.SetActive(false);
+            float fov = cam.fieldOfView, near = cam.nearClipPlane;
+            cam.fieldOfView = view.ViewCamera.fieldOfView;
+            cam.nearClipPlane = 0.02f;
+            Color32[] picture = Render(cam);
+            cam.fieldOfView = fov;
+            cam.nearClipPlane = near;
+            shown.gameObject.SetActive(true);
+            Object.DestroyImmediate(copy);
+            var image = new Texture2D(Width, Height, TextureFormat.RGBA32, false);
+            image.SetPixels32(picture);
+            image.Apply(false);
+            File.WriteAllBytes(Path.Combine(folder, name + "-worldref.png"), image.EncodeToPNG());
+            Object.Destroy(image);
         }
 
         static Vector3[] Corners(Bounds b)

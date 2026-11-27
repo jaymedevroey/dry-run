@@ -373,7 +373,7 @@ namespace DryRun.Gear
             offset += new Vector3(-sway.x * 0.0005f, -sway.y * 0.0005f, 0f) * motion;
             offset += new Vector3(0.025f, -0.06f, -0.03f) * sprint * motion;
             offset += new Vector3(-0.012f, -0.025f, -0.035f) * crouch * motion;
-            offset += new Vector3(0.03f, -0.34f, -0.06f) * down;
+            offset += new Vector3(0.08f, -0.34f, -0.06f) * down;   // down and out to the right, past the slot strip
             Quaternion turn = Quaternion.Euler(down * 32f + sprint * 16f * motion - sway.y * 0.05f * motion, -sway.x * 0.08f * motion, -sprint * 12f * motion + side * bobAmount * 1.2f);
 
             float progress = interactor.IsHolding ? interactor.HoldProgress : 0f;
@@ -601,7 +601,7 @@ namespace DryRun.Gear
                         return;
                     default:
                         // By the rod behind the head, the cup forward.
-                        at = new Vector3(0.17f, -0.15f, 0.32f); dir = new Vector3(-0.18f, 0.12f, 1f).normalized; up = new Vector3(0.05f, 1f, 0f);
+                        at = new Vector3(0.185f, -0.15f, 0.32f); dir = new Vector3(-0.18f, 0.12f, 1f).normalized; up = new Vector3(0.05f, 1f, 0f);
                         return;
                 }
             }
