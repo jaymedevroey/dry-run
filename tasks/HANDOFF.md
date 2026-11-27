@@ -23,7 +23,10 @@ while a Unity process has it open; remove the worktree when no process uses it.
 
 - Jayme writes Dutch; answer him in Dutch. Everything in the repo is English.
 - Work as a professional game developer. Decide by the fiction (lesson 17), list decisions for him, keep building.
-- Work packages run as Opus subagents, each in its own worktree under `dry-run-wt`, from a brief, per
+- Model per package (Jayme, 27-11-2026: whatever is most efficient, Sonnet is allowed): Opus for art builders, art
+  reviewers, design and gameplay or AI code; Sonnet for mechanical work with a hard check (finishing runs: rebuild,
+  suite, PR; imports that follow an existing import; doc and ticket upkeep). A running agent is not swapped mid-work.
+- Work packages run as subagents, each in its own worktree under `dry-run-wt`, from a brief, per
   `Tools/ci/AGENT_PLAYBOOK.md`. Design and contract first, then parallel packages, then a QA wave.
 - Unity and built players only through `Tools\ci\unity.ps1` (hidden desktop). He is often using the PC.
 - README on `main` is the status board: regenerate (`python Tools/roadmap/build.py`) and push at every state change.
