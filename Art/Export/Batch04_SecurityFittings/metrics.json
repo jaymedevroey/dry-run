@@ -3499,7 +3499,2292 @@
       ]
     }
   },
-  "views": {},
+  "views": {
+    "SM_Sec_AlarmPanel_A": {
+      "elevation": {
+        "file": "SM_Sec_AlarmPanel_A_elevation.png",
+        "scale_bar_m": 0.1,
+        "ortho_scale_m": 1.769,
+        "stats": {
+          "mean_log_luminance": 0.1227,
+          "mean_luminance": 0.1382,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.7
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Sec_AlarmPanel_A_34.png",
+        "framing": {
+          "x": [
+            0.431,
+            0.578
+          ],
+          "y": [
+            0.016,
+            1.028
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.345,
+          "mean_luminance": 0.3613,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.9
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Sec_AlarmPanel_A_close.png",
+        "state": "rest",
+        "installed_centre_height_m": 1.73,
+        "camera_local": [
+          0.0,
+          2.562,
+          1.65
+        ],
+        "fov_v_deg": 75.0,
+        "framing": {
+          "x": [
+            0.476,
+            0.524
+          ],
+          "y": [
+            0.321,
+            0.675
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0297,
+          "mean_luminance": 0.087,
+          "clipped": 0.0,
+          "crushed": 0.0537,
+          "seconds": 1.8
+        }
+      },
+      "clay": {
+        "file": "SM_Sec_AlarmPanel_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.431,
+            0.578
+          ],
+          "y": [
+            0.016,
+            1.028
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.621,
+          "mean_luminance": 0.63,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.0
+        }
+      },
+      "wire": {
+        "file": "SM_Sec_AlarmPanel_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.431,
+            0.578
+          ],
+          "y": [
+            0.016,
+            1.028
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.6575,
+          "mean_luminance": 0.6672,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.0
+        }
+      },
+      "state_power_cut": {
+        "file": "SM_Sec_AlarmPanel_A_power_cut_34.png",
+        "framing": {
+          "x": [
+            0.434,
+            0.577
+          ],
+          "y": [
+            0.013,
+            1.029
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.3446,
+          "mean_luminance": 0.361,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.4
+        }
+      },
+      "state_open": {
+        "file": "SM_Sec_AlarmPanel_A_open_34.png",
+        "framing": {
+          "x": [
+            0.329,
+            0.577
+          ],
+          "y": [
+            0.014,
+            1.029
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.3295,
+          "mean_luminance": 0.357,
+          "clipped": 0.0,
+          "crushed": 0.0004,
+          "seconds": 2.0
+        }
+      },
+      "detail": {
+        "file": "SM_Sec_AlarmPanel_A_detail.png",
+        "state": "rest",
+        "distance_m": 0.45,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4834,
+          "mean_luminance": 0.4925,
+          "clipped": 0.0002,
+          "crushed": 0.0,
+          "seconds": 3.7
+        }
+      },
+      "detail_inside": {
+        "file": "SM_Sec_AlarmPanel_A_detail_inside.png",
+        "state": "open",
+        "distance_m": 0.62,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.2076,
+          "mean_luminance": 0.3769,
+          "clipped": 0.0,
+          "crushed": 0.0027,
+          "seconds": 4.9
+        }
+      },
+      "detail_top": {
+        "file": "SM_Sec_AlarmPanel_A_detail_top.png",
+        "state": "rest",
+        "distance_m": 0.9,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4213,
+          "mean_luminance": 0.4288,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      }
+    },
+    "SM_Sec_FuseBox_A": {
+      "elevation": {
+        "file": "SM_Sec_FuseBox_A_elevation.png",
+        "scale_bar_m": 0.2,
+        "ortho_scale_m": 1.7,
+        "stats": {
+          "mean_log_luminance": 0.137,
+          "mean_luminance": 0.1685,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.0
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Sec_FuseBox_A_34.png",
+        "framing": {
+          "x": [
+            0.383,
+            0.631
+          ],
+          "y": [
+            0.006,
+            1.001
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.3351,
+          "mean_luminance": 0.3549,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.4
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Sec_FuseBox_A_close.png",
+        "state": "rest",
+        "installed_centre_height_m": 1.755,
+        "camera_local": [
+          -0.0,
+          2.583,
+          1.65
+        ],
+        "fov_v_deg": 75.0,
+        "framing": {
+          "x": [
+            0.455,
+            0.545
+          ],
+          "y": [
+            0.328,
+            0.666
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.029,
+          "mean_luminance": 0.089,
+          "clipped": 0.0,
+          "crushed": 0.0558,
+          "seconds": 2.7
+        }
+      },
+      "clay": {
+        "file": "SM_Sec_FuseBox_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.383,
+            0.631
+          ],
+          "y": [
+            0.006,
+            1.001
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.586,
+          "mean_luminance": 0.5991,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.0
+        }
+      },
+      "wire": {
+        "file": "SM_Sec_FuseBox_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.383,
+            0.631
+          ],
+          "y": [
+            0.006,
+            1.001
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.6236,
+          "mean_luminance": 0.6379,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.0
+        }
+      },
+      "state_open": {
+        "file": "SM_Sec_FuseBox_A_open_34.png",
+        "framing": {
+          "x": [
+            0.392,
+            0.628
+          ],
+          "y": [
+            -0.289,
+            1.003
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.3176,
+          "mean_luminance": 0.3526,
+          "clipped": 0.0,
+          "crushed": 0.0001,
+          "seconds": 2.4
+        }
+      },
+      "state_power_cut": {
+        "file": "SM_Sec_FuseBox_A_power_cut_34.png",
+        "framing": {
+          "x": [
+            0.392,
+            0.628
+          ],
+          "y": [
+            -0.289,
+            1.003
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.3177,
+          "mean_luminance": 0.3526,
+          "clipped": 0.0,
+          "crushed": 0.0001,
+          "seconds": 3.6
+        }
+      },
+      "detail": {
+        "file": "SM_Sec_FuseBox_A_detail.png",
+        "state": "power_cut",
+        "distance_m": 0.4,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.3158,
+          "mean_luminance": 0.3925,
+          "clipped": 0.0,
+          "crushed": 0.0002,
+          "seconds": 3.3
+        }
+      },
+      "detail_on": {
+        "file": "SM_Sec_FuseBox_A_detail_on.png",
+        "state": "open",
+        "distance_m": 0.4,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.3163,
+          "mean_luminance": 0.3914,
+          "clipped": 0.0,
+          "crushed": 0.0002,
+          "seconds": 3.4
+        }
+      },
+      "detail_board": {
+        "file": "SM_Sec_FuseBox_A_detail_board.png",
+        "state": "open",
+        "distance_m": 0.95,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.1766,
+          "mean_luminance": 0.2563,
+          "clipped": 0.0,
+          "crushed": 0.0029,
+          "seconds": 4.3
+        }
+      },
+      "detail_door": {
+        "file": "SM_Sec_FuseBox_A_detail_door.png",
+        "state": "open",
+        "distance_m": 0.5,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4718,
+          "mean_luminance": 0.5365,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.8
+        }
+      },
+      "detail_handle": {
+        "file": "SM_Sec_FuseBox_A_detail_handle.png",
+        "state": "rest",
+        "distance_m": 0.45,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4965,
+          "mean_luminance": 0.5209,
+          "clipped": 0.0,
+          "crushed": 0.0001,
+          "seconds": 2.5
+        }
+      },
+      "detail_top": {
+        "file": "SM_Sec_FuseBox_A_detail_top.png",
+        "state": "rest",
+        "distance_m": 1.1,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.3092,
+          "mean_luminance": 0.3419,
+          "clipped": 0.0,
+          "crushed": 0.0001,
+          "seconds": 2.4
+        }
+      }
+    },
+    "SM_Sec_Camera_A": {
+      "elevation": {
+        "file": "SM_Sec_Camera_A_elevation.png",
+        "scale_bar_m": 0.05,
+        "ortho_scale_m": 0.616,
+        "stats": {
+          "mean_log_luminance": 0.4168,
+          "mean_luminance": 0.4294,
+          "clipped": 0.0,
+          "crushed": 0.0002,
+          "seconds": 1.9
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Sec_Camera_A_34.png",
+        "framing": {
+          "x": [
+            0.34,
+            0.635
+          ],
+          "y": [
+            -0.029,
+            0.918
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.4857,
+          "mean_luminance": 0.5009,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Sec_Camera_A_close.png",
+        "state": "rest",
+        "installed_centre_height_m": 2.778,
+        "camera_local": [
+          0.0,
+          2.665,
+          1.65
+        ],
+        "fov_v_deg": 75.0,
+        "framing": {
+          "x": [
+            0.491,
+            0.509
+          ],
+          "y": [
+            0.426,
+            0.542
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0108,
+          "mean_luminance": 0.0359,
+          "clipped": 0.0,
+          "crushed": 0.2476,
+          "seconds": 1.5
+        }
+      },
+      "clay": {
+        "file": "SM_Sec_Camera_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.34,
+            0.635
+          ],
+          "y": [
+            -0.029,
+            0.918
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.7204,
+          "mean_luminance": 0.7255,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "wire": {
+        "file": "SM_Sec_Camera_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.34,
+            0.635
+          ],
+          "y": [
+            -0.029,
+            0.918
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.7432,
+          "mean_luminance": 0.7512,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "state_installed": {
+        "file": "SM_Sec_Camera_A_installed_34.png",
+        "framing": {
+          "x": [
+            0.344,
+            0.649
+          ],
+          "y": [
+            -0.013,
+            0.918
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.4854,
+          "mean_luminance": 0.5003,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "state_power_cut": {
+        "file": "SM_Sec_Camera_A_power_cut_34.png",
+        "framing": {
+          "x": [
+            0.333,
+            0.644
+          ],
+          "y": [
+            -0.024,
+            0.92
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.4868,
+          "mean_luminance": 0.5014,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.9
+        }
+      },
+      "state_pan_left": {
+        "file": "SM_Sec_Camera_A_pan_left_34.png",
+        "framing": {
+          "x": [
+            0.355,
+            0.554
+          ],
+          "y": [
+            0.015,
+            0.918
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4816,
+          "mean_luminance": 0.4961,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "state_pan_right": {
+        "file": "SM_Sec_Camera_A_pan_right_34.png",
+        "framing": {
+          "x": [
+            0.345,
+            0.731
+          ],
+          "y": [
+            -0.019,
+            0.918
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.4862,
+          "mean_luminance": 0.5005,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "detail": {
+        "file": "SM_Sec_Camera_A_detail.png",
+        "state": "rest",
+        "distance_m": 0.55,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4374,
+          "mean_luminance": 0.4813,
+          "clipped": 0.0,
+          "crushed": 0.0002,
+          "seconds": 2.1
+        }
+      },
+      "detail_mount": {
+        "file": "SM_Sec_Camera_A_detail_mount.png",
+        "state": "rest",
+        "distance_m": 0.5,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4867,
+          "mean_luminance": 0.5085,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.0
+        }
+      },
+      "detail_led": {
+        "file": "SM_Sec_Camera_A_detail_led.png",
+        "state": "installed",
+        "distance_m": 0.32,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.0563,
+          "mean_luminance": 0.1688,
+          "clipped": 0.0003,
+          "crushed": 0.0006,
+          "seconds": 2.2
+        }
+      }
+    },
+    "SM_Sec_GlassBreak_A": {
+      "elevation": {
+        "file": "SM_Sec_GlassBreak_A_elevation.png",
+        "scale_bar_m": 0.02,
+        "ortho_scale_m": 0.181,
+        "stats": {
+          "mean_log_luminance": 0.5521,
+          "mean_luminance": 0.5599,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.4
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Sec_GlassBreak_A_34.png",
+        "framing": {
+          "x": [
+            0.334,
+            0.669
+          ],
+          "y": [
+            -0.02,
+            0.986
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.4911,
+          "mean_luminance": 0.508,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Sec_GlassBreak_A_close.png",
+        "state": "rest",
+        "installed_centre_height_m": 1.748,
+        "camera_local": [
+          0.0,
+          2.515,
+          1.65
+        ],
+        "fov_v_deg": 75.0,
+        "framing": {
+          "x": [
+            0.496,
+            0.504
+          ],
+          "y": [
+            0.488,
+            0.512
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0379,
+          "mean_luminance": 0.0988,
+          "clipped": 0.0,
+          "crushed": 0.0379,
+          "seconds": 1.3
+        }
+      },
+      "clay": {
+        "file": "SM_Sec_GlassBreak_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.334,
+            0.669
+          ],
+          "y": [
+            -0.02,
+            0.986
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.7013,
+          "mean_luminance": 0.7108,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "wire": {
+        "file": "SM_Sec_GlassBreak_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.334,
+            0.669
+          ],
+          "y": [
+            -0.02,
+            0.986
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.7263,
+          "mean_luminance": 0.7364,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "state_tripped": {
+        "file": "SM_Sec_GlassBreak_A_tripped_34.png",
+        "framing": {
+          "x": [
+            0.334,
+            0.669
+          ],
+          "y": [
+            -0.02,
+            0.986
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.492,
+          "mean_luminance": 0.5083,
+          "clipped": 0.0005,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "detail": {
+        "file": "SM_Sec_GlassBreak_A_detail.png",
+        "state": "rest",
+        "distance_m": 0.28,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.5157,
+          "mean_luminance": 0.5277,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.4
+        }
+      }
+    },
+    "SM_Sec_PIR_A": {
+      "elevation": {
+        "file": "SM_Sec_PIR_A_elevation.png",
+        "scale_bar_m": 0.02,
+        "ortho_scale_m": 0.224,
+        "stats": {
+          "mean_log_luminance": 0.5506,
+          "mean_luminance": 0.5559,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.4
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Sec_PIR_A_34.png",
+        "framing": {
+          "x": [
+            0.311,
+            0.677
+          ],
+          "y": [
+            0.048,
+            0.966
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.503,
+          "mean_luminance": 0.5193,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Sec_PIR_A_close.png",
+        "state": "rest",
+        "installed_centre_height_m": 2.4,
+        "camera_local": [
+          0.0,
+          2.539,
+          1.65
+        ],
+        "fov_v_deg": 75.0,
+        "framing": {
+          "x": [
+            0.496,
+            0.504
+          ],
+          "y": [
+            0.479,
+            0.513
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.018,
+          "mean_luminance": 0.0548,
+          "clipped": 0.0,
+          "crushed": 0.1213,
+          "seconds": 1.1
+        }
+      },
+      "clay": {
+        "file": "SM_Sec_PIR_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.311,
+            0.677
+          ],
+          "y": [
+            0.048,
+            0.966
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6914,
+          "mean_luminance": 0.7048,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.4
+        }
+      },
+      "wire": {
+        "file": "SM_Sec_PIR_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.311,
+            0.677
+          ],
+          "y": [
+            0.048,
+            0.966
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.7107,
+          "mean_luminance": 0.7277,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.3
+        }
+      },
+      "state_walk_test": {
+        "file": "SM_Sec_PIR_A_walk_test_34.png",
+        "framing": {
+          "x": [
+            0.311,
+            0.677
+          ],
+          "y": [
+            0.048,
+            0.966
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.5035,
+          "mean_luminance": 0.5195,
+          "clipped": 0.0002,
+          "crushed": 0.0,
+          "seconds": 1.4
+        }
+      },
+      "detail": {
+        "file": "SM_Sec_PIR_A_detail.png",
+        "state": "rest",
+        "distance_m": 0.4,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.5185,
+          "mean_luminance": 0.531,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "detail_side": {
+        "file": "SM_Sec_PIR_A_detail_side.png",
+        "state": "rest",
+        "distance_m": 0.4,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.5171,
+          "mean_luminance": 0.5282,
+          "clipped": 0.0,
+          "crushed": 0.0002,
+          "seconds": 1.7
+        }
+      }
+    },
+    "SM_Sec_BellBox_A": {
+      "elevation": {
+        "file": "SM_Sec_BellBox_A_elevation.png",
+        "scale_bar_m": 0.05,
+        "ortho_scale_m": 0.469,
+        "stats": {
+          "mean_log_luminance": 0.4895,
+          "mean_luminance": 0.4968,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Sec_BellBox_A_34.png",
+        "framing": {
+          "x": [
+            0.348,
+            0.669
+          ],
+          "y": [
+            0.007,
+            0.979
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4648,
+          "mean_luminance": 0.4825,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.8
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Sec_BellBox_A_close.png",
+        "state": "rest",
+        "installed_centre_height_m": 2.822,
+        "camera_local": [
+          0.0,
+          2.53,
+          1.65
+        ],
+        "fov_v_deg": 75.0,
+        "framing": {
+          "x": [
+            0.487,
+            0.513
+          ],
+          "y": [
+            0.459,
+            0.534
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0114,
+          "mean_luminance": 0.038,
+          "clipped": 0.0,
+          "crushed": 0.2426,
+          "seconds": 1.1
+        }
+      },
+      "clay": {
+        "file": "SM_Sec_BellBox_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.348,
+            0.669
+          ],
+          "y": [
+            0.007,
+            0.979
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6579,
+          "mean_luminance": 0.6745,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "wire": {
+        "file": "SM_Sec_BellBox_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.348,
+            0.669
+          ],
+          "y": [
+            0.007,
+            0.979
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6768,
+          "mean_luminance": 0.7021,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "state_sounding": {
+        "file": "SM_Sec_BellBox_A_sounding_34.png",
+        "framing": {
+          "x": [
+            0.348,
+            0.669
+          ],
+          "y": [
+            0.007,
+            0.979
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4779,
+          "mean_luminance": 0.4916,
+          "clipped": 0.0117,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "detail": {
+        "file": "SM_Sec_BellBox_A_detail.png",
+        "state": "rest",
+        "distance_m": 0.55,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4258,
+          "mean_luminance": 0.4743,
+          "clipped": 0.0,
+          "crushed": 0.0009,
+          "seconds": 1.7
+        }
+      }
+    },
+    "SM_Sec_Contact_Window_A": {
+      "elevation": {
+        "file": "SM_Sec_Contact_Window_A_elevation.png",
+        "scale_bar_m": 0.02,
+        "ortho_scale_m": 0.171,
+        "stats": {
+          "mean_log_luminance": 0.5599,
+          "mean_luminance": 0.5634,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.4
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Sec_Contact_Window_A_34.png",
+        "framing": {
+          "x": [
+            0.348,
+            0.638
+          ],
+          "y": [
+            0.098,
+            0.991
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.514,
+          "mean_luminance": 0.5189,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Sec_Contact_Window_A_close.png",
+        "state": "rest",
+        "installed_centre_height_m": 1.887,
+        "camera_local": [
+          0.0,
+          2.522,
+          1.65
+        ],
+        "fov_v_deg": 75.0,
+        "framing": {
+          "x": [
+            0.498,
+            0.502
+          ],
+          "y": [
+            0.488,
+            0.51
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0322,
+          "mean_luminance": 0.0869,
+          "clipped": 0.0,
+          "crushed": 0.0484,
+          "seconds": 1.2
+        }
+      },
+      "clay": {
+        "file": "SM_Sec_Contact_Window_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.348,
+            0.638
+          ],
+          "y": [
+            0.098,
+            0.991
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.724,
+          "mean_luminance": 0.7304,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "wire": {
+        "file": "SM_Sec_Contact_Window_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.348,
+            0.638
+          ],
+          "y": [
+            0.098,
+            0.991
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.7467,
+          "mean_luminance": 0.7534,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "detail": {
+        "file": "SM_Sec_Contact_Window_A_detail.png",
+        "state": "rest",
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.525,
+          "mean_luminance": 0.5288,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      }
+    },
+    "SM_Sec_Contact_HeavyDuty_A": {
+      "elevation": {
+        "file": "SM_Sec_Contact_HeavyDuty_A_elevation.png",
+        "scale_bar_m": 0.05,
+        "ortho_scale_m": 0.356,
+        "stats": {
+          "mean_log_luminance": 0.5039,
+          "mean_luminance": 0.5117,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Sec_Contact_HeavyDuty_A_34.png",
+        "framing": {
+          "x": [
+            0.276,
+            0.713
+          ],
+          "y": [
+            -0.021,
+            0.864
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.497,
+          "mean_luminance": 0.5074,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Sec_Contact_HeavyDuty_A_close.png",
+        "state": "rest",
+        "installed_centre_height_m": 3.082,
+        "camera_local": [
+          0.0,
+          2.587,
+          1.65
+        ],
+        "fov_v_deg": 75.0,
+        "framing": {
+          "x": [
+            0.489,
+            0.511
+          ],
+          "y": [
+            0.459,
+            0.523
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0091,
+          "mean_luminance": 0.0314,
+          "clipped": 0.0,
+          "crushed": 0.303,
+          "seconds": 1.2
+        }
+      },
+      "clay": {
+        "file": "SM_Sec_Contact_HeavyDuty_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.276,
+            0.713
+          ],
+          "y": [
+            -0.021,
+            0.864
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.7426,
+          "mean_luminance": 0.7461,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "wire": {
+        "file": "SM_Sec_Contact_HeavyDuty_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.276,
+            0.713
+          ],
+          "y": [
+            -0.021,
+            0.864
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.7653,
+          "mean_luminance": 0.7701,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "detail": {
+        "file": "SM_Sec_Contact_HeavyDuty_A_detail.png",
+        "state": "rest",
+        "distance_m": 0.4,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.2067,
+          "mean_luminance": 0.2947,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      }
+    },
+    "SM_Fit_ExitSign_A": {
+      "elevation": {
+        "file": "SM_Fit_ExitSign_A_elevation.png",
+        "scale_bar_m": 0.2,
+        "ortho_scale_m": 1.032,
+        "stats": {
+          "mean_log_luminance": 0.2824,
+          "mean_luminance": 0.2968,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Fit_ExitSign_A_34.png",
+        "framing": {
+          "x": [
+            0.381,
+            0.64
+          ],
+          "y": [
+            0.02,
+            0.99
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4592,
+          "mean_luminance": 0.4691,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Fit_ExitSign_A_close.png",
+        "state": "rest",
+        "installed_centre_height_m": 2.612,
+        "camera_local": [
+          0.0,
+          2.531,
+          1.65
+        ],
+        "fov_v_deg": 75.0,
+        "framing": {
+          "x": [
+            0.471,
+            0.529
+          ],
+          "y": [
+            0.404,
+            0.583
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0124,
+          "mean_luminance": 0.0401,
+          "clipped": 0.0,
+          "crushed": 0.2034,
+          "seconds": 1.3
+        }
+      },
+      "clay": {
+        "file": "SM_Fit_ExitSign_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.381,
+            0.64
+          ],
+          "y": [
+            0.02,
+            0.99
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6917,
+          "mean_luminance": 0.6987,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "wire": {
+        "file": "SM_Fit_ExitSign_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.381,
+            0.64
+          ],
+          "y": [
+            0.02,
+            0.99
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.7197,
+          "mean_luminance": 0.73,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "state_unlit": {
+        "file": "SM_Fit_ExitSign_A_unlit_34.png",
+        "framing": {
+          "x": [
+            0.381,
+            0.64
+          ],
+          "y": [
+            0.02,
+            0.99
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4385,
+          "mean_luminance": 0.4516,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "detail": {
+        "file": "SM_Fit_ExitSign_A_detail.png",
+        "state": "rest",
+        "distance_m": 0.75,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.5398,
+          "mean_luminance": 0.5789,
+          "clipped": 0.0,
+          "crushed": 0.0026,
+          "seconds": 1.9
+        }
+      }
+    },
+    "SM_Fit_Downlight_A": {
+      "elevation": {
+        "file": "SM_Fit_Downlight_A_elevation.png",
+        "scale_bar_m": 0.05,
+        "ortho_scale_m": 0.288,
+        "stats": {
+          "mean_log_luminance": 0.523,
+          "mean_luminance": 0.5371,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Fit_Downlight_A_34.png",
+        "framing": {
+          "x": [
+            0.307,
+            0.722
+          ],
+          "y": [
+            0.034,
+            0.914
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4532,
+          "mean_luminance": 0.483,
+          "clipped": 0.0,
+          "crushed": 0.0003,
+          "seconds": 1.8
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Fit_Downlight_A_close.png",
+        "state": "lit",
+        "installed_centre_height_m": 2.98,
+        "camera_local": [
+          0.0,
+          2.5,
+          1.65
+        ],
+        "fov_v_deg": 75.0,
+        "framing": {
+          "x": [
+            0.488,
+            0.512
+          ],
+          "y": [
+            0.487,
+            0.514
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0104,
+          "mean_luminance": 0.035,
+          "clipped": 0.0,
+          "crushed": 0.2712,
+          "seconds": 1.2
+        }
+      },
+      "clay": {
+        "file": "SM_Fit_Downlight_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.307,
+            0.722
+          ],
+          "y": [
+            0.034,
+            0.914
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6646,
+          "mean_luminance": 0.6826,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "wire": {
+        "file": "SM_Fit_Downlight_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.307,
+            0.722
+          ],
+          "y": [
+            0.034,
+            0.914
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6817,
+          "mean_luminance": 0.706,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "state_off": {
+        "file": "SM_Fit_Downlight_A_off_34.png",
+        "framing": {
+          "x": [
+            0.307,
+            0.722
+          ],
+          "y": [
+            0.034,
+            0.914
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0411,
+          "mean_luminance": 0.0497,
+          "clipped": 0.0,
+          "crushed": 0.0042,
+          "seconds": 1.4
+        }
+      },
+      "state_lit": {
+        "file": "SM_Fit_Downlight_A_lit_34.png",
+        "framing": {
+          "x": [
+            0.307,
+            0.722
+          ],
+          "y": [
+            0.034,
+            0.914
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.073,
+          "mean_luminance": 0.1187,
+          "clipped": 0.0185,
+          "crushed": 0.0007,
+          "seconds": 1.6
+        }
+      },
+      "detail": {
+        "file": "SM_Fit_Downlight_A_detail.png",
+        "state": "lit",
+        "distance_m": 0.5,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.0803,
+          "mean_luminance": 0.1398,
+          "clipped": 0.0255,
+          "crushed": 0.0008,
+          "seconds": 1.6
+        }
+      },
+      "detail_off": {
+        "file": "SM_Fit_Downlight_A_detail_off.png",
+        "state": "off",
+        "distance_m": 0.5,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.0492,
+          "mean_luminance": 0.0594,
+          "clipped": 0.0,
+          "crushed": 0.0036,
+          "seconds": 1.5
+        }
+      }
+    },
+    "SM_Fit_Downlight_Security_A": {
+      "elevation": {
+        "file": "SM_Fit_Downlight_Security_A_elevation.png",
+        "scale_bar_m": 0.1,
+        "ortho_scale_m": 0.362,
+        "stats": {
+          "mean_log_luminance": 0.5155,
+          "mean_luminance": 0.5285,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Fit_Downlight_Security_A_34.png",
+        "framing": {
+          "x": [
+            0.314,
+            0.718
+          ],
+          "y": [
+            0.042,
+            0.913
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.473,
+          "mean_luminance": 0.4918,
+          "clipped": 0.0,
+          "crushed": 0.0003,
+          "seconds": 1.7
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Fit_Downlight_Security_A_close.png",
+        "state": "lit",
+        "installed_centre_height_m": 2.98,
+        "camera_local": [
+          0.0,
+          2.5,
+          1.65
+        ],
+        "fov_v_deg": 75.0,
+        "framing": {
+          "x": [
+            0.484,
+            0.516
+          ],
+          "y": [
+            0.484,
+            0.518
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0102,
+          "mean_luminance": 0.0342,
+          "clipped": 0.0,
+          "crushed": 0.2724,
+          "seconds": 1.2
+        }
+      },
+      "clay": {
+        "file": "SM_Fit_Downlight_Security_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.314,
+            0.718
+          ],
+          "y": [
+            0.042,
+            0.913
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6638,
+          "mean_luminance": 0.681,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.7
+        }
+      },
+      "wire": {
+        "file": "SM_Fit_Downlight_Security_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.314,
+            0.718
+          ],
+          "y": [
+            0.042,
+            0.913
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6828,
+          "mean_luminance": 0.7065,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "state_off": {
+        "file": "SM_Fit_Downlight_Security_A_off_34.png",
+        "framing": {
+          "x": [
+            0.314,
+            0.718
+          ],
+          "y": [
+            0.042,
+            0.913
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0432,
+          "mean_luminance": 0.0492,
+          "clipped": 0.0,
+          "crushed": 0.0027,
+          "seconds": 1.5
+        }
+      },
+      "state_lit": {
+        "file": "SM_Fit_Downlight_Security_A_lit_34.png",
+        "framing": {
+          "x": [
+            0.314,
+            0.718
+          ],
+          "y": [
+            0.042,
+            0.913
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0591,
+          "mean_luminance": 0.084,
+          "clipped": 0.0091,
+          "crushed": 0.0007,
+          "seconds": 1.6
+        }
+      },
+      "detail": {
+        "file": "SM_Fit_Downlight_Security_A_detail.png",
+        "state": "lit",
+        "distance_m": 0.6,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.0704,
+          "mean_luminance": 0.1094,
+          "clipped": 0.0193,
+          "crushed": 0.0007,
+          "seconds": 1.6
+        }
+      },
+      "detail_off": {
+        "file": "SM_Fit_Downlight_Security_A_detail_off.png",
+        "state": "off",
+        "distance_m": 0.6,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.0539,
+          "mean_luminance": 0.0629,
+          "clipped": 0.0,
+          "crushed": 0.0027,
+          "seconds": 1.5
+        }
+      }
+    },
+    "SM_Fit_Batten_A": {
+      "elevation": {
+        "file": "SM_Fit_Batten_A_elevation.png",
+        "scale_bar_m": 0.5,
+        "ortho_scale_m": 0.951,
+        "stats": {
+          "mean_log_luminance": 0.2433,
+          "mean_luminance": 0.2601,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Fit_Batten_A_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.785
+          ],
+          "y": [
+            0.33,
+            0.626
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4648,
+          "mean_luminance": 0.4804,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Fit_Batten_A_close.png",
+        "state": "lit",
+        "installed_centre_height_m": 2.959,
+        "camera_local": [
+          0.0,
+          2.5,
+          1.65
+        ],
+        "fov_v_deg": 75.0,
+        "framing": {
+          "x": [
+            0.494,
+            0.506
+          ],
+          "y": [
+            0.433,
+            0.602
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0084,
+          "mean_luminance": 0.0268,
+          "clipped": 0.0,
+          "crushed": 0.295,
+          "seconds": 1.3
+        }
+      },
+      "clay": {
+        "file": "SM_Fit_Batten_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.785
+          ],
+          "y": [
+            0.33,
+            0.626
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.7099,
+          "mean_luminance": 0.7189,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "wire": {
+        "file": "SM_Fit_Batten_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.785
+          ],
+          "y": [
+            0.33,
+            0.626
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.7395,
+          "mean_luminance": 0.7501,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.4
+        }
+      },
+      "state_off": {
+        "file": "SM_Fit_Batten_A_off_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.785
+          ],
+          "y": [
+            0.33,
+            0.626
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0414,
+          "mean_luminance": 0.0466,
+          "clipped": 0.0,
+          "crushed": 0.003,
+          "seconds": 1.3
+        }
+      },
+      "state_lit": {
+        "file": "SM_Fit_Batten_A_lit_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.785
+          ],
+          "y": [
+            0.33,
+            0.626
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0473,
+          "mean_luminance": 0.0708,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.4
+        }
+      },
+      "detail": {
+        "file": "SM_Fit_Batten_A_detail.png",
+        "state": "lit",
+        "distance_m": 0.5,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.1031,
+          "mean_luminance": 0.2253,
+          "clipped": 0.0,
+          "crushed": 0.0007,
+          "seconds": 1.8
+        }
+      }
+    },
+    "SM_Fit_LEDProfile_Window_A": {
+      "elevation": {
+        "file": "SM_Fit_LEDProfile_Window_A_elevation.png",
+        "scale_bar_m": 1.0,
+        "ortho_scale_m": 2.086,
+        "stats": {
+          "mean_log_luminance": 0.0786,
+          "mean_luminance": 0.0853,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.3
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Fit_LEDProfile_Window_A_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.778
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.2691,
+          "mean_luminance": 0.3428,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Fit_LEDProfile_Window_A_close.png",
+        "state": "lit",
+        "installed_centre_height_m": 1.946,
+        "camera_local": [
+          0.0,
+          2.5,
+          1.65
+        ],
+        "fov_v_deg": 75.0,
+        "framing": {
+          "x": [
+            0.283,
+            0.717
+          ],
+          "y": [
+            0.498,
+            0.502
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0216,
+          "mean_luminance": 0.0666,
+          "clipped": 0.0,
+          "crushed": 0.0712,
+          "seconds": 1.3
+        }
+      },
+      "clay": {
+        "file": "SM_Fit_LEDProfile_Window_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.778
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.5257,
+          "mean_luminance": 0.5804,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "wire": {
+        "file": "SM_Fit_LEDProfile_Window_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.778
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.5635,
+          "mean_luminance": 0.618,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "state_off": {
+        "file": "SM_Fit_LEDProfile_Window_A_off_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.778
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0194,
+          "mean_luminance": 0.0292,
+          "clipped": 0.0,
+          "crushed": 0.0508,
+          "seconds": 1.3
+        }
+      },
+      "state_lit": {
+        "file": "SM_Fit_LEDProfile_Window_A_lit_34.png",
+        "framing": {
+          "x": [
+            0.289,
+            0.778
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0196,
+          "mean_luminance": 0.0316,
+          "clipped": 0.0,
+          "crushed": 0.0508,
+          "seconds": 1.3
+        }
+      },
+      "detail": {
+        "file": "SM_Fit_LEDProfile_Window_A_detail.png",
+        "state": "lit",
+        "distance_m": 0.25,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.0648,
+          "mean_luminance": 0.1117,
+          "clipped": 0.0,
+          "crushed": 0.0002,
+          "seconds": 1.6
+        }
+      }
+    },
+    "SM_Fit_LEDStrip_Island_A": {
+      "elevation": {
+        "file": "SM_Fit_LEDStrip_Island_A_elevation.png",
+        "scale_bar_m": 0.5,
+        "ortho_scale_m": 1.364,
+        "stats": {
+          "mean_log_luminance": 0.1195,
+          "mean_luminance": 0.1324,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.4
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Fit_LEDStrip_Island_A_34.png",
+        "framing": {
+          "x": [
+            0.29,
+            0.777
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4131,
+          "mean_luminance": 0.4366,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.1
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Fit_LEDStrip_Island_A_close.png",
+        "state": "lit",
+        "installed_centre_height_m": 1.254,
+        "camera_local": [
+          0.0,
+          2.5,
+          1.65
+        ],
+        "fov_v_deg": 75.0,
+        "framing": {
+          "x": [
+            0.359,
+            0.641
+          ],
+          "y": [
+            0.499,
+            0.501
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0473,
+          "mean_luminance": 0.129,
+          "clipped": 0.0,
+          "crushed": 0.0305,
+          "seconds": 2.2
+        }
+      },
+      "clay": {
+        "file": "SM_Fit_LEDStrip_Island_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.29,
+            0.777
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6783,
+          "mean_luminance": 0.6888,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.0
+        }
+      },
+      "wire": {
+        "file": "SM_Fit_LEDStrip_Island_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.29,
+            0.777
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.7163,
+          "mean_luminance": 0.7252,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.0
+        }
+      },
+      "state_off": {
+        "file": "SM_Fit_LEDStrip_Island_A_off_34.png",
+        "framing": {
+          "x": [
+            0.29,
+            0.777
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.034,
+          "mean_luminance": 0.0386,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.1
+        }
+      },
+      "state_lit": {
+        "file": "SM_Fit_LEDStrip_Island_A_lit_34.png",
+        "framing": {
+          "x": [
+            0.29,
+            0.777
+          ],
+          "y": [
+            0.367,
+            0.601
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0346,
+          "mean_luminance": 0.0419,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.4
+        }
+      },
+      "detail": {
+        "file": "SM_Fit_LEDStrip_Island_A_detail.png",
+        "state": "lit",
+        "distance_m": 0.18,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.0731,
+          "mean_luminance": 0.1271,
+          "clipped": 0.0,
+          "crushed": 0.0001,
+          "seconds": 2.4
+        }
+      }
+    }
+  },
   "decisions": [
     "Real product dimensions win over the greybox boxes where they differ (alarm panel 320 x 398 x 121 against a 180 x 500 x 400 box, glass-break 50 x 70 x 25 against 120 x 120 x 20, bell box 197 x 325 x 55 against 400 x 350 x 100, exit box 390 x 192 x 60 against a 500 x 150 x 30 emitter): each model is centred on its box with its back on the same wall face; integration gives the new box. The fuse box (800 x 600 x 150) and the downlights (the builder's boxes) fit exactly.",
     "Contacts sit where a reed works: the window and hatch contacts move from the wall and ceiling (80 and 200 mm from their moving leaves) to the reveal next to the casement and the top of the hatch opening under the lid, each with its magnet as its own part that rides on the leaf.",
@@ -3516,7 +5801,7 @@
     "Round 2 materials: Paint_White_Fitting is merged into Plastic_White; every switched diffuser carries one off class, Emit_Diffuser, and its emitter names the lit colour (Emit_Warm, Emit_Cool, Emit_Display: materials only); Plastic_Red is new for the main switch handle. The PIR's Fresnel window is Plastic_White_Aged on a Plastic_White body (a step darker, no new class).",
     "Round 2 review renders: emitters at their game HDR strength under the fixed exposure (B1); dust in the review materials is a soft value step under 15 percent with a 0.4 mm grain (materials.soften_dust; the Wear mask and the Unity shader are unchanged).",
     "Review set only (nothing exported): level_l1's grey prop blocks for the fuse box and the alarm panel are removed (these models replace them); the light keys are level_l1's as batches 01 and 02 used them, unchanged (its night fills are point lights 0.6 m under the ceiling: they paint ceiling hot spots the game's probes do not show); the roof hatch opening is cut into the staff room ceiling and a context lid, ladder and basement casement are added. The player's torch in the *_torch views is an assumption (GDD 12 question 2), as in batch 08.",
-    "Review set key (round 2, B1 and the 5.1 bands): level_l1's lights are grouped by the room they stand in and each room is keyed once per phase into the centre of its band on its first plain view (sets._room_keys); every other view of that room and every state pair uses the same key, so a pair differs only by its state. With the power cut the mains lights and every interior fill go off (the fills stand for their bounce); the street, the moon, the exit signs and the alley stay. Event lights (camera beams with their cones, the strobe, the torch) are not keyed. level_l1 itself is unchanged."
+    "Review set key (round 2, B1 and the 5.1 bands): level_l1's lights are grouped by the room they stand in; each camera position is keyed once per phase on its plain state, the lights of the room it stands in scaled into the centre of the band (factor 0.05 to 8, sets._keys and each view's room_key_factor). The state views from the same position (alarm, tripped, power cut) reuse that key, so a pair differs only by its state; views of one room from different positions can carry different factors (a framing into a lit ceiling needs less than a wide view). With the power cut the mains lights go off; the room fills stay, as the game's baked Night probes do (a cut does not rebake them); the street, the moon, the exit signs and the alley stay. Event lights (camera beams with their cones, the strobe, the torch) are not keyed. level_l1 itself is unchanged."
   ],
   "integration": [
     "Import every SM_Sec_* and SM_Fit_* FBX nested (root plus parts, as batch 08's ArtImport); map the slots through a new MaterialLibrary table: the Batch04 classes of ART_PIPELINE 3 on DryRun/Wear Lit (they carry the Wear mask), the Emit_* classes on LightingPass's Fittings materials as listed.",
@@ -3744,5 +6029,1976 @@
   ],
   "level_status": {
     "SM_Sec_PIR_A": "M7: not placed in level 1, in no level 1 set view (review ruling)"
+  },
+  "contact_sheet": {
+    "file": "contact_sheet.png",
+    "stats": {
+      "mean_log_luminance": 0.3941,
+      "mean_luminance": 0.4097,
+      "clipped": 0.0004,
+      "crushed": 0.0,
+      "seconds": 3.6
+    },
+    "ortho_scale_m": 2.531,
+    "note": "one orthographic scale for every model; emitters lit; camera head turned 30 degrees"
+  },
+  "sets": {
+    "set_shopfront_scout_day": {
+      "file": "set_shopfront_scout_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        6.2,
+        1.65,
+        -3.4
+      ],
+      "target_unity": [
+        7.4,
+        2.0,
+        0.0
+      ],
+      "exposure_stops": 1.42,
+      "room": "Outside",
+      "room_key_factor": 1.0,
+      "band_5_1": [
+        0.2,
+        0.28
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.2471,
+        "mean_luminance": 0.2943,
+        "clipped": 0.0001,
+        "crushed": 0.0,
+        "seconds": 3.4
+      }
+    },
+    "set_shopfront_scout_night": {
+      "file": "set_shopfront_scout_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        6.2,
+        1.65,
+        -3.4
+      ],
+      "target_unity": [
+        7.4,
+        2.0,
+        0.0
+      ],
+      "exposure_stops": 3.42,
+      "room": "Outside",
+      "room_key_factor": 1.0,
+      "band_5_1": [
+        0.05,
+        0.09
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0686,
+        "mean_luminance": 0.1947,
+        "clipped": 0.0002,
+        "crushed": 0.031,
+        "seconds": 4.8
+      }
+    },
+    "set_shopfront_alarm_night": {
+      "file": "set_shopfront_alarm_night.png",
+      "key": "night",
+      "flags": [
+        "alarm"
+      ],
+      "player_torch": false,
+      "camera_unity": [
+        6.2,
+        1.65,
+        -3.4
+      ],
+      "target_unity": [
+        7.4,
+        2.0,
+        0.0
+      ],
+      "exposure_stops": 3.42,
+      "room": "Outside",
+      "room_key_factor": 1.0,
+      "band_5_1": [
+        0.05,
+        0.09
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.1155,
+        "mean_luminance": 0.2422,
+        "clipped": 0.0242,
+        "crushed": 0.0132,
+        "seconds": 4.9
+      }
+    },
+    "set_shopfront_powercut_night": {
+      "file": "set_shopfront_powercut_night.png",
+      "key": "night",
+      "flags": [
+        "powercut"
+      ],
+      "player_torch": false,
+      "camera_unity": [
+        6.2,
+        1.65,
+        -3.4
+      ],
+      "target_unity": [
+        7.4,
+        2.0,
+        0.0
+      ],
+      "exposure_stops": 3.42,
+      "room": "Outside",
+      "room_key_factor": 1.0,
+      "band_5_1": [
+        0.05,
+        0.09
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0661,
+        "mean_luminance": 0.1915,
+        "clipped": 0.0002,
+        "crushed": 0.0365,
+        "seconds": 3.6
+      }
+    },
+    "set_bellbox_scout_day": {
+      "file": "set_bellbox_scout_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.7,
+        1.65,
+        -2.4
+      ],
+      "target_unity": [
+        8.5,
+        2.7,
+        -0.1
+      ],
+      "exposure_stops": 1.42,
+      "room": "Outside",
+      "room_key_factor": 0.379,
+      "band_5_1": [
+        0.2,
+        0.28
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.2841,
+        "mean_luminance": 0.3603,
+        "clipped": 0.0003,
+        "crushed": 0.0,
+        "seconds": 4.0
+      }
+    },
+    "set_bellbox_scout_night": {
+      "file": "set_bellbox_scout_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.7,
+        1.65,
+        -2.4
+      ],
+      "target_unity": [
+        8.5,
+        2.7,
+        -0.1
+      ],
+      "exposure_stops": 3.42,
+      "room": "Outside",
+      "room_key_factor": 2.922,
+      "band_5_1": [
+        0.05,
+        0.09
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0724,
+        "mean_luminance": 0.1509,
+        "clipped": 0.0202,
+        "crushed": 0.0492,
+        "seconds": 5.6
+      }
+    },
+    "set_bellbox_street_day": {
+      "file": "set_bellbox_street_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        6.0,
+        1.65,
+        -8.5
+      ],
+      "target_unity": [
+        8.3,
+        2.6,
+        -0.1
+      ],
+      "exposure_stops": 1.42,
+      "room": "Outside",
+      "room_key_factor": 0.05,
+      "band_5_1": [
+        0.2,
+        0.28
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.4688,
+        "mean_luminance": 0.5551,
+        "clipped": 0.0001,
+        "crushed": 0.0,
+        "seconds": 3.7
+      }
+    },
+    "set_bellbox_street_night": {
+      "file": "set_bellbox_street_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        6.0,
+        1.65,
+        -8.5
+      ],
+      "target_unity": [
+        8.3,
+        2.6,
+        -0.1
+      ],
+      "exposure_stops": 3.42,
+      "room": "Outside",
+      "room_key_factor": 1.403,
+      "band_5_1": [
+        0.05,
+        0.09
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0645,
+        "mean_luminance": 0.1874,
+        "clipped": 0.0479,
+        "crushed": 0.0168,
+        "seconds": 2.6
+      }
+    },
+    "set_bellbox_street_alarm_night": {
+      "file": "set_bellbox_street_alarm_night.png",
+      "key": "night",
+      "flags": [
+        "alarm"
+      ],
+      "player_torch": false,
+      "camera_unity": [
+        6.0,
+        1.65,
+        -8.5
+      ],
+      "target_unity": [
+        8.3,
+        2.6,
+        -0.1
+      ],
+      "exposure_stops": 3.42,
+      "room": "Outside",
+      "room_key_factor": 1.403,
+      "band_5_1": [
+        0.05,
+        0.09
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0807,
+        "mean_luminance": 0.2016,
+        "clipped": 0.0569,
+        "crushed": 0.0127,
+        "seconds": 2.6
+      }
+    },
+    "set_window_glassbreak_day": {
+      "file": "set_window_glassbreak_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        1.7,
+        1.65,
+        -1.3
+      ],
+      "target_unity": [
+        0.96,
+        1.62,
+        0.85
+      ],
+      "exposure_stops": 1.42,
+      "room": "Outside",
+      "room_key_factor": 1.806,
+      "band_5_1": [
+        0.2,
+        0.28
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.2084,
+        "mean_luminance": 0.2572,
+        "clipped": 0.0012,
+        "crushed": 0.0019,
+        "seconds": 4.4
+      }
+    },
+    "set_window_glassbreak_close_night": {
+      "file": "set_window_glassbreak_close_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        1.05,
+        1.76,
+        -0.35
+      ],
+      "target_unity": [
+        0.96,
+        1.76,
+        0.85
+      ],
+      "exposure_stops": 3.42,
+      "room": "Outside",
+      "room_key_factor": 8.0,
+      "band_5_1": [
+        0.05,
+        0.09
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.0462,
+        "mean_luminance": 0.2514,
+        "clipped": 0.0004,
+        "crushed": 0.1157,
+        "seconds": 5.6
+      }
+    },
+    "set_window_glassbreak_tripped_night": {
+      "file": "set_window_glassbreak_tripped_night.png",
+      "key": "night",
+      "flags": [
+        "tripped",
+        "alarm"
+      ],
+      "player_torch": false,
+      "camera_unity": [
+        1.05,
+        1.76,
+        -0.35
+      ],
+      "target_unity": [
+        0.96,
+        1.76,
+        0.85
+      ],
+      "exposure_stops": 3.42,
+      "room": "Outside",
+      "room_key_factor": 8.0,
+      "band_5_1": [
+        0.05,
+        0.09
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.0477,
+        "mean_luminance": 0.2534,
+        "clipped": 0.0004,
+        "crushed": 0.1089,
+        "seconds": 5.4
+      }
+    },
+    "set_showroom_ceiling_day": {
+      "file": "set_showroom_ceiling_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        1.6,
+        1.65,
+        1.2
+      ],
+      "target_unity": [
+        5.5,
+        2.75,
+        4.2
+      ],
+      "exposure_stops": 1.42,
+      "room": "Showroom",
+      "room_key_factor": 0.478,
+      "band_5_1": [
+        0.16,
+        0.24
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.1946,
+        "mean_luminance": 0.2808,
+        "clipped": 0.0001,
+        "crushed": 0.0012,
+        "seconds": 6.5
+      }
+    },
+    "set_showroom_ceiling_night": {
+      "file": "set_showroom_ceiling_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        1.6,
+        1.65,
+        1.2
+      ],
+      "target_unity": [
+        5.5,
+        2.75,
+        4.2
+      ],
+      "exposure_stops": 3.42,
+      "room": "Showroom",
+      "room_key_factor": 0.694,
+      "band_5_1": [
+        0.04,
+        0.08
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.1082,
+        "mean_luminance": 0.1584,
+        "clipped": 0.0,
+        "crushed": 0.0011,
+        "seconds": 7.0
+      }
+    },
+    "set_glassbreak_from_showroom_day": {
+      "file": "set_glassbreak_from_showroom_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        2.4,
+        1.65,
+        3.2
+      ],
+      "target_unity": [
+        1.0,
+        1.7,
+        0.85
+      ],
+      "exposure_stops": 1.42,
+      "room": "Showroom",
+      "room_key_factor": 1.0,
+      "band_5_1": [
+        0.16,
+        0.24
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.1838,
+        "mean_luminance": 0.2501,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 6.0
+      }
+    },
+    "set_showroom_camera_day": {
+      "file": "set_showroom_camera_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.4,
+        1.65,
+        4.3
+      ],
+      "target_unity": [
+        9.45,
+        2.55,
+        6.45
+      ],
+      "exposure_stops": 1.42,
+      "room": "Showroom",
+      "room_key_factor": 0.525,
+      "band_5_1": [
+        0.16,
+        0.24
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.1919,
+        "mean_luminance": 0.2022,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 5.2
+      }
+    },
+    "set_showroom_camera_night": {
+      "file": "set_showroom_camera_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.4,
+        1.65,
+        4.3
+      ],
+      "target_unity": [
+        9.45,
+        2.55,
+        6.45
+      ],
+      "exposure_stops": 3.42,
+      "room": "Showroom",
+      "room_key_factor": 0.684,
+      "band_5_1": [
+        0.04,
+        0.08
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.3841,
+        "mean_luminance": 0.3867,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 7.9
+      }
+    },
+    "set_showroom_camera_powercut_night": {
+      "file": "set_showroom_camera_powercut_night.png",
+      "key": "night",
+      "flags": [
+        "powercut"
+      ],
+      "player_torch": false,
+      "camera_unity": [
+        7.4,
+        1.65,
+        4.3
+      ],
+      "target_unity": [
+        9.45,
+        2.55,
+        6.45
+      ],
+      "exposure_stops": 3.42,
+      "room": "Showroom",
+      "room_key_factor": 0.684,
+      "band_5_1": [
+        0.04,
+        0.08
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0658,
+        "mean_luminance": 0.0713,
+        "clipped": 0.0,
+        "crushed": 0.0006,
+        "seconds": 5.6
+      }
+    },
+    "set_security_downlight_day": {
+      "file": "set_security_downlight_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        3.3,
+        1.65,
+        1.9
+      ],
+      "target_unity": [
+        5.0,
+        2.85,
+        3.4
+      ],
+      "exposure_stops": 1.42,
+      "room": "Showroom",
+      "room_key_factor": 0.334,
+      "band_5_1": [
+        0.16,
+        0.24
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.2077,
+        "mean_luminance": 0.2527,
+        "clipped": 0.0001,
+        "crushed": 0.0006,
+        "seconds": 6.2
+      }
+    },
+    "set_security_downlight_night": {
+      "file": "set_security_downlight_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        3.3,
+        1.65,
+        1.9
+      ],
+      "target_unity": [
+        5.0,
+        2.85,
+        3.4
+      ],
+      "exposure_stops": 3.42,
+      "room": "Showroom",
+      "room_key_factor": 0.367,
+      "band_5_1": [
+        0.04,
+        0.08
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.1976,
+        "mean_luminance": 0.213,
+        "clipped": 0.0001,
+        "crushed": 0.0,
+        "seconds": 10.1
+      }
+    },
+    "set_showroom_powercut_night": {
+      "file": "set_showroom_powercut_night.png",
+      "key": "night",
+      "flags": [
+        "powercut"
+      ],
+      "player_torch": false,
+      "camera_unity": [
+        3.3,
+        1.65,
+        1.9
+      ],
+      "target_unity": [
+        5.0,
+        2.85,
+        3.4
+      ],
+      "exposure_stops": 3.42,
+      "room": "Showroom",
+      "room_key_factor": 0.367,
+      "band_5_1": [
+        0.04,
+        0.08
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0596,
+        "mean_luminance": 0.0915,
+        "clipped": 0.0,
+        "crushed": 0.0067,
+        "seconds": 8.2
+      }
+    },
+    "set_window_profile_day": {
+      "file": "set_window_profile_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        2.1,
+        1.65,
+        -0.45
+      ],
+      "target_unity": [
+        1.8,
+        1.94,
+        0.27
+      ],
+      "exposure_stops": 1.42,
+      "room": "Outside",
+      "room_key_factor": 0.238,
+      "band_5_1": [
+        0.2,
+        0.28
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.3216,
+        "mean_luminance": 0.4069,
+        "clipped": 0.0068,
+        "crushed": 0.0001,
+        "seconds": 7.0
+      }
+    },
+    "set_window_profile_night": {
+      "file": "set_window_profile_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        2.1,
+        1.65,
+        -0.45
+      ],
+      "target_unity": [
+        1.8,
+        1.94,
+        0.27
+      ],
+      "exposure_stops": 3.42,
+      "room": "Outside",
+      "room_key_factor": 8.0,
+      "band_5_1": [
+        0.05,
+        0.09
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.0223,
+        "mean_luminance": 0.1413,
+        "clipped": 0.0056,
+        "crushed": 0.0814,
+        "seconds": 7.3
+      }
+    },
+    "set_island_strip_day": {
+      "file": "set_island_strip_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        5.0,
+        1.65,
+        1.75
+      ],
+      "target_unity": [
+        5.0,
+        1.22,
+        2.85
+      ],
+      "exposure_stops": 1.42,
+      "room": "Showroom",
+      "room_key_factor": 0.588,
+      "band_5_1": [
+        0.16,
+        0.24
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.1919,
+        "mean_luminance": 0.2984,
+        "clipped": 0.0003,
+        "crushed": 0.0002,
+        "seconds": 11.3
+      }
+    },
+    "set_island_strip_night": {
+      "file": "set_island_strip_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        5.0,
+        1.65,
+        1.75
+      ],
+      "target_unity": [
+        5.0,
+        1.22,
+        2.85
+      ],
+      "exposure_stops": 3.42,
+      "room": "Showroom",
+      "room_key_factor": 1.104,
+      "band_5_1": [
+        0.04,
+        0.08
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.1028,
+        "mean_luminance": 0.1816,
+        "clipped": 0.0,
+        "crushed": 0.0001,
+        "seconds": 8.7
+      }
+    },
+    "set_front_door_inside_day": {
+      "file": "set_front_door_inside_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        5.4,
+        1.65,
+        2.6
+      ],
+      "target_unity": [
+        5.0,
+        2.2,
+        0.1
+      ],
+      "exposure_stops": 1.42,
+      "room": "Showroom",
+      "room_key_factor": 0.748,
+      "band_5_1": [
+        0.16,
+        0.24
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.1943,
+        "mean_luminance": 0.3056,
+        "clipped": 0.0001,
+        "crushed": 0.0,
+        "seconds": 5.8
+      }
+    },
+    "set_front_door_inside_night": {
+      "file": "set_front_door_inside_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        5.4,
+        1.65,
+        2.6
+      ],
+      "target_unity": [
+        5.0,
+        2.2,
+        0.1
+      ],
+      "exposure_stops": 3.42,
+      "room": "Showroom",
+      "room_key_factor": 0.773,
+      "band_5_1": [
+        0.04,
+        0.08
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.0972,
+        "mean_luminance": 0.1823,
+        "clipped": 0.0019,
+        "crushed": 0.0002,
+        "seconds": 6.1
+      }
+    },
+    "set_corridor_north_day": {
+      "file": "set_corridor_north_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        4.45,
+        1.65,
+        8.0
+      ],
+      "target_unity": [
+        4.6,
+        2.05,
+        13.9
+      ],
+      "exposure_stops": 1.42,
+      "room": "Corridor",
+      "room_key_factor": 1.0,
+      "band_5_1": [
+        0.12,
+        0.2
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.1458,
+        "mean_luminance": 0.2582,
+        "clipped": 0.0,
+        "crushed": 0.0119,
+        "seconds": 6.0
+      }
+    },
+    "set_corridor_north_night": {
+      "file": "set_corridor_north_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        4.45,
+        1.65,
+        8.0
+      ],
+      "target_unity": [
+        4.6,
+        2.05,
+        13.9
+      ],
+      "exposure_stops": 3.42,
+      "room": "Corridor",
+      "room_key_factor": 0.808,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.1234,
+        "mean_luminance": 0.2554,
+        "clipped": 0.0005,
+        "crushed": 0.0577,
+        "seconds": 7.1
+      }
+    },
+    "set_corridor_camera_powercut_night": {
+      "file": "set_corridor_camera_powercut_night.png",
+      "key": "night",
+      "flags": [
+        "powercut"
+      ],
+      "player_torch": false,
+      "camera_unity": [
+        4.45,
+        1.65,
+        8.0
+      ],
+      "target_unity": [
+        4.6,
+        2.05,
+        13.9
+      ],
+      "exposure_stops": 3.42,
+      "room": "Corridor",
+      "room_key_factor": 0.808,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0339,
+        "mean_luminance": 0.101,
+        "clipped": 0.0005,
+        "crushed": 0.1308,
+        "seconds": 8.2
+      }
+    },
+    "set_utility_panel_day": {
+      "file": "set_utility_panel_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.5,
+        -0.95,
+        10.1
+      ],
+      "target_unity": [
+        9.9,
+        -1.25,
+        11.8
+      ],
+      "exposure_stops": 1.42,
+      "room": "Utility",
+      "room_key_factor": 1.675,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0251,
+        "mean_luminance": 0.054,
+        "clipped": 0.0,
+        "crushed": 0.0062,
+        "seconds": 5.4
+      }
+    },
+    "set_utility_panel_night": {
+      "file": "set_utility_panel_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.5,
+        -0.95,
+        10.1
+      ],
+      "target_unity": [
+        9.9,
+        -1.25,
+        11.8
+      ],
+      "exposure_stops": 3.42,
+      "room": "Utility",
+      "room_key_factor": 0.847,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.1558,
+        "mean_luminance": 0.1632,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 4.7
+      }
+    },
+    "set_utility_torch_night": {
+      "file": "set_utility_torch_night.png",
+      "key": "night",
+      "flags": [
+        "open"
+      ],
+      "player_torch": true,
+      "camera_unity": [
+        8.75,
+        -0.95,
+        11.75
+      ],
+      "target_unity": [
+        9.9,
+        -1.15,
+        11.4
+      ],
+      "exposure_stops": 3.42,
+      "room": "Utility",
+      "room_key_factor": 0.558,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0466,
+        "mean_luminance": 0.0868,
+        "clipped": 0.0,
+        "crushed": 0.0023,
+        "seconds": 5.5
+      }
+    },
+    "set_utility_powercut_torch_night": {
+      "file": "set_utility_powercut_torch_night.png",
+      "key": "night",
+      "flags": [
+        "powercut",
+        "open"
+      ],
+      "player_torch": true,
+      "camera_unity": [
+        8.75,
+        -0.95,
+        11.75
+      ],
+      "target_unity": [
+        9.9,
+        -1.15,
+        11.4
+      ],
+      "exposure_stops": 3.42,
+      "room": "Utility",
+      "room_key_factor": 0.558,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.037,
+        "mean_luminance": 0.0756,
+        "clipped": 0.0,
+        "crushed": 0.005,
+        "seconds": 4.8
+      }
+    },
+    "set_fusebox_12m_torch_night": {
+      "file": "set_fusebox_12m_torch_night.png",
+      "key": "night",
+      "flags": [
+        "open"
+      ],
+      "player_torch": true,
+      "camera_unity": [
+        8.58,
+        -0.95,
+        11.45
+      ],
+      "target_unity": [
+        9.78,
+        -0.92,
+        11.5175
+      ],
+      "exposure_stops": 3.42,
+      "room": "Utility",
+      "room_key_factor": 0.598,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0446,
+        "mean_luminance": 0.0873,
+        "clipped": 0.0,
+        "crushed": 0.0068,
+        "seconds": 6.3
+      }
+    },
+    "set_fusebox_12m_powercut_torch_night": {
+      "file": "set_fusebox_12m_powercut_torch_night.png",
+      "key": "night",
+      "flags": [
+        "powercut",
+        "open"
+      ],
+      "player_torch": true,
+      "camera_unity": [
+        8.58,
+        -0.95,
+        11.45
+      ],
+      "target_unity": [
+        9.78,
+        -0.92,
+        11.5175
+      ],
+      "exposure_stops": 3.42,
+      "room": "Utility",
+      "room_key_factor": 0.598,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0363,
+        "mean_luminance": 0.0771,
+        "clipped": 0.0,
+        "crushed": 0.0079,
+        "seconds": 5.1
+      }
+    },
+    "set_fusebox_04m_torch_night": {
+      "file": "set_fusebox_04m_torch_night.png",
+      "key": "night",
+      "flags": [
+        "open"
+      ],
+      "player_torch": true,
+      "camera_unity": [
+        9.39,
+        -0.93,
+        11.43
+      ],
+      "target_unity": [
+        9.78,
+        -0.92,
+        11.5175
+      ],
+      "exposure_stops": 3.42,
+      "room": "Utility",
+      "room_key_factor": 0.355,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.0501,
+        "mean_luminance": 0.097,
+        "clipped": 0.0143,
+        "crushed": 0.0191,
+        "seconds": 7.3
+      }
+    },
+    "set_fusebox_04m_powercut_torch_night": {
+      "file": "set_fusebox_04m_powercut_torch_night.png",
+      "key": "night",
+      "flags": [
+        "powercut",
+        "open"
+      ],
+      "player_torch": true,
+      "camera_unity": [
+        9.39,
+        -0.93,
+        11.43
+      ],
+      "target_unity": [
+        9.78,
+        -0.92,
+        11.5175
+      ],
+      "exposure_stops": 3.42,
+      "room": "Utility",
+      "room_key_factor": 0.355,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0374,
+        "mean_luminance": 0.0801,
+        "clipped": 0.0134,
+        "crushed": 0.0325,
+        "seconds": 6.0
+      }
+    },
+    "set_staffroom_hatch_day": {
+      "file": "set_staffroom_hatch_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        1.9,
+        1.65,
+        12.35
+      ],
+      "target_unity": [
+        1.15,
+        3.05,
+        13.05
+      ],
+      "exposure_stops": 1.42,
+      "room": "Staff Room",
+      "room_key_factor": 0.798,
+      "band_5_1": [
+        0.12,
+        0.2
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.1494,
+        "mean_luminance": 0.2231,
+        "clipped": 0.0,
+        "crushed": 0.0005,
+        "seconds": 6.6
+      }
+    },
+    "set_staffroom_hatch_night": {
+      "file": "set_staffroom_hatch_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        1.9,
+        1.65,
+        12.35
+      ],
+      "target_unity": [
+        1.15,
+        3.05,
+        13.05
+      ],
+      "exposure_stops": 3.42,
+      "room": "Staff Room",
+      "room_key_factor": 0.512,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.0514,
+        "mean_luminance": 0.0644,
+        "clipped": 0.0,
+        "crushed": 0.0039,
+        "seconds": 4.7
+      }
+    },
+    "set_basement_window_day": {
+      "file": "set_basement_window_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.8,
+        -0.95,
+        12.6
+      ],
+      "target_unity": [
+        8.8,
+        -0.85,
+        13.95
+      ],
+      "exposure_stops": 1.42,
+      "room": "Utility",
+      "room_key_factor": 1.778,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0272,
+        "mean_luminance": 0.0631,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 5.0
+      }
+    },
+    "set_basement_window_night": {
+      "file": "set_basement_window_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.8,
+        -0.95,
+        12.6
+      ],
+      "target_unity": [
+        8.8,
+        -0.85,
+        13.95
+      ],
+      "exposure_stops": 3.42,
+      "room": "Utility",
+      "room_key_factor": 0.873,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.034,
+        "mean_luminance": 0.0386,
+        "clipped": 0.0,
+        "crushed": 0.0139,
+        "seconds": 5.2
+      }
+    },
+    "set_basement_window_torch_night": {
+      "file": "set_basement_window_torch_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": true,
+      "camera_unity": [
+        8.2,
+        -0.95,
+        13.0
+      ],
+      "target_unity": [
+        8.84,
+        -0.75,
+        13.96
+      ],
+      "exposure_stops": 3.42,
+      "room": "Utility",
+      "room_key_factor": 1.0,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0334,
+        "mean_luminance": 0.0503,
+        "clipped": 0.0,
+        "crushed": 0.0414,
+        "seconds": 5.1
+      }
+    },
+    "set_staffroom_hatch_torch_night": {
+      "file": "set_staffroom_hatch_torch_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": true,
+      "camera_unity": [
+        0.85,
+        1.65,
+        12.55
+      ],
+      "target_unity": [
+        1.24,
+        3.15,
+        13.05
+      ],
+      "exposure_stops": 3.42,
+      "room": "Staff Room",
+      "room_key_factor": 0.468,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0347,
+        "mean_luminance": 0.0571,
+        "clipped": 0.0,
+        "crushed": 0.0202,
+        "seconds": 5.2
+      }
+    },
+    "set_strongroom_camera_day": {
+      "file": "set_strongroom_camera_day.png",
+      "key": "day",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.3,
+        1.65,
+        11.9
+      ],
+      "target_unity": [
+        9.4,
+        2.45,
+        13.4
+      ],
+      "exposure_stops": 1.42,
+      "room": "Strong Room",
+      "room_key_factor": 0.757,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0382,
+        "mean_luminance": 0.068,
+        "clipped": 0.0,
+        "crushed": 0.0542,
+        "seconds": 7.9
+      }
+    },
+    "set_strongroom_camera_night": {
+      "file": "set_strongroom_camera_night.png",
+      "key": "night",
+      "flags": [],
+      "player_torch": false,
+      "camera_unity": [
+        7.3,
+        1.65,
+        11.9
+      ],
+      "target_unity": [
+        9.4,
+        2.45,
+        13.4
+      ],
+      "exposure_stops": 3.42,
+      "room": "Strong Room",
+      "room_key_factor": 0.702,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": false,
+      "stats": {
+        "mean_log_luminance": 0.3016,
+        "mean_luminance": 0.3649,
+        "clipped": 0.0,
+        "crushed": 0.0014,
+        "seconds": 10.8
+      }
+    },
+    "set_strongroom_camera_powercut_night": {
+      "file": "set_strongroom_camera_powercut_night.png",
+      "key": "night",
+      "flags": [
+        "powercut"
+      ],
+      "player_torch": false,
+      "camera_unity": [
+        7.3,
+        1.65,
+        11.9
+      ],
+      "target_unity": [
+        9.4,
+        2.45,
+        13.4
+      ],
+      "exposure_stops": 3.42,
+      "room": "Strong Room",
+      "room_key_factor": 0.702,
+      "band_5_1": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "stats": {
+        "mean_log_luminance": 0.0392,
+        "mean_luminance": 0.0693,
+        "clipped": 0.0,
+        "crushed": 0.0531,
+        "seconds": 8.1
+      }
+    },
+    "_keys": [
+      {
+        "camera_unity": [
+          6.2,
+          1.65,
+          -3.4
+        ],
+        "phase": "day",
+        "torch": false,
+        "room_factor": {
+          "Outside": 1.0
+        }
+      },
+      {
+        "camera_unity": [
+          6.2,
+          1.65,
+          -3.4
+        ],
+        "phase": "night",
+        "torch": false,
+        "room_factor": {
+          "Outside": 1.0
+        }
+      },
+      {
+        "camera_unity": [
+          7.7,
+          1.65,
+          -2.4
+        ],
+        "phase": "day",
+        "torch": false,
+        "room_factor": {
+          "Outside": 0.379
+        }
+      },
+      {
+        "camera_unity": [
+          7.7,
+          1.65,
+          -2.4
+        ],
+        "phase": "night",
+        "torch": false,
+        "room_factor": {
+          "Outside": 2.922
+        }
+      },
+      {
+        "camera_unity": [
+          6.0,
+          1.65,
+          -8.5
+        ],
+        "phase": "day",
+        "torch": false,
+        "room_factor": {
+          "Outside": 0.05
+        }
+      },
+      {
+        "camera_unity": [
+          6.0,
+          1.65,
+          -8.5
+        ],
+        "phase": "night",
+        "torch": false,
+        "room_factor": {
+          "Outside": 1.403
+        }
+      },
+      {
+        "camera_unity": [
+          1.7,
+          1.65,
+          -1.3
+        ],
+        "phase": "day",
+        "torch": false,
+        "room_factor": {
+          "Outside": 1.806
+        }
+      },
+      {
+        "camera_unity": [
+          1.05,
+          1.76,
+          -0.35
+        ],
+        "phase": "night",
+        "torch": false,
+        "room_factor": {
+          "Outside": 8.0
+        }
+      },
+      {
+        "camera_unity": [
+          1.6,
+          1.65,
+          1.2
+        ],
+        "phase": "day",
+        "torch": false,
+        "room_factor": {
+          "Showroom": 0.478
+        }
+      },
+      {
+        "camera_unity": [
+          1.6,
+          1.65,
+          1.2
+        ],
+        "phase": "night",
+        "torch": false,
+        "room_factor": {
+          "Showroom": 0.694
+        }
+      },
+      {
+        "camera_unity": [
+          2.4,
+          1.65,
+          3.2
+        ],
+        "phase": "day",
+        "torch": false,
+        "room_factor": {
+          "Showroom": 1.0
+        }
+      },
+      {
+        "camera_unity": [
+          7.4,
+          1.65,
+          4.3
+        ],
+        "phase": "day",
+        "torch": false,
+        "room_factor": {
+          "Showroom": 0.525
+        }
+      },
+      {
+        "camera_unity": [
+          7.4,
+          1.65,
+          4.3
+        ],
+        "phase": "night",
+        "torch": false,
+        "room_factor": {
+          "Showroom": 0.684
+        }
+      },
+      {
+        "camera_unity": [
+          3.3,
+          1.65,
+          1.9
+        ],
+        "phase": "day",
+        "torch": false,
+        "room_factor": {
+          "Showroom": 0.334
+        }
+      },
+      {
+        "camera_unity": [
+          3.3,
+          1.65,
+          1.9
+        ],
+        "phase": "night",
+        "torch": false,
+        "room_factor": {
+          "Showroom": 0.367
+        }
+      },
+      {
+        "camera_unity": [
+          2.1,
+          1.65,
+          -0.45
+        ],
+        "phase": "day",
+        "torch": false,
+        "room_factor": {
+          "Outside": 0.238
+        }
+      },
+      {
+        "camera_unity": [
+          2.1,
+          1.65,
+          -0.45
+        ],
+        "phase": "night",
+        "torch": false,
+        "room_factor": {
+          "Outside": 8.0
+        }
+      },
+      {
+        "camera_unity": [
+          5.0,
+          1.65,
+          1.75
+        ],
+        "phase": "day",
+        "torch": false,
+        "room_factor": {
+          "Showroom": 0.588
+        }
+      },
+      {
+        "camera_unity": [
+          5.0,
+          1.65,
+          1.75
+        ],
+        "phase": "night",
+        "torch": false,
+        "room_factor": {
+          "Showroom": 1.104
+        }
+      },
+      {
+        "camera_unity": [
+          5.4,
+          1.65,
+          2.6
+        ],
+        "phase": "day",
+        "torch": false,
+        "room_factor": {
+          "Showroom": 0.748
+        }
+      },
+      {
+        "camera_unity": [
+          5.4,
+          1.65,
+          2.6
+        ],
+        "phase": "night",
+        "torch": false,
+        "room_factor": {
+          "Showroom": 0.773
+        }
+      },
+      {
+        "camera_unity": [
+          4.45,
+          1.65,
+          8.0
+        ],
+        "phase": "day",
+        "torch": false,
+        "room_factor": {
+          "Corridor": 1.0
+        }
+      },
+      {
+        "camera_unity": [
+          4.45,
+          1.65,
+          8.0
+        ],
+        "phase": "night",
+        "torch": false,
+        "room_factor": {
+          "Corridor": 0.808
+        }
+      },
+      {
+        "camera_unity": [
+          7.5,
+          -0.95,
+          10.1
+        ],
+        "phase": "day",
+        "torch": false,
+        "room_factor": {
+          "Utility": 1.675
+        }
+      },
+      {
+        "camera_unity": [
+          7.5,
+          -0.95,
+          10.1
+        ],
+        "phase": "night",
+        "torch": false,
+        "room_factor": {
+          "Utility": 0.847
+        }
+      },
+      {
+        "camera_unity": [
+          8.75,
+          -0.95,
+          11.75
+        ],
+        "phase": "night",
+        "torch": true,
+        "room_factor": {
+          "Utility": 0.558
+        }
+      },
+      {
+        "camera_unity": [
+          8.58,
+          -0.95,
+          11.45
+        ],
+        "phase": "night",
+        "torch": true,
+        "room_factor": {
+          "Utility": 0.598
+        }
+      },
+      {
+        "camera_unity": [
+          9.39,
+          -0.93,
+          11.43
+        ],
+        "phase": "night",
+        "torch": true,
+        "room_factor": {
+          "Utility": 0.355
+        }
+      },
+      {
+        "camera_unity": [
+          1.9,
+          1.65,
+          12.35
+        ],
+        "phase": "day",
+        "torch": false,
+        "room_factor": {
+          "Staff Room": 0.798
+        }
+      },
+      {
+        "camera_unity": [
+          1.9,
+          1.65,
+          12.35
+        ],
+        "phase": "night",
+        "torch": false,
+        "room_factor": {
+          "Staff Room": 0.512
+        }
+      },
+      {
+        "camera_unity": [
+          7.8,
+          -0.95,
+          12.6
+        ],
+        "phase": "day",
+        "torch": false,
+        "room_factor": {
+          "Utility": 1.778
+        }
+      },
+      {
+        "camera_unity": [
+          7.8,
+          -0.95,
+          12.6
+        ],
+        "phase": "night",
+        "torch": false,
+        "room_factor": {
+          "Utility": 0.873
+        }
+      },
+      {
+        "camera_unity": [
+          8.2,
+          -0.95,
+          13.0
+        ],
+        "phase": "night",
+        "torch": true,
+        "room_factor": {
+          "Utility": 1.0
+        }
+      },
+      {
+        "camera_unity": [
+          0.85,
+          1.65,
+          12.55
+        ],
+        "phase": "night",
+        "torch": true,
+        "room_factor": {
+          "Staff Room": 0.468
+        }
+      },
+      {
+        "camera_unity": [
+          7.3,
+          1.65,
+          11.9
+        ],
+        "phase": "day",
+        "torch": false,
+        "room_factor": {
+          "Strong Room": 0.757
+        }
+      },
+      {
+        "camera_unity": [
+          7.3,
+          1.65,
+          11.9
+        ],
+        "phase": "night",
+        "torch": false,
+        "room_factor": {
+          "Strong Room": 0.702
+        }
+      }
+    ]
+  },
+  "sheets": {
+    "pair_power_showroom_night": "pair_power_showroom_night.png",
+    "pair_power_fusebox_12m": "pair_power_fusebox_12m.png",
+    "pair_power_fusebox_04m": "pair_power_fusebox_04m.png",
+    "pair_power_utility_panel": "pair_power_utility_panel.png",
+    "pair_power_shopfront": "pair_power_shopfront.png",
+    "pair_alarm_shopfront": "pair_alarm_shopfront.png",
+    "pair_alarm_bellbox_street": "pair_alarm_bellbox_street.png",
+    "pair_alarm_glassbreak": "pair_alarm_glassbreak.png",
+    "pair_camera_showroom": "pair_camera_showroom.png",
+    "pair_camera_corridor": "pair_camera_corridor.png",
+    "pair_camera_strongroom": "pair_camera_strongroom.png",
+    "pair_light_showroom_ceiling": "pair_light_showroom_ceiling.png",
+    "pair_light_window_profile": "pair_light_window_profile.png",
+    "pair_light_island": "pair_light_island.png",
+    "pair_light_batten_corridor": "pair_light_batten_corridor.png",
+    "pair_studio_downlight": "pair_studio_downlight.png",
+    "pair_studio_downlight_security": "pair_studio_downlight_security.png",
+    "pair_studio_batten": "pair_studio_batten.png",
+    "pair_studio_led_profile": "pair_studio_led_profile.png",
+    "pair_studio_led_island": "pair_studio_led_island.png",
+    "pair_studio_fusebox_switch": "pair_studio_fusebox_switch.png",
+    "pair_studio_panel": "pair_studio_panel.png",
+    "pair_studio_bellbox": "pair_studio_bellbox.png",
+    "pair_studio_glassbreak": "pair_studio_glassbreak.png",
+    "pair_studio_camera": "pair_studio_camera.png",
+    "compare_SM_Sec_FuseBox_A": "compare_SM_Sec_FuseBox_A.png",
+    "compare_SM_Sec_AlarmPanel_A": "compare_SM_Sec_AlarmPanel_A.png",
+    "compare_SM_Sec_GlassBreak_A": "compare_SM_Sec_GlassBreak_A.png",
+    "compare_SM_Sec_PIR_A": "compare_SM_Sec_PIR_A.png",
+    "compare_SM_Sec_Contact_Window_A": "compare_SM_Sec_Contact_Window_A.png",
+    "compare_SM_Fit_Downlight_A": "compare_SM_Fit_Downlight_A.png",
+    "compare_SM_Fit_Downlight_Security_A": "compare_SM_Fit_Downlight_Security_A.png"
   }
 }
