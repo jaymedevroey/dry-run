@@ -746,20 +746,64 @@ def watch_box():
 
 # ---------------------------------------------------------------- gold bar case
 
-BARS = [  # (weight g, length, width) cast 999.9, Valcambi cast bar sizes
+POCKETS = [  # (weight g, length, width): the insert's 16 pockets, cut for a cast bar each (Valcambi cast bar sizes)
     (500, 0.085, 0.040), (500, 0.085, 0.040),
     (250, 0.060, 0.033), (250, 0.060, 0.033), (250, 0.060, 0.033), (250, 0.060, 0.033),
     (100, 0.044, 0.026), (100, 0.044, 0.026), (100, 0.044, 0.026), (100, 0.044, 0.026), (100, 0.044, 0.026), (100, 0.044, 0.026),
-    (50, 0.030, 0.020), (50, 0.030, 0.020), (50, 0.030, 0.020), (50, 0.030, 0.020),
+    (50, 0.030, 0.020), (20, 0.023, 0.014), (20, 0.023, 0.014), (10, 0.019, 0.011),
 ]
-TAPER = 0.003          # the casting draft: the top is 3 mm in from the base on every side
+FILLED = (12, 13, 14, 15)          # round 2 value ruling: about 100 g in small bars, the other pockets empty
+BARS = [POCKETS[i] for i in FILLED]
+AL = "Aluminium_Sheet"            # round 2: smooth sheet, not the cast speckle
+DRAFT = math.radians(4.0)          # casting draft on every side
+EDGE = 0.0012                      # the top arris, rounded
 
 
 def bar_height(g, L, W):
+    """Thickness of a cast bar of g grams on an L x W base with the casting draft (frustum volume), by iteration."""
     v = g / 1000 / GOLD_DENSITY
-    a1 = L * W
-    a2 = (L - 2 * TAPER) * (W - 2 * TAPER)
-    return 3 * v / (a1 + a2 + math.sqrt(a1 * a2))
+    h = v / (L * W)
+    for _ in range(30):
+        d = h * math.tan(DRAFT)
+        a1 = L * W
+        a2 = (L - 2 * d) * (W - 2 * d)
+        h = 3 * v / (a1 + a2 + math.sqrt(a1 * a2))
+    return h
+
+
+def cast_bar(m, g, L, W):
+    """A cast bar at the origin (base on z 0, L along x): 4 degree draft, 2 mm rounded corners in plan, the top arris
+    rounded over 1.2 mm, the top faintly concave (0.1 mm); weight and fineness stamped 0.3 mm into the top."""
+    h = bar_height(g, L, W)
+    d = h * math.tan(DRAFT)
+
+    def solid(s):
+        rings = []
+        for z, ins in ((0.0, 0.0), (h - EDGE, (h - EDGE) * math.tan(DRAFT)),
+                       (h - EDGE * 0.3, (h - EDGE) * math.tan(DRAFT) + EDGE * 0.7), (h, d + EDGE)):
+            outline = S.rounded_rect(L - 2 * ins, W - 2 * ins, max(0.0006, 0.0020 - ins * 0.5), seg=2)
+            rings.append([s._vert((u, v, z), True) for u, v in outline])
+        sl = s.slot(GC)
+        n = len(rings[0])
+        s.bm.faces.new(list(reversed(rings[0]))).material_index = sl
+        for a_, b_ in zip(rings, rings[1:]):
+            for i in range(n):
+                j = (i + 1) % n
+                s.bm.faces.new((a_[i], a_[j], b_[j], b_[i])).material_index = sl
+        c = s._vert((0.0, 0.0, h - 0.00010), True)
+        for i in range(n):
+            s.bm.faces.new((rings[-1][i], rings[-1][(i + 1) % n], c)).material_index = sl
+
+    size_ = min(0.0036, W * 0.20)
+    lines = [(f"{g} g", W * 0.17), ("999.9", -W * 0.17)]
+
+    def stamp(body, yo):
+        def cut(s):
+            S.text(s, body, size_, GC, depth=0.0008, resolution=4, width=L - 2 * d - 0.006,
+                   at=Matrix.Translation((0.0, yo, h - 0.0003 - 0.0003)))
+        return cut
+    K.boolean_many(m, solid, [stamp(b, yo) for b, yo in lines])
+    return h
 
 
 def gold_case():
@@ -767,41 +811,37 @@ def gold_case():
     ref = [dict(what="builder box (Unity x, y, z), core", ref_m=[0.3, 0.1, 0.45],
                 source="JewellerBuilder.BuildHeist gold bar case: Unity 0.3 x 0.1 x 0.45 m (strong room shelf); latches "
                        "and handle stand off it (footprint)", key="box"),
-           dict(what="500 g bar length x width", ref_m=[0.085, 0.040], source="Valcambi cast bars: 500 g 40 x 85 mm",
+           dict(what="500 g pocket length x width", ref_m=[0.085, 0.040], source="Valcambi cast bars: 500 g 40 x 85 mm",
                 key="b500"),
-           dict(what="250 g bar length x width", ref_m=[0.060, 0.033], source="Valcambi cast bars: 250 g 33 x 60 mm",
-                key="b250"),
-           dict(what="100 g bar length x width", ref_m=[0.044, 0.026], source="Valcambi cast bars: 100 g 26 x 44 mm",
-                key="b100"),
            dict(what="50 g bar length x width", ref_m=[0.030, 0.020], source="Valcambi cast bars: 50 g 20 x 30 mm",
                 key="b50")]
     total = sum(b[0] for b in BARS)
-    t = Tool("SM_Loot_GoldCase_A", "GoldCase", f"Gold bar case: an aluminium-framed case with a black foam insert "
-             f"holding {len(BARS)} cast 999.9 investment bars ({total / 1000:.2f} kg: 2 x 500 g, 4 x 250 g, 6 x 100 g, "
-             f"4 x 50 g), stamped with weight and fineness, no refiner mark; two latches, a carry handle; 8,000 in the "
-             f"game's money, an eighth of a bag", ref)
-    base = t.part("Base", note="lower shell, aluminium frame and corners, latches, handle, foam insert, bars")
+    t = Tool("SM_Loot_GoldCase_A", "GoldCase", f"Gold bar case: an aluminium sheet case with a black foam insert cut "
+             f"for 16 cast bars, of which {len(BARS)} hold cast 999.9 bars ({total} g: 1 x 50 g, 2 x 20 g, 1 x 10 g, "
+             f"the shop's working stock; round 2 value ruling) and twelve stand empty; weight and fineness stamped, "
+             f"no refiner mark; two latches, a carry handle; 8,000 in the game's money, an eighth of a bag", ref)
+    base = t.part("Base", note="lower shell, frame and corners, latches, handle, foam insert, four bars")
     hb = 0.070
     frame = 0.006
-    # shell: a 2 mm aluminium tray (floor and four walls) inside an extrusion frame round the rim, corner caps
-    K.box(base, (-sx / 2 + 0.002, -sy / 2 + 0.002, 0.0), (sx / 2 - 0.002, sy / 2 - 0.002, 0.004), AC, bevel=0.0015)
+    # shell: a 2 mm aluminium sheet tray (floor and four walls) inside an extrusion frame round the rim, corner caps
+    K.box(base, (-sx / 2 + 0.002, -sy / 2 + 0.002, 0.0), (sx / 2 - 0.002, sy / 2 - 0.002, 0.004), AL, bevel=0.0015)
     for yy in (-1, 1):
         y0 = -sy / 2 + 0.002 if yy < 0 else sy / 2 - 0.004
-        K.box(base, (-sx / 2 + 0.002, y0, 0.004), (sx / 2 - 0.002, y0 + 0.002, hb - frame * 2), AC)
+        K.box(base, (-sx / 2 + 0.002, y0, 0.004), (sx / 2 - 0.002, y0 + 0.002, hb - frame * 2), AL)
     for xx in (-1, 1):
         x0 = -sx / 2 + 0.002 if xx < 0 else sx / 2 - 0.004
-        K.box(base, (x0, -sy / 2 + 0.004, 0.004), (x0 + 0.002, sy / 2 - 0.004, hb - frame * 2), AC)
+        K.box(base, (x0, -sy / 2 + 0.004, 0.004), (x0 + 0.002, sy / 2 - 0.004, hb - frame * 2), AL)
     for yy in (-1, 1):
         y0 = -sy / 2 if yy < 0 else sy / 2 - frame
-        K.box(base, (-sx / 2, y0, hb - frame * 2), (sx / 2, y0 + frame, hb), AC, bevel=0.001)
+        K.box(base, (-sx / 2, y0, hb - frame * 2), (sx / 2, y0 + frame, hb), AL, bevel=0.001)
     for xx in (-1, 1):
         x0 = -sx / 2 if xx < 0 else sx / 2 - frame
-        K.box(base, (x0, -sy / 2 + frame, hb - frame * 2), (x0 + frame, sy / 2 - frame, hb), AC, bevel=0.001)
+        K.box(base, (x0, -sy / 2 + frame, hb - frame * 2), (x0 + frame, sy / 2 - frame, hb), AL, bevel=0.001)
     for xx in (-1, 1):
         for yy in (-1, 1):
             cx, cy = xx * (sx / 2 - 0.012), yy * (sy / 2 - 0.012)
-            K.box(base, (cx - 0.013, cy - 0.013, 0.0), (cx + 0.013, cy + 0.013, 0.016), SS, bevel=0.003)
-    # foam insert with the pockets (boolean), the bars in them, 2 mm below the foam top
+            K.box(base, (cx - 0.013, cy - 0.013, 0.0), (cx + 0.013, cy + 0.013, 0.016), PD, bevel=0.003)
+    # foam insert with the 16 pockets (boolean); four bars in the small pockets, the rest empty
     zf0, zf1 = 0.004, hb - 0.004
     lay = _bar_layout(sx - 0.030, sy - 0.030)
 
@@ -813,27 +853,14 @@ def gold_case():
             m.box((x - L / 2 - 0.0015, y - W / 2 - 0.0015, zf1 - bar_height(g, L, W) - 0.004),
                   (x + L / 2 + 0.0015, y + W / 2 + 0.0015, zf1 + 0.002), RG)
     S.boolean(base, foam, pockets)
-    for (g, L, W), (x, y) in lay:
-        h = bar_height(g, L, W)
-        z0 = zf1 - h - 0.004
-        b_ = [(x - L / 2, y - W / 2), (x + L / 2, y - W / 2), (x + L / 2, y + W / 2), (x - L / 2, y + W / 2)]
-        tp = [(x - L / 2 + TAPER, y - W / 2 + TAPER), (x + L / 2 - TAPER, y - W / 2 + TAPER),
-              (x + L / 2 - TAPER, y + W / 2 - TAPER), (x - L / 2 + TAPER, y + W / 2 - TAPER)]
-        vb = [base._vert((u, v, z0), True) for u, v in b_]
-        vt = [base._vert((u, v, z0 + h), True) for u, v in tp]
-        sl = base.slot(GC)
-        base.bm.faces.new(list(reversed(vb))).material_index = sl
-        base.bm.faces.new(vt).material_index = sl
-        for i in range(4):
-            j = (i + 1) % 4
-            base.bm.faces.new((vb[i], vb[j], vt[j], vt[i])).material_index = sl
-        # stamped top: weight and fineness polished into the frosted cast face
-        txt = f"{g} g" if g < 250 else f"{g} g  999.9"
-        try:
-            S.label(base, txt, min(W, L) * 0.22, GC, GP, L - 2 * TAPER - 0.002, W - 2 * TAPER - 0.002, 0.0003,
-                    resolution=2, width=(L - 2 * TAPER) * 0.8, at=Matrix.Translation((x, y, z0 + h)))
-        except ValueError:
-            pass
+    heights = []
+    for k, ((g, L, W), (x, y)) in enumerate(lay):
+        if k not in FILLED:
+            continue
+        z0 = zf1 - bar_height(g, L, W) - 0.004
+        base.push(Matrix.Translation((x, y, z0)))
+        heights.append((g, round(cast_bar(base, g, L, W) * 1000, 2)))
+        base.pop()
     # front latches and handle
     for x in (-0.13, 0.13):
         K.box(base, (x - 0.020, -sy / 2 - 0.006, hb - 0.028), (x + 0.020, -sy / 2, hb - 0.004), SS, bevel=0.0012)
@@ -843,34 +870,40 @@ def gold_case():
                  motion=dict(kind="rotate", axis=(-1, 0, 0), travel_deg=[0, 100], note="0 shut, 100 open"))
     lid.tool_frame()
     lh = sz - hb
-    K.box(lid, (-sx / 2 + 0.002, -sy / 2 + 0.002, hb + lh - 0.004), (sx / 2 - 0.002, sy / 2 - 0.002, hb + lh), AC, bevel=0.0015)
+    K.box(lid, (-sx / 2 + 0.002, -sy / 2 + 0.002, hb + lh - 0.004), (sx / 2 - 0.002, sy / 2 - 0.002, hb + lh), AL, bevel=0.0015)
     for yy in (-1, 1):
         y0 = -sy / 2 + 0.002 if yy < 0 else sy / 2 - 0.004
-        K.box(lid, (-sx / 2 + 0.002, y0, hb + frame * 2), (sx / 2 - 0.002, y0 + 0.002, hb + lh - 0.004), AC)
+        K.box(lid, (-sx / 2 + 0.002, y0, hb + frame * 2), (sx / 2 - 0.002, y0 + 0.002, hb + lh - 0.004), AL)
     for xx in (-1, 1):
         x0 = -sx / 2 + 0.002 if xx < 0 else sx / 2 - 0.004
-        K.box(lid, (x0, -sy / 2 + 0.004, hb + frame * 2), (x0 + 0.002, sy / 2 - 0.004, hb + lh - 0.004), AC)
+        K.box(lid, (x0, -sy / 2 + 0.004, hb + frame * 2), (x0 + 0.002, sy / 2 - 0.004, hb + lh - 0.004), AL)
     for yy in (-1, 1):
         y0 = -sy / 2 if yy < 0 else sy / 2 - frame
-        K.box(lid, (-sx / 2, y0, hb), (sx / 2, y0 + frame, hb + frame * 2), AC, bevel=0.001)
+        K.box(lid, (-sx / 2, y0, hb), (sx / 2, y0 + frame, hb + frame * 2), AL, bevel=0.001)
     for xx in (-1, 1):
         x0 = -sx / 2 if xx < 0 else sx / 2 - frame
-        K.box(lid, (x0, -sy / 2 + frame, hb), (x0 + frame, sy / 2 - frame, hb + frame * 2), AC, bevel=0.001)
+        K.box(lid, (x0, -sy / 2 + frame, hb), (x0 + frame, sy / 2 - frame, hb + frame * 2), AL, bevel=0.001)
     K.box(lid, (-sx / 2 + frame + 0.001, -sy / 2 + frame + 0.001, hb + lh - 0.016), (sx / 2 - frame - 0.001, sy / 2 - frame - 0.001, hb + lh - 0.004), RG)
     for xx in (-1, 1):
         for yy in (-1, 1):
             cx, cy = xx * (sx / 2 - 0.012), yy * (sy / 2 - 0.012)
-            K.box(lid, (cx - 0.013, cy - 0.013, hb + lh - 0.012), (cx + 0.013, cy + 0.013, hb + lh), SS, bevel=0.003)
+            K.box(lid, (cx - 0.013, cy - 0.013, hb + lh - 0.012), (cx + 0.013, cy + 0.013, hb + lh), PD, bevel=0.003)
     for x in (-0.13, 0.13):
         K.box(lid, (x - 0.014, -sy / 2 - 0.004, hb + 0.002), (x + 0.014, -sy / 2, hb + 0.012), SS, bevel=0.0008)
     lid.pop()
-    t.checks.update(box=[sy, sz, sx], b500=(0.085, 0.040), b250=(0.060, 0.033), b100=(0.044, 0.026),
-                    b50=(0.030, 0.020))
-    t.notes.append("bar thicknesses from the mass at 19.32 g/cm3 with a 3 mm casting draft: " +
-                   ", ".join(f"{g} g {bar_height(g, L, W) * 1000:.1f} mm" for g, L, W in sorted(set(BARS), reverse=True)))
+    t.checks.update(box=[sy, sz, sx], b500=(0.085, 0.040), b50=(0.030, 0.020))
+    t.notes.append("bar thicknesses from the mass at 19.32 g/cm3 with a 4 degree draft: " +
+                   ", ".join(f"{g} g {h_} mm" for g, h_ in heights) +
+                   "; 20 g and 10 g bar plans (23 x 14, 19 x 11 mm) are estimates, no source fetched; figures stamped "
+                   "0.3 mm deep by boolean, in Gold_Cast")
 
     def wear(part, p_, n, conv):
-        r = 0.45 * conv
+        # a working case: corners and the lid's front edge scratched and knocked (wear mask, no dents modelled)
+        corner = min(abs(abs(p_.x) - sx / 2), abs(abs(p_.y) - sy / 2)) < 0.004 and \
+            (abs(abs(p_.x) - sx / 2) < 0.03 or abs(abs(p_.y) - sy / 2) < 0.03)
+        lid_edge = part == "Lid" and p_.y < -sy / 2 + 0.008 and p_.z < hb + 0.014
+        r = max(0.45 * conv, 0.85 if (corner and (abs(abs(p_.x) - sx / 2) < 0.03 and abs(abs(p_.y) - sy / 2) < 0.03)) else 0.0,
+                0.7 if lid_edge else 0.0)
         b = 0.25 if (n.z > 0.9 and p_.z > sz - 0.003) else 0.0
         g = 0.6 if (abs(p_.y + sy / 2) < 0.03 and abs(p_.x) < 0.07 and p_.z < hb) else 0.0
         return (r, g, b)
@@ -882,10 +915,9 @@ def gold_case():
 
 
 def _bar_layout(W_, D_):
-    """Rows of bars in the foam: two 500 g, then the 250 g, then the 100 g and 50 g, 10 mm between pockets."""
-    rows = [[b for b in BARS if b[0] == 500] + [b for b in BARS if b[0] == 250][:2],
-            [b for b in BARS if b[0] == 250][2:] + [b for b in BARS if b[0] == 100][:3],
-            [b for b in BARS if b[0] == 100][3:] + [b for b in BARS if b[0] == 50]]
+    """Rows of pockets in the foam: two 500 g and two 250 g, then two 250 g and three 100 g, then three 100 g and the
+    four small bars (50, 20, 20, 10 g), even gaps."""
+    rows = [POCKETS[0:4], POCKETS[4:9], POCKETS[9:16]]
     out = []
     depth = [max(b[2] for b in r) for r in rows]
     gap_y = (D_ - sum(depth)) / (len(rows) + 1)
@@ -898,6 +930,7 @@ def _bar_layout(W_, D_):
             x += b[1] + gap_x
         y += d + gap_y
     return out
+
 
 
 # ---------------------------------------------------------------- cash box
@@ -1054,7 +1087,8 @@ def registry():
                     builder=dict(name="Loot/watch box", min=BOX["watchbox1"][0], max=BOX["watchbox1"][1])))
     t = gold_case()
     out.append(dict(tool=t, pose=pose_box, states=["closed", "open"], rest="closed",
-                    details=[("open", "open", ("tool", (0.0, 0.0, 0.065)), (0.10, -0.62, 0.78), 0.32)],
+                    details=[("open", "open", ("tool", (0.0, 0.0, 0.065)), (0.10, -0.62, 0.78), 0.32),
+                             ("bars", "open", ("tool", (0.105, 0.079, 0.060)), (0.05, -0.55, 0.83), 0.20)],
                     place=[("gold bar case", centre("gold"), 270.0, "Loot/gold bar case")],
                     builder=dict(name="Loot/gold bar case", min=BOX["gold"][0], max=BOX["gold"][1])))
     t = cash_box()

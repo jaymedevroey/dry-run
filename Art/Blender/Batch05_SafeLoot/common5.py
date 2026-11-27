@@ -176,8 +176,7 @@ def boolean_many(m, build_solid, cutters, weld=2e-5):
     bmesh.ops.dissolve_degenerate(bm2, edges=list(bm2.edges), dist=weld)
     bm2.verts.ensure_lookup_table()
     bm2.verts.index_update()
-    M = m.stack[-1]
-    vmap = [m._vert(M @ v.co, True) for v in bm2.verts]
+    vmap = [m._vert(v.co.copy(), True) for v in bm2.verts]     # _vert applies m's current frame (once)
     for f in bm2.faces:
         try:
             nf = m.bm.faces.new([vmap[v.index] for v in f.verts])
