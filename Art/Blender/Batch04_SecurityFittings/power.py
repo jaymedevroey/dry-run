@@ -14,7 +14,7 @@ import math
 
 from mathutils import Matrix, Vector
 
-from common import (greek, face_frame, label_block, AB, AC, E_RED, GL, GV, MM, PAPER, PD, PEG, PW, PWA, RG, S, SB, SS, SY, label, prism_x, prism_y,
+from common import (greek, face_frame, label_block, AB, AC, E_RED, GL, GV, MM, PAPER, PD, PEG, PG, PR, PW, PWA, RG, S, SB, SS, SY, label, prism_x, prism_y,
                     prism_z, screw, smooth_path, tube_path, wear_profile)
 from alarm import ref
 
@@ -28,20 +28,47 @@ def ccw(pts):
 
 # ---------------------------------------------------------------- fuse box
 
+SOFFIT_ABOVE_TOP = 0.50        # Unity: box top at -0.70, basement soffit (ground slab underside) at -0.20
+
+
+def _mcb(p, xa, xb, z, dev_front, slot, toggle=True, patch=True, tw=0.008, on=True):
+    """A modular device's front as it shows through the shroud: a nose with 45 mm shoulders and a raised centre 22 mm
+    high standing 4 mm proud, a lever toggle (tw wide) standing 9 mm proud of the centre (up = on), a rating patch.
+    w_mods > 1: a multi-pole device, one wide toggle."""
+    y0, y1, y2 = 0.080, dev_front, dev_front + 0.004
+    side = [(y0, -0.0225), (y1, -0.0225), (y2, -0.011), (y2, 0.011), (y1, 0.0225), (y0, 0.0225)]
+    at = S.frame((xa, 0.0, z), (0, 1, 0), (0, 0, 1))
+    S.plate(p, side, 0.0, xb - xa, slot, at=at)
+    cx = (xa + xb) / 2
+    if toggle:
+        f = Matrix.Translation((cx, y2, z + 0.001)) @ Matrix.Rotation(math.radians(28 if on else -28), 4, "X")
+        p.push(f)
+        p.box((-tw / 2, 0.0, -0.003), (tw / 2, 0.009, 0.003), PD)
+        p.pop()
+    if patch:                         # rating patch on the raised centre under the toggle
+        hw = min(0.0055, (xb - xa) / 2 - 0.0015)
+        p.box((cx - hw, y2, z - 0.0100), (cx + hw, y2 + 0.0003, z - 0.0055), PAPER, core=False)
+
+
 def fuse_box():
     W, H, D = 0.600, 0.800, 0.150
     BW, BH = 0.596, 0.796          # body inside the door's returns
     DOOR_IN = 0.128                 # body front edge; the door returns cover it to 0.150
+    TOP = SOFFIT_ABOVE_TOP + 0.010  # trunking and cable run 10 mm into the slab
     r = Rig("SM_Sec_FuseBox_A", "FuseBox", kind="hero",
-            role="The building's distribution board in a RAL 7035 steel wall box: door hinged right with a quarter-turn "
-                 "double-bar lock and the electrical hazard sign; inside the galvanised mounting plate, three DIN rails "
-                 "behind a shroud (main switch, two RCDs, MCBs, blanks), labelled circuits, the circuit chart in the "
-                 "door pocket; three conduits into the top",
+            role="The building's distribution board in a RAL 7035 steel wall box: door hinged right with a swing handle "
+                 "on its quarter-turn lock and the electrical hazard sign; inside the galvanised mounting plate, four "
+                 "DIN rows behind a shroud: a red-on-yellow rotary main switch top left under its MAIN SWITCH label, "
+                 "two RCDs, SPD, MCBs with lever toggles, blanks; the circuit chart filling the door pocket; a 100 x 50 "
+                 "trunking and the armoured supply on saddles up to the slab",
             reference=[ref("box H x W x D", [0.800, 0.600, 0.150], "Spacial S3D class 800 x 600 x 150 mm", "box"),
-                       ref("module width", 0.0175, "EN 60898 modular device: 17.5 mm", "module")])
+                       ref("module width", 0.0175, "EN 60898 modular device: 17.5 mm", "module"),
+                       ref("trunking W x D", [0.100, 0.050], "PVC trunking 100 x 50 mm (common size)", "trunking"),
+                       ref("switch plate", 0.090, "rotary isolator front plate, about 90 x 90 mm (review round 1)",
+                           "plate")])
     r.builder = "JewellerBuilder.BuildProps: 'Fuse Box' (9.75, -1.5, 11.0)-(9.9, -0.7, 11.6), 0.15 x 0.8 x 0.6 (FuseBox)"
     r.footprint = ((-W / 2, 0.0, -H / 2), (W / 2, D, H / 2))
-    body = r.part("Body", note="Wall box, mounting plate, rails and devices, shroud, conduits")
+    body = r.part("Body", note="Wall box, mounting plate, rails and devices, shroud, trunking and supply cable")
     p = body
     p.model_frame()
     t = 0.0012
@@ -49,142 +76,155 @@ def fuse_box():
     for (x0, z0, x1, z1) in ((-BW / 2, BH / 2 - t, BW / 2, BH / 2), (-BW / 2, -BH / 2, BW / 2, -BH / 2 + t),
                              (-BW / 2, -BH / 2 + t, -BW / 2 + t, BH / 2 - t), (BW / 2 - t, -BH / 2 + t, BW / 2, BH / 2 - t)):
         p.box((x0, 0.0015, z0), (x1, DOOR_IN, z1), PEG, bevel=0.0005)
-    # front flange (rebate for the door gasket)
     for (x0, z0, x1, z1) in ((-BW / 2, BH / 2 - 0.018, BW / 2, BH / 2 - t), (-BW / 2, -BH / 2 + t, BW / 2, -BH / 2 + 0.018),
                              (-BW / 2 + t, -BH / 2 + 0.018, -BW / 2 + 0.018, BH / 2 - 0.018),
                              (BW / 2 - 0.018, -BH / 2 + 0.018, BW / 2 - t, BH / 2 - 0.018)):
         p.box((x0, DOOR_IN - 0.0015, z0), (x1, DOOR_IN, z1), PEG)
-    # mounting plate on studs
-    p.box((-0.270, 0.012, -0.370), (0.270, 0.0145, 0.370), GV, bevel=0.0006)
+    p.box((-0.270, 0.012, -0.370), (0.270, 0.0145, 0.370), GV)
     for sx in (-1, 1):
         for sz in (-1, 1):
-            p.cyl((sx * 0.255, 0.0015, sz * 0.355), (sx * 0.255, 0.012, sz * 0.355), 0.005, GV, segs=8)
-            screw(p, (sx * 0.255, 0.0145, sz * 0.355), (0, 1, 0), r=0.0045, h=0.002, slot=SS, recess=None, segs=6)
-    rows = [0.215, 0.0, -0.215]
+            p.cyl((sx * 0.255, 0.0015, sz * 0.355), (sx * 0.255, 0.012, sz * 0.355), 0.005, GV, segs=6)
+    rows = [0.18, 0.03, -0.12, -0.27]
     rail_y0, rail_y1 = 0.0145, 0.0220
-    dev_front = 0.104              # nose front of the devices (shroud at 0.093)
+    dev_front = 0.104
     shroud_y = 0.093
-    x_left = 0.2625                # devices run from +x (viewer's left) towards -x
+    x_left = 0.2625
     M = 0.0175
+    PLATE = 0.090
+    mx, mz = x_left - PLATE / 2, rows[0]         # rotary main switch: top left as seen from the front (+x)
     layout = [
-        [("main", 4), ("rcd", 4), ("rcd", 4), ("spd", 2), ("blank", 2), ("mcb", 1), ("mcb", 1), ("mcb", 1), ("mcb", 1),
-         ("mcb", 1), ("mcb", 1), ("blank", 4), ("blank", 4)],
-        [("mcb", 1)] * 16 + [("blank", 4), ("blank", 4), ("blank", 4)][:2] + [("blank", 2)],
-        [("mcb", 1)] * 10 + [("contactor", 2), ("blank", 4), ("blank", 4), ("blank", 4), ("blank", 2)],
+        [("gap", 0.0925 / 0.0175), ("rcd", 4), ("rcd", 4), ("spd", 2)] + [("mcb", 1)] * 10 + [("blank", 2), ("blank", 2)],
+        [("mcb", 1)] * 12 + [("blank", 1)] + [("mcb", 1)] * 12 + [("blank", 4), ("blank", 1)],
+        [("mcb", 1)] * 11 + [("mcb3", 3)] * 3 + [("contactor", 2), ("timer", 2), ("blank", 4), ("blank", 2)],
+        [("mcb", 1)] * 10 + [("blank", 1)] + [("mcb3", 3)] * 2 + [("mcb", 1)] * 6 + [("mcb3", 3)] + [("blank", 4),
+                                                                                              ("blank", 3)],
     ]
-    circuits = [["MAIN", "RCD 1", "RCD 2", "SPD", "", "1", "2", "3", "4", "5", "6"],
+    circuits = [["RCD 1", "RCD 2", "SPD", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
                 ["SHOP L", "WIND L", "SEC L", "SOCK S", "SOCK S", "TILL", "OFFICE", "WSHOP", "WSHOP", "KITCH",
-                 "BOH L", "STAIR L", "BSMT L", "BSMT S", "ALARM", "CCTV"],
-                ["EXIT", "SIGN", "BOILER", "PUMP", "SPARE", "SPARE", "VENT", "WATER", "AC", "AC", "TIMER"]]
-    main_xz = None
+                 "BOH L", "STAIR L", "BSMT L", "BSMT S", "ALARM", "CCTV", "EXIT", "SIGN", "BOILER", "PUMP"],
+                ["VENT", "WATER", "AC", "AC", "SPARE", "SPARE"], []]
+    off = {(1, 3), (2, 17), (3, 6)}        # a few toggles down: spare ways
     printed = []
-    win = 0.0235                   # half height of each row's window in the shroud (the noses are 45 mm)
+    win = 0.0235
+    n_dev = 0
     for row, (z, devs) in enumerate(zip(rows, layout)):
-        p.box((-0.265, rail_y0, z - 0.0175), (0.265, rail_y1, z + 0.0175), GV, bevel=0.0005)
-        for x in (-0.24, 0.0, 0.24):
-            screw(p, (x, rail_y1, z), (0, 1, 0), r=0.0035, h=0.0015, slot=SS, recess=None, segs=6)
-        # circuit label strip on the shroud under the row (fine print: ink bars, names in metrics)
+        p.box((-0.265, rail_y0, z - 0.0175), (0.265, rail_y1, z + 0.0175), GV)
         p.box((-0.2625, shroud_y + 0.0012, z - 0.0375), (0.2625, shroud_y + 0.0015, z - 0.0305), PAPER, core=False)
         x = x_left
         lab = iter(circuits[row])
+        k = 0
         for kind, mods in devs:
             w = mods * M
             if x - w < -x_left - 1e-6:
                 break
             xa, xb = x - w + 0.0003, x - 0.0003
             cx = (xa + xb) / 2
+            if kind == "gap":
+                x -= w
+                continue
             if kind == "blank":
                 p.box((xa, shroud_y - 0.001, z - win), (xb, shroud_y + 0.003, z + win), PWA)
                 x -= w
                 continue
-            slot = PW if kind != "spd" else PWA
-            # the device body (90 mm, behind the shroud) is not modelled: only its nose shows through the window
-            p.box((xa, 0.080, z - 0.0225), (xb, dev_front, z + 0.0225), slot, bevel=0.0008)
-            if kind == "main":
-                main_xz = (cx, z)
-            else:
-                tw = 0.0085 if kind == "mcb" else 0.012
-                hz = 0.008
-                p.box((cx - tw / 2, dev_front, z + 0.004 - hz / 2), (cx + tw / 2, dev_front + 0.009, z + 0.004 + hz / 2),
-                      PD)
+            n_dev += 1
+            if kind == "mcb":
+                _mcb(p, xa, xb, z, dev_front, PW, on=(row, k) not in off)
+            elif kind == "mcb3":
+                _mcb(p, xa, xb, z, dev_front, PW, tw=0.046, on=(row, k) not in off)
+            elif kind in ("rcd", "contactor", "timer"):
+                _mcb(p, xa, xb, z, dev_front, PW, tw=0.014 if kind == "rcd" else 0.008, patch=False)
                 if kind == "rcd":
-                    p.box((cx - 0.018, dev_front, z - 0.017), (cx - 0.010, dev_front + 0.003, z - 0.011), SY, bevel=0.0005)
-                    greek(p, face_frame((cx + 0.008, dev_front, z - 0.014), (0, 1, 0)), -0.006, 0.006, 0.0, 0.0028)
-                if kind == "spd":
-                    p.box((cx - 0.006, dev_front, z - 0.016), (cx + 0.006, dev_front + 0.0006, z - 0.010), SB)
+                    p.box((cx - 0.026, dev_front + 0.004, z - 0.008), (cx - 0.016, dev_front + 0.0065, z - 0.002), SY,
+                          bevel=0.0006)
+                    greek(p, face_frame((cx + 0.012, dev_front + 0.004, z - 0.005), (0, 1, 0)), -0.008, 0.008, 0.0,
+                          0.0028)
+                if kind == "timer":
+                    p.cyl((cx, dev_front + 0.004, z - 0.005), (cx, dev_front + 0.0055, z - 0.005), 0.012, PD, segs=16,
+                          core=False)
+            elif kind == "spd":
+                _mcb(p, xa, xb, z, dev_front, PWA, toggle=False, patch=False)
+                p.box((cx - 0.006, dev_front + 0.004, z - 0.006), (cx + 0.006, dev_front + 0.0046, z + 0.004), PG,
+                      core=False)
             text = next(lab, "")
-            if text:
-                f = face_frame((cx, shroud_y + 0.0015, z - 0.034), (0, 1, 0))
-                span = min(w - 0.003, len(text) * 0.0016)
-                p.push(f)
-                p.box((-span / 2, -0.0009, 0.0), (span / 2, 0.0009, 0.00008), PD, core=False)
-                p.pop()
-                printed.append(f"row {row + 1}: {text}")
+            if text:          # the circuit names under the row: texture content on the label strip (printed_text)
+                printed.append(f"row {row + 1} label strip: {text}")
+            k += 1
             x -= w
-        if x > -x_left + 0.001:      # the rest of the row: blanking strip
-            p.box((-x_left + 0.0003, shroud_y - 0.001, z - win), (x - 0.0003, shroud_y + 0.003, z + win), PWA,
-                  bevel=0.0006)
-    # shroud: strips between the row windows and the side strips
-    edges = [0.33, rows[0] + win, rows[0] - win, rows[1] + win, rows[1] - win, rows[2] + win, rows[2] - win, -0.37]
+        if x > -x_left + 0.001:
+            p.box((-x_left + 0.0003, shroud_y - 0.001, z - win), (x - 0.0003, shroud_y + 0.003, z + win), PWA)
+    # shroud: strips between the row windows, a dark rail cover band along each window's edges (the rails read)
+    edges = [0.33]
+    for z in rows:
+        edges += [z + win, z - win]
+    edges.append(-0.37)
     for z1, z0 in zip(edges[0::2], edges[1::2]):
-        p.box((-0.268, shroud_y, z0), (0.268, shroud_y + 0.0012, z1), PEG, bevel=0.0004)
-    for xs in ((0.2625, 0.268), (-0.268, -0.2625)):
-        for z in rows:
+        p.box((-0.268, shroud_y, z0), (0.268, shroud_y + 0.0012, z1), PEG)
+    for z in rows:
+        for zz in (z + win, z - win - 0.004):
+            p.box((-0.262, shroud_y + 0.0012, zz), (0.262, shroud_y + 0.0016, zz + 0.004), PD, core=False)
+        for xs in ((0.2625, 0.268), (-0.268, -0.2625)):
             p.box((xs[0], shroud_y, z - win), (xs[1], shroud_y + 0.0012, z + win), PEG)
-    # shroud fixings
     for x in (-0.255, 0.255):
         for z in (0.31, -0.35):
-            screw(p, (x, shroud_y + 0.0012, z), (0, 1, 0), r=0.004, h=0.0018, slot=PEG, recess=None, segs=8)
-    # stand-offs that carry the shroud
+            screw(p, (x, shroud_y + 0.0012, z), (0, 1, 0), r=0.004, h=0.0018, slot=PEG, recess=None, segs=6)
     for x in (-0.262, 0.262):
         for z in (0.31, -0.35):
-            p.cyl((x, 0.0145, z), (x, shroud_y, z), 0.004, GV, segs=8)
-    # conduits into the top (stubs up the wall) with couplers, and cables inside to the top row
-    for x, rr in ((0.15, 0.0125), (0.05, 0.0125), (-0.08, 0.010)):
-        p.cyl((x, 0.075, BH / 2), (x, 0.075, BH / 2 + 0.010), rr + 0.003, PD, segs=12, core=False)
-        tube_path(p, [(x, 0.075, BH / 2 + 0.010), (x, 0.075, BH / 2 + 0.35)], rr, PEG, segs=12)
-        p.box((x - rr - 0.002, 0.0, BH / 2 + 0.20), (x + rr + 0.002, 0.075 + rr + 0.002, BH / 2 + 0.215), PEG,
-              bevel=0.001, core=False)
-    for x, xe in ((0.15, 0.23), (0.05, 0.20), (-0.08, -0.05)):
-        tube_path(p, smooth_path([(x, 0.075, BH / 2), (x, 0.06, 0.33), (xe, 0.05, 0.27), (xe, 0.04, rows[0] + 0.05)], n=3),
-                  0.006, PD if x > 0 else PWA, segs=6)
+            p.cyl((x, 0.0145, z), (x, shroud_y, z), 0.004, GV, segs=6)
+    # main switch plate (yellow, 90 x 90) on the shroud, I and O engraved 8 mm, MAIN SWITCH label above
+    py0 = shroud_y + 0.0012
+    p.box((mx - PLATE / 2, py0, mz - PLATE / 2), (mx + PLATE / 2, py0 + 0.003, mz + PLATE / 2), SY, bevel=0.001)
+    label(p, [("I", 0.008)], (mx + 0.027, py0 + 0.003, mz + 0.030), (0, 1, 0), 0.010, slot=SY, ink=PD, resolution=2)
+    label(p, [("O", 0.008)], (mx - 0.029, py0 + 0.003, mz + 0.030), (0, 1, 0), 0.012, slot=SY, ink=PD, resolution=2)
+    label(p, [("MAIN SWITCH", 0.012)], (x_left - 0.060, py0, mz + PLATE / 2 + 0.016), (0, 1, 0), 0.118, slot=PAPER, ink=PD,
+          resolution=2)
+    printed += ["MAIN SWITCH (12 mm, glyphs)", "I / O on the switch plate (8 mm, glyphs)"]
+    # trunking 100 x 50 to the slab, its lid seam; cables inside down to the top row
+    tx = 0.07
+    p.box((tx - 0.050, 0.0, BH / 2), (tx + 0.050, 0.046, H / 2 + TOP), PWA, core=False)
+    p.box((tx - 0.051, 0.046, BH / 2), (tx + 0.051, 0.050, H / 2 + TOP), PWA, bevel=0.0008, core=False)
+    for z in (H / 2 + 0.16, H / 2 + 0.36):     # lid coupler joints
+        p.box((tx - 0.0515, 0.0, z), (tx + 0.0515, 0.0505, z + 0.004), PWA, core=False)
+    for x, xe in ((tx + 0.03, 0.10),):
+        tube_path(p, smooth_path([(x, 0.03, BH / 2), (x, 0.06, 0.32), (xe, 0.05, 0.26), (xe, 0.04, rows[0] + 0.03)], n=3),
+                  0.005, PD if x > tx else PWA, segs=5)
+    # incoming supply: 25 mm armoured cable on saddles into a gland plate on the box top
+    cx_ = -0.17
+    p.box((cx_ - 0.06, 0.0, BH / 2), (cx_ + 0.06, 0.06, H / 2 + 0.003), GV, bevel=0.0008, core=False)
+    p.cyl((cx_, 0.0165, H / 2 + 0.003), (cx_, 0.0165, H / 2 + 0.028), 0.016, GV, segs=6, core=False)
+    tube_path(p, [(cx_, 0.0165, H / 2 + 0.028), (cx_, 0.0165, H / 2 + TOP)], 0.0125, PD, segs=10)
+    for z in (H / 2 + 0.12, H / 2 + 0.38):
+        p.box((cx_ - 0.022, 0.0, z - 0.008), (cx_ + 0.022, 0.0305, z + 0.008), GV, bevel=0.001, core=False)
     p.pop()
 
-    # main switch handle (moves)
-    mx, mz = main_xz
-    sw = r.part("Main_Switch", parent=body, loc=(mx, dev_front + 0.002, mz + 0.004),
-                motion=dict(kind="rotate", axis=(1, 0, 0), min_deg=-42.0, max_deg=0.0,
-                            note="Rest (0) = I, power on, handle up; -42 = O, power cut, handle down "
-                                 "(FuseBox.Interact: HeistState.SetPower(false); the guard's repair puts it back)"),
-                note="Main isolator handle, 4-pole")
+    # rotary main switch handle (moves): red, 70 x 22, on a hub; vertical = I (on), horizontal = O (off)
+    hy = py0 + 0.003
+    sw = r.part("Main_Switch", parent=body, loc=(mx, hy, mz),
+                motion=dict(kind="rotate", axis=(0, 1, 0), min_deg=-90.0, max_deg=0.0,
+                            note="Rest (0) = I, power on, handle vertical; -90 = O, power cut, handle horizontal "
+                                 "(a quarter turn about the plate's normal). The game does not drive it yet: see "
+                                 "tickets (FuseBox.Interact)"),
+                note="Rotary isolator handle, 4-pole, red on the yellow plate")
     q = sw
     q.model_frame()
-    py, pz = dev_front + 0.002, mz + 0.004
-    hb = Matrix.Translation((mx, py, pz)) @ Matrix.Rotation(math.radians(21), 4, "X") @ Matrix.Translation((-mx, -py, -pz))
-    q.push(hb)
-    q.box((mx - 0.024, py - 0.002, pz - 0.006), (mx + 0.024, py + 0.006, pz + 0.006), PD, bevel=0.001)
-    q.box((mx - 0.022, py + 0.006, pz - 0.005), (mx + 0.022, py + 0.024, pz + 0.004), PD, bevel=0.002, seg=2)
+    q.cyl((mx, hy, mz), (mx, hy + 0.010, mz), 0.019, PR, segs=20)
+    q.box((mx - 0.011, hy + 0.006, mz - 0.035), (mx + 0.011, hy + 0.024, mz + 0.035), PR, bevel=0.004, seg=2)
+    q.box((mx - 0.0015, hy + 0.0238, mz + 0.012), (mx + 0.0015, hy + 0.0246, mz + 0.031), PW, core=False)  # pointer
     q.pop()
-    q.pop()
-    body.model_frame()
-    # I and O marks on the nose (a bar and a ring), MAIN SWITCH label on the shroud
-    body.box((mx - 0.0006, dev_front, mz + 0.0135), (mx + 0.0006, dev_front + 0.0002, mz + 0.0205), PD)
-    S.lathe(body, [(0.0025, 0.0), (0.0035, 0.0), (0.0035, 0.0002), (0.0025, 0.0002)], PD, segs=12,
-            at=face_frame((mx, dev_front, mz - 0.0175), (0, 1, 0)))
-    label(body, [("MAIN SWITCH", 0.004)], (mx, shroud_y + 0.0012, mz + 0.050), (0, 1, 0), 0.07, slot=PAPER, ink=PD,
-          resolution=2)
-    body.pop()
 
     # door (hinged on the viewer's right, -x)
-    hx, hy = -W / 2, 0.139
-    door = r.part("Door", parent=body, loc=(hx, hy, 0.0),
-                  motion=dict(kind="rotate", axis=(0, 0, 1), min_deg=0.0, max_deg=120.0,
-                              note="Hinged on the right as seen from the front, opens away from the alarm panel; the "
-                                   "game has no door state: open it when the player interacts, before the switch"),
-                  note="Door: panel, returns, gasket, lock insert, hazard sign, label, pocket with the circuit chart")
+    hx, hy_ = -W / 2, 0.139
+    door = r.part("Door", parent=body, loc=(hx, hy_, 0.0),
+                  motion=dict(kind="rotate", axis=(0, 0, 1), min_deg=0.0, max_deg=110.0,
+                              note="Hinged on the right as seen from the front, opens away from the alarm panel; 0 to "
+                                   "110 degrees. The game does not drive it yet: see tickets (FuseBox.Interact)"),
+                  note="Door: front sheet (a grid, so the wear mask can sit round the handle), returns, gasket, lock "
+                       "with swing handle, hazard sign, label, pocket with the circuit chart")
     d = door
     d.model_frame()
-    d.box((-W / 2, 0.1485, -H / 2), (W / 2, D, H / 2), PEG, bevel=0.0015, seg=2)
+    xs_ = [W / 2 - i * (W / 6) for i in range(7)]
+    zs_ = [-H / 2 + i * (H / 8) for i in range(9)]
+    grid = [[(x, D, z) for x in xs_] for z in zs_]
+    S.shell(d, grid, 0.0015, PEG)
     for (x0, z0, x1, z1) in ((-W / 2, H / 2 - 0.0015, W / 2, H / 2), (-W / 2, -H / 2, W / 2, -H / 2 + 0.0015),
                              (-W / 2, -H / 2 + 0.0015, -W / 2 + 0.0015, H / 2 - 0.0015),
                              (W / 2 - 0.0015, -H / 2 + 0.0015, W / 2, H / 2 - 0.0015)):
@@ -192,15 +232,15 @@ def fuse_box():
     for (x0, z0, x1, z1) in ((-0.290, 0.380, 0.290, 0.390), (-0.290, -0.390, 0.290, -0.380),
                              (-0.290, -0.380, -0.280, 0.380), (0.280, -0.380, 0.290, 0.380)):
         d.box((x0, DOOR_IN + 0.0005, z0), (x1, 0.1485, z1), PD)
-    # hinge barrels on the right edge
     for z in (0.30, -0.30):
-        d.cyl((hx - 0.004, hy, z - 0.03), (hx - 0.004, hy, z + 0.03), 0.005, PEG, segs=10, core=False)
-    # lock insert: round boss with a double-bar
-    lx = 0.255
-    d.cyl((lx, D, 0.0), (lx, D + 0.004, 0.0), 0.012, PD, segs=16, core=False)
-    d.box((lx - 0.0055, D + 0.004, -0.0016), (lx + 0.0055, D + 0.0062, -0.0004), SS, core=False)
-    d.box((lx - 0.0055, D + 0.004, 0.0004), (lx + 0.0055, D + 0.0062, 0.0016), SS, core=False)
-    # hazard sign (ISO 7010 W012): yellow triangle, black border, bolt
+        d.cyl((hx - 0.004, hy_, z - 0.03), (hx - 0.004, hy_, z + 0.03), 0.005, PEG, segs=8, core=False)
+    # lock with a swing handle: 20 mm escutcheon, hub, a 90 mm lever hanging down, chromed zinc
+    lx = 0.245
+    d.cyl((lx, D, 0.0), (lx, D + 0.003, 0.0), 0.010, SS, segs=12, core=False)
+    d.cyl((lx, D + 0.003, 0.0), (lx, D + 0.014, 0.0), 0.0065, SS, segs=12, core=False)
+    d.box((lx - 0.008, D + 0.008, -0.082), (lx + 0.008, D + 0.016, 0.009), SS, bevel=0.003, seg=2, core=False)
+    d.box((lx - 0.0012, D + 0.0159, -0.074), (lx + 0.0012, D + 0.0164, -0.050), PD, core=False)   # finger groove
+    # hazard sign (ISO 7010 W012)
     prism_y(d, [(-0.052, -0.045), (0.052, -0.045), (0.0, 0.045)], D, D + 0.0003, PD, cz=0.24, core=False)
     prism_y(d, [(-0.044, -0.040), (0.044, -0.040), (0.0, 0.036)], D + 0.0003, D + 0.0006, SY, cz=0.24, core=False)
     bolt = [(0.004, 0.024), (-0.010, -0.002), (-0.001, -0.002), (-0.006, -0.030), (0.010, 0.003), (0.001, 0.003),
@@ -208,29 +248,68 @@ def fuse_box():
     prism_y(d, ccw(bolt), D + 0.0006, D + 0.0009, PD, cz=0.24, core=False)
     printed += label_block(d, (0.0, D, 0.155), (0, 1, 0), 0.16, heading="DISTRIBUTION BOARD", cap=0.007,
                            lines=["DANGER 400 V - ISOLATE BEFORE WORK"], line_cap=0.003)
-    # document pocket and circuit chart on the inside face
-    d.box((-0.13, 0.1385, -0.26), (0.13, 0.1485, 0.06), PD, bevel=0.0015)
-    chart = [("CIRCUIT CHART", 0.007), ("1 SHOP LIGHTS     2 WINDOW LIGHTS", 0.0035), ("3 SECURITY LIGHT  4 SOCKETS SHOP", 0.0035),
-             ("6 TILL           7 OFFICE", 0.0035), ("8 WORKSHOP       10 KITCHEN", 0.0035), ("15 ALARM PANEL  16 CCTV", 0.0035),
-             ("TESTED: SEE CERTIFICATE", 0.003)]
-    printed += label_block(d, (0.0, 0.1385, -0.10), (0, -1, 0), 0.22, heading=chart[0][0], cap=0.007,
-                           lines=[c for c, _ in chart[1:]], line_cap=0.0045)
+    # document pocket (230 x 330) on the inside face, the circuit chart sheet (210 x 297) filling it
+    d.box((-0.115, 0.1405, -0.285), (0.115, 0.1485, 0.045), PD, bevel=0.0012)
+    cy = 0.1405
+    chart_lines = ["1 SHOP LIGHTS  2 WINDOW LIGHTS  3 SECURITY LIGHT", "4 5 SOCKETS SHOP  6 TILL  7 OFFICE",
+                   "8 9 WORKSHOP  10 KITCHEN  11 BOH LIGHTS", "12 STAIR LIGHTS  13 14 BASEMENT",
+                   "17 EXIT SIGNS  18 SHOP SIGN", "19 BOILER  20 PUMP  RCD 1: 1-10  RCD 2: 11-20",
+                   "TESTED: SEE CERTIFICATE"]
+    d.box((-0.105, cy - 0.0003, -0.2785), (0.105, cy, 0.0185), PAPER, core=False)
+    printed += label_block(d, (0.0, cy - 0.0003, -0.0025), (0, -1, 0), 0.19, heading="CIRCUIT CHART", cap=0.009,
+                           lines=[], slot=PAPER)
+    chart_f = face_frame((0.0, cy - 0.0003, 0.0), (0, -1, 0))
+    for i, text in enumerate(chart_lines):
+        v = -0.035 - i * 0.02 if i < 4 else -0.035 - (i + 2) * 0.02
+        span = min(0.18, len(text) * 0.0035 * 0.62)
+        greek(d, chart_f, -0.09, -0.09 + span, v, 0.0045, z=0.0)
+        printed.append("chart: " + text)
+    for i, text in enumerate(("15 ALARM PANEL", "16 CCTV")):
+        label(d, [(text, 0.0065)], (-0.02, cy - 0.0003, -0.035 - (4 + i) * 0.02), (0, -1, 0), 0.15, slot=PAPER,
+              ink=PD, resolution=2)
+        printed.append(f"chart: {text} (6.5 mm, glyphs)")
     r.printed = printed
     d.pop()
     r.empty("Focus", (0.0, D, 0.0), parent=door, note="Door centre: intel focus and the interaction point")
-    r.empty("Switch_Point", (mx, dev_front + 0.02, mz), parent=body, note="Where a hand works the main switch")
-    r.wear = wear_profile(dust=0.95, chips=0.35, part_chips={"Door": 0.5, "Main_Switch": 0.1},
-                          polish=[(Vector((0.255, D + 0.004, 0.0)), 0.016, 0.9), (Vector((mx, dev_front + 0.02, mz)), 0.03, 0.8)])
+    r.empty("Handle_Point", (lx, D + 0.016, -0.04), parent=door, note="Where a hand takes the door handle")
+    r.empty("Switch_Point", (mx, hy + 0.024, mz), parent=body, note="Where a hand turns the main switch")
+
+    handle = Vector((lx, D + 0.01, -0.03))
+    sw_c = Vector((mx, hy + 0.01, mz))
+
+    def wear(part, pp, n, conv, up):
+        u = max(0.0, min(1.0, (up - 0.8) / 0.2))
+        b = 0.9 * u * (0.8 + 0.2 * RG.hash01(pp * 37.0))
+        g = 0.0
+        if part == "Door":
+            zh = RG.zone(pp, handle, 0.075, 0.8)
+            g = 0.85 * zh
+            b = max(b, 1.0 * zh)                            # grime of hands round the handle
+            r_ = 0.45 * (0.75 + 0.25 * conv)
+            if pp.x > W / 2 - 0.05:                         # the opening edge
+                r_ = max(r_, 0.95)
+        elif part == "Main_Switch":
+            g, r_ = 0.7, 0.15
+        else:
+            r_ = 0.35 * (0.75 + 0.25 * conv)
+            if abs(pp.x) > BW / 2 - 0.03 and abs(pp.z) > BH / 2 - 0.03:   # box corners
+                r_ = 0.9
+            g = 0.6 * RG.zone(pp, sw_c, 0.04, 0.6)
+        return (r_, g, b)
+
+    r.wear = wear
     r.lods = True
     r.states = {
         "rest": dict(desc="Door shut, main switch I (power on)", emit={}),
-        "open": dict(desc="Door open 110 degrees, switch I", pose={"Door": 110.0}),
-        "power_cut": dict(desc="Door open, main switch O: the power is cut", pose={"Door": 110.0, "Main_Switch": -42.0}),
+        "open": dict(desc="Door open 110 degrees, switch I (power on)", pose={"Door": 110.0}),
+        "power_cut": dict(desc="Door open 110 degrees, main switch O (horizontal): the power is cut",
+                          pose={"Door": 110.0, "Main_Switch": -90.0}),
     }
     r.placements = [dict(instance="Fuse Box", unity_position=(9.9, -1.1, 11.3), unity_yaw=-90.0,
                          builder="Level/Basement/Props/Fuse Box",
                          replaces="the box's MeshRenderer and MeshFilter (FuseBox and its collider stay)")]
-    r.checks = {"box": (W, H, D), "module": M}
+    r.checks = {"box": (W, H, D), "module": M, "trunking": (0.100, 0.050), "plate": PLATE}
+    r.devices = n_dev
     return r
 
 
@@ -308,14 +387,16 @@ def camera():
     label(q, [("CCTV", 0.008)], (-0.060, (yf + yr) / 2 - 0.03, zc + 0.01), (-1, 0, 0), 0.05, slot=PEG, ink=PD,
           resolution=2)
     q.pop()
-    led = r.part("LED_Status", parent=head, loc=(-0.040, yf, zb + 0.011),
+    ly = yf - 0.030
+    led = r.part("LED_Status", parent=head, loc=(0.0, ly, zb),
                  emitter=dict(slot=E_RED, state="lit while the power is on (the camera records; Practical.Kind.Standby "
                                                  "on the head); dark with the power cut, when the beam is off too",
                               practical="Standby"),
-                 note="Tally LED, 3 mm, on the bezel")
+                 note="Tally LED, 5 mm, on the underside of the housing 30 mm behind the bezel: seen from below")
     l = led
     l.model_frame()
-    l.cyl((-0.040, yf - 0.0005, zb + 0.011), (-0.040, yf + 0.0010, zb + 0.011), 0.0018, E_RED, segs=10)
+    l.cyl((0.0, ly, zb + 0.0005), (0.0, ly, zb - 0.0010), 0.0034, PD, segs=12)
+    l.cyl((0.0, ly, zb - 0.0010), (0.0, ly, zb - 0.0022), 0.0025, E_RED, segs=12)
     l.pop()
     r.empty("Lens_Point", (0.0, yf, zc + 0.004), parent=head,
             note="Window centre: where the beam and Sight should start (now the head pivot, 0.10 m behind and 0.08 m "

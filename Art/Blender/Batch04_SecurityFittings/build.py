@@ -37,8 +37,10 @@ from drylib import review as RV        # noqa: E402
 
 BATCH = "Batch04_SecurityFittings"
 EXPOSURE = {"day": 1.42, "night": 3.42}  # the pipeline's fixed exposure (batch 01 round 2)
-EMIT_REVIEW = {"studio": 0.15, "day": 0.15, "night": 0.05}   # review emission scale (materials.set_emit_scale)
-EMIT_GAIN = {"Emit_Red": 3.0, "Emit_Orange": 2.0}               # small LEDs and the strobe lens, review only
+# Round 2 (review B1): every emitter renders at its game (Unity HDR) strength, materials_added lit.strength, under the
+# fixed exposure; where it blooms or clips, that is the information.
+EMIT_REVIEW = {"studio": 1.0, "day": 1.0, "night": 1.0}
+EMIT_GAIN = {}
 BAND = {("public", "day"): (0.16, 0.24), ("public", "night"): (0.04, 0.08), ("staff", "day"): (0.12, 0.20),
         ("staff", "night"): (0.02, 0.05), ("dark", "day"): (0.02, 0.05), ("dark", "night"): (0.02, 0.05),
         ("street", "day"): (0.20, 0.28), ("street", "night"): (0.05, 0.09)}
@@ -67,8 +69,10 @@ def set_emit(objs_parts, materials, on):
         slot = p.emitter["slot"]
         if not o.material_slots:
             continue
+        on = on or bool(p.emitter.get("always_lit"))
+        lit = p.emitter.get("lit") or slot
         o.material_slots[0].link = "OBJECT"
-        o.material_slots[0].material = materials[slot + "__on" if on else slot]
+        o.material_slots[0].material = materials[lit + "__on" if on else slot]
 
 
 def head_matrix(yaw, pitch):
@@ -120,7 +124,10 @@ def measures(rig):
         b = cb("Body", "Door")
         m["box"] = (round(b.z, 4), round(b.x, 4), round(b.y, 4))
         m["module"] = rig.checks["module"]
-        how = {"box": "mesh: Body + Door core (H, W, D)", "module": "as authored (layout pitch)"}
+        m["trunking"] = rig.checks["trunking"]
+        m["plate"] = rig.checks["plate"]
+        how = {"box": "mesh: Body + Door core (H, W, D)", "module": "as authored (layout pitch)",
+               "trunking": "as authored", "plate": "as authored"}
     elif t == "Camera":
         h = cb("Head")
         m["length"] = round(h.y, 4)
@@ -237,6 +244,11 @@ def rig_metrics(rig, fbx, trip, lods):
         "notes": rig.notes,
         "printed_text": getattr(rig, "printed", []),
     }
+    for k in ("optics", "devices", "m7_note"):
+        if getattr(rig, k, None) is not None:
+            entry[k] = getattr(rig, k)
+    if rig.tag == "PIR":
+        entry["level"] = "M7 (the level that arms interior motion); not placed in level 1, in no level 1 set view"
     if lods:
         entry["lods"] = [dict(d, fbx=os.path.relpath(d["fbx"], REPO).replace("\\", "/")) for d in lods]
     else:
@@ -297,24 +309,44 @@ def studio_rotation(rig):
 # ---------------------------------------------------------------- studio views
 
 DETAIL = {
-    # tag: [(view name, model point, view direction (model frame), distance)]
-    "AlarmPanel": [("detail", (0.02, 0.121, 0.10), (-0.35, 1.0, 0.25), 0.45),
-                   ("detail_inside", (-0.04, 0.05, -0.02), (-0.75, 1.0, 0.35), 0.62)],
-    "FuseBox": [("detail", (0.12, 0.10, 0.215), (-0.25, 1.0, 0.2), 0.55),
-                ("detail_door", (0.20, 0.15, 0.10), (0.2, 1.0, 0.1), 0.7)],
-    "Camera": [("detail", (0.0, 0.10, -0.08), (0.45, 1.0, 0.15), 0.55), ("detail_mount", (0.0, 0.0, 0.07), (0.6, 1.0, 0.1), 0.5)],
-    "GlassBreak": [("detail", (0.0, 0.025, 0.0), (0.3, 1.0, 0.25), 0.28)],
-    "PIR": [("detail", (0.0, 0.07, 0.0), (0.35, 1.0, 0.2), 0.40)],
-    "BellBox": [("detail", (0.0, 0.055, -0.08), (0.3, 1.0, -0.2), 0.55)],
-    "ContactWindow": [("detail", (0.005, 0.02, 0.0), (0.6, 1.0, 0.3), 0.30)],
-    "ContactHatch": [("detail", (0.0, 0.01, 0.01), (0.4, 1.0, -0.3), 0.40)],
-    "ExitSign": [("detail", (0.0, 0.06, 0.0), (0.2, 1.0, 0.1), 0.75)],
-    "Downlight": [("detail", (0.0, 0.0, -0.036), (0.5, 0.3, -1.0), 0.5)],
-    "DownlightSec": [("detail", (0.0, 0.0, -0.036), (0.5, 0.3, -1.0), 0.6)],
-    "Batten": [("detail", (0.0, 0.58, -0.05), (0.6, 0.3, -0.7), 0.5)],
-    "LEDWindow": [("detail", (-1.45, 0.0, -0.004), (0.5, 0.6, -0.6), 0.25)],
-    "LEDIsland": [("detail", (-0.95, 0.0, -0.001), (0.5, 0.6, -0.6), 0.18)],
+    # tag: [(view name, model point, view direction (model frame), distance, state or None, part the point rides on)]
+    "AlarmPanel": [("detail", (0.02, 0.121, 0.10), (-0.35, 1.0, 0.25), 0.45, "rest", None),
+                   ("detail_inside", (-0.04, 0.05, -0.02), (-0.75, 1.0, 0.35), 0.62, "open", None),
+                   ("detail_top", (-0.06, 0.03, 0.45), (-0.6, 1.0, 0.25), 0.9, "rest", None)],
+    "FuseBox": [("detail", (0.20, 0.12, 0.19), (-0.30, 1.0, 0.15), 0.40, "power_cut", None),
+                ("detail_on", (0.20, 0.12, 0.19), (-0.30, 1.0, 0.15), 0.40, "open", None),
+                ("detail_board", (0.0, 0.10, -0.02), (-0.35, 1.0, 0.10), 0.95, "open", None),
+                ("detail_door", (0.0, 0.1402, -0.12), (0.15, -1.0, 0.10), 0.50, "open", "Door"),
+                ("detail_handle", (0.245, 0.16, -0.03), (0.35, 1.0, 0.2), 0.45, "rest", None),
+                ("detail_top", (0.0, 0.03, 0.62), (-0.55, 1.0, 0.15), 1.1, "rest", None)],
+    "Camera": [("detail", (0.0, 0.10, -0.08), (0.45, 1.0, 0.15), 0.55, None, None),
+               ("detail_mount", (0.0, 0.0, 0.07), (0.6, 1.0, 0.1), 0.5, None, None),
+               ("detail_led", (0.0, 0.07, -0.141), (0.4, 1.0, -0.6), 0.32, "installed", "Head")],
+    "GlassBreak": [("detail", (0.0, 0.025, -0.01), (0.3, 1.0, 0.25), 0.28, None, None)],
+    "PIR": [("detail", (0.0, 0.07, 0.01), (0.35, 1.0, 0.2), 0.40, None, None),
+            ("detail_side", (0.0, 0.06, 0.0), (1.0, 0.35, 0.1), 0.40, None, None)],
+    "BellBox": [("detail", (0.0, 0.055, -0.08), (0.3, 1.0, -0.2), 0.55, None, None)],
+    "ContactWindow": [("detail", (0.005, 0.01, -0.02), (0.6, 1.0, 0.3), 0.30, None, None)],
+    "ContactHatch": [("detail", (0.0, 0.01, 0.01), (0.4, 1.0, -0.3), 0.40, None, None)],
+    "ExitSign": [("detail", (0.0, 0.06, 0.0), (0.2, 1.0, 0.1), 0.75, None, None)],
+    "Downlight": [("detail", (0.0, 0.0, -0.036), (0.5, 0.3, -1.0), 0.5, "lit", None),
+                  ("detail_off", (0.0, 0.0, -0.036), (0.5, 0.3, -1.0), 0.5, "off", None)],
+    "DownlightSec": [("detail", (0.0, 0.0, -0.036), (0.5, 0.3, -1.0), 0.6, "lit", None),
+                     ("detail_off", (0.0, 0.0, -0.036), (0.5, 0.3, -1.0), 0.6, "off", None)],
+    "Batten": [("detail", (0.0, 0.58, -0.05), (0.6, 0.3, -0.7), 0.5, None, None)],
+    "LEDWindow": [("detail", (-1.45, 0.0, -0.004), (0.5, 0.6, -0.6), 0.25, None, None)],
+    "LEDIsland": [("detail", (-0.95, 0.0, -0.001), (0.5, 0.6, -0.6), 0.18, None, None)],
 }
+
+
+def rest_chain(rig, part):
+    """The rest matrix of a part relative to the rig's root (product of the rests up the hierarchy)."""
+    m = Matrix.Identity(4)
+    p = part
+    while p is not None:
+        m = p.rest @ m
+        p = p.parent_part
+    return m
 
 
 def clay_material():
@@ -389,9 +421,49 @@ def nice_bar(width):
     return 1.0
 
 
+FITTING_TAGS = ("Downlight", "DownlightSec", "Batten", "LEDWindow", "LEDIsland")
+STUDIO_DIM = 0.15        # lit / off views of the light fittings: the studio at 15 percent, so the emitter reads
+
+
+def inner_light(scene, rig, part_obj, front_world, on, name="REVIEW_Inner"):
+    """A small point light just under a downlight's source while it is lit (review only: it stands for the source's
+    light on its own reflector, which a single emissive disc does not give in Cycles or in Unity)."""
+    il = getattr(rig, "inner_light", None)
+    o = bpy.data.objects.get(name)
+    if il is None:
+        if o is not None:
+            o.hide_render = True
+        return None
+    if o is None:
+        coll = bpy.data.collections.get("Review") or scene.collection
+        o = R.light(scene, coll, name, "POINT", (0, 0, 0), power=il["power"], colour=il["colour"], radius=0.008)
+    o.location = part_obj.matrix_world.translation + front_world.normalized() * il["offset"]
+    o.hide_render = not on
+    return o
+
+
+def dim_studio(scene, lights, k):
+    for o in lights:
+        if "_e0" not in o:
+            o["_e0"] = o.data.energy
+        o.data.energy = o["_e0"] * k
+    bg = scene.world.node_tree.nodes.get("Background") if scene.world else None
+    if bg is not None:
+        if "_w0" not in scene.world:
+            scene.world["_w0"] = bg.inputs["Strength"].default_value
+        bg.inputs["Strength"].default_value = scene.world["_w0"] * k
+
+
 def studio_views(scene, rig, rigs, materials, out, log, cove, lights, clay, wire):
     views = {}
     show_only(rigs, rig)
+    fitting = rig.tag in FITTING_TAGS
+
+    def state_light(st):
+        if getattr(rig, "inner_light", None) is None:
+            return
+        front = rig.root.matrix_world.to_3x3() @ Vector(rig.front)
+        inner_light(scene, rig, rig.get("Diffuser").obj, front, st == "lit")
     aspect = scene.render.resolution_x / scene.render.resolution_y
     pose(rig, "rest", materials)
     # elevation, orthographic, with a scale bar
@@ -436,18 +508,22 @@ def studio_views(scene, rig, rigs, materials, out, log, cove, lights, clay, wire
     scene.view_layers[0].material_override = wire
     views["wire"] = three_quarter("_wire")
     scene.view_layers[0].material_override = None
-    # every other state
+    # every other state (light fittings: lit and off under the dimmed studio, the pair compared alike)
+    if fitting:
+        dim_studio(scene, lights, STUDIO_DIM)
     for st in rig.states:
         if st in ("rest", "lit"):
             continue
         pose(rig, st, materials)
-        mn2, mx2 = RG.bounds(RG.meshes(rig))
+        state_light(st)
         views[f"state_{st}"] = three_quarter(f"_{st}", az=40.0 if "open" in st or "cut" in st else 35.0)
         pose(rig, "rest", materials)
     if "lit" in rig.states:
         pose(rig, "lit", materials)
+        state_light("lit")
         views["state_lit"] = three_quarter("_lit")
         pose(rig, "off", materials)
+        state_light("off")
     if rig.tag == "Camera":
         for tag, yaw in (("_pan_left", -32.0), ("_pan_right", 32.0)):
             rig.get("Head").obj.matrix_basis = rig.get("Head").rest @ head_matrix(yaw, 22.0)
@@ -455,17 +531,19 @@ def studio_views(scene, rig, rigs, materials, out, log, cove, lights, clay, wire
             views["state" + tag] = three_quarter(tag)
         pose(rig, "rest", materials)
     # detail views
-    for name, pt, dvec, dist in DETAIL.get(rig.tag, []):
-        st = "open" if rig.tag in ("AlarmPanel",) and name == "detail_inside" else (
-            "power_cut" if rig.tag == "FuseBox" and name == "detail" else (
-                "open" if rig.tag == "FuseBox" and name == "detail_door" else "rest"))
-        if rig.tag in ("Downlight", "DownlightSec", "Batten", "LEDWindow", "LEDIsland", "ExitSign"):
+    for name, pt, dvec, dist, st, ride in DETAIL.get(rig.tag, []):
+        if st is None:
             st = "lit" if "lit" in rig.states else "rest"
         pose(rig, st, materials)
         place_studio_rig(rig, 0.0)
         mw = rig.root.matrix_world
-        p = mw @ Vector(pt)
-        dv = (mw.to_3x3() @ Vector(dvec)).normalized()
+        if ride:
+            part = rig.get(ride)
+            k = part.obj.matrix_world @ (mw @ rest_chain(rig, part)).inverted()
+        else:
+            k = Matrix.Identity(4)
+        p = k @ (mw @ Vector(pt))
+        dv = (k.to_3x3() @ mw.to_3x3() @ Vector(dvec)).normalized()
         loc = p + dv * dist
         if loc.z < 0.03:                      # never under the studio floor
             loc.z = 0.03
@@ -473,10 +551,14 @@ def studio_views(scene, rig, rigs, materials, out, log, cove, lights, clay, wire
         cam.data.clip_start = 0.005
         hd = Vector((dv.x, dv.y, 0))
         RV._place_studio(cove, lights, p, hd.normalized() if hd.length > 0.1 else Vector((0, 1, 0)), 0.2)
+        state_light(st)
         path = os.path.join(out, f"{rig.name}_{name}.png")
         views[name] = {"file": os.path.basename(path), "state": st, "distance_m": dist, "fov_v_deg": DETAIL_FOV,
                        "stats": R.render(scene, path, log)}
     pose(rig, "rest", materials)
+    state_light("off")
+    if fitting:
+        dim_studio(scene, lights, 1.0)
     for p in rig.parts:
         p.obj.hide_render = True
     return views
@@ -691,6 +773,85 @@ REMOVE_STANDINS = ("Day Spot Fitting", "Display Strip ", "Security Downlight Fit
                    "Exit Sign Stair", "Batten ")
 
 
+def beam_cone(coll, name, apex, direction, angle=55.0, length=9.0, colour="#FFF2D1", strength=0.035):
+    """The camera beam's cone in the air (LightingPass BeamCone: an additive cone on the spot, its colour the light's):
+    an open cone, additive emission fading along its length, review only."""
+    bm = bmesh.new()
+    n = 32
+    r = length * math.tan(math.radians(angle / 2))
+    tip = bm.verts.new((0, 0, 0))
+    ring = [bm.verts.new((r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n), -length)) for i in range(n)]
+    for i in range(n):
+        bm.faces.new((tip, ring[(i + 1) % n], ring[i]))
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    mat = bpy.data.materials.get("REVIEW_BeamCone")
+    if mat is None:
+        mat = bpy.data.materials.new("REVIEW_BeamCone")
+        mat.use_nodes = True
+        nt = mat.node_tree
+        for nd in list(nt.nodes):
+            nt.nodes.remove(nd)
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        ln = nt.nodes.new("ShaderNodeVectorMath")
+        ln.operation = "LENGTH"
+        nt.links.new(tc.outputs["Object"], ln.inputs[0])
+        fade = nt.nodes.new("ShaderNodeMapRange")
+        fade.inputs["From Min"].default_value = 0.0
+        fade.inputs["From Max"].default_value = length
+        fade.inputs["To Min"].default_value = 1.0
+        fade.inputs["To Max"].default_value = 0.0
+        nt.links.new(ln.outputs["Value"], fade.inputs["Value"])
+        lw = nt.nodes.new("ShaderNodeLayerWeight")
+        lw.inputs["Blend"].default_value = 0.35
+        inv = nt.nodes.new("ShaderNodeMath")
+        inv.operation = "SUBTRACT"
+        inv.inputs[0].default_value = 1.0
+        nt.links.new(lw.outputs["Facing"], inv.inputs[1])
+        mul = nt.nodes.new("ShaderNodeMath")
+        mul.operation = "MULTIPLY"
+        nt.links.new(fade.outputs["Result"], mul.inputs[0])
+        nt.links.new(inv.outputs["Value"], mul.inputs[1])
+        k = nt.nodes.new("ShaderNodeMath")
+        k.operation = "MULTIPLY"
+        k.inputs[1].default_value = strength
+        nt.links.new(mul.outputs["Value"], k.inputs[0])
+        em = nt.nodes.new("ShaderNodeEmission")
+        em.inputs["Color"].default_value = MAT.hex_lin(colour)
+        nt.links.new(k.outputs["Value"], em.inputs["Strength"])
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        add = nt.nodes.new("ShaderNodeAddShader")
+        nt.links.new(tr.outputs[0], add.inputs[0])
+        nt.links.new(em.outputs[0], add.inputs[1])
+        nt.links.new(add.outputs[0], out.inputs["Surface"])
+    me.materials.append(mat)
+    o = bpy.data.objects.new(name, me)
+    coll.objects.link(o)
+    o.location = apex
+    R.look_at(o, Vector(apex) + Vector(direction))
+    o.visible_shadow = False
+    return o
+
+
+OUTSIDE_LIGHTS = ("Sun", "Moon", "Street Lamp", "Alley", "Fill Alley")
+
+
+def room_of(unity_pos, name=""):
+    if name.startswith(OUTSIDE_LIGHTS):
+        return "Outside"
+    x, y, z = unity_pos
+    for name, fy, x0, z0, x1, z1, _ in L1.ROOMS:
+        if x0 - 0.05 <= x <= x1 + 0.05 and z0 - 0.05 <= z <= z1 + 0.05 and fy - 0.1 <= y <= fy + 3.1:
+            return name
+    return "Outside"
+
+
+EVENT_LIGHTS = ("Beam ", "Alarm Strobe", "Player Torch")
+MAINS_LIGHTS = ("Security Downlight", "Day Spot", "Display Light", "Batten Light", "Consultation Batten Light")
+
+
 def build_set(scene, rigs, materials, log):
     coll = bpy.data.collections.new("Set")
     scene.collection.children.link(coll)
@@ -708,6 +869,18 @@ def build_set(scene, rigs, materials, log):
                 bpy.data.objects.remove(o, do_unlink=True)
                 removed += 1
     log(f"  set: {removed} stand-in emitters of the keys replaced by this batch's models")
+    # the review set's own key: every light of level_l1's keys is grouped by the room it stands in, so each room can
+    # be keyed into its ART_BIBLE 5.1 band (calibrate) without changing level_l1 for other batches; the night fills
+    # are made soft (1 m radius: they painted hot spots on the ceilings at 0.5 m)
+    lights = []
+    for c in (day, night):
+        for o in c.objects:
+            if o.type != "LIGHT":
+                continue
+            if o.name.startswith("Fill") and o.data.type == "POINT":
+                o.data.shadow_soft_size = max(o.data.shadow_soft_size, 1.0)
+            lights.append(dict(obj=o, base=o.data.energy, room=room_of(U(o.location), o.name),
+                               fill=o.name.startswith(("Fill", "Moon", "Sun")), mains=o.name.startswith(MAINS_LIGHTS)))
     inst = {}
     for r_ in rigs:
         for pl in r_.placements:
@@ -717,33 +890,47 @@ def build_set(scene, rigs, materials, log):
                 made["Head"].matrix_basis = r_.get("Head").rest @ head_matrix(pl["base_yaw"], pl["pitch"])
             inst[pl["instance"]] = (r_, made, root, pl)
     bpy.context.view_layer.update()
-    # camera beams (night only, as SecurityCamera does), at the lens
+    # camera beams (night only, as SecurityCamera does): a 55 degree, 9 m spot from Lens_Point and its cone
     beams = {}
     for key, (r_, made, root, pl) in inst.items():
         if r_.tag != "Camera":
             continue
         lens = next(e for e in r_.empties if e["name"] == "Lens_Point")
         mw = made["Head"].matrix_world
-        p = mw @ (lens["local"].translation)
+        p = mw @ lens["local"].translation
         fwd = (mw.to_3x3() @ Vector((0, 1, 0))).normalized()
-        b = R.light(scene, coll, "Beam " + key, "SPOT", p, p + fwd, power=30.0 * L1.NIGHT, colour="#FFF2D1", angle=55,
-                    blend=0.35, radius=0.02)
-        beams[key] = b
+        b = R.light(scene, coll, "Beam " + key, "SPOT", p, p + fwd, power=40.0 * L1.NIGHT, colour="#FFF2D1", angle=55,
+                    blend=0.2, radius=0.02)
+        c = beam_cone(coll, "Beam Cone " + key, p, fwd)
+        beams[key] = (b, c)
     strobe = R.light(scene, coll, "Alarm Strobe", "POINT", L1.B(8.5, 2.7, -0.35), power=60.0 * L1.NIGHT, colour="#FF6A00",
                      radius=0.05)
-    return dict(coll=coll, grilles=grilles, day=day, night=night, inst=inst, beams=beams, strobe=strobe)
+    inner = {}
+    for key, (r_, made, root, pl) in inst.items():
+        il = getattr(r_, "inner_light", None)
+        if il is None:
+            continue
+        front = root.matrix_world.to_3x3() @ Vector(r_.front)
+        o = R.light(scene, coll, "Inner " + key, "POINT", made["Diffuser"].matrix_world.translation +
+                    front.normalized() * il["offset"], power=il["power"], colour=il["colour"], radius=0.008)
+        inner[key] = o
+    return dict(coll=coll, grilles=grilles, day=day, night=night, inst=inst, beams=beams, strobe=strobe, lights=lights,
+                inner=inner)
 
 
-def set_state(S_, materials, phase, flags=()):
-    """Emitters and event lights of every instance for a phase and the view's flags (alarm, tripped, powercut)."""
+def set_state(S_, materials, phase, flags=(), key=None):
+    """Emitters and event lights of every instance for a phase and the view's flags (alarm, tripped, powercut); the
+    lights at the review key `key` ({room: factor}) with the power's switching: with the power cut every mains light
+    and every interior fill goes off (the fills stand for the bounce of the mains lights); the street, the moon, the
+    exit signs and the alley stay."""
     power = "powercut" not in flags
-    for key, (r_, made, root, pl) in S_["inst"].items():
+    for k_, (r_, made, root, pl) in S_["inst"].items():
         for p in r_.parts:
             if not p.emitter:
                 continue
             on = False
             kind = p.emitter.get("practical")
-            if kind == "ExitSign":
+            if p.emitter.get("always_lit") or kind == "ExitSign":
                 on = True
             elif r_.tag == "Downlight":
                 on = power and phase == "day"
@@ -756,25 +943,27 @@ def set_state(S_, materials, phase, flags=()):
             elif kind == "Strobe":
                 on = "alarm" in flags and power
             elif r_.tag == "GlassBreak":
-                on = "tripped" in flags and key == "Glass Break West"
+                on = "tripped" in flags and k_ == "Glass Break West"
             set_emit([(made[p.short], p)], materials, on)
-    for b in S_["beams"].values():
-        b.hide_render = not (phase == "night" and power)
+            if k_ in S_["inner"]:
+                S_["inner"][k_].hide_render = not on
+    for b, c in S_["beams"].values():
+        b.hide_render = c.hide_render = not (phase == "night" and power)
     S_["strobe"].hide_render = not ("alarm" in flags and power)
     S_["day"].hide_render = phase != "day"
     S_["night"].hide_render = phase != "night"
-    # with the power cut the mains lights go out; exit signs, street lamps and the fills stay
-    for o in list(S_["night"].objects) + list(S_["day"].objects):
-        if o.type != "LIGHT":
-            continue
-        if o.name.startswith(("Security Downlight", "Day Spot", "Display Light", "Batten Light", "Consultation Batten Light")):
-            o.hide_render = not power
-    for g in S_["grilles"]:
-        g.location.z = 0.9 + (0.0 if phase == "night" else 1.05)
     if phase == "day":
         L1.apply_key(bpy.context.scene, "day", S_["day"], S_["night"])
     else:
         L1.apply_key(bpy.context.scene, "night", S_["day"], S_["night"])
+    key = key or {}
+    for e in S_["lights"]:
+        o = e["obj"]
+        o.data.energy = e["base"] * key.get(e["room"], 1.0)
+        interior = e["room"] != "Outside"
+        o.hide_render = (e["mains"] or (e["fill"] and interior)) and not power
+    for g in S_["grilles"]:
+        g.location.z = 0.9 + (0.0 if phase == "night" else 1.05)
 
 
 def torch(scene, coll, cam, target, on):
@@ -789,48 +978,152 @@ def torch(scene, coll, cam, target, on):
     return t
 
 
+SW = (9.78, -0.92, 11.5175)          # the main switch in Unity (box front x 9.75, switch 0.12 out from the wall)
 VIEWS = [
     # name, band zone, camera (Unity), target (Unity), phases, flags, torch
     ("set_shopfront_scout", "street", (6.2, 1.65, -3.4), (7.4, 2.0, 0.0), ("day", "night"), (), False),
     ("set_shopfront_alarm", "street", (6.2, 1.65, -3.4), (7.4, 2.0, 0.0), ("night",), ("alarm",), False),
+    ("set_shopfront_powercut", "street", (6.2, 1.65, -3.4), (7.4, 2.0, 0.0), ("night",), ("powercut",), False),
     ("set_bellbox_scout", "street", (7.7, 1.65, -2.4), (8.5, 2.7, -0.1), ("day", "night"), (), False),
+    ("set_bellbox_street", "street", (6.0, 1.65, -8.5), (8.3, 2.6, -0.1), ("day", "night"), (), False),
+    ("set_bellbox_street_alarm", "street", (6.0, 1.65, -8.5), (8.3, 2.6, -0.1), ("night",), ("alarm",), False),
     ("set_window_glassbreak", "street", (1.7, 1.65, -1.3), (0.96, 1.62, 0.85), ("day",), (), False),
+    ("set_window_glassbreak_close", "street", (1.05, 1.76, -0.35), (0.96, 1.76, 0.85), ("night",), (), False),
     ("set_window_glassbreak_tripped", "street", (1.05, 1.76, -0.35), (0.96, 1.76, 0.85), ("night",), ("tripped", "alarm"), False),
-    ("set_showroom_camera", "public", (7.4, 1.65, 4.3), (9.45, 2.55, 6.45), ("day", "night"), (), False),
     ("set_showroom_ceiling", "public", (1.6, 1.65, 1.2), (5.5, 2.75, 4.2), ("day", "night"), (), False),
+    ("set_glassbreak_from_showroom", "public", (2.4, 1.65, 3.2), (1.0, 1.7, 0.85), ("day",), (), False),
+    ("set_showroom_camera", "public", (7.4, 1.65, 4.3), (9.45, 2.55, 6.45), ("day", "night"), (), False),
+    ("set_showroom_camera_powercut", "public", (7.4, 1.65, 4.3), (9.45, 2.55, 6.45), ("night",), ("powercut",), False),
     ("set_security_downlight", "public", (3.3, 1.65, 1.9), (5.0, 2.85, 3.4), ("day", "night"), (), False),
     ("set_showroom_powercut", "public", (3.3, 1.65, 1.9), (5.0, 2.85, 3.4), ("night",), ("powercut",), False),
     ("set_window_profile", "street", (2.1, 1.65, -0.45), (1.8, 1.94, 0.27), ("day", "night"), (), False),
     ("set_island_strip", "public", (5.0, 1.65, 1.75), (5.0, 1.22, 2.85), ("day", "night"), (), False),
     ("set_front_door_inside", "public", (5.4, 1.65, 2.6), (5.0, 2.2, 0.1), ("day", "night"), (), False),
     ("set_corridor_north", "staff", (4.45, 1.65, 8.0), (4.6, 2.05, 13.9), ("day", "night"), (), False),
-    ("set_corridor_pir", "staff", (4.1, 1.65, 11.6), (5.1, 2.15, 7.1), ("day", "night"), (), False),
+    ("set_corridor_camera_powercut", "staff", (4.45, 1.65, 8.0), (4.6, 2.05, 13.9), ("night",), ("powercut",), False),
     ("set_utility_panel", "dark", (7.5, -0.95, 10.1), (9.9, -1.25, 11.8), ("day", "night"), (), False),
     ("set_utility_torch", "dark", (8.75, -0.95, 11.75), (9.9, -1.15, 11.4), ("night",), ("open",), True),
     ("set_utility_powercut_torch", "dark", (8.75, -0.95, 11.75), (9.9, -1.15, 11.4), ("night",), ("powercut", "open"), True),
+    ("set_fusebox_12m_torch", "dark", (8.58, -0.95, 11.45), SW, ("night",), ("open",), True),
+    ("set_fusebox_12m_powercut_torch", "dark", (8.58, -0.95, 11.45), SW, ("night",), ("powercut", "open"), True),
+    ("set_fusebox_04m_torch", "dark", (9.39, -0.93, 11.43), SW, ("night",), ("open",), True),
+    ("set_fusebox_04m_powercut_torch", "dark", (9.39, -0.93, 11.43), SW, ("night",), ("powercut", "open"), True),
     ("set_staffroom_hatch", "staff", (1.9, 1.65, 12.35), (1.15, 3.05, 13.05), ("day", "night"), (), False),
     ("set_basement_window", "dark", (7.8, -0.95, 12.6), (8.8, -0.85, 13.95), ("day", "night"), (), False),
     ("set_basement_window_torch", "dark", (8.2, -0.95, 13.0), (8.84, -0.75, 13.96), ("night",), (), True),
     ("set_staffroom_hatch_torch", "staff", (0.85, 1.65, 12.55), (1.24, 3.15, 13.05), ("night",), (), True),
     ("set_strongroom_camera", "dark", (7.3, 1.65, 11.9), (9.4, 2.45, 13.4), ("day", "night"), (), False),
-    ("set_stockroom_pir", "dark", (7.3, 1.65, 9.8), (9.85, 2.25, 11.35), ("day",), (), False),
+    ("set_strongroom_camera_powercut", "dark", (7.3, 1.65, 11.9), (9.4, 2.45, 13.4), ("night",), ("powercut",), False),
 ]
+
+# the state pairs shown side by side (review B1): (sheet, left view, right view, left caption, right caption)
+SET_PAIRS = [
+    ("pair_power_showroom_night", "set_security_downlight_night", "set_showroom_powercut_night",
+     "Night, power on: security downlight lit", "Night, power cut: showroom dark"),
+    ("pair_power_fusebox_12m", "set_fusebox_12m_torch_night", "set_fusebox_12m_powercut_torch_night",
+     "Fuse box at 1.2 m, torch: switch I (on, vertical)", "Fuse box at 1.2 m, torch: switch O (cut, horizontal)"),
+    ("pair_power_fusebox_04m", "set_fusebox_04m_torch_night", "set_fusebox_04m_powercut_torch_night",
+     "Fuse box at 0.4 m, torch: switch I (on)", "Fuse box at 0.4 m, torch: switch O (cut)"),
+    ("pair_power_utility_panel", "set_utility_torch_night", "set_utility_powercut_torch_night",
+     "Utility, torch: panel LED lit, switch I", "Utility, torch: panel LED dark, switch O"),
+    ("pair_power_shopfront", "set_shopfront_scout_night", "set_shopfront_powercut_night",
+     "Street at night, power on", "Street at night, power cut"),
+    ("pair_alarm_shopfront", "set_shopfront_scout_night", "set_shopfront_alarm_night",
+     "Armed, quiet", "Triggered: strobe"),
+    ("pair_alarm_bellbox_street", "set_bellbox_street_night", "set_bellbox_street_alarm_night",
+     "Bell box from across the street: quiet", "Bell box from across the street: sounding"),
+    ("pair_alarm_glassbreak", "set_window_glassbreak_close_night", "set_window_glassbreak_tripped_night",
+     "Glass-break, normal", "Glass-break, tripped (LED latched)"),
+    ("pair_camera_showroom", "set_showroom_camera_night", "set_showroom_camera_powercut_night",
+     "Showroom camera live: beam, LED", "Showroom camera dead (power cut)"),
+    ("pair_camera_corridor", "set_corridor_north_night", "set_corridor_camera_powercut_night",
+     "Corridor camera live", "Corridor camera dead (power cut)"),
+    ("pair_camera_strongroom", "set_strongroom_camera_night", "set_strongroom_camera_powercut_night",
+     "Strong room camera live", "Strong room camera dead (power cut)"),
+    ("pair_light_showroom_ceiling", "set_showroom_ceiling_day", "set_showroom_ceiling_night",
+     "Day: showroom spots on", "Night: spots off, security downlight on"),
+    ("pair_light_window_profile", "set_window_profile_day", "set_window_profile_night",
+     "Window LED profile on (day)", "Off (night)"),
+    ("pair_light_island", "set_island_strip_day", "set_island_strip_night", "Island strip on (day)", "Off (night)"),
+    ("pair_light_batten_corridor", "set_corridor_north_day", "set_corridor_north_night",
+     "Corridor batten on (day)", "Off (night)"),
+]
+STUDIO_PAIRS = [
+    ("pair_studio_downlight", "SM_Fit_Downlight_A_detail_off", "SM_Fit_Downlight_A_detail", "Showroom downlight off", "On"),
+    ("pair_studio_downlight_security", "SM_Fit_Downlight_Security_A_detail_off", "SM_Fit_Downlight_Security_A_detail",
+     "Security downlight off", "On"),
+    ("pair_studio_batten", "SM_Fit_Batten_A_off_34", "SM_Fit_Batten_A_lit_34", "Batten off", "On"),
+    ("pair_studio_led_profile", "SM_Fit_LEDProfile_Window_A_off_34", "SM_Fit_LEDProfile_Window_A_lit_34",
+     "Window LED profile off", "On"),
+    ("pair_studio_led_island", "SM_Fit_LEDStrip_Island_A_off_34", "SM_Fit_LEDStrip_Island_A_lit_34",
+     "Island strip off", "On"),
+    ("pair_studio_fusebox_switch", "SM_Sec_FuseBox_A_detail_on", "SM_Sec_FuseBox_A_detail",
+     "Main switch I: power on (0.4 m)", "Main switch O: power cut (0.4 m)"),
+    ("pair_studio_panel", "SM_Sec_AlarmPanel_A_34", "SM_Sec_AlarmPanel_A_power_cut_34", "Panel powered: LED lit",
+     "Power cut: LED dark"),
+    ("pair_studio_bellbox", "SM_Sec_BellBox_A_34", "SM_Sec_BellBox_A_sounding_34", "Bell box quiet", "Sounding: strobe"),
+    ("pair_studio_glassbreak", "SM_Sec_GlassBreak_A_34", "SM_Sec_GlassBreak_A_tripped_34", "Glass-break normal",
+     "Tripped: LED"),
+    ("pair_studio_camera", "SM_Sec_Camera_A_installed_34", "SM_Sec_Camera_A_power_cut_34", "Camera live: LED lit",
+     "Power cut: LED dark"),
+]
+REWORKED = ["SM_Sec_FuseBox_A", "SM_Sec_AlarmPanel_A", "SM_Sec_GlassBreak_A", "SM_Sec_PIR_A", "SM_Sec_Contact_Window_A",
+            "SM_Fit_Downlight_A", "SM_Fit_Downlight_Security_A"]
+
+
+def _calibrate(scene, S_, materials, out, log, cam, target, zone, ph, flags, room, key, use_torch):
+    """Key one room into the middle of its band: quick renders (25 percent, 24 samples), the room's lights scaled
+    until the view's mean log luminance is within 8 percent of the band's centre (at most 5 passes, factor 0.05 to
+    8). Only the room's own lights move (practicals included: their emitters stay at game strength)."""
+    lo, hi = BAND[(zone, ph)]
+    tgt = math.sqrt(lo * hi)
+    k = key.get(room, 1.0)
+    pct, smp = scene.render.resolution_percentage, scene.cycles.samples
+    scene.render.resolution_percentage, scene.cycles.samples = 25, 24
+    tmp = os.path.join(out, "_calib.png")
+    m = None
+    for i in range(5):
+        key[room] = k
+        set_state(S_, materials, ph, flags, key)
+        R.camera(scene, "Cam", geo.unity_to_blender(cam), geo.unity_to_blender(target), fov=R.PLAYER_FOV)
+        scene.view_settings.exposure = EXPOSURE[ph]
+        bpy.ops.render.render(write_still=False)
+        bpy.data.images["Render Result"].save_render(tmp)
+        m = R.image_stats(tmp)["mean_log_luminance"]
+        if abs(math.log(m / tgt)) < 0.08:
+            break
+        k = max(0.05, min(8.0, k * (tgt / m) ** 1.15))
+    scene.render.resolution_percentage, scene.cycles.samples = pct, smp
+    for f in (tmp, tmp.replace(".png", ".jpg")):
+        if os.path.isfile(f):
+            os.remove(f)
+    log(f"  key {room} {ph}: x{k:.3f} -> {m:.4f} (band {lo}..{hi})")
+    return k
 
 
 def render_set(scene, rigs, materials, out, log, only=None):
     S_ = build_set(scene, rigs, materials, log)
     results = {}
     fuse = next((v for k, v in S_["inst"].items() if k == "Fuse Box"), None)
+    keys = {"day": {}, "night": {}}
+    calibrated = set()
     for name, zone, cam, target, phases, flags, use_torch in VIEWS:
         if only and name not in only:
             continue
+        room = room_of(cam)
         for ph in phases:
             MAT.set_emit_scale(materials, EMIT_REVIEW[ph], EMIT_GAIN)
-            set_state(S_, materials, ph, flags)
             if fuse:
                 r_, made, root, pl = fuse
                 st = ("power_cut" if "powercut" in flags else "open") if "open" in flags else "rest"
                 pose(r_, st, materials, made)
+            torch(scene, S_["coll"], cam, target, False)
+            # the room's key is set by its first plain view in this phase (no event, no torch); the other views of the
+            # room and the state pairs use the same key, so a state change is the only difference between a pair
+            if (room, ph) not in calibrated and not flags and not use_torch:
+                _calibrate(scene, S_, materials, out, log, cam, target, zone, ph, flags, room, keys[ph], use_torch)
+                calibrated.add((room, ph))
+            set_state(S_, materials, ph, flags, keys[ph])
             torch(scene, S_["coll"], cam, target, use_torch)
             R.camera(scene, "Cam", geo.unity_to_blender(cam), geo.unity_to_blender(target), fov=R.PLAYER_FOV)
             scene.view_settings.exposure = EXPOSURE[ph]
@@ -840,11 +1133,125 @@ def render_set(scene, rigs, materials, out, log, only=None):
             m = stats["mean_log_luminance"]
             results[fname] = {"file": fname + ".png", "key": ph, "flags": list(flags), "player_torch": use_torch,
                               "camera_unity": cam, "target_unity": target, "exposure_stops": EXPOSURE[ph],
+                              "room": room, "room_key_factor": round(keys[ph].get(room, 1.0), 3),
                               "band_5_1": band, "in_band": band[0] <= m <= band[1], "stats": stats}
     S_["coll"].hide_render = True
     S_["day"].hide_render = S_["night"].hide_render = True
     scene.view_settings.exposure = 0.0
+    results["_room_keys"] = {ph: {k: round(v, 3) for k, v in d.items()} for ph, d in keys.items()}
     return results
+
+
+# ---------------------------------------------------------------- side-by-side sheets
+
+def compose(scene, cells, cols, out_path, title, log, cell_w=960):
+    """A sheet of images on emissive planes under an orthographic camera, Standard view transform (the pixels as
+    rendered), each with its caption below. cells: [(png path, caption)]."""
+    saved = (scene.view_settings.view_transform, scene.view_settings.look, scene.view_settings.exposure,
+             scene.render.resolution_x, scene.render.resolution_y, scene.cycles.samples, scene.cycles.use_denoising,
+             scene.camera)
+    hidden = [c for c in bpy.data.collections if not c.hide_render]
+    for c in hidden:
+        c.hide_render = True
+    coll = bpy.data.collections.new("Sheet")
+    scene.collection.children.link(coll)
+    made = []
+    rows = (len(cells) + cols - 1) // cols
+    W_, H_, gap, cap = 1.6, 0.9, 0.04, 0.10
+    txt_mat = bpy.data.materials.get("REVIEW_Text") or bpy.data.materials.new("REVIEW_Text")
+    txt_mat.use_nodes = True
+    tb = txt_mat.node_tree.nodes["Principled BSDF"]
+    tb.inputs["Base Color"].default_value = (0, 0, 0, 1)
+    tb.inputs["Emission Color"].default_value = (0.85, 0.85, 0.85, 1)
+    tb.inputs["Emission Strength"].default_value = 1.0
+    for i, (path, caption) in enumerate(cells):
+        r_, c_ = divmod(i, cols)
+        x = c_ * (W_ + gap)
+        z = -r_ * (H_ + cap + gap)
+        if path and os.path.isfile(path):
+            img = bpy.data.images.load(path, check_existing=False)
+            img.colorspace_settings.name = "sRGB"
+            mat = bpy.data.materials.new("SHEET_" + os.path.basename(path))
+            mat.use_nodes = True
+            nt = mat.node_tree
+            for nd in list(nt.nodes):
+                nt.nodes.remove(nd)
+            tex = nt.nodes.new("ShaderNodeTexImage")
+            tex.image = img
+            em = nt.nodes.new("ShaderNodeEmission")
+            o_ = nt.nodes.new("ShaderNodeOutputMaterial")
+            nt.links.new(tex.outputs["Color"], em.inputs["Color"])
+            nt.links.new(em.outputs[0], o_.inputs["Surface"])
+            bpy.ops.mesh.primitive_plane_add(size=1.0)
+            pl = bpy.context.active_object
+            for cl in pl.users_collection:
+                cl.objects.unlink(pl)
+            coll.objects.link(pl)
+            aspect = img.size[0] / max(1, img.size[1])
+            pl.scale = (min(W_, H_ * aspect), min(W_, H_ * aspect) / aspect, 1)
+            pl.rotation_euler = (math.radians(90), 0, 0)
+            pl.location = (x + W_ / 2, 0, z - H_ / 2)
+            pl.data.materials.append(mat)
+            made.append(pl)
+        cu = bpy.data.curves.new("SHEET_cap", "FONT")
+        cu.body = caption
+        cu.size = 0.045
+        cu.align_x = "CENTER"
+        to = bpy.data.objects.new("SHEET_cap", cu)
+        coll.objects.link(to)
+        to.data.materials.append(txt_mat)
+        to.rotation_euler = (math.radians(90), 0, 0)
+        to.location = (x + W_ / 2, -0.01, z - H_ - 0.065)
+        made.append(to)
+    cu = bpy.data.curves.new("SHEET_title", "FONT")
+    cu.body = title
+    cu.size = 0.05
+    to = bpy.data.objects.new("SHEET_title", cu)
+    coll.objects.link(to)
+    to.data.materials.append(txt_mat)
+    to.rotation_euler = (math.radians(90), 0, 0)
+    to.location = (0.0, -0.01, 0.06)
+    total_w = cols * W_ + (cols - 1) * gap
+    total_h = rows * (H_ + cap + gap) + 0.12
+    fw, fh = total_w * 1.03, total_h * 1.03
+    scene.render.resolution_x = int(cell_w * cols * 1.03)
+    scene.render.resolution_y = max(200, int(round(scene.render.resolution_x * fh / fw)))
+    cam = R.camera(scene, "SheetCam", (total_w / 2, -10.0, 0.12 - total_h / 2), (total_w / 2, 0.0, 0.12 - total_h / 2),
+                   ortho=max(fw, fh))
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "None"
+    scene.view_settings.exposure = 0.0
+    scene.cycles.samples, scene.cycles.use_denoising = 4, False
+    R.world(scene, "#202020", 1.0)
+    R.render(scene, out_path, None)
+    for o in made + [cam, to]:
+        if o.name in bpy.data.objects:
+            bpy.data.objects.remove(o, do_unlink=True)
+    bpy.data.collections.remove(coll)
+    for c in hidden:
+        c.hide_render = False
+    (scene.view_settings.view_transform, scene.view_settings.look, scene.view_settings.exposure,
+     scene.render.resolution_x, scene.render.resolution_y, scene.cycles.samples, scene.cycles.use_denoising,
+     scene.camera) = saved
+    log(f"sheet {os.path.basename(out_path)}")
+    return os.path.basename(out_path)
+
+
+def make_sheets(scene, out, log):
+    made = {}
+    prev = os.path.join(os.path.dirname(out), "round1")
+    for name, a, b, ca, cb in SET_PAIRS + STUDIO_PAIRS:
+        pa, pb = os.path.join(out, a + ".png"), os.path.join(out, b + ".png")
+        if os.path.isfile(pa) and os.path.isfile(pb):
+            made[name] = compose(scene, [(pa, ca), (pb, cb)], 2, os.path.join(out, name + ".png"), name, log)
+    for m in REWORKED:
+        cells = []
+        for v in ("_34", "_detail", "_elevation"):
+            cells += [(os.path.join(prev, m + v + ".png"), f"round 1 {v[1:]}"), (os.path.join(out, m + v + ".png"),
+                                                                                f"round 2 {v[1:]}")]
+        made["compare_" + m] = compose(scene, cells, 2, os.path.join(out, f"compare_{m}.png"),
+                                       f"{m}: round 1 | round 2", log, cell_w=900)
+    return made
 
 
 # ---------------------------------------------------------------- decisions and integration
@@ -864,28 +1271,45 @@ DECISIONS = [
     "The head part's pivot is the game's head origin; the knuckle ball sits on it, so the game's pitch and yaw turn "
     "the head as a real tilt and pan would. The lens is 0.10 m ahead of and 0.08 m below the pivot: a Lens_Point "
     "empty marks it for the beam.",
-    "PIR heads are installed in four corners and are not on the panel at night (GDD 13.3 perimeter mode): placement "
-    "proposal, LED dark; they read as part of a real system and as the M7 interior zones.",
+    "PIR (round 2, review ruling): built for the level that arms interior motion (M7) and not placed in level 1 or in "
+    "any level 1 set view: a device that looks like a threat and never acts would teach the tutorial player a false "
+    "rule (GDD 12, 13.3).",
     "Every emitter the game switches is its own part with one slot (Practical swaps a renderer's sharedMaterial).",
     "Aged classes: detectors, contacts, the bell box and conduit are yellowed ABS (Plastic_White_Aged); the batch 02 "
     "keypad and contacts stay Plastic_White (a later replacement: real installations mix them).",
     "Wear rides in the batch 08 'Wear' vertex colour mask (R chips and scuffs, G polish, B dust), read by DryRun/Wear "
     "Lit: dust on everything that looks up, chips on the enclosure corners, polish at the lid screws, fuse box lock, "
     "the main switch and the door's opening edge, grime runs under the bell box louvres.",
-    "The old paint halo (Paint_Wall_Old) is a part of the exit sign only (BOH walls repainted round it); the panel and "
-    "fuse box are on the basement's sealed concrete, which nobody repaints.",
+    "The old paint halo (Paint_Wall_Old) is a part of the exit sign only, widened in round 2 to where an older, larger "
+    "sign hung (14 mm above, 13 mm to one side): at 2.3 m the 1 mm ring of round 1 was sub-pixel. The panel and fuse "
+    "box are on the basement's sealed concrete, which nobody repaints.",
     "LODs keep the hierarchy (export_lods_nested): a door, lid, switch or camera head keeps its pivot and state at a "
     "distance; parts under 60 triangles (LEDs, lenses) are copied whole.",
     "Fine print (under about 5 mm cap height) is ink bars, not glyphs: geometry lettering cost 150 to 600 triangles a "
     "line and would have broken the 3 k budget of the panel and the 8 k of the fuse box. The strings are in each "
     "model's printed_text for a texture in the Unity package; headings (INTRUDER ALARM, ALARM, DISTRIBUTION BOARD, "
     "CIRCUIT CHART, CCTV, 12V 17Ah, MAIN SWITCH) are real glyphs.",
+    "Round 2: no cable, conduit or trunking ends in the air on any model: each ends in the slab soffit, a trunking, a "
+    "junction box or a grommet into the wall or reveal (review B2).",
+    "Round 2 materials: Paint_White_Fitting is merged into Plastic_White; every switched diffuser carries one off "
+    "class, Emit_Diffuser, and its emitter names the lit colour (Emit_Warm, Emit_Cool, Emit_Display: materials only); "
+    "Plastic_Red is new for the main switch handle. The PIR's Fresnel window is Plastic_White_Aged on a Plastic_White "
+    "body (a step darker, no new class).",
+    "Round 2 review renders: emitters at their game HDR strength under the fixed exposure (B1); dust in the review "
+    "materials is a soft value step under 15 percent with a 0.4 mm grain (materials.soften_dust; the Wear mask and the "
+    "Unity shader are unchanged).",
     "Review set only (nothing exported): level_l1's grey prop blocks for the fuse box and the alarm panel are removed "
     "(these models replace them); the light keys are level_l1's as batches 01 and 02 used them, unchanged "
     "(its night fills are point lights 0.6 m under the ceiling: they paint ceiling hot spots the game's probes do not "
     "show); the roof hatch opening is cut into the staff "
     "room ceiling and a context lid, ladder and basement casement are added. The player's torch in the *_torch views "
     "is an assumption (GDD 12 question 2), as in batch 08.",
+    "Review set key (round 2, B1 and the 5.1 bands): level_l1's lights are grouped by the room they stand in and each "
+    "room is keyed once per phase into the centre of its band on its first plain view (sets._room_keys); every other "
+    "view of that room and every state pair uses the same key, so a pair differs only by its state. With the power cut "
+    "the mains lights and every interior fill go off (the fills stand for their bounce); the street, the moon, the "
+    "exit signs and the alley stay. Event lights (camera beams with their cones, the strobe, the torch) are not keyed. "
+    "level_l1 itself is unchanged.",
 ]
 
 INTEGRATION_COMMON = [
@@ -900,20 +1324,53 @@ INTEGRATION_COMMON = [
 ]
 
 
+TICKETS = [
+    dict(package="Level (JewellerBuilder, SecurityPass, LightingPass)", ruling="review round 1: accept real dimensions",
+         ticket="Shrink the stand-in boxes of the alarm panel, glass-break detectors, bell box and exit signs to the "
+                "models (each model's integration line gives the box) and move the read points to the models' Focus "
+                "empties; the boxes keep their colliders."),
+    dict(package="Level (SecurityPass, JewellerBuilder)", ruling="review round 1: contacts in the frames (GDD 14.9 #30)",
+         ticket="Move the window and roof hatch contact boxes to the switches (coordinates in the integration lines); "
+                "cut the roof hatch opening in the staff room ceiling slab (it is solid; the review set cuts it by a "
+                "boolean); the hatch contact's lock-facts read volume goes on its ceiling junction box."),
+    dict(package="Level (LightingPass)", ruling="review round 1: no room without a fitting (pillar 1)",
+         ticket="Place SM_Fit_Batten_A in the stockroom, strong room, utility, storage and basement stairs as a "
+                "fitting with its practical, switched off by day and night by the existing rule; no light added."),
+    dict(package="Code (FuseBox.cs, guard repair)", ruling="review round 1: B6",
+         ticket="FuseBox.Interact only calls HeistState.SetPower(false): it must also open the Door (0 to 110 degrees) "
+                "and turn Main_Switch to -90 (O); the guard's repair must turn Main_Switch back to 0 (I) and shut the "
+                "door. Until then the box shows door shut and switch I with the power out."),
+    dict(package="Code (Practical, LightingPass)", ruling="review round 1: B5",
+         ticket="Exit signs: Practical ExitSign emitters = [Legend] only; Legend_Figure and LED_Charge get their own "
+                "always-lit materials outside the practical."),
+    dict(package="Gameplay (SecurityCamera)", ruling="review round 1: recommended",
+         ticket="Move the beam light and the Sight origin to the camera's Lens_Point (0.13 m from the pivot), so the "
+                "beam leaves the lens."),
+    dict(package="Batch05_SafeLoot", ruling="review round 1",
+         ticket="Build the seismic detector on the safe with the safe (GDD 13.3 Z7, 13.11)."),
+]
+
+
 def integration(rig):
     t = rig.tag
     lines = {
         "AlarmPanel": "Replaces the 'Alarm Panel' box's renderer at (9.9, -1.35, 12.0) yaw -90 (back on the east wall). The "
                       "box can shrink to the model (x 9.779..9.9, y -1.549..-1.151, z 11.8375..12.1625). Move LightingPass "
                       "'Panel LED' into LED_Power (world x 9.777, y -1.2, z 12.1): it now sits 59 mm in front of the lid.",
-        "FuseBox": "Replaces 'Fuse Box' at (9.9, -1.1, 11.3) yaw -90: exact fit. FuseBox.Interact: open Door 0 to 110 "
-                   "degrees, then Main_Switch 0 to -42 (O); RestorePower turns Main_Switch back to 0 and shuts the door.",
+        "FuseBox": "Replaces 'Fuse Box' at (9.9, -1.1, 11.3) yaw -90: exact box fit (the trunking and the supply run "
+                   "0.5 m up to the slab beyond it). Door: 0 to 110 degrees about its hinge. Main_Switch: a quarter "
+                   "turn, 0 (I, handle vertical) to -90 (O, horizontal) about the plate normal. FuseBox.Interact must "
+                   "open the Door to 110 and turn Main_Switch to -90 when it cuts the power, and the guard's repair "
+                   "must turn it back to 0 and shut the door (ticket: today it only calls SetPower(false)).",
         "Camera": "Root at each camera's position (identity rotation): Mount replaces Plate and Stem; Head goes under the "
                   "game's Head transform at local identity and replaces Housing. Beam light and Sight origin: Lens_Point "
-                  "(a gameplay change of 0.13 m, optional). LED_Status: Practical Standby.",
+                  "(a gameplay change of 0.13 m, optional). LED_Status (5 mm, under the housing near the front, seen from below): Practical Standby.",
         "GlassBreak": "Replaces 'Glass Break West/East' renderers at (0.96 / 9.06, 1.76, 0.85) yaw 180 on the partition's "
-                      "street face. LED_Alarm: new Practical kind or a Sensor listener, lit once the zone tripped.",
-        "PIR": "Render only (no stand-in, not on the panel): four corner placements in metrics; LED_WalkTest dark.",
+                      "street face. LED_Alarm stays dark in L1 (no Practical kind for it: review ruling); the siren "
+                      "and strobe carry the event. Check in Unity that the smaller detector still counts as seen "
+                      "from the showroom (GDD 13.11).",
+        "PIR": "Not in level 1 (review ruling): for the level that arms interior motion (M7). No placement, no "
+               "stand-in; LED_WalkTest dark until that level gives it a Practical.",
         "BellBox": "Replaces 'Bell Box' (renderer) and 'Bell Box Strobe' (becomes Lens_Strobe: Practical Strobe emitters "
                    "= [Lens_Strobe]); 'Alarm Strobe' light to Strobe_Point (world 8.5, 2.6875, -0.165), aimed as now.",
         "ContactWindow": "Switch at (8.85, -0.70, 13.9665) yaw -90 on the east reveal; Magnet under "
@@ -923,14 +1380,23 @@ def integration(rig):
                         "Traversals/Roof Hatch/Hatch Lid. Needs the hatch opening in the staff room ceiling (the level's "
                         "slab is solid there); the junction box hangs on the ceiling at x 1.37.",
         "ExitSign": "Replaces the three exit-sign emitters (renderers only, their lights stay): Practical ExitSign "
-                    "emitters = [Legend, Legend_Figure, LED_Charge]. Halo: hide on the front sign if the showroom wall "
-                    "reads freshly painted.",
+                    "emitters = [Legend] ONLY, onMaterial Fittings.green. Practical.Show puts its one onMaterial on "
+                    "every listed emitter, so the white pictogram would turn green and vanish: Legend_Figure gets its "
+                    "own always-lit white material (Emit_ExitWhite lit, #F4FFF8 x4) and LED_Charge an always-lit "
+                    "green (Fittings.green), both assigned directly, outside the practical. Halo: the older paint "
+                    "where a larger sign hung; hide it on the front sign if the showroom wall should read fresh.",
         "Downlight": "Replaces the six showroom fitting emitters at y 3.0 (exact fit): Practical Mains (day) emitters = "
-                     "[Diffuser].",
-        "DownlightSec": "Replaces 'Security Downlight Fitting' at (5.0, 3.0, 3.4) (exact fit): Practical Mains (night).",
+                     "[Diffuser] (the 45 mm source up in the reflector), onMaterial Fittings.warm, offMaterial the "
+                     "shared Emit_Diffuser off material. The spot light stays at the fitting (60 degrees).",
+        "DownlightSec": "Replaces 'Security Downlight Fitting' at (5.0, 3.0, 3.4) (exact fit): Practical Mains (night), "
+                        "emitters = [Diffuser], onMaterial Fittings.warm, offMaterial Emit_Diffuser; its spot stays "
+                        "(50 degrees).",
         "Batten": "Replaces the seven '<Day Light> Batten' emitters at y 3.0 (long axis along z): Practical Mains (day) "
-                  "emitters = [Diffuser]. The junction box stands 0.7 m north of each centre on the ceiling.",
-        "LEDWindow": "Replaces 'Display Strip West/East' at (1.675 / 8.325, 1.95, 0.27) on the pelmet underside.",
+                  "emitters = [Diffuser], onMaterial Fittings.cool, offMaterial Emit_Diffuser. The junction box stands "
+                  "0.7 m north of each centre on the ceiling. Also the fitting for the stockroom, strong room, utility, "
+                  "storage and basement stairs, switched off (ticket for LightingPass).",
+        "LEDWindow": "Replaces 'Display Strip West/East' at (1.675 / 8.325, 1.95, 0.27) on the pelmet underside: "
+                     "emitters = [Diffuser], onMaterial Fittings.display, offMaterial Emit_Diffuser.",
         "LEDIsland": "Replaces 'Display Strip Island': the emitter box lies inside batch 01's solid profile; this strip "
                      "sits on the profile's underside (y 1.2535..1.255).",
     }
@@ -945,6 +1411,14 @@ def material_table():
                       "luma_srgb": luma, "albedo_rule_40_235": 40 <= luma <= 235, "unity": spec["unity"]}
         if name in MAT.EMIT_ON:
             rows[name]["lit"] = {"colour": MAT.EMIT_ON[name][0], "strength": MAT.EMIT_ON[name][1]}
+    for name, off in MAT.EMIT_LIT_ONLY.items():
+        rows[name] = {"lit_only": True, "off_class": off, "lit": {"colour": MAT.EMIT_ON[name][0],
+                                                                  "strength": MAT.EMIT_ON[name][1]},
+                      "unity": {"Emit_Warm": "LightingPass Fittings.warm", "Emit_Cool": "LightingPass Fittings.cool",
+                                "Emit_Display": "LightingPass Fittings.display"}[name],
+                      "note": "a lit material only: no mesh carries it; the diffuser slot is the off class"}
+    for old, new in MAT.MERGED_SECURITY_CLASSES.items():
+        rows[old] = {"merged_into": new, "note": "review round 1: within 1 luma and 0.05 smoothness of the target"}
     return rows
 
 
@@ -978,6 +1452,8 @@ def main():
     materials = MAT.build_all()
     MAT.build_tool_details(materials)
     MAT.build_security_details(materials)
+    softened = MAT.soften_dust(materials, list(MAT.WEAR_PROFILE) + list(MAT.SECURITY_WEAR))
+    log(f"soft dust on {len(softened)} classes")
     coll = bpy.data.collections.new("Models")
     scene.collection.children.link(coll)
     rigs = build_rigs()
@@ -1001,9 +1477,14 @@ def main():
             f"lods {[d['triangles'] for d in e['lods']]}, trip {trip['ok']}")
     extra = {"decisions": DECISIONS, "integration": INTEGRATION_COMMON, "materials_added": material_table(),
              "exposure_fixed": EXPOSURE,
-             "review_emission_scale": {"value": EMIT_REVIEW, "gain": EMIT_GAIN, "note": "the renders show emitters at this fraction of the "
-                                       "Unity HDR strength (materials_added lit.strength); at full strength under the "
-                                       "fixed review exposure they clip to white"}}
+             "review_emission_scale": {"value": EMIT_REVIEW, "gain": EMIT_GAIN, "note": "round 2: every emitter at its "
+                                       "Unity HDR strength (materials_added lit.strength) under the fixed exposure; "
+                                       "where it blooms or clips, that is the information (review B1)"},
+             "review_dust": {"classes": softened, "note": "review materials only: dust as a soft value step (at most "
+                             "about 15 percent, 0.4 mm grain), materials.soften_dust; the exported Wear mask is the "
+                             "same B channel"},
+             "tickets": TICKETS,
+             "level_status": {"SM_Sec_PIR_A": "M7: not placed in level 1, in no level 1 set view (review ruling)"}}
     views = {}
     if not no_render:
         device = R.setup_cycles(scene, samples=96)
@@ -1025,13 +1506,15 @@ def main():
                 for p in r_.parts:
                     p.obj.hide_render = True
             extra["sets"] = render_set(scene, rigs, materials, out, log, view_only)
+        if only is None and not studio_only:
+            extra["sheets"] = make_sheets(scene, out, log)
     mpath = os.path.join(out, "metrics.json")
     if os.path.isfile(mpath) and (only or sets_only or studio_only or view_only):
         old = json.load(open(mpath, encoding="utf-8"))
         merged = old.get("views", {})
         merged.update(views)
         views = merged
-        for k in ("contact_sheet", "sets"):
+        for k in ("contact_sheet", "sets", "sheets"):
             if k in old and k not in extra:
                 extra[k] = old[k]
             elif k == "sets" and k in old and view_only:

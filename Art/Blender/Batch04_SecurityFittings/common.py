@@ -26,7 +26,7 @@ PWA = "Plastic_White_Aged"
 PW = "Plastic_White"
 PD = "Plastic_Dark"
 PG = "Plastic_Green"
-PWF = "Paint_White_Fitting"
+PR = "Plastic_Red"
 OLD = "Paint_Wall_Old"
 PAPER = "Paper_Label"
 SY = "Sign_Yellow"
@@ -36,9 +36,10 @@ GV = "Galvanised"
 AC = "Aluminium_Cast"
 AB = "Anodised_Black"
 GL = "Glass_Laminated"
-E_WARM, E_COOL, E_DISP = "Emit_Warm", "Emit_Cool", "Emit_Display"
+E_WARM, E_COOL, E_DISP = "Emit_Warm", "Emit_Cool", "Emit_Display"   # lit colours only (round 2)
+E_DIFF = "Emit_Diffuser"        # the one off material of every switched diffuser; the emitter names its lit class
 E_GREEN, E_WHITE, E_RED, E_ORANGE = "Emit_ExitGreen", "Emit_ExitWhite", "Emit_Red", "Emit_Orange"
-EMITTERS = (E_WARM, E_COOL, E_DISP, E_GREEN, E_WHITE, E_RED, E_ORANGE)
+EMITTERS = (E_DIFF, E_GREEN, E_WHITE, E_RED, E_ORANGE)
 
 
 def mm(*v):
@@ -139,6 +140,36 @@ def halo(m, w, h, margin=0.012, t=0.0008, seed=1.0, cx=0.0, cz=0.0, n=44):
         wob = margin * (0.55 + 0.45 * math.sin(5.0 * a + seed) * math.sin(3.0 * a + 2.1 * seed))
         pts.append(((w / 2 + wob) * ex, (h / 2 + wob) * ez))
     prism_y(m, pts, 0.0, t, OLD, core=False, cx=cx, cz=cz)
+
+
+def halo_offset(m, w, h, top=0.014, side=0.013, rest=0.0015, t=0.0008, seed=1.0, cx=0.0, cz=0.0):
+    """Round 2: the older wall paint where a larger, older fitting hung: 13 to 15 mm beyond this fitting on the top and
+    on the viewer's left, 1 to 2 mm elsewhere, with a brush-cut wobble of about 1 mm. Outline in the wall plane (u to
+    the viewer's right), 0.8 mm proud of the wall, behind the fitting's back."""
+    u0, u1 = -w / 2 - side, w / 2 + rest
+    v0, v1 = -h / 2 - rest, h / 2 + top
+    pts = []
+    edges = [((u0, v0), (u1, v0)), ((u1, v0), (u1, v1)), ((u1, v1), (u0, v1)), ((u0, v1), (u0, v0))]
+    for k, (a, b) in enumerate(edges):
+        n = 12
+        for i in range(n):
+            f = i / n
+            x, y = a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f
+            wob = 0.0009 * math.sin(7.0 * f * math.pi + seed + k) * (1.0 if 0 < i else 0.0)
+            if k in (0, 2):
+                y += wob
+            else:
+                x += wob
+            pts.append((x, y))
+    prism_y(m, pts, 0.0, t, OLD, core=False, cx=cx, cz=cz)
+
+
+def grommet(m, at, n, r=0.003, slot="Plastic_Dark", segs=10):
+    """A cable entry into a wall or a reveal: a dark rubber grommet ring, 1.5 mm proud, at a hole. The cable ends in
+    it (ART_PIPELINE: no cable ends in the air)."""
+    f = face_frame(at, n, up=(0, 0, 1) if abs(Vector(n).z) < 0.9 else (0, 1, 0))
+    S.lathe(m, [(0.0, 0.0), (r + 0.0018, 0.0), (r + 0.0018, 0.0008), (r + 0.0008, 0.0015), (0.0, 0.0015)], slot,
+            segs=segs, at=f, core=False)
 
 
 def wear_profile(dust=0.85, chips=0.35, part_chips=None, polish=(), streak=None, none=(), dust_floor=0.0):

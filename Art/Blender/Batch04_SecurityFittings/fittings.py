@@ -16,8 +16,10 @@ import math
 
 from mathutils import Matrix, Vector
 
-from common import (AC, E_COOL, E_DISP, E_GREEN, E_WARM, E_WHITE, PD, PW, PWA, PWF, RG, S, SS, halo, label, prism_x,
-                    prism_y, prism_z, screw, smooth_path, tube_path, wear_profile)
+from common import (AC, E_COOL, E_DIFF, E_DISP, E_GREEN, E_WARM, E_WHITE, PD, PW, PWA, RG, S, SS, halo_offset, label,
+                    prism_x, prism_y, prism_z, screw, smooth_path, tube_path, wear_profile)
+
+PWF = PW    # round 2: Paint_White_Fitting is merged into Plastic_White (review round 1, material classes)
 from alarm import ref
 
 Rig = RG.Rig
@@ -73,7 +75,10 @@ def exit_sign():
     prism_y(q, S.rounded_rect(W - 0.040, H - 0.040, 0.003, seg=2), D, D + 0.0012, E_GREEN)
     q.pop()
     fig = r.part("Legend_Figure", parent=body, loc=(0.0, D + 0.0012, 0.0),
-                 emitter=dict(slot=E_WHITE, state="always lit with the legend", practical="ExitSign"),
+                 emitter=dict(slot=E_WHITE, state="always lit: its own always-emissive white material, NOT in the "
+                                                   "practical (Practical.Show gives every listed emitter one material: "
+                                                   "with Fittings.green it would turn green and vanish)",
+                              practical=None, always_lit=True),
                  note="White pictogram: running man, door, down arrow")
     f = fig
     f.model_frame()
@@ -102,25 +107,27 @@ def exit_sign():
     prism_y(f, _ccw(arrow), y0, y1, E_WHITE, core=False)
     f.pop()
     led = r.part("LED_Charge", parent=body, loc=(0.150, 0.030, -H / 2 - 0.003),
-                 emitter=dict(slot=E_GREEN, state="lit while charging on mains; stays lit (the sign is lit either "
-                                                   "way; a real one goes dark on battery: a detail the game skips)",
-                              practical="ExitSign"),
+                 emitter=dict(slot=E_GREEN, state="always lit: Fittings.green assigned directly, NOT in the practical "
+                                                   "(a real one goes dark on battery: a detail the game skips)",
+                              practical=None, always_lit=True),
                  note="Charge LED")
     l = led
     l.model_frame()
     l.cyl((0.150, 0.030, -H / 2 - 0.003), (0.150, 0.030, -H / 2 - 0.0045), 0.0022, E_GREEN, segs=10)
     l.pop()
-    hal = r.part("Halo", parent=body, note="Old paint round the box (1 mm, outside the back): hide front of house if wanted")
+    hal = r.part("Halo", parent=body, note="Old paint where an older, larger sign hung: 14 mm above and 13 mm to the "
+                                           "viewer's left of the box, 1.5 mm elsewhere (0.8 mm proud of the wall)")
     h = hal
     h.model_frame()
-    halo(h, W, H, margin=0.010, seed=1.7)
+    halo_offset(h, W, H, seed=1.7)
     h.pop()
     r.wear = wear_profile(dust=1.0, chips=0.3, none=("Legend", "Legend_Figure", "LED_Charge", "Halo"))
     r.lods = True
-    r.states = {"rest": dict(desc="Lit (always)", emit={"Legend": True, "Legend_Figure": True, "LED_Charge": True}),
-                "unlit": dict(desc="Review only: the legend unlit, to show the panel", emit={"Legend": False,
-                                                                                            "Legend_Figure": False,
-                                                                                            "LED_Charge": False})}
+    r.states = {"rest": dict(desc="Lit (always): legend by the ExitSign practical, figure and charge LED always-lit",
+                             emit={"Legend": True, "Legend_Figure": True, "LED_Charge": True}),
+                "unlit": dict(desc="Review only: the switched legend unlit (the figure and the LED keep their own "
+                                   "always-lit materials)", emit={"Legend": False, "Legend_Figure": True,
+                                                                  "LED_Charge": True})}
     r.placements = [
         dict(instance="Exit Sign Front", unity_position=(5.0, 2.325, 0.1), unity_yaw=0.0,
              builder="Level/Lighting/Night/Exit Sign Front", replaces="the emitter's renderer (its light stays)"),
@@ -135,30 +142,47 @@ def exit_sign():
 
 # ---------------------------------------------------------------- downlights
 
-def downlight(dia, name, tag, role, placements, builder, state):
+def downlight(dia, name, tag, role, placements, builder, state, aperture, src_up, key_deg):
+    """Round 2: a spot, not a panel. A white surface cylinder; in its foot a recessed specular reflector cone
+    (Stainless_Brushed) rising to a small bright source (40 to 50 mm) set src_up into the can. Lit: a bright small
+    source and a glowing reflector; off: a dark cavity."""
     R0 = dia / 2
     Dp = 0.040
+    rs = 0.0225                       # source radius: a 45 mm COB lens
+    zs = -Dp + src_up                 # source plane
+    ra = aperture / 2                 # reflector mouth
     r = Rig(name, tag, kind="prop", role=role,
             reference=[ref("diameter x depth", [dia, Dp], builder, "size")], front=(0, 0, -1))
     r.builder = builder
     r.footprint = ((-R0, -R0, -Dp), (R0, R0, 0.0))
-    body = r.part("Body", note="Surface-mounted LED downlight: white aluminium can, reflector rim; pivot at the "
-                               "centre of its top on the ceiling, hanging down (-z)")
+    body = r.part("Body", note=f"Surface LED spot: white can, {aperture * 1000:.0f} mm reflector mouth, reflector cone "
+                               f"to a 45 mm source {src_up * 1000:.0f} mm up ({key_deg} degree key); pivot at the centre "
+                               "of its top on the ceiling, hanging down (-z)")
     p = body
     p.model_frame()
-    S.lathe(p, [(0.0, -0.034), (R0 - 0.014, -0.034), (R0 - 0.012, -0.0365), (R0 - 0.006, -0.0385), (R0 - 0.0015, -0.040),
-                (R0, -0.0385), (R0, -0.003), (R0 - 0.003, 0.0), (0.0, 0.0)], PWF, segs=48)
+    lip = 0.003
+    prof = [(0.0, zs + 0.0004), (rs + 0.002, zs + 0.0004),              # cavity ceiling (behind the source)
+            (rs + 0.003, zs - 0.001), (ra, -Dp + lip),                  # reflector cone
+            (ra + 0.0015, -Dp), (R0 - 0.003, -Dp),                       # mouth lip, foot
+            (R0, -Dp + 0.003), (R0, -0.002), (R0 - 0.002, 0.0), (0.0, 0.0)]
+    slots = [PD, PD, SS, PW, PW, PW, PW, PW, PW, PW]
+    S.lathe(p, prof, PW, segs=64, slots=slots)
     p.pop()
-    dif = r.part("Diffuser", parent=body, loc=(0.0, 0.0, -0.034),
-                 emitter=dict(slot=E_WARM, state=state, practical="Mains"), note="Opal diffuser in the rim")
+    dif = r.part("Diffuser", parent=body, loc=(0.0, 0.0, zs),
+                 emitter=dict(slot=E_DIFF, lit=E_WARM, state=state, practical="Mains"),
+                 note="The source: a 45 mm lens up in the reflector")
     q = dif
     q.model_frame()
-    S.lathe(q, [(0.0, -0.0352), (R0 - 0.014, -0.0352), (R0 - 0.014, -0.034), (0.0, -0.034)], E_WARM, segs=48)
+    S.lathe(q, [(0.0, zs - 0.0015), (rs, zs - 0.0015), (rs, zs - 0.0002), (0.0, zs - 0.0002)], E_DIFF, segs=32)
     q.pop()
-    r.wear = wear_profile(dust=0.6, chips=0.2, none=("Diffuser",))
+    r.wear = wear_profile(dust=0.6, chips=0.12, none=("Diffuser",))
     r.states = {"lit": dict(desc="On", emit={"Diffuser": True}), "off": dict(desc="Off", emit={"Diffuser": False})}
     r.placements = placements
     r.checks = {"size": (dia, Dp)}
+    r.inner_light = dict(offset=0.006, power=1.5, colour="#FFE3BE")   # review: the source's light on its own reflector
+    r.optics = {"aperture_mm": aperture * 1000, "source_mm": rs * 2000, "source_up_mm": src_up * 1000,
+                "cut_off_half_angle_deg": round(math.degrees(math.atan((ra - rs) / (src_up - lip))), 1),
+                "lighting_key_deg": key_deg}
     return r
 
 
@@ -170,20 +194,24 @@ def downlight_showroom():
                builder=f"Level/Lighting/Day/Day Light {n} Fitting", replaces="the emitter's renderer (Practical stays)")
           for n, (x, z) in spots]
     return downlight(0.180, "SM_Fit_Downlight_A", "Downlight",
-                     "Showroom downlight: surface-mounted LED cylinder, 180 mm, warm 3500 K; six over the sales floor",
+                     "Showroom downlight: surface-mounted LED spot cylinder, 180 mm, warm 3500 K, 60 degree reflector; six "
+                     "over the sales floor",
                      pl, "LightingPass.BuildDayFittings: showroom fitting 0.18 x 0.04 x 0.18 under the ceiling",
-                     "lit by day while the power is on (Practical Mains, day only); dark at night and with the power cut")
+                     "lit by day while the power is on (Practical Mains, day only); dark at night and with the power cut",
+                     aperture=0.120, src_up=0.028, key_deg=60)
 
 
 def downlight_security():
     pl = [dict(instance="Security Downlight Fitting", unity_position=(5.0, 3.0, 3.4), unity_yaw=0.0,
                builder="Level/Lighting/Night/Security Downlight Fitting", replaces="the emitter's renderer")]
     return downlight(0.240, "SM_Fit_Downlight_Security_A", "DownlightSec",
-                     "The security downlight over the display island: the same family at 240 mm, on the night circuit; "
-                     "the one light a closed jeweller leaves on for passing patrols",
+                     "The security downlight over the display island: the same spot family at 240 mm with a narrower "
+                     "reflector (50 degrees), on the night circuit; the one light a closed jeweller leaves on for "
+                     "passing patrols",
                      pl, "LightingPass.BuildInteriorNight: 'Security Downlight Fitting' 0.24 x 0.04 x 0.24",
                      "lit at night while the power is on (Practical Mains, night only); dark by day and with the power "
-                     "cut: cutting the power puts the showroom in the dark")
+                     "cut: cutting the power puts the showroom in the dark",
+                     aperture=0.100, src_up=0.030, key_deg=50)
 
 
 # ---------------------------------------------------------------- batten
@@ -210,12 +238,12 @@ def batten():
     p.box((-BW / 2, -L / 2 + 0.004, -0.030), (BW / 2, L / 2 - 0.004, 0.0), PWF, bevel=0.0008)
     p.box((-BW / 2 + 0.006, -L / 2 + 0.004, -BD + 0.003), (BW / 2 - 0.006, L / 2 - 0.004, -0.030), PWF)
     # feed: round junction box on the ceiling beside the end, flex into the end cap
-    p.cyl((0.0, L / 2 + 0.09, -0.032), (0.0, L / 2 + 0.09, 0.0), 0.034, PWA, segs=32, caps=(True, False), core=False)
+    p.cyl((0.0, L / 2 + 0.09, -0.032), (0.0, L / 2 + 0.09, 0.0), 0.034, PWA, segs=32, core=False)   # closed (round 2)
     tube_path(p, smooth_path([(0.0, L / 2 + 0.06, -0.022), (0.0, L / 2 + 0.03, -0.024), (0.0, L / 2 + 0.002, -0.020)]),
               0.0038, PWA, segs=8, core=False)
     p.pop()
     dif = r.part("Diffuser", parent=body, loc=(0.0, 0.0, -BD + 0.004),
-                 emitter=dict(slot=E_COOL, state="lit by day while the power is on (Practical Mains, day only); dark "
+                 emitter=dict(slot=E_DIFF, lit=E_COOL, state="lit by day while the power is on (Practical Mains, day only); dark "
                                                   "at night and with the power cut", practical="Mains"),
                  note="Opal prismatic diffuser")
     q = dif
@@ -226,7 +254,7 @@ def batten():
     inner = [(x * 0.94, -0.029 + (y + 0.029) * 0.93) for x, y in reversed(outer)]
     sec2 = _ccw(outer + inner)
     # the frame's z is model -y: the section (x, z) extrudes from +DL / 2 to -DL / 2
-    S.plate(q, sec2, 0.0, DL, E_COOL, at=S.frame((0.0, DL / 2, 0.0), (1, 0, 0), (0, 0, 1)))
+    S.plate(q, sec2, 0.0, DL, E_DIFF, at=S.frame((0.0, DL / 2, 0.0), (1, 0, 0), (0, 0, 1)))
     q.pop()
     r.wear = wear_profile(dust=1.0, chips=0.3, none=("Diffuser",))
     r.lods = True
@@ -269,11 +297,11 @@ def led_profile_window():
               0.002, PD, segs=6, core=False)
     p.pop()
     dif = r.part("Diffuser", parent=body, loc=(0.0, 0.0, -PH + 0.0015),
-                 emitter=dict(slot=E_DISP, state="lit by day while the power is on (Practical Mains, day only)",
+                 emitter=dict(slot=E_DIFF, lit=E_DISP, state="lit by day while the power is on (Practical Mains, day only)",
                               practical="Mains"), note="Opal diffuser")
     q = dif
     q.model_frame()
-    q.box((-L / 2 + 0.004, -PWd / 2 + 0.0015, -PH), (L / 2 - 0.004, PWd / 2 - 0.0015, -0.0012), E_DISP)
+    q.box((-L / 2 + 0.004, -PWd / 2 + 0.0015, -PH), (L / 2 - 0.004, PWd / 2 - 0.0015, -0.0012), E_DIFF)
     q.pop()
     r.wear = wear_profile(dust=0.8, chips=0.2, none=("Diffuser",))
     r.lods = True
@@ -300,11 +328,11 @@ def led_strip_island():
         p.box((min(s_ * (L / 2 - 0.004), s_ * L / 2), -0.007, -0.002), (max(s_ * (L / 2 - 0.004), s_ * L / 2), 0.007, 0.0),
               PD, bevel=0.0004)
     p.pop()
-    dif = r.part("Diffuser", parent=body, emitter=dict(slot=E_DISP, state="lit by day (Practical Mains, day only)",
+    dif = r.part("Diffuser", parent=body, emitter=dict(slot=E_DIFF, lit=E_DISP, state="lit by day (Practical Mains, day only)",
                                                        practical="Mains"), note="Opal diffuser strip")
     q = dif
     q.model_frame()
-    q.box((-L / 2 + 0.004, -0.006, -0.0015), (L / 2 - 0.004, 0.006, 0.0), E_DISP)
+    q.box((-L / 2 + 0.004, -0.006, -0.0015), (L / 2 - 0.004, 0.006, 0.0), E_DIFF)
     q.pop()
     r.wear = None
     r.states = {"lit": dict(desc="On", emit={"Diffuser": True}), "off": dict(desc="Off", emit={"Diffuser": False})}

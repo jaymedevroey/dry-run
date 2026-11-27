@@ -19,7 +19,7 @@ import math
 from mathutils import Matrix, Vector
 
 from common import (face_frame, label_block, AB, AC, E_ORANGE, E_RED, GL, GV, MM, PAPER, PD, PEG, PG, PW, PWA, RG, S, SB, SS, halo, label,
-                    prism_x, prism_y, prism_z, screw, smooth_path, tube_path, wear_profile)
+                    prism_x, prism_y, prism_z, screw, smooth_path, tube_path, wear_profile, grommet)
 
 Rig = RG.Rig
 
@@ -32,6 +32,17 @@ def ref(what, ref_m, source, key, check=None):
 
 
 # ---------------------------------------------------------------- control panel
+
+SOFFIT_ABOVE_LID = 0.95       # Unity: lid top at -1.1475, basement soffit (ground slab underside) at -0.20
+
+
+def saddles(z0, z1, pitch=0.30, first=0.12):
+    """Saddle heights on a vertical run from z0 (bottom) to z1 (the ceiling): one within 150 mm of the ceiling, then
+    at most every `pitch` down to the bottom of the run."""
+    out = [z1 - first]
+    while out[-1] - pitch > z0 + 0.05:
+        out.append(out[-1] - pitch)
+    return out
 
 def alarm_panel():
     W, H, D = 0.320, 0.398, 0.121
@@ -51,7 +62,7 @@ def alarm_panel():
     p.model_frame()
     for sx in (-1, 1):
         for sz in (-1, 1):
-            p.cyl((sx * 0.13, 0.0, sz * 0.17), (sx * 0.13, 0.008, sz * 0.17), 0.007, PD, segs=8)
+            p.cyl((sx * 0.13, 0.0, sz * 0.17), (sx * 0.13, 0.008, sz * 0.17), 0.007, PD, segs=6)
     t = 0.001
     yb = 0.106
     p.box((-W / 2, 0.008, -H / 2), (W / 2, 0.009, H / 2), PEG, bevel=0.0004)
@@ -69,18 +80,18 @@ def alarm_panel():
     p.box((-0.10, pcb_y, -0.005), (0.10, pcb_y + 0.0016, 0.155), PG)
     y1 = pcb_y + 0.0016
     p.box((-0.098, y1, 0.0), (0.098, y1 + 0.010, 0.012), PD)
-    for i in range(14):
-        x = -0.091 + i * 0.014
+    for i in range(10):
+        x = -0.088 + i * 0.0196
         p.box((x - 0.0022, y1 + 0.010, 0.004), (x + 0.0022, y1 + 0.0104, 0.008), SS)
     for x0, z0, x1, z1, hh, s in ((-0.07, 0.07, -0.03, 0.09, 0.003, PD), (0.0, 0.06, 0.03, 0.11, 0.0035, PD),
                                  (0.045, 0.10, 0.08, 0.13, 0.016, PW), (-0.08, 0.115, -0.04, 0.14, 0.006, SB)):
         p.box((x0, y1, z0), (x1, y1 + hh, z1), s)
     # transformer
     p.box((0.055, 0.009, -0.19), (0.135, 0.062, -0.125), GV, bevel=0.001)
-    p.cyl((0.095, 0.03, -0.135), (0.095, 0.03, -0.115), 0.028, PD, segs=10)
+    p.cyl((0.095, 0.03, -0.135), (0.095, 0.03, -0.115), 0.028, PD, segs=8)
     # 17 Ah battery standing on the bottom wall, label band, terminals
     bx0, bx1, by0, by1, bz0, bz1 = -0.145, 0.036, 0.009, 0.085, -H / 2 + t, -H / 2 + t + 0.167
-    p.box((bx0, by0, bz0), (bx1, by1, bz1), PD, bevel=0.0025)
+    p.box((bx0, by0, bz0), (bx1, by1, bz1), PD)
     label_block(p, ((bx0 + bx1) / 2, by1, bz0 + 0.075), (0, 1, 0), 0.15, heading="12V 17Ah", cap=0.011,
                 slot=PWA, resolution=2)
     for x in (bx0 + 0.022, bx1 - 0.022):
@@ -92,20 +103,26 @@ def alarm_panel():
     # lid tamper switch on its bracket (top right as seen from the front: -x)
     p.box((-0.150, 0.009, 0.160), (-0.115, 0.07, 0.164), GV)
     p.box((-0.145, 0.07, 0.150), (-0.120, 0.084, 0.170), PD)
-    p.cyl((-0.1325, 0.084, 0.160), (-0.1325, 0.1005, 0.160), 0.0025, PW, segs=8)
+    p.cyl((-0.1325, 0.084, 0.160), (-0.1325, 0.1005, 0.160), 0.0025, PW, segs=6)
     # cables from the top entries down to the terminal strip
     for x, xe in ((-0.06, -0.035),):
         tube_path(p, smooth_path([(x, 0.05, H / 2), (x, 0.05, 0.17), (xe, 0.035, 0.05), (xe, y1 + 0.006, 0.006)], n=2),
-                  0.0028, PWA, segs=5)
-    tube_path(p, smooth_path([(0.06, 0.06, H / 2), (0.06, 0.06, 0.15), (0.095, 0.04, -0.115)], n=2), 0.003, PWA, segs=5)
-    # conduits up the wall (stubs, 300 mm) with grommets and saddles; a flex for the mains feed
+                  0.0028, PWA, segs=4)
+    tube_path(p, smooth_path([(0.06, 0.06, H / 2), (0.06, 0.06, 0.15), (0.095, 0.04, -0.115)], n=2), 0.003, PWA, segs=4)
+    # round 2: both 20 mm conduits and the flex run up the wall into the slab soffit (0.95 m above the lid top at the
+    # placement), set back to the wall in a bend, saddled within 150 mm of the ceiling and at most every 300 mm
+    top = LH / 2 + SOFFIT_ABOVE_LID + 0.010
     for x in (-0.06, -0.10):
-        p.cyl((x, 0.05, H / 2), (x, 0.05, H / 2 + 0.006), 0.012, PD, segs=10, core=False)
-        tube_path(p, [(x, 0.05, H / 2 + 0.006), (x, 0.05, H / 2 + 0.30)], 0.010, PWA, segs=12)
-        p.box((x - 0.013, 0.0, H / 2 + 0.16), (x + 0.013, 0.062, H / 2 + 0.175), PWA, core=False)
-    p.cyl((0.06, 0.06, H / 2), (0.06, 0.06, H / 2 + 0.005), 0.009, PD, segs=10, core=False)
-    tube_path(p, smooth_path([(0.06, 0.06, H / 2 + 0.005), (0.06, 0.06, H / 2 + 0.05), (0.07, 0.012, H / 2 + 0.12),
-                              (0.07, 0.007, H / 2 + 0.30)], n=2), 0.0042, PWA, segs=6)
+        p.cyl((x, 0.05, H / 2), (x, 0.05, H / 2 + 0.006), 0.012, PD, segs=8, core=False)
+        tube_path(p, smooth_path([(x, 0.05, H / 2 + 0.006), (x, 0.05, H / 2 + 0.04), (x, 0.0115, H / 2 + 0.11),
+                                  (x, 0.0115, top)], n=2), 0.010, PWA, segs=6)
+        for z in saddles(H / 2 + 0.11, top - 0.010):
+            p.box((x - 0.013, 0.0, z - 0.0075), (x + 0.013, 0.024, z + 0.0075), PWA, core=False)
+    p.cyl((0.06, 0.06, H / 2), (0.06, 0.06, H / 2 + 0.005), 0.009, PD, segs=8, core=False)
+    tube_path(p, smooth_path([(0.06, 0.06, H / 2 + 0.005), (0.06, 0.06, H / 2 + 0.05), (0.07, 0.0045, H / 2 + 0.12),
+                              (0.07, 0.0045, top)], n=2), 0.0042, PWA, segs=5)
+    for z in saddles(H / 2 + 0.12, top - 0.010):
+        p.box((0.064, 0.0, z - 0.004), (0.076, 0.0095, z + 0.004), PWA, core=False)
     p.pop()
 
     hinge_x, hinge_y = LW / 2, 0.111
@@ -116,7 +133,10 @@ def alarm_panel():
                  note="Lid: front, returns, louvres, label, captive screws, LED bezel")
     q = lid
     q.model_frame()
-    q.box((-LW / 2, 0.1195, -LH / 2), (LW / 2, 0.121, LH / 2), PEG, bevel=0.0012, seg=2)
+    # front sheet as a grid (40 to 50 mm), so the wear mask can carry a scuffed band along the opening edge
+    xs_ = [LW / 2 - i * (LW / 5) for i in range(6)]
+    zs_ = [-LH / 2 + i * (LH / 6) for i in range(7)]
+    S.shell(q, [[(x, 0.121, z) for x in xs_] for z in zs_], 0.0015, PEG)
     for (x0, z0, x1, z1) in ((-LW / 2, LH / 2 - t, LW / 2, LH / 2), (-LW / 2, -LH / 2, LW / 2, -LH / 2 + t),
                              (-LW / 2, -LH / 2 + t, -LW / 2 + t, LH / 2 - t), (LW / 2 - t, -LH / 2 + t, LW / 2, LH / 2 - t)):
         q.box((x0, 0.103, z0), (x1, 0.1195, z1), PEG)
@@ -126,9 +146,9 @@ def alarm_panel():
             q.box((x - 0.007, 0.121, row_z - 0.0025), (x + 0.007, 0.1222, row_z + 0.0025), PEG, core=False)
             q.box((x - 0.006, 0.1222, row_z - 0.0024), (x + 0.006, 0.1224, row_z - 0.0012), PD, core=False)
     for z in (0.17, -0.17):
-        screw(q, (-0.142, 0.121, z), (0, 1, 0), r=0.0045, h=0.0022, slot=SS, recess=PD)
+        screw(q, (-0.142, 0.121, z), (0, 1, 0), r=0.0045, h=0.0022, slot=SS, recess=PD, segs=8)
     for z in (0.12, -0.12):
-        q.cyl((LW / 2 + 0.0015, 0.111, z - 0.015), (LW / 2 + 0.0015, 0.111, z + 0.015), 0.0035, PEG, segs=8, core=False)
+        q.cyl((LW / 2 + 0.0015, 0.111, z - 0.015), (LW / 2 + 0.0015, 0.111, z + 0.015), 0.0035, PEG, segs=6, core=False)
     q.cyl((0.10, 0.121, 0.15), (0.10, 0.1228, 0.15), 0.0048, PD, segs=14, core=False)
     r.printed = label_block(q, (-0.01, 0.121, 0.04), (0, 1, 0), 0.12, heading="INTRUDER ALARM", cap=0.0065,
                             lines=["CONTROL PANEL  ZONES 1-8", "SERVICE: SEE LOG BOOK", "TAMPER PROTECTED - DO NOT OPEN"],
@@ -139,12 +159,22 @@ def alarm_panel():
                                                  "the power is cut (L1: no standby battery)", practical="PanelLed"),
                  note="Power LED, 5 mm, red")
     led.model_frame()
-    led.cyl((0.10, 0.1228, 0.15), (0.10, 0.1238, 0.15), 0.0025, E_RED, segs=12)
-    led.cyl((0.10, 0.1238, 0.15), (0.10, 0.1245, 0.15), 0.0017, E_RED, segs=12)
+    led.cyl((0.10, 0.1228, 0.15), (0.10, 0.1238, 0.15), 0.0025, E_RED, segs=8)
+    led.cyl((0.10, 0.1238, 0.15), (0.10, 0.1245, 0.15), 0.0017, E_RED, segs=8)
     led.pop()
     r.empty("Focus", (0.0, 0.121, 0.0), parent=lid, note="Front face centre: intel focus point")
-    r.wear = wear_profile(dust=0.9, chips=0.3, part_chips={"Lid": 0.45}, none=("LED_Power",),
-                          polish=[(Vector((-0.142, 0.122, 0.17)), 0.010, 0.9), (Vector((-0.142, 0.122, -0.17)), 0.010, 0.9)])
+    base_wear = wear_profile(dust=0.9, chips=0.3, part_chips={"Lid": 0.45}, none=("LED_Power",),
+                             polish=[(Vector((-0.142, 0.122, 0.17)), 0.010, 0.9),
+                                     (Vector((-0.142, 0.122, -0.17)), 0.010, 0.9)])
+
+    def wear(part, pp, n, conv, up):
+        rr, g, b = base_wear(part, pp, n, conv, up)
+        if part == "Lid" and pp.x < -LW / 2 + 0.05:      # the opening edge: scuffed by hands and the engineer's tools
+            rr = max(rr, 0.9)
+            g = max(g, 0.35)
+        return (rr, g, b)
+
+    r.wear = wear
     r.lods = True
     r.states = {
         "rest": dict(desc="Lid closed, power on: LED lit (the level at night and by day)", emit={"LED_Power": True}),
@@ -165,7 +195,8 @@ def glass_break():
     W, H, D = 0.050, 0.070, 0.025
     r = Rig("SM_Sec_GlassBreak_A", "GlassBreak", kind="prop",
             role="Acoustic glass-break detector on the street face of the window display partition, across from the "
-                 "pane: base, cover with the microphone grille and the alarm LED, cover screw, cable down the partition",
+                 "pane: base, cover with the microphone grille and the alarm LED, cover screw, cable into the "
+                 "partition through a grommet under the base",
             reference=[ref("W x H x D", [W, H, D], "ABUS GB2000 class: 50 x 70 x 25 mm", "size")])
     r.builder = "SecurityPass.ZoneTable 'Glass Break West/East' boxes 0.12 x 0.12 x 0.02 on the partition (z 0.83..0.85)"
     base = r.part("Body", note="Base and cover, fixed to the partition")
@@ -187,11 +218,12 @@ def glass_break():
         p.pop()
     label_block(p, (0.0, D, -0.016), (0, 1, 0), 0.032, lines=["GLASS BREAK"], line_cap=0.0022, slot=PWA, t=0.0002)
     screw(p, (0.0, D, -0.026), (0, 1, 0), r=0.0026, h=0.0008, slot=PW, recess=PD, segs=8)
-    tube_path(p, smooth_path([(0.0, 0.004, -H / 2 + 0.001), (0.0, 0.004, -H / 2 - 0.02), (0.0, 0.003, -H / 2 - 0.15)]),
-              0.0025, PWA, segs=8)
-    for z in (-H / 2 - 0.06, -H / 2 - 0.12):
-        p.box((-0.004, 0.0, z - 0.003), (0.004, 0.0062, z + 0.003), PWA, bevel=0.0006, core=False)
-        p.cyl((0.0, 0.0062, z), (0.0, 0.0072, z), 0.0011, SS, segs=6, core=False)
+    # round 2: the cable leaves the base's foot and goes into the partition through a 6 mm grommet 20 mm below
+    # (a concealed run, as an installer does it on finished shopfitting)
+    gz = -H / 2 - 0.020
+    tube_path(p, smooth_path([(0.0, 0.0045, -H / 2 + 0.001), (0.0, 0.0045, gz + 0.004), (0.0, -0.004, gz)], n=4),
+              0.0022, PWA, segs=8)
+    grommet(p, (0.0, 0.0, gz), (0, 1, 0), r=0.003)
     p.pop()
     led = r.part("LED_Alarm", parent=base, loc=(0.014, D, 0.026),
                  emitter=dict(slot=E_RED, state="dark in normal; lit (latched alarm memory) once the zone tripped: the "
@@ -213,68 +245,84 @@ def glass_break():
 
 # ---------------------------------------------------------------- PIR on a corner bracket
 
+def _lens(m, x_half, z0, z1, y_plane, tilt_deg, R, slot, n=10, line_slot=None):
+    """A curved Fresnel window as a solid: in plan a circular segment of radius R (chord 2 x_half, n facets) bulging
+    forward of the front plane, extruded up a line leaning tilt_deg back from vertical; a thin dark line at each facet
+    joint (8 to 12 facet lines)."""
+    t = math.radians(tilt_deg)
+    sag0 = math.sqrt(R * R - x_half * x_half)
+    arc = [(x_half - 2 * x_half * k / n, math.sqrt(R * R - (x_half - 2 * x_half * k / n) ** 2) - sag0) for k in range(n + 1)]
+    outline = [(-x_half, -0.0015), (x_half, -0.0015)] + arc[:-1] + [(-x_half, 0.0)]
+    outline[-1] = arc[-1]
+    hgt = (z1 - z0) / math.cos(t)
+    f = S.frame((0.0, y_plane, z0), (1, 0, 0), (0, math.cos(t), math.sin(t)))
+    S.plate(m, outline, 0.0, hgt, slot, at=f)
+    if line_slot:
+        Y = Vector((0, math.cos(t), math.sin(t)))
+        Z = Vector((0, -math.sin(t), math.cos(t)))
+        o = Vector((0.0, y_plane, z0))
+        for x, y in arc[1:-1]:
+            a = o + Vector((x, 0, 0)) + Y * (y + 0.0001) + Z * 0.0015
+            b = a + Z * (hgt - 0.003)
+            tube_path(m, [a, b], 0.0003, line_slot, segs=4)
+    return max(y for _, y in arc)
+
+
 def pir():
     W, H, D = 0.060, 0.107, 0.048
-    k = 0.030 * math.sqrt(2)          # bracket depth along the bisector: its front meets both walls 30 mm out
     r = Rig("SM_Sec_PIR_A", "PIR", kind="prop",
-            role="Wired passive-infrared detector on its corner bracket: body, Fresnel lens window, walk-test LED, "
-                 "cover screw, cable down the corner; mounted at 2.3 m in a room corner",
+            role="Wired passive-infrared detector on its corner bracket, for the level that arms interior motion (M7): "
+                 "body with the front tapered so the curved Fresnel window looks about 10 degrees down, walk-test LED, "
+                 "cover screw; the corner bracket shows above and below it, the cable goes through the bracket into "
+                 "the wall. Not placed in level 1",
             reference=[ref("detector W x H x D", [W, H, D], "ABUS BW8080 class: 60 x 107 x 48 mm", "size")])
-    r.builder = ("render only: no builder box. GDD 13.3 sets the L1 panel in perimeter mode (interior motion is M7), so "
-                 "these heads are installed and not set at night; placement proposal")
+    r.builder = ("render only: no builder box, NOT in L1 (review round 1 ruling: GDD 13.3 perimeter mode; motion is "
+                 "M7). Built for the level that arms them")
     br = r.part("Bracket", note="Corner bracket; the pivot is the corner line, +y bisects the corner into the room")
     p = br
     p.model_frame()
-    # bracket: a wedge whose back faces lie on the two walls (y = |x| in plan), front face at y = 0.030
     yf = 0.030
-    # plan outline counter-clockwise: corner apex, then +x at the front, then -x
+    bz0, bz1 = -H / 2 - 0.014, H / 2 + 0.008            # the bracket shows 14 mm below and 8 mm above the body
     wedge = [(0.0, 0.0008), (yf - 0.0008, yf), (-(yf - 0.0008), yf)]
-    prism_z(p, wedge, -H / 2 + 0.004, H / 2 - 0.004, PWA)
-    p.box((-0.030, yf - 0.0005, -H / 2 + 0.004), (0.030, yf + 0.002, H / 2 - 0.004), PWA, bevel=0.0006)
+    prism_z(p, wedge, bz0, bz1, PW)
+    p.box((-0.031, yf - 0.0005, bz0), (0.031, yf + 0.002, bz1), PW, bevel=0.0008)
+    # the cable: from the body's foot into the bracket front through a grommet (it runs on inside to the wall)
+    tube_path(p, smooth_path([(0.0, yf + 0.012, -H / 2 + 0.004), (0.0, yf + 0.012, -H / 2 - 0.006),
+                              (0.0, yf - 0.003, -H / 2 - 0.007)], n=4), 0.0022, PWA, segs=8)
+    grommet(p, (0.0, yf + 0.002, -H / 2 - 0.007), (0, 1, 0), r=0.003)
     p.pop()
     body = r.part("Body", parent=br, loc=(0.0, yf + 0.002, 0.0), note="Detector body on the bracket")
     q = body
     q.model_frame()
     y0 = yf + 0.002
-    prism_y(q, S.rounded_rect(W, H, 0.008, seg=4), y0, y0 + 0.036, PWA, chamfer=0.0006)
-    prism_y(q, S.rounded_rect(W - 0.0008, H - 0.0008, 0.0076, seg=4), y0 + 0.036, y0 + 0.0475, PWA, chamfer=0.006, seg=3)
-    # Fresnel lens window: upper part of the front, vertical ribs
-    lz0, lz1 = 0.004, 0.044
-    yl = y0 + 0.0475
-    # Fresnel lens: five horizontal facets bowed forward (deepest in the middle), dark joints between them
-    q.box((-0.0225, yl - 0.004, lz0 - 0.0015), (0.0225, yl - 0.0002, lz1 + 0.0015), PD, bevel=0.001)
-    for i, dy in enumerate((0.0004, 0.0012, 0.0016, 0.0012, 0.0004)):
-        z0 = lz0 + i * 0.008
-        q.box((-0.022, yl - 0.004, z0 + 0.0003), (0.022, yl + dy, z0 + 0.0077), PW, bevel=0.0007)
-    screw(q, (0.0, y0 + 0.0475, -0.044), (0, 1, 0), r=0.0024, h=0.0007, slot=PWA, recess=PD, segs=8)
+    lz0 = H / 2 - 0.45 * H                             # the window: upper 45 percent of the front
+    tilt = 10.0
+    bulge = 0.035 - math.sqrt(0.035 ** 2 - 0.0245 ** 2)
+    yb = y0 + D - bulge                                 # front at the foot: the window's crown is the 48 mm depth
+    top_back = (H / 2 - 0.006 - lz0) * math.tan(math.radians(tilt))
+    side = [(y0, -H / 2 + 0.003), (yb - 0.007, -H / 2), (yb, -H / 2 + 0.007), (yb, lz0),
+            (yb - top_back, H / 2 - 0.006), (yb - top_back - 0.010, H / 2), (y0, H / 2 - 0.002)]
+    at = S.frame((-W / 2, 0.0, 0.0), (0, 1, 0), (0, 0, 1))
+    S.plate(q, side, 0.0, W, PW, chamfer=0.0025, seg=2, at=at)
+    # the Fresnel window, inset 0.5 mm into the sloped face, milky and a step darker than the body
+    _lens(q, 0.0245, lz0 + 0.002, H / 2 - 0.009, yb - 0.0003 - 0.002 * math.tan(math.radians(tilt)), tilt, 0.035, PWA,
+          n=10, line_slot="Plastic_Mid")
+    screw(q, (0.0, yb, -H / 2 + 0.012), (0, 1, 0), r=0.0024, h=0.0007, slot=PW, recess=PD, segs=8)
+    label_block(q, (0.0, yb, -0.022), (0, 1, 0), 0.034, lines=["PIR DETECTOR"], line_cap=0.0022, slot=PW, t=0.0002)
     q.pop()
-    led = r.part("LED_WalkTest", parent=body, loc=(0.0, y0 + 0.0475 - (yf + 0.002), -0.006),
-                 emitter=dict(slot=E_RED, state="dark at night (zone not set in perimeter mode, GDD 13.3). Real heads "
-                                                 "flash it on movement when the walk-test LED is enabled: a design "
-                                                 "option by day, not in the code", practical="none (proposal)"),
-                 note="Walk-test LED, 3 mm")
+    led = r.part("LED_WalkTest", parent=body, loc=(0.0, yb - (yf + 0.002), lz0 - 0.008),
+                 emitter=dict(slot=E_RED, state="dark unless the walk test runs (M7: Practical none yet)",
+                              practical="none (M7)"),
+                 note="Walk-test LED, 3 mm, under the window")
     led.model_frame()
-    led.cyl((0.0, y0 + 0.0471, -0.006), (0.0, y0 + 0.0481, -0.006), 0.0016, E_RED, segs=10)
+    led.cyl((0.0, yb - 0.0004, lz0 - 0.008), (0.0, yb + 0.0008, lz0 - 0.008), 0.0016, E_RED, segs=10)
     led.pop()
-    cab = r.part("Cable", parent=br, note="Cable from the bracket down the corner (stub)")
-    c = cab
-    c.model_frame()
-    tube_path(c, smooth_path([(0.0, 0.012, -H / 2 + 0.006), (0.0, 0.006, -H / 2 - 0.01), (0.0, 0.0035, -H / 2 - 0.25)]),
-              0.0025, PWA, segs=8, caps=(True, True))
-    c.pop()
     r.wear = wear_profile(dust=1.0, chips=0.06, none=("LED_WalkTest",))
-    r.states = {"rest": dict(desc="Installed, not set (perimeter mode): LED dark", emit={"LED_WalkTest": False}),
-                "walk_test": dict(desc="Walk-test LED lit (design option by day)", emit={"LED_WalkTest": True})}
-    r.placements = [
-        dict(instance="PIR Showroom", unity_position=(0.1, 2.33, 6.9), unity_yaw=135.0, builder="none: proposal",
-             replaces="nothing", note="NW corner, looks across the sales floor to the door"),
-        dict(instance="PIR Corridor", unity_position=(5.2, 2.33, 7.1), unity_yaw=-45.0, builder="none: proposal",
-             replaces="nothing", note="SE corner by the staff door, looks up the corridor to the back door"),
-        dict(instance="PIR Stockroom", unity_position=(9.9, 2.33, 11.4), unity_yaw=-135.0, builder="none: proposal",
-             replaces="nothing", note="NE corner, covers the stockroom door"),
-        dict(instance="PIR Strong Room", unity_position=(6.8, 2.33, 13.9), unity_yaw=135.0, builder="none: proposal",
-             replaces="nothing", note="NW corner, covers the safe and the door"),
-    ]
+    r.states = {"rest": dict(desc="Installed, not set: LED dark", emit={"LED_WalkTest": False}),
+                "walk_test": dict(desc="Walk-test LED lit", emit={"LED_WalkTest": True})}
+    r.placements = []
+    r.m7_note = ("Built for the level that arms interior motion (M7, GDD 13.3): not placed in level 1 and in none of "
+                 "its set views (review round 1 ruling). Mount at 2.3 m in a room corner, +y bisecting the corner.")
     r.checks = {"size": (W, H, D)}
     return r
 
@@ -330,7 +378,7 @@ def bell_box():
         if z > -0.035 or z < -H / 2 + 0.05:
             return 0.0
         s = RG.hash01(Vector((round(pp.x / 0.008) * 0.008, 0, 0)) * 13.0)
-        return 0.55 * max(0.0, s - 0.4) * min(1.0, (-0.035 - z) / 0.04)
+        return min(1.0, 1.6 * max(0.0, s - 0.35)) * min(1.0, (-0.035 - z) / 0.03)   # round 2: a 10 to 20 percent step
 
     r.wear = wear_profile(dust=1.0, chips=0.08, streak=streak, none=("Lens_Strobe",), dust_floor=0.08)
     r.lods = True
@@ -348,7 +396,8 @@ def bell_box():
 def contact_window():
     r = Rig("SM_Sec_Contact_Window_A", "ContactWindow", kind="prop",
             role="Surface reed contact on the basement casement: the switch of batch 02's door contact (same product "
-                 "line, 15 years in a basement) on the east reveal, its magnet on the casement, cable down the reveal",
+                 "line, 15 years in a basement) on the east reveal, its magnet on the casement, cable into the reveal "
+                 "through a grommet under the switch",
             reference=[ref("switch L x W x H", [0.060, 0.023, 0.013], "SM_Door_Contact_A (batch 02): 60 x 23 x 13 mm",
                            "switch"),
                        ref("switch to magnet gap", 0.015, "surface reed contacts: 15 mm working gap (estimate)", "gap")])
@@ -361,9 +410,11 @@ def contact_window():
     p.box((-0.0115, 0.0, -0.030), (0.0115, 0.013, 0.030), PWA, bevel=0.002, seg=2)
     for z in (-0.022, 0.022):
         p.cyl((0.0, 0.013, z), (0.0, 0.0134, z), 0.003, PWA, segs=10, core=False)
-    tube_path(p, smooth_path([(0.0, 0.006, -0.030), (0.0, 0.005, -0.045), (0.0, 0.003, -0.26)]), 0.0022, PWA, segs=8)
-    for z in (-0.10, -0.19):
-        p.box((-0.0035, 0.0, z - 0.003), (0.0035, 0.0058, z + 0.003), PWA, bevel=0.0006, core=False)
+    # round 2: the cable goes into the reveal through a grommet 22 mm below the switch
+    gz = -0.052
+    tube_path(p, smooth_path([(0.0, 0.006, -0.029), (0.0, 0.0045, gz + 0.004), (0.0, -0.004, gz)], n=4), 0.0022, PWA,
+              segs=8)
+    grommet(p, (0.0, 0.0, gz), (0, 1, 0), r=0.003)
     p.pop()
     mg = r.part("Magnet", parent=sw, loc=(0.0135, 0.034, 0.0),
                 note="Magnet on the casement's inside face; rides on the Window Pane leaf (parent it there in Unity)",
