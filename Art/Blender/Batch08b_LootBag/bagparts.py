@@ -113,6 +113,8 @@ def ribbon(m, pts, ups, w, t, slot, atlas=None, bottom_atlas=False, centre=0.0, 
     centre: shift across the strip. UV0: metres along and across (the rib follows the run). UV1: the top face (and
     optionally the bottom face) packed into the atlas; edges and caps collapsed."""
     pts = [Vector(p) for p in pts]
+    if sewn:
+        return _sewn_ribbon(m, pts, ups, w, t, slot, atlas)
     fr = SF.frames_along(pts, ups)
     along = [0.0]
     for a, b in zip(pts, pts[1:]):
@@ -143,6 +145,32 @@ def ribbon(m, pts, ups, w, t, slot, atlas=None, bottom_atlas=False, centre=0.0, 
     if not sewn:
         m.f(list(reversed(rings[0])), slot)
         m.f(rings[-1], slot)
+    return rings, top
+
+
+def _sewn_ribbon(m, pts, ups, w, t, slot, atlas):
+    """Round 3: webbing sewn flat on the shell as a closed solid at the cost of the open one: the top face and two
+    sides that slope to a keel under the strap's centre line (hidden against the shell), square-cut, capped ends."""
+    fr = SF.frames_along(pts, ups)
+    along = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        along.append(along[-1] + (b - a).length)
+    corners = [(0.0, -t / 2), (w / 2, t / 2), (-w / 2, t / 2)]
+    rings = [[m.v(p + sd * a + up * b) for a, b in corners] for p, (tg, sd, up) in zip(pts, fr)]
+    top = atlas.alloc(along[-1], w) if atlas is not None else None
+    for i in range(len(pts) - 1):
+        for k in range(3):
+            k2 = (k + 1) % 3
+            vs = (rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k])
+            ca, cb = corners[k], corners[k2]
+            uv0 = [(along[i], ca[0]), (along[i], cb[0]), (along[i + 1], cb[0]), (along[i + 1], ca[0])]
+            uv1 = None
+            if k == 1 and top is not None:
+                uv1 = [_uv1(top, along[i], ca[0] + w / 2), _uv1(top, along[i], cb[0] + w / 2),
+                       _uv1(top, along[i + 1], cb[0] + w / 2), _uv1(top, along[i + 1], ca[0] + w / 2)]
+            m.f(vs, slot, uv0, uv1)
+    m.f(list(reversed(rings[0])), slot)
+    m.f(rings[-1], slot)
     return rings, top
 
 

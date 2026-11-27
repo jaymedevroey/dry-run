@@ -194,7 +194,7 @@ def assemble_sewn(state, pat, co, low_ob, ropes, log, with_high=True):
             p2, _ = L.lay(tube_rest(0.0, yv + 0.01), 0.0013)
             BP.slider(hard, BP.frame(p2 - p, n, p), pull_dir=d)
 
-    for sg in (-1, 1):
+    for sg in ((-1, 1) if state != "open" else ()):     # open: the covers would stand on the mouth rim as shards
         rest = [tube_rest(0.0, sg * y) for y in arange(PT.ZIP_HALF - 0.005, PT.ZIP_HALF + 0.022, 0.009)]
         pts, ups = L.path(rest, 0.0017)
         BP.ribbon(web, pts, ups, 0.036, 0.0030, NW, atlas, sewn=True)
@@ -208,6 +208,7 @@ def assemble_sewn(state, pat, co, low_ob, ropes, log, with_high=True):
         ns = len(pat.ss)
         rows = [j for j, y in enumerate(pat.ys) if -PT.ZIP_HALF - 1e-6 <= y <= PT.ZIP_HALF + 1e-6]
         rows = rows[::6] if (len(rows) - 1) % 6 == 0 else rows[::6] + [rows[-1]]
+        rows = rows[1:-1]          # round 3: the binding stops short of the mouth corners (they were shards)
         dup = dict(zip(pat.mouth_a, pat.mouth_b))
         mids = []
         for side in ("a", "b"):
@@ -440,7 +441,7 @@ def assemble(state, pat, co, low_ob, ropes, log, with_high=True, carry=None):
         o = (_hash(k) - 0.5) * 0.016
         ln = 0.006 + 0.010 * _hash(k, 3.1)
         curl = (_hash(k, 7.7) - 0.5) * 2.0
-        dirv = (n0 * 0.7 + Vector((0, 0, -1)) * 0.3 + tg * curl * 0.4).normalized()
+        dirv = (n0 * 0.7 + Vector((0, 0, 0.15)) + tg * curl * 0.4).normalized()    # round 3: never under the floor
         side = dirv.cross(tg).normalized()
         pts = [p0 + tg * o + dirv * (ln * f) + side * (0.003 * curl * f * f) for f in (0.0, 0.5, 1.0)]
         BP.tube(web, pts, [side] * 3, BP.circle(0.00035, 3), NW)

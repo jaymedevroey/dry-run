@@ -45,6 +45,7 @@ BUDGET = 8000
 TEX = 2048
 LINING_T = 0.005
 WEAR_SEED = 808
+FIXED_SHELL_TARGET = {"full": 5104}     # round 2's budget for the full shell (approved; round 3 changes only webbing)
 EXPORT = os.path.join(REPO, "Art", "Export", BATCH)
 U = geo.blender_to_unity
 
@@ -69,17 +70,13 @@ def shell_positions(state, caches, log):
         lift = max(0.0, -float(co[:, 2].min()))
         co[:, 2] += lift                    # the solver lets the base sink up to a few mm into the floor
         return [Vector(c) for c in co], {"lifted_out_of_floor_mm": round(lift * 1000, 1)}
-    # round 2: the fold is simulated (sim.py state 'fold': the pressed bag folded in thirds over two hinges)
-    co = caches["fold"][0].copy()
-    co[:, 0] -= (co[:, 0].min() + co[:, 0].max()) / 2
-    co[:, 1] -= (co[:, 1].min() + co[:, 1].max()) / 2
-    co[:, 2] -= co[:, 2].min()
-    info = {k: caches["fold"][1]["settings"].get(k) for k in ("fold_lines_y_m", "hinge_heights_m", "flat_thickness_m",
-                                                               "flat_spin_removed_deg")}
-    x_s = (co[:, 0].min() + co[:, 0].max()) / 2 + 0.03
-    co = FO.strap_squeeze(co, x_s)
-    co[:, 2] += 0.0035                      # the pack rests on the strap that runs under it
+    # round 3: the pressed flat run rolled along a spiral (fold.roll_spiral), the strap drawing it in at the middle
+    rest = np.array([tuple(v) for v in PT.Pattern().verts])
+    co, info = FO.roll_spiral(rest, caches["flat"][0].copy(), log=log)
+    x_s = 0.03
+    co = FO.roll_squeeze(co, x_s)
     info["strap_squeeze_mm"] = 6.0
+    info["strap_x_m"] = x_s
     info["size_m"] = r4(co.max(axis=0) - co.min(axis=0))
     log(f"  folded pack {info}")
     return [Vector(c) for c in co], info
@@ -174,7 +171,10 @@ BAKE = dict(cage_extrusion_m=0.003, max_ray_distance_m=0.006, margin_px=8,
                  "ray cannot reach another cloth layer; each part is baked against its own high poly only")
 
 
-def _bake_part(scene, img, target, highs):
+BAKE_RAYS = {"folded": (0.0015, 0.003)}    # round 3: +-1.5 mm on the roll, whose turns lie 10 mm apart
+
+
+def _bake_part(scene, img, target, highs, cage, dist):
     coll = scene.collection
     low = target.copy()
     low.data = target.data.copy()
@@ -206,7 +206,7 @@ def _bake_part(scene, img, target, highs):
     low.select_set(True)
     bpy.context.view_layer.objects.active = low
     bpy.ops.object.bake(type="NORMAL", normal_space="TANGENT", use_selected_to_active=True,
-                        cage_extrusion=BAKE["cage_extrusion_m"], max_ray_distance=BAKE["max_ray_distance_m"],
+                        cage_extrusion=cage, max_ray_distance=dist,
                         margin=BAKE["margin_px"], use_clear=False, target="IMAGE_TEXTURES")
     for o in hcopies + [low]:
         bpy.data.objects.remove(o, do_unlink=True)
@@ -221,7 +221,35 @@ def normal_check(px):
             "texels": int(px.shape[0])}
 
 
-def bake_normal(scene, name, parts, path, log):
+def fill_inverted(px):
+    """In place on (n, 4) pixels: every texel whose tangent normal points into the surface takes the mean of its
+    valid 4-neighbours, the hole closing inward pass by pass, so it carries the fold round it instead of reading as a
+    flat (pale) patch. Returns (texels filled, passes)."""
+    n = np.stack([px[:, 0] * 2 - 1, px[:, 1] * 2 - 1, px[:, 2] * 2 - 1], axis=1).reshape(TEX, TEX, 3)
+    bad = n[:, :, 2] < 0.0
+    total = int(bad.sum())
+    passes = 0
+    while bad.any() and passes < 256:
+        good = ~bad
+        acc = np.zeros_like(n)
+        cnt = np.zeros(bad.shape, dtype=np.float32)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            g = np.roll(good, (dy, dx), axis=(0, 1))
+            acc += np.roll(n, (dy, dx), axis=(0, 1)) * g[:, :, None]
+            cnt += g
+        take = bad & (cnt > 0)
+        v = acc[take] / cnt[take][:, None]
+        v[:, 2] = np.maximum(v[:, 2], 0.05)
+        v /= np.linalg.norm(v, axis=1)[:, None]
+        n[take] = v
+        bad &= ~take
+        passes += 1
+    out = n.reshape(-1, 3)
+    px[:, 0], px[:, 1], px[:, 2] = (out[:, 0] + 1) / 2, (out[:, 1] + 1) / 2, (out[:, 2] + 1) / 2
+    return total, passes
+
+
+def bake_normal(scene, name, parts, path, log, cage=None, dist=None):
     """Tangent-space normal map on UV1 ('BakeUV'): each part (game shell, webbing) against its own high poly only,
     into one 2048 image filled flat first. Texels whose normal still points into the surface are counted, set flat
     and counted again; the build fails if any remain."""
@@ -232,20 +260,23 @@ def bake_normal(scene, name, parts, path, log):
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 4
     scene.render.bake.margin = BAKE["margin_px"]
+    cage = BAKE["cage_extrusion_m"] if cage is None else cage
+    dist = BAKE["max_ray_distance_m"] if dist is None else dist
     for target, highs in parts:
-        _bake_part(scene, img, target, highs)
+        _bake_part(scene, img, target, highs, cage, dist)
     px = np.empty(TEX * TEX * 4, dtype=np.float32)
     img.pixels.foreach_get(px)
     px = px.reshape(-1, 4)
     before = normal_check(px)
-    bad = (px[:, 2] * 2.0 - 1.0) < 0.0
-    px[bad] = (0.5, 0.5, 1.0, 1.0)
+    filled, passes = fill_inverted(px)
     after = normal_check(px)
     img.pixels.foreach_set(px.ravel())
     img.filepath_raw = path
     img.file_format = "PNG"
     img.save()
-    res = {"as_baked": before, "set_flat_texels": int(bad.sum()), "as_saved": after}
+    res = {"cage_extrusion_m": cage, "max_ray_distance_m": dist, "as_baked": before, "filled_texels": filled, "filled_share": round(filled / px.shape[0], 6),
+           "fill_passes": passes, "fill": "round 3: texels pointing into the surface are filled from their valid "
+           "neighbours (4-neighbour mean, grown inward pass by pass), not set flat", "as_saved": after}
     log(f"  baked {os.path.basename(path)} ({TEX} px) in {time.time() - t0:.0f} s: {res}")
     if after["into_surface_share"] > 0:
         raise RuntimeError(f"{name}: texels pointing into the surface remain")
@@ -296,6 +327,8 @@ def build_state(scene, state, caches, materials, coll, log):
     web.bm.free(); hard.bm.free(); hi.bm.free()
     rim_est = 60 if state == "open" else 0
     target = (BUDGET - hw - rim_est - 80) // (2 if state == "open" else 1)
+    if state in FIXED_SHELL_TARGET:          # the approved full bag keeps its round 2 game shell exactly
+        target = FIXED_SHELL_TARGET[state]
     low, pc, step = game_shell(state, pat, co, target, coll, materials, f"{bag.name}_Shell", log)
     bag.info["game_shell_step_mm"] = round(step * 1000, 1)
     web, hard, hi, emp, info = AS.assemble(state, pat, co, low, ropes, log, with_high=True)
@@ -305,20 +338,38 @@ def build_state(scene, state, caches, materials, coll, log):
     hob.name = f"{bag.name}_Hardware"
     sob = hi.obj(coll, materials, recalc=False)
     sob.name = f"{bag.name}__HighStitches"
-    sub = high.modifiers.new("Subsurf", "SUBSURF")
-    sub.levels = sub.render_levels = 1
+    # round 3: no subdivision on the high shell: it rounded the end seams away from the game shell and baked a band
     for p in low.data.polygons:
         p.use_smooth = True
     tex = os.path.join(EXPORT, f"T_Gear_Bag_{state.title()}_N.png")
     os.makedirs(EXPORT, exist_ok=True)
-    bake = bake_normal(scene, f"T_Gear_Bag_{state.title()}_N", [(low, [high]), (wob, [wob, sob])], tex, log)
+    cage, dist = BAKE_RAYS.get(state, (None, None))
+    # round 3: the rolled bag's shell is not baked: its pressed layers lie millimetres apart, so a bake reads other
+    # layers (18 percent inverted at +-1.5 mm); the roll's folds are in the geometry, the map carries the webbing
+    parts = [(wob, [wob, sob])] if state == "folded" else [(low, [high]), (wob, [wob, sob])]
+    bake = bake_normal(scene, f"T_Gear_Bag_{state.title()}_N", parts, tex, log, cage, dist)
     if state == "open":
         BP.solidify_inside(low, LINING_T, materials, log)
     for o, kind in ((low, "shell"), (wob, "webbing"), (hob, "hardware")):
         write_wear(o, kind)
-    zmin = min((o.matrix_world @ v.co).z for o in (low, wob, hob) for v in o.data.vertices)
+    # round 3: the body (the shell) rests on the floor, not the lowest stray part; parts that reach under the body
+    # (harness, piping and strap where they pass under it) are pressed to the floor; anything more than 10 mm under
+    # it is a fault
+    zmin = min(v.co.z for v in low.data.vertices)
     for o in (low, wob, hob, high, sob):
         o.data.transform(Matrix.Translation((0, 0, -zmin)))
+    under = {}
+    for o in (wob, hob):
+        zs = [v.co.z for v in o.data.vertices]
+        under[o.name] = round(-min(zs) * 1000, 2) if min(zs) < 0 else 0.0
+        if min(zs) < -0.010:
+            raise RuntimeError(f"{o.name}: a part reaches {-min(zs) * 1000:.1f} mm under the floor (a stray strand?)")
+        for v in o.data.vertices:
+            if v.co.z < 0.0:
+                v.co.z = 0.0
+    if abs(min(v.co.z for v in low.data.vertices)) > 1e-6:
+        raise RuntimeError(f"{bag.name}: the body does not rest on the floor")
+    bag.info["parts_pressed_to_floor_mm"] = under
     for k in list(emp):
         emp[k] = emp[k] + Vector((0, 0, -zmin))
     if "points" in info:
@@ -347,7 +398,7 @@ def build_state(scene, state, caches, materials, coll, log):
                            "uv": "UV1 'BakeUV' (pattern packed in a 1.6 m square: 1280 px/m)",
                            "content": "tangent-space normal (MikkTSpace, OpenGL +Y as Blender bakes; Unity: import as normal map)"}
     bag.info["bake"] = dict(bake, settings=BAKE)
-    bag.info["high_poly_triangles"] = {"shell": tri_count(high) * 4, "stitches": tri_count(sob)}
+    bag.info["high_poly_triangles"] = {"shell": tri_count(high), "stitches": tri_count(sob)}
     log(f"{bag.name}: shell {tri_count(low)}, webbing {tri_count(wob)}, hardware {tri_count(hob)} = "
         f"{tri_count(low) + tri_count(wob) + tri_count(hob)} triangles; stitches {info['stitches']}")
     return bag, pat, co, ropes
@@ -570,7 +621,7 @@ def main():
         logf.write(line + "\n")
         logf.flush()
 
-    caches = {s: load_cache(s, log, resim) for s in ("full", "open", "flat", "fold")}
+    caches = {s: load_cache(s, log, resim) for s in ("full", "open", "flat")}
     scene = bpy.context.scene
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
