@@ -37,7 +37,7 @@ namespace DryRun.Gear
 
         public const float RaiseSeconds = 0.28f, LowerSeconds = 0.2f;
         public const float ReturnRaise = 0.8f;  // a tool coming back from the world rig is already nearly up
-        public const float Reach = 0.68f;       // shoulder to working end, metres
+        public const float Reach = 0.75f;       // shoulder to working end (arm and tool), metres
 
         // Off for a whole run with -no-gear (both gear presentations) or -no-held-gear (this one); tests may set it.
         public static bool Off = OffByCommandLine;
@@ -72,6 +72,17 @@ namespace DryRun.Gear
         public Transform Rig => rig;
         public IReadOnlyList<Renderer> Renderers => renderers;
         public Transform Part(ToolId id, int index) => models.TryGetValue(id, out Model m) && index < m.Items.Length ? m.Items[index].T : null;
+        // The working end of a held part in world space (the pick's tip, the tension tool's short leg, the crowbar's chisel).
+        public Vector3 WorkingEnd(ToolId id, int index)
+        {
+            Item item = models.TryGetValue(id, out Model m) && index < m.Items.Length ? m.Items[index] : null;
+            return item != null ? item.T.TransformPoint(item.Tip) : Vector3.zero;
+        }
+
+        // The world camera's URP state, for tests (their assembly does not reference URP).
+        public static bool PostProcessing(Camera camera) => camera.GetUniversalAdditionalCameraData().renderPostProcessing;
+        public static int StackCount(Camera camera) => camera.GetUniversalAdditionalCameraData().cameraStack?.Count ?? 0;
+
         public static HeldGearView Of(FirstPersonController by) => by != null ? by.GetComponent<HeldGearView>() : null;
 
         void Awake()
