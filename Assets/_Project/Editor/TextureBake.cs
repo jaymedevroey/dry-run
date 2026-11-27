@@ -67,6 +67,12 @@ namespace DryRun.EditorTools
             new Surface { name = "Paint", bump = 0.6f, pattern = Paint },
             new Surface { name = "Plastic", bump = 0.4f, pattern = Plastic },
             new Surface { name = "Paper", bump = 0.5f, pattern = Paper },
+            // Batch 08 tools and gear: neutral 64-thread textile and rubber patterns, tinted and scaled to the builder's
+            // pitch by their materials (MaterialLibrary uvScale).
+            new Surface { name = "Weave", bump = 2f, pattern = Weave },
+            new Surface { name = "Rib", bump = 2f, pattern = (u, v) => Rib(v, u, 153u) },
+            new Surface { name = "RibU", bump = 2f, pattern = (u, v) => Rib(u, v, 155u) },
+            new Surface { name = "Stipple", bump = 0.6f, pattern = Stipple },
         };
 
         // Alpha-tested damage masks (GDD 8 visible damage): RGB is the mark, A cuts it out.
@@ -657,6 +663,35 @@ namespace DryRun.EditorTools
         {
             float speck = Value(u, v, 256, 256, 131u);
             return T(Hex(0xE6E6E6) * (1f + (speck - 0.5f) * 0.02f), speck, 0f, 0.97f + 0.03f * speck, 1f);
+        }
+
+        const int Threads = 64;
+
+        // A 2 x 2 basket weave: in alternate cells the warp or the weft lies on top.
+        static Texel Weave(float u, float v)
+        {
+            float x = u * Threads, y = v * Threads;
+            float warp = Mathf.Abs(Mathf.Sin(x * Mathf.PI)), weft = Mathf.Abs(Mathf.Sin(y * Mathf.PI));
+            bool top = ((((int)Math.Floor(x / 2f)) + ((int)Math.Floor(y / 2f))) & 1) == 0;
+            float h = top ? weft : warp;
+            float fuzz = Value(u, v, 512, 512, 151u);
+            return T(Hex(0xB8B8B8) * (1f + (h - 0.64f) * 0.1f + (fuzz - 0.5f) * 0.03f), h, 0f, 0.85f + 0.15f * h, 1f);
+        }
+
+        // Ribs across along (webbing: along v; a zip coil: along u, the chain's length on the model's UVs).
+        static Texel Rib(float along, float across, uint seed)
+        {
+            float h = Mathf.Abs(Mathf.Sin(along * Threads * Mathf.PI));
+            float fuzz = Value(along, across, 512, 512, seed);
+            return T(Hex(0xB8B8B8) * (1f + (h - 0.64f) * 0.1f + (fuzz - 0.5f) * 0.03f), h, 0f, 0.85f + 0.15f * h, 1f);
+        }
+
+        // Moulded rubber stipple: one low dome per cell.
+        static Texel Stipple(float u, float v)
+        {
+            Cells(u, v, Threads, 157u, out float f1, out float f2, out int cx, out int cy);
+            float h = Mathf.Clamp01(1f - f1 * 2.2f);
+            return T(Hex(0xB8B8B8) * (1f + (h - 0.3f) * 0.04f), h, 0f, 0.9f + 0.1f * (1f - h), 1f);
         }
 
         static Texel Paper(float u, float v)

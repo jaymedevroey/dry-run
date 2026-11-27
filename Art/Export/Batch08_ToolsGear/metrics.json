@@ -1,0 +1,3795 @@
+{
+  "batch": "Batch08_ToolsGear",
+  "round": 3,
+  "units": "metres, Unity axes (x east, y up, z north)",
+  "models": {
+    "SM_Tool_LockPick_Set": {
+      "role": "Lock pick set: four handled picks (short hook, deep hook, half diamond, city rake) with ribbed rounded handles, two tension tools (bottom and top of keyway), in a soft zip wallet: crowned 1000D panels, convex side walls, 8 mm binding, a 5 mm coil zip (a 2.5 mm coil bead on each tape) with a slider and rubber pull, 15 mm elastic loops with stitch bars, rubbed corners. GDD 8 lock pick: 1 slot, tier 1 6 s, tier 2 14 s, 1 m noise, no damage",
+      "kind": "hero",
+      "triangles": 7172,
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.0868,
+        0.023,
+        0.1769
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.0432,
+          0.0,
+          -0.0974
+        ],
+        "max": [
+          0.0435,
+          0.023,
+          0.0795
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Fabric_Lining",
+        "Nylon_Webbing",
+        "Fabric_Nylon",
+        "Zip_Coil",
+        "Tool_Steel_Dark",
+        "Rubber_Grip",
+        "Stainless_Brushed"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "pick steel thickness",
+          "ref_m": 0.000635,
+          "source": "0.025 in: Sparrows 'Hooker' set page (301 steel); M. Blaze, Notes on picking and torque tools (LAB, Peterson)",
+          "measured": 0.000635,
+          "deviation_pct": [
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "tension tool (BOK) thickness",
+          "ref_m": 0.000838,
+          "source": "0.033 in, LAB torque tools (Blaze)",
+          "measured": 0.000838,
+          "deviation_pct": [
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "tension tool (BOK) width",
+          "ref_m": 0.00254,
+          "source": "0.100 in, Falle-Safe bent torque tools (Blaze)",
+          "measured": 0.00254,
+          "deviation_pct": [
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "pick overall length",
+          "ref_m": null,
+          "source": "estimate 108 mm: the maker pages fetched give no length (a 4 to 4.5 in handled hook)",
+          "estimate": true,
+          "measured": 0.1079
+        },
+        {
+          "what": "case closed with its slider and pull, W x L x D",
+          "ref_m": null,
+          "source": "estimate: zip wallet sized to its contents",
+          "estimate": true,
+          "measured": [
+            0.0867,
+            0.1769,
+            0.023
+          ]
+        },
+        {
+          "what": "case shell closed (both halves, no slider), W x L x D",
+          "ref_m": null,
+          "source": "estimate; round 2 review: closed thickness 24 mm or less",
+          "estimate": true,
+          "measured": [
+            0.0867,
+            0.1591,
+            0.023
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "name": "LockPick_Case_Body",
+          "parent": "SM_Tool_LockPick_Set",
+          "role": "case, lower half: soft shell (crowned panel, convex wall, binding, lining), zip tape and coil bead, elastic rows",
+          "triangles": 2224,
+          "slots": [
+            "Fabric_Lining",
+            "Nylon_Webbing",
+            "Fabric_Nylon",
+            "Zip_Coil"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "LockPick_Case_Slider",
+          "parent": "LockPick_Case_Body",
+          "role": "",
+          "triangles": 176,
+          "slots": [
+            "Tool_Steel_Dark",
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            -0.021,
+            0.0115,
+            -0.0789
+          ],
+          "motion": {
+            "kind": "path",
+            "travel_m": [
+              0.0,
+              0.271
+            ],
+            "note": "along the coil chain round the three free edges: 0 at the corner by the spine on the y+ edge (wallet open, as exported), full travel at the corner by the spine on the y- edge (closed, turned half a turn, the pull hanging off that end)",
+            "pivot_unity": [
+              -0.021,
+              0.0115,
+              -0.0789
+            ]
+          }
+        },
+        {
+          "name": "LockPick_Case_Lid",
+          "parent": "LockPick_Case_Body",
+          "role": "",
+          "triangles": 1776,
+          "slots": [
+            "Fabric_Lining",
+            "Nylon_Webbing",
+            "Fabric_Nylon",
+            "Zip_Coil"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            -0.042,
+            0.0115,
+            0.0
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              0,
+              180
+            ],
+            "note": "0 closed (as exported), 180 open flat",
+            "axis_unity": [
+              0.0,
+              0.0,
+              -1.0
+            ],
+            "pivot_unity": [
+              -0.042,
+              0.0115,
+              0.0
+            ]
+          }
+        },
+        {
+          "name": "LockPick_Pick_HookShort",
+          "parent": "LockPick_Case_Body",
+          "role": "pick, hook short: 0.025 in steel, ribbed thermoplastic handle",
+          "triangles": 704,
+          "slots": [
+            "Stainless_Brushed",
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            -0.026,
+            0.0062,
+            -0.006
+          ],
+          "motion": {
+            "kind": "free",
+            "note": "lifted out of its loops; held at Grip_R_HookShort",
+            "pivot_unity": [
+              -0.026,
+              0.0062,
+              -0.006
+            ]
+          }
+        },
+        {
+          "name": "LockPick_Pick_HookDeep",
+          "parent": "LockPick_Case_Body",
+          "role": "pick, hook deep: 0.025 in steel, ribbed thermoplastic handle",
+          "triangles": 704,
+          "slots": [
+            "Stainless_Brushed",
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            -0.013,
+            0.0062,
+            -0.006
+          ],
+          "motion": {
+            "kind": "free",
+            "note": "lifted out of its loops; held at Grip_R_HookDeep",
+            "pivot_unity": [
+              -0.013,
+              0.0062,
+              -0.006
+            ]
+          }
+        },
+        {
+          "name": "LockPick_Pick_HalfDiamond",
+          "parent": "LockPick_Case_Body",
+          "role": "pick, half diamond: 0.025 in steel, ribbed thermoplastic handle",
+          "triangles": 692,
+          "slots": [
+            "Stainless_Brushed",
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0062,
+            -0.006
+          ],
+          "motion": {
+            "kind": "free",
+            "note": "lifted out of its loops; held at Grip_R_HalfDiamond",
+            "pivot_unity": [
+              0.0,
+              0.0062,
+              -0.006
+            ]
+          }
+        },
+        {
+          "name": "LockPick_Pick_Rake",
+          "parent": "LockPick_Case_Body",
+          "role": "pick, city rake: 0.025 in steel, ribbed thermoplastic handle",
+          "triangles": 704,
+          "slots": [
+            "Stainless_Brushed",
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.013,
+            0.0062,
+            -0.006
+          ],
+          "motion": {
+            "kind": "free",
+            "note": "lifted out of its loops; held at Grip_R_Rake",
+            "pivot_unity": [
+              0.013,
+              0.0062,
+              -0.006
+            ]
+          }
+        },
+        {
+          "name": "LockPick_Wrench_BOK",
+          "parent": "LockPick_Case_Lid",
+          "role": "tension tool, bottom of keyway: 0.033 x 0.100 in flat stock folded to an L",
+          "triangles": 72,
+          "slots": [
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.016,
+            0.0173,
+            -0.04
+          ],
+          "motion": {
+            "kind": "free",
+            "note": "held at Grip_L_BOK",
+            "pivot_unity": [
+              0.016,
+              0.0173,
+              -0.04
+            ]
+          }
+        },
+        {
+          "name": "LockPick_Wrench_TOK",
+          "parent": "LockPick_Case_Lid",
+          "role": "tension tool, top of keyway: 0.050 in flat bar, serrated tip",
+          "triangles": 120,
+          "slots": [
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.026,
+            0.017,
+            -0.052
+          ],
+          "motion": {
+            "kind": "free",
+            "note": "held at Grip_L_TOK",
+            "pivot_unity": [
+              0.026,
+              0.017,
+              -0.052
+            ]
+          }
+        }
+      ],
+      "empties": [
+        {
+          "name": "Grip_R_HookShort",
+          "parent": "LockPick_Pick_HookShort",
+          "unity_local": [
+            -0.026,
+            0.0062,
+            -0.027
+          ],
+          "note": "pinch grip on the handle, blade horizontal, tip up"
+        },
+        {
+          "name": "Use_Point_HookShort",
+          "parent": "LockPick_Pick_HookShort",
+          "unity_local": [
+            -0.0266,
+            0.0062,
+            0.05
+          ],
+          "note": "tip"
+        },
+        {
+          "name": "Grip_R_HookDeep",
+          "parent": "LockPick_Pick_HookDeep",
+          "unity_local": [
+            -0.013,
+            0.0062,
+            -0.027
+          ],
+          "note": "pinch grip on the handle, blade horizontal, tip up"
+        },
+        {
+          "name": "Use_Point_HookDeep",
+          "parent": "LockPick_Pick_HookDeep",
+          "unity_local": [
+            -0.0136,
+            0.0062,
+            0.05
+          ],
+          "note": "tip"
+        },
+        {
+          "name": "Grip_R_HalfDiamond",
+          "parent": "LockPick_Pick_HalfDiamond",
+          "unity_local": [
+            0.0,
+            0.0062,
+            -0.027
+          ],
+          "note": "pinch grip on the handle, blade horizontal, tip up"
+        },
+        {
+          "name": "Use_Point_HalfDiamond",
+          "parent": "LockPick_Pick_HalfDiamond",
+          "unity_local": [
+            -0.0006,
+            0.0062,
+            0.05
+          ],
+          "note": "tip"
+        },
+        {
+          "name": "Grip_R_Rake",
+          "parent": "LockPick_Pick_Rake",
+          "unity_local": [
+            0.013,
+            0.0062,
+            -0.027
+          ],
+          "note": "pinch grip on the handle, blade horizontal, tip up"
+        },
+        {
+          "name": "Use_Point_Rake",
+          "parent": "LockPick_Pick_Rake",
+          "unity_local": [
+            0.0124,
+            0.0062,
+            0.05
+          ],
+          "note": "tip"
+        },
+        {
+          "name": "Grip_L_BOK",
+          "parent": "LockPick_Wrench_BOK",
+          "unity_local": [
+            0.016,
+            0.0173,
+            0.005
+          ],
+          "note": "left index finger on the long leg"
+        },
+        {
+          "name": "Use_Point_BOK",
+          "parent": "LockPick_Wrench_BOK",
+          "unity_local": [
+            0.027,
+            0.0173,
+            -0.04
+          ],
+          "note": "short leg tip"
+        },
+        {
+          "name": "Grip_L_TOK",
+          "parent": "LockPick_Wrench_TOK",
+          "unity_local": [
+            0.026,
+            0.017,
+            0.003
+          ],
+          "note": "left index finger on the bar"
+        },
+        {
+          "name": "Use_Point_TOK",
+          "parent": "LockPick_Wrench_TOK",
+          "unity_local": [
+            0.035,
+            0.017,
+            -0.052
+          ],
+          "note": "tip"
+        }
+      ],
+      "fbx": "Art/Export/Batch08_ToolsGear/SM_Tool_LockPick_Set.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "status": "small fixes of the round 2 review done (round3_fixes); no reviewer round, shown to Jayme",
+      "round3_fixes": [
+        "each case half is one closed soft shell: panel crowned 2.6 mm above an 8 mm binding, convex side walls (1.2 mm of belly), 13 mm corners in 8 segments; closed thickness 23 mm (was 30)",
+        "coil zip on both tapes: a 2.5 mm bead each (slot Zip_Coil, rib every 1.25 mm along U, UVs along the chain); the square blocks are gone",
+        "the four outer corners rubbed pale (Wear alpha), patches of about 9 mm on both halves",
+        "handles: eight real ribs, 0.5 mm deep at a 3 mm pitch, under the thumb; the handle loops moved to the smooth tail of the handles so the ribs show; Rubber_Grip stipple 0.1 mm at 0.5 mm"
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 22,
+        "meshes": 9,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "fbx_hierarchy": "nested"
+    },
+    "SM_Tool_Crowbar_A": {
+      "role": "Crowbar: 600 mm forged hex wrecking bar: gooseneck (r 50 mm) flattening into a curved split nail claw, 12 degree offset chisel ground to a single bevel; worn black powder coat. GDD 8: 2 slots, tier 1 2 s, tier 2 5 s, 12 m burst, visible damage; laminated glazing 1.5 s",
+      "kind": "hero",
+      "triangles": 5500,
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.03,
+        0.1207,
+        0.6
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.015,
+          -0.0191,
+          -0.058
+        ],
+        "max": [
+          0.015,
+          0.1016,
+          0.542
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Paint_Tool_Black_Worn",
+        "Stainless_Brushed",
+        "Plastic_Dark"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "overall length",
+          "ref_m": 0.6,
+          "source": "600 mm hex wrecking bar, KRT465002 class (varo.com: 600 mm, 16 mm, 1.12 kg net)",
+          "measured": 0.6,
+          "deviation_pct": [
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "hex across flats",
+          "ref_m": 0.016,
+          "source": "same (16 mm)",
+          "measured": 0.016,
+          "deviation_pct": [
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "mass of the mesh at 7850 kg/m3",
+          "ref_m": 1.12,
+          "source": "same (1.12 kg net)",
+          "unit": "kg",
+          "measured": 1.15,
+          "deviation_pct": [
+            2.68
+          ],
+          "within_3pct": true
+        }
+      ],
+      "parts": [
+        {
+          "name": "Crowbar_Bar",
+          "parent": "SM_Tool_Crowbar_A",
+          "role": "forged 16 mm hex bar, worn black powder coat, ground claw slot and chisel bevel, forging seam, size stamp",
+          "triangles": 5500,
+          "slots": [
+            "Paint_Tool_Black_Worn",
+            "Stainless_Brushed",
+            "Plastic_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "empties": [
+        {
+          "name": "Grip_R",
+          "parent": "SM_Tool_Crowbar_A",
+          "unity_local": [
+            0.0,
+            0.0,
+            0.045
+          ],
+          "note": "right hand on the shank behind the gooseneck: the long lever for the claw"
+        },
+        {
+          "name": "Grip_L",
+          "parent": "SM_Tool_Crowbar_A",
+          "unity_local": [
+            0.0,
+            0.0,
+            0.25
+          ],
+          "note": "left hand mid-shank: two-handed levering"
+        },
+        {
+          "name": "Use_Point",
+          "parent": "SM_Tool_Crowbar_A",
+          "unity_local": [
+            0.0,
+            -0.0113,
+            0.5433
+          ],
+          "note": "chisel edge: the latch gap of a door, laminated glazing"
+        },
+        {
+          "name": "Use_Point_Claw",
+          "parent": "SM_Tool_Crowbar_A",
+          "unity_local": [
+            0.0,
+            0.0913,
+            -0.0282
+          ],
+          "note": "claw nail slot throat"
+        }
+      ],
+      "fbx": "Art/Export/Batch08_ToolsGear/SM_Tool_Crowbar_A.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "status": "small fixes of the round 2 review done (round3_fixes); no reviewer round, shown to Jayme",
+      "round3_fixes": [
+        "chisel: one straight wedge 48 mm long from the 16 mm bar to a 1.8 mm edge, 25 mm wide at the edge, the ground bevel its last 12 mm; the width never shrinks toward the bar (no waist); numbers under chisel_* in this entry",
+        "claw: the tines taper straight to their tips over the last 30 mm, ends rounded 3 mm in plan; nail slot unchanged",
+        "no Stainless_Brushed patches on the bar: bare steel is the wear mask's fourth value (Wear alpha), solid on the bevel and the tips, fading over 5 to 10 mm into scratches along the bar that end 40 to 60 mm back; chips on the arrises only; the grime mask in the bend (the mottle) removed"
+      ],
+      "chisel_edge_mm": 1.8,
+      "chisel_taper_mm": 48.0,
+      "claw_tip_mm": 2.26,
+      "chisel_width_at_edge_mm": 25.0,
+      "chisel_ground_bevel_mm": 12.0,
+      "chisel_thickness_by_mm_behind_edge": {
+        "1": 2.07,
+        "4": 3.07,
+        "8": 4.33,
+        "12": 5.6,
+        "16": 6.76,
+        "24": 9.07,
+        "32": 11.38,
+        "40": 13.69,
+        "48": 15.98,
+        "56": 16.13,
+        "64": 16.36
+      },
+      "chisel_width_by_mm_behind_edge": {
+        "1": 24.82,
+        "4": 24.2,
+        "8": 23.41,
+        "12": 22.65,
+        "16": 21.92,
+        "24": 20.53,
+        "32": 19.28,
+        "40": 18.21,
+        "48": 17.47,
+        "56": 17.48,
+        "64": 17.48
+      },
+      "chisel_width_never_grows_going_back": true,
+      "claw_tine_mm_1_behind_tip": 2.42,
+      "claw_tine_mm_10_behind_tip": 3.96,
+      "claw_tine_mm_20_behind_tip": 5.37,
+      "claw_tine_mm_30_behind_tip": 7.58,
+      "claw_tip_taper_mm": 30.0,
+      "how": "chisel_edge_mm and claw_tip_mm: thickness of the end face (vertex extent of the last ring across the section); chisel_taper_mm: distance from the edge back to the first full 16 mm section (ray casts every 0.5 mm on the centre line); claw_tine_mm_*: ray cast through a tine 8.5 mm off the claw's centre line",
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch08_ToolsGear/SM_Tool_Crowbar_A_LOD1.fbx",
+          "triangles": 2750,
+          "ratio_of_lod0": 0.5
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch08_ToolsGear/SM_Tool_Crowbar_A_LOD2.fbx",
+          "triangles": 1374,
+          "ratio_of_lod0": 0.25
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 6,
+        "meshes": 1,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "fbx_hierarchy": "nested"
+    },
+    "SM_Tool_Drill_Mag_A": {
+      "role": "Safe drill: 18 V cordless magnetic drill with a permanent-magnet base (holds on the safe's steel door), rack-and-pinion feed, cast gearbox with a two-speed selector, vented motor, keyed 13 mm chuck, carbide-tipped 8 mm twist drill, slide-on battery pack; a working crew's machine: chipped base paint, ground pole faces, swarf in the corners. GDD 8 drill: 3 slots, tier 3 safe 45 s, 10 m continuous",
+      "kind": "hero",
+      "triangles": 7924,
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.136,
+        0.4545,
+        0.2938
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.0695,
+          0.0,
+          -0.2508
+        ],
+        "max": [
+          0.0665,
+          0.4545,
+          0.043
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Stainless_Brushed",
+        "Tool_Steel_Dark",
+        "Plastic_Dark",
+        "Paint_Tool_Black_Worn",
+        "Anodised_Black",
+        "Rubber_Grip",
+        "Plastic_Mid",
+        "Aluminium_Cast",
+        "Plastic_White"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "magnet base length x width",
+          "ref_m": [
+            0.195,
+            0.07
+          ],
+          "source": "FEIN AJMU 137 PMQW data sheet: magnet base 195 x 70 mm, 9,000 N, 18 V; no brand on the model",
+          "measured": [
+            0.195,
+            0.07
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "feed stroke",
+          "ref_m": 0.135,
+          "source": "same: stroke 135 mm (5 5/16 in)",
+          "measured": 0.135,
+          "deviation_pct": [
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "twist drill 8 mm, overall x flute length",
+          "ref_m": [
+            0.117,
+            0.075
+          ],
+          "source": "DIN 338 jobber series",
+          "measured": [
+            0.117,
+            0.075
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "overall height and length",
+          "ref_m": null,
+          "source": "estimate: Milwaukee M18 FMDP class, length 350 mm, 13 kg (Screwfix); height not published",
+          "estimate": true,
+          "measured": [
+            0.136,
+            0.2938,
+            0.4545
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "name": "Drill_Base",
+          "parent": "SM_Tool_Drill_Mag_A",
+          "role": "permanent-magnet base: two ground pole shoes, non-magnetic separator, painted housing",
+          "triangles": 1082,
+          "slots": [
+            "Stainless_Brushed",
+            "Tool_Steel_Dark",
+            "Plastic_Dark",
+            "Paint_Tool_Black_Worn"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Drill_Magnet_Lever",
+          "parent": "SM_Tool_Drill_Mag_A",
+          "role": "",
+          "triangles": 236,
+          "slots": [
+            "Anodised_Black",
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            -0.035,
+            0.034,
+            -0.15
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              0,
+              180
+            ],
+            "note": "magnet OFF at 0, ON at 180",
+            "axis_unity": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "pivot_unity": [
+              -0.035,
+              0.034,
+              -0.15
+            ]
+          }
+        },
+        {
+          "name": "Drill_Column",
+          "parent": "SM_Tool_Drill_Mag_A",
+          "role": "drill body: mid-grey housing, aluminium dovetail slide, battery rail, carry handle",
+          "triangles": 1452,
+          "slots": [
+            "Plastic_Mid",
+            "Plastic_Dark",
+            "Aluminium_Cast",
+            "Rubber_Grip",
+            "Tool_Steel_Dark",
+            "Plastic_White"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Drill_Carriage",
+          "parent": "SM_Tool_Drill_Mag_A",
+          "role": "",
+          "triangles": 1684,
+          "slots": [
+            "Aluminium_Cast",
+            "Tool_Steel_Dark",
+            "Anodised_Black",
+            "Plastic_Mid",
+            "Plastic_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.2,
+            0.0
+          ],
+          "motion": {
+            "kind": "translate",
+            "travel_m": [
+              0.0,
+              0.135
+            ],
+            "note": "feed: 0 retracted (bit tip 10 mm off the work), 0.135 full stroke; rack and pinion, about 113 mm per turn of the capstan",
+            "axis_unity": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.2,
+              0.0
+            ]
+          }
+        },
+        {
+          "name": "Drill_Chuck",
+          "parent": "Drill_Carriage",
+          "role": "",
+          "triangles": 1794,
+          "slots": [
+            "Tool_Steel_Dark",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.17,
+            0.0
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              "continuous"
+            ],
+            "note": "spindle 130 to 520 rpm",
+            "axis_unity": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.17,
+              0.0
+            ]
+          }
+        },
+        {
+          "name": "Drill_Feed_Handles",
+          "parent": "SM_Tool_Drill_Mag_A",
+          "role": "",
+          "triangles": 936,
+          "slots": [
+            "Anodised_Black",
+            "Stainless_Brushed",
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.046,
+            0.3,
+            -0.111
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              0,
+              430
+            ],
+            "note": "capstan: one turn feeds about 113 mm (pinion pitch diameter 36 mm); 430 deg = 135 mm",
+            "axis_unity": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "pivot_unity": [
+              0.046,
+              0.3,
+              -0.111
+            ]
+          }
+        },
+        {
+          "name": "Drill_Battery",
+          "parent": "SM_Tool_Drill_Mag_A",
+          "role": "",
+          "triangles": 516,
+          "slots": [
+            "Plastic_Dark",
+            "Plastic_Mid",
+            "Rubber_Grip",
+            "Plastic_White"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.205,
+            -0.2045
+          ],
+          "motion": {
+            "kind": "translate",
+            "travel_m": [
+              0.0,
+              0.07
+            ],
+            "note": "release button, slide up to remove",
+            "axis_unity": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.205,
+              -0.2045
+            ]
+          }
+        },
+        {
+          "name": "Drill_Chuck_Key",
+          "parent": "SM_Tool_Drill_Mag_A",
+          "role": "13 mm chuck key, stowed in the rubber holder",
+          "triangles": 224,
+          "slots": [
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            -0.048,
+            0.252,
+            -0.145
+          ],
+          "motion": {
+            "kind": "free",
+            "note": "taken to the chuck",
+            "pivot_unity": [
+              -0.048,
+              0.252,
+              -0.145
+            ]
+          }
+        }
+      ],
+      "empties": [
+        {
+          "name": "Grip_R",
+          "parent": "SM_Tool_Drill_Mag_A",
+          "unity_local": [
+            0.054,
+            0.239,
+            -0.0053
+          ],
+          "note": "right hand on the lowest feed knob"
+        },
+        {
+          "name": "Grip_L",
+          "parent": "SM_Tool_Drill_Mag_A",
+          "unity_local": [
+            0.0,
+            0.444,
+            -0.111
+          ],
+          "note": "left hand on the carry handle"
+        },
+        {
+          "name": "Use_Point",
+          "parent": "Drill_Chuck",
+          "unity_local": [
+            0.0,
+            0.0105,
+            0.0
+          ],
+          "note": "bit tip at rest; moves with the carriage"
+        },
+        {
+          "name": "Mount_Point",
+          "parent": "SM_Tool_Drill_Mag_A",
+          "unity_local": [
+            0.0,
+            0.0,
+            -0.1375
+          ],
+          "note": "magnet face centre on the safe door: the face is the base's z = 0 plane, normal Unity -y (Blender -z), the feed axis"
+        }
+      ],
+      "fbx": "Art/Export/Batch08_ToolsGear/SM_Tool_Drill_Mag_A.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "status": "approved in round 2; the review's notes carried in round3_fixes",
+      "round3_fixes": [
+        "'18V 9000N' back on the rating plate, printed as glyph faces (16 segments round a curve)",
+        "carry handle: a round bar, 8 segments per 90 degree bend, smooth shaded",
+        "column housing: a split line up both sides, four screw bosses on the control side",
+        "chuck key holes: three real 6 mm blind holes",
+        "gearbox: the white pointer and the two white speed marks removed (the pointer is a rib of the knob's finish)",
+        "to stay inside 8,000 triangles: no chamfers on the dovetail, the battery rail, the slide plate and gibs, the brush caps and the spindle nose (hidden or under a millimetre)"
+      ],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch08_ToolsGear/SM_Tool_Drill_Mag_A_LOD1.fbx",
+          "triangles": 3962,
+          "ratio_of_lod0": 0.5
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch08_ToolsGear/SM_Tool_Drill_Mag_A_LOD2.fbx",
+          "triangles": 1980,
+          "ratio_of_lod0": 0.25
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 13,
+        "meshes": 8,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "fbx_hierarchy": "nested"
+    },
+    "SM_Tool_Drill_Bits_A": {
+      "role": "Drill bit case: carbide-tipped twist drills 6, 10 and 13 mm (the 8 mm is in the drill's chuck), each size etched on its shank; moulded case with hinge barrels, a snap catch, clip cradles and a moulded size at each",
+      "kind": "hero",
+      "triangles": 7704,
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.172,
+        0.0268,
+        0.0636
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.086,
+          0.0,
+          -0.0316
+        ],
+        "max": [
+          0.086,
+          0.0268,
+          0.032
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Plastic_Dark",
+        "Plastic_Mid",
+        "Plastic_White",
+        "Tool_Steel_Dark",
+        "Stainless_Brushed"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "bit 6 / 10 / 13 mm overall length",
+          "ref_m": [
+            0.093,
+            0.133,
+            0.151
+          ],
+          "source": "DIN 338 jobber series (6.0: 93/57, 10.0: 133/87, 13.0: 151/101)",
+          "measured": [
+            0.093,
+            0.133,
+            0.151
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "parts": [
+        {
+          "name": "Bits_Case_Base",
+          "parent": "SM_Tool_Drill_Bits_A",
+          "role": "moulded polypropylene base: tray, cradle insert with clips and moulded sizes, hinge knuckles, catch keeper",
+          "triangles": 1884,
+          "slots": [
+            "Plastic_Dark",
+            "Plastic_Mid",
+            "Plastic_White"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Bits_Bit_6",
+          "parent": "Bits_Case_Base",
+          "role": "6 mm carbide-tipped twist drill, DIN 338, size etched on the shank",
+          "triangles": 1478,
+          "slots": [
+            "Tool_Steel_Dark",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            -0.077,
+            0.011,
+            -0.019
+          ],
+          "motion": {
+            "kind": "free",
+            "note": "fitted in the chuck",
+            "pivot_unity": [
+              -0.077,
+              0.011,
+              -0.019
+            ]
+          }
+        },
+        {
+          "name": "Bits_Bit_10",
+          "parent": "Bits_Case_Base",
+          "role": "10 mm carbide-tipped twist drill, DIN 338, size etched on the shank",
+          "triangles": 1402,
+          "slots": [
+            "Tool_Steel_Dark",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            -0.077,
+            0.013,
+            0.006
+          ],
+          "motion": {
+            "kind": "free",
+            "note": "fitted in the chuck",
+            "pivot_unity": [
+              -0.077,
+              0.013,
+              0.006
+            ]
+          }
+        },
+        {
+          "name": "Bits_Bit_13",
+          "parent": "Bits_Case_Base",
+          "role": "13 mm carbide-tipped twist drill, DIN 338, size etched on the shank",
+          "triangles": 1344,
+          "slots": [
+            "Tool_Steel_Dark",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            -0.077,
+            0.0145,
+            0.02
+          ],
+          "motion": {
+            "kind": "free",
+            "note": "fitted in the chuck",
+            "pivot_unity": [
+              -0.077,
+              0.0145,
+              0.02
+            ]
+          }
+        },
+        {
+          "name": "Bits_Case_Lid",
+          "parent": "Bits_Case_Base",
+          "role": "",
+          "triangles": 1596,
+          "slots": [
+            "Plastic_Dark",
+            "Plastic_Mid",
+            "Plastic_White"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.014,
+            0.029
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              0,
+              180
+            ],
+            "note": "0 closed (as exported), 180 open flat; the review views show it at 110",
+            "axis_unity": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.014,
+              0.029
+            ]
+          }
+        }
+      ],
+      "empties": [
+        {
+          "name": "Grip_R",
+          "parent": "SM_Tool_Drill_Bits_A",
+          "unity_local": [
+            0.0,
+            0.006,
+            0.0
+          ],
+          "note": "case in the hand"
+        },
+        {
+          "name": "Use_Point",
+          "parent": "SM_Tool_Drill_Bits_A",
+          "unity_local": [
+            0.0,
+            0.014,
+            0.0
+          ],
+          "note": "cradles"
+        }
+      ],
+      "fbx": "Art/Export/Batch08_ToolsGear/SM_Tool_Drill_Bits_A.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "status": "approved in round 2; the review's notes carried in round3_fixes",
+      "round3_fixes": [
+        "'CARBIDE TIPPED 6-13' back on the lid label, printed as glyph faces",
+        "shank sizes etched 2.5 mm high, with their decimal point"
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 8,
+        "meshes": 5,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "fbx_hierarchy": "nested"
+    },
+    "SM_Tool_GlassCutter_A": {
+      "role": "Glass cutter: compass circle cutter: 60 mm suction cup with a cam lever that sets the vacuum (the cup holds and lifts the disc), pivot boss, graduated rod engraved every 5 mm with radius figures every 50, a head with a six-wheel indexing turret and a rubber mushroom push knob; the cut disc stays on the cup. GDD 8: 1 slot, glazing 8 s, 2 m noise, leaves a hole (code: glazing locks; L1 the basement window)",
+      "kind": "hero",
+      "triangles": 6538,
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.061,
+        0.0722,
+        0.2405
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.0305,
+          0.0,
+          -0.0305
+        ],
+        "max": [
+          0.0305,
+          0.0722,
+          0.21
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Rubber_Smooth",
+        "Anodised_Black",
+        "Stainless_Brushed",
+        "Rubber_Grip",
+        "Plastic_Dark",
+        "Tool_Steel_Dark",
+        "Glass_Laminated"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "cutting diameter range",
+          "ref_m": [
+            0.065,
+            0.3
+          ],
+          "source": "Silverline 101228 circle cutter data: 65 to 300 mm, glass 2 to 8 mm, six-wheel carbide turret, graduated steel rod, 0.11 kg; no brand on the model",
+          "measured": [
+            0.065,
+            0.3
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "hole cut here (for a hand to the window handle)",
+          "ref_m": 0.18,
+          "source": "decision: 180 mm, inside the range",
+          "measured": 0.1796,
+          "deviation_pct": [
+            -0.22
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "suction cup diameter, rod length",
+          "ref_m": null,
+          "source": "estimate 60 mm cup, 220 mm rod: not on the data sheet",
+          "estimate": true,
+          "measured": null
+        }
+      ],
+      "parts": [
+        {
+          "name": "Cutter_Cup",
+          "parent": "SM_Tool_GlassCutter_A",
+          "role": "60 mm rubber suction cup with its aluminium boss and pivot pin",
+          "triangles": 752,
+          "slots": [
+            "Rubber_Smooth",
+            "Anodised_Black",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Cutter_Cup_Lever",
+          "parent": "Cutter_Cup",
+          "role": "",
+          "triangles": 204,
+          "slots": [
+            "Stainless_Brushed",
+            "Anodised_Black",
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0222,
+            -0.0118
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              0,
+              95
+            ],
+            "note": "vacuum cam: 0 flat along the boss = cup holding (as exported), 95 up = released",
+            "axis_unity": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.0222,
+              -0.0118
+            ]
+          }
+        },
+        {
+          "name": "Cutter_Arm",
+          "parent": "SM_Tool_GlassCutter_A",
+          "role": "",
+          "triangles": 1746,
+          "slots": [
+            "Anodised_Black",
+            "Stainless_Brushed",
+            "Plastic_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              0,
+              360
+            ],
+            "note": "the arm swings round the pin; one full turn scores the circle",
+            "axis_unity": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "name": "Cutter_Head",
+          "parent": "Cutter_Arm",
+          "role": "",
+          "triangles": 1452,
+          "slots": [
+            "Anodised_Black",
+            "Stainless_Brushed",
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.09
+          ],
+          "motion": {
+            "kind": "translate",
+            "travel_m": [
+              0.0325,
+              0.15
+            ],
+            "note": "cutting radius set on the rod scale and clamped (exported at 90 mm: a 180 mm hole)",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.0,
+              0.09
+            ]
+          }
+        },
+        {
+          "name": "Cutter_Turret",
+          "parent": "Cutter_Head",
+          "role": "",
+          "triangles": 1616,
+          "slots": [
+            "Anodised_Black",
+            "Stainless_Brushed",
+            "Tool_Steel_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0099,
+            0.09
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              0,
+              60,
+              120,
+              180,
+              240,
+              300
+            ],
+            "note": "index a fresh wheel down in 60 degree steps; the working wheel is the lowest",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.0099,
+              0.09
+            ]
+          }
+        },
+        {
+          "name": "Cutter_Disc",
+          "parent": "SM_Tool_GlassCutter_A",
+          "role": "",
+          "triangles": 768,
+          "slots": [
+            "Glass_Laminated"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": true,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motion": {
+            "kind": "visibility",
+            "note": "hidden until the cut completes; then it lifts out on the cup (the cup and disc move together, the pane gets the hole)",
+            "pivot_unity": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      ],
+      "empties": [
+        {
+          "name": "Grip_R",
+          "parent": "Cutter_Head",
+          "unity_local": [
+            0.0,
+            0.068,
+            0.09
+          ],
+          "note": "right hand on the mushroom knob: press down and swing the arm"
+        },
+        {
+          "name": "Grip_L",
+          "parent": "SM_Tool_GlassCutter_A",
+          "unity_local": [
+            0.0,
+            0.022,
+            0.0
+          ],
+          "note": "left hand holds the cup boss on the glass, thumb on the cam lever"
+        },
+        {
+          "name": "Use_Point",
+          "parent": "Cutter_Head",
+          "unity_local": [
+            0.0,
+            0.0,
+            0.09
+          ],
+          "note": "the lowest turret wheel on the glass"
+        },
+        {
+          "name": "Pivot",
+          "parent": "SM_Tool_GlassCutter_A",
+          "unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "note": "cup centre on the glass: the circle's centre"
+        }
+      ],
+      "fbx": "Art/Export/Batch08_ToolsGear/SM_Tool_GlassCutter_A.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "status": "small fixes of the round 2 review done (round3_fixes); no reviewer round, shown to Jayme",
+      "round3_fixes": [
+        "suction cup: smooth rubber on its own slot Rubber_Smooth, no stipple, a fifth of the dust mask",
+        "knob: 28 segments round, 12 profile rings, 25 mm across",
+        "_cut_34 re-shot with the disc 1 mm off the studio floor (review only)"
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 11,
+        "meshes": 6,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "fbx_hierarchy": "nested"
+    },
+    "SM_Tool_KeyCard_L1": {
+      "role": "Key card level 1: white PVC proximity card with a green band and a big 1, slot-punched, on a staff lanyard with a swivel J-hook. L1: the spare card on the staff room counter (JewellerBuilder 'Key Card L1')",
+      "kind": "hero",
+      "triangles": 3246,
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.2235,
+        0.0099,
+        0.4164
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.1127,
+          -0.0039,
+          -0.027
+        ],
+        "max": [
+          0.1108,
+          0.006,
+          0.3894
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Card_PVC",
+        "Card_Print_Green",
+        "Plastic_Dark",
+        "Nylon_Webbing",
+        "Plastic_Mid",
+        "Tool_Steel_Dark",
+        "Stainless_Brushed"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "card W x H x T",
+          "ref_m": [
+            0.0856,
+            0.05398,
+            0.00076
+          ],
+          "source": "ISO/IEC 7810 ID-1: 85.60 x 53.98 x 0.76 mm, corner radius 3.18 mm",
+          "measured": [
+            0.0856,
+            0.05398,
+            0.00076
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "parts": [
+        {
+          "name": "CardL1_Card",
+          "parent": "SM_Tool_KeyCard_L1",
+          "role": "ISO ID-1 card, level 1, slot punch",
+          "triangles": 2006,
+          "slots": [
+            "Card_PVC",
+            "Card_Print_Green",
+            "Plastic_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "CardL1_Lanyard",
+          "parent": "SM_Tool_KeyCard_L1",
+          "role": "20 mm woven polyester lanyard laid in a loose loop, breakaway safety clip at the neck",
+          "triangles": 940,
+          "slots": [
+            "Nylon_Webbing",
+            "Plastic_Dark",
+            "Plastic_Mid"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motion": {
+            "kind": "cloth",
+            "note": "flat-laid rest shape; drape with cloth or bones in Unity",
+            "pivot_unity": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "name": "CardL1_Hook",
+          "parent": "SM_Tool_KeyCard_L1",
+          "role": "nickel swivel J-hook with crimp ferrule",
+          "triangles": 300,
+          "slots": [
+            "Tool_Steel_Dark",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motion": {
+            "kind": "free",
+            "note": "swivel: free rotation about the hook axis",
+            "pivot_unity": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      ],
+      "empties": [
+        {
+          "name": "Grip_R",
+          "parent": "SM_Tool_KeyCard_L1",
+          "unity_local": [
+            0.012,
+            0.0,
+            -0.012
+          ],
+          "note": "card held between thumb and fingers, face out"
+        },
+        {
+          "name": "Use_Point",
+          "parent": "SM_Tool_KeyCard_L1",
+          "unity_local": [
+            0.0,
+            -0.0004,
+            0.0
+          ],
+          "note": "card centre, presented to the reader target"
+        }
+      ],
+      "fbx": "Art/Export/Batch08_ToolsGear/SM_Tool_KeyCard_L1.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "status": "approved in round 2; the review's note carried in round3_fixes (review material only)",
+      "round3_fixes": [
+        "wear blotches at half contrast: Card_PVC takes the new 'card' wear profile (review material; the mesh and its FBX are unchanged). The level 2 card's face uses the same class"
+      ],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch08_ToolsGear/SM_Tool_KeyCard_L1_LOD1.fbx",
+          "triangles": 1622,
+          "ratio_of_lod0": 0.5
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch08_ToolsGear/SM_Tool_KeyCard_L1_LOD2.fbx",
+          "triangles": 810,
+          "ratio_of_lod0": 0.25
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 6,
+        "meshes": 3,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "fbx_hierarchy": "nested"
+    },
+    "SM_Tool_KeyCard_L2": {
+      "role": "Key card level 2: the night guard's card, PVC card with a red band and a big 2 in a rigid holder, on a retractable reel clipped to his belt (Pickpocket; IntelSubject 'level 2, on a belt')",
+      "kind": "hero",
+      "triangles": 3404,
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.09,
+        0.0146,
+        0.1467
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.045,
+          -0.009,
+          -0.1295
+        ],
+        "max": [
+          0.045,
+          0.0056,
+          0.0172
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Plastic_Dark",
+        "Plastic_Mid",
+        "Stainless_Brushed",
+        "Nylon_Webbing",
+        "Tool_Steel_Dark",
+        "Rubber_Grip",
+        "Card_PVC",
+        "Card_Print_Red"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "card W x H x T",
+          "ref_m": [
+            0.0856,
+            0.05398,
+            0.00076
+          ],
+          "source": "ISO/IEC 7810 ID-1",
+          "measured": [
+            0.0856,
+            0.05398,
+            0.00076
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "badge reel housing diameter",
+          "ref_m": null,
+          "source": "estimate 32 mm: the common retractable badge reel",
+          "estimate": true,
+          "measured": 0.032
+        }
+      ],
+      "parts": [
+        {
+          "name": "CardL2_Reel",
+          "parent": "SM_Tool_KeyCard_L2",
+          "role": "retractable badge reel: 32 mm housing, spring-steel belt clip, rivet",
+          "triangles": 696,
+          "slots": [
+            "Plastic_Dark",
+            "Plastic_Mid",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "CardL2_Cord",
+          "parent": "CardL2_Reel",
+          "role": "",
+          "triangles": 20,
+          "slots": [
+            "Nylon_Webbing"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            -0.019
+          ],
+          "motion": {
+            "kind": "scale",
+            "travel_m": [
+              0.02,
+              0.6
+            ],
+            "note": "nylon cord paid out from the reel; scale along -y with the holder's travel",
+            "axis_unity": [
+              0.0,
+              0.0,
+              -1.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.0,
+              -0.019
+            ]
+          }
+        },
+        {
+          "name": "CardL2_CardHolder",
+          "parent": "CardL2_Reel",
+          "role": "",
+          "triangles": 684,
+          "slots": [
+            "Tool_Steel_Dark",
+            "Nylon_Webbing",
+            "Stainless_Brushed",
+            "Plastic_Dark",
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            -0.039
+          ],
+          "motion": {
+            "kind": "translate",
+            "travel_m": [
+              0.0,
+              0.58
+            ],
+            "note": "holder pulled from the reel to a reader",
+            "axis_unity": [
+              0.0,
+              0.0,
+              -1.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.0,
+              -0.039
+            ]
+          }
+        },
+        {
+          "name": "CardL2_Card",
+          "parent": "CardL2_CardHolder",
+          "role": "ISO ID-1 card, level 2",
+          "triangles": 2004,
+          "slots": [
+            "Card_PVC",
+            "Card_Print_Red",
+            "Plastic_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            -0.1003
+          ]
+        }
+      ],
+      "empties": [
+        {
+          "name": "Grip_R",
+          "parent": "CardL2_CardHolder",
+          "unity_local": [
+            0.014,
+            0.0,
+            -0.1162
+          ],
+          "note": "holder pinched at its lower corner"
+        },
+        {
+          "name": "Use_Point",
+          "parent": "CardL2_CardHolder",
+          "unity_local": [
+            0.0,
+            -0.0011,
+            -0.1003
+          ],
+          "note": "card centre, to the reader target"
+        },
+        {
+          "name": "Belt_Clip",
+          "parent": "SM_Tool_KeyCard_L2",
+          "unity_local": [
+            0.0,
+            -0.008,
+            0.0
+          ],
+          "note": "where the clip grips the belt"
+        }
+      ],
+      "fbx": "Art/Export/Batch08_ToolsGear/SM_Tool_KeyCard_L2.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "status": "approved in round 2",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 8,
+        "meshes": 4,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "fbx_hierarchy": "nested"
+    },
+    "SM_Gear_Bag_Folded": {
+      "role": "Loot bag, folded: 95 L duffel holdall in coated 1000D nylon with an 840D ballistic base and a lighter lining; top coil zip with a double slider; two 38 mm webbing handles sewn to a webbing harness round the bag, grip wrap; shoulder strap clipped to D-rings on the end panels. Encumbrance: one bag (speed x 0.88, stride + 1.5 m) holds the whole L1 take (GDD 8, 13.13 #17)",
+      "kind": "hero",
+      "triangles": 2996,
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.2836,
+        0.1124,
+        0.391
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.1418,
+          -0.0039,
+          -0.18
+        ],
+        "max": [
+          0.1418,
+          0.1085,
+          0.211
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Fabric_Nylon",
+        "Fabric_Ballistic",
+        "Nylon_Webbing",
+        "Plastic_Dark",
+        "Tool_Steel_Dark",
+        "Rubber_Grip",
+        "Fabric_Lining",
+        "Stainless_Brushed"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "length x width x height (full)",
+          "ref_m": [
+            0.711,
+            0.406,
+            0.406
+          ],
+          "source": "The North Face Base Camp Duffel L page: 40.64 x 71.12 x 40.64 cm, 95 L, 1000D body, 840D ballistic base; no brand on the model",
+          "estimate": false,
+          "measured": null
+        },
+        {
+          "what": "volume against the whole L1 take",
+          "ref_m": 0.0795,
+          "source": "GDD 13.13 #17: the full take of 55,000 is one bag. Builder loot boxes: 3 trays, gold bar case, 2 watch boxes, cash box = 79.5 L (requirement: bag volume >= take)",
+          "check": "min",
+          "measured": null
+        }
+      ],
+      "parts": [
+        {
+          "name": "BagFolded_Body",
+          "parent": "SM_Gear_Bag_Folded",
+          "role": "bag folded in thirds into a 360 x 275 x 94 mm pack, strapped",
+          "triangles": 2996,
+          "slots": [
+            "Fabric_Nylon",
+            "Fabric_Ballistic",
+            "Nylon_Webbing",
+            "Plastic_Dark",
+            "Tool_Steel_Dark",
+            "Rubber_Grip",
+            "Fabric_Lining",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "empties": [
+        {
+          "name": "Grip_R",
+          "parent": "SM_Gear_Bag_Folded",
+          "unity_local": [
+            -0.058,
+            0.104,
+            -0.035
+          ],
+          "note": "the pack carried by its handles"
+        },
+        {
+          "name": "Use_Point",
+          "parent": "SM_Gear_Bag_Folded",
+          "unity_local": [
+            0.0,
+            0.094,
+            0.0
+          ],
+          "note": "none: unfold to use"
+        }
+      ],
+      "fbx": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Folded.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "status": "in-repo placeholder, rebuild as its own batch",
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Folded_LOD1.fbx",
+          "triangles": 1498,
+          "ratio_of_lod0": 0.5
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Folded_LOD2.fbx",
+          "triangles": 748,
+          "ratio_of_lod0": 0.25
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 4,
+        "meshes": 1,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "fbx_hierarchy": "nested"
+    },
+    "SM_Gear_Bag_Open": {
+      "role": "Loot bag, open: 95 L duffel holdall in coated 1000D nylon with an 840D ballistic base and a lighter lining; top coil zip with a double slider; two 38 mm webbing handles sewn to a webbing harness round the bag, grip wrap; shoulder strap clipped to D-rings on the end panels. Encumbrance: one bag (speed x 0.88, stride + 1.5 m) holds the whole L1 take (GDD 8, 13.13 #17)",
+      "kind": "hero",
+      "triangles": 6844,
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.6416,
+        0.3354,
+        0.9771
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.2668,
+          -0.0056,
+          -0.4885
+        ],
+        "max": [
+          0.3747,
+          0.3298,
+          0.4885
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Fabric_Nylon",
+        "Fabric_Lining",
+        "Fabric_Ballistic",
+        "Nylon_Webbing",
+        "Stainless_Brushed",
+        "Tool_Steel_Dark",
+        "Plastic_Dark",
+        "Rubber_Grip"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "length x width x height (full)",
+          "ref_m": [
+            0.711,
+            0.406,
+            0.406
+          ],
+          "source": "The North Face Base Camp Duffel L page: 40.64 x 71.12 x 40.64 cm, 95 L, 1000D body, 840D ballistic base; no brand on the model",
+          "estimate": false,
+          "measured": [
+            0.711,
+            0.4116,
+            0.4023
+          ],
+          "deviation_pct": [
+            0.0,
+            1.38,
+            -0.91
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "volume against the whole L1 take",
+          "ref_m": 0.0795,
+          "source": "GDD 13.13 #17: the full take of 55,000 is one bag. Builder loot boxes: 3 trays, gold bar case, 2 watch boxes, cash box = 79.5 L (requirement: bag volume >= take)",
+          "check": "min",
+          "measured": 0.0907,
+          "deviation_pct": [
+            14.09
+          ],
+          "requirement_met": true
+        }
+      ],
+      "parts": [
+        {
+          "name": "BagOpen_Body",
+          "parent": "SM_Gear_Bag_Open",
+          "role": "tub: sides, ballistic base and end panels; 2 mm coated nylon, lighter lining",
+          "triangles": 4940,
+          "slots": [
+            "Fabric_Nylon",
+            "Fabric_Lining",
+            "Fabric_Ballistic",
+            "Nylon_Webbing",
+            "Stainless_Brushed",
+            "Tool_Steel_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "BagOpen_Flap_Right",
+          "parent": "SM_Gear_Bag_Open",
+          "role": "",
+          "triangles": 816,
+          "slots": [
+            "Fabric_Nylon",
+            "Fabric_Lining",
+            "Nylon_Webbing",
+            "Plastic_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.1477,
+            0.3014,
+            0.0
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              0,
+              212
+            ],
+            "note": "mouth: 0 closed at the zip (full), 212 folded out down the side (open)",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity": [
+              0.1477,
+              0.3014,
+              0.0
+            ]
+          }
+        },
+        {
+          "name": "BagOpen_Flap_Left",
+          "parent": "SM_Gear_Bag_Open",
+          "role": "",
+          "triangles": 816,
+          "slots": [
+            "Fabric_Nylon",
+            "Fabric_Lining",
+            "Nylon_Webbing",
+            "Plastic_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            -0.15,
+            0.3033,
+            0.0
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              0,
+              212
+            ],
+            "note": "mouth: 0 closed at the zip (full), 212 folded out down the side (open)",
+            "axis_unity": [
+              0.0,
+              0.0,
+              -1.0
+            ],
+            "pivot_unity": [
+              -0.15,
+              0.3033,
+              0.0
+            ]
+          }
+        },
+        {
+          "name": "BagOpen_Zip_Slider_1",
+          "parent": "SM_Gear_Bag_Open",
+          "role": "",
+          "triangles": 136,
+          "slots": [
+            "Tool_Steel_Dark",
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.2588,
+            0.1975,
+            -0.3071
+          ],
+          "motion": {
+            "kind": "path",
+            "travel_m": [
+              0.0,
+              0.62
+            ],
+            "note": "double slider along the zip: together at the middle = closed (full); at the ends = open",
+            "pivot_unity": [
+              0.2588,
+              0.1975,
+              -0.3071
+            ]
+          }
+        },
+        {
+          "name": "BagOpen_Zip_Slider_2",
+          "parent": "SM_Gear_Bag_Open",
+          "role": "",
+          "triangles": 136,
+          "slots": [
+            "Tool_Steel_Dark",
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.2588,
+            0.1975,
+            0.3071
+          ],
+          "motion": {
+            "kind": "path",
+            "travel_m": [
+              0.0,
+              0.62
+            ],
+            "note": "double slider along the zip: together at the middle = closed (full); at the ends = open",
+            "pivot_unity": [
+              0.2588,
+              0.1975,
+              0.3071
+            ]
+          }
+        }
+      ],
+      "empties": [
+        {
+          "name": "Strap_Ring_Back",
+          "parent": "SM_Gear_Bag_Open",
+          "unity_local": [
+            0.0,
+            0.2321,
+            -0.3803
+          ],
+          "note": "D-ring: the strap's snap hook clips here"
+        },
+        {
+          "name": "Strap_Ring_Front",
+          "parent": "SM_Gear_Bag_Open",
+          "unity_local": [
+            0.0,
+            0.2321,
+            0.3803
+          ],
+          "note": "D-ring: the strap's snap hook clips here"
+        },
+        {
+          "name": "Grip_R",
+          "parent": "SM_Gear_Bag_Open",
+          "unity_local": [
+            0.1638,
+            0.0401,
+            0.0
+          ],
+          "note": "the two handles held together at the grip wrap"
+        },
+        {
+          "name": "Use_Point",
+          "parent": "SM_Gear_Bag_Open",
+          "unity_local": [
+            0.0,
+            0.337,
+            0.0
+          ],
+          "note": "mouth centre: where loot goes in"
+        }
+      ],
+      "fbx": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Open.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "status": "in-repo placeholder, rebuild as its own batch",
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Open_LOD1.fbx",
+          "triangles": 3422,
+          "ratio_of_lod0": 0.5
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Open_LOD2.fbx",
+          "triangles": 1710,
+          "ratio_of_lod0": 0.25
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 10,
+        "meshes": 5,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "fbx_hierarchy": "nested"
+    },
+    "SM_Gear_Bag_Full": {
+      "role": "Loot bag, full: 95 L duffel holdall in coated 1000D nylon with an 840D ballistic base and a lighter lining; top coil zip with a double slider; two 38 mm webbing handles sewn to a webbing harness round the bag, grip wrap; shoulder strap clipped to D-rings on the end panels. Encumbrance: one bag (speed x 0.88, stride + 1.5 m) holds the whole L1 take (GDD 8, 13.13 #17)",
+      "kind": "hero",
+      "triangles": 7060,
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.4166,
+        0.4535,
+        0.7835
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.2063,
+          -0.0055,
+          -0.3829
+        ],
+        "max": [
+          0.2104,
+          0.448,
+          0.4006
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Fabric_Nylon",
+        "Fabric_Lining",
+        "Fabric_Ballistic",
+        "Nylon_Webbing",
+        "Stainless_Brushed",
+        "Tool_Steel_Dark",
+        "Plastic_Dark",
+        "Rubber_Grip"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "length x width x height (full)",
+          "ref_m": [
+            0.711,
+            0.406,
+            0.406
+          ],
+          "source": "The North Face Base Camp Duffel L page: 40.64 x 71.12 x 40.64 cm, 95 L, 1000D body, 840D ballistic base; no brand on the model",
+          "estimate": false,
+          "measured": [
+            0.711,
+            0.4116,
+            0.4023
+          ],
+          "deviation_pct": [
+            0.0,
+            1.38,
+            -0.91
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "volume against the whole L1 take",
+          "ref_m": 0.0795,
+          "source": "GDD 13.13 #17: the full take of 55,000 is one bag. Builder loot boxes: 3 trays, gold bar case, 2 watch boxes, cash box = 79.5 L (requirement: bag volume >= take)",
+          "check": "min",
+          "measured": 0.0907,
+          "deviation_pct": [
+            14.09
+          ],
+          "requirement_met": true
+        }
+      ],
+      "parts": [
+        {
+          "name": "BagFull_Body",
+          "parent": "SM_Gear_Bag_Full",
+          "role": "tub: sides, ballistic base and end panels; 2 mm coated nylon, lighter lining",
+          "triangles": 4628,
+          "slots": [
+            "Fabric_Nylon",
+            "Fabric_Lining",
+            "Fabric_Ballistic",
+            "Nylon_Webbing",
+            "Stainless_Brushed",
+            "Tool_Steel_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "BagFull_Flap_Right",
+          "parent": "SM_Gear_Bag_Full",
+          "role": "",
+          "triangles": 1080,
+          "slots": [
+            "Fabric_Nylon",
+            "Fabric_Lining",
+            "Nylon_Webbing",
+            "Plastic_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.1635,
+            0.35,
+            0.0
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              0,
+              212
+            ],
+            "note": "mouth: 0 closed at the zip (full), 212 folded out down the side (open)",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity": [
+              0.1635,
+              0.35,
+              0.0
+            ]
+          }
+        },
+        {
+          "name": "BagFull_Flap_Left",
+          "parent": "SM_Gear_Bag_Full",
+          "role": "",
+          "triangles": 1080,
+          "slots": [
+            "Fabric_Nylon",
+            "Fabric_Lining",
+            "Nylon_Webbing",
+            "Plastic_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            -0.1628,
+            0.3494,
+            0.0
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              0,
+              212
+            ],
+            "note": "mouth: 0 closed at the zip (full), 212 folded out down the side (open)",
+            "axis_unity": [
+              0.0,
+              0.0,
+              -1.0
+            ],
+            "pivot_unity": [
+              -0.1628,
+              0.3494,
+              0.0
+            ]
+          }
+        },
+        {
+          "name": "BagFull_Zip_Slider_1",
+          "parent": "SM_Gear_Bag_Full",
+          "role": "",
+          "triangles": 136,
+          "slots": [
+            "Tool_Steel_Dark",
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.3937,
+            -0.022
+          ],
+          "motion": {
+            "kind": "path",
+            "travel_m": [
+              0.0,
+              0.62
+            ],
+            "note": "double slider along the zip: together at the middle = closed (full); at the ends = open",
+            "pivot_unity": [
+              0.0,
+              0.3937,
+              -0.022
+            ]
+          }
+        },
+        {
+          "name": "BagFull_Zip_Slider_2",
+          "parent": "SM_Gear_Bag_Full",
+          "role": "",
+          "triangles": 136,
+          "slots": [
+            "Tool_Steel_Dark",
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.3953,
+            0.022
+          ],
+          "motion": {
+            "kind": "path",
+            "travel_m": [
+              0.0,
+              0.62
+            ],
+            "note": "double slider along the zip: together at the middle = closed (full); at the ends = open",
+            "pivot_unity": [
+              0.0,
+              0.3953,
+              0.022
+            ]
+          }
+        }
+      ],
+      "empties": [
+        {
+          "name": "Strap_Ring_Back",
+          "parent": "SM_Gear_Bag_Full",
+          "unity_local": [
+            0.0,
+            0.26,
+            -0.3803
+          ],
+          "note": "D-ring: the strap's snap hook clips here"
+        },
+        {
+          "name": "Strap_Ring_Front",
+          "parent": "SM_Gear_Bag_Full",
+          "unity_local": [
+            0.0,
+            0.26,
+            0.3803
+          ],
+          "note": "D-ring: the strap's snap hook clips here"
+        },
+        {
+          "name": "Grip_R",
+          "parent": "SM_Gear_Bag_Full",
+          "unity_local": [
+            0.0,
+            0.44,
+            0.0
+          ],
+          "note": "the two handles held together at the grip wrap"
+        },
+        {
+          "name": "Use_Point",
+          "parent": "SM_Gear_Bag_Full",
+          "unity_local": [
+            0.0,
+            0.39,
+            0.0
+          ],
+          "note": "mouth centre: where loot goes in"
+        }
+      ],
+      "fbx": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Full.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "status": "in-repo placeholder, rebuild as its own batch",
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Full_LOD1.fbx",
+          "triangles": 3530,
+          "ratio_of_lod0": 0.5
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Full_LOD2.fbx",
+          "triangles": 1764,
+          "ratio_of_lod0": 0.25
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 10,
+        "meshes": 5,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "fbx_hierarchy": "nested"
+    },
+    "SM_Gear_Torch_A": {
+      "role": "Torch: compact single-cell (18650) LED torch, hard-anodised A6061 body, knurled tube, tail switch, side mode button, pocket clip. Not in GDD 8 or ToolCatalog (GDD 12 open question 2): built as listed in ART_PIPELINE batch 8",
+      "kind": "hero",
+      "triangles": 7228,
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.0254,
+        0.0279,
+        0.1342
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.0127,
+          -0.0127,
+          -0.0002
+        ],
+        "max": [
+          0.0127,
+          0.0152,
+          0.134
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Anodised_Black",
+        "Stainless_Brushed",
+        "Glass_Laminated",
+        "Plastic_White",
+        "Emissive",
+        "Tool_Steel_Dark",
+        "Rubber_Grip"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "length",
+          "ref_m": 0.134,
+          "source": "Fenix PD35 V3.0 maker data (fenixlighting.com): 134 mm; no brand on the model",
+          "measured": 0.1342,
+          "deviation_pct": [
+            0.15
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "head diameter",
+          "ref_m": 0.0254,
+          "source": "same: 25.4 mm",
+          "measured": 0.0254,
+          "deviation_pct": [
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "body tube diameter",
+          "ref_m": 0.0228,
+          "source": "same: 22.8 mm",
+          "measured": 0.0228,
+          "deviation_pct": [
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "parts": [
+        {
+          "name": "Torch_Body",
+          "parent": "SM_Gear_Torch_A",
+          "role": "tail cap, knurled tube, finned head, stainless bezel, lens, reflector, LED",
+          "triangles": 6940,
+          "slots": [
+            "Anodised_Black",
+            "Stainless_Brushed",
+            "Glass_Laminated",
+            "Plastic_White",
+            "Emissive",
+            "Tool_Steel_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Torch_Button_Mode",
+          "parent": "SM_Gear_Torch_A",
+          "role": "",
+          "triangles": 96,
+          "slots": [
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0122,
+            0.12
+          ],
+          "motion": {
+            "kind": "translate",
+            "travel_m": [
+              0.0,
+              0.0006
+            ],
+            "note": "mode button press",
+            "axis_unity": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.0122,
+              0.12
+            ]
+          }
+        },
+        {
+          "name": "Torch_Button_Tail",
+          "parent": "SM_Gear_Torch_A",
+          "role": "",
+          "triangles": 192,
+          "slots": [
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0016
+          ],
+          "motion": {
+            "kind": "translate",
+            "travel_m": [
+              0.0,
+              0.0015
+            ],
+            "note": "tail switch press (on, off)",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.0,
+              0.0016
+            ]
+          }
+        }
+      ],
+      "empties": [
+        {
+          "name": "Grip_R",
+          "parent": "SM_Gear_Torch_A",
+          "unity_local": [
+            0.0,
+            0.0,
+            0.06
+          ],
+          "note": "fist round the knurled tube, thumb on the tail switch"
+        },
+        {
+          "name": "Use_Point",
+          "parent": "SM_Gear_Torch_A",
+          "unity_local": [
+            0.0,
+            0.0,
+            0.134
+          ],
+          "note": "lens centre: the spot light's origin, beam along the torch's length axis, Unity +z (Blender tool +y)"
+        }
+      ],
+      "fbx": "Art/Export/Batch08_ToolsGear/SM_Gear_Torch_A.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "status": "approved in round 1",
+      "round3_fixes": [
+        "none to the model; its two buttons are Rubber_Grip and take the finer stipple (review material)"
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 6,
+        "meshes": 3,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "fbx_hierarchy": "nested"
+    }
+  },
+  "views": {
+    "SM_Tool_LockPick_Set": {
+      "three_quarter_closed": {
+        "file": "SM_Tool_LockPick_Set_closed_34.png",
+        "framing": {
+          "x": [
+            0.216,
+            0.772
+          ],
+          "y": [
+            0.21,
+            0.716
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4276,
+          "mean_luminance": 0.4722,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 4.0
+        }
+      },
+      "three_quarter_open": {
+        "file": "SM_Tool_LockPick_Set_open_34.png",
+        "framing": {
+          "x": [
+            0.195,
+            0.781
+          ],
+          "y": [
+            0.174,
+            0.678
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4226,
+          "mean_luminance": 0.4724,
+          "clipped": 0.0,
+          "crushed": 0.0005,
+          "seconds": 1.5
+        }
+      },
+      "detail": {
+        "file": "SM_Tool_LockPick_Set_detail.png",
+        "point": "Use_Point_HookShort",
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.3069,
+          "mean_luminance": 0.374,
+          "clipped": 0.0,
+          "crushed": 0.0002,
+          "seconds": 1.8
+        }
+      }
+    },
+    "SM_Tool_Crowbar_A": {
+      "three_quarter": {
+        "file": "SM_Tool_Crowbar_A_34.png",
+        "framing": {
+          "x": [
+            0.245,
+            0.812
+          ],
+          "y": [
+            0.278,
+            0.657
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4942,
+          "mean_luminance": 0.5097,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "detail": {
+        "file": "SM_Tool_Crowbar_A_detail.png",
+        "point": "Use_Point",
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4239,
+          "mean_luminance": 0.4645,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "detail_claw": {
+        "file": "SM_Tool_Crowbar_A_detail_claw.png",
+        "point": "Use_Point_Claw",
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4157,
+          "mean_luminance": 0.4619,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "profile": {
+        "file": "SM_Tool_Crowbar_A_profile.png",
+        "point": "tool point [0.0, 0.4983, -0.0053]",
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4279,
+          "mean_luminance": 0.4548,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "profile_claw": {
+        "file": "SM_Tool_Crowbar_A_profile_claw.png",
+        "point": "tool point [0.0, -0.005, 0.05]",
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.3884,
+          "mean_luminance": 0.4274,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.9
+        }
+      }
+    },
+    "SM_Tool_Drill_Mag_A": {
+      "three_quarter": {
+        "file": "SM_Tool_Drill_Mag_A_34.png",
+        "framing": {
+          "x": [
+            0.388,
+            0.58
+          ],
+          "y": [
+            -0.004,
+            0.976
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.4061,
+          "mean_luminance": 0.4504,
+          "clipped": 0.0,
+          "crushed": 0.0002,
+          "seconds": 2.7
+        }
+      },
+      "detail_plate": {
+        "file": "SM_Tool_Drill_Mag_A_detail_plate.png",
+        "point": "tool point [0.0356, -0.1175, 0.027]",
+        "distance_m": 0.22,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.1212,
+          "mean_luminance": 0.1885,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.5
+        }
+      },
+      "detail_housing": {
+        "file": "SM_Tool_Drill_Mag_A_detail_housing.png",
+        "point": "tool point [-0.046, -0.111, 0.23]",
+        "distance_m": 0.62,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.2244,
+          "mean_luminance": 0.3436,
+          "clipped": 0.0,
+          "crushed": 0.0012,
+          "seconds": 1.5
+        }
+      },
+      "detail_handle": {
+        "file": "SM_Tool_Drill_Mag_A_detail_handle.png",
+        "point": "tool point [0.0, -0.111, 0.425]",
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.2731,
+          "mean_luminance": 0.372,
+          "clipped": 0.0,
+          "crushed": 0.0005,
+          "seconds": 1.5
+        }
+      },
+      "detail_chuck": {
+        "file": "SM_Tool_Drill_Mag_A_detail_chuck.png",
+        "point": "Use_Point",
+        "distance_m": 0.2,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.1059,
+          "mean_luminance": 0.1822,
+          "clipped": 0.0,
+          "crushed": 0.0059,
+          "seconds": 1.6
+        }
+      },
+      "detail_controls": {
+        "file": "SM_Tool_Drill_Mag_A_detail_controls.png",
+        "point": "Grip_R",
+        "distance_m": 0.45,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.2218,
+          "mean_luminance": 0.3211,
+          "clipped": 0.0,
+          "crushed": 0.0019,
+          "seconds": 1.8
+        }
+      }
+    },
+    "SM_Tool_Drill_Bits_A": {
+      "three_quarter": {
+        "file": "SM_Tool_Drill_Bits_A_34.png",
+        "framing": {
+          "x": [
+            0.221,
+            0.817
+          ],
+          "y": [
+            0.193,
+            0.712
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3733,
+          "mean_luminance": 0.4619,
+          "clipped": 0.0,
+          "crushed": 0.0001,
+          "seconds": 1.6
+        }
+      },
+      "detail_lid": {
+        "file": "SM_Tool_Drill_Bits_A_detail_lid.png",
+        "point": "tool point [0.0, 0.0, 0.026]",
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.3633,
+          "mean_luminance": 0.4176,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.6
+        }
+      },
+      "detail": {
+        "file": "SM_Tool_Drill_Bits_A_detail.png",
+        "point": "Use_Point",
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.1721,
+          "mean_luminance": 0.31,
+          "clipped": 0.0,
+          "crushed": 0.002,
+          "seconds": 1.6
+        }
+      },
+      "detail_etch": {
+        "file": "SM_Tool_Drill_Bits_A_detail_etch.png",
+        "point": "tool point [-0.054, 0.01, 0.018]",
+        "distance_m": 0.11,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.1091,
+          "mean_luminance": 0.1859,
+          "clipped": 0.0,
+          "crushed": 0.0047,
+          "seconds": 1.8
+        }
+      }
+    },
+    "SM_Tool_GlassCutter_A": {
+      "three_quarter": {
+        "file": "SM_Tool_GlassCutter_A_34.png",
+        "framing": {
+          "x": [
+            0.201,
+            0.794
+          ],
+          "y": [
+            0.313,
+            0.662
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4827,
+          "mean_luminance": 0.5067,
+          "clipped": 0.0,
+          "crushed": 0.0002,
+          "seconds": 1.4
+        }
+      },
+      "three_quarter_cut": {
+        "file": "SM_Tool_GlassCutter_A_cut_34.png",
+        "framing": {
+          "x": [
+            0.208,
+            0.763
+          ],
+          "y": [
+            0.256,
+            0.62
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4957,
+          "mean_luminance": 0.5103,
+          "clipped": 0.0,
+          "crushed": 0.0001,
+          "seconds": 1.6
+        }
+      },
+      "detail": {
+        "file": "SM_Tool_GlassCutter_A_detail.png",
+        "point": "Use_Point",
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.3875,
+          "mean_luminance": 0.4569,
+          "clipped": 0.0,
+          "crushed": 0.0007,
+          "seconds": 1.6
+        }
+      }
+    },
+    "SM_Tool_KeyCard_L1": {
+      "detail": {
+        "file": "SM_Tool_KeyCard_L1_detail.png",
+        "point": "Use_Point",
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4983,
+          "mean_luminance": 0.5145,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.0
+        }
+      }
+    },
+    "SM_Gear_Torch_A": {
+      "detail": {
+        "file": "SM_Gear_Torch_A_detail.png",
+        "point": "Use_Point",
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4753,
+          "mean_luminance": 0.5094,
+          "clipped": 0.0,
+          "crushed": 0.0005,
+          "seconds": 1.6
+        }
+      }
+    }
+  },
+  "decisions": [
+    "Tool list from the code, not the brief: ToolCatalog has LockPick, Crowbar, Drill, GlassCutter; Inventory adds key cards (levels), the safe code (knowledge) and load (bags, Loot.load). Built: those four tools, the drill's bit case, both key cards, the loot bag in three states, and the torch (ART_PIPELINE batch 8 lists it; the code has no player torch, GDD 12 question 2 is open). Left out: gloves (nothing in the GDD or code; ruled right, they belong to the first-person arms), a safe-code object (knowledge; the note is a batch 05 / ArtPass paper prop).",
+    "Round 2 (review of round 1, docs/art-review/Batch08_ToolsGear.md): detail and finish reworked on every model but the approved torch; the concept choices (pick profiles, magnetic drill, compass cutter, key card system, bag size) kept.",
+    "A working crew's kit: wear is a vertex colour mask 'Wear' exported with each FBX (R chips and scuffs on struck, levered and dropped edges, G hand polish where the grips are, B dust and swarf), written per tool from where hands and work put it; the Unity materials read it over a tiling chip texture, the review materials show it (with a bevel edge mask standing in for the curvature map). The torch is approved and has no wear (not touched).",
+    "Forms from real outlines and sections: the crowbar is one forged sweep (hex, gooseneck, claw lens, chisel wedge) with the nail slot and the 600 stamp cut by booleans; twist drills from a two-flute section with margins and web; the bag a shell on a superellipse section with sewn webbing; the pick handles a ribbed rounded section.",
+    "Lock pick set: four handled picks (short hook, deep hook, half diamond, city rake) and two tension tools (bottom-of-keyway L, top-of-keyway flat bar) in a soft zip wallet.",
+    "Crowbar: a 600 mm forged hex wrecking bar: forces a door's latch gap and smashes laminated glazing (GlassPane: crowbar only). The review's V slot ('2 to 3 mm at the tips, opening to 10 mm over 35 mm') is read as a real nail slot: 10 mm at the tips narrowing to a 2.5 mm throat 35 mm back.",
+    "Safe drill: a cordless magnetic drill on its own permanent-magnet base, rack-and-pinion feed, 13 mm keyed chuck, carbide-tipped 8 mm twist drill, slide-on 18 V pack. In the in-use set it drills on the lock side 81 mm from the dial (Unity y 1.32, z 13.17), not at ArtPass.DrillScars (face centre, 1.25 m): level ticket to move that point there. A 25 mm ratchet strap round the safe through the base's strap eye is set dressing of the in-use set, not part of the drill model.",
+    "Glass cutter: a compass circle cutter, shown on the basement window's 4 mm float pane: a one-sided circle cut cannot release a laminated (PVB) pane and GlassPane refuses the cutter there (design ticket from the review: GDD 8 and the loadout tooltip must say 'not laminated glass', or the panes change). Hole 180 mm beside the casement handle.",
+    "Key cards: ISO ID-1 PVC cards told apart by band colour (KeyCard1 green, KeyCard2 red), the numeral, and carrier (level 1 slot-punched on a lanyard with a breakaway clip; level 2 in a rigid holder on a belt reel). Never colour alone (UI rule 8). No company name or logo. Print at 16 or more segments per curve.",
+    "Loot bag: a 95 L duffel holdall (711 x 406 x 406 mm class); one pattern in three states. The whole L1 take (79.5 L of loot boxes) fits.",
+    "Torch: approved in round 1 and not touched in round 2 apart from its Use_Point note and the material renames the class rulings force on its slots (Tool_Steel to Stainless_Brushed, Led_Phosphor to Emissive). The optional worn anodising was not done (instruction: do not touch the torch).",
+    "Grips and working ends are empties named Grip_R, Grip_L, Use_Point; in the pick set each carries its part's name (Grip_R_HookShort, Use_Point_BOK...). Extra empties: Mount_Point (drill magnet face: Unity -y normal), Pivot (cutter cup centre), Use_Point_Claw (crowbar), Belt_Clip (level 2 reel), Strap_Ring_* (bag D-rings).",
+    "Materials, as ruled: kept Paint_Tool_Black (+ Paint_Tool_Black_Worn), Anodised_Black, Aluminium_Cast, Plastic_Mid, Card_PVC, Rubber_Grip (stipple), Nylon_Webbing (1 mm rib, lifted to charcoal), Fabric_Nylon (0.5 mm basket weave); Tool_Steel_Dark now a dielectric coating; Tool_Steel merged into Stainless_Brushed, Card_Print_Ink into Plastic_Dark, Led_Phosphor into the ART_BIBLE 4 Emissive class; Card_Print_Green / _Red map to M_KeyCard1 / 2. New: Fabric_Ballistic (base panel, a step darker) and Fabric_Lining (a step lighter). Lens and disc use Glass_Laminated.",
+    "Print and lettering (cards, rod scale, bit sizes, rating lines) are geometry: raised 0.1 mm or sunk by booleans; the pipeline has no texture step yet.",
+    "FBX: nested hierarchy (each part under the part it rides on) without bake_space_transform: the axis conversion sits on the root object only. The round trip re-imports every model and checks mesh bounds, empties, part pivots, rotations and parents: all 11 pass at 0.0 mm, so the flat export of round 1 is gone.",
+    "LODs (ART_BIBLE 7) for the models above 0.3 m: crowbar, drill, the three bags and the level 1 card with its lanyard: <name>_LOD1.fbx (50 %) and _LOD2.fbx (25 %), the visible parts joined in the rest pose and decimated.",
+    "Views: _fp keeps the player camera (1.65 m eye, 75 degree vertical field, true size); _vm is a viewmodel camera proposal (grip 0.32 m from the eye, 52 degree vertical field, the same hold): design ticket, the numbers are not fixed. _detail views at 0.3 m (0.11 to 0.4 m for the extra details).",
+    "Round 3 (the remaining change lists of the round 2 review, no reviewer round): per model under 'round3_fixes' in its entry, and 'status' says how each model ends. The three bags are not touched: in-repo placeholder, to be rebuilt as their own batch; their FBX files are those of round 2.",
+    "Round 3, open points decided as the real object would be: (1) the lettering on the drill's rating plate and the bit case label is printed, not raised: glyph faces cut into the plate's own top face, which is what a rating plate and a label are and what keeps both models inside 8,000 triangles; (2) the drill housing's split is the plane between its front and rear shell, so the line runs up both sides, and the four bosses sit on the control side the review looked at; (3) the lock pick wallet's zip stops at the corners by the spine, as a wallet's does; (4) the crowbar is levered with its offset chisel diving into the latch gap and its flat face on the leaf edge; (5) the pick handles' ribs sit under thumb and finger and the loops hold the smooth tail.",
+    "Night in-use shots: the L1 building with the review night key (ART_BIBLE 5.2 via drylib.level_l1) at the fixed night exposure +3.42; where a burglar would have no other light the player's torch adds a spot from beside the camera (the torch is not in the code: these shots assume a design decision not yet made)."
+  ],
+  "integration": [
+    "FBX per model with its hierarchy kept: root empty (the model name), each part under the part it rides on (as in metrics.json 'parent'), pivots on the real axes, empties for grips and working ends. Import with the batch 01/02 axis settings and Unity's 'Bake Axis Conversion' off (the conversion is on the root). Motion axes in metrics.json are Unity root-local, positive by Unity's left-hand rule.",
+    "Vertex colours 'Wear' (R chips, G polish, B dust) on every exported mesh: keep 'Import vertex colours' on. Round 3: alpha is 1 - 'worn through' (the crowbar's bare steel at both ends, the lock pick wallet's rubbed corners); it is 1 on every other mesh.",
+    "Round 3, new slots: Rubber_Smooth (the glass cutter's suction cup: Rubber_Grip without the stipple normal) and Zip_Coil (the lock pick wallet's coil chain: a rib normal along U at a 1.25 mm pitch; those faces' UV0 has u in metres along the chain, not the box projection). Printed lettering (drill plate, bit case label) is faces in Plastic_Dark or Plastic_White inside the plate's top face: no decal, nothing coplanar.",
+    "The three bags are in-repo placeholders (status in each entry): usable from 1.5 m, to be replaced by their own batch.",
+    "LOD1 and LOD2 are separate FBX files of one static mesh each: put them in the LODGroup under the model's root.",
+    "GlassCutter_A: Disc is hidden in the rest pose; show it when the cut completes and move it with the cup. Cup_Lever is the vacuum cam (0 holding, 95 released).",
+    "KeyCard_L2: Cord scales along its axis with CardHolder's translation (0.02 to 0.60 m).",
+    "Bag_Open / Bag_Full / Bag_Folded share one pattern; encumbrance stays in code (Inventory.Load).",
+    "Torch: not in ToolCatalog. If the player gets a torch (GDD 12 question 2), Use_Point is the spot light origin, the beam along Unity +z; the Emissive slot is the LED, on with the torch."
+  ],
+  "materials_added": {
+    "Tool_Steel_Dark": {
+      "albedo": "#5A5D61",
+      "metallic": 0.0,
+      "smoothness": 0.45,
+      "luma_srgb": 92.7,
+      "albedo_rule_40_235": true,
+      "unity": "M_Tool_Steel_Dark (new: black-oxide and carbide coatings, dielectric as Anodised_Black: bit flutes, chuck body, fasteners)"
+    },
+    "Paint_Tool_Black": {
+      "albedo": "#35373B",
+      "metallic": 0.0,
+      "smoothness": 0.48,
+      "luma_srgb": 54.9,
+      "albedo_rule_40_235": true,
+      "unity": "M_Paint_Tool_Black (new: powder-coated forged steel, as sold)"
+    },
+    "Paint_Tool_Black_Worn": {
+      "albedo": "#35373B",
+      "metallic": 0.0,
+      "smoothness": 0.48,
+      "luma_srgb": 54.9,
+      "albedo_rule_40_235": true,
+      "unity": "M_Paint_Tool_Black_Worn (variant: Paint_Tool_Black with the vertex-colour wear mask: R chips to bare steel, G hand polish, B dust)"
+    },
+    "Rubber_Grip": {
+      "albedo": "#303134",
+      "metallic": 0.0,
+      "smoothness": 0.22,
+      "luma_srgb": 49.0,
+      "albedo_rule_40_235": true,
+      "unity": "M_Rubber_Grip (new: thermoplastic and rubber grips, knobs, buttons; stipple normal no higher than 0.1 mm at a 0.5 mm pitch)"
+    },
+    "Rubber_Smooth": {
+      "albedo": "#303134",
+      "metallic": 0.0,
+      "smoothness": 0.45,
+      "luma_srgb": 49.0,
+      "albedo_rule_40_235": true,
+      "unity": "M_Rubber_Smooth (new, round 3: smooth moulded rubber, the glass cutter's suction cup; Rubber_Grip without the stipple)"
+    },
+    "Zip_Coil": {
+      "albedo": "#34363A",
+      "metallic": 0.0,
+      "smoothness": 0.46,
+      "luma_srgb": 53.9,
+      "albedo_rule_40_235": true,
+      "unity": "M_Zip_Coil (new, round 3: nylon coil zip chain; rib normal along U at a 1.25 mm pitch, the mesh's UV0 u runs along the chain)"
+    },
+    "Anodised_Black": {
+      "albedo": "#2F3135",
+      "metallic": 0.0,
+      "smoothness": 0.58,
+      "luma_srgb": 48.9,
+      "albedo_rule_40_235": true,
+      "unity": "M_Anodised_Black (new: hard-anodised aluminium; dielectric, the dye layer carries the colour)"
+    },
+    "Aluminium_Cast": {
+      "albedo": "#A6A9AC",
+      "metallic": 1.0,
+      "smoothness": 0.4,
+      "luma_srgb": 168.6,
+      "albedo_rule_40_235": true,
+      "unity": "M_Aluminium_Cast (new: bare cast and machined aluminium, drill slide and gearbox)"
+    },
+    "Plastic_Mid": {
+      "albedo": "#5E6268",
+      "metallic": 0.0,
+      "smoothness": 0.42,
+      "luma_srgb": 97.6,
+      "albedo_rule_40_235": true,
+      "unity": "M_Plastic_Mid (new: mid-grey glass-filled nylon housings)"
+    },
+    "Nylon_Webbing": {
+      "albedo": "#4A4E54",
+      "metallic": 0.0,
+      "smoothness": 0.28,
+      "luma_srgb": 77.6,
+      "albedo_rule_40_235": true,
+      "unity": "M_Nylon_Webbing (new: charcoal woven nylon webbing, lanyards, straps, elastic; 1 mm rib normal)"
+    },
+    "Fabric_Nylon": {
+      "albedo": "#3A3D42",
+      "metallic": 0.0,
+      "smoothness": 0.32,
+      "luma_srgb": 60.7,
+      "albedo_rule_40_235": true,
+      "unity": "M_Fabric_Nylon (new: 1000D coated nylon shell, bag and case bodies; 0.5 mm basket-weave normal)"
+    },
+    "Fabric_Ballistic": {
+      "albedo": "#2C2E32",
+      "metallic": 0.0,
+      "smoothness": 0.3,
+      "luma_srgb": 45.9,
+      "albedo_rule_40_235": true,
+      "unity": "M_Fabric_Ballistic (new: 840D ballistic nylon base panel, a step darker than the shell)"
+    },
+    "Fabric_Lining": {
+      "albedo": "#4E535A",
+      "metallic": 0.0,
+      "smoothness": 0.34,
+      "luma_srgb": 82.4,
+      "albedo_rule_40_235": true,
+      "unity": "M_Fabric_Lining (new: 210D coated lining, a step lighter than the shell so the inside reads at night)"
+    },
+    "Card_PVC": {
+      "albedo": "#E3E1DA",
+      "metallic": 0.0,
+      "smoothness": 0.7,
+      "luma_srgb": 224.9,
+      "albedo_rule_40_235": true,
+      "unity": "M_Card_PVC (new: white gloss PVC card stock)"
+    },
+    "Card_Print_Green": {
+      "albedo": "#3F9A5A",
+      "metallic": 0.0,
+      "smoothness": 0.7,
+      "luma_srgb": 130.0,
+      "albedo_rule_40_235": true,
+      "unity": "M_KeyCard1 (existing: MaterialLibrary key KeyCard1, Plastic tint 3F9A5A)"
+    },
+    "Card_Print_Red": {
+      "albedo": "#B0383A",
+      "metallic": 0.0,
+      "smoothness": 0.7,
+      "luma_srgb": 81.7,
+      "albedo_rule_40_235": true,
+      "unity": "M_KeyCard2 (existing: MaterialLibrary key KeyCard2, Plastic tint B0383A)"
+    },
+    "Emissive": {
+      "albedo": "#D6C98E",
+      "metallic": 0.0,
+      "smoothness": 0.5,
+      "luma_srgb": 199.5,
+      "albedo_rule_40_235": true,
+      "unity": "ART_BIBLE 4 Emissive (existing class): LED phosphor, emission off by default, HDR 2 to 6 while the torch is on"
+    }
+  },
+  "exposure_fixed": {
+    "day": 1.42,
+    "night": 3.42
+  },
+  "how_the_batch_ends": {
+    "ready": [
+      "SM_Gear_Torch_A",
+      "SM_Tool_KeyCard_L1",
+      "SM_Tool_KeyCard_L2",
+      "SM_Tool_Drill_Mag_A",
+      "SM_Tool_Drill_Bits_A"
+    ],
+    "small fixes done in round3_fixes, to Jayme without a reviewer round": [
+      "SM_Tool_Crowbar_A",
+      "SM_Tool_LockPick_Set",
+      "SM_Tool_GlassCutter_A"
+    ],
+    "in-repo placeholder, rebuild as its own batch": [
+      "SM_Gear_Bag_Folded",
+      "SM_Gear_Bag_Open",
+      "SM_Gear_Bag_Full"
+    ]
+  },
+  "contact_sheet": {
+    "file": "contact_sheet.png",
+    "stats": {
+      "mean_log_luminance": 0.2218,
+      "mean_luminance": 0.2617,
+      "clipped": 0.0,
+      "crushed": 0.0004,
+      "seconds": 2.1
+    }
+  },
+  "loadout_layout": {
+    "file": "loadout_layout.png",
+    "stats": {
+      "mean_log_luminance": 0.2183,
+      "mean_luminance": 0.3158,
+      "clipped": 0.0,
+      "crushed": 0.0,
+      "seconds": 1.6
+    },
+    "items": [
+      "BagFolded",
+      "Drill",
+      "Crowbar",
+      "LockPick",
+      "Bits",
+      "Cutter",
+      "CardL1",
+      "CardL2",
+      "Torch"
+    ]
+  },
+  "in_use": {
+    "use_lockpick_back_door": {
+      "file": "use_lockpick_back_door.png",
+      "key": "night (ART_BIBLE 5.2, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        4.7,
+        1.07,
+        14.3
+      ],
+      "target_unity": [
+        4.845,
+        0.925,
+        14.03
+      ],
+      "fov_v_deg": 32.0,
+      "note": "hook pick and BOK tension tool in the euro cylinder of the back door (alley face); round 1's close framing, round 2's light: the alley flood only, the crouching player's shadow on the lock (a shadow-only stand-in for the body), inside the outside night band",
+      "stats": {
+        "mean_log_luminance": 0.0744,
+        "mean_luminance": 0.086,
+        "clipped": 0.0,
+        "crushed": 0.0004,
+        "seconds": 2.0
+      }
+    },
+    "use_crowbar_office_door": {
+      "file": "use_crowbar_office_door.png",
+      "key": "night (ART_BIBLE 5.2, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        4.45,
+        1.04,
+        10.8
+      ],
+      "target_unity": [
+        3.62,
+        1.03,
+        11.12
+      ],
+      "fov_v_deg": 44.0,
+      "note": "chisel in the latch gap of the office door at 1.0 m from the corridor: bar level, square to the gap, swung 30 degrees off the leaf, leaf edge sprung 8 mm, splinters and a crushed arris at the bite; camera level with the bar at 1.04 m; the leaf's lever handle and euro cylinder and reader B on the wall in frame (stand-ins); the office door has no latch-edge guard (the stockroom's guard, Batch02 Secure #2, would stop this); torch light only",
+      "stats": {
+        "mean_log_luminance": 0.0434,
+        "mean_luminance": 0.0772,
+        "clipped": 0.0,
+        "crushed": 0.0022,
+        "seconds": 3.2
+      }
+    }
+  }
+}

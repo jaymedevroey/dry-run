@@ -19,6 +19,8 @@ namespace DryRun.EditorTools
         public const string ArtFolder = LevelKit.Root + "/Materials/Art";
         public const string GreyboxFolder = LevelKit.Root + "/Materials/Greybox";
         public const string LitShader = "Universal Render Pipeline/Lit";
+        // Batch 08 (tools and gear): URP Lit that reads the models' Wear vertex colour mask (Shaders/WearLit.shader).
+        public const string WearShader = "DryRun/Wear Lit";
 
         // Debugging only: DRYRUN_GREYBOX=1 builds the level with the old flat greybox colours and no art pass.
         public static bool Greybox = Environment.GetEnvironmentVariable("DRYRUN_GREYBOX") == "1";
@@ -37,6 +39,39 @@ namespace DryRun.EditorTools
             public string baseMap;            // TG_ name overriding the class base map (printed sheets, decals)
             public Rect uvSpan;               // not empty: the maps span this UV rectangle once instead of tiling (SteelPaintedWorn)
             public float uvScale = 1f;        // repeats per UV unit on imported models (metre UVs); box meshes carry their tile in the mesh
+            public WearSpec wear;             // not null: the wear shader, reading the model's Wear vertex colours (batch 08)
+            public float emission;            // > 0: lit emitter at this HDR multiple of #FFF4E0 (a torch LED that is on)
+        }
+
+        // What the Wear mask does to a class, after the review renders' wear nodes (Tools/blender/drylib/materials.py
+        // add_wear): R chips or scuffs the surface toward chip (sRGB) at up to weight, with that metallic and smoothness;
+        // G adds polish to the smoothness; B lays dust (#7E786E, matt) at up to dust.
+        public sealed class WearSpec
+        {
+            public int chip;
+            public float weight = 1f, metallic, smoothness, polish = 0.28f, dust = 1f;
+        }
+
+        // paint and coat: chipped to bare steel or aluminium. metal: scratched a shade darker and rougher. The rest
+        // (plastic, rubber, fabric, card): scuffed lighter by factor in linear light, a little rougher.
+        static WearSpec Bare(int metal) => new WearSpec { chip = metal, metallic = 1f, smoothness = 0.58f };
+        static WearSpec Scratched(float smoothness) => new WearSpec { chip = Shade(0xA9ACAF, 0.82f), weight = 0.5f, metallic = 1f, smoothness = smoothness - 0.25f };
+        static WearSpec Scuffed(int colour, float factor, float weight, float smoothness, float rougher) =>
+            new WearSpec { chip = Shade(colour, factor), weight = weight, smoothness = Mathf.Max(0f, smoothness - rougher) };
+
+        static int Shade(int rgb, float factor)
+        {
+            Color c = FromHex(rgb);
+            int Channel(float s) => Mathf.Clamp(Mathf.RoundToInt(Mathf.LinearToGammaSpace(Mathf.Clamp01(Mathf.GammaToLinearSpace(s) * factor)) * 255f), 0, 255);
+            return (Channel(c.r) << 16) | (Channel(c.g) << 8) | Channel(c.b);
+        }
+
+        // A batch 08 class: a surface map tinted to the class albedo (neutral: the map's baked mean), at uvScale repeats per
+        // metre of the models' metre UVs, with its wear.
+        static Spec Gear(string surface, int colour, float smoothness, float normal, float uvScale, WearSpec wear)
+        {
+            int neutral = surface == "Paint" ? 0xE0E0E0 : surface == "Plastic" ? 0xE6E6E6 : surface == "Stainless" ? 0xB8BBBE : 0xB8B8B8;
+            return new Spec { surface = surface, tint = colour, neutral = neutral, smoothness = smoothness, normal = normal, tile = 1f, uvScale = uvScale, wear = wear };
         }
 
         static Spec S(string surface, float smoothness, float normal, float occlusion, float tile) =>
@@ -115,6 +150,29 @@ namespace DryRun.EditorTools
             ["Damage_GlassCut"] = Decal("TG_Damage_GlassCut_BC"),
             ["Damage_GlassSmash"] = Decal("TG_Damage_GlassSmash_BC"),
             ["Damage_Drill"] = Decal("TG_Damage_Drill_BC"),
+            // Batch 08 tools and gear (ART_PIPELINE 3; metrics.json materials_added; review rulings of rounds 1 and 2). Every
+            // class reads the Wear mask. Weave, rib and stipple pitches are the builder's: a 64-thread map at uvScale
+            // repeats per metre (31.25: 0.5 mm, 52: 0.3 mm, 22.3: 0.7 mm, 15.6: 1 mm, 12.5: 1.25 mm).
+            ["Gear_Stainless_Brushed"] = Gear("Stainless", 0xB8BBBE, 0.62f, 0.25f, 1f, Scratched(0.62f)),
+            ["Gear_Plastic_Dark"] = Gear("Plastic", 0x45484F, 0.45f, 0.2f, 1f, Scuffed(0x45484F, 1.6f, 0.7f, 0.45f, 0.2f)),
+            ["Gear_Plastic_White"] = Gear("Plastic", 0xE2E2DC, 0.5f, 0.2f, 1f, Scuffed(0xE2E2DC, 1.6f, 0.7f, 0.5f, 0.2f)),
+            ["Tool_Steel_Dark"] = Gear("Paint", 0x5A5D61, 0.45f, 0.2f, 1f, Bare(0x9A9DA1)),
+            ["Paint_Tool_Black"] = Gear("Paint", 0x35373B, 0.48f, 0.2f, 1f, Bare(0x8E9195)),
+            ["Paint_Tool_Black_Worn"] = Gear("Paint", 0x35373B, 0.48f, 0.2f, 1f, Bare(0x8E9195)),
+            ["Anodised_Black"] = Gear("Plastic", 0x2F3135, 0.58f, 0.1f, 1f, Bare(0x9A9DA1)),
+            ["Aluminium_Cast"] = Gear("Stainless", 0xA6A9AC, 0.4f, 0.3f, 1f, Scratched(0.4f)),
+            ["Plastic_Mid"] = Gear("Plastic", 0x5E6268, 0.42f, 0.2f, 1f, Scuffed(0x5E6268, 1.6f, 0.7f, 0.42f, 0.2f)),
+            ["Rubber_Grip"] = Gear("Stipple", 0x303134, 0.22f, 0.5f, 31.25f, Scuffed(0x303134, 1.6f, 0.7f, 0.22f, 0.2f)),
+            ["Rubber_Smooth"] = Gear("Plastic", 0x303134, 0.45f, 0.1f, 1f, Scuffed(0x303134, 1.6f, 0.7f, 0.45f, 0.2f)),
+            ["Zip_Coil"] = Gear("RibU", 0x34363A, 0.46f, 0.8f, 12.5f, Scuffed(0x34363A, 1.6f, 0.7f, 0.46f, 0.2f)),
+            ["Nylon_Webbing"] = Gear("Rib", 0x4A4E54, 0.28f, 0.6f, 15.6f, Scuffed(0x4A4E54, 1.55f, 0.8f, 0.28f, 0.15f)),
+            ["Fabric_Nylon"] = Gear("Weave", 0x3A3D42, 0.32f, 0.5f, 31.25f, Scuffed(0x3A3D42, 1.55f, 0.8f, 0.32f, 0.15f)),
+            ["Fabric_Ballistic"] = Gear("Weave", 0x2C2E32, 0.3f, 0.5f, 22.3f, Scuffed(0x2C2E32, 1.55f, 0.8f, 0.3f, 0.15f)),
+            ["Fabric_Lining"] = Gear("Weave", 0x4E535A, 0.34f, 0.4f, 52f, Scuffed(0x4E535A, 1.55f, 0.8f, 0.34f, 0.15f)),
+            ["Card_PVC"] = Gear("Plastic", 0xE3E1DA, 0.7f, 0.1f, 1f, Scuffed(0xE3E1DA, 1.6f, 0.35f, 0.7f, 0.1f)),
+            // ART_BIBLE 4 Emissive (the torch LED): off, and on while its torch is on (a guard's torch at night).
+            ["Led"] = new Spec { surface = "Plastic", tint = 0xD6C98E, neutral = 0xE6E6E6, smoothness = 0.5f, normal = 0.1f, tile = 1f },
+            ["Led_Lit"] = new Spec { surface = "Plastic", tint = 0xD6C98E, neutral = 0xE6E6E6, smoothness = 0.5f, normal = 0.1f, tile = 1f, emission = 4f },
         };
 
         // Blender material slots (docs/ART_PIPELINE.md 3): each slot name is an ART_BIBLE 4 surface class and resolves to
@@ -135,9 +193,44 @@ namespace DryRun.EditorTools
             ["Sign_Blue"] = ("Sign_Blue", true),
             ["Plastic_White"] = ("Contact", false),
             ["Plastic_Green"] = ("BreakGlass", false),
+            // Batch 08 tools and gear. The key-card prints keep the level's card colours (round 1 ruling); Tool_Steel and
+            // Card_Print_Ink were merged into Stainless_Brushed and Plastic_Dark, Led_Phosphor into Emissive.
+            ["Tool_Steel_Dark"] = ("Tool_Steel_Dark", true),
+            ["Paint_Tool_Black"] = ("Paint_Tool_Black", true),
+            ["Paint_Tool_Black_Worn"] = ("Paint_Tool_Black_Worn", true),
+            ["Rubber_Grip"] = ("Rubber_Grip", true),
+            ["Rubber_Smooth"] = ("Rubber_Smooth", true),
+            ["Zip_Coil"] = ("Zip_Coil", true),
+            ["Anodised_Black"] = ("Anodised_Black", true),
+            ["Aluminium_Cast"] = ("Aluminium_Cast", true),
+            ["Plastic_Mid"] = ("Plastic_Mid", true),
+            ["Nylon_Webbing"] = ("Nylon_Webbing", true),
+            ["Fabric_Nylon"] = ("Fabric_Nylon", true),
+            ["Fabric_Ballistic"] = ("Fabric_Ballistic", true),
+            ["Fabric_Lining"] = ("Fabric_Lining", true),
+            ["Card_PVC"] = ("Card_PVC", true),
+            ["Card_Print_Green"] = ("KeyCard1", false),
+            ["Card_Print_Red"] = ("KeyCard2", false),
+            ["Emissive"] = ("Led", true),
+        };
+
+        // On a batch 08 model the shared slots take their worn variant (same class, plus the Wear mask), so the kit's
+        // steel and plastics wear as its own classes do; the level's devices and grilles keep theirs.
+        static readonly Dictionary<string, string> GearSlots = new Dictionary<string, string>
+        {
+            ["Stainless_Brushed"] = "Gear_Stainless_Brushed",
+            ["Plastic_Dark"] = "Gear_Plastic_Dark",
+            ["Plastic_White"] = "Gear_Plastic_White",
         };
 
         public static IEnumerable<string> SlotNames => Slots.Keys;
+
+        // The art material of a slot on a batch 08 model. lit: its torch is on, so the Emissive slot glows.
+        public static Material GearSlot(string slot, bool lit, List<string> problems = null)
+        {
+            if (lit && slot == "Emissive") return Variant("Led_Lit");
+            return GearSlots.TryGetValue(slot, out string variant) ? Variant(variant) : Slot(slot, problems);
+        }
 
         // The art material of a model's material slot; null (and a build problem) for a slot outside the contract.
         public static Material Slot(string slot, List<string> problems = null)
@@ -269,7 +362,8 @@ namespace DryRun.EditorTools
             Directory.CreateDirectory(ArtFolder);
             string path = $"{ArtFolder}/M_{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            Shader lit = Shader.Find(LitShader);
+            Shader lit = Shader.Find(spec.wear != null ? WearShader : LitShader);
+            if (lit == null) throw new InvalidOperationException("Material library: no shader " + (spec.wear != null ? WearShader : LitShader));
             if (material == null)
             {
                 material = new Material(lit);
@@ -345,6 +439,23 @@ namespace DryRun.EditorTools
                 material.renderQueue = (int)(spec.cutout ? RenderQueue.AlphaTest : RenderQueue.Geometry);
                 if (spec.cutout) material.EnableKeyword("_ALPHATEST_ON");
             }
+
+            if (spec.wear != null)
+            {
+                WearSpec w = spec.wear;
+                material.SetColor("_WearChipColor", FromHex(w.chip));
+                material.SetFloat("_WearChipWeight", w.weight);
+                material.SetFloat("_WearChipMetallic", w.metallic);
+                material.SetFloat("_WearChipSmoothness", w.smoothness);
+                material.SetFloat("_WearPolish", w.polish);
+                material.SetColor("_WearDustColor", FromHex(0x7E786E));
+                material.SetFloat("_WearDust", w.dust);
+                material.SetFloat("_WearScale", 420f);
+            }
+
+            material.SetColor("_EmissionColor", spec.emission > 0f ? FromHex(0xFFF4E0).linear * spec.emission : Color.black);
+            material.globalIlluminationFlags = spec.emission > 0f ? MaterialGlobalIlluminationFlags.RealtimeEmissive : MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+            if (spec.emission > 0f) material.EnableKeyword("_EMISSION");
 
             tiles[material.name] = spec.tile;
             EditorUtility.SetDirty(material);

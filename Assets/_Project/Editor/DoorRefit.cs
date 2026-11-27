@@ -248,7 +248,8 @@ namespace DryRun.EditorTools
         }
 
         // A small JSON reader (objects, arrays, strings, numbers, true, false, null): enough for the pipeline's files.
-        static class Json
+        // Internal: GearPass reads batch 08's metrics.json with it.
+        internal static class Json
         {
             public static object Parse(string s)
             {
