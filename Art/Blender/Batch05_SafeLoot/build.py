@@ -44,6 +44,9 @@ C = K.C
 BATCH = "Batch05_SafeLoot"
 EXPOSURE = {"day": 1.42, "night": 3.42}  # the pipeline's fixed exposure (batch 01 round 2), as batches 02 and 08
 TORCH_SCALE = 0.4                        # round 1 look: the first key burnt the torch pool out at +3.42 stops
+# round 3 (review ruling on round 2's review_fill_factor): --one-light renders every set view under one light setup,
+# no per-view fill scaling; --torch <W> gives every night view the same player torch
+ONE_LIGHT = {"on": False, "torch_w": None}
 DETAIL_FOV = 28.0
 U = geo.blender_to_unity
 B = L1.B
@@ -784,7 +787,7 @@ def render_sets(scene, entries, materials, out, log, only=None):
             if torch_at is not None:
                 torch.location = Vector(B(*torch_at))
                 R.look_at(torch, Vector(B(*(torch_to or target))))
-                torch.data.energy = torch_w * TORCH_SCALE
+                torch.data.energy = (ONE_LIGHT["torch_w"] or torch_w) * TORCH_SCALE
             scene.view_settings.exposure = EXPOSURE[k]
             c = R.camera(scene, "Cam", B(*cam), B(*target), fov=fov)
             c.data.clip_start = 0.02
@@ -796,7 +799,7 @@ def render_sets(scene, entries, materials, out, log, only=None):
                 coll_ = day if k == "day" else night
                 lights_ = [o for o in coll_.objects if o.type == "LIGHT" and any(o.name.startswith(f) for f in fills)]
                 base_e = [o.data.energy for o in lights_]
-                for _ in range(3):                  # up to three corrections of the room's review fills
+                for _ in range(0 if ONE_LIGHT["on"] else 3):     # up to three corrections of the review fills
                     m = st["mean_log_luminance"]
                     if lo <= m <= hi or not lights_:
                         break
@@ -901,6 +904,23 @@ def render_sets(scene, entries, materials, out, log, only=None):
     return results
 
 
+def light_setup(scene):
+    """Round 3: the one light setup every set view of the round was rendered under (no per-view scaling)."""
+    lights = []
+    for o in scene.objects:
+        if o.type == "LIGHT":
+            colls = [c.name for c in o.users_collection]
+            lights.append({"name": o.name, "collections": colls, "type": o.data.type, "energy_w": round(o.data.energy, 4),
+                           "colour": [round(c, 4) for c in o.data.color]})
+    return {"rule": "one setup for every set view: L1 review keys (drylib.level_l1.build_keys, build_keys_boh) as built, "
+                     "each key's lights switched by L1.apply_key; no per-view fill scaling (review_fill_factor 1.0 "
+                     "everywhere); fixed exposure day +1.42, night +3.42 stops",
+            "player_torch": {"type": "SPOT 40 deg, blend 0.9, radius 0.01", "colour": "#FFF4E0",
+                             "energy_w": (ONE_LIGHT["torch_w"] or 0) * TORCH_SCALE,
+                             "note": "the same torch in every night view, held about 0.05 to 0.2 m beside the eye"},
+            "lights": sorted(lights, key=lambda d: d["name"])}
+
+
 def build_strap(coll, materials):
     """Review dressing: a 25 mm ratchet strap from the drill base's strap eye round the safe at about 0.98 m (as the
     batch 08 in-use set); the safe placed at its level transform, Unity coordinates."""
@@ -963,11 +983,18 @@ DECISIONS = [
     "Round 2 (review ruling): no tray stand. The three trays spend the night in the safe, side by side on its middle "
     "shelf (3 x 160 = 480 of the 580 mm inside, 270 of the 362 mm shelf depth, felt top at Unity y 0.843), their front "
     "edges 30 mm behind the rebate. SM_Safe_TrayStand_A is deleted from the batch.",
-    "Round 2 (review ruling, GDD values): the gold bar case holds two cast 50 g bars (100 g, the GDD's 8,000), its other "
-    "14 cavities empty; the cash box holds 20 x 50 and 20 x 20 under one rubber band and a few 10s loose (1,500 with "
+    "Round 2 (review ruling, GDD values): the gold bar case holds four cast bars, 1 x 50 g, 2 x 20 g and 1 x 10 g "
+    "(100 g, the GDD's 8,000), its other 12 cavities empty; the cash box holds 20 x 50 and 20 x 20 under one rubber band and a few 10s loose (1,500 with "
     "the coins), no bank straps.",
-    "Round 2: the hand wear is in the door face itself (its triangulation carries loops round the dial ring and the "
-    "rose, rubbed-through patches and key-bunch scratches as faces of bare steel); the round 1 wear skins are gone.",
+    "Round 2: the hand wear is in the door face itself; the round 1 wear skins are gone.",
+    "Round 3 (last rework, SM_Safe_A only; review R1 to R4): dial knob satin black (Plastic_Dark) with 22 regular "
+    "rounded flutes on a 48 mm skirt and a smaller 34 mm domed cap; drilled face: an irregular bare ring round the "
+    "bore with blue and straw temper colours on its inner half (Steel_Temper_Blue, Steel_Temper_Straw), two short "
+    "scuffs and a nick from the magnet base's edges instead of the 195 x 70 mm outline; seven short scratches through "
+    "the enamel to the first, light grey coat (Paint_Safe_Interior: the safe was repainted once) instead of the dark "
+    "arcs; bolt keeps and bolts 16-sided. The polished wear zone round dial and rose is dropped and recorded as debt "
+    "(it needs a baked mask on the door face's metre UVs). Dimensions, pivots, states, empties, hinge axis and shelf "
+    "heights unchanged. The other eight models were not re-exported (their entries here are round 2's).",
 ]
 
 INTEGRATION = [
@@ -1050,8 +1077,22 @@ def main():
         C.realize(e["tool"], coll, materials)
     export_dir = os.path.join(REPO, "Art", "Export", BATCH)
     metrics = {}
+    # round 3: --export <model,...> exports and measures only those models; the others keep their FBX files and their
+    # metrics entries as committed in Art/Export (approved models are not re-exported)
+    export_only = set(argv[argv.index("--export") + 1].split(",")) if "--export" in argv else None
+    kept = {}
+    if export_only:
+        kept = json.load(open(os.path.join(export_dir, "metrics.json"), encoding="utf-8"))["models"]
+    ONE_LIGHT["on"] = "--one-light" in argv
+    ONE_LIGHT["torch_w"] = float(argv[argv.index("--torch") + 1]) if "--torch" in argv else None
     for e in entries:
         t = e["tool"]
+        if export_only and t.name not in export_only:
+            metrics[t.name] = kept[t.name]
+            log(f"{t.name}: not exported (kept as committed: {metrics[t.name]['triangles']} tris)")
+            for p in t.parts:
+                p.obj.hide_render = True
+            continue
         pose(e, e["rest"])
         place(t, Matrix.Identity(4))
         fbx = C.export_tool(t, export_dir, nested=True)
@@ -1114,13 +1155,15 @@ def main():
         if (only is None and not studio_only and not sheet_only) or sets_only:
             studio_coll.hide_render = True
             extra["sets"] = render_sets(scene, entries, materials, out, log, set_names)
+            if ONE_LIGHT["on"]:
+                extra["light_setup"] = light_setup(scene)
     mpath = os.path.join(out, "metrics.json")
     if os.path.isfile(mpath) and (only or sets_only or studio_only or sheet_only):
         old = json.load(open(mpath, encoding="utf-8"))
         merged = old.get("views", {})
         merged.update(views)
         views = merged
-        for k in ("contact_sheet", "take_layout", "sets"):
+        for k in ("contact_sheet", "take_layout", "sets", "light_setup"):
             if k in old and k not in extra:
                 extra[k] = old[k]
             elif k in old and k == "sets" and set_names:

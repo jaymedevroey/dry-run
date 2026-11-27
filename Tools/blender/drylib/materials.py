@@ -587,6 +587,10 @@ LOOT_CLASSES = {
     "Paper_Banknote":      dict(albedo="#A9B09A", metallic=0.0, smooth=0.14, kind="plain", unity="M_Paper_Banknote (new: ART_BIBLE 4 Paper class, banknote stock; generic currency, no real design; the print is Plastic_Dark ink)"),
     "Aluminium_Sheet":     dict(albedo="#B9BDC1", metallic=1.0, smooth=0.48, kind="plain", unity="M_Aluminium_Sheet (new: smooth rolled aluminium sheet, the gold case's shell and frame; Aluminium_Cast's speckle reads as hammertone on sheet, Stainless_Brushed's grain as speckle on its sides)"),
     "Paper_Band":          dict(albedo="#D6CDB2", metallic=0.0, smooth=0.12, kind="plain", unity="M_Paper_Band (new: ART_BIBLE 4 Paper class, the kraft-white paper strap round a bundle of notes; lighter than the notes so a bundle reads as one)"),
+    # Round 3 (review R2b): the temper colours of steel heated by the drill, low saturation, on the inner half of the
+    # bare ring round the drilled hole; blue next to the bore (hottest), straw outside it.
+    "Steel_Temper_Blue":   dict(albedo="#7E8899", metallic=1.0, smooth=0.55, kind="plain", unity="M_Steel_Temper_Blue (new: Stainless tint #7E8899, plain Lit: the blue temper colour of drilled steel, the drilled safe face only)"),
+    "Steel_Temper_Straw":  dict(albedo="#B3A47F", metallic=1.0, smooth=0.55, kind="plain", unity="M_Steel_Temper_Straw (new: Stainless tint #B3A47F, plain Lit: the straw temper colour of drilled steel, the drilled safe face only)"),
 }
 CLASSES.update(LOOT_CLASSES)
 LOOT_WEAR_PROFILE = {"Paint_Safe_Worn": "paint", "Paint_Safe_Interior": "paint"}
