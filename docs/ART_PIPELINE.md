@@ -31,6 +31,8 @@ $blender = "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
 & $blender --background --factory-startup --python Art\Blender\Batch02_Doors\build.py -- --refit
 # batch 2 takes about 3.5 minutes: start it detached and follow round<N>\build.log
 powershell -File Art\Blender\Batch02_Doors\run.ps1 -Arguments "--round 1"
+# batch 08b loot bag: cloth runs (about 5 minutes the first time, cached in Builds\bag-cache), bake, export, renders
+powershell -File Art\Blender\Batch08b_LootBag\run.ps1 -Script build.py -Arguments "--round 1" -Log build
 # one model's views only
 & $blender --background --factory-startup --python Art\Blender\Batch01_ShowroomFitout\build.py -- --round 1 --only SM_Case_Tower_A
 ```
@@ -77,11 +79,11 @@ Unity package maps the slot name to an existing art material:
 | `Plastic_Mid` | `#5E6268` | 0 | 0.42 | `M_Plastic_Mid` (Plastic tint, wear: scuffs), drill housings (batch 8) |
 | `Rubber_Grip` | `#303134` | 0 | 0.22 | `M_Rubber_Grip`: `Stipple` map, 0.5 mm pitch, bump about 0.1 mm (batch 8) |
 | `Rubber_Smooth` | `#303134` | 0 | 0.45 | `M_Rubber_Smooth`: Plastic, no stipple; the cutter's suction cup (batch 8 round 3) |
-| `Zip_Coil` | `#34363A` | 0 | 0.46 | `M_Zip_Coil`: `RibU` map, a rib every 1.25 mm along UV u (the chain's length on the model's UVs) (batch 8 round 3) |
-| `Nylon_Webbing` | `#4A4E54` | 0 | 0.28 | `M_Nylon_Webbing`: `Rib` map, 1 mm along v (batch 8) |
-| `Fabric_Nylon` | `#3A3D42` | 0 | 0.32 | `M_Fabric_Nylon`: `Weave` map (2 x 2 basket), 0.5 mm thread pitch (batch 8) |
-| `Fabric_Ballistic` | `#2C2E32` | 0 | 0.30 | `M_Fabric_Ballistic`: `Weave`, 0.7 mm (batch 8) |
-| `Fabric_Lining` | `#4E535A` | 0 | 0.34 | `M_Fabric_Lining`: `Weave`, 0.3 mm (batch 8) |
+| `Zip_Coil` | `#34363A` | 0 | 0.46 | `M_Zip_Coil`: `RibU` map, a rib every 1.25 mm along UV u (the chain's length on the model's UVs) (batch 8 round 3, 8b) |
+| `Nylon_Webbing` | `#4A4E54` | 0 | 0.28 | `M_Nylon_Webbing`: `Rib` map, 1 mm along v; webbing, tape, binding and piping (batch 8, 8b) |
+| `Fabric_Nylon` | `#3A3D42` | 0 | 0.32 | `M_Fabric_Nylon`: `Weave` map (2 x 2 basket), 0.5 mm thread pitch; 1000D coated nylon shell (batch 8, 8b) |
+| `Fabric_Ballistic` | `#26282B` (was `#2C2E32`, stepped to luma 40 in Batch08b round 2 so the base separates from the shell) | 0 | 0.30 | `M_Fabric_Ballistic`: `Weave`, 0.7 mm; 840D ballistic base panel (batch 8, 8b) |
+| `Fabric_Lining` | `#4E535A` | 0 | 0.34 | `M_Fabric_Lining`: `Weave`, 0.3 mm; 210D lining, a step lighter than the shell; on the 8b open bag without the unique normal map (batch 8, 8b) |
 | `Card_PVC` | `#E3E1DA` | 0 | 0.70 | `M_Card_PVC` (Plastic tint, wear at half contrast) (batch 8) |
 | `Card_Print_Green`, `Card_Print_Red` | `#3F9A5A`, `#B0383A` | 0 | 0.70 | The level's `M_KeyCard1`, `M_KeyCard2` (round 1 ruling); no wear on the print (batch 8) |
 | `Emissive` | `#D6C98E` | 0 | 0.50 | `M_Led` (off); `M_Led_Lit`, HDR 4 x `#FFF4E0`, where the model's torch is on (the night guard's) (batch 8) |
@@ -141,5 +143,7 @@ shadow rays (no caustics), so lit cases are not black boxes.
 | 6 | `Batch06_Architecture` | Shopfront glazing system, skirting and cornice profiles, stairs and handrail, roof hatch, ladder, light-well grate | Planned |
 | 7 | `Batch07_Exterior` | Facade, lamp posts, bins, van (was batch 9) | Planned |
 | 8 | `Batch08_ToolsGear` | Tools and gear of GDD 8 and the loadout: lock pick set, crowbar, magnetic drill, bit case, glass cutter, key cards (level 1 and 2), loot bag (folded, open, full), torch: 11 models, nested hierarchy with grip, use and mount points, LOD1 and LOD2 for the six over 0.3 m, a `Wear` vertex colour mask | Round 1 and 2 rework, round 3 fixes without review (`5f7c406`; `docs/art-review/Batch08_ToolsGear.md`): torch, cards, drill and bit case approved; crowbar, lock pick set and cutter finished by the round 3 list; the three bags `in-repo placeholder`, rebuilt as `Batch08b_LootBag` with the same names. In Unity (`docs/art-review/Batch08_ToolsGear_UnityImport.md`): imported under `Assets/_Project/Art/Tools` with the batch's `metrics.json` (`Art/Export/Batch08_ToolsGear/`), worn in `DryRun/Wear Lit`; in the level where a stand-in was (the staff room's level 1 card, the night guard's belt card and torch) |
+| 8 | `Batch08_ToolsGear` | Tools and gear of GDD 8 and the loadout: lock pick, crowbar, drill, glass cutter, key cards (level 1 and 2), loot bag, torch (added 26-11-2026: the models cover everything the tutorial heist shows, not only the building) | Planned |
+| 8b | `Batch08b_LootBag` | The loot bag rebuilt as simulated soft goods, same model names (`SM_Gear_Bag_Folded`, `_Open`, `_Full`): a sewn pattern meshed as one shell, Blender's cloth solver for every state (full round collision proxies of the packed L1 take, open, pressed flat and folded in thirds), decimated game shell with sewn, free and hard parts carried on the simulated surface, unique normal maps baked from the high poly (`T_Gear_Bag_<State>_N.png`, UV1). Scripts `pattern.py`, `sim.py`, `fold.py`, `surface.py`, `bagparts.py`, `assemble.py`, `build.py`, `review_bag.py`; cloth cache in `Builds/bag-cache` (not in git, rebuilt with `--resim`) | Round 2 review (`docs/art-review/Batch08b_LootBag.md`): full approved (1 m and further), open rework (a), folded usable in the loadout. Round 3 built for the last review: open with filled (not flattened) normal texels and no rim shards; folded rebuilt as a computed spiral roll of the pressed flat run (`fold.roll_spiral`); closed sewn webbing on all three; the body rests on the floor (build check); `sheets.py` makes `round<a>_round<b>_<state>`. Supersedes the three Batch08 bag FBX files, which stay in `Art/Export/Batch08_ToolsGear` until this batch is approved |
 | 9 | `Batch09_Vehicles` | Vehicles of GDD 13.5 and the getaway: patrol car, police van, getaway van (batch 7's van becomes the getaway van here) | Planned |
 | 10 | `Batch10_Characters` | Night guard, day guard, staff, customers, police officers, keyholder; built together with their animation, which Jayme placed later in the plan (outside this Blender pipeline until then) | Planned, later |
