@@ -38,7 +38,7 @@ CACHE = os.path.join(REPO, "Builds", "bag-cache")
 COMMON = dict(quality=12, mass=0.50, air_damping=1.0, time_scale=1.0,
               tension_stiffness=40.0, compression_stiffness=80.0, shear_stiffness=20.0, bending_stiffness=60.0,
               tension_damping=8.0, compression_damping=8.0, shear_damping=8.0, bending_damping=1.0,
-              collision_distance=0.0030, collision_quality=4, friction=10.0,
+              collision_distance=0.0020, collision_quality=4, friction=10.0,
               self_distance=0.0025, self_friction=8.0)
 STATES = {
     "full": dict(frames=100, split=False, self_collision=False, pressure=True, pressure_force=0.3,
@@ -261,6 +261,10 @@ if __name__ == "__main__":
     if "--frames" in argv:
         STATES[state]["frames"] = int(argv[argv.index("--frames") + 1])
     for a in argv:
+        if a.startswith("PT."):            # pattern overrides for tuning runs: PT.L=0.68
+            k, v = a[3:].split("=", 1)
+            setattr(PT, k, float(v))
+            continue
         if "=" in a:                       # tuning overrides: key=value
             k, v = a.split("=", 1)
             d = COMMON if k in COMMON else STATES[state]

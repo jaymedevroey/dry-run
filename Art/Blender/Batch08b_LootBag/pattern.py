@@ -4,9 +4,10 @@ The bag is a 95 L duffel holdall cut as real panels (metres, Blender axes: x acr
 base centre on the floor at the origin):
 
     section      rounded rectangle 406 x 406 mm, corner radius 60 mm, perimeter 1521 mm (both end panels)
+    length       the tube is cut 645 mm; loaded, the end panels dome out to the 711 mm class outside length
     top          two half panels meeting at the coil zip (s = 0), shoulder seam at s = 190 mm (mid corner arc)
     sides        s = 190 to 503 mm each side
-    base         one 840D ballistic panel wrapping 80 mm up the sides (s = 503 to 760 mm each side), 711 x 515 mm flat
+    base         one 840D ballistic panel wrapping 80 mm up the sides (s = 503 to 760 mm each side), 645 x 515 mm flat
     ends         two 406 x 406 mm rounded panels, sewn round the tube with piping
 
 s runs round the section from the zip at the top centre (+x side first). The pattern is meshed as one welded shell:
@@ -21,10 +22,10 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector, geometry
 
-L, W, H, RC = 0.711, 0.406, 0.406, 0.060
+L, W, H, RC = 0.645, 0.406, 0.406, 0.060     # L: the tube as cut; the end panels dome out to the 711 mm outside length
 STEP = 0.0125
 S_SHOULDER, S_BASE = 0.190, 0.503
-ZIP_HALF = 0.300                 # the zip runs y -300 .. +300 mm; past it the top panels are sewn shut
+ZIP_HALF = 0.290                 # the zip runs y -290 .. +290 mm; past it the top panels are sewn shut
 HARNESS_Y = 0.135                # webbing harness bands (handle roots) at y = +-135 mm
 FLOOR_GAP = 0.004
 
@@ -256,16 +257,16 @@ LOOT = [
 
 # packed by hand: (index into LOOT, centre x, centre y, base z, yaw degrees, roll degrees). Bottom layer: a watch box and
 # the cash box; on the watch box the second watch box and on that the gold bar case, which reaches 45 mm over the
-# trays; two trays side by side on the cash box, the third across them. Gaps of 2 to 6 mm between pieces; the upper
-# pieces sit a degree or two off square. Length of the pack 710 mm (the bag is 711 mm), height 404 mm.
+# trays; two trays side by side on the cash box, the third across them. Gaps of 1 to 6 mm between pieces; the upper
+# pieces sit a degree or two off square. Length of the pack 716 mm, height 402 mm.
 PACK = [
     (4, 0.000, -0.153, 0.000, 0.0, 0.0),        # watch box A: y -0.353 .. 0.047, z 0 .. 0.150
     (6, 0.000, 0.203, 0.000, 0.0, 0.0),         # cash box:    y  0.053 .. 0.353, z 0 .. 0.150
-    (5, 0.003, -0.152, 0.152, 1.0, 0.0),        # watch box B: y -0.355 .. 0.051, z 0.152 .. 0.302
-    (0, -0.088, 0.219, 0.152, 90.0, 0.0),       # tray, 160 across, 270 along: y 0.084 .. 0.354, z 0.152 .. 0.272
-    (1, 0.088, 0.219, 0.152, 90.0, 0.0),
-    (3, -0.002, -0.130, 0.304, -1.0, 0.0),      # gold bar case: y -0.358 .. 0.098, z 0.304 .. 0.404
-    (2, 0.004, 0.186, 0.274, 2.0, 0.0),         # third tray across the two: y 0.106 .. 0.266, z 0.274 .. 0.394
+    (5, 0.003, -0.152, 0.151, 1.0, 0.0),        # watch box B: y -0.355 .. 0.051, z 0.151 .. 0.301
+    (0, -0.088, 0.219, 0.151, 90.0, 0.0),       # tray, 160 across, 270 along: y 0.084 .. 0.354, z 0.151 .. 0.271
+    (1, 0.088, 0.219, 0.151, 90.0, 0.0),
+    (3, -0.002, -0.130, 0.302, -1.0, 0.0),      # gold bar case: y -0.358 .. 0.098, z 0.302 .. 0.402
+    (2, 0.004, 0.186, 0.272, 2.0, 0.0),         # third tray across the two: y 0.106 .. 0.266, z 0.272 .. 0.392
 ]
 
 def loot_boxes(base_z=FLOOR_GAP + 0.0015):

@@ -165,6 +165,10 @@ def tube(m, pts, ups, section, slot, closed=False, caps=True):
     return rings
 
 
+def rect(w, h):
+    return [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]
+
+
 def circle(r, n, phase=0.0):
     return [(r * math.cos(phase + 2 * math.pi * k / n), r * math.sin(phase + 2 * math.pi * k / n)) for k in range(n)]
 
@@ -354,13 +358,13 @@ def solidify_inside(ob, t, materials, log=None):
 
 def d_ring(m, mw, w=0.040, depth=0.030, r=0.0022):
     """A welded steel D-ring: straight bar (w) along x, the D bulging along +y, wire radius r; mw places it."""
-    pts = [Vector((-w / 2 + w * k / 4, 0.0, 0.0)) for k in range(4)]
-    for k in range(13):
-        a = math.pi * k / 12
+    pts = [Vector((-w / 2 + w * k / 3, 0.0, 0.0)) for k in range(3)]
+    for k in range(10):
+        a = math.pi * k / 9
         pts.append(Vector((w / 2 * math.cos(a), depth * math.sin(a), 0.0)))
     pts = [mw @ p for p in pts[:-1]]
     n = mw.to_3x3() @ Vector((0, 0, 1))
-    tube(m, pts, [n] * len(pts), circle(r, 6), TSD, closed=True)
+    tube(m, pts, [n] * len(pts), circle(r, 5), TSD, closed=True)
 
 
 def snap_hook(m, mw):
@@ -370,29 +374,29 @@ def snap_hook(m, mw):
             (-0.018, 0.004, 0.0), (-0.020, 0.013, 0.0)]
     pts = [mw @ Vector(p) for p in body]
     n = mw.to_3x3() @ Vector((0, 0, 1))
-    tube(m, pts, [n] * len(pts), rrect(0.0090, 0.0055, 0.0018, 1), TSD)
+    tube(m, pts, [n] * len(pts), rect(0.0090, 0.0055), TSD)
     g0, g1 = mw @ Vector((-0.019, 0.013, 0.0)), mw @ Vector((-0.003, 0.036, 0.0))
     tube(m, [g0, g1], [n, n], circle(0.0016, 5), TSD)
     eye = [mw @ Vector((0.011 * math.cos(a), 0.067 + 0.010 * math.sin(a), 0.0))
-           for a in [math.radians(-90 + 30 * k) for k in range(12)]]
+           for a in [math.radians(-90 + 45 * k) for k in range(8)]]
     tube(m, eye, [n] * len(eye), circle(0.0022, 5), TSD, closed=True)
-    box(m, mw @ Matrix.Translation((0, 0.058, 0)), (0.0035, 0.004, 0.0035), TSD, bevel=0.0008)
+    box(m, mw @ Matrix.Translation((0, 0.058, 0)), (0.0035, 0.004, 0.0035), TSD)
 
 
 def slider(m, mw, pull_dir=1.0):
     """Coil zip slider (#10, 30 x 14 x 9 mm) with its puller and a plastic pull tab; x along the chain."""
     box(m, mw @ Matrix.Translation((0, 0, 0.0040)), (0.0150, 0.0070, 0.0035), TSD, bevel=0.0012)
-    box(m, mw @ Matrix.Translation((pull_dir * 0.004, 0, 0.0085)), (0.0070, 0.0028, 0.0013), TSD, bevel=0.0006)
+    box(m, mw @ Matrix.Translation((pull_dir * 0.004, 0, 0.0085)), (0.0070, 0.0028, 0.0013), TSD)
     ring = [mw @ Vector((pull_dir * (0.012 + 0.004 * math.cos(a)), 0.0035 * math.sin(a), 0.0075))
             for a in [2 * math.pi * k / 8 for k in range(8)]]
     n = mw.to_3x3() @ Vector((0, 1, 0))
     tube(m, ring, [n] * 8, circle(0.0009, 4), TSD, closed=True)
-    box(m, mw @ Matrix.Translation((pull_dir * 0.034, 0, 0.0035)), (0.017, 0.0055, 0.0016), PD, bevel=0.0008)
+    box(m, mw @ Matrix.Translation((pull_dir * 0.034, 0, 0.0035)), (0.017, 0.0055, 0.0016), PD)
 
 
 def slide_buckle(m, mw, w=0.042):
     """Tri-glide (strap length adjuster) across the strap: two side bars and three cross bars."""
     for y in (-0.008, 0.0, 0.008):
-        box(m, mw @ Matrix.Translation((0, y, 0.0)), (w / 2, 0.0015, 0.0018), PD, bevel=0.0005)
+        box(m, mw @ Matrix.Translation((0, y, 0.0)), (w / 2, 0.0015, 0.0018), PD)
     for x in (-w / 2, w / 2):
-        box(m, mw @ Matrix.Translation((x, 0, 0.0)), (0.0018, 0.0095, 0.0020), PD, bevel=0.0005)
+        box(m, mw @ Matrix.Translation((x, 0, 0.0)), (0.0018, 0.0095, 0.0020), PD)

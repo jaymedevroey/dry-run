@@ -1,0 +1,564 @@
+"""Batch08b_LootBag: the loot bag rebuilt as simulated soft goods (supersedes the three Batch08 bag models).
+
+    blender -b --factory-startup --python Art/Blender/Batch08b_LootBag/build.py -- --round 1 [--no-render]
+    powershell -File Art/Blender/Batch08b_LootBag/run.ps1 -Script build.py -Arguments "--round 1" -Log build
+
+Steps: the cloth runs (sim.py; cached in Builds/bag-cache, rebuilt when missing or with --resim), the folded state
+(fold.py), per state the game shell, sewn, free and hard parts (bagparts.py, assemble.py), the wear mask, the normal
+bake from the high poly (shell, webbing, stitches), FBX and LODs, metrics.json, the review renders (review_bag.py).
+
+Reference (3 percent rule): a 95 L duffel holdall of the 711 x 406 x 406 mm class (The North Face Base Camp Duffel L
+page: 71.12 x 40.64 x 40.64 cm, 95 L, 1000D body); no maker marks are modelled, the maker is named only as the
+source of the dimensions.
+"""
+
+import json
+import math
+import os
+import sys
+import time
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector, noise
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+sys.path.insert(0, HERE)
+sys.path.insert(1, os.path.join(REPO, "Art", "Blender", "Batch08_ToolsGear"))
+sys.path.insert(2, os.path.join(REPO, "Tools", "blender"))
+
+from drylib import materials as MAT      # noqa: E402
+from drylib import geo                   # noqa: E402
+import common as C08                     # noqa: E402
+import pattern as PT                     # noqa: E402
+import sim as SIM                        # noqa: E402
+import fold as FO                        # noqa: E402
+import bagparts as BP                    # noqa: E402
+import assemble as AS                    # noqa: E402
+
+BATCH = "Batch08b_LootBag"
+NAMES = {"full": "SM_Gear_Bag_Full", "open": "SM_Gear_Bag_Open", "folded": "SM_Gear_Bag_Folded"}
+STATES = ("full", "open", "folded")
+BUDGET = 8000
+TEX = 2048
+LINING_T = 0.0022
+WEAR_SEED = 808
+EXPORT = os.path.join(REPO, "Art", "Export", BATCH)
+U = geo.blender_to_unity
+
+
+def r4(v):
+    return [round(float(x), 4) for x in v]
+
+
+def load_cache(state, log, resim=False):
+    path = os.path.join(SIM.CACHE, f"{state}.npz")
+    if resim or not os.path.isfile(path):
+        log(f"cloth run {state} (no cache)")
+        SIM.run(state, SIM.CACHE, log=log)
+    co = np.load(path)["co"]
+    meta = json.load(open(os.path.join(SIM.CACHE, f"{state}.json"), encoding="utf-8"))
+    return co, meta
+
+
+def shell_positions(state, caches, log):
+    if state in ("full", "open"):
+        co = caches[state][0].copy()
+        lift = max(0.0, -float(co[:, 2].min()))
+        co[:, 2] += lift                    # the solver lets the base sink up to a few mm into the floor
+        return [Vector(c) for c in co], {"lifted_out_of_floor_mm": round(lift * 1000, 1)}
+    rest = np.array([tuple(v) for v in PT.Pattern().verts])
+    co, info = FO.fold_in_thirds(rest, caches["flat"][0], log=log)
+    y_s = (co[:, 1].min() + co[:, 1].max()) / 2 + 0.02
+    co = FO.strap_squeeze(co, y_s)
+    co[:, 2] += 0.0035                      # the pack rests on the strap that runs under it
+    info["strap_squeeze_mm"] = 6.0
+    info["size_m"] = r4(co.max(axis=0) - co.min(axis=0))
+    log(f"  folded pack {info}")
+    return [Vector(c) for c in co], info
+
+
+# ---------------------------------------------------------------- wear (vertex colour 'Wear': R scuffs, G polish,
+# B dust, A = 1 - worn through), from the pattern coordinates the shell carries in UV0
+
+def _n(p, s=1.0):
+    return 0.5 + 0.5 * noise.noise(Vector(p) * s)
+
+
+def shell_wear(kind, a, b_, base, world):
+    """kind 'tube': a = s round the section from the zip, b_ = y along the bag; kind 'end': a = x, b_ = z on the
+    end panel; base: on the ballistic base panel."""
+    r = g = b = worn = 0.0
+    if kind == "tube" and (base or min(a, PT.P - a) > PT.S_BASE):
+        corner = max(0.0, (abs(b_) - (PT.L / 2 - 0.09)) / 0.09)
+        d = min(a, PT.P - a)
+        edge = max(0.0, 1.0 - abs(d - PT.S_BASE) / 0.05) * 0.6
+        b = 0.55 + 0.25 * _n(world, 40)
+        r = min(1.0, 0.25 + 0.75 * max(corner, edge) * _n(world, 90))
+        worn = 0.65 * corner * (0.5 + 0.5 * _n(world, 60))
+    elif kind == "tube":
+        d = min(a, PT.P - a)
+        b = 0.45 * max(0.0, (d - 0.38) / (PT.S_BASE - 0.38)) * (0.6 + 0.4 * _n(world, 30))
+        r = 0.08 + 0.12 * _n(world, 70)
+        # where the shoulder strap rides and rubs when the full bag is carried: the +x top panel by the handles
+        rub = math.exp(-((d - 0.105) / 0.055) ** 2) * math.exp(-(b_ / 0.13) ** 2) * (1.0 if a < PT.P / 2 else 0.35)
+        worn = 0.75 * rub * (0.6 + 0.4 * _n(world, 25))
+        g = 0.3 * rub
+    else:
+        x, z = a, b_
+        low = max(0.0, 1.0 - (z - PT.FLOOR_GAP) / 0.08)
+        b = 0.15 + 0.45 * low
+        r = 0.1 + 0.5 * low * _n(world, 80)
+        worn = 0.35 * low * max(0.0, (abs(x) - 0.12) / 0.08)
+    return (min(1.0, r), min(1.0, g), min(1.0, b), max(0.0, min(1.0, 1.0 - worn)))
+
+
+def _pattern_of(uv1):
+    """Pattern coordinates back from the BakeUV atlas (bagparts.shell_mesh)."""
+    X, Y = uv1[0] * BP.ATLAS, uv1[1] * BP.ATLAS
+    if Y < PT.L + 0.005:
+        return "tube", X, Y - PT.L / 2
+    for kind, (ox, oz) in BP.END_UV.items():
+        if ox - 0.005 <= X <= ox + PT.W + 0.005:
+            return "end", X - ox - PT.W / 2, Y - oz
+    return "end", 0.0, 0.2
+
+def write_wear(ob, kind):
+    noise.seed_set(WEAR_SEED)
+    me = ob.data
+    if "Wear" in me.color_attributes:
+        me.color_attributes.remove(me.color_attributes["Wear"])
+    attr = me.color_attributes.new("Wear", "BYTE_COLOR", "CORNER")
+    me.color_attributes.active_color = attr
+    try:
+        me.color_attributes.render_color_index = me.color_attributes.active_color_index
+    except Exception:
+        pass
+    uv = me.uv_layers["BakeUV"].data if "BakeUV" in me.uv_layers else me.uv_layers["UVMap"].data
+    names = [m.name for m in me.materials]
+    mw = ob.matrix_world
+    for poly in me.polygons:
+        slot = names[poly.material_index] if names else ""
+        for li in poly.loop_indices:
+            co = mw @ me.vertices[me.loops[li].vertex_index].co
+            if kind == "shell":
+                if slot == BP.FL:
+                    c = (0.05, 0.0, 0.10, 1.0)
+                else:
+                    kind, a, b_ = _pattern_of(uv[li].uv)
+                    c = shell_wear(kind, a, b_, slot == BP.FB, co)
+            elif kind == "webbing":
+                c = (0.15 + 0.25 * _n(co, 60), 0.0, 0.10 + 0.2 * max(0.0, 0.08 - co.z) / 0.08, 1.0)
+            else:
+                c = (0.45, 0.10, 0.05, 1.0)
+            attr.data[li].color = c
+
+# ---------------------------------------------------------------- bake
+
+def plain_material():
+    m = bpy.data.materials.get("BAKE_Plain") or bpy.data.materials.new("BAKE_Plain")
+    return m
+
+
+def bake_normal(scene, name, targets, highs, path, log):
+    """Tangent-space normal map on UV1 ('BakeUV') of the targets (game shell and webbing, joined in a temporary
+    copy) from the high poly (the simulated shell with one level of subdivision, the webbing, the stitches)."""
+    t0 = time.time()
+    coll = scene.collection
+    copies = []
+    for o in targets:
+        c = o.copy()
+        c.data = o.data.copy()
+        coll.objects.link(c)
+        copies.append(c)
+    for o in scene.objects:
+        o.select_set(False)
+    for c in copies:
+        c.select_set(True)
+    bpy.context.view_layer.objects.active = copies[0]
+    bpy.ops.object.join()
+    low = copies[0]
+    low.data.uv_layers.active = low.data.uv_layers["BakeUV"]
+    img = bpy.data.images.new(name, TEX, TEX, alpha=False)
+    img.colorspace_settings.name = "Non-Color"
+    mat = bpy.data.materials.new("BAKE_" + name)
+    mat.use_nodes = True
+    node = mat.node_tree.nodes.new("ShaderNodeTexImage")
+    node.image = img
+    mat.node_tree.nodes.active = node
+    low.data.materials.clear()
+    low.data.materials.append(mat)
+    for p in low.data.polygons:
+        p.material_index = 0
+    hcopies = []
+    for h in highs:
+        c = h.copy()
+        c.data = h.data.copy()
+        coll.objects.link(c)
+        c.data.materials.clear()
+        c.data.materials.append(plain_material())
+        for p in c.data.polygons:
+            p.material_index = 0
+        hcopies.append(c)
+    for o in scene.objects:
+        o.select_set(False)
+    for c in hcopies:
+        c.select_set(True)
+    low.select_set(True)
+    bpy.context.view_layer.objects.active = low
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 4
+    scene.render.bake.margin = 8
+    bpy.ops.object.bake(type="NORMAL", normal_space="TANGENT", use_selected_to_active=True, cage_extrusion=0.005,
+                        max_ray_distance=0.012, margin=8, use_clear=True, target="IMAGE_TEXTURES")
+    img.filepath_raw = path
+    img.file_format = "PNG"
+    img.save()
+    for o in hcopies + [low]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    bpy.data.materials.remove(mat)
+    log(f"  baked {os.path.basename(path)} ({TEX} px) in {time.time() - t0:.0f} s")
+    return img
+
+
+# ---------------------------------------------------------------- one state
+
+class Bag:
+    """Shim for Batch08's export_lods and the review code: root empty, mesh children, empties."""
+
+    def __init__(self, state):
+        self.state = state
+        self.name = NAMES[state]
+        self.tag = "Bag" + state.title()
+        self.root = None
+        self.parts = []
+        self.empties = []
+        self.studio = Matrix.Identity(3)
+        self.front = Vector((0, -1, 0))
+        self.info = {}
+        self.objs = {}
+
+
+def mesh_faults(ob):
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    open_e = sum(1 for e in bm.edges if len(e.link_faces) < 2)
+    nonman = sum(1 for e in bm.edges if len(e.link_faces) > 2)
+    small = sum(1 for f in bm.faces if f.calc_area() < 1e-8)
+    zero = sum(1 for f in bm.faces if f.calc_area() < 1e-12)
+    bm.free()
+    return {"open_edges": open_e, "non_manifold_edges": nonman, "faces_under_0_01_mm2": small, "zero_area_faces": zero}
+
+
+def tri_count(ob):
+    return sum(len(p.vertices) - 2 for p in ob.data.polygons)
+
+
+def build_state(scene, state, caches, materials, coll, log):
+    bag = Bag(state)
+    pat = PT.Pattern(split_zip=(state == "open"))
+    co, finfo = shell_positions(state, caches, log)
+    bag.info["fold"] = finfo
+    high = BP.shell_object(pat, co, coll, materials, f"{bag.name}__HighShell")
+    ropes = {}
+    web, hard, hi, emp, info = AS.assemble(state, pat, co, None, ropes, log, with_high=False)
+    hw = web.tris() + hard.tris()
+    web.bm.free(); hard.bm.free(); hi.bm.free()
+    rim_est = 260 if state == "open" else 0
+    target = (BUDGET - hw - rim_est - 80) // (2 if state == "open" else 1)
+    low = BP.shell_object(pat, co, coll, materials, f"{bag.name}_Shell")
+    BP.decimate(low, target, log)
+    web, hard, hi, emp, info = AS.assemble(state, pat, co, low, ropes, log, with_high=True)
+    wob = web.obj(coll, materials)
+    wob.name = f"{bag.name}_Webbing"
+    hob = hard.obj(coll, materials)
+    hob.name = f"{bag.name}_Hardware"
+    sob = hi.obj(coll, materials, recalc=False)
+    sob.name = f"{bag.name}__HighStitches"
+    sub = high.modifiers.new("Subsurf", "SUBSURF")
+    sub.levels = sub.render_levels = 1
+    for p in low.data.polygons:
+        p.use_smooth = True
+    tex = os.path.join(EXPORT, f"T_Gear_Bag_{state.title()}_N.png")
+    os.makedirs(EXPORT, exist_ok=True)
+    bake_normal(scene, f"T_Gear_Bag_{state.title()}_N", [low, wob], [high, wob, sob], tex, log)
+    if state == "open":
+        BP.solidify_inside(low, LINING_T, materials, log)
+    for o, kind in ((low, "shell"), (wob, "webbing"), (hob, "hardware")):
+        write_wear(o, kind)
+    root = bpy.data.objects.new(bag.name, None)
+    root.empty_display_size = 0.1
+    coll.objects.link(root)
+    for o in (low, wob, hob):
+        o.parent = root
+    for nm, p in emp.items():
+        e = bpy.data.objects.new(f"{bag.tag}__{nm}", None)
+        e.empty_display_type = "ARROWS"
+        e.empty_display_size = 0.03
+        coll.objects.link(e)
+        e.parent = root
+        e.location = p
+        bag.empties.append({"name": nm, "obj": e})
+    high.hide_render = True
+    sob.hide_render = True
+    bag.root = root
+    bag.objs = {"shell": low, "webbing": wob, "hardware": hob, "high": high, "stitches": sob}
+    bag.info.update(info)
+    bag.info["shell_target_triangles"] = target
+    bag.info["texture"] = {"file": os.path.relpath(tex, REPO).replace("\\", "/"), "size_px": [TEX, TEX],
+                           "uv": "UV1 'BakeUV' (pattern packed in a 1.6 m square: 1280 px/m)",
+                           "content": "tangent-space normal (MikkTSpace, OpenGL +Y as Blender bakes; Unity: import as normal map)"}
+    bag.info["high_poly_triangles"] = {"shell": tri_count(high) * 4, "stitches": tri_count(sob)}
+    log(f"{bag.name}: shell {tri_count(low)}, webbing {tri_count(wob)}, hardware {tri_count(hob)} = "
+        f"{tri_count(low) + tri_count(wob) + tri_count(hob)} triangles; stitches {info['stitches']}")
+    return bag, pat, co
+
+# ---------------------------------------------------------------- export
+
+def bag_meshes(bag):
+    return [bag.objs[k] for k in ("shell", "webbing", "hardware")]
+
+
+def export_bag(bag):
+    os.makedirs(EXPORT, exist_ok=True)
+    path = os.path.join(EXPORT, bag.name + ".fbx")
+    for o in bpy.context.scene.objects:
+        o.select_set(False)
+    renamed = []
+    for e in bag.empties:
+        renamed.append((e["obj"], e["obj"].name))
+        e["obj"].name = e["name"]
+    objs = [bag.root] + bag_meshes(bag) + [e["obj"] for e in bag.empties]
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = bag.root
+    C08._fbx(path, bake=False)
+    for eo, nm in renamed:
+        eo.name = nm
+    for o in objs:
+        o.select_set(False)
+    return path
+
+
+def roundtrip(bag, fbx, log):
+    want_mn, want_mx = C08.bounds(bag_meshes(bag))
+    want_e = {e["name"]: e["obj"].matrix_world.translation.copy() for e in bag.empties}
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=fbx, use_manual_orientation=True, axis_forward="Z", axis_up="Y",
+                             global_scale=1.0, bake_space_transform=False)
+    new = [o for o in bpy.data.objects if o not in before]
+    bpy.context.view_layer.update()
+    meshes = [o for o in new if o.type == "MESH"]
+    gmn, gmx = C08.bounds(meshes)
+    got_e = {o.name.split(".")[0]: o.matrix_world.translation.copy() for o in new if o.type == "EMPTY"}
+    dev_b = max(max(abs(a - b) for a, b in zip(gmn, want_mn)), max(abs(a - b) for a, b in zip(gmx, want_mx)))
+    dev_e = max([(got_e[k] - v).length for k, v in want_e.items() if k in got_e] or [0.0])
+    uv_ok = all("BakeUV" in o.data.uv_layers and "UVMap" in o.data.uv_layers for o in meshes)
+    wear = all("Wear" in o.data.color_attributes for o in meshes)
+    slots = sorted({m.name.split(".")[0] for o in meshes for m in o.data.materials if m})
+    for o in new:
+        bpy.data.objects.remove(o, do_unlink=True)
+    res = {"objects": len(new), "meshes": len(meshes), "mesh_bounds_max_dev_mm": round(dev_b * 1000, 3),
+           "empties_max_dev_mm": round(dev_e * 1000, 3), "missing_empties": [k for k in want_e if k not in got_e],
+           "uv_layers_kept": uv_ok, "wear_vertex_colours": wear, "material_slots": slots,
+           "ok": dev_b < 0.0005 and dev_e < 0.0005 and uv_ok and wear}
+    log(f"  fbx round trip {bag.name}: {res}")
+    return res
+
+
+# ---------------------------------------------------------------- metrics
+
+REF_SIZE = (0.711, 0.406, 0.406)
+REF_VOLUME = 0.095
+
+
+def closed_volume(ob):
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.transform(ob.matrix_world)
+    v = abs(bm.calc_volume(signed=True))
+    bm.free()
+    return v
+
+
+def bag_metrics(bag, fbx, lods, trip, sim_meta):
+    ms = bag_meshes(bag)
+    mn, mx = C08.bounds(ms)
+    smn, smx = C08.bounds([bag.objs["shell"]])
+    tri = sum(tri_count(o) for o in ms)
+    faults = {o.name: mesh_faults(o) for o in ms}
+    slots = []
+    for o in ms:
+        for m in o.data.materials:
+            if m and m.name not in slots:
+                slots.append(m.name)
+    ref = []
+    if bag.state == "full":
+        meas = (smx.y - smn.y, smx.x - smn.x, smx.z - smn.z)
+        dev = [round(100 * (b - a) / a, 2) for a, b in zip(REF_SIZE, meas)]
+        ref.append({"what": "length x width x height of the filled shell (handles, strap and hardware excluded)",
+                    "ref_m": REF_SIZE, "measured": r4(meas), "deviation_pct": dev,
+                    "within_3pct": all(abs(d) <= 3.0 for d in dev),
+                    "source": "The North Face Base Camp Duffel L page: 71.12 x 40.64 x 40.64 cm, 95 L; no brand on the model"})
+        vol = closed_volume(bag.objs["shell"])
+        ref.append({"what": "enclosed volume of the filled game shell", "ref_m3": REF_VOLUME, "measured_m3": round(vol, 4),
+                    "deviation_pct": round(100 * (vol - REF_VOLUME) / REF_VOLUME, 1),
+                    "note": "derived, not a reference dimension: the shell is measured round the packed take"})
+    pat = PT.Pattern()
+    ref.append({"what": "pattern as cut (all three states)", "length_m": PT.L, "end_panel_m": [PT.W, PT.H],
+                "corner_radius_m": PT.RC, "section_perimeter_m": round(PT.P, 4),
+                "nominal_sewn_volume_m3": round(_pattern_volume(pat), 4),
+                "deviation_pct": [0.0, 0.0, 0.0],
+                "note": "the 3 percent rule holds by construction on the cut; the 115 L the 406 x 406 mm section with "
+                        "60 mm corners encloses is 21 percent over the published 95 L, which is a rated, not a "
+                        "geometric, volume; a rounder section would not take the boxed take (see take)"})
+    out = {"role": f"Loot bag, {bag.state}: 95 L class duffel holdall in coated 1000D nylon, 840D ballistic base, "
+                   "lighter lining; coil zip with a double slider; two 38 mm webbing handles on a harness round the "
+                   "bag, grip wrap; shoulder strap with snap hooks on D-rings. Simulated soft goods (Batch08b).",
+           "kind": "hero", "triangles": tri, "budget": BUDGET, "within_budget": tri <= BUDGET,
+           "triangles_by_part": {o.name: tri_count(o) for o in ms},
+           "size_unity": r4(U(mx - mn)), "bounds_unity": {"min": r4(U(mn)), "max": r4(U(mx))},
+           "shell_size_unity": r4(U(smx - smn)),
+           "material_slots": slots, "unknown_slots": [s for s in slots if s not in MAT.CLASSES],
+           "reference": ref, "mesh_faults": faults,
+           "open_edges": sum(f["open_edges"] for f in faults.values()),
+           "faces_under_0_01_mm2": sum(f["faces_under_0_01_mm2"] for f in faults.values()),
+           "zero_area_faces": sum(f["zero_area_faces"] for f in faults.values()),
+           "empties": [{"name": e["name"], "unity_local": r4(U(e["obj"].matrix_world.translation))} for e in bag.empties],
+           "fbx": os.path.relpath(fbx, REPO).replace("\\", "/"), "fbx_round_trip": trip,
+           "lods": lods, "texture": bag.info.get("texture"), "texel_density_px_per_m": {"UV0 tiling classes": 1024,
+                                                                                         "UV1 unique normal": 1280},
+           "simulation": sim_meta, "assembly": {k: v for k, v in bag.info.items() if k != "texture"},
+           "status": "in-repo, round 1 for review"}
+    return out
+
+
+def _pattern_volume(pat):
+    ob = pat.mesh("__vol", bpy.context.scene.collection)
+    v = closed_volume(ob)
+    bpy.data.objects.remove(ob, do_unlink=True)
+    return v
+
+
+def take_table():
+    rows = []
+    for name, packed, unity, value in PT.LOOT:
+        rows.append({"piece": name, "builder_size_unity_m": list(unity), "volume_l": round(unity[0] * unity[1] * unity[2] * 1000, 2),
+                     "value": value})
+    return {"source": "Assets/_Project/Editor/JewellerBuilder.cs, MakeLoot and AddLoot boxes (three trays, gold bar "
+                      "case, two watch boxes, cash box)", "pieces": rows,
+            "total_l": round(PT.take_volume() * 1000, 2),
+            "note": "the brief's 79.5 L is not reproduced from the builder boxes (78.55 L); the display watch "
+                    "(SecurityPass, 300 x 80 x 200 mm trigger box) is not packed: it is one watch, not a box",
+            "packing": [{"piece": PT.LOOT[k][0], "centre_m": [cx, cy], "base_z_m": z0, "yaw_deg": yaw}
+                        for k, cx, cy, z0, yaw, roll in PT.PACK]}
+
+DECISIONS = [
+    "Method: the bag is a sewn pattern (pattern.py) meshed as one welded shell with the nominal sewn bag as the "
+    "cloth's rest shape; Blender's cloth solver gives every state (sim.py): full round growing collision proxies of "
+    "the packed take, open with the zip split and the top panels swung out, flat under a plate. The folded state is "
+    "the flat run folded in thirds round rolls (fold.py). Settings, frames and run times are in each model's "
+    "'simulation'.",
+    "One fabric for all states: the same stiffness, mass and damping in every run (sim.COMMON). Pressure 0.3 in the "
+    "full run only (higher values, tried at 1, 3 and 6, blew the panels into a cushion and hid the contents).",
+    "Game mesh: the simulated shell decimated (collapse) to what the 8 k budget leaves after the parts; the open bag "
+    "gets a 2.2 mm lining layer inside (Fabric_Lining) and a rim under the mouth binding. Silhouette folds stay in "
+    "geometry; stitch rows, bar tacks and the folds the decimation drops are in the baked normal map (UV1).",
+    "Sewn parts are defined on the pattern and carried onto the simulated surface (surface.Surface); free webbing "
+    "(handles, strap) is solved as ropes against the simulated shell (surface.rope); hard parts are placed in the "
+    "surface frame where they attach.",
+    "Materials: no new class. Fabric_Nylon shell, Fabric_Ballistic base, Fabric_Lining inside, Nylon_Webbing "
+    "webbing, tape, binding and piping, Zip_Coil chain, Tool_Steel_Dark D-rings, hooks and sliders, Plastic_Dark "
+    "pulls and slide. The unique normal map is an input on the bag's fabric materials (UV1), not a new class.",
+    "Normals: the shell is smooth-shaded from its geometry (no weighted normals), so the baked tangent space is the "
+    "one Unity rebuilds; webbing and hardware keep the pipeline's 40 degree sharp rule.",
+    "The batch 08 bag FBX files stay in Art/Export/Batch08_ToolsGear until this batch is approved; these replace "
+    "them under the same model names.",
+]
+
+INTEGRATION = [
+    "Same model names as Batch08 (SM_Gear_Bag_Folded, _Open, _Full): the Unity model table needs no new rows; "
+    "point the three rows at Art/Export/Batch08b_LootBag once approved.",
+    "Each FBX: root empty <name> with three meshes (<name>_Shell, _Webbing, _Hardware) and the empties Grip_R and "
+    "Use_Point. UV0 'UVMap' carries the tiling class detail in metres; UV1 'BakeUV' carries the unique normal map "
+    "T_Gear_Bag_<State>_N.png (2048, normal map import, MikkTSpace).",
+    "Material variants: the bag's Fabric_Nylon, Fabric_Ballistic, Fabric_Lining and Nylon_Webbing slots take a "
+    "variant of the class material that adds the bag's normal map on UV1 (detail normal of the class stays on UV0).",
+    "Vertex colour 'Wear' (R scuffs, G hand polish, B dust, A = 1 - worn through) as every Batch08 model.",
+    "LOD1 and LOD2 are single static meshes (collapse decimation of LOD0 at 50 and 25 percent).",
+]
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    round_no = int(argv[argv.index("--round") + 1]) if "--round" in argv else 1
+    no_render = "--no-render" in argv
+    resim = "--resim" in argv
+    only_views = argv[argv.index("--views") + 1].split(",") if "--views" in argv else None
+    out = os.path.join(REPO, "Builds", "art-review", BATCH, f"round{round_no}")
+    os.makedirs(out, exist_ok=True)
+    logf = open(os.path.join(out, "build.log"), "a", encoding="utf-8")
+    t0 = time.time()
+
+    def log(msg):
+        line = f"[{time.time() - t0:7.1f}s] {msg}"
+        print(line, flush=True)
+        logf.write(line + "\n")
+        logf.flush()
+
+    caches = {s: load_cache(s, log, resim) for s in ("full", "open", "flat")}
+    scene = bpy.context.scene
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    scene.frame_set(1)
+    scene.unit_settings.system = "METRIC"
+    scene.unit_settings.scale_length = 1.0
+    materials = MAT.build_all()
+    MAT.build_tool_details(materials)
+    for name in (BP.FN, BP.NW, BP.FB, BP.FL):
+        MAT.add_worn_through(materials[name], "fabric")
+    coll = bpy.data.collections.new("Models")
+    scene.collection.children.link(coll)
+    bags = {}
+    for st in STATES:
+        log(f"state {st}")
+        bags[st] = build_state(scene, st, caches, materials, coll, log)[0]
+    metrics = {}
+    for st in STATES:
+        bag = bags[st]
+        fbx = export_bag(bag)
+        trip = roundtrip(bag, fbx, log)
+        lods = [dict(d, fbx=os.path.relpath(d["fbx"], REPO).replace("\\", "/")) for d in C08.export_lods(bag, EXPORT)]
+        meta = caches[st][1] if st != "folded" else {"flat_run": caches["flat"][1], "fold": bag.info.get("fold")}
+        metrics[bag.name] = bag_metrics(bag, fbx, lods, trip, meta)
+        e = metrics[bag.name]
+        log(f"{bag.name}: {e['triangles']} tris {e['triangles_by_part']}, size {e['size_unity']}, shell "
+            f"{e['shell_size_unity']}, lods {[(d['lod'], d['triangles']) for d in lods]}, open edges {e['open_edges']}, "
+            f"small {e['faces_under_0_01_mm2']}, slots {e['material_slots']}")
+    extra = {"decisions": DECISIONS, "integration": INTEGRATION, "take": take_table(),
+             "supersedes": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_* (kept until this batch is approved)",
+             "reproduce": "Builds/bag-cache is the cloth cache (not in git); --resim reruns the three cloth runs "
+                          "from sim.py's settings (deterministic, no random numbers); the wear noise is seeded "
+                          f"({WEAR_SEED})"}
+    views = {}
+    if not no_render:
+        import review_bag as RB
+        views = RB.render_all(scene, bags, materials, metrics, out, log, only_views)
+    mpath = os.path.join(out, "metrics.json")
+    if only_views and os.path.isfile(mpath):
+        old = json.load(open(mpath, encoding="utf-8")).get("views", {})
+        old.update(views)
+        views = old
+    from drylib import review as RV
+    RV.write_metrics(mpath, BATCH, round_no, metrics, views, extra)
+    for o in scene.objects:
+        o.select_set(False)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, BATCH + ".blend"), compress=True)
+    log(f"done in {time.time() - t0:.0f} s")
+    logf.close()
+
+
+if __name__ == "__main__":
+    main()

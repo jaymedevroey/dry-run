@@ -10,7 +10,7 @@ import pattern as PT
 import surface as SF
 from bagparts import FB, FN, NW, PD, TSD, ZC, WEB_T, WEB_W, HY, S_ROOT
 
-ROPE = dict(steps=900, iters=4, dt=1 / 240, bend=0.25, damping=0.985, seg_strap=0.020, seg_handle=0.015,
+ROPE = dict(steps=900, iters=4, dt=1 / 240, bend=0.25, damping=0.985, seg_strap=0.030, seg_handle=0.020,
             strap_length=1.35, handle_free_length=0.46)
 
 
@@ -73,7 +73,7 @@ def edge_rows(state, high):
         rows.append([tube_rest(s, y) for s in arange(0.0, PT.P, 0.006)])
     if state != "open":
         for s0 in (0.011, PT.P - 0.011):
-            rows.append([tube_rest(s0, y) for y in arange(-0.31, 0.31, 0.006)])
+            rows.append([tube_rest(s0, y) for y in arange(-PT.ZIP_HALF - 0.01, PT.ZIP_HALF + 0.01, 0.006)])
     return rows
 
 
@@ -137,9 +137,14 @@ def assemble_sewn(state, pat, co, low_ob, ropes, log, with_high=True):
         k = max(1, min(len(pts) - 2, k))
         BP.box_x(hi, pts[k] + ups[k] * (t / 2), pts[k + 1] - pts[k - 1], ups[k], w, h)
 
+    # seam stitch rows on the simulated (high) surface: base, shoulder and end seams, zip tape
+    if with_high:
+        for row in edge_rows(state, None):
+            pr = [sf.map(p, 0.0) for p in row]
+            info["stitches"] += BP.stitch_row(hi, [a for a, _ in pr], [b for _, b in pr])
     # harness: two bands round the sides and under the base, the handles' roots at their top ends
     for yh in (-HY, HY):
-        rest = [tube_rest(s, yh) for s in arange(S_ROOT, PT.P - S_ROOT, 0.016)]
+        rest = [tube_rest(s, yh) for s in arange(S_ROOT, PT.P - S_ROOT, 0.030)]
         pts, ups = L.path(rest, WEB_T / 2 + 0.0008)
         BP.ribbon(web, pts, ups, WEB_W, WEB_T, NW, atlas)
         edges(pts, ups, WEB_W, WEB_T)
@@ -147,10 +152,10 @@ def assemble_sewn(state, pat, co, low_ob, ropes, log, with_high=True):
             tack(pts, ups, k, WEB_T)
     # zip: tape, coil, end covers, double slider
     def closed_zip(y0, y1, sliders=()):
-        rest = [tube_rest(0.0, y) for y in arange(y0, y1, 0.012)]
+        rest = [tube_rest(0.0, y) for y in arange(y0, y1, 0.020)]
         pts, ups = L.path(rest, 0.0007)
         BP.ribbon(web, pts, ups, 0.030, 0.0012, NW, atlas)
-        BP.tube(hard, [p + u * 0.0016 for p, u in zip(pts, ups)], ups, BP.rrect(0.0058, 0.0022, 0.0009), ZC)
+        BP.tube(hard, [p + u * 0.0016 for p, u in zip(pts, ups)], ups, BP.rect(0.0058, 0.0022), ZC)
         if with_high:
             fr = SF.frames_along(pts, ups)
             for sg in (-1, 1):
@@ -162,18 +167,19 @@ def assemble_sewn(state, pat, co, low_ob, ropes, log, with_high=True):
             BP.slider(hard, BP.frame(p2 - p, n, p), pull_dir=d)
 
     for sg in (-1, 1):
-        rest = [tube_rest(0.0, sg * y) for y in arange(0.300, 0.340, 0.008)]
+        rest = [tube_rest(0.0, sg * y) for y in arange(PT.ZIP_HALF, PT.L / 2 - 0.004, 0.008)]
         pts, ups = L.path(rest, 0.0024)
         BP.ribbon(web, pts, ups, 0.036, 0.0030, NW, atlas)
         tack(pts, ups, 2, 0.0030, 0.024, 0.018)
     if state != "open":
-        closed_zip(-0.312, 0.312, sliders=((-0.019, -1.0), (0.019, 1.0)))
+        closed_zip(-PT.ZIP_HALF - 0.012, PT.ZIP_HALF + 0.012, sliders=((-0.019, -1.0), (0.019, 1.0)))
         emp["Use_Point"] = L.lay(tube_rest(0.0, 0.0), 0.004)[0]
     else:
-        closed_zip(-0.318, -0.288, sliders=((-0.300, -1.0),))
-        closed_zip(0.288, 0.318, sliders=((0.300, 1.0),))
+        closed_zip(-PT.ZIP_HALF - 0.018, -PT.ZIP_HALF + 0.012, sliders=((-PT.ZIP_HALF, -1.0),))
+        closed_zip(PT.ZIP_HALF - 0.012, PT.ZIP_HALF + 0.018, sliders=((PT.ZIP_HALF, 1.0),))
         ns = len(pat.ss)
         rows = [j for j, y in enumerate(pat.ys) if -PT.ZIP_HALF - 1e-6 <= y <= PT.ZIP_HALF + 1e-6]
+        rows = rows[::2] if (len(rows) - 1) % 2 == 0 else rows[::2] + [rows[-1]]
         dup = dict(zip(pat.mouth_a, pat.mouth_b))
         mids = []
         for side in ("a", "b"):
@@ -189,7 +195,7 @@ def assemble_sewn(state, pat, co, low_ob, ropes, log, with_high=True):
             nrm = [n for q, n, o in out]
             bind = [q + o * 0.0010 - n * 0.0011 for q, n, o in out]
             BP.ribbon(web, bind, nrm, 0.016, 0.0050, NW, atlas)
-            BP.tube(hard, [q + o * 0.0093 - n * 0.0011 for q, n, o in out], nrm, BP.rrect(0.0032, 0.0022, 0.0008), ZC)
+            BP.tube(hard, [q + o * 0.0093 - n * 0.0011 for q, n, o in out], nrm, BP.rect(0.0032, 0.0022), ZC)
             if with_high:
                 row = [q - o * 0.0045 + n * 0.0014 for q, n, o in out]
                 info["stitches"] += BP.stitch_row(hi, row, nrm)
@@ -198,7 +204,7 @@ def assemble_sewn(state, pat, co, low_ob, ropes, log, with_high=True):
         info["mouth_open_m"] = round((mids[0] - mids[1]).length, 3)
     # end-seam piping (5 mm cord in the seam) round both end panels
     for j in (0, len(pat.ys) - 1):
-        ring = [L.onto(Vector(co[pat.grid[j][i]]), 0.0024) for i in range(0, len(pat.ss), 3)]
+        ring = [L.onto(Vector(co[pat.grid[j][i]]), 0.0024) for i in range(0, len(pat.ss), 4)]
         BP.tube(web, [r[0] for r in ring], [r[1] for r in ring], BP.circle(0.0025, 4, math.pi / 4), NW, closed=True)
     # D-ring tabs on the end panels
     dr = {}
@@ -299,12 +305,12 @@ def assemble(state, pat, co, low_ob, ropes, log, with_high=True):
         c = (a_pts[ia] + b_pts[ib]) / 2
         ax = ((a_pts[ia + 1] - a_pts[ia - 1]) + (b_pts[ib + 1] - b_pts[ib - 1])).normalized()
         up = (a_ups[ia] + b_ups[ib]).normalized()
-        sec = BP.rrect(0.050, 0.022, 0.009, 2)
+        sec = BP.rrect(0.050, 0.022, 0.009, 1)
     else:
         c = a_pts[ia]
         ax = (a_pts[ia + 1] - a_pts[ia - 1]).normalized()
         up = a_ups[ia]
-        sec = BP.rrect(0.046, 0.013, 0.005, 2)
+        sec = BP.rrect(0.046, 0.013, 0.005, 1)
     wpts = [c + ax * t for t in arange(-0.06, 0.06, 0.02)]
     BP.tube(web, wpts, [up] * len(wpts), sec, FN)
     if with_high:
@@ -362,9 +368,10 @@ def assemble(state, pat, co, low_ob, ropes, log, with_high=True):
     j0 = 0
     i_s = min(range(len(pat.ss)), key=lambda i: abs(pat.ss[i] - 0.585))
     p0, n0 = L.onto(Vector(co[pat.grid[j0][i_s]]), 0.0026)
+    n0_ = n0
     p1, _ = L.onto(Vector(co[pat.grid[j0][i_s + 1]]), 0.0026)
     tg = (p1 - p0).normalized()
-    for k in range(8):
+    for k in range(5):
         o = (_hash(k) - 0.5) * 0.016
         ln = 0.006 + 0.010 * _hash(k, 3.1)
         curl = (_hash(k, 7.7) - 0.5) * 2.0
@@ -372,7 +379,10 @@ def assemble(state, pat, co, low_ob, ropes, log, with_high=True):
         side = dirv.cross(tg).normalized()
         pts = [p0 + tg * o + dirv * (ln * f) + side * (0.003 * curl * f * f) for f in (0.0, 0.35, 0.7, 1.0)]
         BP.tube(web, pts, [side] * 4, BP.circle(0.00035, 3), NW)
-    info["fray"] = "8 loose threads, 6 to 16 mm, at the +x base corner piping of the -y end panel"
+    info["fray"] = "5 loose threads, 6 to 16 mm, at the +x base corner piping of the -y end panel"
+    R0, R1, n0, n1, _, _ = roots[1]
+    info["points"] = {"handle_root": [list(R0), list(n0)], "d_ring": [list(dr[-1][0]), list(dr[-1][3])],
+                      "base_corner": [list(p0), list(n0_)], "zip": [list(emp["Use_Point"]), list(L.onto(emp["Use_Point"], 0)[1])]}
     info["ropes"] = dict(ROPE)
     return web, hard, hi, emp, info
 
