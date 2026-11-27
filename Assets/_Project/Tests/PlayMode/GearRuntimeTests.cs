@@ -297,8 +297,12 @@ namespace DryRun.Tests
             yield return bot.Wait(0.2f);
             Assert.AreEqual(GearPresenter.BagState.Carried, gear.Bag, "He carries it on when he moves on");
             Assert.IsNull(gear.BagModel, "A carried bag is not drawn: the player has no body, shadow or reflection");
-            Assert.IsFalse(GameObject.Find("Gear (presenter)").GetComponentsInChildren<Renderer>().Any(r => r.name.StartsWith("BagOpen") || r.name.StartsWith("BagFull")),
-                "A bag model is still drawn");
+            // By the models' names: the batch 08 placeholders' parts were BagOpen_* and BagFull_*, batch 08b's are
+            // SM_Gear_Bag_<State>_Shell, _Webbing, _Hardware and the LOD meshes.
+            Renderer[] drawn = GameObject.Find("Gear (presenter)").GetComponentsInChildren<Renderer>();
+            Assert.IsTrue(drawn.Any(r => r.name.StartsWith("SM_Gear_Bag_")) || GameObject.Find("Gear (presenter)").GetComponentsInChildren<Renderer>(true).Any(r => r.name.StartsWith("SM_Gear_Bag_")),
+                "Control: the bag models' renderers are found by name");
+            Assert.IsFalse(drawn.Any(r => r.name.StartsWith("SM_Gear_Bag_")), "A bag model is still drawn");
         }
 
         // ---- Visual only ----
@@ -377,6 +381,12 @@ namespace DryRun.Tests
             flat.y = 0f;
             Assert.Less(flat.magnitude, 1.2f, $"The {what} bag is not beside the player");
             Assert.Greater(Vector3.Dot(bag.transform.up, Vector3.up), 0.999f, $"The {what} bag is not upright");
+            // Resting on the floor: the lowest point of the drawn meshes (LOD0; the bag is upright, so the world box's
+            // bottom is exact) on the floor under the bag, no gap and no sinking (batch 08b's body is at 0 by its build check).
+            float lowest = bag.GetComponentsInChildren<MeshRenderer>().Where(r => r.enabled && !r.name.Contains("_LOD")).Min(r => r.bounds.min.y);
+            Assert.IsTrue(Physics.Raycast(bag.transform.position + Vector3.up * 0.3f, Vector3.down, out RaycastHit floorHit, 1f, ~(1 << PlayerFactory.PlayerLayer), QueryTriggerInteraction.Ignore),
+                $"Control: floor under the {what} bag");
+            Assert.AreEqual(floorHit.point.y, lowest, 0.0015f, $"The {what} bag's lowest point is {(lowest - floorHit.point.y) * 1000f:F1} mm off the floor");
             // The bag's own box, from its meshes in its own space (nothing here depends on the placeholder's shape).
             var b = new Bounds();
             bool first = true;

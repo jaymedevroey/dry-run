@@ -1,6 +1,7 @@
 // Dry Run wear-aware lit shader (docs/ART_PIPELINE.md 3, batch 08). Generated from URP 17.4 Shaders/Lit.shader by
 // Tools/shaders/make_wear_shader.py: URP Lit with the batch 08 'Wear' vertex colour mask applied to the surface data
-// (R chips, G hand polish, B dust, A 1 - worn through). Regenerate it, do not edit it by hand.
+// (R chips, G hand polish, B dust, A 1 - worn through), and batch 08b's unique normal map on UV1 (_BAGNORMALMAP).
+// Regenerate it, do not edit it by hand.
 Shader "DryRun/Wear Lit"
 {
     Properties
@@ -72,6 +73,10 @@ Shader "DryRun/Wear Lit"
         _WearDust("Wear dust", Range(0, 1)) = 1
         _WearScale("Wear noise per metre", Float) = 420
 
+        // Batch 08b unique normal map on UV1 (MaterialLibrary sets it on the bag variants, with _BAGNORMALMAP)
+        [Normal] _BagNormalMap("Unique normal map (UV1)", 2D) = "bump" {}
+        _BagNormalScale("Unique normal scale", Float) = 1
+
         [ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
         // Editmode props
         _QueueOffset("Queue offset", Float) = 0.0
@@ -132,6 +137,7 @@ Shader "DryRun/Wear Lit"
             // -------------------------------------
             // Material Keywords
             #pragma shader_feature_local _NORMALMAP
+            #pragma shader_feature_local _BAGNORMALMAP
             #pragma shader_feature_local _PARALLAXMAP
             #pragma shader_feature_local _RECEIVE_SHADOWS_OFF
             #pragma shader_feature_local _ _DETAIL_MULX2 _DETAIL_SCALED
@@ -310,6 +316,7 @@ Shader "DryRun/Wear Lit"
             // -------------------------------------
             // Material Keywords
             #pragma shader_feature_local _NORMALMAP
+            #pragma shader_feature_local _BAGNORMALMAP
             #pragma shader_feature_local _PARALLAXMAP
             #pragma shader_feature_local _ _DETAIL_MULX2 _DETAIL_SCALED
             #pragma shader_feature_local _ALPHATEST_ON
@@ -331,7 +338,7 @@ Shader "DryRun/Wear Lit"
             // -------------------------------------
             // Includes
             #include "WearLitInput.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
+            #include "WearLitDepthNormalsPass.hlsl"
             ENDHLSL
         }
 
