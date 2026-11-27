@@ -574,3 +574,64 @@ def albedo_luma(hexc):
     h = hexc.lstrip("#")
     r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
     return round(0.2126 * r + 0.7152 * g + 0.0722 * b, 1)
+
+
+# ---------------------------------------------------------------- Batch04_SecurityFittings (added; nothing above changes)
+# Surface classes for the alarm devices, cameras, the fuse box and the light fittings, and one emitter class per light
+# colour the game switches (LightingPass Fittings: warm, cool, display, green, red, orange). Every emitter is its own
+# part with one slot, because Practical.Show swaps the renderer's sharedMaterial. The albedo of an emitter class is
+# what the lens or diffuser looks like unlit; EMIT_ON is its lit colour and strength (ART_BIBLE 4 Emissive: HDR 2 to 6).
+SECURITY_CLASSES = {
+    "Paint_Enclosure_Grey": dict(albedo="#CBD0CC", metallic=0.0, smooth=0.42, kind="plain",
+                                 unity="M_Paint_Enclosure_Grey (new: RAL 7035 powder-coated steel and painted cast aluminium enclosures: alarm panel, fuse box, camera housing; wear mask: chips to bare steel)"),
+    "Plastic_White_Aged":   dict(albedo="#D8D2BE", metallic=0.0, smooth=0.40, kind="plain",
+                                 unity="M_Plastic_White_Aged (new: ABS and polycarbonate of detectors, contacts, bell box and conduit after 15 years of UV and heat, yellowed from Plastic_White #E2E2DC)"),
+    "Paint_White_Fitting":  dict(albedo="#E3E2DC", metallic=0.0, smooth=0.55, kind="plain",
+                                 unity="M_Paint_White_Fitting (new: white powder-coated steel and aluminium of luminaires: batten, exit box, downlights)"),
+    "Paint_Wall_Old":       dict(albedo="#BDB5A4", metallic=0.0, smooth=0.25, kind="plain",
+                                 unity="M_Paint_Wall_Old (new: the older, yellower wall paint left round a fitting when the wall was repainted without taking it down; a 1 mm halo part, no wear)"),
+    "Paper_Label":          dict(albedo="#E6E2D2", metallic=0.0, smooth=0.15, kind="plain",
+                                 unity="M_Paper (existing LevelKit key Paper, aged: circuit chart, breaker labels, installer label)"),
+    "Sign_Yellow":          dict(albedo="#E8A90E", metallic=0.0, smooth=0.50, kind="plain",
+                                 unity="M_Sign_Yellow (new variant: Plastic tint, ISO 7010 warning yellow, the electrical hazard triangle; sibling of Sign_Blue)"),
+    "Emit_Warm":            dict(albedo="#E6E3DA", metallic=0.0, smooth=0.50, kind="plain",
+                                 unity="LightingPass Fittings.warm (Fitting Warm #FFF1DC x4) lit / an opal off material (see integration)"),
+    "Emit_Cool":            dict(albedo="#E6E6E2", metallic=0.0, smooth=0.50, kind="plain",
+                                 unity="LightingPass Fittings.cool (Fitting Batten #F4F7FF x3) lit / an opal off material"),
+    "Emit_Display":         dict(albedo="#E6E4DC", metallic=0.0, smooth=0.50, kind="plain",
+                                 unity="LightingPass Fittings.display (Fitting Display #FFF6E8 x3) lit / an opal off material"),
+    "Emit_ExitGreen":       dict(albedo="#3A9A62", metallic=0.0, smooth=0.60, kind="plain",
+                                 unity="LightingPass Fittings.green (Exit Green #3DDC84 x4), always lit (battery-backed)"),
+    "Emit_ExitWhite":       dict(albedo="#E8E8E2", metallic=0.0, smooth=0.60, kind="plain",
+                                 unity="M_Exit_White (new: the white ISO 7010 pictogram of the exit legend, lit #F4FFF8 x4 with the green)"),
+    "Emit_Red":             dict(albedo="#5A1F1C", metallic=0.0, smooth=0.70, kind="plain",
+                                 unity="LightingPass Fittings.red (standby-red #FF3B2F) lit / Fittings.dark off: panel, camera and detector LEDs"),
+    "Emit_Orange":          dict(albedo="#C46A1C", metallic=0.0, smooth=0.65, kind="plain",
+                                 unity="LightingPass Fittings.orange (Strobe Orange #FF6A00 x6) lit / an amber lens off material: bell box strobe"),
+}
+CLASSES.update(SECURITY_CLASSES)
+EMIT_ON = {"Emit_Warm": ("#FFF1DC", 4.0), "Emit_Cool": ("#F4F7FF", 3.0), "Emit_Display": ("#FFF6E8", 3.0),
+           "Emit_ExitGreen": ("#3DDC84", 4.0), "Emit_ExitWhite": ("#F4FFF8", 4.0), "Emit_Red": ("#FF3B2F", 6.0),
+           "Emit_Orange": ("#FF6A00", 6.0)}
+SECURITY_WEAR = {"Paint_Enclosure_Grey": "paint", "Plastic_White_Aged": "plastic", "Paint_White_Fitting": "paint",
+                 "Sign_Yellow": "plastic", "Paper_Label": "card"}
+
+
+def build_security_details(mats):
+    """Review-only detail on the Batch04 classes: the wear mask on the surface classes and, for every emitter class,
+    a lit copy `<class>__on` (the exported slot is the unlit class; scenes switch objects to the copy)."""
+    for name, profile in SECURITY_WEAR.items():
+        if name in mats:
+            add_wear(mats[name], profile)
+    for name, (hexc, strength) in EMIT_ON.items():
+        base = mats[name]
+        b = base.node_tree.nodes["Principled BSDF"]
+        b.inputs["Emission Color"].default_value = hex_lin(hexc)
+        b.inputs["Emission Strength"].default_value = 0.0
+        on = base.copy()
+        on.name = name + "__on"
+        ob = on.node_tree.nodes["Principled BSDF"]
+        ob.inputs["Emission Color"].default_value = hex_lin(hexc)
+        ob.inputs["Emission Strength"].default_value = strength
+        mats[on.name] = on
+    return mats
