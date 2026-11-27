@@ -1,5 +1,6 @@
 """Which views each assembly gets (studio): elevations, three-quarter views, every state, clay, wire, details."""
 
+import bpy
 from mathutils import Matrix, Vector
 
 from common import A, SYS
@@ -89,11 +90,20 @@ def model_views(scene, asm, out, log, cove, lights, coll):
     bpy.context.view_layer.update()
     for tag, face in pl["elev"]:
         res[f"elev_{tag}"] = V.elevation(scene, asm, out, f"{asm.name}_elev_{tag}", face, log, cove, lights, coll)
+    base_mw = asm.root.matrix_world.copy()
+
+    def lifted(on):
+        """Views from below: the model is raised 2.6 m so the camera stays above the studio floor."""
+        asm.root.matrix_world = (Matrix.Translation((0, 0, 2.6)) @ base_mw) if on else base_mw
+        bpy.context.view_layer.update()
+
     for tag, d, az, el in pl["tq"]:
         dd = Vector(d)
         dvec = V_yaw(dd, az)
         k = f"{tag}_34" if tag else "34"
+        lifted(el < 0)
         res[k] = V.frame_view(scene, asm, out, f"{asm.name}_{k}", dvec, el, log, cove, lights)
+        lifted(False)
     clay, wire = V.clay_materials()
     for tag, mat in (("clay", clay), ("wire", wire)):
         ov = V.Override(A.meshes(asm, visible_only=False), mat)
@@ -120,7 +130,9 @@ def model_views(scene, asm, out, log, cove, lights, coll):
         if pt is None:
             e = _empty(asm, pl.get("state_target"))
             pt = tuple(e["loc"])
+        lifted(d[2] < 0)
         res[name] = V.detail(scene, asm, out, f"{asm.name}_{name}", pt, d, dist, log, cove, lights)
+        lifted(False)
     A.pose(asm)
     return res
 

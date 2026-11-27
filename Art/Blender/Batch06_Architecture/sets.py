@@ -27,13 +27,28 @@ VIEWS = [
     ("set_front_door_outside", "street", (5.45, 1.65, -1.9), (5.0, 1.1, 0.0), ("day", "night")),
     ("set_front_door_inside", "public", (5.7, 1.65, 2.4), (5.0, 1.05, 0.0), ("day", "night")),
     ("set_scouting_through_door", "street", (5.25, 1.65, -0.42), (6.2, 1.0, 4.5), ("day", "night")),
-    ("set_smash_west", "street", (2.7, 1.65, -1.35), (2.2, 1.15, 0.3), ("night",)),
+    ("set_smash_west", "street", (3.0, 1.65, -2.0), (2.15, 1.05, 0.2), ("night",)),
 ]
 STATE = {"day": {"SM_Door_Leaf_Front_B": {"Sign": "Open", "Lock": "Unlocked"}},
          "night": {"SM_Door_Leaf_Front_B": {"Sign": "Closed", "Lock": "Locked"}}}
 VIEW_STATE = {"set_smash_west": {"SM_Shopfront_Window_West": {"Glass": "Broken"}}}
+NIGHT_LAMP_SCALE = 0.7     # review set only: the three street lamps at night (set_front_door_outside_night was 0.106
+                           # against 0.05..0.09 with the shared key; level_l1 is not changed)
 EXTRA_VIEWS = []           # circulation and profiles append theirs
-REVIEW_FILLS = []          # (name, phase, unity pos, power, colour, radius): set when a view is out of band
+# Review set only (level_l1 unchanged), set after the round 1 measurement: the shared keys' point-light fills and battens
+# put the close back-of-house views far over their bands by day and the roof and the alley under; the game bakes these
+# as probes (LightingPass), which these point lights only approximate.
+REVIEW_FILLS = [           # (name, phase, unity pos, power W, colour, radius)
+    ("Review Fill Roof Night A", "night", (2.5, 6.5, 10.5), 220.0, "#8FA3CF", 1.0),
+    ("Review Fill Roof Night B", "night", (7.5, 6.5, 5.0), 220.0, "#8FA3CF", 1.0),
+    ("Review Fill Roof Day", "day", (5.0, 8.0, 7.0), 900.0, "#E6ECF2", 1.5),
+    ("Review Fill Alley Day A", "day", (2.0, 4.5, 16.4), 450.0, "#E6ECF2", 1.0),
+    ("Review Fill Alley Day B", "day", (8.0, 4.5, 16.4), 450.0, "#E6ECF2", 1.0),
+]
+LIGHT_SCALE = {            # (phase, light name prefix): factor
+    ("day", "Batten Light Stairwell"): 0.4, ("day", "Batten Light Staff Room"): 0.35,
+    ("night", "Fill Staff Room"): 0.3, ("night", "Fill Basement Stairs"): 2.5, ("night", "Fill Showroom"): 0.6,
+}
 
 
 def _batch01(coll, materials, log):
@@ -110,8 +125,67 @@ def build(scene, asms, materials, log):
                     radius=radius)
         f.visible_glossy = False
         f.visible_transmission = False
+    for o in night.objects:
+        if o.type == "LIGHT" and o.name.startswith("Street Lamp"):
+            o.data.energy *= NIGHT_LAMP_SCALE
+    for (phase, prefix), k in LIGHT_SCALE.items():
+        for o in (day if phase == "day" else night).objects:
+            if o.type == "LIGHT" and o.name.startswith(prefix):
+                o.data.energy *= k
+    edit_building(coll, materials)
     place_all(asms)
     return coll, grilles, day, night
+
+
+def _drop_faces(obj, mn, mx, tol=0.002):
+    """Delete the faces of a set mesh lying wholly inside the Unity box mn..mx (the builder boxes this batch's
+    models replace)."""
+    import bmesh
+    bmn, bmx = Vector(B(*mn)), Vector(B(*mx))
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    dead = [f for f in bm.faces if all(all(bmn[i] - tol <= v.co[i] <= bmx[i] + tol for i in range(3)) for v in f.verts)]
+    bmesh.ops.delete(bm, geom=dead, context="FACES")
+    bm.to_mesh(obj.data)
+    bm.free()
+    return len(dead)
+
+
+def edit_building(coll, materials):
+    from drylib.export import finish
+    from drylib import materials as MAT
+    b = bpy.data.objects["SET_Building"]
+    n1 = _drop_faces(b, (5.4, -2.6, 9.7), (6.6, -0.18, 12.6))          # the 13 step boxes: the stair model
+    n2 = _drop_faces(b, (7.6, -0.03, 14.1), (9.1, 0.0, 15.0))          # the grate box: the grate model
+    n3 = _drop_faces(b, (0.0, 3.0, 12.0), (3.5, 3.2, 14.0))            # staff room ceiling: rebuilt with its hole
+    if "SET_Roof" not in materials:
+        MAT.SET["SET_Roof"] = dict(albedo="#4A4A4C", smooth=0.25, kind="plain")
+        materials["SET_Roof"] = MAT.build("SET_Roof", MAT.SET["SET_Roof"])
+    m = geo.Model("SET_Additions", kind="architecture")
+    for mn, mx in (((0.0, 3.0, 12.0), (3.5, 3.2, 12.6)), ((0.0, 3.0, 13.5), (3.5, 3.2, 14.0)),
+                   ((0.0, 3.0, 12.6), (0.3, 3.2, 13.5)), ((1.2, 3.0, 12.6), (3.5, 3.2, 13.5))):
+        m.box(B(*mn), B(*mx), "SET_Ceiling", faces={"+z": "SET_Roof"})
+    for mn, mx in (((7.6, -1.6, 14.1), (9.1, -1.4, 15.0)), ((7.6, -1.4, 15.0), (9.1, -0.2, 15.1)),
+                   ((7.5, -1.6, 14.1), (7.6, -0.2, 15.1)), ((9.1, -1.6, 14.1), (9.2, -0.2, 15.1))):
+        m.box(B(*mn), B(*mx), "SET_Concrete")
+    # the basement window (not in this batch): a 40 mm dark frame and its pane, so the light well reads
+    for mn, mx in (((7.85, -1.1, 13.97), (8.85, -1.07, 14.03)), ((7.85, -0.33, 13.97), (8.85, -0.3, 14.03)),
+                   ((7.85, -1.07, 13.97), (7.88, -0.33, 14.03)), ((8.82, -1.07, 13.97), (8.85, -0.33, 14.03))):
+        m.box(B(*mn), B(*mx), "SET_DoorLeaf")
+    finish(m, coll, materials)
+    g = geo.Model("SET_BasementPane", kind="architecture")
+    g.box(B(7.88, -1.07, 13.993), B(8.82, -0.33, 14.007), "Glass_Laminated")
+    finish(g, coll, materials)
+    # roof finish on the slab tops (the set's ceilings carry the ceiling material on every face)
+    names = [mt.name for mt in b.data.materials]
+    if "SET_Roof" not in names:
+        b.data.materials.append(materials["SET_Roof"])
+    ri = [mt.name for mt in b.data.materials].index("SET_Roof")
+    for p in b.data.polygons:
+        c = p.center
+        if p.normal.z > 0.9 and abs(c.z - 3.2) < 0.003 and 0 <= c.x <= 10 and 0 <= c.y <= 14:
+            p.material_index = ri
+    return n1, n2, n3
 
 
 def render_sets(scene, asms, materials, out, log, only=None):
@@ -142,7 +216,9 @@ def render_sets(scene, asms, materials, out, log, only=None):
             m = stats["mean_log_luminance"]
             results[fname] = {"file": fname + ".png", "key": key, "camera_unity": cam, "target_unity": target,
                               "exposure_stops": EXPOSURE[key], "band_5_1": band, "in_band": band[0] <= m <= band[1],
-                              "stats": stats, "review_fills": [f[0] for f in REVIEW_FILLS if f[1] == key]}
+                              "stats": stats, "review_fills": [f[0] for f in REVIEW_FILLS if f[1] == key],
+                              "review_light_scale": {f"{p}:{n}": k for (p, n), k in LIGHT_SCALE.items() if p == key},
+                              "night_street_lamp_scale": NIGHT_LAMP_SCALE if key == "night" else None}
             log(f"  {fname}: {m} band {band} in_band {band[0] <= m <= band[1]}")
     for a in asms:
         A.pose(a)

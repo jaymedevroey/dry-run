@@ -45,7 +45,7 @@ def window(side):
                           "return, transom at the door head, internal beads and EPDM gaskets, four P6B laminated panes "
                           "(the display pane in three states), perimeter silicone, granite cill and stall riser",
                      kind="hero", budget=8000,
-                     footprint=((-W / 2, SYS["yo"], 0.0), (W / 2, SYS["yi"], H)),
+                     footprint=((-W / 2, SYS["yo"], 0.0), (W / 2, 0.075, H)),
                      builder=f"JewellerBuilder Opening 'Shop Window {side}' (x {a}..{b}, sill {SILL_U}, head {HEAD_U}); "
                              "the glass box is 40 mm deep on the wall line, the frame 50 mm on the same centre")
     asm.placements = [(f"Shop Window {side}", (xc, SILL_U, 0.0), 0.0, f"Ground/Shop Window {side} (the glass box)")]
