@@ -60,7 +60,7 @@ def review_room(scene, materials, eye, window_strength=6.0, batten_power=140.0):
         s.box((x0 - t, y0, z0), (x0, y1, z1), "SET_PlasterBack")
         s.box((x1, y0, z0), (x1 + t, y1, z1), "SET_PlasterBack")
         s.box((x0, y1, z0), (x1, y1 + t, z1), "SET_Plaster")
-        s.box((x0, y0 - t, z0), (x1, y0, z1), "SET_PlasterBack")
+        s.box((x0, y0 - t, z0), (x1, y0, z1), "SET_Plaster")              # wall behind the shooter
         s.box((x1 - 0.05, 1.2, z0), (x1, 2.3, z0 + 2.1), "SET_DoorLeaf")      # door leaf, right wall, ahead
         s.box((x0 + 0.6, y1 - 0.6, z0), (x0 + 1.5, y1 - 0.05, z0 + 0.9), "SET_Prop")   # a cabinet in the far corner
         sh = _to_object(s, coll, materials, "FPRoomShell")
@@ -72,7 +72,7 @@ def review_room(scene, materials, eye, window_strength=6.0, batten_power=140.0):
         wo = bpy.data.objects.new("FPWindow", win)
         coll.objects.link(wo)
         wo["offset"] = (0.0, 0.0, 0.0)
-        for i, y in enumerate((0.5, 2.6)):
+        for i, y in enumerate((-0.9, 0.5, 2.6)):   # one batten behind the eye: the rear face sees it
             L = R.light(scene, coll, f"FP Batten {i}", "AREA", (0.0, y, z1 - 0.02), power=batten_power,
                         colour="#F4F7FF")
             L.data.shape = "RECTANGLE"

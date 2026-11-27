@@ -32,10 +32,12 @@ PX = 2048
 
 # ------------------------------------------------------------------ UVs and low-poly normals
 
-def unwrap(objs, angle=50.0, margin_px=8, px=PX, log=None):
+def unwrap(objs, angle=50.0, margin_px=8, px=PX, log=None, boost=None):
     """One UV space for every object: smart projection (flats and chamfers become islands), islands scaled to one
     texel density, packed with margin_px padding. Then hard edges = island borders sharper than 20 degrees, every other
-    edge smooth, weighted normals applied: the shading the bake encodes is the shading the game uses."""
+    edge smooth, weighted normals applied: the shading the bake encodes is the shading the game uses.
+    boost: {object name: (predicate(world co), factor)}: faces whose every vertex passes get `factor` times the
+    texel density (their islands are scaled before packing; an island must not mix boosted and other faces)."""
     for o in bpy.context.scene.objects:
         o.select_set(o in objs)
     bpy.context.view_layer.objects.active = objs[0]
@@ -45,6 +47,14 @@ def unwrap(objs, angle=50.0, margin_px=8, px=PX, log=None):
                              correct_aspect=True, scale_to_bounds=False)
     bpy.ops.uv.select_all(action="SELECT")
     bpy.ops.uv.average_islands_scale()
+    if boost:
+        bpy.ops.object.mode_set(mode="OBJECT")
+        for o in objs:
+            if o.name in boost:
+                _boost_faces(o, *boost[o.name], log=log)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.select_all(action="SELECT")
     m = margin_px / px
     try:
         bpy.ops.uv.pack_islands(udim_source="CLOSEST_UDIM", rotate=True, rotate_method="ANY", scale=True,
@@ -57,6 +67,23 @@ def unwrap(objs, angle=50.0, margin_px=8, px=PX, log=None):
         harden_from_seams(o)
     if log:
         log("  unwrapped " + ", ".join(o.name for o in objs))
+
+
+def _boost_faces(obj, pred, factor, log=None):
+    """Scale the UVs of the faces whose vertices all pass `pred` by `factor` about their common centre."""
+    me = obj.data
+    mw = obj.matrix_world
+    ok = [all(pred(mw @ me.vertices[v].co) for v in p.vertices) for p in me.polygons]
+    uv = me.uv_layers.active.data
+    loops = [i for p, k in zip(me.polygons, ok) if k for i in p.loop_indices]
+    if not loops:
+        return
+    cx = sum(uv[i].uv.x for i in loops) / len(loops)
+    cy = sum(uv[i].uv.y for i in loops) / len(loops)
+    for i in loops:
+        uv[i].uv = (cx + (uv[i].uv.x - cx) * factor, cy + (uv[i].uv.y - cy) * factor)
+    if log:
+        log(f"  texel density x{factor} on {sum(ok)} faces of {obj.name}")
 
 
 def harden_from_seams(obj, angle=20.0):

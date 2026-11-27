@@ -20,9 +20,12 @@ class). Figures fetched on 27-11-2026 (no file saved):
         bullet 9.01 mm, neck 9.65 mm, base 9.93 mm, rim 9.96 mm, rim thickness 1.27 mm, case 19.15 mm, overall 29.69 mm
     Picatinny rail, en.wikipedia.org/wiki/Picatinny_rail: slot 5.23 mm wide, 3.00 mm deep, 10.01 mm pitch
         (the class's rail has one cross slot; the 21.2 mm over the flanks is MIL-STD-1913's 0.835 in, from memory)
-    grip angle, americanrifleman.org "All In The Grip": 22 degrees for the class (the article does not define the
-        line it is measured on). Built 18 degrees on the magazine axis: with the maker's 185 mm overall length (tang
-        rearmost), 70 mm trigger distance and 128 mm height a 22 degree backstrap puts the butt 9 mm behind the tang.
+    grip angle, americanrifleman.org "All In The Grip": 22 degrees for the class, 18 for the M1911 (neither that
+        article nor gunmagwarehouse.com "Who Cares About Pistol Grip Angle?" defines the line it is measured on).
+        Taken as the backstrap line from the bore perpendicular: on the M1911 the flat mainspring housing runs
+        with the magazine, so its 18 degrees is both; the class's 4 extra degrees are the backstrap, not the
+        magazine. Built: magazine axis 18 degrees, backstrap 22 degrees (pistol_parts.nb), the butt 0.7 mm behind
+        the tang.
 Not published, built from knowledge of the construction (stated as such in metrics.json): slide height 29.5 mm,
 port 30.5 mm, barrel diameter 12.6 / 13.5 mm (front), magazine 22.4 x 32.6 mm, grip 28.6 to 29.8 mm wide.
 """
@@ -372,7 +375,9 @@ def stage_bake(args):
     lows = [bpy.data.objects[f"{n}_lo"] for n in names]
     highs = [bpy.data.objects[f"{n}_hi"] for n in names]
     t0 = time.time()
-    BK.unwrap(lows, angle=50.0, margin_px=8, log=log)
+    # sights: 3x the texel density (the white U and dot are 0.95 mm features read at 0.4 m for hours)
+    sight = lambda co: co.z > (P.SLIDE_TOP + 0.2) * 0.001
+    BK.unwrap(lows, angle=50.0, margin_px=8, log=log, boost={"Slide_lo": (sight, 3.0)})
     rep = {"texture_px": BK.PX, "texel_density": {n: BK.texel_density(o) for n, o in zip(names, lows)}}
     log("texel density " + json.dumps(rep["texel_density"]))
     npz = os.path.join(TMP, "bake", "maps.npz")
@@ -506,7 +511,7 @@ PUBLISHED = {
     "trigger_distance": (70.0, "maker's table"),
     "barrel_length": (102.0, "maker's table"),
     "magazine_capacity": (15, "maker's table"),
-    "grip_angle_deg": (22.0, "American Rifleman, 'All In The Grip' (line of measurement not defined)"),
+    "grip_angle_deg": (22.0, "American Rifleman, 'All In The Grip' (line not defined; taken as the backstrap)"),
     "cartridge_overall": (29.69, "Wikipedia 9x19mm Parabellum (C.I.P.)"),
     "case_length": (19.15, "Wikipedia 9x19mm Parabellum"),
     "bullet_diameter": (9.01, "Wikipedia 9x19mm Parabellum"),
@@ -591,8 +596,8 @@ def measure(A):
     T = [A.parts["Trigger"].obj, A.parts["TriggerSafety"].obj]
     back40 = ray_hit([F], (0, -200, -40), (0, 1, 0))
     trig = ray_hit(T, (0, 30, -40), (0, -1, 0))
-    f1, f2 = ray_hit([F], (0, 60, -64), (0, -1, 0)), ray_hit([F], (0, 60, -92), (0, -1, 0))
-    b1, b2 = ray_hit([F], (0, -200, -50), (0, 1, 0)), ray_hit([F], (0, -200, -90), (0, 1, 0))
+    f1, f2 = ray_hit([F], (0, 60, -64), (0, -1, 0)), ray_hit([F], (0, 60, -85), (0, -1, 0))
+    b1, b2 = ray_hit([F], (0, -200, -50), (0, 1, 0)), ray_hit([F], (0, -200, -85), (0, 1, 0))
     built = {
         "length_overall": (mx.y - mn.y) * 1000, "height_incl_magazine": (mx.z - mn.z) * 1000,
         "width_overall": (mx.x - mn.x) * 1000,
@@ -602,7 +607,7 @@ def measure(A):
         "sight_radius_polymer": sum(P.FRONT_SIGHT_Y) / 2 - sum(P.REAR_SIGHT_Y) / 2,
         "trigger_distance": (trig.y - back40.y) if (trig and back40) else None,
         "magazine_capacity": 15,
-        "grip_angle_deg": math.degrees(math.atan2(f1.y - f2.y, f1.z - f2.z)) if (f1 and f2) else None,
+        "grip_angle_deg": math.degrees(math.atan2(b1.y - b2.y, b1.z - b2.z)) if (b1 and b2) else None,
         "cartridge_overall": 29.69, "case_length": 19.15, "bullet_diameter": 9.01, "case_base_diameter": 9.93,
         "rim_diameter": 9.96, "rail_slot_width": P.RAIL_SLOT_Y[1] - P.RAIL_SLOT_Y[0],
         "rail_width_over_flanks": 21.2,
@@ -611,8 +616,8 @@ def measure(A):
            "width_overall": "bounds (slide stop wings)", "slide_length": "slide mesh", "slide_width": "slide mesh below "
            "the sights", "barrel_length": "breech face (y 0) to the muzzle face", "sight_radius_polymer": "centre of "
            "the rear notch to the centre of the front post (construction)", "trigger_distance": "ray at z -40 mm: "
-           "backstrap to the trigger face", "grip_angle_deg": "front strap rays at z -64 and -92 mm, from the bore "
-           "perpendicular", "backstrap_angle_deg": "backstrap rays at z -50 and -90 mm"}
+           "backstrap to the trigger face", "grip_angle_deg": "backstrap rays at z -50 and -85 mm (above the floor plate), "
+           "from the bore perpendicular", "front_strap_angle_deg": "front strap rays at z -64 and -85 mm"}
     out = {}
     for k, (pub, src) in PUBLISHED.items():
         b = built.get(k)
@@ -622,8 +627,9 @@ def measure(A):
     out["_trigger_points"] = {"back_y": round(back40.y, 2) if back40 else None,
                                "trigger_y": round(trig.y, 2) if trig else None, "z": -40.0}
     out["_bounds_mm"] = {"min": [round(v * 1000, 2) for v in mn], "max": [round(v * 1000, 2) for v in mx]}
-    out["backstrap_angle_deg"] = {"built": round(math.degrees(math.atan2(b1.y - b2.y, b1.z - b2.z)), 2)
-                                  if (b1 and b2) else None, "measured_by": how["backstrap_angle_deg"]}
+    out["front_strap_angle_deg"] = {"built": round(math.degrees(math.atan2(f1.y - f2.y, f1.z - f2.z)), 2)
+                                    if (f1 and f2) else None, "measured_by": how["front_strap_angle_deg"]}
+    out["magazine_axis_deg"] = {"built": P.RAKE, "measured_by": "construction value (well and magazine axis)"}
     out["_not_published_built_from_construction"] = {
         "slide_height_mm": P.SLIDE_TOP - P.SLIDE_BOT, "ejection_port_length_mm": P.PORT_Y[1] - P.PORT_Y[0],
         "barrel_od_mm": [12.6, 13.5], "bore_mm": 9.0, "chamber_mm": [9.94, 19.15],
@@ -672,7 +678,8 @@ def stage_views(args):
     only = args[0].split(",") if args and not args[0].startswith("-") else None
     from drylib.weapon import Weapon
     A = assemble_from_blend()
-    mats = {m.name: m for m in bpy.data.materials}
+    mats = MAT.build_all()          # the SET_ materials of the review set (not saved with the model)
+    mats.update({m.name: m for m in bpy.data.materials})
     R.setup_cycles(scene, samples=96)
     R.world(scene, "#9C9FA4", 0.9)
     for o in bpy.data.collections["HI"].objects:

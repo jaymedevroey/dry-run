@@ -20,17 +20,17 @@ PF, PG, SS, SBR, SM, SX, PW, BR, CU, PM, FO, SP, MK = (
     "Polymer_Frame", "Polymer_Grip", "Steel_Slide", "Steel_Barrel", "Steel_Small", "Steel_Bare", "Paint_White",
     "Brass_Case", "Copper_Jacket", "Polymer_Mag", "Polymer_Follower", "Steel_Spring", "Steel_Marking")
 CLASSES = [
-    dict(name=PF, albedo="#35373A", metallic=0, smooth=0.34, desc="glass-filled nylon frame, sights, trigger"),
-    dict(name=PG, albedo="#37393C", metallic=0, smooth=0.24, desc="moulded grip texture zone of the frame"),
-    dict(name=SS, albedo="#34373C", metallic=1, smooth=0.50, metal_floor_luma=46, desc="slide, nitrided black steel"),
-    dict(name=SBR, albedo="#3D4045", metallic=1, smooth=0.48, metal_floor_luma=46, desc="barrel, nitrided steel"),
-    dict(name=SM, albedo="#383B3F", metallic=1, smooth=0.42, metal_floor_luma=46,
+    dict(name=PF, albedo="#2D2F32", metallic=0, smooth=0.30, desc="glass-filled nylon frame, sights, trigger"),
+    dict(name=PG, albedo="#303235", metallic=0, smooth=0.22, desc="moulded grip texture zone of the frame"),
+    dict(name=SS, albedo="#50545A", metallic=1, smooth=0.44, metal_floor_luma=60, desc="slide, nitrided black steel"),
+    dict(name=SBR, albedo="#5A5E63", metallic=1, smooth=0.50, metal_floor_luma=60, desc="barrel, nitrided steel"),
+    dict(name=SM, albedo="#4A4E53", metallic=1, smooth=0.44, metal_floor_luma=56,
          desc="small steel parts: controls, pins, extractor, plate, guide rod, serial plate"),
     dict(name=SX, albedo="#9A9DA1", metallic=1, smooth=0.62, desc="bare steel: crown, feed ramp"),
     dict(name=PW, albedo="#E2E2DC", metallic=0, smooth=0.40, desc="white sight inserts"),
     dict(name=BR, albedo="#B08D57", metallic=1, smooth=0.58, desc="cartridge brass"),
     dict(name=CU, albedo="#B87A5E", metallic=1, smooth=0.60, desc="copper bullet jacket"),
-    dict(name=PM, albedo="#333538", metallic=0, smooth=0.36, desc="magazine body and floor plate (polymer over steel)"),
+    dict(name=PM, albedo="#2D2F32", metallic=0, smooth=0.32, desc="magazine body and floor plate (polymer over steel)"),
     dict(name=FO, albedo="#A0602E", metallic=0, smooth=0.40, desc="magazine follower (the class's orange polymer)"),
     dict(name=SP, albedo="#45484D", metallic=1, smooth=0.50, metal_floor_luma=46, desc="recoil spring wire"),
     dict(name=MK, albedo="#6A6E73", metallic=1, smooth=0.40, desc="laser-etched markings"),
@@ -45,16 +45,24 @@ SIGHT_TOP = 20.0                           # rear blade tops = front post top (e
 REAR_SIGHT_Y = (-69.2, -59.8)              # rear sight body; notch centre at -64.5
 FRONT_SIGHT_Y = (89.5, 95.5)               # front post; centre 92.5 -> sight radius 157
 FRAME_HW = 12.55
-PORT_Y = (-1.0, 29.5)                      # ejection port 30.5 long (round 3 ruling: 28 to 32)
+PORT_Y = (-1.0, 31.0)                      # ejection port 32 long (round 3 ruling: 28 to 32)
 RAKE = 18.0                                # grip (magazine) axis from the bore perpendicular, as built
 SU, CU_ = math.sin(math.radians(RAKE)), math.cos(math.radians(RAKE))
 A0 = Vector((-58.0, -101.6))               # (y, z) of the grip axis at t = 0 (floor plate bottom plane)
-N_FRONT, N_BACK = 19.0, -24.5              # front strap and backstrap offsets from the grip axis
+N_FRONT, N_BACK = 19.0, -24.5              # front strap offset; N_BACK: mean backstrap offset (texture zone)
+NB_BOT, NB_TOP = -27.8, -23.0              # backstrap offset at t 5.5 and t 74: 18 + atan(4.8 / 68.5) = 22 deg
+BACKSTRAP_DEG = RAKE + math.degrees(math.atan2(NB_TOP - NB_BOT, 74.0 - 5.5))
+
+
+def nb(t):
+    """Backstrap offset from the magazine axis at t: the backstrap is raked 4 deg more than the magazine (the
+    published 22 deg grip angle, taken on the backstrap line; the magazine axis stays at 18 deg)."""
+    return NB_BOT + (NB_TOP - NB_BOT) * (t - 5.5) / (74.0 - 5.5)
 T_FRAME_BOTTOM = 5.5                       # frame bottom plane (magazine floor plate below)
 MAG_HW, MAG_HD = 11.2, 16.3                # magazine body half width and half depth
 TRIGGER_PIN = (9.0, -25.0)
 ROUND_Z = -13.6                            # top round axis (its top clears the slide's breech block at -8.6)
-ROUND_Y0 = -40.85                          # top round rim face (29.69 long, tip at -11.16)
+ROUND_Y0 = -35.0                           # top round rim face (29.69 long, tip at -5.31, under the feed ramp)
 ROUND_X = 1.4                              # double stack: top round on the right lip
 
 
@@ -131,8 +139,8 @@ def rear_sight(c):
     k.prism(notch, y0 - 1.0, y1 + 1.0, PF, plane="xz")
     if c.hi:
         # white U outline on the rear face, 0.6 wide, 0.4 outside the notch edge, 0.12 proud
-        outer = [(-3.0, 19.7), (-3.0, 18.6)] + arc((0.0, 18.6), 3.0, 180, 360, 20)[1:] + [(3.0, 19.7)]
-        inner = [(2.4, 19.7), (2.4, 18.6)] + arc((0.0, 18.6), 2.4, 360, 180, 20)[1:] + [(-2.4, 19.7)]
+        outer = [(-3.3, 19.7), (-3.3, 18.6)] + arc((0.0, 18.6), 3.3, 180, 360, 20)[1:] + [(3.3, 19.7)]
+        inner = [(2.35, 19.7), (2.35, 18.6)] + arc((0.0, 18.6), 2.35, 360, 180, 20)[1:] + [(-2.35, 19.7)]
         c.after.prism(outer + inner, y0 - 0.12, y0 + 0.05, PW, plane="xz")
 
 
@@ -143,7 +151,7 @@ def front_sight(c):
             -1.65, 1.65, PF)
     S.prism([(y0 - 0.4, 13.0), (y1 + 0.4, 13.0), (y1 + 0.4, 14.8), (y0 - 0.4, 14.8)], -2.6, 2.6, PF)
     if c.hi:
-        c.after.rod((0, y0 - 0.12, 18.3), (0, y0 + 0.05, 18.3), 0.8, PW, segs=20)
+        c.after.rod((0, y0 - 0.12, 18.3), (0, y0 + 0.05, 18.3), 0.95, PW, segs=20)
 
 
 def rear_plate(c):
@@ -170,11 +178,11 @@ def optic_plate(c):
 
 def barrel(c, threaded=False):
     S = c.S
-    S.box((-8.45, 0.0, -6.0), (8.45, 29.3, 9.55), SBR)                     # hood
-    S.rod((0, 0.0, 0), (0, 29.3, 0), 6.9, SBR, segs=c.n(48, 16))           # chamber body
+    S.box((-8.45, 0.0, -6.0), (8.45, 31.0, 9.55), SBR)                     # hood: fills the port at rest
+    S.rod((0, 0.0, 0), (0, 31.0, 0), 6.9, SBR, segs=c.n(48, 16))           # chamber body
     S.prism([(6.0, -6.0), (25.0, -6.0), (25.0, -11.0), (21.0, -14.8), (9.0, -14.8), (6.0, -10.5)], -4.8, 4.8, SBR)
     front = 102.0
-    prof = [(0, 29.0), (6.3, 29.0), (6.3, 90.5), (6.75, 92.0), (6.75, front - 0.4), (6.35, front), (0, front)]
+    prof = [(0, 30.7), (6.3, 30.7), (6.3, 90.5), (6.75, 92.0), (6.75, front - 0.4), (6.35, front), (0, front)]
     if threaded:
         prof = prof[:-2] + [(6.75, front), (6.35, front), (6.35, front + 0.3)]
         y = front + 0.3
@@ -230,8 +238,8 @@ def grip_width(t):
 
 
 UPPER = [(36.0, -15.5), (-75.5, -15.5), (-79.8, -16.6), (-81.95, -18.7), (-82.0, -20.9), (-80.9, -22.8),
-         (-78.0, -24.9), (-73.8, -27.0), (-69.6, -28.9), (-66.2, -30.6), (-64.6, -33.0), (-64.3, -36.5),
-         (-63.9, -41.0), (-55.0, -48.0), (-25.0, -50.0), (-19.6, -44.0), (-17.8, -40.5), (-15.2, -37.0),
+         (-78.0, -24.9), (-73.8, -27.0), (-69.6, -28.9), (-65.2, -30.8), (-62.9, -33.0), (-62.3, -36.5),
+         (-63.6, -41.0), (-55.0, -48.0), (-25.0, -50.0), (-19.6, -44.0), (-17.8, -40.5), (-15.2, -37.0),
          (-11.8, -34.4), (-8.0, -33.6), (36.0, -33.6)]
 GUARD = [(-22.0, -33.0), (-21.0, -45.0), (-22.4, -49.6), (-18.0, -54.6), (-12.0, -57.8), (-6.0, -59.0), (33.6, -59.0),
          (36.2, -58.0), (37.0, -55.6), (37.0, -33.0), (32.4, -33.0), (32.4, -53.0), (31.4, -54.4), (0.0, -54.4),
@@ -259,7 +267,7 @@ def frame(c):
     ts = c.n([5.5, 6.5, 8.0, 10.0, 14.0, 20.0, 28.0, 36.0, 44.0, 52.0, 58.0, 62.0, 66.0, 70.0, 74.0],
              [5.5, 7.0, 10.0, 30.0, 50.0, 58.0, 66.0, 74.0])
     n = c.n(64, 32)
-    loft(S, [grip_section(c, t, grip_width(t), N_BACK, N_FRONT, 10.0, 8.0, n) for t in ts], PF)
+    loft(S, [grip_section(c, t, grip_width(t), nb(t), N_FRONT, 10.0, 8.0, n) for t in ts], PF)
     k = c.cut()
     # magazine well with the flared mouth
     loft(k, [mag_section(c, -3.0, 2.8), mag_section(c, T_FRAME_BOTTOM, 2.2), mag_section(c, 9.5, 0.45),
@@ -276,6 +284,7 @@ def frame(c):
     k.box((-11.5, RAIL_SLOT_Y[0], -34.5), (11.5, RAIL_SLOT_Y[1], -30.0), PF)
     k.box((-5.2, 18.0, -16.8), (5.2, 99.5, -15.0), PF)
     k.box((-3.4, -3.0, -37.0), (3.4, 16.0, -24.0), PF)
+    k.box((-5.4, -16.0, -19.5), (5.4, -1.5, -14.0), PF)                     # feed cut ahead of the well (top round nose)
     k.box((-13.5, SLIDE_LOCK_Y[0] - 0.2, -22.7), (13.5, SLIDE_LOCK_Y[1] + 0.2, -19.3), PF)
     y0, z0, y1, z1 = MAG_RELEASE
     k.prism(rrect(y0 - 0.4, z0 - 0.4, y1 + 0.4, z1 + 0.4, 2.4, 4), -16.0, -11.4, PF)
@@ -327,7 +336,7 @@ def grip_zone(p, nrm):
     import numpy as np
     t, b = grip_coords(p)
     w = _smooth(9.0, 10.5, t) * (1 - _smooth(61.0, 62.5, t))
-    w *= (b < N_FRONT + 1.0) & (b > N_BACK - 1.0)
+    w *= (b < N_FRONT + 1.0) & (b > NB_BOT - 1.0)
     rel = (p[:, 0] < 0) & (p[:, 1] > MAG_RELEASE[0] - 5) & (p[:, 1] < MAG_RELEASE[2] + 4) & \
           (p[:, 2] > MAG_RELEASE[1] - 4) & (p[:, 2] < MAG_RELEASE[3] + 4)
     w = np.where(rel, 0.0, w)
@@ -400,7 +409,7 @@ def slide_stop(c):
             for i in range(4):
                 y = -13.0 + i * 1.7
                 k.box((15.9 if s > 0 else -17.5, y, -22.0), (17.5 if s > 0 else -15.9, y + 0.7, -17.0), SM)
-    c.S.box((-14.0, -11.0, -17.6), (-12.0, -6.5, -15.6), SM)                 # stop lug (left, into the slide notch)
+    c.S.box((-14.0, -6.0, -17.6), (-12.0, -1.5, -15.6), SM)                  # stop lug (left, into the slide notch)
     c.S.box((-FRAME_HW, 7.0, -19.8), (FRAME_HW, 9.4, -18.2), SM)             # cross shaft
 
 
