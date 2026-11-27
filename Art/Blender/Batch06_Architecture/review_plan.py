@@ -130,6 +130,8 @@ def model_views(scene, asm, out, log, cove, lights, coll):
         if pt is None:
             e = _empty(asm, pl.get("state_target"))
             pt = tuple(e["loc"])
+        elif isinstance(pt, str):            # a part's pivot as posed (a lever on an open lid)
+            pt = tuple(asm.root.matrix_world.inverted() @ asm.get(pt).obj.matrix_world.translation)
         lifted(d[2] < 0)
         res[name] = V.detail(scene, asm, out, f"{asm.name}_{name}", pt, d, dist, log, cove, lights)
         lifted(False)

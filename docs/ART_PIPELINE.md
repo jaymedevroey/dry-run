@@ -85,6 +85,17 @@ Unity package maps the slot name to an existing art material:
 | `Card_PVC` | `#E3E1DA` | 0 | 0.70 | `M_Card_PVC` (Plastic tint, wear at half contrast) (batch 8) |
 | `Card_Print_Green`, `Card_Print_Red` | `#3F9A5A`, `#B0383A` | 0 | 0.70 | The level's `M_KeyCard1`, `M_KeyCard2` (round 1 ruling); no wear on the print (batch 8) |
 | `Emissive` | `#D6C98E` | 0 | 0.50 | `M_Led` (off); `M_Led_Lit`, HDR 4 x `#FFF4E0`, where the model's torch is on (the night guard's) (batch 8) |
+| `Powder_Coat_Anthracite` | `#3B4045` | 0 | 0.55 | New variant `M_Powder_Coat_Anthracite` (exterior zone): polyester powder coat on the aluminium shopfront and front door; `Wear` B weathering dirt, R chips to bare aluminium `#A6A9AC` (batch 6) |
+| `Stone_Granite` | `#3A3936`, speckle `#2C2B29` to `#6E6C66` | 0 | 0.80 | New `M_Stone_Granite`: polished granite stall riser and cill; ART_BIBLE 4 has no stone class (batch 6) |
+| `Glass_Crazed` | `#D3DCD8` | 0 | 0.40 | New `M_Glass_Crazed`, transparent, alpha about 0.55: the fracture lines of a cracked or smashed laminated pane; `M_Glass` has no albedo to show a fracture (batch 6) |
+| `Concrete_Stair` | `#959390` (`#8C8A86` to `#9E9B95`) | 0 | 0.38 | Builder key `Stairs` (Concrete): the basement flight (batch 6) |
+| `Roof_Membrane` | `#4A4A4C` | 0 | 0.25 | Variant `Roof_Membrane` (Asphalt): the roof hatch's membrane upturn (batch 6) |
+| `Skirting_Front`, `Skirting_Back`, `Cornice` | `#CFC9BC`, `#4A4C4E`, `#E3DFD5` | 0 | 0.45, 0.35, 0.30 | The ArtPass trim variants of the same names (batch 6 skirting and cornice kit; no new material) |
+
+Batch 6 reuses `Rubber_Smooth` (EPDM glazing gaskets), `Plastic_Mid` (silicone sealant), `Rubber_Grip` (nosing inserts,
+brush seal), `Aluminium_Cast` (stair nosings) and `Galvanised` (handrails, ladders, grate) and carries the same `Wear`
+vertex colour mask on every part (`Tools/blender/drylib/assembly.py`); its classes are added by
+`Tools/blender/drylib/arch_materials.py`.
 
 Batch 8 (`Art/Tools/`, nested FBX) reads the `Wear` vertex colour mask (R chips, G hand polish, B dust, A 1 - worn
 through; sRGB-encoded bytes) in `DryRun/Wear Lit` (`Assets/_Project/Shaders/WearLit.shader`): URP 17.4 Lit with the mask
@@ -138,7 +149,7 @@ shadow rays (no caustics), so lit cases are not black boxes.
 | 3 | `Batch03_BackOfHouse` | Office desk, kitchen counter and kettle, workbench, parts cabinet, stock and strong room shelves, storage racking and crates, lockers, notice board | Planned |
 | 4 | `Batch04_SecurityFittings` | Security (was batch 4): alarm panel, contacts (front door, roof hatch, basement window), glass-break detectors, PIR heads, cameras, fuse box, bell box; the keypad, the secure-door contacts and the break-glass units are built in batch 2. Fittings (was batch 8): light fittings, exit signs, the security downlight, display LED profiles as emitters | Planned |
 | 5 | `Batch05_SafeLoot` | Safe (was batch 5): safe body, door, dial, tray stand. Loot (was batch 7): trays, watch boxes, gold case, cash box, display watch | Planned |
-| 6 | `Batch06_Architecture` | Shopfront glazing system, skirting and cornice profiles, stairs and handrail, roof hatch, ladder, light-well grate | Planned |
+| 6 | `Batch06_Architecture` | Shopfront glazing system, skirting and cornice profiles, stairs and handrail, roof hatch, ladder, light-well grate | Round 1 built, for review (`feature/M6-art-b06-architecture`): 15 nested assemblies in `Art/Export/Batch06_Architecture/` (shopfront windows West and East, glazed front leaf `SM_Door_Leaf_Front_B` and aluminium frame `SM_Door_Frame_Front_B`, basement stair, roof hatch, hatch and roof ladders, light-well grate, four trim families), states as named parts (`metrics.json`), LOD1 and LOD2 except the trims; level changes in each model's `integration` (front door leaf and frame, hatch upstand, flush grate) |
 | 7 | `Batch07_Exterior` | Facade, lamp posts, bins, van (was batch 9) | Planned |
 | 8 | `Batch08_ToolsGear` | Tools and gear of GDD 8 and the loadout: lock pick set, crowbar, magnetic drill, bit case, glass cutter, key cards (level 1 and 2), loot bag (folded, open, full), torch: 11 models, nested hierarchy with grip, use and mount points, LOD1 and LOD2 for the six over 0.3 m, a `Wear` vertex colour mask | Round 1 and 2 rework, round 3 fixes without review (`5f7c406`; `docs/art-review/Batch08_ToolsGear.md`): torch, cards, drill and bit case approved; crowbar, lock pick set and cutter finished by the round 3 list; the three bags `in-repo placeholder`, rebuilt as `Batch08b_LootBag` with the same names. In Unity (`docs/art-review/Batch08_ToolsGear_UnityImport.md`): imported under `Assets/_Project/Art/Tools` with the batch's `metrics.json` (`Art/Export/Batch08_ToolsGear/`), worn in `DryRun/Wear Lit`; in the level where a stand-in was (the staff room's level 1 card, the night guard's belt card and torch) |
 | 9 | `Batch09_Vehicles` | Vehicles of GDD 13.5 and the getaway: patrol car, police van, getaway van (batch 7's van becomes the getaway van here) | Planned |

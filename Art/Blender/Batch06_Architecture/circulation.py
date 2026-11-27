@@ -30,7 +30,7 @@ BASE_Y = -2.6
 PCX, PCZ = (WEST + EAST) / 2, (TOP_Z - GOING * 13 + TOP_Z) / 2      # plan centre of the 13 step boxes
 RAIL_H = 0.92                    # above the pitch line (AD K 900..1000)
 RAIL_R = 0.0212                  # 42.4 mm tube (DN 32)
-RAIL_OFF = 0.060 + RAIL_R        # 60 mm clear of the wall (AD K 50..75)
+RAIL_OFF = 0.055 + RAIL_R        # 55 mm clear of the wall (AD K 50..75; 1005 mm between the rails)
 
 
 def _sl(zu, yu):
@@ -697,7 +697,7 @@ def plan(asm):
         lc = _h(1.25, 3.6, 13.05)
         return dict(elev=[("east", (1, 0, 0))], tq=[("", (1, -0.6, 0), 35, 30), ("below", (1, -0.5, 0), 35, -35)],
                     details=[("detail_latch_cylinder", (lc[0] + 0.01, lc[1], lc[2] - 0.06), (1, -0.4, 0.3), 0.30, None),
-                             ("detail_inside_lever", _h(1.12, 3.5, 13.05), (-0.4, -0.3, -1), 0.35, None),
+                             ("detail_inside_lever", "Inside_Lever", (1, -0.35, 0.35), 0.30, {"Lid": "Open"}),
                              ("detail_rim_flashing", _h(1.24, 3.3, 12.56), (0.8, -1, 0.5), 0.45, None),
                              ("detail_strut_open", _h(0.45, 3.35, 12.66), (0.7, 0.25, 0.9), 0.55, {"Lid": "Open"})],
                     state_dist=None, state_target=None)

@@ -41,13 +41,13 @@ EXTRA_VIEWS = []           # circulation and profiles append theirs
 REVIEW_FILLS = [           # (name, phase, unity pos, power W, colour, radius)
     ("Review Fill Roof Night A", "night", (2.5, 6.5, 10.5), 220.0, "#8FA3CF", 1.0),
     ("Review Fill Roof Night B", "night", (7.5, 6.5, 5.0), 220.0, "#8FA3CF", 1.0),
-    ("Review Fill Roof Day", "day", (5.0, 8.0, 7.0), 900.0, "#E6ECF2", 1.5),
-    ("Review Fill Alley Day A", "day", (2.0, 4.5, 16.4), 450.0, "#E6ECF2", 1.0),
-    ("Review Fill Alley Day B", "day", (8.0, 4.5, 16.4), 450.0, "#E6ECF2", 1.0),
+    ("Review Fill Roof Day", "day", (5.0, 8.0, 7.0), 650.0, "#E6ECF2", 1.5),
+    ("Review Fill Alley Day A", "day", (2.0, 4.5, 16.4), 170.0, "#E6ECF2", 1.0),
+    ("Review Fill Alley Day B", "day", (8.0, 4.5, 16.4), 170.0, "#E6ECF2", 1.0),
 ]
 LIGHT_SCALE = {            # (phase, light name prefix): factor
-    ("day", "Batten Light Stairwell"): 0.4, ("day", "Batten Light Staff Room"): 0.35,
-    ("night", "Fill Staff Room"): 0.3, ("night", "Fill Basement Stairs"): 2.5, ("night", "Fill Showroom"): 0.6,
+    ("day", "Batten Light Stairwell"): 0.3, ("day", "Fill Storage"): 0.35, ("day", "Batten Light Staff Room"): 0.2,
+    ("night", "Fill Staff Room"): 0.3, ("night", "Fill Basement Stairs"): 20.0, ("night", "Fill Stairwell"): 0.85, ("night", "Fill Showroom"): 0.6,
 }
 
 
@@ -168,6 +168,10 @@ def edit_building(coll, materials):
     for mn, mx in (((7.6, -1.6, 14.1), (9.1, -1.4, 15.0)), ((7.6, -1.4, 15.0), (9.1, -0.2, 15.1)),
                    ((7.5, -1.6, 14.1), (7.6, -0.2, 15.1)), ((9.1, -1.6, 14.1), (9.2, -0.2, 15.1))):
         m.box(B(*mn), B(*mx), "SET_Concrete")
+    # level_l1 stops the basement walls at the slab's underside (-0.2): in the stairwell void that leaves a 200 mm slot
+    # under the ground walls (the builder's basement walls run to -0.02); close it for the stair views
+    for mn, mx in (((5.2, -0.2, 9.5), (5.4, 0.0, 12.6)), ((6.6, -0.2, 9.5), (6.8, 0.0, 12.6)), ((5.4, -0.2, 9.4), (6.6, 0.0, 9.6))):
+        m.box(B(*mn), B(*mx), "SET_PlasterBack")
     # the basement window (not in this batch): a 40 mm dark frame and its pane, so the light well reads
     for mn, mx in (((7.85, -1.1, 13.97), (8.85, -1.07, 14.03)), ((7.85, -0.33, 13.97), (8.85, -0.3, 14.03)),
                    ((7.85, -1.07, 13.97), (7.88, -0.33, 14.03)), ((8.82, -1.07, 13.97), (8.85, -0.33, 14.03))):

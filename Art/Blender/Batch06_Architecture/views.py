@@ -202,39 +202,47 @@ def label(coll, name, text, loc, size, mat):
 def contact_sheet(scene, asms, metrics, out, log, cove, lights, coll):
     """Every assembly in its default state, street (front) face to the camera, in rows at one scale, with name, size
     (Unity x, y, z) and triangles; orthographic, so every model is at the same scale."""
-    lab = set_mat("SET_Label", "#1C1C1C", 0.9)
-    x = 0.0
-    row_y = 0.0
-    row_h = 0.0
-    labels = []
-    limit = 9.0
-    placed = []
+    lab = set_mat("SET_LabelLight", "#F2F2F2", 0.9, **{"Emission Color": (1, 1, 1, 1), "Emission Strength": 1.2})
+    limit = 10.5
+    info = []
     for a in asms:
         A.pose(a)
-        a.root.matrix_world = Matrix.Identity(4)
         yaw = math.atan2(-1.0, 0.0) - math.atan2(a.front.y, a.front.x)
         a.root.matrix_world = Matrix.Rotation(yaw, 4, "Z")
         bpy.context.view_layer.update()
         mn, mx = asm_bounds(a)
-        w, h = mx.x - mn.x, mx.z - mn.z
-        if x > 0 and x + w > limit:
-            x = 0.0
-            row_y -= row_h + 0.55
-            row_h = 0.0
-        off = Vector((x - mn.x, -mn.y, row_y - mn.z))
-        a.root.matrix_world = Matrix.Translation(off) @ a.root.matrix_world
-        bpy.context.view_layer.update()
-        mt = metrics[a.name]
-        sz = mt["size_unity"]
-        txt = f"{a.name}\n{sz[0]:.3f} x {sz[1]:.3f} x {sz[2]:.3f} m\n{mt['triangles_default']} tris"
-        labels.append(label(coll, a.name + "_lbl", txt, (x + w / 2, -0.3, row_y - 0.05), 0.06, lab))
-        placed.append(a)
-        row_h = max(row_h, h)
-        x += max(w + 0.45, 1.0)
+        info.append((a, yaw, mn, mx))
+    rows, cur, wsum = [], [], 0.0
+    for it in info:
+        w = it[3].x - it[2].x
+        if cur and wsum + w > limit:
+            rows.append(cur)
+            cur, wsum = [], 0.0
+        cur.append(it)
+        wsum += max(w + 0.5, 1.2)
+    if cur:
+        rows.append(cur)
+    labels, placed = [], []
+    top = 0.0
+    for row in rows:
+        rh = max(it[3].z - it[2].z for it in row)
+        base = top - rh
+        x = 0.0
+        for a, yaw, mn, mx in row:
+            w = mx.x - mn.x
+            off = Vector((x - mn.x, -mn.y, base - mn.z))
+            a.root.matrix_world = Matrix.Translation(off) @ Matrix.Rotation(yaw, 4, "Z")
+            mt = metrics[a.name]
+            sz = mt["size_unity"]
+            txt = f"{a.name[3:]}\n{sz[0]:.3f} x {sz[1]:.3f} x {sz[2]:.3f} m\n{mt['triangles_default']} tris"
+            labels.append(label(coll, a.name + "_lbl", txt, (x + w / 2, -2.0, base - 0.06), 0.15, lab))
+            placed.append(a)
+            x += max(w + 0.5, 1.2)
+        top = base - 0.75
     bpy.context.view_layer.update()
     objs = [o for a in placed for o in A.meshes(a)]
     mn, mx = A.bounds(objs)
-    lmn = min(mn.z, row_y - 0.3)
+    lmn = min(mn.z, top + 0.1)
     centre = Vector(((mn.x + mx.x) / 2, 0, (lmn + mx.z) / 2))
     aspect = scene.render.resolution_x / scene.render.resolution_y
     scale = max(mx.z - lmn + 0.2, (mx.x - mn.x + 0.4) / aspect) * 1.05

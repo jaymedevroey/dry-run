@@ -202,6 +202,10 @@ def main():
                 for b in asms:
                     A.pose(b)
                 extra["contact_sheet"] = V.contact_sheet(scene, asms, metrics, out, log, cove, lights, coll)
+        if sets_only and "--contact" in argv:
+            for b in asms:
+                A.pose(b)
+            extra["contact_sheet"] = V.contact_sheet(scene, asms, metrics, out, log, cove, lights, coll)
         if not no_sets:
             studio_coll.hide_render = True
             for b in asms:

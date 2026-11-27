@@ -157,8 +157,9 @@ def plan(asm):
         return None
     ceiling = "Cornice" in asm.name
     z = -0.04 if ceiling else 0.05
-    return dict(elev=[("front", (0, -1, 0))], tq=[("", (0.3, -1, 0), 30, -25 if ceiling else 25)],
-                details=[("detail_section_end", (0.0, -0.01, z), (-1, -0.6, 0.2 if not ceiling else -0.2), 0.22, None),
+    return dict(elev=[("front", (0, -1, 0))], tq=[("", (0.3, -1, 0), 30, -10 if ceiling else 25)],
+                details=[("detail_pieces", (A_x(asm, "Corner_Internal") + 0.45, -0.05, z), (0.35, -1, 0.35 if not ceiling else -0.3), 1.9, None),
+                         ("detail_section_end", (0.0, -0.01, z), (-1, -0.6, 0.2 if not ceiling else -0.2), 0.22, None),
                          ("detail_corner_internal", (A_x(asm, "Corner_Internal"), -0.01, z), (0.6, -1, 0.5 if not ceiling else -0.5), 0.3, None),
                          ("detail_corner_external", (A_x(asm, "Corner_External"), -0.01, z), (-0.8, -1, 0.5 if not ceiling else -0.5), 0.3, None)],
                 state_dist=None, state_target=None)
