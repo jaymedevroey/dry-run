@@ -72,6 +72,8 @@ namespace DryRun.Tests
             bot.Input.frame.interactHeld = true;
             yield return null;
             Assert.IsTrue(interactor.IsHolding, "Control: the drill hold runs");
+            float p = interactor.HoldProgress;
+            yield return null;   // a test resumes after Update: the presenter's LateUpdate of that frame comes next
             Assert.IsTrue(gear.DrillShown, "The drill must be on the safe from the first frame of the hold");
             Assert.IsTrue(gear.BitCaseShown, "The bit case lies open beside it");
 
@@ -90,7 +92,7 @@ namespace DryRun.Tests
             int checks = 0;
             while (interactor.IsHolding)
             {
-                float p = interactor.HoldProgress;
+                // The presenter posed in the last frame's LateUpdate, from that frame's progress (p).
                 if (Time.frameCount % 100 == 0)
                 {
                     Assert.AreEqual(p * DrillRig.Stroke, gear.Drill.Carriage.Slid, Millimetre, $"Carriage travel at progress {p:0.000}");
@@ -102,15 +104,16 @@ namespace DryRun.Tests
                     checks++;
                 }
 
+                p = interactor.HoldProgress;
                 yield return null;
             }
 
             bot.Input.frame.interactHeld = false;
             Assert.Greater(checks, 15, "Control: the hold was sampled along the stroke");
             Assert.IsTrue(safe.IsOpen, "Control: the drill opened the safe");
+            yield return null;
             Assert.IsFalse(gear.DrillShown, "The drill must come off when the work is done");
             Assert.IsFalse(gear.BitCaseShown);
-            yield return null;
             Assert.IsTrue(safe.GetComponent<DamageMarks>().Shown, "The scar decal stays");
         }
 
@@ -167,6 +170,8 @@ namespace DryRun.Tests
             bot.Input.frame.interactHeld = true;
             yield return null;
             Assert.IsTrue(interactor.IsHolding, "Control: the cut hold runs");
+            float p = interactor.HoldProgress;
+            yield return null;
             Assert.AreEqual(GearPresenter.CutState.Cutting, gear.Cut);
             Assert.IsTrue(gear.CutterShown, "The cutter must be on the pane from the first frame");
             Transform root = gear.Cutter.Root.transform;
@@ -177,11 +182,11 @@ namespace DryRun.Tests
 
             while (interactor.IsHolding)
             {
-                float p = interactor.HoldProgress;
                 Assert.AreEqual(Mathf.Repeat(p * 360f, 360f) > 180f ? 360f - p * 360f : p * 360f, gear.Cutter.Arm.Turned, 0.5f, $"Arm sweep at {p:0.000}");
                 Vector3 wheel = gear.Cutter.UsePoint.position;
                 Assert.AreEqual(cut.Radius, Vector3.ProjectOnPlane(wheel - cut.Point, cut.Normal).magnitude, 1.5f * Millimetre, "The wheel is off the scored circle");
                 Assert.Less(Mathf.Abs(Vector3.Dot(wheel - cut.Point, cut.Normal)), 2f * Millimetre, "The wheel is off the glass");
+                p = interactor.HoldProgress;
                 yield return null;
             }
 
@@ -227,7 +232,11 @@ namespace DryRun.Tests
             Assert.AreEqual(GearPresenter.CutState.None, gear.Cut);
 
             // A shop window is laminated: the game does not let the cutter work on it, so nothing is shown there.
+            GameObject security = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include).First(t => t.name == "Security" && t.parent != null && t.parent.name == "Level").gameObject;
+            security.SetActive(true);
+            GameObject.Find("Level/Security/Guard").SetActive(false);
             GlassPane shop = Object.FindAnyObjectByType<GlassPane>();
+            Assert.IsNotNull(shop, "Control: a shop window");
             Collider pane = shop.pane != null ? shop.pane : shop.GetComponent<Collider>();
             Vector3 stand = pane.bounds.center + Vector3.back * 1.2f;
             Assert.IsTrue(Physics.Raycast(stand + Vector3.up, Vector3.down, out RaycastHit street, 4f, ~(1 << PlayerFactory.PlayerLayer), QueryTriggerInteraction.Ignore));
