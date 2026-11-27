@@ -408,13 +408,16 @@ def bag_metrics(bag, fbx, lods, trip, sim_meta):
                     "deviation_pct": round(100 * (vol - REF_VOLUME) / REF_VOLUME, 1),
                     "note": "derived, not a reference dimension: the shell is measured round the packed take"})
     pat = PT.Pattern()
-    ref.append({"what": "pattern as cut (all three states)", "length_m": PT.L, "end_panel_m": [PT.W, PT.H],
+    ref.append({"what": "pattern as cut (all three states): tube length, end panel width and height", "measured_m":
+                [PT.L, PT.W, PT.H], "ref_m": REF_SIZE,
+                "deviation_pct": [round(100 * (PT.L - 0.711) / 0.711, 2), round(100 * (PT.W - 0.406) / 0.406, 2),
+                                  round(100 * (PT.H - 0.406) / 0.406, 2)],
                 "corner_radius_m": PT.RC, "section_perimeter_m": round(PT.P, 4),
                 "nominal_sewn_volume_m3": round(_pattern_volume(pat), 4),
-                "deviation_pct": [0.0, 0.0, 0.0],
-                "note": "the 3 percent rule holds by construction on the cut; the 115 L the 406 x 406 mm section with "
-                        "60 mm corners encloses is 21 percent over the published 95 L, which is a rated, not a "
-                        "geometric, volume; a rounder section would not take the boxed take (see take)"})
+                "note": "the tube is cut 645 mm on purpose: loaded, the end panels dome out by about 40 mm each and "
+                        "the bag measures the 711 mm class length (first runs cut at 711 mm measured 773 to 778 mm "
+                        "loaded, +9 percent). The outside dimensions of the full bag are the reference check; the "
+                        "cut is the means"})
     out = {"role": f"Loot bag, {bag.state}: 95 L class duffel holdall in coated 1000D nylon, 840D ballistic base, "
                    "lighter lining; coil zip with a double slider; two 38 mm webbing handles on a harness round the "
                    "bag, grip wrap; shoulder strap with snap hooks on D-rings. Simulated soft goods (Batch08b).",

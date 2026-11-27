@@ -144,7 +144,7 @@ def assemble_sewn(state, pat, co, low_ob, ropes, log, with_high=True):
             info["stitches"] += BP.stitch_row(hi, [a for a, _ in pr], [b for _, b in pr])
     # harness: two bands round the sides and under the base, the handles' roots at their top ends
     for yh in (-HY, HY):
-        rest = [tube_rest(s, yh) for s in arange(S_ROOT, PT.P - S_ROOT, 0.030)]
+        rest = [tube_rest(s, yh) for s in arange(S_ROOT, PT.P - S_ROOT, 0.012 if state == "folded" else 0.030)]
         pts, ups = L.path(rest, WEB_T / 2 + 0.0014)
         BP.ribbon(web, pts, ups, WEB_W, WEB_T, NW, atlas)
         edges(pts, ups, WEB_W, WEB_T)
@@ -261,7 +261,10 @@ def assemble(state, pat, co, low_ob, ropes, log, with_high=True):
         R0, n0 = L.lay(tube_rest(s_r, -HY), WEB_T + 0.0016)
         Q1, _ = L.lay(tube_rest(s_lead, HY), WEB_T + 0.0016)
         R1, n1 = L.lay(tube_rest(s_r, HY), WEB_T + 0.0016)
-        rise = (n0 + n1).normalized() * 0.6 + Vector((0, 0, 1)) * (0.8 if state != "open" else 0.2)
+        rise = (n0 + n1).normalized() * 0.6 + Vector((0, 0, 1)) * 0.8
+        if state == "open":                # the flaps lie turned out over the sides: the handles fall outward
+            out = (R0 + R1) / 2 - centre
+            rise = Vector((out.x, 0.0, 0.0)).normalized() + Vector((0, 0, 0.3))
         arc = handle_arc(R0, R1, rise.normalized(), ROPE["handle_free_length"], nfree)
         base = sum(len(c) for c in chains)
         chain = [Q0] + arc + [Q1]
@@ -363,7 +366,7 @@ def assemble(state, pat, co, low_ob, ropes, log, with_high=True):
         fr = SF.frames_along(pts, ups)
         tg, sd, up = fr[k]
         mw = Matrix((tuple(sd), tuple(tg), tuple(up))).transposed().to_4x4()
-        mw.translation = pts[k] + up * 0.0012
+        mw.translation = pts[k] + up * 0.0032
         BP.slide_buckle(hard, mw)
         dp = [pts[i] + ups[i] * 0.0021 for i in range(k - 3, k + 6)]
         BP.ribbon(web, dp, [ups[i] for i in range(k - 3, k + 6)], 0.038, 0.0018, NW)
