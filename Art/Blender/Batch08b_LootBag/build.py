@@ -157,7 +157,7 @@ def write_wear(ob, kind):
             elif kind == "webbing":
                 pol = 0.8 if slot == BP.FN else 0.0       # the grip wrap is polished by hands
                 c = (0.15 + 0.25 * _n(co, 60), pol, 0.10 + 0.4 * max(0.0, 0.08 - co.z) / 0.08,
-                     0.55 if slot == BP.FN else 1.0)
+                     0.80 if slot == BP.FN else 1.0)
             else:
                 c = (0.45, 0.10, 0.05, 1.0)
             attr.data[li].color = c

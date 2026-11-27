@@ -475,7 +475,7 @@ def in_use(scene, bags, materials, out, log, coll):
         full.objs["carried_" + k].hide_render = False
     hand_l = Vector(full.info["carried_hand_point_m"])
     foot = Vector(B(8.25, 0, 12.15))
-    hand_w = Vector((foot.x - 0.24, foot.y, 0.98))             # right hand of a carrier facing -y (Unity -z)
+    hand_w = Vector((foot.x - 0.24, foot.y, 0.88))             # right hand of a carrier facing -y (Unity -z)
     place(full, Matrix.Translation(hand_w - hand_l))
     eye = Vector((foot.x, foot.y - 0.08, 1.65))
     cam_u = (eye.x, eye.z, eye.y)
@@ -528,7 +528,8 @@ def in_use(scene, bags, materials, out, log, coll):
         shot(f"use_bag_open_by_safe_{key}", key, (7.60, 1.45, 11.80), (8.40, 0.20, 13.05), 52.0,
              "the open bag on the strong room floor by the safe, a jewellery tray (stand-in) going in at its Use_Point",
              ("STAND_Safe", "STAND_Tray"))
-    show(bags, [full])    clear()
+    show(bags, [full])
+    clear()
     set_coll.hide_render = True
     day.hide_render = night.hide_render = True
     lights.hide_render = True
