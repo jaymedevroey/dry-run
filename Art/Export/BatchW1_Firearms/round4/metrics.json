@@ -338,7 +338,7 @@
    "albedo_luma_srgb_min": 66.8,
    "albedo_luma_srgb_max": 146.7,
    "metallic_mean": 0.993,
-   "smoothness_mean": 0.512
+   "smoothness_mean": 0.412
   },
   "Steel_Small": {
    "texels": 99599,
@@ -414,7 +414,7 @@
   },
   "_layers_pct_of_used": {
    "grime_over_0p3": 2.02,
-   "holster_over_0p3": 14.36,
+   "holster_over_0p3": 14.44,
    "edge_wear_over_0p3": 0.89,
    "scratch_texels": 0.09
   }
@@ -446,7 +446,7 @@
    "name": "Steel_Barrel",
    "albedo": "#5A5E63",
    "metallic": 1,
-   "smooth": 0.5,
+   "smooth": 0.4,
    "metal_floor_luma": 60,
    "desc": "barrel, nitrided steel"
   },
@@ -1504,10 +1504,10 @@
    "file": "SM_Weapon_Pistol_A_right.png",
    "stats": {
     "mean_log_luminance": 0.1529,
-    "mean_luminance": 0.1753,
+    "mean_luminance": 0.1752,
     "clipped": 0.0,
     "crushed": 0.0012,
-    "seconds": 1.6
+    "seconds": 1.9
    },
    "ortho_height_m": 0.2197,
    "camera": {
@@ -1536,7 +1536,7 @@
     "mean_luminance": 0.1751,
     "clipped": 0.0,
     "crushed": 0.0013,
-    "seconds": 1.5
+    "seconds": 1.6
    },
    "ortho_height_m": 0.2197,
    "camera": {
@@ -1561,8 +1561,8 @@
   "top": {
    "file": "SM_Weapon_Pistol_A_top.png",
    "stats": {
-    "mean_log_luminance": 0.7189,
-    "mean_luminance": 0.7401,
+    "mean_log_luminance": 0.7238,
+    "mean_luminance": 0.741,
     "clipped": 0.0,
     "crushed": 0.0001,
     "seconds": 2.0
@@ -1620,7 +1620,7 @@
     "mean_log_luminance": 0.158,
     "mean_luminance": 0.1765,
     "clipped": 0.0,
-    "crushed": 0.0038,
+    "crushed": 0.0037,
     "seconds": 1.6
    },
    "camera": {
@@ -1645,11 +1645,11 @@
   "34": {
    "file": "SM_Weapon_Pistol_A_34.png",
    "stats": {
-    "mean_log_luminance": 0.5068,
-    "mean_luminance": 0.6499,
+    "mean_log_luminance": 0.5075,
+    "mean_luminance": 0.65,
     "clipped": 0.0,
-    "crushed": 0.0024,
-    "seconds": 2.0
+    "crushed": 0.0023,
+    "seconds": 2.1
    },
    "framing": {
     "x": [
@@ -1670,7 +1670,7 @@
     "mean_luminance": 0.6778,
     "clipped": 0.0,
     "crushed": 0.0022,
-    "seconds": 2.0
+    "seconds": 2.1
    },
    "framing": {
     "x": [
@@ -1687,11 +1687,11 @@
   "fp_hip": {
    "file": "SM_Weapon_Pistol_A_fp_hip.png",
    "stats": {
-    "mean_log_luminance": 0.388,
+    "mean_log_luminance": 0.3881,
     "mean_luminance": 0.4559,
     "clipped": 0.0007,
     "crushed": 0.0,
-    "seconds": 2.5
+    "seconds": 2.9
    },
    "eye_behind_rear_sight_m": 0.4,
    "fov_vertical_deg": 75.0,
@@ -1711,7 +1711,7 @@
     "mean_luminance": 0.4559,
     "clipped": 0.0007,
     "crushed": 0.0,
-    "seconds": 2.8
+    "seconds": 2.9
    },
    "eye_behind_rear_sight_m": 0.4,
    "fov_vertical_deg": 75.0,
@@ -1724,7 +1724,7 @@
     "mean_luminance": 0.5972,
     "clipped": 0.0,
     "crushed": 0.0,
-    "seconds": 3.0
+    "seconds": 3.3
    },
    "eye_behind_rear_sight_m": 0.4,
    "fov_vertical_deg": 20.0,
@@ -1733,44 +1733,44 @@
   "action_open": {
    "file": "SM_Weapon_Pistol_A_action_open.png",
    "stats": {
-    "mean_log_luminance": 0.1595,
-    "mean_luminance": 0.3075,
+    "mean_log_luminance": 0.1596,
+    "mean_luminance": 0.3074,
     "clipped": 0.0,
     "crushed": 0.0078,
-    "seconds": 1.7
+    "seconds": 2.0
    },
    "width_m": 0.16
   },
   "action_open_front": {
    "file": "SM_Weapon_Pistol_A_action_open_front.png",
    "stats": {
-    "mean_log_luminance": 0.128,
-    "mean_luminance": 0.2789,
+    "mean_log_luminance": 0.1325,
+    "mean_luminance": 0.2814,
     "clipped": 0.0,
-    "crushed": 0.0508,
-    "seconds": 1.8
+    "crushed": 0.0479,
+    "seconds": 2.1
    },
    "width_m": 0.075
   },
   "action_open_port": {
    "file": "SM_Weapon_Pistol_A_action_open_port.png",
    "stats": {
-    "mean_log_luminance": 0.0715,
+    "mean_log_luminance": 0.0718,
     "mean_luminance": 0.2026,
     "clipped": 0.0,
-    "crushed": 0.0502,
-    "seconds": 1.9
+    "crushed": 0.0494,
+    "seconds": 2.2
    },
    "width_m": 0.07
   },
   "magazine_out": {
    "file": "SM_Weapon_Pistol_A_magazine_out.png",
    "stats": {
-    "mean_log_luminance": 0.4754,
+    "mean_log_luminance": 0.4757,
     "mean_luminance": 0.5885,
     "clipped": 0.0,
-    "crushed": 0.0015,
-    "seconds": 1.7
+    "crushed": 0.0014,
+    "seconds": 2.0
    },
    "framing": {
     "x": [
@@ -1791,17 +1791,17 @@
     "mean_luminance": 0.3175,
     "clipped": 0.0,
     "crushed": 0.0292,
-    "seconds": 1.8
+    "seconds": 1.9
    },
    "width_m": 0.07
   },
   "muzzle": {
    "file": "SM_Weapon_Pistol_A_muzzle.png",
    "stats": {
-    "mean_log_luminance": 0.1082,
-    "mean_luminance": 0.2211,
+    "mean_log_luminance": 0.11,
+    "mean_luminance": 0.2215,
     "clipped": 0.0,
-    "crushed": 0.0549,
+    "crushed": 0.0526,
     "seconds": 1.8
    },
    "width_m": 0.06
@@ -1809,11 +1809,11 @@
   "threaded": {
    "file": "SM_Weapon_Pistol_A_threaded.png",
    "stats": {
-    "mean_log_luminance": 0.1259,
-    "mean_luminance": 0.2679,
+    "mean_log_luminance": 0.1293,
+    "mean_luminance": 0.269,
     "clipped": 0.0005,
-    "crushed": 0.0301,
-    "seconds": 1.8
+    "crushed": 0.0277,
+    "seconds": 1.9
    },
    "width_m": 0.07
   },
@@ -1821,10 +1821,10 @@
    "file": "SM_Weapon_Pistol_A_exploded.png",
    "stats": {
     "mean_log_luminance": 0.1587,
-    "mean_luminance": 0.1683,
+    "mean_luminance": 0.1682,
     "clipped": 0.0,
     "crushed": 0.0005,
-    "seconds": 1.4
+    "seconds": 1.3
    }
   },
   "silhouette": {
@@ -1844,7 +1844,7 @@
     "mean_luminance": 0.2516,
     "clipped": 0.0,
     "crushed": 0.0,
-    "seconds": 1.4
+    "seconds": 1.3
    },
    "ortho_height_m": 0.2197
   },
@@ -1855,7 +1855,7 @@
     "mean_luminance": 0.715,
     "clipped": 0.0,
     "crushed": 0.0,
-    "seconds": 1.6
+    "seconds": 1.7
    },
    "framing": {
     "x": [
@@ -1876,7 +1876,7 @@
     "mean_luminance": 0.7002,
     "clipped": 0.0,
     "crushed": 0.0004,
-    "seconds": 2.2
+    "seconds": 2.1
    },
    "framing": {
     "x": [
@@ -1893,11 +1893,11 @@
   "textured_low": {
    "file": "SM_Weapon_Pistol_A_textured_low.png",
    "stats": {
-    "mean_log_luminance": 0.5068,
-    "mean_luminance": 0.6499,
+    "mean_log_luminance": 0.5075,
+    "mean_luminance": 0.65,
     "clipped": 0.0,
-    "crushed": 0.0024,
-    "seconds": 2.0
+    "crushed": 0.0023,
+    "seconds": 1.7
    },
    "framing": {
     "x": [

@@ -23,7 +23,7 @@ CLASSES = [
     dict(name=PF, albedo="#2D2F32", metallic=0, smooth=0.30, desc="glass-filled nylon frame, sights, trigger"),
     dict(name=PG, albedo="#303235", metallic=0, smooth=0.22, desc="moulded grip texture zone of the frame"),
     dict(name=SS, albedo="#50545A", metallic=1, smooth=0.44, metal_floor_luma=60, desc="slide, nitrided black steel"),
-    dict(name=SBR, albedo="#5A5E63", metallic=1, smooth=0.50, metal_floor_luma=60, desc="barrel, nitrided steel"),
+    dict(name=SBR, albedo="#5A5E63", metallic=1, smooth=0.40, metal_floor_luma=60, desc="barrel, nitrided steel"),
     dict(name=SM, albedo="#4A4E53", metallic=1, smooth=0.44, metal_floor_luma=56,
          desc="small steel parts: controls, pins, extractor, plate, guide rod, serial plate"),
     dict(name=SX, albedo="#9A9DA1", metallic=1, smooth=0.62, desc="bare steel: crown, feed ramp"),

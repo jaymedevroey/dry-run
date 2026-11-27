@@ -279,8 +279,8 @@ def wear_rules():
         w = np.zeros(len(pos))
         w = np.where(pn == "Slide", 0.25 + 0.6 * sm(10.0, 95.0, y) * (np.abs(x) > 11.5), w)
         w = np.where(pn == "Frame", 0.55 * (y > 30.0) + 0.35 * (z < -50.0) * (y > -10.0), w)
-        hood = (z > 8.0) & (y < 29.6)
-        w = np.where((pn == "Barrel") | (pn == "Barrel_Threaded"), 1.0 * hood + 0.7 * (y > 91.0), w)
+        hood = (z > 8.0) & (y < 31.0)
+        w = np.where((pn == "Barrel") | (pn == "Barrel_Threaded"), 0.6 * hood + 0.7 * (y > 91.0), w)
         w = np.where(pn == "Magazine", 0.4 * (z < -95.0), w)
         return w
 
