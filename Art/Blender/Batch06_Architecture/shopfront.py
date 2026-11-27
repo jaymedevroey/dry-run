@@ -23,8 +23,8 @@ import math
 
 from mathutils import Matrix, Vector
 
-from common import (A, AL, GC, GL, PC, PD, PM, PW, RG, RS, SS, ST, SYS, S, MM, fracture, jagged_rim, circle_rim,
-                    member, mbox, pane, pane_with_hole, plate_at, text_at)
+from common import (A, AL, GC, GL, PC, PD, PM, PW, RG, RS, SS, ST, SYS, S, MM, fracture, jagged_rim, member, mbox, pane,
+                    glass_pane, interlayer, plate_at, text_at)
 from drylib import level_l1 as L1
 
 SL = 0.0508          # sightline, Kawneer Trifab 451 (2 in)
@@ -116,20 +116,17 @@ def window(side):
         pane(gi, x0_, x1_, z0_, z1_)
         gi.pop()
         gc = asm.part("Pane_Main_Cracked", kind="architecture", states={"Glass": {"Cracked"}},
-                      note="crazed from one crowbar strike: radial and ring fractures, the interlayer holds")
+                      note="crazed from one crowbar strike: a white crazed star round the blow, radial and ring "
+                           "cracks beyond it, the interlayer holds; one closed solid")
         gc.frame()
-        pane(gc, x0_, x1_, z0_, z1_)
-        fracture(gc, impact, (x0_, x1_, z0_, z1_), seed=11 if big_left else 12, radials=13, reach=(0.18, 0.75))
+        laminated(gc, (x0_, x1_, z0_, z1_), impact, hole=None, seed=11 if big_left else 12, **WIN_CRACK)
         gc.pop()
         gb = asm.part("Pane_Main_Broken", kind="architecture", states={"Glass": {"Broken"}},
-                      note="smashed: a torn reach hole about 300 mm across, crazing to the frame, flakes hanging on "
-                           "the interlayer (GlassPane.Smash)")
+                      note="smashed: a torn reach hole about 300 mm across, a white crazed ring round it, the pane "
+                           "dished into the room at the rim, crumbs on the torn interlayer, cracks to about 0.6 m "
+                           "(GlassPane.Smash); one closed solid")
         gb.frame()
-        rim = jagged_rim(impact, 0.15, 38, seed=5, spread=0.3)
-        pane_with_hole(gb, x0_, x1_, z0_, z1_, rim, impact)
-        fracture(gb, impact, (x0_, x1_, z0_, z1_), seed=21, radials=17, reach=(0.4, 1.3), r0=0.17,
-                 rings=(0.24, 0.36, 0.52), faces=("out",))
-        _flakes(gb, rim, impact, seed=3)
+        laminated(gb, (x0_, x1_, z0_, z1_), impact, hole=0.15, seed=5 if big_left else 6, **WIN_BREAK)
         gb.pop()
     asm.empty("Impact_Point", (impact[0], SYS["gl0"], impact[1]), note="centre of the crack and of the smash hole")
     asm.reference += [
@@ -158,25 +155,48 @@ def _area(pts):
     return sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1])) / 2
 
 
-def _flakes(p, rim, centre, seed):
-    """Glass flakes still bonded to the torn interlayer round the hole, bent into the room."""
+WIN_CRACK = dict(craze=(0.0, 0.20), dish=0.004, n_craze=380, radials=12, reach=(0.42, 0.68), rings=(0.27, 0.38))
+WIN_BREAK = dict(craze=(0.17, 0.38), dish=0.012, n_craze=520, radials=12, reach=(0.5, 0.72), rings=(0.45, 0.56))
+DOOR_CRACK = dict(craze=(0.0, 0.17), dish=0.004, n_craze=330, radials=11, reach=(0.38, 0.6), rings=(0.24, 0.33))
+DOOR_BREAK = dict(craze=(0.15, 0.33), dish=0.010, n_craze=440, radials=11, reach=(0.42, 0.62), rings=(0.38, 0.47))
+
+
+def laminated(p, bounds, centre, hole, seed, craze, dish, n_craze, radials, reach, rings):
+    """A P6B laminated pane after the crowbar (ART_PIPELINE batch 6 round 2): one closed solid whose crazed zone is
+    part of its own faces (Glass_Crazed triangles, densest at the blow), dished into the room at the rim; with a hole,
+    a jagged rim (crazed walls), the torn interlayer and glass crumbs on it; beyond the crazed zone radial and ring
+    cracks on the street face to about 0.6 m from the blow. Returns the glass_pane counts."""
+    x0, x1, z0, z1 = bounds
+    rim = jagged_rim(centre, hole, 40, seed=seed, spread=0.3) if hole else None
+    res = glass_pane(p, x0, x1, z0, z1, centre=centre, rim=rim, craze=craze, dish=dish, seed=seed, n_craze=n_craze)
+    if rim:
+        interlayer(p, rim, centre, seed + 1, dy=dish)
+        _flakes(p, rim, centre, seed + 2, dy=dish)
+    fracture(p, centre, bounds, seed=seed + 3, radials=radials, reach=reach, r0=craze[1] + 0.01, rings=rings,
+             faces=("out",), steps=6)
+    return res
+
+
+def _flakes(p, rim, centre, seed, dy=0.0):
+    """Glass crumbs still bonded to the torn interlayer round the hole, bent into the room (alternately clear glass
+    and crazed white)."""
     import random
     rnd = random.Random(seed)
     cx, cz = centre
     n = len(rim)
-    for i in range(0, n, 3):
+    for k, i in enumerate(range(0, n, 2)):
         x0, z0 = rim[i]
         x1, z1 = rim[(i + 1) % n]
         mxp, mzp = (x0 + x1) / 2, (z0 + z1) / 2
         d = Vector((cx - mxp, 0, cz - mzp)).normalized()
-        L = rnd.uniform(0.025, 0.055)
+        L = rnd.uniform(0.010, 0.028)
         tang = Vector((x1 - x0, 0, z1 - z0)).normalized()
-        bend = math.radians(rnd.uniform(18, 42))
+        bend = math.radians(rnd.uniform(15, 40))
         inward = d * math.cos(bend) + Vector((0, 1, 0)) * math.sin(bend)
-        o = Vector((mxp, SYS["gl0"], mzp)) - tang * 0.012
-        w = rnd.uniform(0.018, 0.03)
+        o = Vector((mxp, SYS["gl0"] + 0.004 + dy, mzp)) - tang * 0.006
+        w = rnd.uniform(0.008, 0.016)
         tri = [(0.0, 0.0), (w, 0.0), (w * rnd.uniform(0.3, 0.7), L)]
-        plate_at(p, tri, 0.0, 0.004, GL, o, tang, inward, core=False)
+        plate_at(p, tri, 0.0, 0.003, GC if k % 2 else GL, o, tang, inward, core=False)
 
 
 def _window_wear(H):
@@ -258,34 +278,27 @@ def door_leaf():
     gx0, gx1 = STILE - DBITE, LW - STILE + DBITE
     up = (zm1 - DBITE, zt0 + DBITE)
     lo = (zb1 - DBITE, zm0 + DBITE)
-    asm.group("Glass", ["Intact", "Cracked", "Broken", "Cut"], "Intact")
-    hole = (LW - STILE - 0.135, LOCK_Z + 0.03)
-    for name, st_ in (("Intact", None), ("Cracked", "crack"), ("Broken", "hole"), ("Cut", "cut")):
+    asm.group("Glass", ["Intact", "Cracked", "Broken"], "Intact")
+    hole = (LW - STILE - 0.17, LOCK_Z + 0.03)
+    for name in ("Intact", "Cracked", "Broken"):
         g = asm.part(f"Glass_Upper_{name}", kind="architecture", states={"Glass": {name}},
-                     note={"Intact": "P6B laminated 15 mm", "Cracked": "crazed from a strike beside the lock stile",
-                           "Broken": "torn reach hole about 260 mm across beside the thumb turn",
-                           "Cut": "round hole 200 mm across with clean ground edges (glass cutter)"}[name])
+                     note={"Intact": "P6B laminated 15 mm",
+                           "Cracked": "crazed from a crowbar strike beside the lock stile; one closed solid",
+                           "Broken": "torn hole about 260 mm across beside the thumb turn, crazed ring, torn interlayer, "
+                                     "crumbs; one closed solid (the damage look; not a way in, review question 1)"}[name])
         g.frame()
-        if st_ is None:
+        if name == "Intact":
             pane(g, gx0, gx1, up[0], up[1])
-        elif st_ == "crack":
-            pane(g, gx0, gx1, up[0], up[1])
-            fracture(g, hole, (gx0, gx1, up[0], up[1]), seed=31, radials=12, reach=(0.15, 0.6))
-        elif st_ == "hole":
-            rim = jagged_rim(hole, 0.13, 34, seed=7, spread=0.3)
-            pane_with_hole(g, gx0, gx1, up[0], up[1], rim, hole, margin=0.025)
-            fracture(g, hole, (gx0, gx1, up[0], up[1]), seed=41, radials=15, reach=(0.3, 1.0), r0=0.14,
-                     rings=(0.2, 0.3, 0.45), faces=("out",))
-            _flakes(g, rim, hole, seed=9)
         else:
-            pane_with_hole(g, gx0, gx1, up[0], up[1], circle_rim(hole, 0.10, 48), hole, margin=0.02)
+            laminated(g, (gx0, gx1, up[0], up[1]), hole, hole=0.13 if name == "Broken" else None,
+                      seed=31 if name == "Cracked" else 41, **(DOOR_BREAK if name == "Broken" else DOOR_CRACK))
         g.pop()
     gl_ = asm.part("Glass_Lower", kind="architecture", note="P6B laminated 15 mm, intact only")
     gl_.frame()
     pane(gl_, gx0, gx1, lo[0], lo[1])
     gl_.pop()
-    asm.empty("Reach_Hole", (hole[0], 0.0, hole[1]), note="centre of the broken and the cut hole; the thumb turn is "
-              f"{math.hypot(LW - BACKSET - hole[0], LOCK_Z - hole[1]) * 1000:.0f} mm from it")
+    asm.empty("Impact_Point", (hole[0], 0.0, hole[1]), note="centre of the crack and of the smash hole; the thumb turn "
+              f"is {math.hypot(LW - BACKSET - hole[0], LOCK_Z - hole[1]) * 1000:.0f} mm from it")
 
     # ironmongery (1024 px/m: in reach)
     hw = asm.part("Pull_Handle", kind="hero", note="street face: 28 mm stainless pull bar, 400 mm long on 300 mm "
@@ -368,13 +381,17 @@ def door_leaf():
                   note="OPEN on the street face at 0 degrees (day), CLOSED at 180 (night)")
     sign_w, sign_h = 0.26, 0.10
     sg.frame()
-    sg.box((sx - sign_w / 2, 0.0385, sz - sign_h / 2), (sx + sign_w / 2, 0.0415, sz + sign_h / 2), PW, bevel=0.0008,
-           core=False)
+    # two printed label plates back to back (S.label: the glyphs are cut into the top face, 16 segments round every
+    # curve), 1.5 mm each, OPEN facing the street (-y), CLOSED the shop (+y); their backs meet at y 0.040 inside the
+    # sign (opposite-facing, enclosed)
+    for body, size, xdir, ydir in (("OPEN", 0.062, (1, 0, 0), (0, 0, 1)), ("CLOSED", 0.05, (-1, 0, 0), (0, 0, 1))):
+        u, v = Vector(xdir), Vector(ydir)
+        w_ = u.cross(v)
+        at = Matrix(((u.x, v.x, w_.x, sx), (u.y, v.y, w_.y, 0.040), (u.z, v.z, w_.z, sz), (0, 0, 0, 1)))
+        S.label(sg, body, size, PW, PD_PRINT, sign_w, sign_h, 0.0015, at=at, resolution=4, width=sign_w - 0.05,
+                core=False)
     for dx in (-0.08, 0.08):
         sg.cyl((sx, 0.040, sz + 0.205), (sx + dx, 0.040, sz + sign_h / 2 - 0.004), 0.0009, PD, segs=6, core=False)
-    # street face reads OPEN (letters on -y, reading along +x seen from the street), inside face CLOSED
-    text_at(sg, "OPEN", 0.062, PD_PRINT, (sx, 0.0385, sz), (1, 0, 0), (0, 0, 1), depth=0.0004)
-    text_at(sg, "CLOSED", 0.05, PD_PRINT, (sx, 0.0415, sz), (-1, 0, 0), (0, 0, 1), depth=0.0004)
     sg.pop()
     asm.group("Sign", ["Open", "Closed"], "Closed")
     asm.poses[("Sign", "Closed")] = lambda a: A.move(a.get("Sign_OpenClosed"), axis=(0, 0, 1), deg=180)
@@ -404,10 +421,10 @@ def door_leaf():
         "(hinge stile x 0..0.0889, lock stile 0.9711..1.06, top rail z 1.9811..2.07, lock rail 0.7556..0.8444, bottom "
         "rail 0.01..0.1751, all z -0.025..0.025 in the leaf frame) and two pane boxes on Sight.GlassLayer (upper x "
         "0.0889..0.9711, z 0.8444..1.9811; lower z 0.1751..0.7556), y -0.013..0.002; the leaf stays one Door.",
-        "Glass states: a GlassPane (or its door equivalent) on the upper pane; Broken shows Glass_Upper_Broken, a cutter "
-        "hole Glass_Upper_Cut; the hole centre (Reach_Hole) is within arm's reach of the thumb turn. The present "
-        "GlassPane refuses the cutter on laminated glass (a one-sided cut cannot release a laminated pane): see the "
-        "decision in the report before wiring Cut.",
+        "Glass states (round 2, ruling 1): Intact, Cracked, Broken; no Cut state (the door's P6B laminated glass "
+        "refuses the cutter, as GlassPane says). Broken is the damage look of the same glass under a crowbar and is not "
+        "wired as a way in for L1; if it is wired, it takes the GlassPane rules (crowbar only, loud, visible evidence) "
+        "and no reach-through. Glass_Crazed is a second transparent material on the same part: sort it above M_Glass.",
         "Sign: Session day phase rotates Sign_OpenClosed to 0 (OPEN to the street), night to 180 (CLOSED).",
         "Lock: Locked throws Bolt 19 mm (+x); Unlocked (by hand from inside, or picked) retracts it and turns the "
         "thumb turn 90 degrees.",
@@ -557,3 +574,96 @@ def door_frame():
 
 def _ccw(pts):
     return pts if _area(pts) > 0 else list(reversed(pts))
+
+
+# ---------------------------------------------------------------- fascia (round 2, ruling 3)
+FASCIA_NAME = "DELACOURT"
+FASCIA_LINE = "JEWELLERS  &  WATCHMAKERS"
+FX0, FX1 = 0.3, 9.7               # Unity x: over the whole shopfront, 0.5 m past each window
+FY0, FY1 = 2.55, 3.10             # bottom 50 mm over the window heads, top under the first-floor slab line
+FACE = -0.15                      # board face (Unity z): 50 mm off the brick (z -0.1) on battens
+BELL = (8.5, 2.8225)              # batch 04 SM_Sec_BellBox_A placement x, y (feature/M6-art-b04-security b747ffc)
+BELL_SIZE = (0.197, 0.325, 0.0605)
+
+
+def fascia():
+    """A plain painted fascia board over the shopfront with built-up stainless letters (the shop's invented name) and
+    a cut-vinyl trade line, an aluminium capping with a drip, a soffit to the brick and returned ends, and a clear
+    panel at the east end for batch 04's bell box."""
+    xc, yb = (FX0 + FX1) / 2, FY0
+    asm = A.Assembly("SM_Shopfront_Fascia_A", "Fascia",
+                     role="Fascia over the shopfront: 25 mm powder-coated aluminium tray on battens 50 mm off the "
+                          "brick, aluminium capping with a drip, soffit and returned ends, built-up brushed stainless "
+                          f"letters '{FASCIA_NAME}' and a cut-vinyl line '{FASCIA_LINE.split()[0]} & WATCHMAKERS', a "
+                          "clear panel for the alarm bell box (batch 04) at the east end",
+                     kind="hero", budget=8000, footprint=None,
+                     builder="none: render only, new (the level has a brick band over the shopfront)")
+    asm.placements = [("Fascia", (xc, yb, -0.1), 0.0, "new: Level/Exterior (render only, no collider)")]
+
+    def f(xu, yu, zu):
+        return (xu - xc, zu - (-0.1), yu - yb)
+
+    bd = asm.part("Board", kind="architecture", note="fascia tray, soffit, returned ends, capping with a drip")
+    bd.frame()
+    bd.box(f(FX0, FY0, FACE), f(FX1, FY1, -0.1), PC, bevel=0.002, skip=("+y",))
+    # capping: a sloped aluminium flashing over the board and the brick joint, with a 15 mm drip in front
+    cap = [(0.0, 0.0), (0.0, 0.006), (-0.035, 0.012), (-0.072, 0.006), (-0.072, -0.015), (-0.066, -0.015),
+           (-0.066, 0.0)]
+    pts = [(-zz, yy) for zz, yy in cap]                    # (outward, up): outward = -z (Unity) = -y (Blender)
+    outline = [(u_, v_) for u_, v_ in pts]
+    plate_at(bd, list(reversed(outline)) if _area(outline) < 0 else outline, FX0 - 0.012 - xc, FX1 + 0.012 - xc,
+             AL, (0, 0, FY1 - yb), (0, -1, 0), (0, 0, 1), core=False)
+    bd.pop()
+    lt = asm.part("Lettering", kind="hero", note=f"built-up brushed stainless letters '{FASCIA_NAME}', 12 mm deep, "
+                                                 "cap height about 200 mm, bonded to the board; cut-vinyl trade line under them")
+    lt.frame()
+    name_x = 5.0
+    u, v = Vector((1, 0, 0)), Vector((0, 0, 1))
+    w_ = u.cross(v)
+
+    def at(x, y, z):
+        o = f(x, y, z)
+        return Matrix(((u.x, v.x, w_.x, o[0]), (u.y, v.y, w_.y, o[1]), (u.z, v.z, w_.z, o[2]), (0, 0, 0, 1)))
+
+    S.text(lt, FASCIA_NAME, 0.28, SS, depth=0.012, at=at(name_x, 2.905, FACE), resolution=10, core=False)
+    S.label(lt, FASCIA_LINE, 0.06, PC, PW, 1.6, 0.07, 0.0006, at=at(name_x, 2.66, FACE), resolution=4, core=False)
+    lt.pop()
+    asm.empty("BellBox_Mount", f(BELL[0], BELL[1], FACE),
+              note="batch 04 SM_Sec_BellBox_A: root here, yaw 180 (back on the fascia face); its x and y are batch 04's "
+                   f"placement, its z moves from the brick (-0.1) to the board face ({FACE}); the panel x "
+                   f"{BELL[0] - 0.25:.2f}..{BELL[0] + 0.25:.2f} is kept clear of lettering")
+    asm.reference += [
+        dict(what="fascia height", model_m=round(FY1 - FY0, 3), ref_m=(0.40, 0.70),
+             source="typical high-street fascia board 400 to 700 mm (estimate; conservation-area shopfront guides "
+                    "ask for a fascia in proportion to the shopfront, not looked up in this session)"),
+        dict(what="letter cap height", model_m=0.20, ref_m=(0.15, 0.30), source="estimate for a 9.4 m fascia read "
+             "from across the street"),
+    ]
+    asm.notes += [
+        f"The shop's name '{FASCIA_NAME}' is invented (ART_BIBLE: no real brand); not checked against every real "
+        "jeweller of that name.",
+        "No illumination: the fascia reads at night under the middle street lamp (ART_BIBLE 5.2); a trough light "
+        "would be a batch 04 fitting.",
+    ]
+    asm.integration += [
+        f"New render-only object over the shopfront: root at ({xc}, {yb}, -0.1) (the brick face), yaw 0; board x "
+        f"{FX0}..{FX1}, y {FY0}..{FY1}, z {FACE}..-0.1, capping to z -0.172 at y {FY1}..{FY1 + 0.012}; no collider "
+        "(out of reach).",
+        f"Bell box (batch 04): SM_Sec_BellBox_A moves from (8.5, 2.8225, -0.1) to BellBox_Mount (8.5, 2.8225, {FACE}), "
+        f"yaw 180 unchanged; its Strobe_Point moves 50 mm south with it (world z -0.165 to {FACE - 0.065:.3f}).",
+    ]
+    asm.front = Vector((0, -1, 0))
+    asm.lods = True
+
+    def wear(part, pt, n, conv):
+        x, y, z = pt
+        r = g = b = 0.0
+        if part == "Board":
+            b = 0.35 + 0.35 * max(0.0, 1.0 - z / 0.15)      # streaks under the capping, dirt on the soffit edge
+            if conv > 0.3:
+                r = 0.2
+        elif part == "Lettering":
+            b = 0.2
+        return (r, g, b)
+    asm.wear = wear
+    return asm

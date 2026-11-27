@@ -19,7 +19,7 @@ import math
 
 from mathutils import Matrix, Vector
 
-from common import A, CS, GL, GV, PD, PM, RG, RM, SS, AL, S, B, plate_at
+from common import A, CS, GL, GV, PD, PM, RG, RM, SS, AL, S, B, plate_at, pipe
 import sets
 
 # ---------------------------------------------------------------- stair (JewellerBuilder.BuildStairs)
@@ -43,7 +43,7 @@ def stair():
                      role="In-situ concrete basement flight between the stairwell walls: 13 treads to the landing, "
                           "anodised aluminium nosings with contrasting inserts, a landing nosing, raking PVC skirtings, "
                           "42.4 mm galvanised wall handrails both sides on brackets, returned to the wall",
-                     kind="prop", budget=8000,
+                     kind="architecture", budget=8000,
                      footprint=((WEST - PCX, _sl(TOP_Z - 13 * GOING, 0)[0], 0.0), (EAST - PCX, _sl(TOP_Z, 0)[0], 13 * RISE)),
                      builder="JewellerBuilder.BuildStairs: 13 step boxes x 5.4..6.6, z 9.7214..12.6, rise 0.1857, "
                              "going 0.2214 (14 risers, the last the landing edge)")
@@ -100,16 +100,23 @@ def stair():
         z_b += RAIL_H
         z_t += RAIL_H
         path = [(x_wall + sgn * 0.002, y_b - 0.30, z_b), (xr - sgn * 0.045, y_b - 0.30, z_b)]
-        path += _arc((xr - sgn * 0.045, y_b - 0.30, z_b), (xr, y_b - 0.30 + 0.045, z_b), (xr, y_b - 0.30, z_b))
+        # quarter bend from the wall return into the rail; centre on the inside of the bend (round 1 put it on the
+        # incoming line, which kinked the tube 90 degrees at the joint: the reviewer's pinch)
+        path += _arc((xr - sgn * 0.045, y_b - 0.30, z_b), (xr, y_b - 0.30 + 0.045, z_b),
+                     (xr - sgn * 0.045, y_b - 0.30 + 0.045, z_b), n=8)
         path += [(xr, y_b - 0.06, z_b)]
-        path += _bend((xr, y_b - 0.06, z_b), (xr, y_b, z_b), (xr, y_b + 0.06, z_b + 0.06 * slope))
-        path += [(xr, y_t - 0.06, z_t - 0.06 * slope)]
-        path += _bend((xr, y_t - 0.06, z_t - 0.06 * slope), (xr, y_t, z_t), (xr, y_t + 0.06, z_t))
+        path += _bend((xr, y_b - 0.06, z_b), (xr, y_b, z_b), (xr, y_b + 0.06, z_b + 0.06 * slope), n=8)
+        # the top bend's half length fits the level extension before the return (west: 80 mm to the stair door
+        # frame); round 1 ran 60 mm past the return's start there and folded the tube back on itself
+        hb = min(0.06, top_ext - 0.045 - 0.008)
+        path += [(xr, y_t - hb, z_t - hb * slope)]
+        path += _bend((xr, y_t - hb, z_t - hb * slope), (xr, y_t, z_t), (xr, y_t + hb, z_t), n=8)
         ye = y_t + top_ext
-        path += [(xr, ye - 0.045, z_t)]
-        path += _arc((xr, ye - 0.045, z_t), (xr - sgn * 0.045, ye, z_t), (xr - sgn * 0.045, ye - 0.045, z_t))
+        if ye - 0.045 > y_t + hb + 1e-4:
+            path += [(xr, ye - 0.045, z_t)]
+        path += _arc((xr, ye - 0.045, z_t), (xr - sgn * 0.045, ye, z_t), (xr - sgn * 0.045, ye - 0.045, z_t), n=8)
         path += [(x_wall + sgn * 0.002, ye, z_t)]
-        S.sweep(hr, path, S.circle(RAIL_R, 20), GV, caps=(True, True), core=False)
+        pipe(hr, path, RAIL_R, GV, segs=20)
         for y_end in (y_b - 0.30, ye):
             zz = z_b if y_end < 0 else z_t
             hr.cyl((x_wall, y_end, zz), (x_wall + sgn * 0.006, y_end, zz), 0.036, GV, segs=24, core=False)
@@ -203,6 +210,7 @@ UPSTAND = 0.33                                  # Staka 900 x 900: upstand 330 m
 KERB_T = 0.04
 LID_T = 0.07
 HINGE = (0.25, ROOF_Y, 13.05)                   # builder Hatch Lid hinge (Unity)
+AJAR_DEG = 8.0                                  # left unlatched by day: lid off its seal on the struts' first travel
 
 
 def _h(xu, yu, zu):
@@ -336,17 +344,45 @@ def hatch():
         rod.pop()
         rod.pop()
         asm.struts.append((body, rod))
-    asm.group("Lid", ["Closed", "Open"], "Closed")
+    # roof-side lever on the lid, on a spindle to the two-point latch beside the cylinder: lying along the east edge
+    # (north-south) when locked, turned 90 degrees to point into the lid when unlocked, so the latch state reads from
+    # the roof (a closed hatch otherwise looks the same locked or not)
+    hc = _h(1.16, ly1, 13.05)
+    hl = asm.part("Outside_Lever", parent=lid, loc=Vector(hc) - Vector(lid_piv), kind="hero",
+                  motion=dict(kind="rotate", axis=(0, 0, 1), range=(0, 90), unit="deg"),
+                  note="roof-side lever on the latch spindle: along the edge = locked, turned 90 degrees into the lid = "
+                       "unlocked; the cylinder in the east skirt locks it")
+    hl.frame()
+    hl.cyl(hc, (hc[0], hc[1], hc[2] + 0.006), 0.026, SS, segs=24, core=False)
+    hl.cyl((hc[0], hc[1], hc[2] + 0.006), (hc[0], hc[1], hc[2] + 0.02), 0.011, SS, segs=16, core=False)
+    hl.box((hc[0] - 0.011, hc[1] - 0.016, hc[2] + 0.02), (hc[0] + 0.011, hc[1] + 0.13, hc[2] + 0.032), SS, bevel=0.003,
+           core=False)
+    hl.pop()
+    asm.group("Lid", ["Closed", "Ajar", "Open"], "Closed")
     asm.group("Latch", ["Locked", "Unlocked"], "Locked")
 
-    def open_pose(a):
-        A.move(a.get("Lid"), axis=(0, 1, 0), deg=-88)
-        _aim_struts(a)
+    def lid_pose(deg):
+        def f(a):
+            A.move(a.get("Lid"), axis=(0, 1, 0), deg=-deg)
+            _aim_struts(a)
+        return f
 
-    asm.poses[("Lid", "Open")] = open_pose
+    asm.poses[("Lid", "Open")] = lid_pose(88)
+    asm.poses[("Lid", "Ajar")] = lid_pose(AJAR_DEG)
     asm.poses[("Lid", "Closed")] = lambda a: _aim_struts(a)
     asm.poses[("Latch", "Unlocked")] = lambda a: (A.move(a.get("Inside_Lever"), axis=(0, 0, 1), deg=60),
+                                                  A.move(a.get("Outside_Lever"), axis=(0, 0, 1), deg=90),
                                                   [A.move(a.get(f"Latch_Bolt_{k}"), translate=(-0.025, 0, 0)) for k in (0, 1)])
+    # strut reach through the swing (the rod slides in the 300 mm body; 320 mm rod): pivot distance per lid angle
+    pb_ = Vector(_h(HX0 + 0.10, top - 0.30, HZ0 + 0.03))
+    pl0 = Vector(_h(HX0 + 0.25, ly0 - 0.02, HZ0 + 0.03)) - Vector(lid_piv)
+    reach = {}
+    for deg in (0, AJAR_DEG, 30, 60, 88):
+        r = Matrix.Rotation(math.radians(-deg), 3, (0, 1, 0)) @ pl0 + Vector(lid_piv)
+        reach[deg] = round((r - pb_).length, 3)
+    asm.notes += [f"Gas strut pivot distance by lid angle (deg: m) {reach}; body 0.30 + rod 0.32 = 0.62 m fully "
+                  "extended, rod 0.32 m: the rod stays in the body at every angle (closed 3 mm short of the body's "
+                  "pivot, open 88 degrees 14 mm still inside)."]
     asm.empty("Contact_Reed", _h(HX1, top - 0.02, 13.30), note="batch 04: surface reed contact on the upstand's inside "
               "face, east (latch) side, 20 mm under the top; magnet on the lid's skirt above it")
     asm.empty("Contact_Magnet", Vector(_h(HX1 - 0.004, ly0 - 0.01, 13.30)) - Vector(lid_piv), parent=lid,
@@ -499,7 +535,7 @@ def ladder_roof():
     asm = A.Assembly("SM_Ladder_Roof_A", "LadR",
                      role="Fixed galvanised ladder from the alley to the roof: flat stiles, rungs at 250 mm, wall "
                           "brackets, a hoop cage from 2.4 m, goose-neck stiles over the parapet to the roof",
-                     kind="prop", budget=8000, footprint=None,
+                     kind="architecture", budget=8000, footprint=None,
                      builder="JewellerBuilder 'Roof Ladder' boxes (TraversalEnd handles)")
     root = (1.8, 0.0, 14.1)
     asm.placements = [("Roof Ladder", root, 0.0, "Traversals/Roof Ladder (the boxes stay as handles)")]
@@ -514,11 +550,11 @@ def ladder_roof():
     for xa in (-0.25, 0.25 - 0.012):
         top = PARAPET + 1.1
         path = [(xa + 0.006, yr + 0.02, PARAPET + 0.05), (xa + 0.006, yr + 0.02, top - 0.25)]
-        path += _bend((xa + 0.006, yr + 0.02, top - 0.25), (xa + 0.006, yr + 0.02, top), (xa + 0.006, yr - 0.25, top), n=6)
+        path += _bend((xa + 0.006, yr + 0.02, top - 0.25), (xa + 0.006, yr + 0.02, top), (xa + 0.006, yr - 0.25, top), n=16)
         path += [(xa + 0.006, -0.40, top)]
-        path += _bend((xa + 0.006, -0.40, top), (xa + 0.006, -0.62, top), (xa + 0.006, -0.62, top - 0.22), n=6)
+        path += _bend((xa + 0.006, -0.40, top), (xa + 0.006, -0.62, top), (xa + 0.006, -0.62, top - 0.22), n=16)
         path += [(xa + 0.006, -0.62, 3.2 - 0.0 + 0.0)]
-        S.sweep(gn, path, S.circle(0.019, 14), GV, core=False)
+        pipe(gn, path, 0.019, GV, segs=16)
         gn.box((xa - 0.02, -0.66, 3.2), (xa + 0.032, -0.58, 3.206), GV, core=False, skip=("-z",))
     gn.pop()
     cg = asm.part("Cage", kind="architecture", note="hoop cage: hoops every 0.75 m from 2.4 m, five vertical bars")
@@ -567,7 +603,9 @@ def ladder_roof():
 # ---------------------------------------------------------------- light-well grate
 WX0, WX1, WZ0, WZ1 = 7.6, 9.1, 14.1, 15.0     # alley slab hole
 GHINGE = (8.35, 0.0, 15.05)                    # builder Well Grate hinge
-PITCH, BAR_T, BAR_D = 0.100, 0.006, 0.040
+PITCH, BAR_T, BAR_D = 0.034, 0.003, 0.030      # welded grating 30 x 3 bearing bars at 34 mm (31 mm clear)
+CROSS = 0.100                                  # twisted square cross bars at 100 mm, flush with the top
+STAPLE_X = 8.35
 
 
 def _g(xu, yu, zu):
@@ -577,8 +615,9 @@ def _g(xu, yu, zu):
 def grate():
     asm = A.Assembly("SM_LightWell_Grate_A", "Grate",
                      role="Light-well grate over the basement window: galvanised angle frame cast into the paving, a "
-                          "hinged bar grate (40 x 6 bearing bars at 100 mm, 94 mm clear) flush with the alley, two "
-                          "hinges on the north edge, a hasp and padlock on the south (removable state)",
+                          "hinged welded walkway grating (30 x 3 bearing bars at 34 mm, 31 mm clear, twisted square "
+                          "cross bars at 100 mm, flush with the alley), two hinges on the north edge, a hasp on the "
+                          "south border over a staple set in the paving, padlock lying on top (removable state)",
                      kind="hero", budget=8000, footprint=(_g(WX0, -0.05, WZ0), _g(WX1, 0.0, WZ1)),
                      builder="Alley slab hole (7.6, 14.1, 1.5 x 0.9) and Traversals/Basement Window/Well Grate "
                              "(hinge (8.35, 0, 15.05), leaf 1.6 x 0.04 x 0.95, axis x, 90 deg)")
@@ -588,77 +627,108 @@ def grate():
     t = 0.006
     for (x0, x1, z0, z1) in ((WX0, WX1, WZ0, WZ0 + 0.05), (WX0, WX1, WZ1 - 0.05, WZ1), (WX0, WX0 + 0.05, WZ0 + 0.05, WZ1 - 0.05),
                              (WX1 - 0.05, WX1, WZ0 + 0.05, WZ1 - 0.05)):
-        # horizontal leg (the seat, 40 mm down) and the vertical leg flush with the paving
-        fr.box(_g(x0, -BAR_D - t, z0), _g(x1, -BAR_D, z1), GV, bevel=0.001)
+        # horizontal leg (the seat under the grating's border) and the vertical leg flush with the paving
+        fr.box(_g(x0, -BAR_D - 0.001 - t, z0), _g(x1, -BAR_D - 0.001, z1), GV, bevel=0.001)
     for (x0, x1, z0, z1) in ((WX0, WX1, WZ0, WZ0 + t), (WX0, WX1, WZ1 - t, WZ1), (WX0, WX0 + t, WZ0 + t, WZ1 - t),
                              (WX1 - t, WX1, WZ0 + t, WZ1 - t)):
         fr.box(_g(x0, -0.05, z0), _g(x1, -0.0005, z1), GV, bevel=0.001)
-    # hinge leaves and the padlock staple on the frame
     for xh in (7.85, 8.85):
         fr.box(_g(xh - 0.04, -0.03, WZ1 - 0.006), _g(xh + 0.04, -0.0005, WZ1 + 0.004), GV, core=False)
     fr.pop()
     gp = Vector(_g(8.35, -0.008, WZ1 - 0.012))
     gr = asm.part("Grate", loc=gp, kind="hero", motion=dict(kind="rotate", axis=(1, 0, 0), range=(0, 90), unit="deg"),
-                  note="bar grate: 15 bearing bars 40 x 6 at 100 mm, 10 mm round cross bars at 225 mm, 40 x 6 border; "
-                       "lifts on the north hinges to 90 degrees")
+                  note="welded walkway grating: 30 x 3 bearing bars at 34 mm spanning north-south, 5 mm twisted square "
+                       "cross bars at 100 mm pressed in flush, 30 x 3 border; the hasp rides on its south border; lifts "
+                       "on the north hinges to 88 degrees")
     gr.frame()
     c = 0.006                     # clearance in the frame
     gx0, gx1, gz0, gz1 = WX0 + t + c, WX1 - t - c, WZ0 + t + c, WZ1 - t - c
-    gr.box(_g(gx0, -BAR_D, gz0), _g(gx1, 0.0 - 0.001, gz0 + BAR_T), GV, bevel=0.0008)
-    gr.box(_g(gx0, -BAR_D, gz1 - BAR_T), _g(gx1, -0.001, gz1), GV, bevel=0.0008)
-    gr.box(_g(gx0, -BAR_D, gz0 + BAR_T), _g(gx0 + BAR_T, -0.001, gz1 - BAR_T), GV, bevel=0.0008)
-    gr.box(_g(gx1 - BAR_T, -BAR_D, gz0 + BAR_T), _g(gx1, -0.001, gz1 - BAR_T), GV, bevel=0.0008)
-    nb = int((gx1 - gx0 - 2 * BAR_T) // PITCH)
+    top = -0.001
+    for (a0, a1, b0, b1) in ((gx0, gx1, gz0, gz0 + BAR_T), (gx0, gx1, gz1 - BAR_T, gz1),
+                             (gx0, gx0 + BAR_T, gz0 + BAR_T, gz1 - BAR_T), (gx1 - BAR_T, gx1, gz0 + BAR_T, gz1 - BAR_T)):
+        gr.box(_g(a0, top - BAR_D, b0), _g(a1, top, b1), GV, bevel=0.0006)
+    inner = gx1 - gx0 - 2 * BAR_T
+    nb = int((inner - BAR_T) // PITCH)
     span = nb * PITCH
-    xs = [gx0 + BAR_T + (gx1 - gx0 - 2 * BAR_T - span) / 2 + PITCH * (k + 0.5) for k in range(nb)]
-    for xb in xs[:-0] if False else xs:
-        gr.box(_g(xb - BAR_T / 2, -BAR_D, gz0 + BAR_T), _g(xb + BAR_T / 2, -0.001, gz1 - BAR_T), GV, bevel=0.0006)
-    for zc in (gz0 + 0.225, gz0 + 0.45, gz0 + 0.675):
-        gr.cyl(_g(gx0 + BAR_T, -0.012, zc), _g(gx1 - BAR_T, -0.012, zc), 0.005, GV, segs=8, core=False)
+    x_first = gx0 + BAR_T + (inner - span) / 2 + PITCH / 2
+    xs = [x_first + PITCH * k for k in range(nb)]
+    for xb in xs:
+        gr.box(_g(xb - BAR_T / 2, top - BAR_D, gz0 + BAR_T), _g(xb + BAR_T / 2, top, gz1 - BAR_T), GV, bevel=0.0004)
+    n_cross = int((gz1 - gz0) // CROSS)
+    z_first = gz0 + ((gz1 - gz0) - (n_cross - 1) * CROSS) / 2
+    for k in range(n_cross):
+        zc = z_first + CROSS * k
+        gr.box(_g(gx0 + BAR_T, top - 0.005, zc - 0.0025), _g(gx1 - BAR_T, top - 0.0003, zc + 0.0025), GV, core=False)
     for xh in (7.85, 8.85):
-        gr.cyl(_g(xh - 0.03, -0.008, WZ1 - 0.012), _g(xh + 0.03, -0.008, WZ1 - 0.012), 0.01, GV, segs=14, core=False)
+        gr.cyl(_g(xh - 0.03, -0.008, WZ1 - 0.012), _g(xh + 0.03, -0.008, WZ1 - 0.012), 0.01, GV, segs=16, core=False)
         gr.box(_g(xh - 0.03, -0.012, gz1 - 0.05), _g(xh + 0.03, -0.004, gz1), GV, core=False)
-    # hasp: a slotted plate hanging from the grate's south border over the staple
-    gr.box(_g(8.325, -0.095, gz0 + 0.0), _g(8.375, -BAR_D, gz0 + 0.004), GV, bevel=0.001, core=False)
+    # hasp: a 50 x 4 mm flat strap hinged on a knuckle welded to the south border, lying on the grating and over the
+    # frame onto the paving, with a slot round the staple
+    hz_k = gz0 + 0.06                 # knuckle on the grating, 60 mm in from the border
+    hz_end = WZ0 - 0.085              # strap end on the paving
+    sx0, sx1 = STAPLE_X - 0.025, STAPLE_X + 0.025
+    slot0, slot1 = WZ0 - 0.060, WZ0 - 0.022
+    y0h, y1h = 0.0, 0.004
+    gr.cyl(_g(sx0, y1h + 0.002, hz_k), _g(sx1, y1h + 0.002, hz_k), 0.006, GV, segs=16, core=False)
+    for (a0, a1, b0, b1) in ((sx0, sx1, slot1, hz_k), (sx0, sx1, hz_end, slot0), (sx0, STAPLE_X - 0.016, slot0, slot1),
+                             (STAPLE_X + 0.016, sx1, slot0, slot1)):
+        gr.box(_g(a0, y0h, b0), _g(a1, y1h, b1), GV, bevel=0.0008, core=False)
     gr.pop()
-    gr.root_matrix  # (kept: the grate's pivot is its hinge pin)
-    # hasp, staple and padlock hang under the grate in the well (reached through the bars, as fitted on such grates)
-    st = asm.part("Staple", kind="hero", note="staple welded to the frame's south leg, under the grate")
+    # staple: a 7 mm bar loop on a plate set flush in the paving south of the frame, rising through the hasp's slot
+    st = asm.part("Staple", kind="hero", note="staple: 7 mm bar loop welded to a 100 x 80 x 6 plate set flush in the "
+                                             "paving south of the frame, through the hasp's slot")
     st.frame()
-    st.box(_g(8.335, -0.095, WZ0 + 0.006), _g(8.365, -0.05, WZ0 + 0.012), GV, core=False)
-    st.box(_g(8.342, -0.09, WZ0 + 0.012), _g(8.358, -0.084, WZ0 + 0.045), GV, core=False)
+    st.box(_g(STAPLE_X - 0.05, -0.006, WZ0 - 0.1), _g(STAPLE_X + 0.05, 0.0, WZ0 - 0.02), GV, bevel=0.001, core=False)
+    zs = (slot0 + slot1) / 2
+    path = [(STAPLE_X - 0.011, 0.0, zs), (STAPLE_X - 0.011, 0.016, zs)]
+    for k in range(1, 16):
+        a = math.pi * k / 16
+        path.append((STAPLE_X - 0.011 * math.cos(a), 0.016 + 0.011 * math.sin(a), zs))
+    path.append((STAPLE_X + 0.011, 0.016, zs))
+    path.append((STAPLE_X + 0.011, 0.0, zs))
+    S.sweep(st, [_g(*q) for q in path], S.circle(0.0035, 12), GV, up=(0, 1, 0), core=False)
     st.pop()
+    # padlock lying flat on the hasp: one shackle leg through the staple, the other beside it, the body to the north
     pl = asm.part("Padlock", kind="hero", states={"Padlock": {"Locked"}},
-                  note="40 mm laminated steel padlock through the staple, hanging in the well 0.1 m under the grate")
+                  note="40 mm laminated steel padlock lying on the hasp, shackle through the staple (a pick target "
+                       "from above for a later level)")
     pl.frame()
-    pc = Vector(_g(8.35, -0.10, WZ0 + 0.035))
-    pl.box(pc + Vector((-0.02, -0.010, -0.06)), pc + Vector((0.02, 0.010, -0.025)), SS, bevel=0.003, core=False)
-    S.sweep(pl, [tuple(pc + Vector((-0.010, 0, -0.025))), tuple(pc + Vector((-0.010, 0, 0.0))), tuple(pc + Vector((0, 0, 0.012))),
-                 tuple(pc + Vector((0.010, 0, 0.0))), tuple(pc + Vector((0.010, 0, -0.025)))], S.circle(0.0035, 10), SS,
-            up=(0, 1, 0), core=False)
+    yc = y1h + 0.0045                 # shackle centre height over the paving
+    xa, xb = STAPLE_X, STAPLE_X + 0.024
+    body0 = zs + 0.030
+    pl.box(_g(xa - 0.009, y1h, body0), _g(xb + 0.009, y1h + 0.018, body0 + 0.040), SS, bevel=0.003, core=False)
+    shk = [(xa, yc, body0 + 0.002), (xa, yc, zs - 0.012)]
+    for k in range(1, 16):
+        a = math.pi * k / 16
+        shk.append(((xa + xb) / 2 - 0.012 * math.cos(a), yc, zs - 0.012 - 0.012 * math.sin(a)))
+    shk += [(xb, yc, zs - 0.012), (xb, yc, body0 + 0.002)]
+    S.sweep(pl, [_g(*q) for q in shk], S.circle(0.0035, 12), SS, up=(0, 0, 1), core=False)
     pl.pop()
     asm.group("Grate", ["Closed", "Open"], "Closed")
-    asm.group("Padlock", ["Locked", "Removed"], "Locked")
+    asm.group("Padlock", ["Locked", "Removed"], "Removed")
     asm.poses[("Grate", "Open")] = lambda a: A.move(a.get("Grate"), axis=(1, 0, 0), deg=-88)
-    asm.empty("Reach_Gap", _g(8.35 - 0.05, 0.0, 14.16), note="the bar gap nearest the wall: a hand, a forearm and the "
-              "cutter pass here; the pane's top edge is 0.32 m below, its centre 0.70 m")
     clear = PITCH - BAR_T
     asm.reference += [
-        dict(what="clear gap between bearing bars", model_m=clear, ref_m=(0.0, 0.100),
-             source="under the 100 mm sphere of AD K guarding; over the batch 08 cutter's 60 mm cup and a forearm"),
+        dict(what="clear gap between bearing bars", model_m=round(clear, 4), ref_m=(0.0, 0.035),
+             source="walkway openings about 35 mm or less (EN ISO 14122-2, from memory, see notes); the reviewer's "
+                    "example section 30 x 3 at 34 mm"),
+        dict(what="bearing bar depth for a 0.88 m span", model_m=BAR_D, ref_m=(0.025, 0.040),
+             source="walkway grating 25 to 40 mm bars for spans under 1 m (trade practice, estimate)"),
     ]
     asm.notes += [
-        f"Bar gap {clear * 1000:.0f} mm, chosen so both answers to the open question stand: through the closed grate a "
-        "hand, a forearm and the 60 mm cutter cup pass, the elbow rests on the bars and the hand reaches about 0.45 m "
-        "down, which is past the pane's top edge (0.32 m) but not its centre (0.70 m): a cut in the upper third of "
-        "the pane is plausible, a cut at the centre is not; and the grate is a working hinged leaf with a padlock, so "
-        "a rule that the grate must be opened first is just as honest.",
-        "The grate is flush with the alley paving (top y 0), not lying 40 mm on it as the builder's leaf does.",
+        f"Bar gap {clear * 1000:.0f} mm: a walkable grating (round 2, ruling 2: the grate is lifted before the basement "
+        "pane can be cut; no reach-through). Bearing bars span north-south, the short way (0.88 m), and run along the "
+        "alley stand point's line of sight, so the well reads through them from the alley.",
+        "EN ISO 14122-2 opening limit (about 35 mm) is from memory of the standard, not looked up in this session.",
+        "Padlock: L1 ships with Padlock = Removed (the lock table has no lock on the well grate); Locked is kept for a "
+        "later level: the padlock lies on the hasp on top of the grating, a pick target from above.",
+        "The grate is flush with the alley paving (top y -0.001), not lying 40 mm on it as the builder's leaf does.",
     ]
     asm.integration += [
-        "LEVEL CHANGE: Well Grate leaf box becomes x 7.612..9.088, y -0.04..0, z 14.112..14.988 (inside the hole, "
+        "LEVEL CHANGE: Well Grate leaf box becomes x 7.612..9.088, y -0.031..-0.001, z 14.112..14.988 (inside the hole, "
         "flush) and its hinge (8.35, -0.008, 15.038); open angle 88 deg (90 hits the frame's north leg).",
-        "Padlock: optional state for a lock the game does not have yet; Removed if the grate stays lockless.",
+        "The Basement Window link requires the grate open (ruling 2); Padlock = Removed in L1. Hasp and staple stand "
+        "4 mm and 25 mm over the paving at x 8.325..8.375, z 13.99..14.08: render only, no collider.",
     ]
     asm.front = Vector((0, 1, 0))
 
@@ -671,8 +741,11 @@ def grate():
         if part == "Frame":
             b = 0.7
             r = 0.3 * conv
-        if part in ("Grate",) and z < -0.01:
+        if part == "Grate" and z < -0.01:
             b = 0.6
+        if part in ("Staple", "Padlock"):
+            r = 0.4 * conv
+            b = 0.3
         return (r, g, b)
     asm.wear = wear
     return asm
@@ -699,12 +772,16 @@ def plan(asm):
                     details=[("detail_latch_cylinder", (lc[0] + 0.01, lc[1], lc[2] - 0.06), (1, -0.4, 0.3), 0.30, None),
                              ("detail_inside_lever", "Inside_Lever", (1, -0.35, 0.35), 0.30, {"Lid": "Open"}),
                              ("detail_rim_flashing", _h(1.24, 3.3, 12.56), (0.8, -1, 0.5), 0.45, None),
-                             ("detail_strut_open", _h(0.45, 3.35, 12.66), (0.7, 0.25, 0.9), 0.55, {"Lid": "Open"})],
+                             ("detail_strut_open", _h(0.45, 3.35, 12.66), (0.7, 0.25, 0.9), 0.55, {"Lid": "Open"}),
+                             ("detail_strut_ajar", _h(0.45, 3.2, 12.66), (0.6, 0.35, -0.75), 0.6, {"Lid": "Ajar"}),
+                             ("detail_outside_lever_locked", _h(1.16, 3.62, 13.1), (0.6, -0.6, 0.8), 0.40, {"Latch": "Locked"}),
+                             ("detail_outside_lever_unlocked", _h(1.16, 3.62, 13.1), (0.6, -0.6, 0.8), 0.40, {"Latch": "Unlocked"})],
                     state_dist=None, state_target=None)
     if n == "SM_LightWell_Grate_A":
         return dict(elev=[("top", (0, 0, 1))] if False else [("south", (0, -1, 0))], tq=[("", (0.6, 1, 0), 35, 45)],
                     details=[("detail_hinge", _g(7.85, 0.0, WZ1 - 0.01), (0.3, 0.8, 0.6), 0.30, None),
-                             ("detail_padlock_through_bars", _g(8.35, -0.10, WZ0 + 0.04), (0.3, 1, 1.4), 0.35, None),
+                             ("detail_hasp_padlock", _g(STAPLE_X, 0.01, WZ0 - 0.04), (0.5, -0.8, 1.0), 0.35, {"Padlock": "Locked"}),
+                             ("detail_hasp_removed", _g(STAPLE_X, 0.01, WZ0 - 0.04), (0.5, -0.8, 1.0), 0.35, None),
                              ("detail_bar_gap", _g(8.3, 0.0, 14.3), (0.2, 0.6, 1), 0.45, None)],
                     state_dist=None, state_target=None)
     if n == "SM_Ladder_Roof_A":
@@ -719,12 +796,31 @@ def plan(asm):
     return None
 
 
+H, G, WB = "SM_Roof_Hatch_A", "SM_LightWell_Grate_A", "SM_Window_Basement_A"
+_ROOF_CAM, _ROOF_TGT = (3.4, 4.85, 10.9), (0.8, 3.45, 13.0)
+_LEVER_CAM, _LEVER_TGT = (0.5, 4.85, 11.6), (1.1, 3.6, 13.0)
+_WELL_CAM, _WELL_TGT = (8.55, -0.15, 14.85), (8.35, -0.72, 14.02)
 sets.EXTRA_VIEWS += [
     ("set_stairwell_from_landing", "staff", (6.25, 1.65, 13.7), (5.9, -1.3, 10.6), ("day", "night")),
     ("set_stairwell_from_basement", "dark", (6.1, -0.95, 8.9), (5.95, -0.9, 12.2), ("day", "night")),
     ("set_hatch_from_below", "staff", (2.7, 1.55, 12.35), (0.7, 2.95, 13.1), ("day", "night")),
-    ("set_hatch_from_roof", "street", (3.4, 4.85, 10.9), (0.8, 3.45, 13.0), ("day", "night")),
+    ("set_hatch_from_below_ajar", "staff", (2.7, 1.55, 12.35), (0.7, 2.95, 13.1), ("day", "night"),
+     {H: {"Lid": "Ajar", "Latch": "Unlocked"}}),
+    ("set_hatch_from_roof_locked", "street", _ROOF_CAM, _ROOF_TGT, ("day", "night"), {H: {"Lid": "Closed", "Latch": "Locked"}}),
+    ("set_hatch_from_roof_unlocked", "street", _ROOF_CAM, _ROOF_TGT, ("day",), {H: {"Lid": "Closed", "Latch": "Unlocked"}}),
+    ("set_hatch_from_roof_ajar", "street", _ROOF_CAM, _ROOF_TGT, ("day", "night"), {H: {"Lid": "Ajar", "Latch": "Unlocked"}}),
+    ("set_hatch_from_roof_open", "street", _ROOF_CAM, _ROOF_TGT, ("day", "night"), {H: {"Lid": "Open", "Latch": "Unlocked"}}),
+    ("set_hatch_lever_locked", "street", _LEVER_CAM, _LEVER_TGT, ("day", "night"), {H: {"Lid": "Closed", "Latch": "Locked"}}),
+    ("set_hatch_lever_unlocked", "street", _LEVER_CAM, _LEVER_TGT, ("day", "night"), {H: {"Lid": "Closed", "Latch": "Unlocked"}}),
     ("set_grate_from_alley", "street", (7.6, 1.65, 16.3), (8.35, -0.35, 14.55), ("day", "night")),
+    ("set_grate_from_above", "street", (8.35, 1.65, 15.25), (8.35, -1.2, 14.35), ("day", "night")),
+    ("set_grate_padlocked_from_above", "street", (8.9, 1.65, 15.3), (8.36, 0.0, 14.05), ("day",), {G: {"Padlock": "Locked"}}),
+    ("set_grate_open_from_alley", "street", (9.7, 1.65, 15.5), (8.35, -0.7, 14.06), ("day", "night"), {G: {"Grate": "Open"}}),
+    ("set_well_from_above_open", "street", (8.0, 1.65, 14.75), (8.35, -0.85, 14.1), ("day", "night"), {G: {"Grate": "Open"}}),
+    ("set_well_window_intact", "dark", _WELL_CAM, _WELL_TGT, ("day", "night"), {G: {"Grate": "Open"}}),
+    ("set_well_window_cut", "dark", _WELL_CAM, _WELL_TGT, ("day", "night"), {G: {"Grate": "Open"}, WB: {"Glass": "Cut"}}),
+    ("set_well_window_broken", "dark", _WELL_CAM, _WELL_TGT, ("day", "night"), {G: {"Grate": "Open"}, WB: {"Glass": "Broken"}}),
+    ("set_well_window_ajar", "dark", _WELL_CAM, _WELL_TGT, ("day",), {G: {"Grate": "Open"}, WB: {"Vent": "Ajar"}}),
+    ("set_basement_window_from_utility", "dark", (8.7, -0.95, 12.3), (8.35, -0.75, 14.0), ("day", "night")),
     ("set_roof_ladder_alley", "street", (3.6, 1.65, 17.4), (1.8, 2.2, 14.1), ("day", "night")),
 ]
-sets.VIEW_STATE.update({"set_hatch_from_roof": {"SM_Roof_Hatch_A": {"Lid": "Open"}}})

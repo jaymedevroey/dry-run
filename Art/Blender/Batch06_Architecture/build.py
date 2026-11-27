@@ -32,12 +32,15 @@ OUT_EXPORT = os.path.join(REPO, "Art", "Export", BATCH)
 
 
 def build_assemblies():
-    out = [shopfront.window("West"), shopfront.window("East"), shopfront.door_leaf(), shopfront.door_frame()]
+    out = [shopfront.window("West"), shopfront.window("East"), shopfront.door_leaf(), shopfront.door_frame(),
+           shopfront.fascia()]
     try:
         import circulation
         out += circulation.build()
     except ImportError:
         pass
+    import basement
+    out += basement.build()
     try:
         import profiles
         out += profiles.build()
@@ -128,6 +131,25 @@ def asm_metrics(asm, fbx, lods, rt):
     return e
 
 
+def write_set_lighting(out, sets_):
+    """Round 2 (review item 9): next to the images, per set shot, the review fills and light scales it was lit with
+    (the game key of drylib.level_l1 plus these), its states, its mean log luminance and its ART_BIBLE 5.1 band."""
+    lines = ["Set shots of Batch06_Architecture: lighting per image (game key = drylib.level_l1 build_keys and "
+             "build_keys_boh; everything below is added for the review only and is not in the level)", ""]
+    for k in sorted(sets_):
+        v = sets_[k]
+        st = v.get("stats", {})
+        lines.append(f"{v['file']}: mean log luminance {st.get('mean_log_luminance')} band {v['band_5_1']} "
+                     f"in band {v['in_band']}; exposure {v['exposure_stops']} stops")
+        lines.append(f"    states: {v.get('states') or 'phase defaults'}")
+        lines.append(f"    review fills: {', '.join(v['review_fills']) or 'none'}")
+        sc = dict(v["review_light_scale"])
+        if v.get("night_street_lamp_scale"):
+            sc["night:Street Lamp"] = v["night_street_lamp_scale"]
+        lines.append(f"    light scales: {', '.join(f'{a} x {b}' for a, b in sc.items()) or 'none'}")
+    open(os.path.join(out, "set_lighting.txt"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     round_no = int(argv[argv.index("--round") + 1]) if "--round" in argv else 1
@@ -173,7 +195,7 @@ def main():
             f"beyond {m['footprint'].get('beyond_footprint_mm')} mm, open edges max {m['open_edges_max_part']}, "
             f"degenerate {m['degenerate_faces_max_part']}, roundtrip {rt}, lods {[l['triangles'] for l in lods]}")
         for p in a.parts:
-            if "Glass_Laminated" in p.slots:
+            if "Glass_Laminated" in p.slots or "Glass_Float" in p.slots:
                 V.tint_glass_edges(p.obj, materials)
     views = old.get("views", {}) if (only or sets_only) else {}
     extra = {k: v for k, v in old.items() if k not in ("models", "views", "batch", "round", "units")} if (only or sets_only) else {}
@@ -212,6 +234,7 @@ def main():
                 A.pose(b)
             import sets
             extra["sets"] = {**extra.get("sets", {}), **sets.render_sets(scene, asms, materials, out, log, set_views)}
+            write_set_lighting(out, extra["sets"])
     extra["materials_added"] = {k: v for k, v in AM.ARCH_CLASSES.items()}
     extra["integration_batch"] = getattr(sys.modules.get("review_plan"), "BATCH_INTEGRATION", [])
     for o in scene.objects:

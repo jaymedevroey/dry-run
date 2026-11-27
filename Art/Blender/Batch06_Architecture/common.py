@@ -80,37 +80,147 @@ def pane(p, x0, x1, z0, z1, slot=GL, s=SYS, chamfer=0.0007):
     p.box((x0, s["gl0"], z0), (x1, s["gl1"], z1), slot, bevel=chamfer)
 
 
-def pane_with_hole(p, x0, x1, z0, z1, rim, centre, slot=GL, s=SYS, margin=0.03):
-    """A pane with a hole whose rim is a star-shaped polygon [(x, z), ...] round centre (counter-clockwise seen from
-    the street, -y): a ring from the rim to a square round it, and four plates for the rest."""
+def _smooth(t):
+    t = min(1.0, max(0.0, t))
+    return t * t * (3 - 2 * t)
+
+
+def _inside(pt, poly):
+    hit = False
+    x, z = pt
+    n = len(poly)
+    for i in range(n):
+        (ax, az), (bx, bz) = poly[i], poly[(i + 1) % n]
+        if (az > z) != (bz > z) and ax + (z - az) * (bx - ax) / (bz - az) > x:
+            hit = not hit
+    return hit
+
+
+def glass_pane(p, x0, x1, z0, z1, slot=GL, s=SYS, centre=None, rim=None, craze=None, dish=0.0, seed=1, n_craze=260,
+               rim_slot=GC, frost=None):
+    """One closed solid pane between y gl0 (street) and gl1 (inside), in the plane u = x, v = z.
+
+    Its two faces are one constrained Delaunay triangulation of the outline, the hole rim (rim: [(x, z), ...] round
+    centre, or None) and points scattered in the crazed zone; walls stand only on the outline and on the hole rim, so
+    a hole or a crazed zone never shows a seam. craze = (r_in, r_out): triangles take Glass_Crazed with a probability
+    of 1 up to r_in + 30 mm falling to 0 at r_out (the white crazing of a laminated pane round a blow), and the pane is
+    dished into the room (+y) by `dish` inside r_in, easing to 0 at r_out. frost = r: a scored ring (Glass_Crazed)
+    from the hole rim to r (a cutter hole's ground edge). Returns (triangles in Glass_Crazed, all triangles)."""
+    from mathutils.geometry import delaunay_2d_cdt
+    rnd = random.Random(seed)
+    pts, cons = [], []
+
+    def loop(poly):
+        b = len(pts)
+        pts.extend(Vector(q) for q in poly)
+        cons.extend((b + i, b + (i + 1) % len(poly)) for i in range(len(poly)))
+
+    loop([(x0, z0), (x1, z0), (x1, z1), (x0, z1)])
+    if rim:
+        loop(rim)
+    cx, cz = centre if centre is not None else ((x0 + x1) / 2, (z0 + z1) / 2)
+    r_hole = max(math.hypot(x - cx, z - cz) for x, z in rim) if rim else 0.0
+
+    def ok(x, z, pad=0.004):
+        return x0 + pad < x < x1 - pad and z0 + pad < z < z1 - pad and (not rim or math.hypot(x - cx, z - cz) > r_hole + 0.004)
+
+    if craze:
+        r_in, r_out = craze
+        if not rim:
+            pts.append(Vector((cx, cz)))
+        for k in range(n_craze):
+            r = max(r_hole + 0.004, r_in * 0.15) + (r_out - max(r_hole + 0.004, r_in * 0.15)) * rnd.random() ** 1.15
+            a = rnd.uniform(0, 2 * math.pi)
+            x, z = cx + r * math.cos(a), cz + r * math.sin(a)
+            if ok(x, z):
+                pts.append(Vector((x, z)))
+        for r, n in ((r_out, 28), (r_out + 0.09, 18)):
+            for k in range(n):
+                a = 2 * math.pi * (k + rnd.uniform(-0.3, 0.3)) / n
+                x, z = cx + r * math.cos(a), cz + r * math.sin(a)
+                if ok(x, z, 0.01):
+                    pts.append(Vector((x, z)))
+    if frost:
+        for k in range(len(rim)):
+            a = math.atan2(rim[k][1] - cz, rim[k][0] - cx)
+            pts.append(Vector((cx + frost * math.cos(a), cz + frost * math.sin(a))))
+    ov, _, faces, _, _, _ = delaunay_2d_cdt(pts, cons, [], 0, 1e-7)
+    tris = []
+    for f in faces:
+        f = list(f)
+        c = (ov[f[0]] + ov[f[1]] + ov[f[2]]) / 3
+        if not (x0 < c.x < x1 and z0 < c.y < z1):
+            continue
+        if rim and _inside((c.x, c.y), rim):
+            continue
+        a, b, c3 = f
+        if (ov[b] - ov[a]).cross(ov[c3] - ov[a]) < 0:
+            b, c3 = c3, b
+        tris.append((a, b, c3))
+
+    def dy(v):
+        if not craze or dish <= 0:
+            return 0.0
+        r = math.hypot(v.x - cx, v.y - cz)
+        return dish * (1.0 - _smooth((r - craze[0]) / max(1e-6, craze[1] - craze[0])))
+
+    used = sorted({i for t in tris for i in t})
+    vs = {i: p._vert((ov[i].x, s["gl0"] + dy(ov[i]), ov[i].y), True) for i in used}
+    vi = {i: p._vert((ov[i].x, s["gl1"] + dy(ov[i]), ov[i].y), True) for i in used}
+    sg = p.slot(slot)
+    n_craze_tris = 0
+    for a, b, c3 in tris:
+        cen = (ov[a] + ov[b] + ov[c3]) / 3
+        r = math.hypot(cen.x - cx, cen.y - cz)
+        crazed = False
+        if craze:
+            r_in, r_out = craze
+            pr = 1.0 - (r - r_in - 0.03) / max(1e-6, r_out - r_in - 0.03)
+            crazed = rnd.random() < max(0.0, min(1.0, pr)) ** 1.3
+        if frost and r < frost:
+            crazed = True
+        ms = p.slot(GC) if crazed else sg
+        n_craze_tris += 2 if crazed else 0
+        p.bm.faces.new((vs[a], vs[b], vs[c3])).material_index = ms      # street face (-y)
+        p.bm.faces.new((vi[c3], vi[b], vi[a])).material_index = ms      # inside face (+y)
+    directed = {(a, b) for t in tris for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0]))}
+    for a, b in directed:
+        if (b, a) in directed:
+            continue
+        pa, pb = ov[a], ov[b]
+        on_outline = all(abs(q.x - x0) < 1e-6 or abs(q.x - x1) < 1e-6 or abs(q.y - z0) < 1e-6 or abs(q.y - z1) < 1e-6
+                         for q in (pa, pb))
+        p.bm.faces.new((vs[b], vs[a], vi[a], vi[b])).material_index = sg if on_outline else p.slot(rim_slot)
+    p.parts += 1
+    return n_craze_tris, 2 * len(tris)
+
+
+def interlayer(p, rim, centre, seed, y0=-0.0062, y1=-0.0048, slot=PM, dy=0.0):
+    """The torn PVB interlayer of a smashed laminated pane: a ragged film from 1 mm inside the glass to 3 to 12 mm
+    into the hole, at the pane's middle (one closed ring)."""
+    rnd = random.Random(seed)
     cx, cz = centre
-    h = max(math.hypot(x - cx, z - cz) for x, z in rim) + margin
-    y0, y1 = s["gl0"], s["gl1"]
-    outer = []
+    outer, inner = [], []
     for x, z in rim:
-        a = math.atan2(z - cz, x - cx)
-        c, sn = math.cos(a), math.sin(a)
-        k = h / max(abs(c), abs(sn))
-        outer.append((cx + k * c, cz + k * sn))
-    # the rim carries points at the four diagonal angles (jagged_rim, circle_rim), so the ring meets the plates
-    pts_in, pts_out = list(rim), outer
-    m = p
-    sl = m.slot(slot)
-    vi0 = [m._vert((x, y0, z), True) for x, z in pts_in]
-    vi1 = [m._vert((x, y1, z), True) for x, z in pts_in]
-    vo0 = [m._vert((x, y0, z), True) for x, z in pts_out]
-    vo1 = [m._vert((x, y1, z), True) for x, z in pts_out]
-    N = len(pts_in)
-    for i in range(N):
-        j = (i + 1) % N
-        m.bm.faces.new((vi0[i], vi0[j], vo0[j], vo0[i])).material_index = sl      # street face (-y)
-        m.bm.faces.new((vi1[j], vi1[i], vo1[i], vo1[j])).material_index = sl      # inside face (+y)
-        m.bm.faces.new((vi0[j], vi0[i], vi1[i], vi1[j])).material_index = sl      # hole wall
-    m.parts += 1
-    for (a0, a1, b0, b1) in ((x0, cx - h, z0, z1), (cx + h, x1, z0, z1), (cx - h, cx + h, z0, cz - h),
-                             (cx - h, cx + h, cz + h, z1)):
-        if a1 - a0 > 1e-4 and b1 - b0 > 1e-4:
-            p.box((a0, y0, b0), (a1, y1, b1), slot)
+        d = Vector((x - cx, 0, z - cz))
+        L = d.length
+        d.normalize()
+        outer.append((x + d.x * 0.001, z + d.z * 0.001))
+        k = min(rnd.uniform(0.003, 0.012), 0.6 * L)
+        inner.append((x - d.x * k, z - d.z * k))
+    n = len(rim)
+    y0, y1 = y0 + dy, y1 + dy
+    vo0 = [p._vert((x, y0, z), False) for x, z in outer]
+    vo1 = [p._vert((x, y1, z), False) for x, z in outer]
+    vi0 = [p._vert((x, y0, z), False) for x, z in inner]
+    vi1 = [p._vert((x, y1, z), False) for x, z in inner]
+    sl = p.slot(slot)
+    for i in range(n):
+        j = (i + 1) % n
+        for q in ((vi0[i], vi0[j], vo0[j], vo0[i]), (vo1[i], vo1[j], vi1[j], vi1[i]), (vo0[i], vo0[j], vo1[j], vo1[i]),
+                  (vi1[i], vi1[j], vi0[j], vi0[i])):
+            p.bm.faces.new(q).material_index = sl
+    p.parts += 1
 
 
 def jagged_rim(centre, r, n, seed, spread=0.35):
@@ -136,7 +246,7 @@ def circle_rim(centre, r, n=48):
 
 
 def fracture(p, centre, bounds, seed, radials=14, rings=(0.04, 0.09, 0.16), reach=(0.25, 0.9), r0=0.0, faces=("out",),
-             width=0.0008, s=SYS, slot=GC):
+             width=0.0008, s=SYS, slot=GC, steps=9):
     """Crazing of a laminated pane round an impact point: radial cracks that wander and branch, spider-web rings
     between neighbouring radials. Strips 0.8 mm wide, 0.25 mm thick, straddling the pane face (no coplanar face).
     Returns the segment count."""
@@ -149,7 +259,6 @@ def fracture(p, centre, bounds, seed, radials=14, rings=(0.04, 0.09, 0.16), reac
     for a in angs:
         L = rnd.uniform(*reach)
         pts = []
-        steps = 9
         ang = a
         for k in range(steps + 1):
             r = r0 + (L - r0) * (k / steps) ** 1.15
@@ -214,3 +323,45 @@ def text_at(p, body, size, slot, origin, u, v, depth=0.0006, align="CENTER", wid
     w = u.cross(v)
     m = Matrix(((u.x, v.x, w.x, origin[0]), (u.y, v.y, w.y, origin[1]), (u.z, v.z, w.z, origin[2]), (0, 0, 0, 1)))
     return S.text(p, body, size, slot, depth=depth, at=m, align=align, width=width, core=False)
+
+
+def pipe(p, path, r, slot, segs=24, caps=(True, True), core=False):
+    """A round tube along a polyline with mitred joints: each ring lies in the plane that bisects its corner (no
+    pinch at a bend), the section carried along by parallel transport (no twist). Round 2: handrail returns and the
+    roof ladder's goose-neck."""
+    P = [Vector(q) for q in path]
+    n = len(P)
+    d = [(P[i + 1] - P[i]).normalized() for i in range(n - 1)]
+    helper = Vector((0, 0, 1)) if abs(d[0].z) < 0.9 else Vector((1, 0, 0))
+    x = helper.cross(d[0]).normalized()
+    frames = [x]
+    for i in range(1, n - 1):
+        q = d[i - 1].rotation_difference(d[i])
+        frames.append((q @ frames[-1]).normalized())
+    rings = []
+    for i in range(n):
+        seg = min(i, n - 2)
+        din = d[max(i - 1, 0)]
+        xi = frames[max(i - 1, 0)] if i > 0 else frames[0]
+        yi = din.cross(xi).normalized()
+        if 0 < i < n - 1:
+            m = (d[i - 1] + d[i]).normalized()
+        else:
+            m = din
+        ring = []
+        for k in range(segs):
+            a = 2 * math.pi * k / segs
+            q = P[i] + (xi * math.cos(a) + yi * math.sin(a)) * r
+            t = (q - P[i]).dot(m) / din.dot(m)
+            ring.append(p._vert(tuple(q - din * t), core))
+        rings.append(ring)
+    sl = p.slot(slot)
+    for i in range(n - 1):
+        for k in range(segs):
+            j = (k + 1) % segs
+            p.bm.faces.new((rings[i][k], rings[i][j], rings[i + 1][j], rings[i + 1][k])).material_index = sl
+    if caps[0]:
+        p.bm.faces.new(list(reversed(rings[0]))).material_index = sl
+    if caps[1]:
+        p.bm.faces.new(rings[-1]).material_index = sl
+    p.parts += 1

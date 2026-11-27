@@ -52,7 +52,7 @@ def clay_materials():
 class Override:
     """Swap every non-glass slot of the given objects for one material (clay), and restore."""
 
-    def __init__(self, objs, mat, keep=("Glass_Laminated",)):
+    def __init__(self, objs, mat, keep=("Glass_Laminated", "Glass_Float", "Glass_Crazed")):
         self.saved = []
         for o in objs:
             for i, s in enumerate(o.material_slots):
@@ -78,7 +78,7 @@ def tint_glass_edges(obj, materials):
     tint, so a pane, a hole and a cut read by their edges; in Unity M_Glass does this."""
     edge = glass_edge_materials(materials)
     me = obj.data
-    gl = [i for i, m in enumerate(me.materials) if m is not None and m.name == "Glass_Laminated"]
+    gl = [i for i, m in enumerate(me.materials) if m is not None and m.name in ("Glass_Laminated", "Glass_Float")]
     if not gl:
         return
     if edge.name not in [m.name for m in me.materials]:

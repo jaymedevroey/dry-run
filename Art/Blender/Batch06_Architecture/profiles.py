@@ -57,6 +57,13 @@ def sec_cornice_back():
     return [(d * MM, h * MM) for d, h in p]
 
 
+def sec_wall_angle():
+    """Suspended-ceiling wall angle 24 x 19 x 0.6 mm (round 2, ruling 6): the tile grid's perimeter trim, its 24 mm
+    flange carrying the tiles at the ceiling line, the 19 mm leg screwed to the wall."""
+    p = [(0, 0), (24.0, 0), (24.0, -0.6), (0.6, -0.6), (0.6, -19.0), (0, -19.0)]
+    return [(d * MM, h * MM) for d, h in p]
+
+
 def loft(part, path, normals, sec, slot, caps=True):
     """Section (d, h) placed at each path vertex as P + N * d + z * h (N carries the mitre scale at corners)."""
     rings = []
@@ -148,15 +155,32 @@ def build():
         family("SM_Trim_Cornice_Front_A", "CoF", sec_cornice_front(), CO,
                "Front-of-house cornice: plaster cove and bead 80 x 25", "front-of-house", ceiling=True),
         family("SM_Trim_Cornice_Back_A", "CoB", sec_cornice_back(), CO,
-               "Back-of-house cornice: plain plaster quadrant cove 80 x 25", "back-of-house", ceiling=True),
+               "Back-of-house cornice: plain plaster quadrant cove 80 x 25 (approved model, not laid in L1: the "
+               "tile-grid rooms take SM_Trim_WallAngle_A)", "back-of-house", ceiling=True),
+        wall_angle(),
     ]
+
+
+def wall_angle():
+    a = family("SM_Trim_WallAngle_A", "WaA", sec_wall_angle(), CO,
+               "Wall angle of the 600 grid tile ceiling: white painted steel L 24 x 19 x 0.6, lengths, mitred corners "
+               "and a square end", "tile-grid", ceiling=True)
+    a.integration = [
+        "Laid instead of SM_Trim_Cornice_Back_A in every room with the mineral-fibre tile ceiling (MaterialLibrary "
+        "Ceiling = CeilingTile): lengths along each wall at the ceiling line, internal and external corners, a "
+        "square end at an opening; pivot on the wall line at the ceiling, room on the part's -y.",
+        "Slot Cornice (the ArtPass paint variant, #E3DFD5): factory white is close enough at 24 mm; no new material.",
+    ]
+    a.reference += [dict(what="wall angle flange x leg", model_m=0.024, ref_m=0.024,
+                         source="24 x 19 mm wall angle for a 24 mm exposed T grid (reviewer's figure; common trade size)")]
+    return a
 
 
 def plan(asm):
     if not asm.name.startswith("SM_Trim_"):
         return None
-    ceiling = "Cornice" in asm.name
-    z = -0.04 if ceiling else 0.05
+    ceiling = "Cornice" in asm.name or "WallAngle" in asm.name
+    z = (-0.01 if "WallAngle" in asm.name else -0.04) if ceiling else 0.05
     return dict(elev=[("front", (0, -1, 0))], tq=[("", (0.3, -1, 0), 30, -10 if ceiling else 25)],
                 details=[("detail_pieces", (A_x(asm, "Corner_Internal") + 0.45, -0.05, z), (0.35, -1, 0.35 if not ceiling else -0.3), 1.9, None),
                          ("detail_section_end", (0.0, -0.01, z), (-1, -0.6, 0.2 if not ceiling else -0.2), 0.22, None),

@@ -21,17 +21,22 @@ BAND = {("public", "day"): (0.16, 0.24), ("public", "night"): (0.04, 0.08), ("st
         ("street", "day"): (0.20, 0.28), ("street", "night"): (0.05, 0.09)}
 
 # name, band zone, camera (Unity), target (Unity), phases, states per assembly per phase
+W, D = "SM_Shopfront_Window_West", "SM_Door_Leaf_Front_B"
 VIEWS = [
     ("set_shopfront", "street", (5.0, 1.65, -3.6), (5.0, 1.35, 0.4), ("day", "night")),
     ("set_shopfront_west", "street", (3.9, 1.65, -2.3), (2.0, 1.25, 0.3), ("day", "night")),
     ("set_front_door_outside", "street", (5.45, 1.65, -1.9), (5.0, 1.1, 0.0), ("day", "night")),
     ("set_front_door_inside", "public", (5.7, 1.65, 2.4), (5.0, 1.05, 0.0), ("day", "night")),
     ("set_scouting_through_door", "street", (5.25, 1.65, -0.42), (6.2, 1.0, 4.5), ("day", "night")),
-    ("set_smash_west", "street", (3.0, 1.65, -2.0), (2.15, 1.05, 0.2), ("night",)),
+    ("set_smash_west", "street", (3.0, 1.65, -2.2), (2.15, 0.85, 0.2), ("day", "night"), {W: {"Glass": "Broken"}}),
+    ("set_cracked_west", "street", (3.0, 1.65, -2.2), (2.15, 0.85, 0.2), ("day", "night"), {W: {"Glass": "Cracked"}}),
+    ("set_door_broken_outside", "street", (5.45, 1.65, -1.9), (5.0, 1.1, 0.0), ("day", "night"), {D: {"Glass": "Broken"}}),
+    ("set_fascia_street", "street", (5.0, 1.65, -7.5), (5.0, 2.2, 0.0), ("day", "night")),
+    ("set_fascia_bellbox", "street", (7.4, 1.65, -2.4), (8.3, 2.7, -0.15), ("day",)),
 ]
 STATE = {"day": {"SM_Door_Leaf_Front_B": {"Sign": "Open", "Lock": "Unlocked"}},
          "night": {"SM_Door_Leaf_Front_B": {"Sign": "Closed", "Lock": "Locked"}}}
-VIEW_STATE = {"set_smash_west": {"SM_Shopfront_Window_West": {"Glass": "Broken"}}}
+VIEW_STATE = {}            # view name -> {assembly: {group: state}} (a view's own states may also be its 6th element)
 NIGHT_LAMP_SCALE = 0.7     # review set only: the three street lamps at night (set_front_door_outside_night was 0.106
                            # against 0.05..0.09 with the shared key; level_l1 is not changed)
 EXTRA_VIEWS = []           # circulation and profiles append theirs
@@ -94,6 +99,59 @@ def _batch01(coll, materials, log):
     return grilles
 
 
+B02_DOORS = ("Back Door", "Stair Door")      # round 2 (review item 9): the batch 02 doors these pieces meet
+
+
+def _batch02_doors(coll, materials, log):
+    """Batch 02's approved back door and stair door (leaf, ironmongery, frame, door signs) from their FBX at the
+    placements in Art/Export/level_door_refit.json, closed."""
+    import json
+    refit = json.load(open(os.path.join(REPO, "Art", "Export", "level_door_refit.json"), encoding="utf-8"))
+    folder = os.path.join(REPO, "Art", "Export", "Batch02_Doors")
+    meshes = {}
+    n = 0
+    for d in refit["doors"]:
+        if d["name"] not in B02_DOORS:
+            continue
+        for m in d["models"]:
+            name = m["model"]
+            if name not in meshes:
+                f = os.path.join(folder, name + ".fbx")
+                before = set(bpy.data.objects)
+                bpy.ops.import_scene.fbx(filepath=f, use_manual_orientation=True, axis_forward="Z", axis_up="Y",
+                                         global_scale=1.0, bake_space_transform=True)
+                new = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
+                o = new[0]
+                o.data.transform(o.matrix_basis)
+                for slot in o.material_slots:
+                    base = slot.material.name.split(".")[0] if slot.material else None
+                    if base in materials:
+                        slot.material = materials[base]
+                meshes[name] = o.data
+                for x in [o for o in bpy.data.objects if o not in before]:
+                    bpy.data.objects.remove(x, do_unlink=True)
+            io = bpy.data.objects.new(f"B02_{d['name']}_{name}", meshes[name])
+            io.matrix_world = Matrix.Translation(B(*m["world_position"])) @ Matrix.Rotation(-math.radians(m["world_yaw"]), 4, "Z")
+            coll.objects.link(io)
+            n += 1
+    log(f"  batch 02 doors placed: {n} objects ({', '.join(B02_DOORS)})")
+
+
+def _bellbox_envelope(coll, materials, asms):
+    """Review only: batch 04's bell box is not on this branch (its FBX is in LFS on feature/M6-art-b04-security); a
+    plain box of its exact size (0.197 x 0.325 x 0.0605) stands at the fascia's BellBox_Mount so the panel reads."""
+    from drylib.export import finish
+    fa = next((a for a in asms if a.name == "SM_Shopfront_Fascia_A"), None)
+    if fa is None:
+        return
+    import shopfront as SF
+    bx, by = SF.BELL
+    w, h, dpt = SF.BELL_SIZE
+    m = geo.Model("SET_BellBoxEnvelope", kind="architecture")
+    m.box(B(bx - w / 2, by - h / 2, SF.FACE - dpt), B(bx + w / 2, by + h / 2, SF.FACE), "Plastic_White", bevel=0.004)
+    finish(m, coll, materials)
+
+
 def place_all(asms):
     """Every assembly at its first placement; extra placements get linked copies (`_copies`)."""
     for a in asms:
@@ -118,6 +176,7 @@ def build(scene, asms, materials, log):
         from drylib.export import finish
         finish(m, coll, materials)
     grilles = _batch01(coll, materials, log)
+    _batch02_doors(coll, materials, log)
     day, night = L1.build_keys(scene, materials, [dict(name="West", x0=0.1, x1=3.25), dict(name="East", x0=6.75, x1=9.9)])
     L1.build_keys_boh(scene, day, night)
     for name, phase, pos, power, colour, radius in REVIEW_FILLS:
@@ -134,6 +193,7 @@ def build(scene, asms, materials, log):
                 o.data.energy *= k
     edit_building(coll, materials)
     place_all(asms)
+    _bellbox_envelope(coll, materials, asms)
     return coll, grilles, day, night
 
 
@@ -172,14 +232,7 @@ def edit_building(coll, materials):
     # under the ground walls (the builder's basement walls run to -0.02); close it for the stair views
     for mn, mx in (((5.2, -0.2, 9.5), (5.4, 0.0, 12.6)), ((6.6, -0.2, 9.5), (6.8, 0.0, 12.6)), ((5.4, -0.2, 9.4), (6.6, 0.0, 9.6))):
         m.box(B(*mn), B(*mx), "SET_PlasterBack")
-    # the basement window (not in this batch): a 40 mm dark frame and its pane, so the light well reads
-    for mn, mx in (((7.85, -1.1, 13.97), (8.85, -1.07, 14.03)), ((7.85, -0.33, 13.97), (8.85, -0.3, 14.03)),
-                   ((7.85, -1.07, 13.97), (7.88, -0.33, 14.03)), ((8.82, -1.07, 13.97), (8.85, -0.33, 14.03))):
-        m.box(B(*mn), B(*mx), "SET_DoorLeaf")
     finish(m, coll, materials)
-    g = geo.Model("SET_BasementPane", kind="architecture")
-    g.box(B(7.88, -1.07, 13.993), B(8.82, -0.33, 14.007), "Glass_Laminated")
-    finish(g, coll, materials)
     # roof finish on the slab tops (the set's ceilings carry the ceiling material on every face)
     names = [mt.name for mt in b.data.materials]
     if "SET_Roof" not in names:
@@ -201,7 +254,9 @@ def render_sets(scene, asms, materials, out, log, only=None):
         A.pose(a)
     results = {}
     log(f"fixed exposure per phase (batch 01): {EXPOSURE}; review fills {REVIEW_FILLS}")
-    for name, zone, cam, target, phases in VIEWS + EXTRA_VIEWS:
+    for entry in VIEWS + EXTRA_VIEWS:
+        name, zone, cam, target, phases = entry[:5]
+        own = entry[5] if len(entry) > 5 else {}
         if only and name not in only:
             continue
         for key in phases:
@@ -211,6 +266,7 @@ def render_sets(scene, asms, materials, out, log, only=None):
             for a in asms:
                 st = dict(STATE[key].get(a.name, {}))
                 st.update(VIEW_STATE.get(name, {}).get(a.name, {}))
+                st.update(own.get(a.name, {}))
                 A.pose(a, st)
             R.camera(scene, "Cam", B(*cam), B(*target), fov=R.PLAYER_FOV)
             scene.view_settings.exposure = EXPOSURE[key]
@@ -219,6 +275,7 @@ def render_sets(scene, asms, materials, out, log, only=None):
             band = BAND[(zone, key)]
             m = stats["mean_log_luminance"]
             results[fname] = {"file": fname + ".png", "key": key, "camera_unity": cam, "target_unity": target,
+                              "states": {k: v for k, v in own.items()},
                               "exposure_stops": EXPOSURE[key], "band_5_1": band, "in_band": band[0] <= m <= band[1],
                               "stats": stats, "review_fills": [f[0] for f in REVIEW_FILLS if f[1] == key],
                               "review_light_scale": {f"{p}:{n}": k for (p, n), k in LIGHT_SCALE.items() if p == key},

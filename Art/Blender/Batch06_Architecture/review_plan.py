@@ -47,7 +47,9 @@ def plan(asm):
                         ("detail_glazing_bead_inside", (SF.STILE, yi, SF.MID_C + SF.MID / 2), (0.4, 1, 0.5), 0.25, None),
                         ("detail_sign_open_street", (lw / 2 - 0.05, 0.04, 1.47), (0.1, -1, 0.05), 0.55, {"Sign": "Open"}),
                         ("detail_sign_closed_street", (lw / 2 - 0.05, 0.04, 1.47), (0.1, -1, 0.05), 0.55, {"Sign": "Closed"}),
-                    ], state_dist=0.9, state_target="Reach_Hole")
+                        ("detail_sign_open_1m", (lw / 2 - 0.05, 0.04, 1.47), (0.15, -1, 0.15), 1.0, {"Sign": "Open"}),
+                        ("detail_smash_hole_street", None, (0.25, -1, 0.15), 0.55, {"Glass": "Broken"}),
+                    ], state_dist=0.9, state_target="Impact_Point")
     if n == "SM_Door_Frame_Front_B":
         return dict(elev=[("street", STREET), ("inside", INSIDE)], tq=[("", STREET, 30, 15), ("inside", INSIDE, 30, 15)],
                     details=[
@@ -56,6 +58,19 @@ def plan(asm):
                         ("detail_keep_lock_jamb", (1.061, 0.0, 1.02), (-1, -0.5, 0.1), 0.30, None),
                         ("detail_threshold_wear", (0.53, 0.0, 0.0), (0.2, -1, 0.9), 0.6, None),
                     ], state_dist=None, state_target=None)
+    if n == "SM_Shopfront_Fascia_A":
+        return dict(elev=[("street", STREET)], tq=[("", STREET, 25, 12)],
+                    details=[("detail_letters", (0.0, -0.06, 0.35), (0.3, -1, 0.1), 0.9, None),
+                             ("detail_capping_end", (SF.FX1 - 5.0, -0.06, 0.55), (0.6, -1, 0.3), 0.35, None),
+                             ("detail_bellbox_panel", (SF.BELL[0] - 5.0, -0.05, SF.BELL[1] - SF.FY0), (0.0, -1, 0.0), 0.9, None)],
+                    state_dist=None, state_target=None)
+    try:
+        import basement
+        p = basement.plan(asm)
+        if p:
+            return p
+    except ImportError:
+        pass
     try:
         import circulation
         p = circulation.plan(asm)
@@ -108,7 +123,9 @@ def model_views(scene, asm, out, log, cove, lights, coll):
     for tag, mat in (("clay", clay), ("wire", wire)):
         ov = V.Override(A.meshes(asm, visible_only=False), mat)
         d = V_yaw(Vector(pl["tq"][0][1]), pl["tq"][0][2])
+        lifted(pl["tq"][0][3] < 0)       # round 2: views from below were rendered under the studio floor (black)
         res[tag] = V.frame_view(scene, asm, out, f"{asm.name}_{tag}", d, pl["tq"][0][3], log, cove, lights)
+        lifted(False)
         ov.restore()
     # every state of every group, at the state distance round the state target (or the whole model)
     for g, (states, default) in asm.groups.items():

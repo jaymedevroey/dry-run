@@ -20,6 +20,9 @@ ARCH_CLASSES = {
     "Glass_Crazed": dict(albedo="#D3DCD8", metallic=0.0, smooth=0.40, kind="plain",
         unity="M_Glass_Crazed (new: the fracture lines of a cracked or smashed laminated pane; transparent, alpha 0.55, "
               "scatters white; M_Glass cannot show a fracture, the clear class has no albedo)"),
+    "Glass_Float": dict(albedo="#DCEDE6", metallic=0.0, smooth=0.95, kind="glass",
+        unity="M_Glass (key Glass): the same clear class; a separate slot so the data says the basement window is "
+              "annealed float glass the cutter can cut, not P6B laminated (batch 6 round 2)"),
     # Existing level materials (no new Unity material).
     "Concrete_Stair": dict(albedo="#959390", metallic=0.0, smooth=0.38, kind="plain",
         unity="Builder key Stairs (MaterialLibrary: Concrete 0.38): the stair flight replaces the builder's step boxes"),
@@ -71,6 +74,8 @@ def build_details(mats):
         e.color = MAT.hex_lin("#6E6C66")
         nt.links.new(vor.outputs["Color"], r.inputs["Fac"])
         nt.links.new(r.outputs["Color"], bsdf.inputs["Base Color"])
+    for gname in ("Glass_Laminated", "Glass_Float"):
+        thin_pane(mats.get(gname))
     c = mats.get("Glass_Crazed")
     if c is not None:
         b = c.node_tree.nodes["Principled BSDF"]
@@ -92,3 +97,23 @@ def build_details(mats):
             MAT.add_wear(mats[name], profile)
             mats[name]["_b06_wear"] = True
     return mats
+
+
+def thin_pane(m):
+    """Review only (batch 6 round 2): a flat pane barely bends light, so diffuse rays pass it as shadow rays already
+    do. With refractive caustics off, the shared glass node let only shadow rays through: every bounce of daylight
+    into a surface behind a pane was dropped, which rendered the door sign's street face dark in the sets while the
+    studio's lamp (a shadow ray) lit it. Unity's M_Glass is alpha-blended and does not block light either."""
+    if m is None or m.get("_b06_thin"):
+        return
+    nt = m.node_tree
+    lp = next((n for n in nt.nodes if n.type == "LIGHT_PATH"), None)
+    mix = next((n for n in nt.nodes if n.type == "MIX_SHADER"), None)
+    if lp is None or mix is None:
+        return
+    mx = nt.nodes.new("ShaderNodeMath")
+    mx.operation = "MAXIMUM"
+    nt.links.new(lp.outputs["Is Shadow Ray"], mx.inputs[0])
+    nt.links.new(lp.outputs["Is Diffuse Ray"], mx.inputs[1])
+    nt.links.new(mx.outputs[0], mix.inputs["Fac"])
+    m["_b06_thin"] = True
