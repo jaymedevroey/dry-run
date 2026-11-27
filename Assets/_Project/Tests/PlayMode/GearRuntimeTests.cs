@@ -33,6 +33,8 @@ namespace DryRun.Tests
         {
             Time.captureFramerate = 50;
             wasOff = GearPresenter.Off;
+            // The record of a -no-gear suite run: every other suite ran with the presenter as this says.
+            Debug.Log($"[DryRun] Gear presenter: off by command line {GearPresenter.OffByCommandLine}, off for the other suites {wasOff}");
             GearPresenter.Off = false;
             Session.Begin(LevelPhase.Night);
             SceneManager.LoadScene("Jeweller");
