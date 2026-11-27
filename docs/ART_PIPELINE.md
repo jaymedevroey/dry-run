@@ -69,6 +69,33 @@ Unity package maps the slot name to an existing art material:
 | `Plastic_Green` | `#2E9A4E` | 0 | 0.50 | `M_BreakGlass` (Plastic); emergency door release (batch 2) |
 | `Steel_Painted_Secure` | `#5A5F66` | 0 | 0.45 | New variant `M_Steel_Painted_Secure`: SteelPainted at the light end of 3.2, edges of the secure and exterior leaves (batch 2) |
 | `Sign_Blue` | `#1F4E8C` | 0 | 0.50 | New variant `M_Sign_Blue` (Plastic tint): mandatory-sign blue, fire-door signs (batch 2) |
+| `Tool_Steel_Dark` | `#5A5D61` | 0 | 0.45 | `M_Tool_Steel_Dark` (Paint tint, wear: chips to bare steel `#9A9DA1`): black-oxide and carbide coatings, dielectric (batch 8) |
+| `Paint_Tool_Black` | `#35373B` | 0 | 0.48 | `M_Paint_Tool_Black` (Paint tint, wear: chips to bare steel `#8E9195`), powder-coated forged steel (batch 8) |
+| `Paint_Tool_Black_Worn` | `#35373B` | 0 | 0.48 | `M_Paint_Tool_Black_Worn`: as `Paint_Tool_Black`; the crowbar's worn-through ends come from the mask's alpha (batch 8) |
+| `Anodised_Black` | `#2F3135` | 0 | 0.58 | `M_Anodised_Black` (Plastic tint, wear: chips to bare aluminium `#9A9DA1`), torch and cutter (batch 8) |
+| `Aluminium_Cast` | `#A6A9AC` | 1 | 0.40 | `M_Aluminium_Cast` (Stainless tint, wear: scratches), drill slide and gearbox (batch 8) |
+| `Plastic_Mid` | `#5E6268` | 0 | 0.42 | `M_Plastic_Mid` (Plastic tint, wear: scuffs), drill housings (batch 8) |
+| `Rubber_Grip` | `#303134` | 0 | 0.22 | `M_Rubber_Grip`: `Stipple` map, 0.5 mm pitch, bump about 0.1 mm (batch 8) |
+| `Rubber_Smooth` | `#303134` | 0 | 0.45 | `M_Rubber_Smooth`: Plastic, no stipple; the cutter's suction cup (batch 8 round 3) |
+| `Zip_Coil` | `#34363A` | 0 | 0.46 | `M_Zip_Coil`: `RibU` map, a rib every 1.25 mm along UV u (the chain's length on the model's UVs) (batch 8 round 3) |
+| `Nylon_Webbing` | `#4A4E54` | 0 | 0.28 | `M_Nylon_Webbing`: `Rib` map, 1 mm along v (batch 8) |
+| `Fabric_Nylon` | `#3A3D42` | 0 | 0.32 | `M_Fabric_Nylon`: `Weave` map (2 x 2 basket), 0.5 mm thread pitch (batch 8) |
+| `Fabric_Ballistic` | `#2C2E32` | 0 | 0.30 | `M_Fabric_Ballistic`: `Weave`, 0.7 mm (batch 8) |
+| `Fabric_Lining` | `#4E535A` | 0 | 0.34 | `M_Fabric_Lining`: `Weave`, 0.3 mm (batch 8) |
+| `Card_PVC` | `#E3E1DA` | 0 | 0.70 | `M_Card_PVC` (Plastic tint, wear at half contrast) (batch 8) |
+| `Card_Print_Green`, `Card_Print_Red` | `#3F9A5A`, `#B0383A` | 0 | 0.70 | The level's `M_KeyCard1`, `M_KeyCard2` (round 1 ruling); no wear on the print (batch 8) |
+| `Emissive` | `#D6C98E` | 0 | 0.50 | `M_Led` (off); `M_Led_Lit`, HDR 4 x `#FFF4E0`, where the model's torch is on (the night guard's) (batch 8) |
+
+Batch 8 (`Art/Tools/`, nested FBX) reads the `Wear` vertex colour mask (R chips, G hand polish, B dust, A 1 - worn
+through; sRGB-encoded bytes) in `DryRun/Wear Lit` (`Assets/_Project/Shaders/WearLit.shader`): URP 17.4 Lit with the mask
+applied to the surface data in the forward pass, generated from the installed URP by `Tools/shaders/make_wear_shader.py`
+(regenerate after a URP upgrade). Same `UnityPerMaterial` buffer in every pass, so the SRP batcher takes it (tested). No
+GBuffer pass: on a deferred renderer the material draws in the forward pass and keeps its wear. Chips follow the review
+nodes: noise at 420 per metre on the part's coordinates, gathered on arrises by a curvature term in place of the bevel
+node. Every batch 8 class above is a wear material; on batch 8 models the shared slots take worn variants
+(`Stainless_Brushed` to `M_Gear_Stainless_Brushed`, `Plastic_Dark` to `M_Gear_Plastic_Dark`, `Plastic_White` to
+`M_Gear_Plastic_White`), so the level's devices and grilles are unchanged. Merged in review round 1: `Tool_Steel` into
+`Stainless_Brushed`, `Card_Print_Ink` into `Plastic_Dark`, `Led_Phosphor` into `Emissive`.
 
 No model in batch 1 needs a unique baked texture: every surface is a tiling class on world-scaled UVs.
 
@@ -113,6 +140,6 @@ shadow rays (no caustics), so lit cases are not black boxes.
 | 5 | `Batch05_SafeLoot` | Safe (was batch 5): safe body, door, dial, tray stand. Loot (was batch 7): trays, watch boxes, gold case, cash box, display watch | Planned |
 | 6 | `Batch06_Architecture` | Shopfront glazing system, skirting and cornice profiles, stairs and handrail, roof hatch, ladder, light-well grate | Planned |
 | 7 | `Batch07_Exterior` | Facade, lamp posts, bins, van (was batch 9) | Planned |
-| 8 | `Batch08_ToolsGear` | Tools and gear of GDD 8 and the loadout: lock pick, crowbar, drill, glass cutter, key cards (level 1 and 2), loot bag, torch (added 26-11-2026: the models cover everything the tutorial heist shows, not only the building) | Planned |
+| 8 | `Batch08_ToolsGear` | Tools and gear of GDD 8 and the loadout: lock pick set, crowbar, magnetic drill, bit case, glass cutter, key cards (level 1 and 2), loot bag (folded, open, full), torch: 11 models, nested hierarchy with grip, use and mount points, LOD1 and LOD2 for the six over 0.3 m, a `Wear` vertex colour mask | Round 1 and 2 rework, round 3 fixes without review (`5f7c406`; `docs/art-review/Batch08_ToolsGear.md`): torch, cards, drill and bit case approved; crowbar, lock pick set and cutter finished by the round 3 list; the three bags `in-repo placeholder`, rebuilt as `Batch08b_LootBag` with the same names. In Unity (`docs/art-review/Batch08_ToolsGear_UnityImport.md`): imported under `Assets/_Project/Art/Tools` with the batch's `metrics.json` (`Art/Export/Batch08_ToolsGear/`), worn in `DryRun/Wear Lit`; in the level where a stand-in was (the staff room's level 1 card, the night guard's belt card and torch) |
 | 9 | `Batch09_Vehicles` | Vehicles of GDD 13.5 and the getaway: patrol car, police van, getaway van (batch 7's van becomes the getaway van here) | Planned |
 | 10 | `Batch10_Characters` | Night guard, day guard, staff, customers, police officers, keyholder; built together with their animation, which Jayme placed later in the plan (outside this Blender pipeline until then) | Planned, later |

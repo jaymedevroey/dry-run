@@ -48,6 +48,42 @@ namespace DryRun.EditorTools
             ("art_reader_b_corridor_close", new Vector3(4.15f, 1.15f, 11.39f), new Vector3(14f, -90f, 0f), null, 0f),
         };
 
+        // Batch 08 tools and gear where the player meets them (GearPass rows): the level 1 card on the staff room counter,
+        // the night guard's torch and belt card (the guard is there at night only); and the whole kit on the workshop
+        // bench, placed for the shot only (Kit).
+        static readonly (string name, Vector3 eye, Vector3 euler, float fov, bool nightOnly)[] ToolViews =
+        {
+            ("tools_bench_kit", new Vector3(6.9f, 1.75f, 8.3f), new Vector3(30f, 90f, 0f), 55f, false),
+            ("tools_bench_close", new Vector3(8.85f, 1.45f, 8.25f), new Vector3(52f, 90f, 0f), 62f, false),
+            ("tools_bench_crowbar_claw", new Vector3(9.37f, 1.15f, 7.75f), new Vector3(33f, 62f, 0f), 35f, false),
+            ("tools_bench_crowbar_chisel", new Vector3(9.37f, 1.1f, 8.6f), new Vector3(31f, 123f, 0f), 35f, false),
+            ("tools_bench_drill", new Vector3(9.0f, 1.2f, 7.85f), new Vector3(25f, 115f, 0f), 45f, false),
+            ("tools_bench_lockpick", new Vector3(9.2f, 1.15f, 8.3f), new Vector3(44f, 61f, 0f), 35f, false),
+            ("tools_bench_cutter", new Vector3(9.2f, 1.1f, 8.25f), new Vector3(33f, 130f, 0f), 35f, false),
+            ("tools_card_l1_counter", new Vector3(2.0f, 1.55f, 13.4f), new Vector3(35f, 180f, 0f), 60f, false),
+            ("tools_card_l1_counter_close", new Vector3(2.0f, 1.2f, 12.95f), new Vector3(27f, 180f, 0f), 45f, false),
+            ("tools_guard_torch", new Vector3(5.35f, 1.65f, 2.9f), new Vector3(4f, 195f, 0f), 50f, true),
+            ("tools_guard_torch_close", new Vector3(5.15f, 1.62f, 2.25f), new Vector3(2f, 190f, 0f), 40f, true),
+            ("tools_guard_belt_card", new Vector3(5.2f, 1.2f, 0.3f), new Vector3(10f, -12f, 0f), 50f, true),
+        };
+
+        // The kit as a crew lays it out on the workshop bench (top 0.9 m, x 9.2 to 9.9, z 7.3 to 9.2) with the bags on the
+        // floor in front of it: each model resting on its lowest point (metrics.json bounds), at rest.
+        static readonly (string model, Vector3 at, float yaw)[] Kit =
+        {
+            ("SM_Tool_Drill_Mag_A", new Vector3(9.52f, 0.9f, 7.6f), -90f),
+            ("SM_Tool_Drill_Bits_A", new Vector3(9.38f, 0.9f, 7.84f), 0f),
+            ("SM_Tool_Crowbar_A", new Vector3(9.62f, 0.9191f, 7.9f), 0f),
+            ("SM_Tool_GlassCutter_A", new Vector3(9.42f, 0.9f, 7.98f), 0f),
+            ("SM_Tool_LockPick_Set", new Vector3(9.42f, 0.9f, 8.42f), 0f),
+            ("SM_Gear_Torch_A", new Vector3(9.55f, 0.9127f, 8.66f), 90f),
+            ("SM_Tool_KeyCard_L1", new Vector3(9.3f, 0.9039f, 8.82f), 90f),
+            ("SM_Tool_KeyCard_L2", new Vector3(9.45f, 0.909f, 9.08f), 0f),
+            ("SM_Gear_Bag_Folded", new Vector3(8.15f, 0.0039f, 9.25f), 0f),
+            ("SM_Gear_Bag_Open", new Vector3(8.6f, 0.0056f, 7.75f), 0f),
+            ("SM_Gear_Bag_Full", new Vector3(8.6f, 0.0055f, 8.85f), 0f),
+        };
+
         // Each door of the refit file, both faces, from 2.5 m on the doorway's axis (or as near as the room allows, then
         // stepped along the wall to keep 2.5 m to the door), eye 1.65 m, looking at the leaf's centre at 1.2 m; and its leaf
         // open, seen from the side it is pushed from.
@@ -101,6 +137,57 @@ namespace DryRun.EditorTools
 
         const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Static;
 
+        // The tool views only (CaptureTools) or as part of Capture.
+        public static void CaptureTools()
+        {
+            MethodInfo apply = typeof(LevelSnapshot).GetMethod("ApplyPhase", Private);
+            MethodInfo shot = typeof(LevelSnapshot).GetMethod("Shot", Private);
+            if (apply == null || shot == null) throw new InvalidOperationException("LevelSnapshot.ApplyPhase or Shot not found");
+            ToolShots(apply, shot);
+            System.IO.File.Delete("Builds/Snapshots/warmup.jpg");
+            Debug.Log("[DryRun] Tool snapshots written to Builds/Snapshots");
+        }
+
+        // Each phase from a freshly opened scene, so the tool views never switch phase in a scene.
+        static void ToolShots(MethodInfo apply, MethodInfo shot)
+        {
+            foreach (LevelPhase phase in new[] { LevelPhase.Night, LevelPhase.Day })
+            {
+                EditorSceneManager.OpenScene(JewellerBuilder.ScenePath);
+                Transform level = GameObject.Find("Level").transform;
+                var kit = new GameObject("Snapshot Kit").transform;
+                kit.SetParent(level, false);
+                var problems = new List<string>();
+                foreach (var item in Kit) GearPass.Instantiate(item.model, kit, item.at, Quaternion.Euler(0f, item.yaw, 0f), false, problems);
+                foreach (string problem in problems) Debug.LogError("[DryRun] " + problem);
+                // The phase twice around a first render: the reflection probes take their phase's cubemaps only before
+                // the first render after opening (assigned later, the metals kept the other phase's: black steel by day),
+                // and the probe volume picks its scenario only after that render has registered its baking set (applied
+                // before it, the night came out with the day's light probes). Both seen 27-11-2026.
+                apply.Invoke(null, new object[] { level, phase });
+                shot.Invoke(null, new object[] { "warmup", new Vector3(5f, 40f, 5f), new Vector3(90f, 0f, 0f), 11f, 75f });
+                apply.Invoke(null, new object[] { level, phase });
+                shot.Invoke(null, new object[] { "warmup", new Vector3(5f, 40f, 5f), new Vector3(90f, 0f, 0f), 11f, 75f });
+                foreach (var view in ToolViews)
+                {
+                    if (view.nightOnly && phase == LevelPhase.Day) continue;
+                    // The bench shots show the kit, not the day staff working at the bench.
+                    var hidden = new List<GameObject>();
+                    if (view.name.StartsWith("tools_bench", StringComparison.Ordinal))
+                        foreach (Civilian person in UnityEngine.Object.FindObjectsByType<Civilian>(FindObjectsSortMode.None))
+                        {
+                            hidden.Add(person.gameObject);
+                            person.gameObject.SetActive(false);
+                        }
+
+                    shot.Invoke(null, new object[] { (phase == LevelPhase.Day ? "day_" : "night_") + view.name, view.eye, view.euler, 0f, view.fov });
+                    foreach (GameObject person in hidden) person.SetActive(true);
+                }
+
+                UnityEngine.Object.DestroyImmediate(kit.gameObject);
+            }
+        }
+
         public static void Capture()
         {
             EditorSceneManager.OpenScene(JewellerBuilder.ScenePath);
@@ -130,8 +217,9 @@ namespace DryRun.EditorTools
                 }
             }
 
-            System.IO.File.Delete("Builds/Snapshots/warmup.jpg");
             apply.Invoke(null, new object[] { level, LevelPhase.Night });
+            ToolShots(apply, shot);
+            System.IO.File.Delete("Builds/Snapshots/warmup.jpg");
             Debug.Log("[DryRun] Art snapshots written to Builds/Snapshots");
         }
     }
