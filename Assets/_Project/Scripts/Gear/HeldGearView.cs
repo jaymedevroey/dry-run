@@ -501,6 +501,7 @@ namespace DryRun.Gear
                             items.Add(item);
                         }
 
+                        instance.transform.SetParent(null, false);   // not counted as held renderers on its way out
                         Destroy(instance);
                         model.Items = items.ToArray();
                         break;

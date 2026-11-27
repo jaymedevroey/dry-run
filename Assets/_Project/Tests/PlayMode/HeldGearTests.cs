@@ -151,7 +151,8 @@ namespace DryRun.Tests
                 yield return null;
                 Assert.IsTrue(interactor.IsHolding, "Control: the drill hold runs");
                 Assert.IsTrue(gear.DrillShown ^ view.InHands == ToolId.Drill, $"Frame {i} of the hold: world {gear.DrillShown}, hands {view.InHands}");
-                Assert.IsTrue(gear.DrillShown, "On the safe from the first frame of the hold");
+                // A yield resumes after Update and before LateUpdate: the presentation seen here is the last frame's, so it follows the hold one frame behind.
+                if (i > 0) Assert.IsTrue(gear.DrillShown, $"On the safe from the first presented frame of the hold (frame {i})");
             }
 
             bot.Input.frame.interactHeld = false;
@@ -187,6 +188,8 @@ namespace DryRun.Tests
 
             bot.Input.frame.interactHeld = false;
             yield return null;
+            Assert.IsTrue(gear.CutterShown ^ view.InHands == ToolId.GlassCutter, "Release frame");
+            yield return null;   // the release is read by the controller, then the Interactor, then presented
             Assert.IsFalse(gear.CutterShown, "Control: released");
             Assert.AreEqual(ToolId.GlassCutter, view.InHands, "Back in the hand the frame it leaves the pane");
 
@@ -339,8 +342,15 @@ namespace DryRun.Tests
             HeldGearView.Off = false;
             Object.Destroy(probe.gameObject);
             float worst = 0f;
-            for (int i = 0; i < with.Length; i++) worst = Mathf.Max(worst, Mathf.Abs(StandPoints.Luminance(with[i]) - StandPoints.Luminance(without[i])));
-            Assert.Less(worst, 1e-3f, "Another camera sees the held tool");
+            int at = -1, count = 0;
+            for (int i = 0; i < with.Length; i++)
+            {
+                float d = Mathf.Abs(StandPoints.Luminance(with[i]) - StandPoints.Luminance(without[i]));
+                if (d > 1e-3f) count++;
+                if (d > worst) { worst = d; at = i; }
+            }
+
+            Assert.Less(worst, 1e-3f, $"Another camera sees the held tool: {count} pixels differ, the most at x {at % 96}, y {at / 96} (of 96 x 54, from the bottom)");
         }
 
         [UnityTest]
