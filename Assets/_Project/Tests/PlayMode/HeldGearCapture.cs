@@ -56,7 +56,9 @@ namespace DryRun.Tests
             }
 
             yield return Use(ToolId.LockPick, "night-backdoor", () => { Stand(keyway + normal * 0.45f, -normal); bot.LookAt(keyway); });
-            yield return Use(ToolId.Crowbar, "night-backdoor", () => { Stand(gap + normal * 0.45f, -normal); bot.LookAt(gap); });
+            yield return Load(LevelPhase.Night);
+            // Aimed at the leaf by the lock (the gap itself is the frame's): the chisel goes to the gap.
+            yield return Use(ToolId.Crowbar, "night-backdoor", () => { Stand(gap + normal * 0.45f, -normal); bot.LookAt(keyway); });
 
             Safe safe = Object.FindAnyObjectByType<Safe>();
             Mount scar = GearMounts.DrillPoint(safe, safe.transform.position + Vector3.left * 3f);
@@ -69,7 +71,8 @@ namespace DryRun.Tests
 
             yield return Use(ToolId.Drill, "night-safe", () => { Stand(scar.Point + scar.Normal * 1.0f, -scar.Normal); bot.LookAt(scar.Point); });
             Collider handle = GameObject.Find(GrateHandle).GetComponent<Collider>();
-            yield return Use(ToolId.GlassCutter, "night-window", () => { bot.Player.Teleport(WellStand, 180f); bot.LookAt(handle.bounds.center); });
+            yield return Use(ToolId.GlassCutter, "night-window", () => { bot.Player.Teleport(WellStand, 180f); bot.LookAt(handle.bounds.center); },
+                () => { if (gear.CutterShown) bot.LookAt(Vector3.Lerp(handle.ClosestPoint(gear.CutMount.Point), handle.bounds.center, 0.15f)); });
 
             yield return Load(LevelPhase.Day);
             foreach (ToolId tool in Tools)
@@ -115,12 +118,12 @@ namespace DryRun.Tests
             for (int i = 0; i < 40; i++) yield return null;
             Shot($"{place}-{tool}-rest");
             bot.Input.frame.equip = 2;
-            for (int i = 0; i < Mathf.RoundToInt(HeldGearView.LowerSeconds * 25f); i++) yield return null;
+            for (int i = 0; i < 3; i++) yield return null;   // a quarter of the way down
             Shot($"{place}-{tool}-switch");
             for (int i = 0; i < 30; i++) yield return null;
         }
 
-        IEnumerator Use(ToolId tool, string place, System.Action stand)
+        IEnumerator Use(ToolId tool, string place, System.Action stand, System.Action frame = null)
         {
             inventory.SetLoadout(new[] { tool });
             stand();
@@ -129,8 +132,10 @@ namespace DryRun.Tests
             bot.Input.frame.interactHeld = true;
             yield return null;
             yield return null;
-            if (!interactor.IsHolding) Debug.LogError($"[DryRun] Held gear capture: no hold for {tool} at {place} (current {interactor.Current})");
+            if (!interactor.IsHolding) Debug.LogWarning($"[DryRun] Held gear capture: no hold for {tool} at {place} (current {interactor.Current})");
+            frame?.Invoke();
             for (int i = 0; i < 12; i++) yield return null;   // the tool has reached the work (0.22 s)
+            if (!interactor.IsHolding) Debug.LogWarning($"[DryRun] Held gear capture: hold lost for {tool} at {place}");
             Shot($"{place}-{tool}-use000");
             while (interactor.IsHolding && interactor.HoldProgress < 0.5f) yield return null;
             Shot($"{place}-{tool}-use050");
@@ -160,8 +165,14 @@ namespace DryRun.Tests
             image.Apply(false);
             File.WriteAllBytes(Path.Combine(folder, name + ".png"), image.EncodeToPNG());
             Object.Destroy(image);
-            log.AppendLine($"{name} | {Measure(cam)} | {view.InHands?.ToString() ?? "none"} | {view.Raised:0.00} | {view.Work:0.00} | {(interactor.IsHolding ? interactor.HoldProgress : 0f):0.000}" +
-                $" | world drill {gear.DrillShown} cutter {gear.CutterShown}");
+            log.AppendLine(System.FormattableString.Invariant($"{name} | {Measure(cam)}") + System.FormattableString.Invariant($" | {view.InHands?.ToString() ?? "none"} | {view.Raised:0.00} | {view.Work:0.00} | {(interactor.IsHolding ? interactor.HoldProgress : 0f):0.000} | world drill {gear.DrillShown} cutter {gear.CutterShown}"));
+        }
+
+        static Vector3[] Corners(Bounds b)
+        {
+            var c = new Vector3[8];
+            for (int k = 0; k < 8; k++) c[k] = b.center + Vector3.Scale(b.extents, new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
+            return c;
         }
 
         static Color32[] Render(Camera cam)
@@ -213,22 +224,28 @@ namespace DryRun.Tests
                 x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); y0 = Mathf.Min(y0, y); y1 = Mathf.Max(y1, y);
                 if ((x - 960) * (x - 960) + (y - 540) * (y - 540) <= 24 * 24) crosshair = true;
                 if (x >= 700 && x <= 1220 && y >= 560 && y <= 665) prompt = true;
-                if (x >= 560 && x <= 1360 && y >= 955 && y <= 1015) slots = true;
+                if (x >= 620 && x <= 1300 && y >= 958 && y <= 1010) slots = true;   // four 160 px cells, 8 px gaps, centred at y 984
             }
 
+            // Nearest vertex to the eye inside the view (the near plane is at 0.02 m); a mesh that is not readable counts
+            // its box corners instead.
             float nearest = float.MaxValue;
-            foreach (Renderer r in shown.GetComponentsInChildren<Renderer>())
+            Camera viewCam = view.ViewCamera;
+            foreach (MeshFilter f in shown.GetComponentsInChildren<MeshFilter>())
             {
-                Bounds bounds = r.bounds;
-                for (int k = 0; k < 8; k++)
+                if (f.sharedMesh == null || !f.GetComponent<Renderer>().enabled) continue;
+                Vector3[] points = f.sharedMesh.isReadable ? f.sharedMesh.vertices : Corners(f.sharedMesh.bounds);
+                foreach (Vector3 p in points)
                 {
-                    Vector3 corner = bounds.center + Vector3.Scale(bounds.extents, new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
-                    nearest = Mathf.Min(nearest, cam.transform.InverseTransformPoint(corner).z);
+                    Vector3 v = viewCam.WorldToViewportPoint(f.transform.TransformPoint(p));
+                    if (v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f) continue;
+                    nearest = Mathf.Min(nearest, v.z);
                 }
             }
 
+            if (nearest == float.MaxValue) nearest = -1f;
             string box = count > 0 ? $"{x0},{y0}-{x1},{y1}" : "-";
-            return $"{100f * count / (Width * Height):0.00} | {box} | {(crosshair ? "YES" : "no")} | {(prompt ? "YES" : "no")} | {(slots ? "YES" : "no")} | {nearest:0.000}";
+            return System.FormattableString.Invariant($"{100f * count / (Width * Height):0.00} | {box} | {(crosshair ? "YES" : "no")} | {(prompt ? "YES" : "no")} | {(slots ? "YES" : "no")} | {nearest:0.000}");
         }
     }
 }

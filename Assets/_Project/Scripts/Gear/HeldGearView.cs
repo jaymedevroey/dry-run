@@ -38,10 +38,16 @@ namespace DryRun.Gear
         public const float RaiseSeconds = 0.28f, LowerSeconds = 0.2f;
         public const float ReturnRaise = 0.8f;  // a tool coming back from the world rig is already nearly up
         public const float Reach = 0.75f;       // shoulder to working end (arm and tool), metres
+        // The view camera's own vertical field of view at rest (Batch08 review: 50 to 55 degrees at 0.30 to 0.35 m), going to
+        // the world camera's as the tool goes to the work, so a working end in the world is drawn where the world shows it.
+        public const float ViewFov = 55f;
 
         // Off for a whole run with -no-gear (both gear presentations) or -no-held-gear (this one); tests may set it.
         public static bool Off = OffByCommandLine;
         public static bool OffByCommandLine => HasArg("-no-gear") || HasArg("-no-held-gear");
+
+        // The procedural motion (sway, step bob, sprint, crouch): off with -no-view-motion; tests may set it.
+        public static bool Motion = !HasArg("-no-view-motion");
 
         static bool HasArg(string arg) => Array.IndexOf(Environment.GetCommandLineArgs(), arg) >= 0;
 
@@ -319,16 +325,17 @@ namespace DryRun.Gear
 
         void Pose(float dt)
         {
-            viewCamera.fieldOfView = worldCamera.fieldOfView;
             Transform cam = worldCamera.transform;
 
             // Work: the hold the Interactor keeps, on a target this tool reaches with its working end.
             bool holding = interactor.IsHolding && (shown.Id == ToolId.LockPick || shown.Id == ToolId.Crowbar);
             Vector3 point = default, normal = default;
-            bool target = holding && WorkPoint(shown.Id, cam, out point, out normal);
+            Vector3 frame = default;
+            bool target = holding && WorkPoint(shown.Id, cam, out point, out normal, out frame);
             work = Mathf.MoveTowards(work, target ? 1f : 0f, dt / (target ? 0.22f : 0.18f));
-            if (target) { lastPoint = point; lastNormal = normal; }
+            if (target) { lastPoint = point; lastNormal = normal; lastSide = frame; }
             float w = Smooth(work);
+            viewCamera.fieldOfView = Mathf.Lerp(ViewFov, worldCamera.fieldOfView, w);
 
             // Movement, read from the controller: the step phase is its own footstep stride.
             Vector3 velocity = body.velocity;
@@ -356,36 +363,39 @@ namespace DryRun.Gear
 
             float down = Mathf.Max(1f - Smooth(raised), Mathf.Max(lowerWall, lowerPad) * 0.85f * (1f - w));
             float idle = 1f - w;
+            float motion = Motion ? idle : 0f;
 
             // Bob on the real step: lowest as a foot lands (phase 0), alternating sideways.
             float dip = Mathf.Cos(Mathf.PI * stepPhase);
             float side = Mathf.Sin(Mathf.PI * (stepPhase + (stepCount & 1)));
-            float bobAmount = moving * idle * (1f - crouch * 0.5f) * (1f + sprint * 0.8f);
+            float bobAmount = moving * motion * (1f - crouch * 0.5f) * (1f + sprint * 0.8f);
             var offset = new Vector3(side * 0.006f, -dip * dip * 0.008f, 0f) * bobAmount;
-            offset += new Vector3(-sway.x * 0.0005f, -sway.y * 0.0005f, 0f) * idle;
-            offset += new Vector3(0.025f, -0.06f, -0.03f) * sprint * idle;
-            offset += new Vector3(-0.012f, -0.025f, -0.035f) * crouch * idle;
+            offset += new Vector3(-sway.x * 0.0005f, -sway.y * 0.0005f, 0f) * motion;
+            offset += new Vector3(0.025f, -0.06f, -0.03f) * sprint * motion;
+            offset += new Vector3(-0.012f, -0.025f, -0.035f) * crouch * motion;
             offset += new Vector3(0.03f, -0.34f, -0.06f) * down;
-            Quaternion turn = Quaternion.Euler(down * 32f + sprint * 16f * idle - sway.y * 0.05f * idle, -sway.x * 0.08f * idle, -sprint * 12f * idle + side * bobAmount * 1.2f);
+            Quaternion turn = Quaternion.Euler(down * 32f + sprint * 16f * motion - sway.y * 0.05f * motion, -sway.x * 0.08f * motion, -sprint * 12f * motion + side * bobAmount * 1.2f);
 
             float progress = interactor.IsHolding ? interactor.HoldProgress : 0f;
             float seconds = 0f;
             if (holding && interactor.Current is Component c && c.GetComponentInParent<Lock>() is Lock l) seconds = l.SecondsWith(inventory.Equipped);
             if (seconds <= 0f && inventory.Equipped != null) seconds = inventory.Equipped.glazingSeconds;
-            shown.Pose(cam, player, w, progress, seconds, lastPoint, lastNormal, offset, turn);
+            shown.Pose(cam, player, w, progress, seconds, lastPoint, lastNormal, lastSide, offset, turn);
         }
 
-        Vector3 lastPoint, lastNormal;
+        Vector3 lastPoint, lastNormal, lastSide;
 
         // Where the working end goes, in world space: the keyway (lock pick) or the latch-side gap (crowbar) of a door's lock,
         // else the point the eye's ray hits on the thing worked (a pane, a hatch).
-        bool WorkPoint(ToolId id, Transform cam, out Vector3 point, out Vector3 normal)
+        // side: along the face, from the lock toward the frame it shuts against (zero when there is no frame).
+        bool WorkPoint(ToolId id, Transform cam, out Vector3 point, out Vector3 normal, out Vector3 side)
         {
-            point = normal = default;
+            point = normal = side = default;
             IInteractable current = interactor.Current;
             if (current is Door door && !door.IsOpen && DoorPoints(door, cam.position, out Vector3 keyway, out Vector3 gap, out normal))
             {
                 point = id == ToolId.LockPick ? keyway : gap;
+                side = (gap - keyway - Vector3.Project(gap - keyway, normal) - Vector3.Project(gap - keyway, Vector3.up)).normalized;
                 return true;
             }
 
@@ -424,6 +434,7 @@ namespace DryRun.Gear
             public Transform T;
             public Vector3 Grip, Tip;           // in the item's own space: where the hand holds it, its working end
             public Quaternion Frame;            // the item's own axes: forward from grip to tip, up
+            public Quaternion RestFrame;        // the axes it is carried by (the tension tool: its long leg)
             public Vector3 Scale;
 
             public static Item Make(Transform t, Vector3 gripWorld, Vector3 tipWorld, Vector3 upLocal)
@@ -431,14 +442,14 @@ namespace DryRun.Gear
                 var item = new Item { T = t, Scale = t.localScale };
                 item.Grip = t.InverseTransformPoint(gripWorld);
                 item.Tip = t.InverseTransformPoint(tipWorld);
-                item.Frame = Quaternion.LookRotation(Vector3.Scale(item.Tip - item.Grip, t.localScale).normalized, upLocal);
+                item.Frame = item.RestFrame = Quaternion.LookRotation(Vector3.Scale(item.Tip - item.Grip, t.localScale).normalized, upLocal);
                 return item;
             }
 
             // The item with its anchor (in its own space) at a camera-space point, its forward and up along dir and up.
-            public void Place(Vector3 anchor, Vector3 at, Vector3 dir, Vector3 up, out Vector3 position, out Quaternion rotation)
+            public void Place(Vector3 anchor, Vector3 at, Vector3 dir, Vector3 up, out Vector3 position, out Quaternion rotation, bool rest = false)
             {
-                rotation = Quaternion.LookRotation(dir, up) * Quaternion.Inverse(Frame);
+                rotation = Quaternion.LookRotation(dir, up) * Quaternion.Inverse(rest ? RestFrame : Frame);
                 position = at - rotation * Vector3.Scale(anchor, Scale);
             }
 
@@ -486,6 +497,7 @@ namespace DryRun.Gear
                             item.Tip = wrench.InverseTransformPoint(wrenchTip);
                             Vector3 bend = new Vector3(item.Grip.x, item.Grip.y, item.Tip.z);
                             item.Frame = Quaternion.LookRotation((item.Tip - bend).normalized, Vector3.up);
+                            item.RestFrame = Quaternion.LookRotation((bend - item.Grip).normalized, (item.Tip - bend).normalized);
                             items.Add(item);
                         }
 
@@ -519,7 +531,7 @@ namespace DryRun.Gear
                 var item = new Item { T = t, Scale = t.localScale };
                 item.Grip = t.InverseTransformPoint(gripWorld);
                 item.Tip = item.Grip + forward * 0.1f;
-                item.Frame = Quaternion.LookRotation(forward, up);
+                item.Frame = item.RestFrame = Quaternion.LookRotation(forward, up);
                 return item;
             }
 
@@ -531,10 +543,11 @@ namespace DryRun.Gear
 
             // Camera space: x right, y up, z forward, metres from the eye.
             public void Pose(Transform cam, FirstPersonController player, float w, float progress, float seconds,
-                Vector3 pointWorld, Vector3 normalWorld, Vector3 offset, Quaternion turn)
+                Vector3 pointWorld, Vector3 normalWorld, Vector3 sideWorld, Vector3 offset, Quaternion turn)
             {
                 Vector3 point = cam.InverseTransformPoint(pointWorld);
                 Vector3 n = cam.InverseTransformDirection(normalWorld);
+                Vector3 frameSide = cam.InverseTransformDirection(sideWorld);
                 // The right shoulder, body-fixed: the working end cannot be further than an arm from it.
                 Vector3 shoulder = cam.InverseTransformPoint(player.transform.position + Vector3.up * 1.42f + player.transform.right * 0.19f);
                 if (w > 0f && (point - shoulder).magnitude > Reach) point = shoulder + (point - shoulder).normalized * Reach;
@@ -546,14 +559,14 @@ namespace DryRun.Gear
                 {
                     Item item = Items[i];
                     Rest(i, out Vector3 at, out Vector3 dir, out Vector3 up);
-                    item.Place(item.Grip, at, dir, up, out Vector3 restPos, out Quaternion restRot);
+                    item.Place(item.Grip, at, dir, up, out Vector3 restPos, out Quaternion restRot, true);
                     // The motion turns the tool about where it is held.
                     restRot = turn * restRot;
                     restPos = at + offset + turn * (restPos - at);
 
                     Vector3 pos = restPos;
                     Quaternion rot = restRot;
-                    if (w > 0f && Work(i, point, n, camUp, progress, phase, out Vector3 tip, out Vector3 wdir, out Vector3 wup))
+                    if (w > 0f && Work(i, point, n, frameSide, camUp, progress, phase, out Vector3 tip, out Vector3 wdir, out Vector3 wup))
                     {
                         item.Place(item.Tip, tip, wdir, wup, out Vector3 workPos, out Quaternion workRot);
                         pos = Vector3.Lerp(restPos, workPos, w);
@@ -568,27 +581,34 @@ namespace DryRun.Gear
             {
                 switch (Id)
                 {
+                    // Camera space at the view camera's own field of view (ViewFov). Lower right, clear of the slot strip
+                    // (bottom centre), the prompt and the crosshair.
                     case ToolId.LockPick when index == 0:
-                        at = new Vector3(0.105f, -0.2f, 0.31f); dir = new Vector3(-0.42f, 0.32f, 1f).normalized; up = new Vector3(0.25f, 1f, 0f);
+                        // The hook between thumb and fingers like a pen, tip up and in.
+                        at = new Vector3(0.135f, -0.13f, 0.3f); dir = new Vector3(-0.3f, 0.42f, 1f).normalized; up = new Vector3(0.3f, 1f, 0f);
                         return;
                     case ToolId.LockPick:
-                        at = new Vector3(-0.075f, -0.215f, 0.31f); dir = new Vector3(0.55f, 0.15f, 1f).normalized; up = new Vector3(-0.2f, 1f, 0f);
+                        // The tension tool in the same fingers, long leg along the pick, short leg out to the left.
+                        at = new Vector3(0.124f, -0.142f, 0.296f); dir = new Vector3(-0.26f, 0.38f, 1f).normalized; up = new Vector3(-1f, 0.3f, 0f);
                         return;
                     case ToolId.Crowbar:
-                        at = new Vector3(0.27f, -0.37f, 0.36f); dir = new Vector3(-0.12f, -1f, 0.42f).normalized; up = new Vector3(-1f, 0f, -0.25f);
+                        // One hand at the balance point, the bar hanging at the side, the claw end up in the corner.
+                        at = new Vector3(0.26f, -0.39f, 0.4f); dir = new Vector3(0.1f, -1f, 0.3f).normalized; up = new Vector3(-1f, 0f, -0.2f);
                         return;
                     case ToolId.Drill:
-                        at = new Vector3(0.25f, -0.31f, 0.43f); dir = new Vector3(-0.12f, -0.12f, 1f).normalized; up = new Vector3(0.1f, 1f, 0.12f);
+                        // 12 kg by the carry handle at the hip: the handle and the top of the motor at the bottom edge.
+                        at = new Vector3(0.26f, -0.2f, 0.46f); dir = new Vector3(-0.25f, -0.05f, 1f).normalized; up = new Vector3(0.05f, 1f, 0.1f);
                         return;
                     default:
-                        at = new Vector3(0.145f, -0.205f, 0.3f); dir = new Vector3(-0.22f, 0.06f, 1f).normalized; up = new Vector3(0.05f, 1f, 0f);
+                        // By the rod behind the head, the cup forward.
+                        at = new Vector3(0.17f, -0.15f, 0.32f); dir = new Vector3(-0.18f, 0.12f, 1f).normalized; up = new Vector3(0.05f, 1f, 0f);
                         return;
                 }
             }
 
             // The working end on the lock: the pick in the keyway raking with the progress, the tension tool in the bottom
             // of the keyway turning a little; the crowbar's chisel in the latch gap, levering round it with the progress.
-            bool Work(int index, Vector3 point, Vector3 n, Vector3 camUp, float progress, float phase, out Vector3 tip, out Vector3 dir, out Vector3 up)
+            bool Work(int index, Vector3 point, Vector3 n, Vector3 frameSide, Vector3 camUp, float progress, float phase, out Vector3 tip, out Vector3 dir, out Vector3 up)
             {
                 Vector3 into = -n;
                 Vector3 across = Vector3.Cross(n, camUp).normalized;   // along the door, to the camera's right
@@ -610,11 +630,16 @@ namespace DryRun.Gear
                         return true;
                     case ToolId.Crowbar:
                     {
-                        // From below and the right, the chisel up into the gap; the bar swings round the chisel as it levers.
-                        dir = (into * 0.6f + up * 0.75f - across * 0.2f).normalized;
-                        dir = Quaternion.AngleAxis(-progress * 20f, camUp) * dir;
+                        // Level at the lock, the chisel in the latch gap, the bar along the face on the frame's side and swung
+                        // 30 degrees off the leaf in plan (Batch08 in-use set #1); levering pulls the handle out from the
+                        // door, round the chisel, a further 20 degrees with the progress. A pane or hatch: the right side.
+                        Vector3 s = Vector3.ProjectOnPlane(frameSide, camUp);
+                        s = s.sqrMagnitude > 1e-4f ? s.normalized : across;
+                        Vector3 flatInto = Vector3.ProjectOnPlane(into, camUp).normalized;
+                        float angle = (30f + progress * 20f) * Mathf.Deg2Rad;
+                        dir = (flatInto * Mathf.Sin(angle) - s * Mathf.Cos(angle)).normalized;
                         tip = point + into * 0.012f;
-                        up = n;
+                        up = camUp;
                         return true;
                     }
                 }

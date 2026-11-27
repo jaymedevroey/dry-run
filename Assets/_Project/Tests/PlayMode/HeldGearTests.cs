@@ -266,9 +266,9 @@ namespace DryRun.Tests
         public IEnumerator Crowbar_Goes_Into_The_Latch_Gap_Levers_With_Progress_And_Comes_Away()
         {
             inventory.SetLoadout(new[] { ToolId.Crowbar });
-            Door door = StandAtBackDoor(0.45f, out _, out Vector3 gap);
+            Door door = StandAtBackDoor(0.45f, out Vector3 keyway, out Vector3 gap);
             yield return bot.Wait(0.5f);
-            bot.LookAt(gap);
+            bot.LookAt(keyway);   // the leaf by the lock: the gap itself is the frame's
             yield return null;
             Assert.AreSame(door, interactor.Current, "Control: aiming at the back door");
 
