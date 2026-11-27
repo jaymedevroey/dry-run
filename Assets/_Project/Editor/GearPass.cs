@@ -60,6 +60,67 @@ namespace DryRun.EditorTools
             report.Add("");
             report.Add("Gear pass (batch 08 tools and gear): placements");
             foreach (Row row in Table) Place(level, row, problems, report);
+            Kit(level, problems, report);
+        }
+
+        // The models the runtime gear presenter (Scripts/Gear) shows while a tool or the bag is in use: one prefab each,
+        // written under Generated/Gear like the art materials, and wired to a GearKit on the level, so the built player
+        // instantiates them without a path. The moving tools (drill, cutter) keep LOD0 only: the LOD meshes are single static
+        // meshes, so at a distance the carriage would jump back to rest and the arm stop.
+        public const string KitFolder = LevelKit.Root + "/Generated/Gear";
+
+        static readonly (string model, bool animated)[] KitModels =
+        {
+            ("SM_Tool_Drill_Mag_A", true), ("SM_Tool_Drill_Bits_A", false), ("SM_Tool_GlassCutter_A", true),
+            ("SM_Gear_Bag_Open", false), ("SM_Gear_Bag_Full", false),
+        };
+
+        static void Kit(Transform level, List<string> problems, List<string> report)
+        {
+            if (!AssetDatabase.IsValidFolder(LevelKit.Root + "/Generated")) AssetDatabase.CreateFolder(LevelKit.Root, "Generated");
+            if (!AssetDatabase.IsValidFolder(KitFolder)) AssetDatabase.CreateFolder(LevelKit.Root + "/Generated", "Gear");
+            var prefabs = new GameObject[KitModels.Length];
+            report.Add("");
+            report.Add("Gear kit (runtime presenter prefabs)");
+            for (int i = 0; i < KitModels.Length; i++)
+            {
+                (string name, bool animated) = KitModels[i];
+                GameObject model = Instantiate(name, null, Vector3.zero, Quaternion.identity, false, problems);
+                if (model == null) continue;
+                if (animated)
+                {
+                    Object.DestroyImmediate(model.GetComponent<LODGroup>());
+                    foreach (string lod in Metrics.Lods(name))
+                    {
+                        Transform child = model.transform.Find(lod);
+                        if (child != null) Object.DestroyImmediate(child.gameObject);
+                    }
+                }
+
+                foreach (Transform t in model.GetComponentsInChildren<Transform>(true))
+                {
+                    t.gameObject.layer = 0;
+                    t.gameObject.isStatic = false;
+                }
+
+                foreach (Collider c in model.GetComponentsInChildren<Collider>(true))
+                    problems.Add($"Gear kit: {name} has a collider {c.name}: the presenter's models must not touch gameplay");
+                string path = $"{KitFolder}/{name}.prefab";
+                prefabs[i] = PrefabUtility.SaveAsPrefabAsset(model, path);
+                Object.DestroyImmediate(model);
+                if (prefabs[i] == null) { problems.Add($"Gear kit: could not save {path}"); continue; }
+                report.Add($"{name}: {path}, {prefabs[i].GetComponentsInChildren<MeshRenderer>(true).Length} renderers{(animated ? ", LOD0 only" : "")}");
+            }
+
+            var holder = new GameObject("Gear Kit");
+            holder.transform.SetParent(level, false);
+            var kit = holder.AddComponent<DryRun.Gear.GearKit>();
+            kit.drill = prefabs[0];
+            kit.bitCase = prefabs[1];
+            kit.cutter = prefabs[2];
+            kit.bagOpen = prefabs[3];
+            kit.bagFull = prefabs[4];
+            if (!kit.Complete) problems.Add("Gear kit: a model is missing; the presenter will show nothing");
         }
 
         static void Place(Transform level, Row row, List<string> problems, List<string> report)

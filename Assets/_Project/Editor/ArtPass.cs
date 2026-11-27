@@ -389,7 +389,8 @@ namespace DryRun.EditorTools
             int latch = 3 - thin - hinge;
             Vector3 centre = c;
             Vector2 size;
-            if (glass) size = Vector2.one * Mathf.Min(s[latch], s[hinge]) * 0.6f;
+            // The cutter's 180 mm hole (batch 08: the head clamped at 90 mm): the decal's ring lies at 0.4 of the quad.
+            if (glass) size = Vector2.one * Mathf.Min(Mathf.Min(s[latch], s[hinge]) * 0.6f, 0.18f / 0.8f);
             else
             {
                 float sign = c[latch] < 0f ? -1f : 1f;
