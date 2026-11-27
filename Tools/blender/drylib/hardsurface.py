@@ -238,7 +238,7 @@ def finish_machined(obj, width_mm=0.5, segments=3, angle=30.0, log=None):
     mod.profile = 0.5
     mod.use_clamp_overlap = True
     mod.loop_slide = True
-    mod.harden_normals = True
+    mod.harden_normals = False
     mod.miter_outer = "MITER_ARC"
     _apply(obj, mod)
     weld(obj)
@@ -258,6 +258,12 @@ def finish_machined(obj, width_mm=0.5, segments=3, angle=30.0, log=None):
     bpy.data.meshes.remove(keep)
     for p in obj.data.polygons:
         p.use_smooth = True
+    # flats stay flat, the rounds carry the blend: face-area weighted normals over the whole high poly
+    wn = obj.modifiers.new("Weighted", "WEIGHTED_NORMAL")
+    wn.mode = "FACE_AREA"
+    wn.weight = 100
+    wn.keep_sharp = False
+    _apply(obj, wn)
     return {"method": "bevel", "width_mm": width_mm, "segments": segments, "faults": after}
 
 

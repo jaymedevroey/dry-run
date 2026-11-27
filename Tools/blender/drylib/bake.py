@@ -271,8 +271,8 @@ def _restore(obj, old):
         s.material = m
 
 
-def run(pairs, out_dir, name, classes, cage_mm=1.0, ray_mm=3.0, ao_mm=4.0, edge_mm=0.6, px=PX, log=print,
-        samples=None):
+def run(pairs, out_dir, name, classes, cage_mm=0.35, ray_mm=2.5, ao_mm=4.0, edge_mm=0.6, px=PX, log=print,
+        samples=None, cages=None, wide_cage_mm=1.5):
     """pairs: list of (low object, high object). classes: ordered list of class names (slot material names on the
     high polys). Bakes every pass into one atlas each; returns dict of numpy maps and the report."""
     scene = bpy.context.scene
@@ -286,7 +286,7 @@ def run(pairs, out_dir, name, classes, cage_mm=1.0, ray_mm=3.0, ao_mm=4.0, edge_
         scene.cycles.device = "GPU"
     except Exception:
         scene.cycles.device = "CPU"
-    samples = samples or {"normal": 16, "ao": 128, "edge": 64, "pos": 4, "id": 4, "hit": 4}
+    samples = samples or {"normal": 16, "normal_wide": 16, "ao": 128, "edge": 64, "pos": 4, "id": 4, "hit": 4}
     lows = [lo for lo, _ in pairs]
     highs = [hi for _, hi in pairs]
     targets = {}
@@ -306,6 +306,7 @@ def run(pairs, out_dir, name, classes, cage_mm=1.0, ray_mm=3.0, ao_mm=4.0, edge_
     for o in scene.objects:
         o.hide_render = not (o in highs or o in lows)
     imgs = {"normal": image(name + "_bake_n", (0.5, 0.5, 1.0, 1), True, True, px),
+            "normal_wide": image(name + "_bake_nw", (0.5, 0.5, 1.0, 1), True, True, px),
             "ao": image(name + "_bake_ao", (1, 1, 1, 1), True, True, px),
             "edge": image(name + "_bake_edge", (0, 0, 0, 1), True, True, px),
             "pos": image(name + "_bake_pos", (0, 0, 0, 1), True, True, px),
@@ -314,8 +315,10 @@ def run(pairs, out_dir, name, classes, cage_mm=1.0, ray_mm=3.0, ao_mm=4.0, edge_
     mats = bake_materials(ao_mm, edge_mm)
     id_mats = [id_material(i, len(classes)) for i in range(len(classes))]
     t0 = time.time()
-    report = {"cage_mm": cage_mm, "ray_mm": ray_mm, "ao_mm": ao_mm, "edge_mm": edge_mm, "px": px, "seconds": {}}
-    for kind in ("normal", "ao", "edge", "pos", "id", "hit"):
+    report = {"cage_mm": cage_mm, "cage_mm_by_part": cages or {}, "ray_mm": ray_mm, "ao_mm": ao_mm, "edge_mm": edge_mm, "px": px, "seconds": {}}
+    kinds = ("normal", "normal_wide", "ao", "edge", "pos", "id", "hit") if wide_cage_mm else \
+        ("normal", "ao", "edge", "pos", "id", "hit")
+    for kind in kinds:
         t = time.time()
         scene.cycles.samples = samples[kind]
         for n in targets.values():
@@ -330,15 +333,19 @@ def run(pairs, out_dir, name, classes, cage_mm=1.0, ray_mm=3.0, ao_mm=4.0, edge_
                     nm = s.material.name if s.material else classes[0]
                     per.append(id_mats[classes.index(nm)] if nm in classes else id_mats[0])
                 swapped[H.name] = _swap(H, per)
-        margin = 0 if kind == "hit" else 8
+        # 3 px: under half the 8 px pack gap, so one part's margin never overwrites a neighbour's island (the
+        # rest of the padding is filled afterwards from the finished maps)
+        margin = 0 if kind == "hit" else 3
         for lo, hi in pairs:
             for q in scene.objects:
                 q.select_set(q == lo or q == hi)
+                q.hide_render = not (q == lo or q == hi)      # the ray scene of one pair holds only that pair
             bpy.context.view_layer.objects.active = lo
-            common = dict(use_selected_to_active=True, cage_extrusion=cage_mm * 0.001,
-                          max_ray_distance=(cage_mm + ray_mm) * 0.001, margin=margin, margin_type="EXTEND",
+            cm = wide_cage_mm if kind == "normal_wide" else (cages or {}).get(lo.name, cage_mm)
+            common = dict(use_selected_to_active=True, cage_extrusion=cm * 0.001,
+                          max_ray_distance=(cm + ray_mm) * 0.001, margin=margin, margin_type="EXTEND",
                           use_clear=False)
-            if kind == "normal":
+            if kind in ("normal", "normal_wide"):
                 bpy.ops.object.bake(type="NORMAL", normal_space="TANGENT", normal_r="POS_X", normal_g="POS_Y",
                                     normal_b="POS_Z", **common)
             else:
@@ -361,6 +368,18 @@ def run(pairs, out_dir, name, classes, cage_mm=1.0, ray_mm=3.0, ao_mm=4.0, edge_
 
 
 # ------------------------------------------------------------------ checks and derived maps
+
+def merge_wide(maps, ids):
+    """Two-cage normal map: the tight cage is right in grooves (a wide cage would start past the opposite wall), the
+    wide cage is right in concave corners (a tight cage starts inside the high poly's fillet and hits its back). Take
+    the tight bake unless it points into the surface and the wide one does not. Returns the count replaced."""
+    if "normal_wide" not in maps:
+        return 0
+    z1 = maps["normal"][..., 2] * 2 - 1
+    z2 = maps["normal_wide"][..., 2] * 2 - 1
+    take = (ids >= 0) & (z1 < 0.02) & (z2 > z1)
+    maps["normal"][take] = maps["normal_wide"][take]
+    return int(take.sum())
 
 def checks(maps, ids, count, normal_png=None):
     """The two bake shares on the used texels (ids >= 0). normal_png: the saved 8-bit normal map (what ships);

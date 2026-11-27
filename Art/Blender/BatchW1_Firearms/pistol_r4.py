@@ -123,7 +123,7 @@ PARTS = {
                     parent="Frame", motion=dict(type="rotate", axis=(1, 0, 0), travel=-24.0,
                                                 note="pull: rotates 24 deg about the trigger pin"),
                     explode=(0, 70, -45), desc="Trigger shoe"),
-    "TriggerSafety": dict(build=[P.trigger_safety], finish="moulded", voxel=0.1, pivot=(0, 7.0, -33.4),
+    "TriggerSafety": dict(build=[P.trigger_safety], finish="moulded", voxel=0.1, pivot=(0, 5.95, -33.5),
                           parent="Trigger", motion=dict(type="rotate", axis=(1, 0, 0), travel=-9.0,
                                                         note="the finger presses the blade 9 deg back into the shoe"),
                           explode=(0, 18, 0), desc="Trigger safety blade"),
@@ -175,7 +175,14 @@ fill_mag_pivots()
 
 def make_part(name, spec, lvl, coll, mats, log):
     objs = []
-    for i, fn in enumerate(spec["build"]):
+    if lvl == HS.LO:
+        # one construction: the pieces of a part are unioned, so the game mesh has no hidden contact faces (a hidden
+        # face inside another piece bakes an inverted normal: its cage starts inside the high poly)
+        c = HS.Construction(f"{name}.{lvl}", lvl)
+        for fn in spec["build"]:
+            fn(c)
+        objs.append(HS.realise(c, coll, mats, name=f"{name}_{lvl}_0", log=log))
+    for i, fn in enumerate(spec["build"] if lvl == HS.HI else []):
         c = HS.Construction(f"{name}.{lvl}.{i}", lvl)
         fn(c)
         objs.append(HS.realise(c, coll, mats, name=f"{name}_{lvl}_{i}", log=log))
@@ -255,6 +262,628 @@ def stage_build(args):
     log(f"build done: low-poly triangles (default build) {lo}")
 
 
+# ------------------------------------------------------------------ stage bake
+
+def wear_rules():
+    import numpy as np
+
+    def sm(e0, e1, x):
+        t = np.clip((x - e0) / (e1 - e0), 0, 1)
+        return t * t * (3 - 2 * t)
+
+    def holster(pos, pn):
+        x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
+        w = np.zeros(len(pos))
+        w = np.where(pn == "Slide", 0.25 + 0.6 * sm(10.0, 95.0, y) * (np.abs(x) > 11.5), w)
+        w = np.where(pn == "Frame", 0.55 * (y > 30.0) + 0.35 * (z < -50.0) * (y > -10.0), w)
+        hood = (z > 8.0) & (y < 29.6)
+        w = np.where((pn == "Barrel") | (pn == "Barrel_Threaded"), 1.0 * hood + 0.7 * (y > 91.0), w)
+        w = np.where(pn == "Magazine", 0.4 * (z < -95.0), w)
+        return w
+
+    def edge_region(pos, pn):
+        y = pos[:, 1]
+        w = np.full(len(pos), 0.6)
+        w = np.where(pn == "Slide", 0.45 + 0.55 * sm(40.0, 100.0, y) + 0.3 * (y < -55.0), w)
+        w = np.where(pn == "Frame", 0.55, w)
+        w = np.where(np.isin(pn, ["Barrel", "Barrel_Threaded", "SlideStop", "SlideLock", "Rounds"]), 1.0, w)
+        w = np.where(pn == "Magazine", 0.9, w)
+        w = np.where(np.isin(pn, ["Trigger", "TriggerSafety", "MagRelease"]), 0.45, w)
+        return w
+
+    def scratch_region(pos, pn):
+        y = pos[:, 1]
+        w = np.zeros(len(pos))
+        w = np.where(pn == "Slide", 1.0, w)
+        w = np.where(pn == "Frame", 0.5 * (y > 30.0), w)
+        w = np.where(pn == "Magazine", 0.7, w)
+        return w
+
+    return {"holster": holster, "edge_region": edge_region, "scratch_region": scratch_region}
+
+
+def bleed(arr, used, n=16):
+    """Fill the texels outside the islands from their neighbours (n passes): padding that mips safely."""
+    import numpy as np
+    a = arr.copy()
+    have = used.copy()
+    for _ in range(n):
+        acc = np.zeros_like(a)
+        cnt = np.zeros(have.shape, dtype=np.float32)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            sh_a = np.roll(np.roll(a, dy, 0), dx, 1)
+            sh_h = np.roll(np.roll(have, dy, 0), dx, 1)
+            acc[sh_h] += sh_a[sh_h]
+            cnt[sh_h] += 1
+        new = (~have) & (cnt > 0)
+        a[new] = acc[new] / cnt[new][:, None] if a.ndim == 3 else acc[new] / cnt[new]
+        have = have | new
+    return a
+
+
+def baked_material(path_of):
+    m = bpy.data.materials.get(SLOT) or bpy.data.materials.new(SLOT)
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    b = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    nt.links.new(b.outputs[0], out.inputs["Surface"])
+
+    def tex(key, noncolor):
+        n = nt.nodes.new("ShaderNodeTexImage")
+        n.image = bpy.data.images.load(path_of(key), check_existing=False)
+        if noncolor:
+            n.image.colorspace_settings.name = "Non-Color"
+        return n
+    bc = tex("BC", False)
+    ao = tex("AO", True)
+    mul = nt.nodes.new("ShaderNodeMix")
+    mul.data_type = "RGBA"
+    mul.blend_type = "MULTIPLY"
+    mul.inputs["Factor"].default_value = 1.0
+    nt.links.new(bc.outputs["Color"], mul.inputs["A"])
+    nt.links.new(ao.outputs["Color"], mul.inputs["B"])
+    nt.links.new(mul.outputs["Result"], b.inputs["Base Color"])
+    ms = tex("MS", True)
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(ms.outputs["Color"], sep.inputs[0])
+    nt.links.new(sep.outputs[0], b.inputs["Metallic"])
+    inv = nt.nodes.new("ShaderNodeMath")
+    inv.operation = "SUBTRACT"
+    inv.inputs[0].default_value = 1.0
+    nt.links.new(ms.outputs["Alpha"], inv.inputs[1])
+    nt.links.new(inv.outputs[0], b.inputs["Roughness"])
+    nm = tex("N", True)
+    nmap = nt.nodes.new("ShaderNodeNormalMap")
+    nt.links.new(nm.outputs["Color"], nmap.inputs["Color"])
+    nt.links.new(nmap.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
+def stage_bake(args):
+    import numpy as np
+    from drylib import bake as BK
+    from drylib import wear as WR
+    log = logger(os.path.join(TMP, "bake.log"))
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(TMP, "r4_build.blend"))
+    names = list(PARTS.keys())
+    lows = [bpy.data.objects[f"{n}_lo"] for n in names]
+    highs = [bpy.data.objects[f"{n}_hi"] for n in names]
+    t0 = time.time()
+    BK.unwrap(lows, angle=50.0, margin_px=8, log=log)
+    rep = {"texture_px": BK.PX, "texel_density": {n: BK.texel_density(o) for n, o in zip(names, lows)}}
+    log("texel density " + json.dumps(rep["texel_density"]))
+    npz = os.path.join(TMP, "bake", "maps.npz")
+    if "--reuse" in args and os.path.exists(npz):
+        maps = dict(np.load(npz))
+        brep = json.load(open(os.path.join(TMP, "bake", "bake_run.json")))
+        log("reused the bake maps of the last run")
+    else:
+        # cage per part: above the largest gap between low and high (a fillet in a concave corner stands
+        # r (1 / sin(a / 2) - 1) proud of the low's sharp corner), below half the narrowest groove (serrations 1.7 mm)
+        cages = {f"{n}_lo": 0.6 for n in names}
+        cages["Slide_lo"] = 0.35
+        maps, brep = BK.run(list(zip(lows, highs)), os.path.join(TMP, "bake"), "r4", P.CLASS_NAMES, cage_mm=0.35,
+                            ray_mm=2.5, ao_mm=4.0, edge_mm=0.6, log=log, cages=cages)
+        np.savez(npz, **maps)
+        json.dump(brep, open(os.path.join(TMP, "bake", "bake_run.json"), "w"))
+    rep["bake"] = brep
+    ids, count = BK.raster(lows)
+    used = ids >= 0
+    rep["atlas_used_pct"] = round(float(used.mean() * 100), 2)
+    rep["normal_texels_from_wide_cage"] = BK.merge_wide(maps, ids)
+    # ---- maps: normal (bled), ao, curvature
+    n_map = bleed(maps["normal"][..., :3], used, 12)
+    nimg = BK.image(TEX_NAME + "_N", (0.5, 0.5, 1, 1), True)
+    BK.set_pixels(nimg, np.dstack([n_map, np.ones(used.shape)]))
+    BK.save(nimg, os.path.join(TEX, TEX_NAME + "_N.png"))
+    n_png = BK.load_png(os.path.join(TEX, TEX_NAME + "_N.png"))
+    chk, inward, unusable = BK.checks(maps, ids, count, normal_png=n_png)
+    rep["checks"] = chk
+    rep["checks"]["limits"] = {"inward_texels_max": 0, "unusable_pct_max": 3.0}
+    rep["checks"]["pass"] = chk["inward_texels"] == 0 and chk["unusable_pct"] <= 3.0
+    rep["checks"]["inward_by_part"] = {n: int((inward & (ids == k)).sum()) for k, n in enumerate(names)
+                                       if (inward & (ids == k)).any()}
+    rep["checks"]["unusable_by_part"] = {n: int((unusable & (ids == k)).sum()) for k, n in enumerate(names)
+                                         if (unusable & (ids == k)).any()}
+    log("by part " + json.dumps([rep["checks"]["inward_by_part"], rep["checks"]["unusable_by_part"]]))
+    pmm = BK.positions_mm(maps)
+    for k, n in enumerate(names):
+        m_ = inward & (ids == k)
+        if m_.sum() > 50:
+            q = pmm[m_]
+            nz = maps["normal"][m_][:, :3] * 2 - 1
+            log(f"  inward {n}: n={int(m_.sum())} pos min {np.round(q.min(0), 1).tolist()} max "
+                f"{np.round(q.max(0), 1).tolist()} median {np.round(np.median(q, 0), 1).tolist()} "
+                f"normal median {np.round(np.median(nz, 0), 2).tolist()}")
+    log("checks " + json.dumps(chk))
+    for k_, m_ in (("inward", inward), ("unusable", unusable)):
+        dbg = np.zeros(used.shape + (4,), dtype=np.float32)
+        dbg[..., 3] = 1
+        dbg[used] = (0.25, 0.25, 0.25, 1)
+        dbg[m_] = (1, 0, 0, 1)
+        im = BK.image("dbg_" + k_, noncolor=True)
+        BK.set_pixels(im, dbg)
+        BK.save(im, os.path.join(TMP, "bake", f"check_{k_}.png"))
+    ao = np.clip(maps["ao"][..., 0], 0, 1)
+    ao_out = bleed(np.where(used, ao, 1.0)[..., None], used, 12)[..., 0]
+    curv = BK.curvature(maps, ids)
+    # ---- material composite on the used texels (and a padding ring)
+    pad = BK.dilate(ids, 10)
+    sel = pad >= 0
+    cls = BK.class_index(maps, len(P.CLASS_NAMES))
+    pos = BK.positions_mm(maps)
+    pnames = names
+    bc_f, met_f, smo_f, stats = WR.compose(cls[sel], pad[sel], pos[sel], ao[sel],
+                                           np.clip(maps["edge"][..., 0], 0, 1)[sel], used[sel], P.CLASSES, pnames,
+                                           wear_rules())
+    rep["materials"] = stats
+    H, W = used.shape
+    bc = np.zeros((H, W, 3))
+    bc[:] = WR.hex_srgb("#35373A")
+    bc[sel] = bc_f
+    met = np.zeros((H, W))
+    met[sel] = met_f
+    smo = np.full((H, W), 0.34)
+    smo[sel] = smo_f
+    bc = bleed(bc, sel, 6)
+    out = {}
+    im = BK.image(TEX_NAME + "_BC", noncolor=False)
+    BK.set_pixels(im, np.dstack([bc, np.ones((H, W))]))      # byte image: pixels are the sRGB values
+    out["BC"] = BK.save(im, os.path.join(TEX, TEX_NAME + "_BC.png"))
+    ms = np.zeros((H, W, 4))
+    ms[..., 0] = met
+    ms[..., 3] = smo
+    im = BK.image(TEX_NAME + "_MS")
+    BK.set_pixels(im, ms)
+    out["MS"] = BK.save(im, os.path.join(TEX, TEX_NAME + "_MS.png"))
+    im = BK.image(TEX_NAME + "_AO")
+    BK.set_pixels(im, np.dstack([ao_out, ao_out, ao_out, np.ones((H, W))]))
+    out["AO"] = BK.save(im, os.path.join(TEX, TEX_NAME + "_AO.png"))
+    im = BK.image(TEX_NAME + "_Curvature")
+    BK.set_pixels(im, np.dstack([curv, curv, curv, np.ones((H, W))]))
+    out["Curvature"] = BK.save(im, os.path.join(TEX, TEX_NAME + "_Curvature.png"))
+    out["N"] = os.path.join(TEX, TEX_NAME + "_N.png")
+    rep["maps"] = {k_: os.path.relpath(v, REPO).replace("\\", "/") for k_, v in out.items()}
+    # ---- baked material on the low poly, LODs
+    mat = baked_material(lambda k_: out[k_])
+    for o in lows:
+        o.data.materials.clear()
+        o.data.materials.append(mat)
+    lodc = bpy.data.collections.new("LOD")
+    bpy.context.scene.collection.children.link(lodc)
+    lods = {}
+    for n, o in zip(names, lows):
+        ls = []
+        for i, r in enumerate((0.5, 0.25)):
+            l = HS.decimate_copy(o, r, f"{n}_LOD{i + 1}", lodc)
+            ls.append(HS.tri_count(l))
+        lods[n] = [HS.tri_count(o)] + ls
+    rep["lod_triangles"] = lods
+    rep["seconds"] = round(time.time() - t0, 1)
+    json.dump(rep, open(os.path.join(TMP, "bake.json"), "w"), indent=1)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(TMP, "r4_baked.blend"), compress=False)
+    log(f"bake done in {rep['seconds']} s; checks pass: {rep['checks']['pass']}")
+
+
+# ------------------------------------------------------------------ assembly, export and views
+
+PUBLISHED = {
+    # figure: (published value mm, source)
+    "length_overall": (185.0, "maker's table (eu.glock.com G19 Gen5 MOS)"),
+    "slide_length": (174.0, "maker's table"),
+    "width_overall": (34.0, "maker's table"),
+    "slide_width": (25.5, "maker's table"),
+    "height_incl_magazine": (128.0, "maker's table"),
+    "sight_radius_polymer": (157.0, "maker's table"),
+    "trigger_distance": (70.0, "maker's table"),
+    "barrel_length": (102.0, "maker's table"),
+    "magazine_capacity": (15, "maker's table"),
+    "grip_angle_deg": (22.0, "American Rifleman, 'All In The Grip' (line of measurement not defined)"),
+    "cartridge_overall": (29.69, "Wikipedia 9x19mm Parabellum (C.I.P.)"),
+    "case_length": (19.15, "Wikipedia 9x19mm Parabellum"),
+    "bullet_diameter": (9.01, "Wikipedia 9x19mm Parabellum"),
+    "case_base_diameter": (9.93, "Wikipedia 9x19mm Parabellum"),
+    "rim_diameter": (9.96, "Wikipedia 9x19mm Parabellum"),
+    "rail_slot_width": (5.23, "Wikipedia Picatinny rail"),
+    "rail_width_over_flanks": (21.2, "MIL-STD-1913 0.835 in, from memory (not in the fetched page)"),
+}
+
+
+def assemble(log):
+    """Weapon assembly from the baked low-poly parts (r4_baked.blend), with LOD children and the named empties."""
+    from drylib.weapon import Weapon
+    A = Weapon("PST", NAME, "Pistol", "Handgun", {k: v[0] for k, v in PUBLISHED.items()})
+    for n, spec in PARTS.items():
+        o = bpy.data.objects[f"{n}_lo"]
+        mot = dict(spec["motion"]) if spec.get("motion") else None
+        p = A.add(n, o, parent=spec["parent"], pivot=mm(*spec["pivot"]), motion=mot, alt=spec.get("alt"),
+                  desc=spec["desc"], explode=mm(*spec["explode"]) if spec.get("explode") else (0, 0, 0))
+        if n == "Barrel":
+            p.replaced_by = "threaded"
+        p.lods = [bpy.data.objects[f"{n}_LOD{i}"] for i in (1, 2)]
+        p.high = bpy.data.objects[f"{n}_hi"]
+    up = Vector((0, P.SU, P.CU_))
+    fwd = Vector((0, P.CU_, -P.SU))
+    A.empty("Mount_Muzzle", mm(0, 102.0, 0), parent="Barrel_Threaded",
+            info="Thread shoulder of the threaded barrel (y 102 mm); 1/2-28 class thread, 12.7 major, 12 mm long ahead")
+    A.empty("Mount_Optic", mm(0, -38.5, 11.7), parent="Slide",
+            info="Floor of the optics cut: 37 x 17.9 mm, 2.3 deep; plate screw holes at y -51 and -26 mm on the centre line")
+    A.empty("Mount_UnderRail", mm(0, sum(P.RAIL_SLOT_Y) / 2, -33.6), parent="Frame", up=(0, 0, -1),
+            info="Rail face at the cross slot centre: flanks 21.2 mm, slot 5.2 mm wide (y 64.0 to 69.2), rail y 36 to "
+                 "98.5 mm; a light's recoil lug seats against the slot's rear face (y 64.0)")
+    A.empty("Mount_Magazine", grip_vec(P.T_FRAME_BOTTOM) * 0.001, parent="Frame", fwd=tuple(fwd), up=tuple(up),
+            info="Well mouth on the grip axis (18 deg); a magazine's origin sits here, its +up along the well")
+    A.empty("Serial_Field", mm(0, 42.25, -33.62), parent="Frame", up=(0, 0, -1),
+            info="Steel serial plate under the dust cover, 9 x 7.5 mm: the game decals a generated serial here")
+    A.empty("Grip_R", grip_vec(40.0, -8.0) * 0.001, parent="Frame", fwd=tuple(fwd), up=tuple(up),
+            info="Firing hand palm centre on the grip axis")
+    A.empty("Grip_L", (Vector((-0.022, 0, 0)) + grip_vec(34.0, 2.0) * 0.001), parent="Frame", fwd=tuple(fwd),
+            up=tuple(up), info="Support hand, left side, over the firing hand's fingers")
+    A.empty("Aim_Eye", mm(0, -64.5 - 400.0, P.SIGHT_TOP), parent=None,
+            info="Eye on the sight line (rear blade tops = front post top, z 20 mm), 400 mm behind the rear sight")
+    coll = bpy.data.collections.get("ASM") or bpy.data.collections.new("ASM")
+    if coll.name not in bpy.context.scene.collection.children:
+        bpy.context.scene.collection.children.link(coll)
+    A.build(coll)
+    for p in A.parts.values():
+        for l in p.lods:
+            l.parent = p.obj
+            l.matrix_parent_inverse = Matrix.Identity(4)
+            l.location = (0, 0, 0)
+            l.hide_render = True
+    return A
+
+
+OPEN = {"Slide": 38.0 / 41.0, "SlideStop": 1.0, "Barrel": 1.0, "Barrel_Threaded": 1.0, "RecoilSpring": 1.0}
+
+
+def ray_hit(objs, origin_mm, d):
+    best = None
+    for o in objs:
+        inv = o.matrix_world.inverted()
+        ok, loc, nr, fi = o.ray_cast(inv @ (Vector(origin_mm) * 0.001), inv.to_3x3() @ Vector(d))
+        if ok:
+            w = o.matrix_world @ loc
+            dist = (w - Vector(origin_mm) * 0.001).length
+            if best is None or dist < best[0]:
+                best = (dist, w * 1000)
+    return best[1] if best else None
+
+
+def measure(A):
+    A.pose()
+    A.configure(())
+    mn, mx = A.bounds()
+    sl = A.parts["Slide"].obj
+    vs = [sl.matrix_world @ v.co for v in sl.data.vertices]
+    body = [v for v in vs if v.z < 0.0139]
+    bar = A.parts["Barrel"].obj
+    bv = [bar.matrix_world @ v.co for v in bar.data.vertices]
+    F = A.parts["Frame"].obj
+    T = [A.parts["Trigger"].obj, A.parts["TriggerSafety"].obj]
+    back40 = ray_hit([F], (0, -200, -40), (0, 1, 0))
+    trig = ray_hit(T, (0, 30, -40), (0, -1, 0))
+    f1, f2 = ray_hit([F], (0, 60, -64), (0, -1, 0)), ray_hit([F], (0, 60, -92), (0, -1, 0))
+    b1, b2 = ray_hit([F], (0, -200, -50), (0, 1, 0)), ray_hit([F], (0, -200, -90), (0, 1, 0))
+    built = {
+        "length_overall": (mx.y - mn.y) * 1000, "height_incl_magazine": (mx.z - mn.z) * 1000,
+        "width_overall": (mx.x - mn.x) * 1000,
+        "slide_length": (max(v.y for v in vs) - min(v.y for v in vs)) * 1000,
+        "slide_width": (max(v.x for v in body) - min(v.x for v in body)) * 1000,
+        "barrel_length": max(v.y for v in bv) * 1000,
+        "sight_radius_polymer": sum(P.FRONT_SIGHT_Y) / 2 - sum(P.REAR_SIGHT_Y) / 2,
+        "trigger_distance": (trig.y - back40.y) if (trig and back40) else None,
+        "magazine_capacity": 15,
+        "grip_angle_deg": math.degrees(math.atan2(f1.y - f2.y, f1.z - f2.z)) if (f1 and f2) else None,
+        "cartridge_overall": 29.69, "case_length": 19.15, "bullet_diameter": 9.01, "case_base_diameter": 9.93,
+        "rim_diameter": 9.96, "rail_slot_width": P.RAIL_SLOT_Y[1] - P.RAIL_SLOT_Y[0],
+        "rail_width_over_flanks": 21.2,
+    }
+    how = {"length_overall": "bounds, default build at rest", "height_incl_magazine": "bounds (sight tops to floor plate)",
+           "width_overall": "bounds (slide stop wings)", "slide_length": "slide mesh", "slide_width": "slide mesh below "
+           "the sights", "barrel_length": "breech face (y 0) to the muzzle face", "sight_radius_polymer": "centre of "
+           "the rear notch to the centre of the front post (construction)", "trigger_distance": "ray at z -40 mm: "
+           "backstrap to the trigger face", "grip_angle_deg": "front strap rays at z -64 and -92 mm, from the bore "
+           "perpendicular", "backstrap_angle_deg": "backstrap rays at z -50 and -90 mm"}
+    out = {}
+    for k, (pub, src) in PUBLISHED.items():
+        b = built.get(k)
+        out[k] = {"published": pub, "source": src, "built": round(b, 2) if b is not None else None,
+                  "deviation_pct": round((b - pub) / pub * 100, 2) if b is not None else None,
+                  "measured_by": how.get(k, "construction value")}
+    out["_trigger_points"] = {"back_y": round(back40.y, 2) if back40 else None,
+                               "trigger_y": round(trig.y, 2) if trig else None, "z": -40.0}
+    out["_bounds_mm"] = {"min": [round(v * 1000, 2) for v in mn], "max": [round(v * 1000, 2) for v in mx]}
+    out["backstrap_angle_deg"] = {"built": round(math.degrees(math.atan2(b1.y - b2.y, b1.z - b2.z)), 2)
+                                  if (b1 and b2) else None, "measured_by": how["backstrap_angle_deg"]}
+    out["_not_published_built_from_construction"] = {
+        "slide_height_mm": P.SLIDE_TOP - P.SLIDE_BOT, "ejection_port_length_mm": P.PORT_Y[1] - P.PORT_Y[0],
+        "barrel_od_mm": [12.6, 13.5], "bore_mm": 9.0, "chamber_mm": [9.94, 19.15],
+        "magazine_section_mm": [P.MAG_HW * 2, P.MAG_HD * 2], "grip_width_mm": [28.6, 29.8],
+        "rear_notch_mm": 4.0, "front_post_width_mm": 3.3, "front_dot_mm": 1.6, "serration_pitch_mm": 3.2,
+        "grip_texture": "square pyramids 1.05 mm pitch, 0.22 mm high (displacement)",
+        "edge_breaks_mm": {n: s.get("edge") for n, s in PARTS.items() if s["finish"] == "machined"},
+        "moulded_radius": {n: s.get("voxel", 0.2) for n, s in PARTS.items() if s["finish"] == "moulded"}}
+    return out
+
+
+def stage_export(args):
+    log = logger(os.path.join(TMP, "export.log"))
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(TMP, "r4_baked.blend"))
+    A = assemble(log)
+    for c in ("HI",):
+        for o in bpy.data.collections[c].objects:
+            o.hide_render = True
+    path = A.export_fbx(EXPORT)
+    for p in A.parts.values():
+        for l in p.lods:
+            l.hide_render = True
+    rep = {"fbx": os.path.relpath(path, REPO).replace("\\", "/"), "bytes": os.path.getsize(path),
+           "dimensions": measure(A)}
+    json.dump(rep, open(os.path.join(TMP, "export.json"), "w"), indent=1)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(TMP, "r4_asm.blend"), compress=False)
+    log("export done " + json.dumps(rep))
+
+
+EYE_DIST_M = 0.40          # design leaves it open (GDD 15.13): 400 mm behind the rear sight
+FOV_GAME = 75.0            # vertical, PlayerFactory.cs camera.fieldOfView
+FOV_DETAIL = 20.0          # round 1 review point 3: same eye, 20 degree vertical field
+HIP = (0.085, 0.02, -0.080, 4.0, 3.0, -6.0)
+
+
+def stage_views(args):
+    """The round 4 review set. Every image: PNG plus JPG (render.render); the camera of every orthographic view goes
+    to views.json so annotate_r4.py can draw the published dimensions at the right scale."""
+    from drylib import render as R
+    from drylib import review as RV
+    from drylib import rig_review as RR
+    from drylib import fpview as FV
+    log = logger(os.path.join(REVIEW, "build.log"))
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(TMP, "r4_asm.blend"))
+    scene = bpy.context.scene
+    only = args[0].split(",") if args and not args[0].startswith("-") else None
+    from drylib.weapon import Weapon
+    A = assemble_from_blend()
+    mats = {m.name: m for m in bpy.data.materials}
+    R.setup_cycles(scene, samples=96)
+    R.world(scene, "#9C9FA4", 0.9)
+    for o in bpy.data.collections["HI"].objects:
+        o.hide_render = True
+    cove_coll, cove, _lights = RV.studio(scene, mats)
+    for l in _lights:
+        l.hide_render = True
+    L = RR.lights_for(scene, cove_coll)
+    views = {}
+    out = lambda n: os.path.join(REVIEW, f"{NAME}_{n}.png")
+
+    def want(n):
+        return only is None or n in only
+
+    def cam_info():
+        c = scene.camera
+        return {"loc_mm": [round(v * 1000, 3) for v in c.location], "ortho_m": c.data.ortho_scale
+                if c.data.type == "ORTHO" else None, "fov_deg": round(math.degrees(c.data.angle_y), 2),
+                "rot": [round(v, 5) for v in c.rotation_euler], "res": [scene.render.resolution_x,
+                                                                     scene.render.resolution_y]}
+    A.pose()
+    A.configure(())
+    for side in ("right", "left"):
+        if want(side):
+            v = RR.elevation(scene, A, side, out(side), log, mats, cove, L,
+                             label=f"{NAME}  ({'right' if side == 'right' else 'left'} side)  round 4")
+            v["camera"] = cam_info()
+            views[side] = v
+    mn, mx = A.bounds()
+    ctr = (mn + mx) / 2
+    for name, loc, up in (("top", (ctr.x, ctr.y, 1.0), None), ("rear", (ctr.x, -1.0, ctr.z), None),
+                          ("front", (ctr.x, 1.0, ctr.z), None)):
+        if want(name):
+            ortho = 0.15 if name != "top" else 0.12
+            cam = R.camera(scene, "Cam", loc, ctr, ortho=ortho)
+            if name == "top":
+                cam.rotation_euler = (0, 0, 0)
+            d = Vector(loc) - ctr
+            d.z = 0
+            dd = d.normalized() if d.length > 1e-6 else Vector((1, 0, 0))
+            RR.place_cove(cove, ctr, dd, mn.z - 0.5, back=1.2)
+            RR.place_lights(L, ctr, dd if name != "top" else Vector((1, 0, 0)))
+            st = R.render(scene, out(name), log)
+            views[name] = {"file": os.path.basename(out(name)), "stats": st, "camera": cam_info()}
+    if want("34"):
+        views["34"] = RR.three_quarter(scene, A, out("34"), log, cove, L, yaw=35.0, elev=18.0)
+    if want("34_back"):
+        views["34_back"] = RR.three_quarter(scene, A, out("34_back"), log, cove, L, yaw=212.0, elev=22.0)
+    # first person, from Aim_Eye
+    eye = Vector((0.0, -0.6, 0.0))
+    aim = next(e for e in A.empties if e["name"] == "Aim_Eye")["loc"]
+    hide = [cove] + list(L.values())
+    fpx = {"eye_behind_rear_sight_m": EYE_DIST_M}
+    if want("fp_hip"):
+        views["fp_hip"] = FV.first_person(scene, A, out("fp_hip"), log, eye, aim, FOV_GAME, hide=hide, hip=HIP,
+                                          materials=mats, extra=fpx)
+    if want("fp_aim"):
+        views["fp_aim"] = FV.first_person(scene, A, out("fp_aim"), log, eye, aim, FOV_GAME, hide=hide,
+                                          materials=mats, extra=fpx)
+    if want("fp_aim_detail"):
+        views["fp_aim_detail"] = FV.first_person(scene, A, out("fp_aim_detail"), log, eye, aim, FOV_DETAIL, hide=hide,
+                                                 materials=mats, extra=fpx)
+    # action open
+    A.pose(OPEN)
+    if want("action_open"):
+        views["action_open"] = RR.detail(scene, A, out("action_open"), log, cove, L, target=(0.004, 0.0, -0.002),
+                                         view=(1.0, -0.12, 0.42), width=0.16, fov=24.0)
+    if want("action_open_front"):
+        views["action_open_front"] = RR.detail(scene, A, out("action_open_front"), log, cove, L,
+                                               target=(0.0, 0.07, -0.004), view=(0.32, 1.0, 0.22), width=0.075,
+                                               fov=24.0)
+    if want("action_open_port"):
+        views["action_open_port"] = RR.detail(scene, A, out("action_open_port"), log, cove, L,
+                                              target=(0.006, -0.018, 0.0), view=(0.85, -0.25, 0.6), width=0.07,
+                                              fov=24.0)
+    A.pose()
+    if want("magazine_out"):
+        A.pose({"Magazine": 1.0, "MagRelease": 1.0})
+        views["magazine_out"] = RR.three_quarter(scene, A, out("magazine_out"), log, cove, L, yaw=35.0, elev=14.0)
+        A.pose()
+    if want("magazine_top"):
+        A.pose({"Magazine": 1.0})
+        mg = A.parts["Magazine"].obj.matrix_world.translation
+        views["magazine_top"] = RR.detail(scene, A, out("magazine_top"), log, cove, L,
+                                          target=tuple(Vector((0.001, -0.06, -0.12))), view=(0.5, 0.35, 1.0),
+                                          width=0.07, fov=24.0)
+        A.pose()
+    if want("muzzle"):
+        views["muzzle"] = RR.detail(scene, A, out("muzzle"), log, cove, L, target=(0.0, 0.1, -0.004),
+                                    view=(0.28, 1.0, 0.16), width=0.06, fov=24.0)
+    if want("threaded"):
+        A.configure(("threaded",))
+        views["threaded"] = RR.detail(scene, A, out("threaded"), log, cove, L, target=(0.0, 0.104, -0.004),
+                                      view=(0.6, 1.0, 0.3), width=0.07, fov=24.0)
+        A.configure(())
+    if want("exploded"):
+        names = {n: n for n in PARTS}
+        views["exploded"] = RR.exploded(scene, A, out("exploded"), log, mats, cove, L, names)
+    if want("silhouette"):
+        views["silhouette"] = RR.silhouette(scene, A, out("silhouette"), log, cove, L, mats)
+    objs = [p.obj for p in A.parts.values()]
+    if want("wireframe"):
+        old = FV.override_material(objs, FV.wire_material())
+        views["wireframe"] = RR.elevation(scene, A, "right", out("wireframe"), log, mats, cove, L,
+                                          label="low poly (LOD0)")
+        views["wireframe_34"] = RR.three_quarter(scene, A, out("wireframe_34"), log, cove, L, yaw=35.0, elev=18.0)
+        FV.restore_material(objs, old)
+    if want("clay_high"):
+        # high poly in clay and the textured low poly from one camera (annotate_r4.py puts them side by side)
+        highs = [p.high for p in A.parts.values() if p.alt is None]
+        for o in objs:
+            o.visible_camera = o.visible_shadow = False      # kept for the framing (bounds), not seen
+        for h in highs:
+            h.hide_render = False
+        old = FV.override_material(highs, FV.clay_material())
+        views["clay_high"] = RR.three_quarter(scene, A, out("clay_high"), log, cove, L, yaw=35.0, elev=18.0)
+        FV.restore_material(highs, old)
+        for h in highs:
+            h.hide_render = True
+        for o in objs:
+            o.visible_camera = o.visible_shadow = True
+        A.configure(())
+        views["textured_low"] = RR.three_quarter(scene, A, out("textured_low"), log, cove, L, yaw=35.0, elev=18.0)
+    prev = {}
+    vp = os.path.join(REVIEW, "views.json")
+    if os.path.exists(vp):
+        prev = json.load(open(vp))
+    prev.update(views)
+    json.dump(prev, open(vp, "w"), indent=1, default=str)
+    log("views done: " + ", ".join(views))
+
+
+def assemble_from_blend():
+    """Rebuild the Weapon bookkeeping over the objects saved in r4_asm.blend (already parented)."""
+    from drylib.weapon import Weapon, WPart
+    A = Weapon("PST", NAME, "Pistol", "Handgun", {})
+    A.root = bpy.data.objects["PST.root"]
+    for n, spec in PARTS.items():
+        o = bpy.data.objects[f"{n}_lo"]
+        mot = dict(spec["motion"]) if spec.get("motion") else None
+        p = A.add(n, o, parent=spec["parent"], pivot=mm(*spec["pivot"]), motion=mot, alt=spec.get("alt"),
+                  desc=spec["desc"], explode=mm(*spec["explode"]) if spec.get("explode") else (0, 0, 0))
+        if n == "Barrel":
+            p.replaced_by = "threaded"
+        p.rest = o.location.copy()
+        p.lods = [bpy.data.objects[f"{n}_LOD{i}"] for i in (1, 2)]
+        p.high = bpy.data.objects[f"{n}_hi"]
+        p.tris = HS.tri_count(o)
+    for o in bpy.data.objects:
+        if o.name.startswith("PST.") and o.type == "EMPTY" and o.name != "PST.root":
+            A.empties.append(dict(name=o.name[4:], loc=o.matrix_world.translation.copy(), parent=None,
+                                  fwd=Vector((0, 1, 0)), up=Vector((0, 0, 1)), info="", obj=o))
+    return A
+
+
+def stage_metrics(args):
+    """metrics.json of round 4 from the stage reports and the assembled model."""
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(TMP, "r4_asm.blend"))
+    A = assemble_from_blend()
+    J = lambda n: json.load(open(os.path.join(TMP, n)))
+    build, bake, exp = J("build.json"), J("bake.json"), J("export.json")
+    views = json.load(open(os.path.join(REVIEW, "views.json"))) if os.path.exists(os.path.join(REVIEW, "views.json")) else {}
+    dims = exp["dimensions"]
+    tris = {f"LOD{l}": A.triangles(lod=l) for l in (0, 1, 2)}
+    tris_thr = {f"LOD{l}": A.triangles(alts=("threaded",), lod=l) for l in (0, 1, 2)}
+    parts = {}
+    for n, p in A.parts.items():
+        spec = PARTS[n]
+        parts[n] = {"description": spec["desc"], "parent": spec["parent"], "option": spec.get("alt"),
+                    "pivot_mm": [round(v, 2) for v in spec["pivot"]], "motion": spec.get("motion"),
+                    "triangles_lod": bake["lod_triangles"][n],
+                    "high_poly": {k: v for k, v in build[n]["hi"].items() if k != "faults"},
+                    "low_poly_faults": HS.faults(p.obj), "high_poly_faults": build[n]["hi"]["faults"],
+                    "texel_density": bake["texel_density"][n]}
+    mounts = {}
+    for e in A.empties:
+        o = e["obj"]
+        w = o.matrix_world
+        mounts[e["name"]] = {"parent": o.parent.name if o.parent else None,
+                             "position_mm": [round(v * 1000, 2) for v in w.translation],
+                             "forward": [round(v, 4) for v in (w.to_3x3() @ Vector((0, 1, 0)))],
+                             "up": [round(v, 4) for v in (w.to_3x3() @ Vector((0, 0, 1)))]}
+    info = {"Mount_Muzzle": "threaded barrel shoulder at y 102; 1/2-28 class thread 12.7 major, 12 mm long; the "
+                            "standard barrel has no muzzle mount (GDD 15.5)",
+            "Mount_Optic": "optics cut floor 37.0 x 17.9 mm, 2.3 deep, screw holes on the centre line at y -51 and "
+                           "-26 mm (plate removed for a red dot, W2)",
+            "Mount_UnderRail": "rail face, flanks 21.2 mm, one cross slot 5.2 x 3.0 mm at y 64.0 to 69.2 mm, rail "
+                               "from y 36 to 98.5",
+            "Mount_Magazine": "well mouth on the 18 deg grip axis", "Serial_Field": "serial plate 9 x 7.5 mm",
+            "Grip_R": "firing palm", "Grip_L": "support palm (left)",
+            "Aim_Eye": "sight line z 20 mm, 400 mm behind the rear sight"}
+    for k, v in info.items():
+        if k in mounts:
+            mounts[k]["seat"] = info[k]
+    m = {"batch": "BatchW1_Firearms", "round": 4, "model": NAME, "units": "mm unless named",
+         "class": "compact striker-fired polymer-framed 9 x 19 service pistol with an optics cut (Glock 19 Gen5 "
+                  "MOS class); generic markings only",
+         "method": "Art/Blender/BatchW1_Firearms/METHOD.md", "fbx": exp["fbx"],
+         "dimensions": dims, "bounds_mm": dims.get("_bounds_mm"),
+         "triangles": {"budget_lod0": 8000, "default_build": tris, "threaded_barrel_build": tris_thr,
+                       "lod_rule": "ART_BIBLE 7: LOD1 50 %, LOD2 25 %"},
+         "textures": {"size_px": bake["texture_px"], "maps": bake["maps"], "material_slot": SLOT,
+                      "texel_density_px_per_m": bake["texel_density"]["Slide"]["px_per_m"],
+                      "atlas_used_pct": bake["atlas_used_pct"],
+                      "normal_texels_from_wide_cage": bake.get("normal_texels_from_wide_cage")},
+         "bake": bake["bake"], "bake_checks": bake["checks"], "materials": bake["materials"],
+         "classes": P.CLASSES, "parts": parts, "mounts": mounts,
+         "first_person": {"eye_distance_m": EYE_DIST_M, "fov_vertical_deg": FOV_GAME,
+                          "detail_fov_vertical_deg": FOV_DETAIL, "hip_offset": HIP,
+                          "why": "GDD 15.13 leaves eye distance and viewmodel field open: 0.40 m and the game "
+                                 "camera's 75 deg (PlayerFactory.cs)"},
+         "open_state": OPEN, "views": views}
+    json.dump(m, open(os.path.join(REVIEW, "metrics.json"), "w"), indent=1, default=str)
+    print("metrics written")
+
+
 def stage_preview(args):
     """Working views of the build (not review output): clay renders of the high and the low poly at rest."""
     from drylib import render as R
@@ -302,7 +931,8 @@ def stage_preview(args):
                 bpy.data.objects[n_].location = loc
 
 
-STAGES = {"build": stage_build, "preview": stage_preview}
+STAGES = {"build": stage_build, "preview": stage_preview, "bake": stage_bake, "export": stage_export,
+          "views": stage_views, "metrics": stage_metrics}
 
 
 if __name__ == "__main__":

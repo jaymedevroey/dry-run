@@ -3,6 +3,7 @@
 A Weapon is a rig.Assembly whose parts are finished objects (low poly, baked) instead of rig.Part solids: the review
 views of rig_review (elevation, three_quarter, detail, exploded, silhouette) work on it unchanged. Additions:
     motion type "scale"   a spring compressing along its axis: travel is the end scale factor (0.55 = 55 %)
+    motion "pre"          a translation (m) applied with the motion, as a barrel moves back before it tilts
     lods                  each part carries <Part>_LOD1 and <Part>_LOD2 children (ART_BIBLE 7 ratios); the
                           export writes them (the Unity package builds the LOD groups by code, round 3 ruling)
 """
@@ -85,6 +86,8 @@ class Weapon(Assembly):
                     s = [1.0, 1.0, 1.0]
                     s[max(range(3), key=lambda i: abs(ax[i]))] = k
                     p.obj.scale = s
+                if "pre" in p.motion:            # a translation made before the main motion (a barrel's unlock)
+                    p.obj.location = p.obj.location + Vector(p.motion["pre"]) * f
             if explode:
                 p.obj.location = p.obj.location + p.explode * explode
         bpy.context.view_layer.update()

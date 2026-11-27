@@ -69,8 +69,10 @@ def g3(x, t, b):
 
 
 def grip_section(c, t, hw, nb, nf, rb, rf, n):
-    pts = rrect(-hw, nb, hw, nf, (rb, rb, rf, rf), 6)
-    pts = resample_closed(pts, n)
+    """Rounded-rectangle section with its points ON the corner arcs (n // 4 per corner): a low-poly section built
+    this way never cuts a corner by more than r (1 - cos(half step)), so the bake cage still encloses the high poly.
+    (An arc-length resample cut the 3 mm corners of the magazine by 1.4 mm and baked inverted normals there.)"""
+    pts = rrect(-hw, nb, hw, nf, (rb, rb, rf, rf), max(2, n // 4 - 1))
     return [g3(a, t, b) for a, b in pts]
 
 
@@ -107,8 +109,11 @@ def slide(c):
         for y in (-51.0, -26.0):
             k.rod((0, y, 7.0), (0, y, 12.0), 1.3, SS, segs=16)
     # rear sight dovetail slot, cover-plate recess in the rear face, extractor recess, slide-stop notch (left)
-    k.box((-14.0, REAR_SIGHT_Y[0] - 0.05, 12.4), (14.0, REAR_SIGHT_Y[1] + 0.05, 14.6), SS)
-    k.prism(rrect(-6.9, -13.8, 6.9, 6.4, (1.0, 1.0, 3.0, 3.0), 4), SLIDE_Y0 - 1.0, SLIDE_Y0 + 0.6, SS, plane="xz")
+    if c.hi:
+        # seats of the separate pieces: in the low poly the pieces are unioned instead (no hidden contact faces)
+        k.box((-14.0, REAR_SIGHT_Y[0] - 0.05, 12.4), (14.0, REAR_SIGHT_Y[1] + 0.05, 14.6), SS)
+        k.prism(rrect(-6.9, -13.8, 6.9, 6.4, (1.0, 1.0, 3.0, 3.0), 4), SLIDE_Y0 - 1.0, SLIDE_Y0 + 0.6, SS,
+                plane="xz")
     k.box((11.9, -15.0, -2.6), (13.6, 2.5, 3.4), SS)
     k.box((-13.6, 26.5, -16.5), (-11.4, 33.0, -13.8), SS)
     if c.hi:
@@ -167,7 +172,7 @@ def barrel(c, threaded=False):
     S = c.S
     S.box((-8.45, 0.0, -6.0), (8.45, 29.3, 9.55), SBR)                     # hood
     S.rod((0, 0.0, 0), (0, 29.3, 0), 6.9, SBR, segs=c.n(48, 16))           # chamber body
-    S.prism([(5.0, -6.0), (25.0, -6.0), (25.0, -11.0), (21.0, -14.8), (9.0, -14.8), (5.0, -10.5)], -4.8, 4.8, SBR)
+    S.prism([(6.0, -6.0), (25.0, -6.0), (25.0, -11.0), (21.0, -14.8), (9.0, -14.8), (6.0, -10.5)], -4.8, 4.8, SBR)
     front = 102.0
     prof = [(0, 29.0), (6.3, 29.0), (6.3, 90.5), (6.75, 92.0), (6.75, front - 0.4), (6.35, front), (0, front)]
     if threaded:
@@ -186,7 +191,7 @@ def barrel(c, threaded=False):
             segs=c.n(48, 14))                                                 # chamber 9.93 x 19.15
     k.lathe([(0, tip - 1.4), (4.5, tip - 1.4), (5.7, tip + 0.05), (0, tip + 0.05)], (0, 0, 0), (0, 1, 0), SX,
             segs=c.n(48, 14))                                                 # recessed crown
-    k.prism([(-1.0, -7.5), (6.5, -7.5), (1.6, -2.6), (-1.0, -2.6)], -3.4, 3.4, SX)   # feed ramp
+    k.prism([(-1.0, -6.4), (5.0, -6.4), (1.6, -2.6), (-1.0, -2.6)], -3.4, 3.4, SX)   # feed ramp (clear of the lug)
     k.prism([(8.5, -15.5), (14.5, -11.0), (17.0, -11.0), (17.0, -15.5)], -6.0, 6.0, SBR)   # cam cut in the lug
     if c.hi:
         for i in range(6):                                                    # six lands and grooves
@@ -208,14 +213,10 @@ def recoil_spring(c):
     if c.hi:
         helix(c.S, (0, 24.8, -10.9), (0, 1, 0), 4.05, 3.1, L - 0.4, 0.9, 1.3, SP, segs=20)
         c.S.lathe([(3.0, 96.5), (4.7, 96.5), (4.7, 99.5), (3.0, 99.5)], (0, 0, -10.9), (0, 1, 0), SM, segs=24)
+        # bake core: the guide rod seen between the coils (rays through a gap land on it, not on the coil's back)
+        c.S.rod((0, 24.8, -10.9), (0, 99.0, -10.9), 2.4, SM, segs=24)
     else:
-        prof = [(0, 24.6)]
-        n = 12
-        for i in range(n + 1):
-            y = 24.6 + (L - 3.0) * i / n
-            prof += [(4.7 if i % 2 == 0 else 4.1, y)]
-        prof += [(4.7, 99.5), (0, 99.5)]
-        c.S.lathe(prof, (0, 0, -10.9), (0, 1, 0), SP, segs=8)
+        c.S.lathe([(0, 24.6), (4.75, 24.6), (4.75, 99.5), (0, 99.5)], (0, 0, -10.9), (0, 1, 0), SP, segs=12)
 
 
 # =================================================================================================== frame
@@ -232,7 +233,7 @@ UPPER = [(36.0, -15.5), (-75.5, -15.5), (-79.8, -16.6), (-81.95, -18.7), (-82.0,
          (-78.0, -24.9), (-73.8, -27.0), (-69.6, -28.9), (-66.2, -30.6), (-64.6, -33.0), (-64.3, -36.5),
          (-63.9, -41.0), (-55.0, -48.0), (-25.0, -50.0), (-19.6, -44.0), (-17.8, -40.5), (-15.2, -37.0),
          (-11.8, -34.4), (-8.0, -33.6), (36.0, -33.6)]
-GUARD = [(-22.0, -33.0), (-20.8, -45.0), (-19.6, -50.2), (-15.4, -55.4), (-8.0, -58.6), (0.0, -59.0), (33.6, -59.0),
+GUARD = [(-22.0, -33.0), (-19.8, -45.0), (-21.0, -49.6), (-18.0, -54.6), (-12.0, -57.8), (-6.0, -59.0), (33.6, -59.0),
          (36.2, -58.0), (37.0, -55.6), (37.0, -33.0), (32.4, -33.0), (32.4, -53.0), (31.4, -54.4), (0.0, -54.4),
          (-6.6, -53.6), (-11.4, -50.8), (-14.2, -46.4), (-15.2, -42.0), (-14.6, -38.0), (-11.8, -34.6), (-8.0, -33.0)]
 RAIL = [(-FRAME_HW, -15.5), (FRAME_HW, -15.5), (FRAME_HW, -27.0), (12.0, -27.6), (10.0, -27.6), (10.0, -29.4),
@@ -256,8 +257,8 @@ def frame(c):
     S.prism(RAIL, RAIL_Y[0], RAIL_Y[1], PF, plane="xz")
     S.prism(GUARD, -4.9, 4.9, PF)
     ts = c.n([5.5, 6.5, 8.0, 10.0, 14.0, 20.0, 28.0, 36.0, 44.0, 52.0, 58.0, 62.0, 66.0, 70.0, 74.0],
-             [5.5, 8.0, 20.0, 40.0, 58.0, 66.0, 74.0])
-    n = c.n(64, 22)
+             [5.5, 7.0, 10.0, 30.0, 50.0, 58.0, 66.0, 74.0])
+    n = c.n(64, 32)
     loft(S, [grip_section(c, t, grip_width(t), N_BACK, N_FRONT, 10.0, 8.0, n) for t in ts], PF)
     k = c.cut()
     # magazine well with the flared mouth
@@ -265,8 +266,8 @@ def frame(c):
              mag_section(c, 112.0, 0.45)], PF)
     k.rod((-20.0,) + G(3.5, N_FRONT + 2.5), (20.0,) + G(3.5, N_FRONT + 2.5), 6.0, PF, segs=c.n(40, 12))
     # tang taper in plan
-    k.prism([(12.8, -72.0), (12.8, -83.0), (7.6, -83.0)], -40.0, -14.0, PF, plane="xy")
-    k.prism([(-12.8, -72.0), (-7.6, -83.0), (-12.8, -83.0)], -40.0, -14.0, PF, plane="xy")
+    k.prism([(12.8, -74.0), (12.8, -83.0), (10.0, -83.0)], -40.0, -14.0, PF, plane="xy")
+    k.prism([(-12.8, -74.0), (-10.0, -83.0), (-12.8, -83.0)], -40.0, -14.0, PF, plane="xy")
     # dust cover front corners and lower front edge
     k.prism([(12.8, 95.6), (12.8, 98.8), (9.4, 98.8)], -40.0, -14.0, PF, plane="xy")
     k.prism([(-12.8, 95.6), (-9.4, 98.8), (-12.8, 98.8)], -40.0, -14.0, PF, plane="xy")
@@ -359,9 +360,8 @@ def frame_displace(p, nrm):
 # =================================================================================================== controls
 
 def trigger(c):
-    path = [(8.4, -24.5), (8.0, -28.0), (7.2, -33.0), (6.2, -37.5), (4.6, -42.0), (2.4, -46.0), (-0.4, -49.0)]
+    path = [(5.4, -24.5), (5.6, -30.0), (5.4, -35.0), (4.6, -40.0), (3.0, -44.5), (1.2, -47.5)]
     if c.hi:
-        from drylib.rig import smooth2d
         path = [path[0]] + [p for p in _fair(path, 3)][1:-1] + [path[-1]]
     c.S.sweep(path, 6.4, 3.6, PF, plane="yz")
     c.S.box((-3.0, 5.0, -29.5), (3.0, 12.4, -23.0), PF)
@@ -383,7 +383,7 @@ def _fair(path, n):
 
 
 def trigger_safety(c):
-    path = [(7.0, -33.4), (7.5, -36.0), (7.3, -39.5), (6.4, -43.0), (5.0, -46.2)]
+    path = [(5.95, -33.5), (5.6, -37.5), (4.9, -41.0), (3.6, -44.5), (2.2, -46.8)]
     c.S.sweep(path, 1.3, 3.8, PF, plane="yz")
 
 
@@ -461,7 +461,7 @@ def magazine(c):
 
 
 def follower(c):
-    n = c.n(32, 12)
+    n = c.n(32, 16)
     t0 = 21.0
     rings = [grip_section(c, t0, MAG_HW - 1.2, -MAG_HD + 1.2, MAG_HD - 1.2, 1.8, 4.2, n),
              grip_section(c, t0 + 6.5, MAG_HW - 1.2, -MAG_HD + 1.2, MAG_HD - 1.2, 1.8, 4.2, n)]
@@ -470,7 +470,7 @@ def follower(c):
 
 def cartridge(c, x, y0, z):
     """9 x 19: rim 9.96, base 9.93, neck 9.65, case 19.15, bullet 9.01, overall 29.69 (sources in pistol_r4.py)."""
-    seg = c.n(40, 10)
+    seg = c.n(40, 14)
     c.S.lathe([(0, 0), (4.98, 0), (4.98, 1.27), (4.1, 1.27), (4.1, 2.0), (4.965, 2.6), (4.93, 15.0), (4.825, 19.15),
                (4.505, 19.15), (0, 19.15)], (x, y0, z), (0, 1, 0), BR, segs=seg)
     c.S.lathe([(0, 18.6), (4.505, 18.6), (4.505, 21.4), (4.3, 24.4), (3.6, 26.9), (2.45, 28.8), (1.1, 29.6),

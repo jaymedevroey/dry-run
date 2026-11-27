@@ -108,7 +108,6 @@ def compose(cls_idx, part_idx, pos, ao, edge, used, classes, part_names, rules, 
     """classes: list of dicts (name, albedo hex, metallic 0/1, smooth, metal_floor_luma optional).
     rules: dict with callables of (pos, part_name_array) -> weight arrays: 'holster', 'edge_region', 'scratch_region',
     and per class 'wear_to' (name of the class an edge wears through to). Returns bc (sRGB), metal, smooth, stats."""
-    h, w = cls_idx.shape
     names = np.array([c["name"] for c in classes])
     alb = np.stack([hex_srgb(c["albedo"]) for c in classes])
     met = np.array([c["metallic"] for c in classes], dtype=np.float64)
