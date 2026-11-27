@@ -442,11 +442,18 @@ def inner_light(scene, rig, part_obj, front_world, on, name="REVIEW_Inner"):
     return o
 
 
-def dim_studio(scene, lights, k):
+DIM_NOW = [1.0]
+
+
+def place_studio_lights(cove, lights, centre, d, radius):
+    """RV._place_studio, then the current dim factor (RV sets the energies each time)."""
+    RV._place_studio(cove, lights, centre, d, radius)
     for o in lights:
-        if "_e0" not in o:
-            o["_e0"] = o.data.energy
-        o.data.energy = o["_e0"] * k
+        o.data.energy *= DIM_NOW[0]
+
+
+def dim_studio(scene, lights, k):
+    DIM_NOW[0] = k
     bg = scene.world.node_tree.nodes.get("Background") if scene.world else None
     if bg is not None:
         if "_w0" not in scene.world:
@@ -479,7 +486,7 @@ def studio_views(scene, rig, rigs, materials, out, log, cove, lights, clay, wire
     scale = max(size.z + lift, size.x / aspect) * 1.25
     cam = R.camera(scene, "Cam", (centre.x, mx.y + 10.0, centre.z), (centre.x, 0.0, centre.z), ortho=scale)
     cam.data.clip_start = 0.01
-    RV._place_studio(cove, lights, centre, Vector((0, 1, 0)), max(size.length / 2, 0.08))
+    place_studio_lights(cove, lights, centre, Vector((0, 1, 0)), max(size.length / 2, 0.08))
     cove.location.z = min(0.0, centre.z - scale)
     path = os.path.join(out, f"{rig.name}_elevation.png")
     views["elevation"] = {"file": os.path.basename(path), "scale_bar_m": bar_len, "ortho_scale_m": round(scale, 3),
@@ -497,7 +504,7 @@ def studio_views(scene, rig, rigs, materials, out, log, cove, lights, clay, wire
         loc = centre + Vector((d.x * math.cos(e) * dist, d.y * math.cos(e) * dist, math.sin(e) * dist))
         cam = R.camera(scene, "Cam", loc, centre, fov=R.STUDIO_FOV)
         cam.data.clip_start = 0.005
-        RV._place_studio(cove, lights, centre, d, radius)
+        place_studio_lights(cove, lights, centre, d, radius)
         path = os.path.join(out, f"{rig.name}{tag}_34.png")
         return {"file": os.path.basename(path), "framing": R.framing(scene, cam, RG.meshes(rig)),
                 "stats": R.render(scene, path, log)}
@@ -535,7 +542,7 @@ def studio_views(scene, rig, rigs, materials, out, log, cove, lights, clay, wire
         if st is None:
             st = "lit" if "lit" in rig.states else "rest"
         pose(rig, st, materials)
-        place_studio_rig(rig, 0.0)
+        place_studio_rig(rig, 0.30 if name == "detail_led" else 0.0)     # lifted, so the camera can look up at it
         mw = rig.root.matrix_world
         if ride:
             part = rig.get(ride)
@@ -550,7 +557,7 @@ def studio_views(scene, rig, rigs, materials, out, log, cove, lights, clay, wire
         cam = R.camera(scene, "Cam", loc, p, fov=DETAIL_FOV)
         cam.data.clip_start = 0.005
         hd = Vector((dv.x, dv.y, 0))
-        RV._place_studio(cove, lights, p, hd.normalized() if hd.length > 0.1 else Vector((0, 1, 0)), 0.2)
+        place_studio_lights(cove, lights, p, hd.normalized() if hd.length > 0.1 else Vector((0, 1, 0)), 0.2)
         state_light(st)
         path = os.path.join(out, f"{rig.name}_{name}.png")
         views[name] = {"file": os.path.basename(path), "state": st, "distance_m": dist, "fov_v_deg": DETAIL_FOV,
@@ -870,15 +877,12 @@ def build_set(scene, rigs, materials, log):
                 removed += 1
     log(f"  set: {removed} stand-in emitters of the keys replaced by this batch's models")
     # the review set's own key: every light of level_l1's keys is grouped by the room it stands in, so each room can
-    # be keyed into its ART_BIBLE 5.1 band (calibrate) without changing level_l1 for other batches; the night fills
-    # are made soft (1 m radius: they painted hot spots on the ceilings at 0.5 m)
+    # be keyed into its ART_BIBLE 5.1 band (calibrate) without changing level_l1 for other batches
     lights = []
     for c in (day, night):
         for o in c.objects:
             if o.type != "LIGHT":
                 continue
-            if o.name.startswith("Fill") and o.data.type == "POINT":
-                o.data.shadow_soft_size = max(o.data.shadow_soft_size, 1.0)
             lights.append(dict(obj=o, base=o.data.energy, room=room_of(U(o.location), o.name),
                                fill=o.name.startswith(("Fill", "Moon", "Sun")), mains=o.name.startswith(MAINS_LIGHTS)))
     inst = {}
@@ -1085,6 +1089,7 @@ def _calibrate(scene, S_, materials, out, log, cam, target, zone, ph, flags, roo
     for i in range(5):
         key[room] = k
         set_state(S_, materials, ph, flags, key)
+        torch(scene, S_["coll"], cam, target, use_torch)
         R.camera(scene, "Cam", geo.unity_to_blender(cam), geo.unity_to_blender(target), fov=R.PLAYER_FOV)
         scene.view_settings.exposure = EXPOSURE[ph]
         bpy.ops.render.render(write_still=False)
@@ -1105,8 +1110,8 @@ def render_set(scene, rigs, materials, out, log, only=None):
     S_ = build_set(scene, rigs, materials, log)
     results = {}
     fuse = next((v for k, v in S_["inst"].items() if k == "Fuse Box"), None)
-    keys = {"day": {}, "night": {}}
-    calibrated = set()
+    keys = {}
+    EVENT_FLAGS = ("alarm", "tripped", "powercut")
     for name, zone, cam, target, phases, flags, use_torch in VIEWS:
         if only and name not in only:
             continue
@@ -1117,13 +1122,18 @@ def render_set(scene, rigs, materials, out, log, only=None):
                 r_, made, root, pl = fuse
                 st = ("power_cut" if "powercut" in flags else "open") if "open" in flags else "rest"
                 pose(r_, st, materials, made)
-            torch(scene, S_["coll"], cam, target, False)
-            # the room's key is set by its first plain view in this phase (no event, no torch); the other views of the
-            # room and the state pairs use the same key, so a state change is the only difference between a pair
-            if (room, ph) not in calibrated and not flags and not use_torch:
-                _calibrate(scene, S_, materials, out, log, cam, target, zone, ph, flags, room, keys[ph], use_torch)
-                calibrated.add((room, ph))
-            set_state(S_, materials, ph, flags, keys[ph])
+            torch(scene, S_["coll"], cam, target, use_torch)
+            # each camera position is keyed once per phase on its plain state (no alarm, trip or power cut; the torch
+            # on where the view has it): the lights of the room the camera stands in are scaled into the band. The
+            # state views from the same position (alarm, tripped, power cut) reuse that key, so a pair differs only by
+            # its state.
+            gk = (tuple(cam), tuple(target), ph, use_torch)
+            plain = tuple(f for f in flags if f not in EVENT_FLAGS)
+            if gk not in keys:
+                kd = {}
+                _calibrate(scene, S_, materials, out, log, cam, target, zone, ph, plain, room, kd, use_torch)
+                keys[gk] = kd
+            set_state(S_, materials, ph, flags, keys[gk])
             torch(scene, S_["coll"], cam, target, use_torch)
             R.camera(scene, "Cam", geo.unity_to_blender(cam), geo.unity_to_blender(target), fov=R.PLAYER_FOV)
             scene.view_settings.exposure = EXPOSURE[ph]
@@ -1133,12 +1143,13 @@ def render_set(scene, rigs, materials, out, log, only=None):
             m = stats["mean_log_luminance"]
             results[fname] = {"file": fname + ".png", "key": ph, "flags": list(flags), "player_torch": use_torch,
                               "camera_unity": cam, "target_unity": target, "exposure_stops": EXPOSURE[ph],
-                              "room": room, "room_key_factor": round(keys[ph].get(room, 1.0), 3),
+                              "room": room, "room_key_factor": round(keys[gk].get(room, 1.0), 3),
                               "band_5_1": band, "in_band": band[0] <= m <= band[1], "stats": stats}
     S_["coll"].hide_render = True
     S_["day"].hide_render = S_["night"].hide_render = True
     scene.view_settings.exposure = 0.0
-    results["_room_keys"] = {ph: {k: round(v, 3) for k, v in d.items()} for ph, d in keys.items()}
+    results["_keys"] = [{"camera_unity": list(k[0]), "phase": k[2], "torch": k[3],
+                         "room_factor": {r: round(v, 3) for r, v in d.items()}} for k, d in keys.items()]
     return results
 
 
@@ -1218,6 +1229,8 @@ def compose(scene, cells, cols, out_path, title, log, cell_w=960):
     scene.render.resolution_y = max(200, int(round(scene.render.resolution_x * fh / fw)))
     cam = R.camera(scene, "SheetCam", (total_w / 2, -10.0, 0.12 - total_h / 2), (total_w / 2, 0.0, 0.12 - total_h / 2),
                    ortho=max(fw, fh))
+    cam.data.sensor_fit = "AUTO"            # the ortho scale spans the larger side of the frame
+    cam.data.ortho_scale = max(fw, fh)
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
     scene.view_settings.exposure = 0.0
@@ -1240,17 +1253,22 @@ def compose(scene, cells, cols, out_path, title, log, cell_w=960):
 def make_sheets(scene, out, log):
     made = {}
     prev = os.path.join(os.path.dirname(out), "round1")
+    jobs = []
     for name, a, b, ca, cb in SET_PAIRS + STUDIO_PAIRS:
         pa, pb = os.path.join(out, a + ".png"), os.path.join(out, b + ".png")
         if os.path.isfile(pa) and os.path.isfile(pb):
-            made[name] = compose(scene, [(pa, ca), (pb, cb)], 2, os.path.join(out, name + ".png"), name, log)
+            jobs.append((name, [(pa, ca), (pb, cb)], name, 960))
     for m in REWORKED:
         cells = []
         for v in ("_34", "_detail", "_elevation"):
             cells += [(os.path.join(prev, m + v + ".png"), f"round 1 {v[1:]}"), (os.path.join(out, m + v + ".png"),
                                                                                 f"round 2 {v[1:]}")]
-        made["compare_" + m] = compose(scene, cells, 2, os.path.join(out, f"compare_{m}.png"),
-                                       f"{m}: round 1 | round 2", log, cell_w=900)
+        jobs.append(("compare_" + m, cells, f"{m}: round 1 | round 2", 900))
+    for name, cells, title, cw in jobs:
+        try:
+            made[name] = compose(scene, cells, 2, os.path.join(out, name + ".png"), title, log, cell_w=cw)
+        except Exception as ex:          # a sheet must never cost the metrics of a run
+            log(f"sheet {name} failed: {ex!r}")
     return made
 
 
@@ -1304,9 +1322,11 @@ DECISIONS = [
     "show); the roof hatch opening is cut into the staff "
     "room ceiling and a context lid, ladder and basement casement are added. The player's torch in the *_torch views "
     "is an assumption (GDD 12 question 2), as in batch 08.",
-    "Review set key (round 2, B1 and the 5.1 bands): level_l1's lights are grouped by the room they stand in and each "
-    "room is keyed once per phase into the centre of its band on its first plain view (sets._room_keys); every other "
-    "view of that room and every state pair uses the same key, so a pair differs only by its state. With the power cut "
+    "Review set key (round 2, B1 and the 5.1 bands): level_l1's lights are grouped by the room they stand in; each "
+    "camera position is keyed once per phase on its plain state, the lights of the room it stands in scaled into the "
+    "centre of the band (factor 0.05 to 8, sets._keys and each view's room_key_factor). The state views from the same "
+    "position (alarm, tripped, power cut) reuse that key, so a pair differs only by its state; views of one room from "
+    "different positions can carry different factors (a framing into a lit ceiling needs less than a wide view). With the power cut "
     "the mains lights and every interior fill go off (the fills stand for their bounce); the street, the moon, the "
     "exit signs and the alley stay. Event lights (camera beams with their cones, the strobe, the torch) are not keyed. "
     "level_l1 itself is unchanged.",

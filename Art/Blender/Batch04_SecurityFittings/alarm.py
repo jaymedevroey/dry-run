@@ -115,12 +115,12 @@ def alarm_panel():
     for x in (-0.06, -0.10):
         p.cyl((x, 0.05, H / 2), (x, 0.05, H / 2 + 0.006), 0.012, PD, segs=8, core=False)
         tube_path(p, smooth_path([(x, 0.05, H / 2 + 0.006), (x, 0.05, H / 2 + 0.04), (x, 0.0115, H / 2 + 0.11),
-                                  (x, 0.0115, top)], n=2), 0.010, PWA, segs=6)
+                                  (x, 0.0115, H / 2 + 0.15), (x, 0.0115, top)], n=2), 0.010, PWA, segs=6)
         for z in saddles(H / 2 + 0.11, top - 0.010):
             p.box((x - 0.013, 0.0, z - 0.0075), (x + 0.013, 0.024, z + 0.0075), PWA, core=False)
     p.cyl((0.06, 0.06, H / 2), (0.06, 0.06, H / 2 + 0.005), 0.009, PD, segs=8, core=False)
     tube_path(p, smooth_path([(0.06, 0.06, H / 2 + 0.005), (0.06, 0.06, H / 2 + 0.05), (0.07, 0.0045, H / 2 + 0.12),
-                              (0.07, 0.0045, top)], n=2), 0.0042, PWA, segs=5)
+                              (0.07, 0.0045, H / 2 + 0.16), (0.07, 0.0045, top)], n=2), 0.0042, PWA, segs=5)
     for z in saddles(H / 2 + 0.12, top - 0.010):
         p.box((0.064, 0.0, z - 0.004), (0.076, 0.0095, z + 0.004), PWA, core=False)
     p.pop()

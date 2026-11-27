@@ -283,9 +283,12 @@ def fuse_box():
         g = 0.0
         if part == "Door":
             zh = RG.zone(pp, handle, 0.075, 0.8)
+            r_ = 0.55 * (0.75 + 0.25 * conv)
+            if pp.y > D + 0.0025 and zh > 0.99:             # the handle itself: polished by hands, no grime
+                return (0.2, 1.0, 0.0)
             g = 0.85 * zh
-            b = max(b, 1.0 * zh)                            # grime of hands round the handle
-            r_ = 0.45 * (0.75 + 0.25 * conv)
+            b = max(b, 0.85 * zh)                           # grime of hands round the handle
+            r_ = max(r_, 0.75 * zh)                         # key and ring scuffs round the lock
             if pp.x > W / 2 - 0.05:                         # the opening edge
                 r_ = max(r_, 0.95)
         elif part == "Main_Switch":
