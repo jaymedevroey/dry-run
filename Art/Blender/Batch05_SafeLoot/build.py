@@ -867,9 +867,10 @@ def render_sets(scene, entries, materials, out, log, only=None):
              torch_to=(9.0, 1.15, 13.12), torch_w=12.0, prep=drill_prep, **sr,
              note="game view: the same stand point as set_safe_front with the batch 08 drill seated on Mount_Point "
                   "and strapped round the safe, eye 1.65 m, 75 degrees")
-        shot("drill_bit_entry", (8.80, 1.26, 12.86), (9.00, 1.23, 13.085), 40.0, torch_at=(8.78, 1.32, 12.88),
-             torch_to=(9.0, 1.23, 13.085), torch_w=6.0, prep=drill_prep, keys=("night",),
-             note="low along the door from the south: the bit entering the plate at the drill point, swarf at the hole")
+        shot("drill_bit_entry", (8.93, 1.28, 13.24), (9.00, 1.23, 13.085), 40.0, torch_at=(8.90, 1.33, 13.22),
+             torch_to=(9.0, 1.23, 13.085), torch_w=4.0, prep=drill_prep, keys=("night",),
+             note="from the dial side, 70 mm off the door, over the dial: the bit between the chuck and the plate "
+                  "entering the drill point, swarf at the hole (from the south the motor hid it)")
         shot("drill_strap", (8.25, 1.30, 12.40), (8.98, 0.92, 13.05), 60.0, torch_at=(8.30, 1.40, 12.45),
              torch_to=(8.98, 0.92, 13.05), torch_w=20.0, prep=drill_prep,
              note="the batch 08 ratchet strap through the magnet base's eye and round the safe at 0.90 m, from the "
