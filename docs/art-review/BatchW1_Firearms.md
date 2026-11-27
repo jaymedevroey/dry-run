@@ -160,3 +160,133 @@ clean catalogue, not a crew's worn guns. Two of the nine GDD 15.2 weapons are mi
 | CEW laser and light window | Not in any image |
 | FBX import, axes, slot mapping, mount transforms in Unity, W2 seating (0.5 mm rule) | Nothing imported; W2 does not exist yet |
 | SMG and rifle | Not built |
+
+## Round 3 (AI base test, pistol only) (27-11-2026)
+
+Reviewer: separate agent; same sources as round 1, plus `Art/Blender/BatchW1_Firearms/AI_METHOD.md`. Material:
+`Builds/art-review/BatchW1_Firearms/round3_ai/` at `d8b839c` (all 16 JPGs, `before_cleanup/` (5 PNGs), `metrics.json`,
+`build.log`), the four maps in `Art/Export/BatchW1_Firearms/round3_ai/Textures/` opened as images and sampled per
+pixel, and the round 2 pistol views for comparison. Pixel positions are in each image's 1920 x 1080 frame; side views
+are measured against the 100 mm bar (4.9 px/mm in `_right` and `_left`).
+
+**Verdict for SM_Weapon_Pistol_A: rework.** Side by side at one scale it reads more like a real, used pistol than the
+scripted round 2 (tang and beavertail, a guard joined to the frame, checkered panels, a worn colour), so the test showed
+what it was meant to show. It is not something to put in the player's hands. Where the player looks for hours it is
+worse than round 2: the rear of the slide and the frame tang in the aimed view are still a melted, faceted, near-black
+mass; the open action shows an empty port; and the maps break the material rules (about a third of the normal map
+points into the surface, every texel is metal including the grip panels, light is painted into the base colour). The
+clean-up took the dents out of the flats and replaced the melted sights, but left the melted front strap, bumps and
+shards, and added a pasted flat plate and texture-only serrations that read worse than the AI's own.
+
+### Against round 2 and against the clean-up
+
+| Question | Ruling | Seen in |
+| --- | --- | --- |
+| Better than round 2 as a whole? | At product distance, yes: the outline (tang, beavertail, guard section, grip rake, undercut) and the worn colour are what round 1 asked for and round 2 never reached. In first person and with the action open, no: round 2's rear face is boxy but clean and its port shows the chamber and a round; round 3's rear is lumpy black and its port is empty | `compare_scripted_r2_vs_ai`; `round2/_fp_aim_detail` against `_fp_aim_detail`; `round2/_action_open` against `_action_open` |
+| Dents gone? | From the geometry, mostly: the slide and frame flats are true (the wireframe shows flat panels), the sights and the magazine base are rebuilt. From the colour, no: the base colour still carries the AI's light and dark specks and streaks, so the front half of the slide still reads dented and scratched | `_right` x 1040 to 1380, y 180 to 280; `_34` slide top; `_action_open` x 960 to 1490 |
+| Melted detail gone? | Only partly. Still there: front strap (ragged strip with a see-through slit), bumps and a nut-like screw above the right grip panel, saw-tooth front of the trigger guard, a wave along the lower front edge of the slide, shards on the dust cover top that show when the slide is back, faceted shading inside the guard, the slide rear face and the tang | `_right` x 700 to 750 y 560 to 720 and x 740 to 800 y 380 to 470; `_silhouette` x 580 to 625 y 730 to 840; `_right` x 1050 to 1080 y 400 to 500 and x 1180 to 1380 y 260 to 290; `_action_open_front` x 1250 to 1600 y 560 to 720 and x 800 to 1000 y 620 to 830; `_fp_aim_detail` y 600 to 1080 |
+| New problems from the clean-up | Serrations now a flat barcode in the colour map with no relief, worse than the AI's cut serrations; a flat black plate pasted over the right frame where the levers were cut, with a visible step to the AI surface; the scripted front sight has a crossbar standing past both slide flanks; a hole through the frame at the slide junction | `before_after_cleanup` top row; `_right` x 690 to 1070 y 295 to 375; `_action_open_front` x 1040 to 1260 y 280 to 370; `_silhouette` x 620 to 640 y 275 to 290 |
+
+### Rework list (most important first)
+
+| # | Change | Seen in |
+| --- | --- | --- |
+| 1 | Normal map: about 38 % of the used texels encode a normal pointing into the surface (tangent z below 0; value 128, 128, 0 on the slide flanks, the frame flanks, the right grip panel island and the dust cover strip). Rebake with the cage and tangents of the exported mesh after the X mirror (flipped winding is the likely cause, not verified) and check it after a Unity import. Target: no texel with z below 0.3 outside cut edges | `T_Weapon_Pistol_A_N.png` (the yellow-green islands); these faces render dark and flat in `_left`, `_fp_aim` |
+| 2 | Slide rear face, hammer and tang, the view the player holds for hours: rebuild by script as clean hard surface (flat rear face with a 0.5 mm chamfer, rear sight base, firing-pin plate, the hammer with a 1 mm edge break, the tang as one smooth radius of 8 mm or more), not decimated AI. With the colour of item 4 the rear face must read clearly above black in `_fp_aim_detail` | `_fp_aim_detail` x 770 to 1150, y 580 to 1080; `_fp_aim`; `_fp_hip` |
+| 3 | Open action: the barrel hood and chamber fill the port with the slide back, the top round visible on the magazine lips; port walls in the steel class, not the blurred fill. Port length 28 to 32 mm (now about 18 to 22 mm measured on the bar; a 9 x 19 case is 19 mm long and must clear it) | `_action_open` x 780 to 960 y 390 to 560; `_action_open_front` x 600 to 700 y 180 to 320; `_right` x 912 to 998 |
+| 4 | Material split: metallic 0 on the grip panels, polymer and rubber parts (now every texel of `_MS` red is about 0.97, background included); non-metal base colour inside sRGB 40 to 235 (frame median now 28); blued steel no darker than `Steel_Blued` `#2B2E33`. Remove the painted highlights and dark specks from the base colour (flatten to the class value, then add wear through an edge mask as `Steel_Painted_Worn` does) | `T_Weapon_Pistol_A_MS.png`, `_BC.png`; `metrics.json` `maps_final` |
+| 5 | Front strap and grip: remove the melted strip and close the slit; front strap as one smooth surface; remove the bumps and the hex-nut ring above the right panel, one flush grip screw per side | `_right` x 700 to 800 y 380 to 720; `_34` x 740 to 830 y 580 to 720; `_silhouette` x 580 to 625 y 730 to 840; `_wireframe_34` x 740 to 820 y 560 to 700 |
+| 6 | Controls for a right-handed shooter (the mesh is mirrored): slide stop and decocker or safety on the left; magazine release as a separate button about 10 x 7 mm, 1.5 mm proud, on the left behind the guard (round 1 pistol item 5); the right frame gets its own surface back instead of the flat plate; takedown lever on both sides. Slide stop and magazine release as separate parts with pivots, since the viewmodel reload uses them | `_right` x 690 to 1070 y 295 to 375; `_left` x 940 to 960 y 310 to 350 |
+| 7 | Serrations cut in the geometry (8 to 10 grooves, 1 mm deep, 1.5 mm wide) on both sides of the slide rear, as the AI mesh had before the clean-up, not a colour-map barcode; remove the diagonal "//" remnants | `_left` x 1060 to 1230 y 190 to 280; `_right` x 620 to 830 y 200 to 280; `before_after_cleanup` |
+| 8 | Front sight: remove the crossbar so the base stays inside the slide width. The sight picture itself is right: post level with the rear blades, dot inside the white U | `_action_open_front` x 1040 to 1260 y 280 to 370; `_action_open` x 1390 to 1480 y 480 to 610; `_fp_aim_detail` x 930 to 990 y 540 to 570 |
+| 9 | Under rail rebuilt by script as a true accessory rail (side grooves and three cross slots, 21.2 mm over the flanks); the AI teeth are ragged and a W2 light cannot seat on them within 0.5 mm | `_right` x 1180 to 1380 y 360 to 380; `_silhouette` x 1260 to 1480 y 405 to 415 |
+| 10 | Trigger guard: a squared front with 3 or 4 shallow grooves instead of the saw teeth; smooth inside (no faceted highlights) | `_right` x 1050 to 1080 y 400 to 500; `_action_open_front` x 800 to 1000 y 620 to 830 |
+| 11 | Slide lower front edge as one straight edge with a 0.5 mm chamfer (no wave); dust cover front without the round cap, its top without shards | `_right` x 1180 to 1380 y 260 to 290; `_muzzle` x 790 to 1120 y 640 to 1000; `_action_open_front` x 1250 to 1600 y 560 to 720 |
+| 12 | AO: hard 0 over whole flat islands (frame flank, right grip panel) and black-and-white speckle on every island. Rebake with more samples and a 3 to 4 mm distance, or drop AO on a part this size (ART_BIBLE 4 uses AO only on rough classes) | `T_Weapon_Pistol_A_AO.png` |
+| 13 | UVs: about 45 % packing and hundreds of tiny islands. Unwrap by part and by flat (slide flanks, top, frame flanks, grip panels as single islands), 65 % packing or more, 8 px padding; the 15 % fill then goes too | `T_Weapon_Pistol_A_BC.png` |
+| 14 | Triangles where they show: the grip carries a dense uniform mesh for checkering the normal map already gives, while the slide flats are long slivers and the guard, beavertail and muzzle ring are coarse. Move about 1,000 triangles from the grip to the guard section, the rear face of item 2 and the muzzle ring (16 or more segments) | `_wireframe`, `_wireframe_34`, `_muzzle` |
+| 15 | Mesh: the 4 non-manifold edges on the magazine to 0 (round 1 already asked); remove the stray sliver above the frame rear | `metrics.json`; `_exploded` x 700 to 712 y 365 to 390 |
+| 16 | Marking `No 26-0417`: keep it generic, but as a serial field the code can vary, not one fixed number on every pistol in the world (GDD 15.12) | `_34`, `_right` |
+
+### Class and side rulings
+
+| Point | Ruling |
+| --- | --- |
+| Hammer-fired DA/SA service pistol against GDD 15.2's compact pistol | Acceptable in the fiction and fixable on paper, not a reason to reject. GDD 15.2 and the W1 brief say "compact pistol 9 x 19" with an optics plate, under rail and 15-round magazine; they do not say striker-fired, and a hammer-fired compact is as common on that market. Not acceptable is a model and a reference that disagree: `metrics.json` still names a Glock 19 while the model is a full-size service shape squashed to 185 x 128 mm (z squash 0.952 below the dust cover). Pick a hammer-fired compact as the reference and re-check the 3 % figures against it, or regenerate. Nothing in 15.2 or `WeaponRules` changes; the hammer gives the viewmodel a visible cocked state |
+| Mirrored mesh, controls on the wrong side | Fixable, not a reason to reject: after the mirror the ejection port is right, and every control the shooter works is scripted now, so it can be built on the correct side (item 6). In `_fp_hip` the player sees the left side, so the wrong side shows in play |
+
+### Surface and the material contract
+
+| Point | Ruling |
+| --- | --- |
+| Painted-in highlights | Against the albedo rule: a base colour carries no light (item 4) |
+| Flat fill, 15 % of texels | Shows as blurred grey on cut faces, the port walls among them (`_action_open_front`). Items 3 and 13 |
+| AO speckle | Not "some islands": every island, and whole flat faces at 0 (item 12) |
+| Normal map | Fails (item 1): the one map that has to be right on a baked weapon |
+| Texel density 6,500 px/m | Enough. ART_BIBLE 7 has no first-person row; doc ticket (art lead): add "first-person weapons: 2,048 px/m or more, one 2048 sheet per weapon". At 65 % packing this weapon reaches about 8,500 px/m |
+| `Baked_Weapon_Pistol_A` in the contract | Allowed for first-person weapons only, as a new class row in ART_PIPELINE 3, on these terms: slot `Baked_Weapon_<Name>`, Unity material `M_Weapon_<Name>` (one per weapon, SRP-batcher compatible, no property blocks); maps `T_Weapon_<Name>_BC`, `_N`, `_MS`, `_AO` at 2048; BC carries no lighting and keeps non-metals inside 40 to 235; metallic 0 on every non-metal; the normal map checked after import; the class slots (`Steel_Blued`, `Polymer_Black`, ...) stay for parts that need no bake. Not for architecture or props, where the tiling contract stands |
+| Wear | Direction right (used, not new); execution not: it is the AI's painted noise, not edge wear, and the rubbed slide rear reads as texture rather than a worn edge |
+
+### Mounts against GDD 15.5, hands and eye
+
+| Item | Built | Ruling |
+| --- | --- | --- |
+| Muzzle (threaded only) | `Mount_Muzzle` on `Barrel_Threaded`, front face of the ring, thread 12 mm ahead | Correct |
+| Optic plate | `Mount_Optic` on the pocket floor, 37.6 x 17.8 x 2 mm, screw holes at -35 and -9.5 mm | Correct; 2 mm is shallow for a plate cut, acceptable |
+| Under rail | `Mount_UnderRail`, centre of the slotted length, up pointing down | Position right, geometry not (item 9) |
+| Magazine 15, 24 | `Mount_Magazine` at the well mouth on the 20 deg grip axis | Correct |
+| `Grip_R`, `Grip_L`, `Aim_Eye` | Palm centre on the grip axis; support hand left; eye on the sight line 400 mm behind the rear sight | Correct, but the fp views were rendered from 240 mm (`camera_eye_unity` z -0.288 against `Aim_Eye` z -0.448) at 54 deg: render from `Aim_Eye` next round, so the review shows what the code will show |
+
+### Numbers
+
+| Check | Value | Ruling |
+| --- | --- | --- |
+| Length, height, barrel (3 % rule) | 185.0 (0.0 %), 128.0 (0.0 %), 103.0 mm (+0.98 %) | Pass against the stated reference, which is the wrong class (class ruling) |
+| Width | 32.0 mm (-5.9 % against 34) | Non-blocking, as in round 1; re-check against the new reference |
+| Triangles | LOD0 7,600; threaded 7,996 (budget 8,000) | Pass, spent badly (item 14) |
+| LODs | 3,798 and 1,894 (50 % and 25 %) | Pass |
+| LOD naming | `<Part>` with children `<Part>_LOD1`, `_LOD2` | Accepted for moving parts with an integration note: Unity builds LOD groups on import only for `_LOD0`, `_LOD1` siblings, so the Unity package must build them by code; the viewmodel always uses LOD0. Doc ticket: write the convention into ART_PIPELINE 2 |
+| Open edges, degenerate faces | 0, 0 | Pass |
+| Non-manifold edges | 4 (magazine) | Fail (item 15) |
+| See-through holes in the solid | 2 (frame rear at the slide, front strap) | Fail (item 5) |
+| Material slots | `Baked_Weapon_Pistol_A` unknown to the contract | Allowed on the terms above |
+| Motion | Slide 41 mm (held at 38), hammer 72 deg, trigger 12 deg, barrel tilt 1.56 deg, magazine 105 mm along the grip axis | Pass: real axes, plausible travel |
+| Source and rebuild | Source GLB `Builds/higgsfield/pistol_tripo.glb` not in git | Fail against ART_PIPELINE 1: the model cannot be rebuilt from the repository. It is also outside the 26-11-2026 decision (every model from a script in this repository, no downloaded assets, free or paid); a paid generator needs Jayme's explicit change of that decision and a record of the generator's licence terms |
+
+### Could not judge
+
+| Item | Why |
+| --- | --- |
+| Unity import: axes, LOD children, slot mapping, the normal map under Unity's tangents, how the inverted texels look in URP | Nothing imported |
+| The aimed view from the real eye point | fp views rendered from 240 mm, not from `Aim_Eye` (400 mm) |
+| Reference figures | From memory, and for a different class than the model |
+| W2 seating (0.5 mm) | W2 does not exist; the rail as built would fail it |
+| Whether a better prompt gives the right class and port side | Not tried in this test |
+| The generator's licence terms | Not in the repository |
+
+### Method ruling for the nine weapons
+
+Plainly: none of the automated ways tried so far reaches the standard of a first-person hero weapon. Scripting gave
+clean blockouts (rounds 1 and 2); the AI base gives a believable outline and colour, but a mesh, UVs and maps that have
+to be rebuilt exactly where the player looks, at the same 1.5 to 2 hours per weapon plus a paid generation, and it
+cannot be rebuilt from the repository. Its real gain is the outline and the grip, which a scripted builder can take as
+a traced reference without importing the mesh. For the firearms the player holds for hours, the standard is a
+hard-surface weapon made by a person (high poly, low poly, bake, hand texture). Until then the automated route should
+aim for a clean, honest scripted model with a proper high-to-low bake, labelled placeholder (pillar 5).
+
+| Weapon | Build | Why |
+| --- | --- | --- |
+| Compact pistol | Hand modelling by a person; meanwhile scripted with a high-to-low bake, outline traced from the AI side view, no AI mesh | The most-seen weapon; this test shows the AI mesh fails at the rear face, the action and the maps |
+| Replica blank pistol | Script only, with a bake | Small, smooth, machined slide; the AI fails worst on machined parts; seen less than the pistol |
+| Snub revolver | Hand modelling by a person; meanwhile script only | Cylinder, crane, barrel and ejector are turned parts: script's strength, the AI's weakness (builder's own table) |
+| Sawn-off pump shotgun | Hybrid: scripted metal (barrel, tube, receiver, pump travel, bead), AI shell for the walnut stock and pump only, retextured with no painted light; a person for the first-person finish | Wood is organic, where the AI helps; a cut and rasped stock is irregular by nature |
+| Compact SMG | Hand modelling by a person; meanwhile script only | Many small controls, rails, a folding stock: everything the AI melts |
+| Folding-stock rifle | Hybrid: scripted stamped receiver, dust cover, rails, barrels and stock hinge; AI shell for the handguard and grip furniture at most | Stamped flats and rails are scripted geometry; the furniture is the only organic part |
+| Pepper spray | Script only | A cylinder, actuator and label; nothing for an AI to add |
+| CEW | Script only | Panel-flat moulded body, cartridge bay, electrodes, window: small exact features |
+| Club hammer | Script only (approved in round 1) | Done |
+
+Cost, for Jayme's decision: either automated route costs about 1.5 to 2 hours of agent time per weapon (builder's
+figure); a person modelling a first-person weapon to this standard takes days per weapon, not hours (reviewer's
+estimate, not measured here). Hand modelling, like the AI route, needs Jayme to change the 26-11-2026 "every model from
+a script" decision.
