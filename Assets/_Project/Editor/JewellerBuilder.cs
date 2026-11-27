@@ -890,12 +890,12 @@ namespace DryRun.EditorTools
             ("Showroom North West", V(3.6f, 2.6f, 5.3f), 2.8f, 6f, false, false),
             ("Showroom North East", V(6.4f, 2.6f, 5.3f), 2.8f, 6f, false, false),
             ("Consultation", V(1.75f, 2.8f, 8.25f), 1.9f, 5f, false, false),
-            ("Corridor South", V(4.4f, 2.8f, 8.8f), 1.75f, 5f, false, false),
-            ("Corridor North", V(4.4f, 2.8f, 12.2f), 1.75f, 5f, false, false),
+            ("Corridor South", V(4.4f, 2.8f, 8.8f), 2.0f, 5f, false, false),
+            ("Corridor North", V(4.4f, 2.8f, 12.2f), 2.0f, 5f, false, false),
             ("Office", V(1.75f, 2.8f, 10.75f), 1.6f, 5f, false, false),
             ("Staff Room", V(2.4f, 2.8f, 13f), 1.9f, 5f, false, false),
             ("Workshop", V(7.65f, 2.8f, 8.25f), 2.8f, 6f, false, false),
-            ("Stairwell", V(6f, 2.8f, 13.3f), 2.6f, 4f, false, false),
+            ("Stairwell", V(6f, 2.8f, 13.3f), 3.1f, 4f, false, false),
         };
         // Everything that makes the building a heist: loot, the guard, cameras, the fuse box and the van.
         static Vector3[] BuildHeist(Transform level, Transform loot, Transform security, Transform pickups,
