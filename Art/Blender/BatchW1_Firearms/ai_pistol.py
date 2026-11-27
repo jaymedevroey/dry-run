@@ -337,7 +337,7 @@ REGIONS = {
 }
 # triangle targets of the decimated AI parts before their cutters (budget split in AI_METHOD.md)
 VOXEL_MM = 0.15            # remesh voxel of each extracted part (the high poly keeps the fine detail for the bake)
-TARGET_TRIS = {"Slide": 2000, "Frame": 2600, "Hammer": 150, "Ring": 380, "Trigger": 160, "FloorPlate": 170}
+TARGET_TRIS = {"Slide": 1750, "Frame": 2350, "Hammer": 150, "Ring": 380, "Trigger": 160, "FloorPlate": 170}
 
 
 def dummy_materials():
@@ -668,7 +668,7 @@ def cleanup_cuts(P):
         ("levers_l", lambda s: s.box((-30.0, -44.0, -29.0), (P["frame_rear_l"] - 0.3, -5.0, Z_SB - 0.1), "X")),
         ("levers_fr", lambda s: s.box((P["frame_r"] + 0.3, -5.0, -29.0), (30.0, 33.0, Z_SB - 0.1), "X")),
         ("levers_fl", lambda s: s.box((-30.0, -5.0, -29.0), (P["frame_l"] - 0.3, 33.0, Z_SB - 0.1), "X")),
-        ("front_strap", lambda s: s.prism([(-30.2, -59.5), (-15.0, -59.5), (-15.0, -104.0), (-33.6, -104.0)],
+        ("front_strap", lambda s: s.prism([(-32.2, -59.5), (-15.0, -59.5), (-15.0, -104.0), (-35.6, -104.0)],
                                           -30.0, 30.0, "X", plane="yz")),
     ]
 
@@ -823,10 +823,6 @@ def stage_low(args):
         clean_mesh(o, fill=True)
         drop_small_components(o, log=log)
         repair(o)
-        if k == "Slide":
-            s = apply_boolean(o, serr, "DIFFERENCE", solvers=("MANIFOLD", "EXACT"), log=log)
-            log(f"  Slide serrations cut ({s}): {tri_count(o)} tris")
-            repair(o)
         f = mesh_faults(o)
         f["triangles_after_region_cut"] = before
         f["faults_after_region_cut"] = cut
@@ -904,11 +900,11 @@ def texel_density(obj, px):
             "px_per_m": round(px * math.sqrt(a2 / a3), 0) if a3 > 0 else 0}
 
 
-def new_image(name, colour, noncolor, alpha=False):
+def new_image(name, colour, noncolor, alpha=False, float_buffer=False):
     im = bpy.data.images.get(name)
     if im:
         bpy.data.images.remove(im)
-    im = bpy.data.images.new(name, TEX_PX, TEX_PX, alpha=alpha, float_buffer=False)
+    im = bpy.data.images.new(name, TEX_PX, TEX_PX, alpha=alpha, float_buffer=float_buffer)
     im.generated_color = colour
     if noncolor:
         im.colorspace_settings.name = "Non-Color"
@@ -961,6 +957,16 @@ def high_emission(H, mode):
             else:
                 cc.inputs[i].default_value = bsdf.inputs[name].default_value
         nt.links.new(cc.outputs[0], em.inputs["Color"])
+    elif mode == "pos":
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        geo.name = "BK_Geo"
+        vm = nt.nodes.new("ShaderNodeVectorMath")
+        vm.name = "BK_Scale"
+        vm.operation = "MULTIPLY_ADD"
+        vm.inputs[1].default_value = (1 / 0.3, 1 / 0.3, 1 / 0.3)
+        vm.inputs[2].default_value = (0.5, 0.5, 0.5)
+        nt.links.new(geo.outputs["Position"], vm.inputs[0])
+        nt.links.new(vm.outputs[0], em.inputs["Color"])
     elif mode == "edge":
         bv = nt.nodes.new("ShaderNodeBevel")
         bv.name = "BK_Bevel"
@@ -1146,7 +1152,8 @@ def stage_bake(args):
             "n": new_image("bake_n", (0.5, 0.5, 1.0, 1), True),
             "orm": new_image("bake_orm", (1.0, 0.5, 0.0, 1), True),
             "edge": new_image("bake_edge", (0.0, 0.0, 0.0, 1), True),
-            "ao": new_image("bake_ao", (1.0, 1.0, 1.0, 1), True)}
+            "ao": new_image("bake_ao", (1.0, 1.0, 1.0, 1), True),
+            "pos": new_image("bake_pos", (0.0, 0.0, 0.0, 1), True, float_buffer=True)}
     t0 = time.time()
     # shape maps from the cleaned solid (geometry normals only: the AI normal map carries the dents), colour and
     # metal/roughness from the AI high poly and its textures
@@ -1157,6 +1164,8 @@ def stage_bake(args):
     bake_pass(BS, parts, nodes, imgs["ao"], "AO", log, 64)
     high_emission(BS, "edge")
     bake_pass(BS, parts, nodes, imgs["edge"], "EMIT", log, 32)
+    high_emission(BS, "pos")
+    bake_pass(BS, parts, nodes, imgs["pos"], "EMIT", log, 1)
     high_restore(BS)
     for mode, samples in (("bc", 8), ("orm", 8)):
         high_emission(H, mode)
@@ -1172,6 +1181,37 @@ def stage_bake(args):
     bc[miss, :3] = (0.105, 0.11, 0.12)                       # faces the AI mesh never had (split planes, cuts)
     orm[miss, 1] = 0.55
     orm[miss, 2] = 0.6
+    # colour left behind by AI parts the clean-up removed or rebuilt (melted serrations, levers): those areas take
+    # the part's median colour, metal and roughness with a little noise, found by the baked position map
+    pos = (px_get(imgs["pos"])[..., :3] - 0.5) * 300.0
+    nz = value_noise((TEX_PX, TEX_PX), 160, 21)
+    flat_zones = (("Slide", 10.5, (-55.0, -21.0), (-12.0, 9.5)), ("Slide", 11.0, (-60.0, -37.0), (-9.0, 16.0)),
+                  ("Frame", 8.5, (-44.0, 33.0), (-29.0, Z_SB)))
+    flattened = {}
+    for k, o in enumerate(parts):
+        pm = (ids_raw == k) & ~miss
+        if not pm.any():
+            continue
+        med_c = np.median(bc[pm, :3], axis=0)
+        med_r, med_m = float(np.median(orm[pm, 1])), float(np.median(orm[pm, 2]))
+        zone = np.zeros_like(pm)
+        for name, xmin, (y0, y1), (z0, z1) in flat_zones:
+            if name == o.name[3:]:
+                zone |= ((ids == k) & (np.abs(pos[..., 0]) > xmin) & (pos[..., 1] > y0) & (pos[..., 1] < y1)
+                         & (pos[..., 2] > z0) & (pos[..., 2] < z1))
+        if zone.any():
+            bc[zone, :3] = med_c[None, :] * (0.92 + 0.16 * nz[zone])[:, None]
+            orm[zone, 1] = med_r
+            orm[zone, 2] = med_m
+            flattened[o.name[3:]] = int(zone.sum())
+    report["bc_texels_flattened_after_rebuild"] = flattened
+    # handling wear at the back of the slide and on the hammer: the face the shooter looks at gets a lighter, rubbed
+    # steel (#6E7279) so it separates from the hammer and the grip in the aimed view
+    rear = np.isin(ids, [k for k, o in enumerate(parts) if o.name[3:] in ("Slide", "Hammer")]) & (pos[..., 1] < -58.0)
+    rub = (0.45 + 0.25 * nz)[rear]
+    bc[rear, :3] = bc[rear, :3] * (1 - rub[:, None]) + np.array((0.43, 0.45, 0.48)) * rub[:, None]
+    orm[rear, 1] = np.minimum(orm[rear, 1], 0.36)
+    report["bc_texels_rubbed_slide_rear"] = int(rear.sum())
     rough, metal = orm[..., 1], orm[..., 2]
     ao = px_get(imgs["ao"])[..., 0]
     report["ao_source"] = ("baked from the high poly (Cycles AO, 8 mm distance): the GLB's ORM red channel is not wired "
@@ -1365,7 +1405,7 @@ def add_features(ai, P, materials, coll, log):
     def decockers(s):
         for sx, S in ((1, Sr), (-1, Sl)):
             p0, p1 = (S - 0.3, S + 2.4) if sx > 0 else (S - 2.4, S + 0.3)
-            s.rod((p0, -48.5, 3.0), (p1, -48.5, 3.0), 5.0, SB, segs=20, chamfer=0.5)
+            s.rod((p0, -48.5, 3.0), (p1, -48.5, 3.0), 5.0, SB, segs=14)
             a, b = sorted((S - sx * 0.2, S + sx * 2.0))
             s.prism([(-51.5, 6.0), (-45.5, 6.0), (-46.8, 11.6), (-53.4, 11.6)], a, b, SB, bevel=0.4)
 
@@ -1374,12 +1414,12 @@ def add_features(ai, P, materials, coll, log):
         s.prism([(-36.0, -19.6), (-6.0, -19.6), (-1.0, -17.8), (-2.6, -15.0), (-36.0, -15.3)], Rr - 0.3, Rr + 1.7, SB,
                 bevel=0.35)
         s.prism([(-40.0, -21.4), (-33.0, -21.4), (-33.0, -15.0), (-40.0, -15.0)], Rr - 0.3, Rr + 2.6, SB, bevel=0.6)
-        s.rod((Rr - 0.3, -2.0, -17.3), (Rr + 2.2, -2.0, -17.3), 1.7, SB, segs=12, chamfer=0.3)
-        s.rod((Fl - 1.8, 12.0, -21.5), (Fl + 0.3, 12.0, -21.5), 3.0, SB, segs=16, chamfer=0.4)
+        s.rod((Rr - 0.3, -2.0, -17.3), (Rr + 2.2, -2.0, -17.3), 1.7, SB, segs=8)
+        s.rod((Fl - 1.8, 12.0, -21.5), (Fl + 0.3, 12.0, -21.5), 3.0, SB, segs=12)
         s.prism([(10.6, -23.5), (13.4, -23.5), (15.6, -27.6), (12.6, -27.6)], Fl - 1.6, Fl + 0.3, SB, bevel=0.3)
         for (y, z, r, l) in ((24.0, -24.5, Fr, Fl), (-14.0, -25.0, Rr, Rl)):
-            s.rod((r - 0.3, y, z), (r + 0.5, y, z), 1.25, SX, segs=10, chamfer=0.2)
-            s.rod((l - 0.5, y, z), (l + 0.3, y, z), 1.25, SX, segs=10, chamfer=0.2)
+            s.rod((r - 0.3, y, z), (r + 0.5, y, z), 1.25, SX, segs=8)
+            s.rod((l - 0.5, y, z), (l + 0.3, y, z), 1.25, SX, segs=8)
 
     def grip_screws(s):
         for (y, z) in ((-49.0, -72.0),):
@@ -1388,7 +1428,7 @@ def add_features(ai, P, materials, coll, log):
                 if x is None:
                     continue
                 p0, p1 = (x - 0.4, x + 0.9) if side > 0 else (x - 0.9, x + 0.4)
-                s.rod((p0, y, z), (p1, y, z), 2.6, SB, segs=14, chamfer=0.35)
+                s.rod((p0, y, z), (p1, y, z), 2.6, SB, segs=10)
 
     for name, obj, fn in (("rear_sight", "Slide", rear_sight), ("front_sight", "Slide", front_sight),
                           ("decockers", "Slide", decockers), ("frame_controls", "Frame", frame_parts),
@@ -1511,8 +1551,8 @@ def build_hybrid(materials, coll, log):
                    motion=dict(type="rotate", axis=(1, 0, 0), travel=1.56,
                                note="unlocks by tilting the breech 2.5 mm down about the muzzle end"),
                    explode=V(0, 0, 40 if alt is None else 58)).mm()
-        b.lathe([(4.5, Y_SF - 0.4), (8.2, Y_SF - 0.4), (8.2, 101.4), (7.5, 102.6), (6.6, 103.0), (5.1, 103.0),
-                 (4.5, 102.5)], (0, 0, 0), (0, 1, 0), SB, segs=28)              # muzzle ring rebuilt (true round)
+        b.lathe([(4.6, Y_SF - 0.4), (8.2, Y_SF - 0.4), (8.2, 101.4), (7.5, 102.6), (6.6, 103.0), (5.1, 103.0),
+                 (4.6, 102.5)], (0, 0, 0), (0, 1, 0), SB, segs=20)              # muzzle ring rebuilt (true round)
         b.box((-7.4, 0.4, -6.8), (7.4, 24.2, 6.9), SB, bevel=0.5)
         b.box((-4.5, 6.0, -12.4), (4.5, 22.0, -6.0), SB, bevel=0.5)
         b.tube((0, 23.6, 0), (0, Y_SF + 0.6, 0), 6.0, 0.0, SB, segs=16, chamfer=0.4)
@@ -1520,10 +1560,10 @@ def build_hybrid(materials, coll, log):
             prof = [(0, 102.6), (5.6, 102.6)]
             y = 103.0
             while y < 114.4:
-                prof += [(5.85, y + 0.3), (5.35, y + 0.9)]
-                y += 1.27
+                prof += [(5.85, y + 0.5), (5.35, y + 1.5)]
+                y += 2.0
             prof += [(5.5, 115.4), (0, 115.4)]
-            b.lathe(prof, (0, 0, 0), (0, 1, 0), SB, segs=12)
+            b.lathe(prof, (0, 0, 0), (0, 1, 0), SB, segs=10)
         c = b.cutter()
         top = 115.6 if alt else Y_SF + 1.0
         c.rod((0, -1.0, 0), (0, top, 0), 4.5, SX, segs=16)
@@ -1559,11 +1599,11 @@ def build_hybrid(materials, coll, log):
     fp = G["floor_plate"]
     mg.prism([(fp["y0"] + 0.6, Z_FLOOR - 0.1), (fp["y1"] - 0.3, Z_FLOOR - 0.1), (fp["y1"], Z_FLOOR - 2.6),
               (fp["y1"] - 2.4, fp["z0"] + 1.6), (fp["y1"] - 6.0, fp["z0"]), (fp["y0"] + 2.0, fp["z0"] + 0.8),
-              (fp["y0"], fp["z0"] + 3.0)], -fp["hx"], fp["hx"], PB, bevel=0.9, seg=2)
+              (fp["y0"], fp["z0"] + 3.0)], -fp["hx"], fp["hx"], SB, bevel=0.9, seg=1)
     bw, bd = G["half_width_mm"] - 0.3, G["half_depth_mm"] - 0.4
     mg.push(Matrix.Translation(wb) @ Matrix.Rotation(-rk, 4, "X"))
-    mg.box((-bw, -bd, -1.0), (bw, bd, 86.5), PB, bevel=0.8)
-    mg.prism([(-bd, 86.5), (bd, 86.5), (bd - 2.6, 90.0), (-bd + 1.6, 90.0)], -bw, bw, PB, bevel=0.6)
+    mg.box((-bw, -bd, -1.0), (bw, bd, 86.5), SB, bevel=0.8)
+    mg.prism([(-bd, 86.5), (bd, 86.5), (bd - 2.6, 90.0), (-bd + 1.6, 90.0)], -bw, bw, SB, bevel=0.6)
     c = mg.cutter()
     c.push(Matrix.Translation(wb) @ Matrix.Rotation(-rk, 4, "X"))
     c.box((-bw + 4.0, -bd + 1.6, 84.5), (bw - 4.0, bd - 1.6, 95.0), PB)
