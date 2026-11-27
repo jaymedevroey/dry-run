@@ -2311,630 +2311,651 @@
       "fbx_hierarchy": "nested"
     },
     "SM_Gear_Bag_Open": {
-      "role": "Loot bag, open: 95 L duffel holdall in coated 1000D nylon with an 840D ballistic base and a lighter lining; top coil zip with a double slider; two 38 mm webbing handles sewn to a webbing harness round the bag, grip wrap; shoulder strap clipped to D-rings on the end panels. Encumbrance: one bag (speed x 0.88, stride + 1.5 m) holds the whole L1 take (GDD 8, 13.13 #17)",
+      "batch": "Batch08b_LootBag",
+      "metrics": "Art/Export/Batch08b_LootBag/metrics.json",
+      "note": "Replaced at the Unity import of batch 08b (feature/M6-bag-import): this entry is batch 08b round 3 verbatim (the final review ships 08b for Full and Open); the batch 08 entry is in git history at ff9e0a6",
+      "role": "Loot bag, open: 95 L class duffel holdall in coated 1000D nylon, 840D ballistic base, lighter lining; coil zip with a double slider; two 38 mm webbing handles on a harness round the bag, grip wrap; shoulder strap with snap hooks on D-rings. Simulated soft goods (Batch08b).",
       "kind": "hero",
-      "triangles": 6844,
+      "triangles": 7438,
       "budget": 8000,
       "within_budget": true,
+      "triangles_by_part": {
+        "SM_Gear_Bag_Open_Shell": 4616,
+        "SM_Gear_Bag_Open_Webbing": 1938,
+        "SM_Gear_Bag_Open_Hardware": 884
+      },
       "size_unity": [
-        0.6416,
-        0.3354,
-        0.9771
+        0.843,
+        0.2565,
+        0.6979
       ],
       "bounds_unity": {
         "min": [
-          -0.2668,
-          -0.0056,
-          -0.4885
+          -0.2433,
+          0.0,
+          -0.338
         ],
         "max": [
-          0.3747,
-          0.3298,
-          0.4885
+          0.5997,
+          0.2565,
+          0.3598
         ]
       },
-      "texel_density_px_per_m": 1024,
+      "shell_size_unity": [
+        0.4765,
+        0.2501,
+        0.6969
+      ],
       "material_slots": [
         "Fabric_Nylon",
-        "Fabric_Lining",
         "Fabric_Ballistic",
+        "Fabric_Lining",
         "Nylon_Webbing",
-        "Stainless_Brushed",
+        "Zip_Coil",
         "Tool_Steel_Dark",
-        "Plastic_Dark",
-        "Rubber_Grip"
+        "Plastic_Dark"
       ],
       "unknown_slots": [],
       "reference": [
         {
-          "what": "length x width x height (full)",
+          "what": "pattern as cut (all three states): tube length, end panel width and height",
+          "measured_m": [
+            0.645,
+            0.42,
+            0.406
+          ],
           "ref_m": [
             0.711,
             0.406,
             0.406
           ],
-          "source": "The North Face Base Camp Duffel L page: 40.64 x 71.12 x 40.64 cm, 95 L, 1000D body, 840D ballistic base; no brand on the model",
-          "estimate": false,
-          "measured": [
-            0.711,
-            0.4116,
-            0.4023
-          ],
           "deviation_pct": [
-            0.0,
-            1.38,
-            -0.91
+            -9.28,
+            3.45,
+            0.0
           ],
-          "within_3pct": true
-        },
-        {
-          "what": "volume against the whole L1 take",
-          "ref_m": 0.0795,
-          "source": "GDD 13.13 #17: the full take of 55,000 is one bag. Builder loot boxes: 3 trays, gold bar case, 2 watch boxes, cash box = 79.5 L (requirement: bag volume >= take)",
-          "check": "min",
-          "measured": 0.0907,
-          "deviation_pct": [
-            14.09
-          ],
-          "requirement_met": true
+          "corner_radius_m": 0.06,
+          "section_perimeter_m": 1.549,
+          "nominal_sewn_volume_m3": 0.1079,
+          "note": "the tube is cut 645 mm on purpose: loaded, the end panels dome out by about 40 mm each and the bag measures the 711 mm class length (first runs cut at 711 mm measured 773 to 778 mm loaded, +9 percent). The outside dimensions of the full bag are the reference check; the cut is the means"
         }
       ],
-      "parts": [
-        {
-          "name": "BagOpen_Body",
-          "parent": "SM_Gear_Bag_Open",
-          "role": "tub: sides, ballistic base and end panels; 2 mm coated nylon, lighter lining",
-          "triangles": 4940,
-          "slots": [
-            "Fabric_Nylon",
-            "Fabric_Lining",
-            "Fabric_Ballistic",
-            "Nylon_Webbing",
-            "Stainless_Brushed",
-            "Tool_Steel_Dark"
-          ],
+      "mesh_faults": {
+        "SM_Gear_Bag_Open_Shell": {
           "open_edges": 0,
+          "non_manifold_edges": 0,
           "faces_under_0_01_mm2": 0,
-          "zero_area_faces": 0,
-          "hidden_at_rest": false,
-          "pivot_unity": [
-            0.0,
-            0.0,
-            0.0
-          ]
+          "zero_area_faces": 0
         },
-        {
-          "name": "BagOpen_Flap_Right",
-          "parent": "SM_Gear_Bag_Open",
-          "role": "",
-          "triangles": 816,
-          "slots": [
-            "Fabric_Nylon",
-            "Fabric_Lining",
-            "Nylon_Webbing",
-            "Plastic_Dark"
-          ],
+        "SM_Gear_Bag_Open_Webbing": {
           "open_edges": 0,
+          "non_manifold_edges": 0,
           "faces_under_0_01_mm2": 0,
-          "zero_area_faces": 0,
-          "hidden_at_rest": false,
-          "pivot_unity": [
-            0.1477,
-            0.3014,
-            0.0
-          ],
-          "motion": {
-            "kind": "rotate",
-            "travel_deg": [
-              0,
-              212
-            ],
-            "note": "mouth: 0 closed at the zip (full), 212 folded out down the side (open)",
-            "axis_unity": [
-              0.0,
-              0.0,
-              1.0
-            ],
-            "pivot_unity": [
-              0.1477,
-              0.3014,
-              0.0
-            ]
-          }
+          "zero_area_faces": 0
         },
-        {
-          "name": "BagOpen_Flap_Left",
-          "parent": "SM_Gear_Bag_Open",
-          "role": "",
-          "triangles": 816,
-          "slots": [
-            "Fabric_Nylon",
-            "Fabric_Lining",
-            "Nylon_Webbing",
-            "Plastic_Dark"
-          ],
+        "SM_Gear_Bag_Open_Hardware": {
           "open_edges": 0,
+          "non_manifold_edges": 0,
           "faces_under_0_01_mm2": 0,
-          "zero_area_faces": 0,
-          "hidden_at_rest": false,
-          "pivot_unity": [
-            -0.15,
-            0.3033,
-            0.0
-          ],
-          "motion": {
-            "kind": "rotate",
-            "travel_deg": [
-              0,
-              212
-            ],
-            "note": "mouth: 0 closed at the zip (full), 212 folded out down the side (open)",
-            "axis_unity": [
-              0.0,
-              0.0,
-              -1.0
-            ],
-            "pivot_unity": [
-              -0.15,
-              0.3033,
-              0.0
-            ]
-          }
-        },
-        {
-          "name": "BagOpen_Zip_Slider_1",
-          "parent": "SM_Gear_Bag_Open",
-          "role": "",
-          "triangles": 136,
-          "slots": [
-            "Tool_Steel_Dark",
-            "Rubber_Grip"
-          ],
-          "open_edges": 0,
-          "faces_under_0_01_mm2": 0,
-          "zero_area_faces": 0,
-          "hidden_at_rest": false,
-          "pivot_unity": [
-            0.2588,
-            0.1975,
-            -0.3071
-          ],
-          "motion": {
-            "kind": "path",
-            "travel_m": [
-              0.0,
-              0.62
-            ],
-            "note": "double slider along the zip: together at the middle = closed (full); at the ends = open",
-            "pivot_unity": [
-              0.2588,
-              0.1975,
-              -0.3071
-            ]
-          }
-        },
-        {
-          "name": "BagOpen_Zip_Slider_2",
-          "parent": "SM_Gear_Bag_Open",
-          "role": "",
-          "triangles": 136,
-          "slots": [
-            "Tool_Steel_Dark",
-            "Rubber_Grip"
-          ],
-          "open_edges": 0,
-          "faces_under_0_01_mm2": 0,
-          "zero_area_faces": 0,
-          "hidden_at_rest": false,
-          "pivot_unity": [
-            0.2588,
-            0.1975,
-            0.3071
-          ],
-          "motion": {
-            "kind": "path",
-            "travel_m": [
-              0.0,
-              0.62
-            ],
-            "note": "double slider along the zip: together at the middle = closed (full); at the ends = open",
-            "pivot_unity": [
-              0.2588,
-              0.1975,
-              0.3071
-            ]
-          }
+          "zero_area_faces": 0
         }
-      ],
-      "empties": [
-        {
-          "name": "Strap_Ring_Back",
-          "parent": "SM_Gear_Bag_Open",
-          "unity_local": [
-            0.0,
-            0.2321,
-            -0.3803
-          ],
-          "note": "D-ring: the strap's snap hook clips here"
-        },
-        {
-          "name": "Strap_Ring_Front",
-          "parent": "SM_Gear_Bag_Open",
-          "unity_local": [
-            0.0,
-            0.2321,
-            0.3803
-          ],
-          "note": "D-ring: the strap's snap hook clips here"
-        },
-        {
-          "name": "Grip_R",
-          "parent": "SM_Gear_Bag_Open",
-          "unity_local": [
-            0.1638,
-            0.0401,
-            0.0
-          ],
-          "note": "the two handles held together at the grip wrap"
-        },
-        {
-          "name": "Use_Point",
-          "parent": "SM_Gear_Bag_Open",
-          "unity_local": [
-            0.0,
-            0.337,
-            0.0
-          ],
-          "note": "mouth centre: where loot goes in"
-        }
-      ],
-      "fbx": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Open.fbx",
+      },
       "open_edges": 0,
       "faces_under_0_01_mm2": 0,
       "zero_area_faces": 0,
-      "notes": [],
-      "status": "in-repo placeholder, rebuild as its own batch",
+      "empties": [
+        {
+          "name": "Use_Point",
+          "unity_local": [
+            0.0,
+            0.2451,
+            0.0123
+          ]
+        },
+        {
+          "name": "Grip_R",
+          "unity_local": [
+            0.2387,
+            0.0336,
+            -0.0005
+          ]
+        }
+      ],
+      "fbx": "Art/Export/Batch08b_LootBag/SM_Gear_Bag_Open.fbx",
+      "fbx_round_trip": {
+        "objects": 6,
+        "meshes": 3,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "missing_empties": [],
+        "uv_layers_kept": true,
+        "wear_vertex_colours": true,
+        "material_slots": [
+          "Fabric_Ballistic",
+          "Fabric_Lining",
+          "Fabric_Nylon",
+          "Nylon_Webbing",
+          "Plastic_Dark",
+          "Tool_Steel_Dark",
+          "Zip_Coil"
+        ],
+        "ok": true
+      },
       "lods": [
         {
           "lod": 1,
-          "fbx": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Open_LOD1.fbx",
-          "triangles": 3422,
+          "fbx": "Art/Export/Batch08b_LootBag/SM_Gear_Bag_Open_LOD1.fbx",
+          "triangles": 3718,
           "ratio_of_lod0": 0.5
         },
         {
           "lod": 2,
-          "fbx": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Open_LOD2.fbx",
-          "triangles": 1710,
+          "fbx": "Art/Export/Batch08b_LootBag/SM_Gear_Bag_Open_LOD2.fbx",
+          "triangles": 1858,
           "ratio_of_lod0": 0.25
         }
       ],
-      "fbx_round_trip": {
-        "mode": "nested",
-        "objects": 10,
-        "meshes": 5,
-        "mesh_bounds_max_dev_mm": 0.0,
-        "empties_max_dev_mm": 0.0,
-        "part_pivots_max_dev_mm": 0.0,
-        "part_rotation_max_dev_deg": 0.0,
-        "hierarchy_kept": true,
-        "wear_vertex_colours": true,
-        "missing": [],
-        "ok": true
+      "texture": {
+        "file": "Art/Export/Batch08b_LootBag/T_Gear_Bag_Open_N.png",
+        "size_px": [
+          2048,
+          2048
+        ],
+        "uv": "UV1 'BakeUV' (pattern packed in a 1.6 m square: 1280 px/m)",
+        "content": "tangent-space normal (MikkTSpace, OpenGL +Y as Blender bakes; Unity: import as normal map)"
       },
-      "fbx_hierarchy": "nested"
+      "texel_density_px_per_m": {
+        "UV0 tiling classes": 1024,
+        "UV1 unique normal": 1280
+      },
+      "simulation": {
+        "state": "open",
+        "settings": {
+          "quality": 12,
+          "mass": 0.5,
+          "air_damping": 1.0,
+          "time_scale": 1.0,
+          "tension_stiffness": 40.0,
+          "compression_stiffness": 80.0,
+          "shear_stiffness": 20.0,
+          "bending_stiffness": 60.0,
+          "tension_damping": 8.0,
+          "compression_damping": 8.0,
+          "shear_damping": 8.0,
+          "bending_damping": 1.0,
+          "collision_distance": 0.002,
+          "collision_quality": 4,
+          "friction": 10.0,
+          "self_distance": 0.0025,
+          "self_friction": 8.0,
+          "shrink": 0.01,
+          "webbing_bending_max": 300.0,
+          "frames": 120,
+          "split": true,
+          "self_collision": true,
+          "pressure": false,
+          "gravity": -9.81,
+          "mouth": [
+            0.17,
+            0.24,
+            40
+          ],
+          "pin_stiffness": 0.8,
+          "proxy": [
+            0.29,
+            0.56,
+            0.15
+          ]
+        },
+        "blender": "5.2.1 LTS",
+        "vertices": 8977,
+        "faces": 11308,
+        "seconds": 41.6,
+        "units": "Blender cloth units (stiffness per spring, mass per vertex kg)"
+      },
+      "assembly": {
+        "fold": {
+          "lifted_out_of_floor_mm": 1.5
+        },
+        "game_shell_step_mm": 34.5,
+        "parts_pressed_to_floor_mm": {
+          "SM_Gear_Bag_Open_Webbing": 2.05,
+          "SM_Gear_Bag_Open_Hardware": 0.0
+        },
+        "lifted_to_floor_mm": -0.42,
+        "stitches": 3652,
+        "mouth_open_m": 0.34,
+        "handles_apex_above_floor_m": 0.172,
+        "handles_above_shell_max_m": 0.027,
+        "strap_length_m": 1.361,
+        "fray": "5 loose threads, 6 to 16 mm, at the +x base corner piping of the -y end panel",
+        "points": {
+          "handle_root": [
+            [
+              0.11988995224237442,
+              -0.13422632217407227,
+              0.16824928112328053
+            ],
+            [
+              0.2624862492084503,
+              0.0014522051205858588,
+              0.9649345874786377
+            ]
+          ],
+          "d_ring": [
+            [
+              0.007060244679450989,
+              -0.2713140845298767,
+              0.2244288194924593
+            ],
+            [
+              -0.16080385446548462,
+              -0.8900148868560791,
+              0.4266328513622284
+            ]
+          ],
+          "base_corner": [
+            [
+              0.16299213469028473,
+              -0.32421204447746277,
+              0.010636798106133938
+            ],
+            [
+              0.252005398273468,
+              -0.8711497783660889,
+              -0.4214159846305847
+            ]
+          ],
+          "zip": [
+            [
+              0.0,
+              0.012272723019123077,
+              0.2450765985995531
+            ],
+            [
+              0.9761164784431458,
+              0.012847915291786194,
+              0.2168675661087036
+            ]
+          ]
+        },
+        "ropes": {
+          "steps": 900,
+          "iters": 4,
+          "dt": 0.004166666666666667,
+          "bend": 1.0,
+          "damping": 0.985,
+          "seg_strap": 0.06,
+          "seg_handle": 0.019,
+          "strap_length": 1.35,
+          "handle_free_length": 0.46
+        },
+        "shell_target_triangles": 2523,
+        "bake": {
+          "cage_extrusion_m": 0.003,
+          "max_ray_distance_m": 0.006,
+          "as_baked": {
+            "into_surface_share": 0.012345,
+            "far_from_flat_share": 0.026894,
+            "texels": 4194304
+          },
+          "filled_texels": 51779,
+          "filled_share": 0.012345,
+          "fill_passes": 18,
+          "fill": "round 3: texels pointing into the surface are filled from their valid neighbours (4-neighbour mean, grown inward pass by pass), not set flat",
+          "as_saved": {
+            "into_surface_share": 0.0,
+            "far_from_flat_share": 0.018307,
+            "texels": 4194304
+          },
+          "settings": {
+            "cage_extrusion_m": 0.003,
+            "max_ray_distance_m": 0.006,
+            "margin_px": 8,
+            "note": "rays start 3 mm outside the game mesh and search 6 mm inward: +-3 mm about the game surface, so a ray cannot reach another cloth layer; each part is baked against its own high poly only"
+          }
+        },
+        "high_poly_triangles": {
+          "shell": 17860,
+          "stitches": 44976
+        }
+      },
+      "status": "in-repo, round 1 for review"
     },
     "SM_Gear_Bag_Full": {
-      "role": "Loot bag, full: 95 L duffel holdall in coated 1000D nylon with an 840D ballistic base and a lighter lining; top coil zip with a double slider; two 38 mm webbing handles sewn to a webbing harness round the bag, grip wrap; shoulder strap clipped to D-rings on the end panels. Encumbrance: one bag (speed x 0.88, stride + 1.5 m) holds the whole L1 take (GDD 8, 13.13 #17)",
+      "batch": "Batch08b_LootBag",
+      "metrics": "Art/Export/Batch08b_LootBag/metrics.json",
+      "note": "Replaced at the Unity import of batch 08b (feature/M6-bag-import): this entry is batch 08b round 3 verbatim (the final review ships 08b for Full and Open); the batch 08 entry is in git history at ff9e0a6",
+      "role": "Loot bag, full: 95 L class duffel holdall in coated 1000D nylon, 840D ballistic base, lighter lining; coil zip with a double slider; two 38 mm webbing handles on a harness round the bag, grip wrap; shoulder strap with snap hooks on D-rings. Simulated soft goods (Batch08b).",
       "kind": "hero",
-      "triangles": 7060,
+      "triangles": 7906,
       "budget": 8000,
       "within_budget": true,
+      "triangles_by_part": {
+        "SM_Gear_Bag_Full_Shell": 5076,
+        "SM_Gear_Bag_Full_Webbing": 1950,
+        "SM_Gear_Bag_Full_Hardware": 880
+      },
       "size_unity": [
-        0.4166,
-        0.4535,
-        0.7835
+        0.5929,
+        0.4472,
+        0.7482
       ],
       "bounds_unity": {
         "min": [
-          -0.2063,
-          -0.0055,
-          -0.3829
+          -0.2121,
+          0.0,
+          -0.3865
         ],
         "max": [
-          0.2104,
-          0.448,
-          0.4006
+          0.3809,
+          0.4472,
+          0.3617
         ]
       },
-      "texel_density_px_per_m": 1024,
+      "shell_size_unity": [
+        0.4138,
+        0.4193,
+        0.728
+      ],
       "material_slots": [
         "Fabric_Nylon",
-        "Fabric_Lining",
         "Fabric_Ballistic",
         "Nylon_Webbing",
-        "Stainless_Brushed",
+        "Zip_Coil",
         "Tool_Steel_Dark",
-        "Plastic_Dark",
-        "Rubber_Grip"
+        "Plastic_Dark"
       ],
       "unknown_slots": [],
       "reference": [
         {
-          "what": "length x width x height (full)",
+          "what": "length x width x height of the filled shell (handles, strap and hardware excluded)",
           "ref_m": [
             0.711,
             0.406,
             0.406
           ],
-          "source": "The North Face Base Camp Duffel L page: 40.64 x 71.12 x 40.64 cm, 95 L, 1000D body, 840D ballistic base; no brand on the model",
-          "estimate": false,
           "measured": [
+            0.728,
+            0.4138,
+            0.4193
+          ],
+          "deviation_pct": [
+            2.39,
+            1.92,
+            3.28
+          ],
+          "within_3pct": false,
+          "source": "The North Face Base Camp Duffel L page: 71.12 x 40.64 x 40.64 cm, 95 L; no brand on the model"
+        },
+        {
+          "what": "enclosed volume of the filled game shell",
+          "ref_m3": 0.095,
+          "measured_m3": 0.0964,
+          "deviation_pct": 1.4,
+          "note": "derived, not a reference dimension: the shell is measured round the packed take"
+        },
+        {
+          "what": "pattern as cut (all three states): tube length, end panel width and height",
+          "measured_m": [
+            0.645,
+            0.42,
+            0.406
+          ],
+          "ref_m": [
             0.711,
-            0.4116,
-            0.4023
+            0.406,
+            0.406
           ],
           "deviation_pct": [
-            0.0,
-            1.38,
-            -0.91
+            -9.28,
+            3.45,
+            0.0
           ],
-          "within_3pct": true
-        },
-        {
-          "what": "volume against the whole L1 take",
-          "ref_m": 0.0795,
-          "source": "GDD 13.13 #17: the full take of 55,000 is one bag. Builder loot boxes: 3 trays, gold bar case, 2 watch boxes, cash box = 79.5 L (requirement: bag volume >= take)",
-          "check": "min",
-          "measured": 0.0907,
-          "deviation_pct": [
-            14.09
-          ],
-          "requirement_met": true
+          "corner_radius_m": 0.06,
+          "section_perimeter_m": 1.549,
+          "nominal_sewn_volume_m3": 0.1079,
+          "note": "the tube is cut 645 mm on purpose: loaded, the end panels dome out by about 40 mm each and the bag measures the 711 mm class length (first runs cut at 711 mm measured 773 to 778 mm loaded, +9 percent). The outside dimensions of the full bag are the reference check; the cut is the means"
         }
       ],
-      "parts": [
-        {
-          "name": "BagFull_Body",
-          "parent": "SM_Gear_Bag_Full",
-          "role": "tub: sides, ballistic base and end panels; 2 mm coated nylon, lighter lining",
-          "triangles": 4628,
-          "slots": [
-            "Fabric_Nylon",
-            "Fabric_Lining",
-            "Fabric_Ballistic",
-            "Nylon_Webbing",
-            "Stainless_Brushed",
-            "Tool_Steel_Dark"
-          ],
+      "mesh_faults": {
+        "SM_Gear_Bag_Full_Shell": {
           "open_edges": 0,
+          "non_manifold_edges": 0,
           "faces_under_0_01_mm2": 0,
-          "zero_area_faces": 0,
-          "hidden_at_rest": false,
-          "pivot_unity": [
-            0.0,
-            0.0,
-            0.0
-          ]
+          "zero_area_faces": 0
         },
-        {
-          "name": "BagFull_Flap_Right",
-          "parent": "SM_Gear_Bag_Full",
-          "role": "",
-          "triangles": 1080,
-          "slots": [
-            "Fabric_Nylon",
-            "Fabric_Lining",
-            "Nylon_Webbing",
-            "Plastic_Dark"
-          ],
+        "SM_Gear_Bag_Full_Webbing": {
           "open_edges": 0,
+          "non_manifold_edges": 0,
           "faces_under_0_01_mm2": 0,
-          "zero_area_faces": 0,
-          "hidden_at_rest": false,
-          "pivot_unity": [
-            0.1635,
-            0.35,
-            0.0
-          ],
-          "motion": {
-            "kind": "rotate",
-            "travel_deg": [
-              0,
-              212
-            ],
-            "note": "mouth: 0 closed at the zip (full), 212 folded out down the side (open)",
-            "axis_unity": [
-              0.0,
-              0.0,
-              1.0
-            ],
-            "pivot_unity": [
-              0.1635,
-              0.35,
-              0.0
-            ]
-          }
+          "zero_area_faces": 0
         },
-        {
-          "name": "BagFull_Flap_Left",
-          "parent": "SM_Gear_Bag_Full",
-          "role": "",
-          "triangles": 1080,
-          "slots": [
-            "Fabric_Nylon",
-            "Fabric_Lining",
-            "Nylon_Webbing",
-            "Plastic_Dark"
-          ],
+        "SM_Gear_Bag_Full_Hardware": {
           "open_edges": 0,
+          "non_manifold_edges": 0,
           "faces_under_0_01_mm2": 0,
-          "zero_area_faces": 0,
-          "hidden_at_rest": false,
-          "pivot_unity": [
-            -0.1628,
-            0.3494,
-            0.0
-          ],
-          "motion": {
-            "kind": "rotate",
-            "travel_deg": [
-              0,
-              212
-            ],
-            "note": "mouth: 0 closed at the zip (full), 212 folded out down the side (open)",
-            "axis_unity": [
-              0.0,
-              0.0,
-              -1.0
-            ],
-            "pivot_unity": [
-              -0.1628,
-              0.3494,
-              0.0
-            ]
-          }
-        },
-        {
-          "name": "BagFull_Zip_Slider_1",
-          "parent": "SM_Gear_Bag_Full",
-          "role": "",
-          "triangles": 136,
-          "slots": [
-            "Tool_Steel_Dark",
-            "Rubber_Grip"
-          ],
-          "open_edges": 0,
-          "faces_under_0_01_mm2": 0,
-          "zero_area_faces": 0,
-          "hidden_at_rest": false,
-          "pivot_unity": [
-            0.0,
-            0.3937,
-            -0.022
-          ],
-          "motion": {
-            "kind": "path",
-            "travel_m": [
-              0.0,
-              0.62
-            ],
-            "note": "double slider along the zip: together at the middle = closed (full); at the ends = open",
-            "pivot_unity": [
-              0.0,
-              0.3937,
-              -0.022
-            ]
-          }
-        },
-        {
-          "name": "BagFull_Zip_Slider_2",
-          "parent": "SM_Gear_Bag_Full",
-          "role": "",
-          "triangles": 136,
-          "slots": [
-            "Tool_Steel_Dark",
-            "Rubber_Grip"
-          ],
-          "open_edges": 0,
-          "faces_under_0_01_mm2": 0,
-          "zero_area_faces": 0,
-          "hidden_at_rest": false,
-          "pivot_unity": [
-            0.0,
-            0.3953,
-            0.022
-          ],
-          "motion": {
-            "kind": "path",
-            "travel_m": [
-              0.0,
-              0.62
-            ],
-            "note": "double slider along the zip: together at the middle = closed (full); at the ends = open",
-            "pivot_unity": [
-              0.0,
-              0.3953,
-              0.022
-            ]
-          }
+          "zero_area_faces": 0
         }
-      ],
-      "empties": [
-        {
-          "name": "Strap_Ring_Back",
-          "parent": "SM_Gear_Bag_Full",
-          "unity_local": [
-            0.0,
-            0.26,
-            -0.3803
-          ],
-          "note": "D-ring: the strap's snap hook clips here"
-        },
-        {
-          "name": "Strap_Ring_Front",
-          "parent": "SM_Gear_Bag_Full",
-          "unity_local": [
-            0.0,
-            0.26,
-            0.3803
-          ],
-          "note": "D-ring: the strap's snap hook clips here"
-        },
-        {
-          "name": "Grip_R",
-          "parent": "SM_Gear_Bag_Full",
-          "unity_local": [
-            0.0,
-            0.44,
-            0.0
-          ],
-          "note": "the two handles held together at the grip wrap"
-        },
-        {
-          "name": "Use_Point",
-          "parent": "SM_Gear_Bag_Full",
-          "unity_local": [
-            0.0,
-            0.39,
-            0.0
-          ],
-          "note": "mouth centre: where loot goes in"
-        }
-      ],
-      "fbx": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Full.fbx",
+      },
       "open_edges": 0,
       "faces_under_0_01_mm2": 0,
       "zero_area_faces": 0,
-      "notes": [],
-      "status": "in-repo placeholder, rebuild as its own batch",
+      "empties": [
+        {
+          "name": "Use_Point",
+          "unity_local": [
+            -0.0081,
+            0.4149,
+            -0.0103
+          ]
+        },
+        {
+          "name": "Grip_R",
+          "unity_local": [
+            -0.0122,
+            0.4162,
+            -0.0066
+          ]
+        }
+      ],
+      "fbx": "Art/Export/Batch08b_LootBag/SM_Gear_Bag_Full.fbx",
+      "fbx_round_trip": {
+        "objects": 6,
+        "meshes": 3,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "missing_empties": [],
+        "uv_layers_kept": true,
+        "wear_vertex_colours": true,
+        "material_slots": [
+          "Fabric_Ballistic",
+          "Fabric_Nylon",
+          "Nylon_Webbing",
+          "Plastic_Dark",
+          "Tool_Steel_Dark",
+          "Zip_Coil"
+        ],
+        "ok": true
+      },
       "lods": [
         {
           "lod": 1,
-          "fbx": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Full_LOD1.fbx",
-          "triangles": 3530,
+          "fbx": "Art/Export/Batch08b_LootBag/SM_Gear_Bag_Full_LOD1.fbx",
+          "triangles": 3952,
           "ratio_of_lod0": 0.5
         },
         {
           "lod": 2,
-          "fbx": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Full_LOD2.fbx",
-          "triangles": 1764,
+          "fbx": "Art/Export/Batch08b_LootBag/SM_Gear_Bag_Full_LOD2.fbx",
+          "triangles": 1976,
           "ratio_of_lod0": 0.25
         }
       ],
-      "fbx_round_trip": {
-        "mode": "nested",
-        "objects": 10,
-        "meshes": 5,
-        "mesh_bounds_max_dev_mm": 0.0,
-        "empties_max_dev_mm": 0.0,
-        "part_pivots_max_dev_mm": 0.0,
-        "part_rotation_max_dev_deg": 0.0,
-        "hierarchy_kept": true,
-        "wear_vertex_colours": true,
-        "missing": [],
-        "ok": true
+      "texture": {
+        "file": "Art/Export/Batch08b_LootBag/T_Gear_Bag_Full_N.png",
+        "size_px": [
+          2048,
+          2048
+        ],
+        "uv": "UV1 'BakeUV' (pattern packed in a 1.6 m square: 1280 px/m)",
+        "content": "tangent-space normal (MikkTSpace, OpenGL +Y as Blender bakes; Unity: import as normal map)"
       },
-      "fbx_hierarchy": "nested"
+      "texel_density_px_per_m": {
+        "UV0 tiling classes": 1024,
+        "UV1 unique normal": 1280
+      },
+      "simulation": {
+        "state": "full",
+        "settings": {
+          "quality": 12,
+          "mass": 0.5,
+          "air_damping": 1.0,
+          "time_scale": 1.0,
+          "tension_stiffness": 40.0,
+          "compression_stiffness": 80.0,
+          "shear_stiffness": 20.0,
+          "bending_stiffness": 60.0,
+          "tension_damping": 8.0,
+          "compression_damping": 8.0,
+          "shear_damping": 8.0,
+          "bending_damping": 1.0,
+          "collision_distance": 0.002,
+          "collision_quality": 4,
+          "friction": 10.0,
+          "self_distance": 0.0025,
+          "self_friction": 8.0,
+          "shrink": 0.01,
+          "webbing_bending_max": 300.0,
+          "frames": 100,
+          "split": false,
+          "self_collision": false,
+          "pressure": true,
+          "pressure_force": 0.3,
+          "grow": [
+            0.86,
+            40
+          ],
+          "gravity": -9.81
+        },
+        "blender": "5.2.1 LTS",
+        "vertices": 8932,
+        "faces": 11308,
+        "seconds": 27.9,
+        "units": "Blender cloth units (stiffness per spring, mass per vertex kg)"
+      },
+      "assembly": {
+        "fold": {
+          "lifted_out_of_floor_mm": 4.2
+        },
+        "game_shell_step_mm": 23.3,
+        "parts_pressed_to_floor_mm": {
+          "SM_Gear_Bag_Full_Webbing": 5.85,
+          "SM_Gear_Bag_Full_Hardware": 0.0
+        },
+        "lifted_to_floor_mm": -0.39,
+        "stitches": 3945,
+        "handles_apex_above_floor_m": 0.429,
+        "handles_above_shell_max_m": 0.017,
+        "strap_length_m": 1.349,
+        "fray": "5 loose threads, 6 to 16 mm, at the +x base corner piping of the -y end panel",
+        "points": {
+          "handle_root": [
+            [
+              0.1389162391424179,
+              -0.1489620804786682,
+              0.41952090710401535
+            ],
+            [
+              0.21975798904895782,
+              -0.0009788356255739927,
+              0.9755538702011108
+            ]
+          ],
+          "d_ring": [
+            [
+              -0.00889069028198719,
+              -0.38294050097465515,
+              0.3924858793616295
+            ],
+            [
+              -0.020441671833395958,
+              -0.9976540207862854,
+              -0.065334752202034
+            ]
+          ],
+          "base_corner": [
+            [
+              0.16169096529483795,
+              -0.32829177379608154,
+              0.01807025447487831
+            ],
+            [
+              0.8061810731887817,
+              -0.24974825978279114,
+              -0.536374568939209
+            ]
+          ],
+          "zip": [
+            [
+              -0.008057559840381145,
+              -0.010330745950341225,
+              0.41494660824537277
+            ],
+            [
+              2.2975988031248562e-05,
+              -0.0006105391075834632,
+              0.9999998807907104
+            ]
+          ]
+        },
+        "ropes": {
+          "steps": 900,
+          "iters": 4,
+          "dt": 0.004166666666666667,
+          "bend": 1.0,
+          "damping": 0.985,
+          "seg_strap": 0.06,
+          "seg_handle": 0.019,
+          "strap_length": 1.35,
+          "handle_free_length": 0.46
+        },
+        "shell_target_triangles": 5104,
+        "bake": {
+          "cage_extrusion_m": 0.003,
+          "max_ray_distance_m": 0.006,
+          "as_baked": {
+            "into_surface_share": 0.009026,
+            "far_from_flat_share": 0.00998,
+            "texels": 4194304
+          },
+          "filled_texels": 37856,
+          "filled_share": 0.009026,
+          "fill_passes": 18,
+          "fill": "round 3: texels pointing into the surface are filled from their valid neighbours (4-neighbour mean, grown inward pass by pass), not set flat",
+          "as_saved": {
+            "into_surface_share": 0.0,
+            "far_from_flat_share": 0.001373,
+            "texels": 4194304
+          },
+          "settings": {
+            "cage_extrusion_m": 0.003,
+            "max_ray_distance_m": 0.006,
+            "margin_px": 8,
+            "note": "rays start 3 mm outside the game mesh and search 6 mm inward: +-3 mm about the game surface, so a ray cannot reach another cloth layer; each part is baked against its own high poly only"
+          }
+        },
+        "high_poly_triangles": {
+          "shell": 17860,
+          "stitches": 48636
+        },
+        "carried_hand_point_m": [
+          -0.0081,
+          -0.0103,
+          0.5349
+        ]
+      },
+      "status": "in-repo, round 1 for review"
     },
     "SM_Gear_Torch_A": {
       "role": "Torch: compact single-cell (18650) LED torch, hard-anodised A6061 body, knurled tube, tail switch, side mode button, pocket clip. Not in GDD 8 or ToolCatalog (GDD 12 open question 2): built as listed in ART_PIPELINE batch 8",

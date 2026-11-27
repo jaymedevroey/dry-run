@@ -1,6 +1,7 @@
 // Dry Run wear-aware lit shader (docs/ART_PIPELINE.md 3, batch 08). Generated from URP 17.4 Shaders/LitForwardPass.hlsl by
 // Tools/shaders/make_wear_shader.py: URP Lit with the batch 08 'Wear' vertex colour mask applied to the surface data
-// (R chips, G hand polish, B dust, A 1 - worn through). Regenerate it, do not edit it by hand.
+// (R chips, G hand polish, B dust, A 1 - worn through), and batch 08b's unique normal map on UV1 (_BAGNORMALMAP).
+// Regenerate it, do not edit it by hand.
 #ifndef DRYRUN_WEAR_FORWARD_LIT_PASS_INCLUDED
 #define DRYRUN_WEAR_FORWARD_LIT_PASS_INCLUDED
 
@@ -30,6 +31,9 @@ struct Attributes
     float2 staticLightmapUV   : TEXCOORD1;
     float2 dynamicLightmapUV  : TEXCOORD2;
     half4 color               : COLOR;
+#if defined(_BAGNORMALMAP)
+    float4 bagTangentOS       : TEXCOORD3;
+#endif
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
@@ -71,6 +75,10 @@ struct Varyings
 
     half4 wearColour                : COLOR;
     float3 wearPositionOS           : TEXCOORD11;
+#if defined(_BAGNORMALMAP)
+    float2 bagUV                    : TEXCOORD12;
+    half4 bagTangentWS              : TEXCOORD13;
+#endif
 
     float4 positionCS               : SV_POSITION;
     UNITY_VERTEX_INPUT_INSTANCE_ID
@@ -236,6 +244,10 @@ Varyings LitPassVertex(Attributes input)
 
     output.wearColour = input.color;
     output.wearPositionOS = input.positionOS.xyz;
+#if defined(_BAGNORMALMAP)
+    output.bagUV = input.staticLightmapUV;
+    output.bagTangentWS = half4(TransformObjectToWorldDir(input.bagTangentOS.xyz), input.bagTangentOS.w * GetOddNegativeScale());
+#endif
     output.positionCS = vertexInput.positionCS;
 
     return output;
@@ -266,6 +278,12 @@ void LitPassFragment(
     SurfaceData surfaceData;
     InitializeStandardLitSurfaceData(input.uv, surfaceData);
     ApplyWear(input.wearColour, input.wearPositionOS, input.normalWS, surfaceData);
+#if defined(_BAGNORMALMAP)
+    input.normalWS = BagNormalWS(input.bagUV, input.normalWS, input.bagTangentWS);
+  #if defined(REQUIRES_WORLD_SPACE_TANGENT_INTERPOLATOR)
+    input.tangentWS.xyz = SafeNormalize(input.tangentWS.xyz - input.normalWS * dot(input.tangentWS.xyz, input.normalWS));
+  #endif
+#endif
 
 #ifdef LOD_FADE_CROSSFADE
     LODFadeCrossFade(input.positionCS);

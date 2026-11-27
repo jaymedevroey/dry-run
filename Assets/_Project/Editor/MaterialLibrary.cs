@@ -41,6 +41,14 @@ namespace DryRun.EditorTools
             public float uvScale = 1f;        // repeats per UV unit on imported models (metre UVs); box meshes carry their tile in the mesh
             public WearSpec wear;             // not null: the wear shader, reading the model's Wear vertex colours (batch 08)
             public float emission;            // > 0: lit emitter at this HDR multiple of #FFF4E0 (a torch LED that is on)
+            public string bagNormal;          // not null: a model's own normal map on UV1 (batch 08b), asset path
+
+            public Spec WithBagNormal(string map)
+            {
+                var copy = (Spec)MemberwiseClone();
+                copy.bagNormal = map;
+                return copy;
+            }
         }
 
         // What the Wear mask does to a class, after the review renders' wear nodes (Tools/blender/drylib/materials.py
@@ -167,7 +175,8 @@ namespace DryRun.EditorTools
             ["Zip_Coil"] = Gear("RibU", 0x34363A, 0.46f, 0.8f, 12.5f, Scuffed(0x34363A, 1.6f, 0.7f, 0.46f, 0.2f)),
             ["Nylon_Webbing"] = Gear("Rib", 0x4A4E54, 0.28f, 0.6f, 15.6f, Scuffed(0x4A4E54, 1.55f, 0.8f, 0.28f, 0.15f)),
             ["Fabric_Nylon"] = Gear("Weave", 0x3A3D42, 0.32f, 0.5f, 31.25f, Scuffed(0x3A3D42, 1.55f, 0.8f, 0.32f, 0.15f)),
-            ["Fabric_Ballistic"] = Gear("Weave", 0x2C2E32, 0.3f, 0.5f, 22.3f, Scuffed(0x2C2E32, 1.55f, 0.8f, 0.3f, 0.15f)),
+            // #26282B (luma 40) since Batch08b round 2, so the bag's base separates from the shell (drylib/materials.py).
+            ["Fabric_Ballistic"] = Gear("Weave", 0x26282B, 0.3f, 0.5f, 22.3f, Scuffed(0x26282B, 1.55f, 0.8f, 0.3f, 0.15f)),
             ["Fabric_Lining"] = Gear("Weave", 0x4E535A, 0.34f, 0.4f, 52f, Scuffed(0x4E535A, 1.55f, 0.8f, 0.34f, 0.15f)),
             ["Card_PVC"] = Gear("Plastic", 0xE3E1DA, 0.7f, 0.1f, 1f, Scuffed(0xE3E1DA, 1.6f, 0.35f, 0.7f, 0.1f)),
             // ART_BIBLE 4 Emissive (the torch LED): off, and on while its torch is on (a guard's torch at night).
@@ -230,6 +239,20 @@ namespace DryRun.EditorTools
         {
             if (lit && slot == "Emissive") return Variant("Led_Lit");
             return GearSlots.TryGetValue(slot, out string variant) ? Variant(variant) : Slot(slot, problems);
+        }
+
+        // Batch 08b: the slots of a model with a unique normal map (ArtImport.UniqueNormalMap) whose faces carry UV1 islands.
+        // Each takes a variant of its class, M_<slot>_<model without SM_>, that adds the model's map on UV1; the class's
+        // tiling detail normal stays on UV0. Zip_Coil and the hardware (and the open bag's lining and binding) have UV1
+        // collapsed onto the map's neutral corner and keep their class material (GearImportTests checks the split).
+        public static readonly string[] BagMapSlots = { "Fabric_Nylon", "Fabric_Ballistic", "Nylon_Webbing" };
+
+        public static Material BagSlot(string model, string slot, string normalMap)
+        {
+            NewBuildCheck();
+            if (normalMap == null || Array.IndexOf(BagMapSlots, slot) < 0 || !Variants.TryGetValue(slot, out Spec spec)) return null;
+            string name = slot + "_" + (model.StartsWith("SM_", StringComparison.Ordinal) ? model.Substring(3) : model);
+            return Get(name, spec.WithBagNormal(normalMap));
         }
 
         // The art material of a model's material slot; null (and a build problem) for a slot outside the contract.
@@ -392,6 +415,13 @@ namespace DryRun.EditorTools
             material.SetTexture("_MainTex", bc);
             material.SetTexture("_BumpMap", n);
             material.SetFloat("_BumpScale", spec.normal);
+            Texture2D bag = spec.bagNormal != null ? AssetDatabase.LoadAssetAtPath<Texture2D>(spec.bagNormal) : null;
+            if (spec.bagNormal != null && bag == null) pending.Add($"Material library: M_{name} has no normal map {spec.bagNormal}");
+            if (material.HasProperty("_BagNormalMap"))
+            {
+                material.SetTexture("_BagNormalMap", bag);
+                material.SetFloat("_BagNormalScale", 1f);
+            }
             // One door's own map (uvSpan) is laid over that UV rectangle once; every other class tiles at 1:1.
             Vector2 scale = Vector2.one * spec.uvScale, offset = Vector2.zero;
             if (spec.uvSpan.width > 0f)
@@ -407,6 +437,7 @@ namespace DryRun.EditorTools
             material.SetTexture("_MetallicGlossMap", ms);
             material.SetTexture("_OcclusionMap", ms);
             material.SetFloat("_OcclusionStrength", spec.occlusion);
+            if (bag != null) material.EnableKeyword("_BAGNORMALMAP");
             if (textured)
             {
                 material.EnableKeyword("_NORMALMAP");

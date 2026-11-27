@@ -1,6 +1,7 @@
 // Dry Run wear-aware lit shader (docs/ART_PIPELINE.md 3, batch 08). Generated from URP 17.4 Shaders/LitInput.hlsl by
 // Tools/shaders/make_wear_shader.py: URP Lit with the batch 08 'Wear' vertex colour mask applied to the surface data
-// (R chips, G hand polish, B dust, A 1 - worn through). Regenerate it, do not edit it by hand.
+// (R chips, G hand polish, B dust, A 1 - worn through), and batch 08b's unique normal map on UV1 (_BAGNORMALMAP).
+// Regenerate it, do not edit it by hand.
 #ifndef UNIVERSAL_LIT_INPUT_INCLUDED
 #define UNIVERSAL_LIT_INPUT_INCLUDED
 
@@ -42,6 +43,7 @@ half _WearChipSmoothness;
 half _WearPolish;
 half _WearDust;
 half _WearScale;
+half _BagNormalScale;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -354,6 +356,23 @@ void ApplyWear(half4 vertexColour, float3 positionOS, float3 normalWS, inout Sur
     half dust = saturate(mask.b * saturate((fine - 0.35) / 0.3)) * _WearDust;
     surface.albedo = lerp(surface.albedo, _WearDustColor.rgb, dust);
     surface.smoothness = lerp(surface.smoothness, 0.08h, dust);
+}
+
+// ---- Batch 08b unique normal map (UV1) ----
+// A tangent-space normal map baked by Blender on the model's second UV set ('BakeUV'): MikkTSpace tangents of that set
+// (ArtImport writes them to TEXCOORD3, w the bitangent sign), OpenGL +Y as Blender bakes and as UnpackNormal reads.
+// It bends the interpolated normal; the class's tiling detail normal (_BumpMap on UV0) is applied on top of the result.
+// Faces whose UV1 is collapsed onto the map's neutral corner (hardware, binding) read flat; their degenerate tangent
+// is made safe, so they keep the geometric normal.
+TEXTURE2D(_BagNormalMap);       SAMPLER(sampler_BagNormalMap);
+
+float3 BagNormalWS(float2 uv1, float3 normalWS, half4 bagTangentWS)
+{
+    float3 n = normalize(normalWS);
+    float3 t = SafeNormalize(bagTangentWS.xyz - n * dot(bagTangentWS.xyz, n));
+    float3 b = (bagTangentWS.w > 0.0 ? 1.0 : -1.0) * cross(n, t);
+    half3 ts = UnpackNormalScale(SAMPLE_TEXTURE2D(_BagNormalMap, sampler_BagNormalMap, uv1), _BagNormalScale);
+    return normalize(ts.x * t + ts.y * b + ts.z * n);
 }
 
 

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 
@@ -22,10 +24,20 @@ namespace DryRun.EditorTools
     //                   root object, so Unity's Bake Axis Conversion is off and the root's rotation carries it. The
     //                   _LOD1 and _LOD2 files are single static meshes exported with the batch 01 settings.
     //   Vertex colours: imported as they are (the 'Wear' mask of batch 08: R chips, G polish, B dust, A 1 - worn through).
+    //   Unique maps:    batch 08b (the loot bag) carries a tangent-space normal map per model on its second UV set (UV1
+    //                   'BakeUV'), T_<name without SM_>_N.png beside the FBX. Unity computes tangents from UV0 only (the
+    //                   class detail normal), so a model with such a map gets the tangents of UV1 in UV channel 3
+    //                   (TEXCOORD3, w the bitangent sign), the frame DryRun/Wear Lit's _BAGNORMALMAP reads. The map
+    //                   imports as a normal map, linear, green as baked (OpenGL +Y, Blender's and Unity's convention).
+    //                   Known limit: the map is baked against Blender's triangulation of the exported quads, and Unity
+    //                   splits some quads along the other diagonal (BagNormalCheck counts them). Keep Quads is no way
+    //                   out: it splits each slot into a quad and a triangle submesh and the slots no longer line up.
+    //                   The fix is on the export side (a triangulated game mesh, baked and exported as such).
     public sealed class ArtImport : AssetPostprocessor
     {
         public const string Folder = LevelKit.Root + "/Art/";
-        public const int Version = 2;
+        public const int Version = 6;
+        public const int BakeTangentChannel = 3;
         public const string NestedFolder = Folder + "Tools/";
 
         // A batch 08 model file (not its LODs): imported with its hierarchy.
@@ -36,6 +48,39 @@ namespace DryRun.EditorTools
             path.StartsWith(Folder, StringComparison.Ordinal) && path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase);
 
         public override uint GetVersion() => Version;
+
+        // The unique normal map of a model file (its LODs share it), or null: T_<name without SM_>_N.png in its folder.
+        public static string UniqueNormalMap(string modelPath)
+        {
+            if (!Applies(modelPath)) return null;
+            string name = Path.GetFileNameWithoutExtension(modelPath);
+            int lod = name.IndexOf("_LOD", StringComparison.Ordinal);
+            if (lod > 0) name = name.Substring(0, lod);
+            if (!name.StartsWith("SM_", StringComparison.Ordinal)) return null;
+            string texture = Path.GetDirectoryName(modelPath).Replace('\\', '/') + "/T_" + name.Substring(3) + "_N.png";
+            return File.Exists(texture) ? texture : null;
+        }
+
+        public static bool IsUniqueNormalMap(string path) =>
+            path.StartsWith(NestedFolder, StringComparison.Ordinal) && Path.GetFileName(path).StartsWith("T_", StringComparison.Ordinal) &&
+            path.EndsWith("_N.png", StringComparison.Ordinal);
+
+        void OnPreprocessTexture()
+        {
+            if (!IsUniqueNormalMap(assetPath)) return;
+            var importer = (TextureImporter)assetImporter;
+            importer.textureType = TextureImporterType.NormalMap;
+            importer.convertToNormalmap = false;
+            importer.flipGreenChannel = false;
+            importer.sRGBTexture = false;
+            importer.mipmapEnabled = true;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.filterMode = FilterMode.Trilinear;
+            importer.anisoLevel = 4;
+            importer.maxTextureSize = 2048;
+            importer.textureCompression = TextureImporterCompression.CompressedHQ;
+            importer.isReadable = false;
+        }
 
         void OnPreprocessModel()
         {
@@ -75,12 +120,36 @@ namespace DryRun.EditorTools
         // y 180 after x -90, so every part, pivot and empty lands where metrics.json has it in the model's root space.
         void OnPostprocessModel(GameObject root)
         {
+            if (UniqueNormalMap(assetPath) != null)
+                foreach (MeshFilter filter in root.GetComponentsInChildren<MeshFilter>(true))
+                    if (filter.sharedMesh != null) AddBakeTangents(filter.sharedMesh, assetPath);
             if (!Applies(assetPath) || !Nested(assetPath)) return;
             Transform inner = root.transform.Find(root.name);
             if (inner == null) return;
             Quaternion exact = Quaternion.Euler(0f, 180f, 0f) * Quaternion.Euler(-90f, 0f, 0f);
             Quaternion turned = Quaternion.Euler(0f, 180f, 0f) * inner.localRotation;
             inner.localRotation = Quaternion.Angle(turned, exact) < 0.1f ? exact : turned;
+        }
+
+        // The tangents of UV1 into UV channel BakeTangentChannel: Unity's own tangent pass run on a copy whose UV0 is UV1.
+        // GearImportTests checks the frame this gives against Blender's MikkTSpace frame of the bake at sampled points.
+        static void AddBakeTangents(Mesh mesh, string path)
+        {
+            var uv1 = new List<Vector2>();
+            mesh.GetUVs(1, uv1);
+            if (uv1.Count != mesh.vertexCount)
+            {
+                Debug.LogError($"[DryRun] {path}: {mesh.name} has a unique normal map but no UV1");
+                return;
+            }
+
+            Mesh copy = UnityEngine.Object.Instantiate(mesh);
+            copy.SetUVs(0, uv1);
+            copy.RecalculateTangents();
+            var tangents = new List<Vector4>();
+            copy.GetTangents(tangents);
+            UnityEngine.Object.DestroyImmediate(copy);
+            mesh.SetUVs(BakeTangentChannel, tangents);
         }
 
         // The embedded placeholder of a slot: Unity's error shader, so a slot ModelPass did not map shows magenta.

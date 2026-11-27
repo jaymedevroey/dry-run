@@ -1,0 +1,2058 @@
+{
+  "batch": "Batch08b_LootBag",
+  "round": 3,
+  "units": "metres, Unity axes (x east, y up, z north)",
+  "models": {
+    "SM_Gear_Bag_Full": {
+      "role": "Loot bag, full: 95 L class duffel holdall in coated 1000D nylon, 840D ballistic base, lighter lining; coil zip with a double slider; two 38 mm webbing handles on a harness round the bag, grip wrap; shoulder strap with snap hooks on D-rings. Simulated soft goods (Batch08b).",
+      "kind": "hero",
+      "triangles": 7906,
+      "budget": 8000,
+      "within_budget": true,
+      "triangles_by_part": {
+        "SM_Gear_Bag_Full_Shell": 5076,
+        "SM_Gear_Bag_Full_Webbing": 1950,
+        "SM_Gear_Bag_Full_Hardware": 880
+      },
+      "size_unity": [
+        0.5929,
+        0.4472,
+        0.7482
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.2121,
+          0.0,
+          -0.3865
+        ],
+        "max": [
+          0.3809,
+          0.4472,
+          0.3617
+        ]
+      },
+      "shell_size_unity": [
+        0.4138,
+        0.4193,
+        0.728
+      ],
+      "material_slots": [
+        "Fabric_Nylon",
+        "Fabric_Ballistic",
+        "Nylon_Webbing",
+        "Zip_Coil",
+        "Tool_Steel_Dark",
+        "Plastic_Dark"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "length x width x height of the filled shell (handles, strap and hardware excluded)",
+          "ref_m": [
+            0.711,
+            0.406,
+            0.406
+          ],
+          "measured": [
+            0.728,
+            0.4138,
+            0.4193
+          ],
+          "deviation_pct": [
+            2.39,
+            1.92,
+            3.28
+          ],
+          "within_3pct": false,
+          "source": "The North Face Base Camp Duffel L page: 71.12 x 40.64 x 40.64 cm, 95 L; no brand on the model"
+        },
+        {
+          "what": "enclosed volume of the filled game shell",
+          "ref_m3": 0.095,
+          "measured_m3": 0.0964,
+          "deviation_pct": 1.4,
+          "note": "derived, not a reference dimension: the shell is measured round the packed take"
+        },
+        {
+          "what": "pattern as cut (all three states): tube length, end panel width and height",
+          "measured_m": [
+            0.645,
+            0.42,
+            0.406
+          ],
+          "ref_m": [
+            0.711,
+            0.406,
+            0.406
+          ],
+          "deviation_pct": [
+            -9.28,
+            3.45,
+            0.0
+          ],
+          "corner_radius_m": 0.06,
+          "section_perimeter_m": 1.549,
+          "nominal_sewn_volume_m3": 0.1079,
+          "note": "the tube is cut 645 mm on purpose: loaded, the end panels dome out by about 40 mm each and the bag measures the 711 mm class length (first runs cut at 711 mm measured 773 to 778 mm loaded, +9 percent). The outside dimensions of the full bag are the reference check; the cut is the means"
+        }
+      ],
+      "mesh_faults": {
+        "SM_Gear_Bag_Full_Shell": {
+          "open_edges": 0,
+          "non_manifold_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0
+        },
+        "SM_Gear_Bag_Full_Webbing": {
+          "open_edges": 0,
+          "non_manifold_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0
+        },
+        "SM_Gear_Bag_Full_Hardware": {
+          "open_edges": 0,
+          "non_manifold_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0
+        }
+      },
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "empties": [
+        {
+          "name": "Use_Point",
+          "unity_local": [
+            -0.0081,
+            0.4149,
+            -0.0103
+          ]
+        },
+        {
+          "name": "Grip_R",
+          "unity_local": [
+            -0.0122,
+            0.4162,
+            -0.0066
+          ]
+        }
+      ],
+      "fbx": "Art/Export/Batch08b_LootBag/SM_Gear_Bag_Full.fbx",
+      "fbx_round_trip": {
+        "objects": 6,
+        "meshes": 3,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "missing_empties": [],
+        "uv_layers_kept": true,
+        "wear_vertex_colours": true,
+        "material_slots": [
+          "Fabric_Ballistic",
+          "Fabric_Nylon",
+          "Nylon_Webbing",
+          "Plastic_Dark",
+          "Tool_Steel_Dark",
+          "Zip_Coil"
+        ],
+        "ok": true
+      },
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch08b_LootBag/SM_Gear_Bag_Full_LOD1.fbx",
+          "triangles": 3952,
+          "ratio_of_lod0": 0.5
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch08b_LootBag/SM_Gear_Bag_Full_LOD2.fbx",
+          "triangles": 1976,
+          "ratio_of_lod0": 0.25
+        }
+      ],
+      "texture": {
+        "file": "Art/Export/Batch08b_LootBag/T_Gear_Bag_Full_N.png",
+        "size_px": [
+          2048,
+          2048
+        ],
+        "uv": "UV1 'BakeUV' (pattern packed in a 1.6 m square: 1280 px/m)",
+        "content": "tangent-space normal (MikkTSpace, OpenGL +Y as Blender bakes; Unity: import as normal map)"
+      },
+      "texel_density_px_per_m": {
+        "UV0 tiling classes": 1024,
+        "UV1 unique normal": 1280
+      },
+      "simulation": {
+        "state": "full",
+        "settings": {
+          "quality": 12,
+          "mass": 0.5,
+          "air_damping": 1.0,
+          "time_scale": 1.0,
+          "tension_stiffness": 40.0,
+          "compression_stiffness": 80.0,
+          "shear_stiffness": 20.0,
+          "bending_stiffness": 60.0,
+          "tension_damping": 8.0,
+          "compression_damping": 8.0,
+          "shear_damping": 8.0,
+          "bending_damping": 1.0,
+          "collision_distance": 0.002,
+          "collision_quality": 4,
+          "friction": 10.0,
+          "self_distance": 0.0025,
+          "self_friction": 8.0,
+          "shrink": 0.01,
+          "webbing_bending_max": 300.0,
+          "frames": 100,
+          "split": false,
+          "self_collision": false,
+          "pressure": true,
+          "pressure_force": 0.3,
+          "grow": [
+            0.86,
+            40
+          ],
+          "gravity": -9.81
+        },
+        "blender": "5.2.1 LTS",
+        "vertices": 8932,
+        "faces": 11308,
+        "seconds": 27.9,
+        "units": "Blender cloth units (stiffness per spring, mass per vertex kg)"
+      },
+      "assembly": {
+        "fold": {
+          "lifted_out_of_floor_mm": 4.2
+        },
+        "game_shell_step_mm": 23.3,
+        "parts_pressed_to_floor_mm": {
+          "SM_Gear_Bag_Full_Webbing": 5.85,
+          "SM_Gear_Bag_Full_Hardware": 0.0
+        },
+        "lifted_to_floor_mm": -0.39,
+        "stitches": 3945,
+        "handles_apex_above_floor_m": 0.429,
+        "handles_above_shell_max_m": 0.017,
+        "strap_length_m": 1.349,
+        "fray": "5 loose threads, 6 to 16 mm, at the +x base corner piping of the -y end panel",
+        "points": {
+          "handle_root": [
+            [
+              0.1389162391424179,
+              -0.1489620804786682,
+              0.41952090710401535
+            ],
+            [
+              0.21975798904895782,
+              -0.0009788356255739927,
+              0.9755538702011108
+            ]
+          ],
+          "d_ring": [
+            [
+              -0.00889069028198719,
+              -0.38294050097465515,
+              0.3924858793616295
+            ],
+            [
+              -0.020441671833395958,
+              -0.9976540207862854,
+              -0.065334752202034
+            ]
+          ],
+          "base_corner": [
+            [
+              0.16169096529483795,
+              -0.32829177379608154,
+              0.01807025447487831
+            ],
+            [
+              0.8061810731887817,
+              -0.24974825978279114,
+              -0.536374568939209
+            ]
+          ],
+          "zip": [
+            [
+              -0.008057559840381145,
+              -0.010330745950341225,
+              0.41494660824537277
+            ],
+            [
+              2.2975988031248562e-05,
+              -0.0006105391075834632,
+              0.9999998807907104
+            ]
+          ]
+        },
+        "ropes": {
+          "steps": 900,
+          "iters": 4,
+          "dt": 0.004166666666666667,
+          "bend": 1.0,
+          "damping": 0.985,
+          "seg_strap": 0.06,
+          "seg_handle": 0.019,
+          "strap_length": 1.35,
+          "handle_free_length": 0.46
+        },
+        "shell_target_triangles": 5104,
+        "bake": {
+          "cage_extrusion_m": 0.003,
+          "max_ray_distance_m": 0.006,
+          "as_baked": {
+            "into_surface_share": 0.009026,
+            "far_from_flat_share": 0.00998,
+            "texels": 4194304
+          },
+          "filled_texels": 37856,
+          "filled_share": 0.009026,
+          "fill_passes": 18,
+          "fill": "round 3: texels pointing into the surface are filled from their valid neighbours (4-neighbour mean, grown inward pass by pass), not set flat",
+          "as_saved": {
+            "into_surface_share": 0.0,
+            "far_from_flat_share": 0.001373,
+            "texels": 4194304
+          },
+          "settings": {
+            "cage_extrusion_m": 0.003,
+            "max_ray_distance_m": 0.006,
+            "margin_px": 8,
+            "note": "rays start 3 mm outside the game mesh and search 6 mm inward: +-3 mm about the game surface, so a ray cannot reach another cloth layer; each part is baked against its own high poly only"
+          }
+        },
+        "high_poly_triangles": {
+          "shell": 17860,
+          "stitches": 48636
+        },
+        "carried_hand_point_m": [
+          -0.0081,
+          -0.0103,
+          0.5349
+        ]
+      },
+      "status": "in-repo, round 1 for review"
+    },
+    "SM_Gear_Bag_Open": {
+      "role": "Loot bag, open: 95 L class duffel holdall in coated 1000D nylon, 840D ballistic base, lighter lining; coil zip with a double slider; two 38 mm webbing handles on a harness round the bag, grip wrap; shoulder strap with snap hooks on D-rings. Simulated soft goods (Batch08b).",
+      "kind": "hero",
+      "triangles": 7438,
+      "budget": 8000,
+      "within_budget": true,
+      "triangles_by_part": {
+        "SM_Gear_Bag_Open_Shell": 4616,
+        "SM_Gear_Bag_Open_Webbing": 1938,
+        "SM_Gear_Bag_Open_Hardware": 884
+      },
+      "size_unity": [
+        0.843,
+        0.2565,
+        0.6979
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.2433,
+          0.0,
+          -0.338
+        ],
+        "max": [
+          0.5997,
+          0.2565,
+          0.3598
+        ]
+      },
+      "shell_size_unity": [
+        0.4765,
+        0.2501,
+        0.6969
+      ],
+      "material_slots": [
+        "Fabric_Nylon",
+        "Fabric_Ballistic",
+        "Fabric_Lining",
+        "Nylon_Webbing",
+        "Zip_Coil",
+        "Tool_Steel_Dark",
+        "Plastic_Dark"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "pattern as cut (all three states): tube length, end panel width and height",
+          "measured_m": [
+            0.645,
+            0.42,
+            0.406
+          ],
+          "ref_m": [
+            0.711,
+            0.406,
+            0.406
+          ],
+          "deviation_pct": [
+            -9.28,
+            3.45,
+            0.0
+          ],
+          "corner_radius_m": 0.06,
+          "section_perimeter_m": 1.549,
+          "nominal_sewn_volume_m3": 0.1079,
+          "note": "the tube is cut 645 mm on purpose: loaded, the end panels dome out by about 40 mm each and the bag measures the 711 mm class length (first runs cut at 711 mm measured 773 to 778 mm loaded, +9 percent). The outside dimensions of the full bag are the reference check; the cut is the means"
+        }
+      ],
+      "mesh_faults": {
+        "SM_Gear_Bag_Open_Shell": {
+          "open_edges": 0,
+          "non_manifold_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0
+        },
+        "SM_Gear_Bag_Open_Webbing": {
+          "open_edges": 0,
+          "non_manifold_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0
+        },
+        "SM_Gear_Bag_Open_Hardware": {
+          "open_edges": 0,
+          "non_manifold_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0
+        }
+      },
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "empties": [
+        {
+          "name": "Use_Point",
+          "unity_local": [
+            0.0,
+            0.2451,
+            0.0123
+          ]
+        },
+        {
+          "name": "Grip_R",
+          "unity_local": [
+            0.2387,
+            0.0336,
+            -0.0005
+          ]
+        }
+      ],
+      "fbx": "Art/Export/Batch08b_LootBag/SM_Gear_Bag_Open.fbx",
+      "fbx_round_trip": {
+        "objects": 6,
+        "meshes": 3,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "missing_empties": [],
+        "uv_layers_kept": true,
+        "wear_vertex_colours": true,
+        "material_slots": [
+          "Fabric_Ballistic",
+          "Fabric_Lining",
+          "Fabric_Nylon",
+          "Nylon_Webbing",
+          "Plastic_Dark",
+          "Tool_Steel_Dark",
+          "Zip_Coil"
+        ],
+        "ok": true
+      },
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch08b_LootBag/SM_Gear_Bag_Open_LOD1.fbx",
+          "triangles": 3718,
+          "ratio_of_lod0": 0.5
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch08b_LootBag/SM_Gear_Bag_Open_LOD2.fbx",
+          "triangles": 1858,
+          "ratio_of_lod0": 0.25
+        }
+      ],
+      "texture": {
+        "file": "Art/Export/Batch08b_LootBag/T_Gear_Bag_Open_N.png",
+        "size_px": [
+          2048,
+          2048
+        ],
+        "uv": "UV1 'BakeUV' (pattern packed in a 1.6 m square: 1280 px/m)",
+        "content": "tangent-space normal (MikkTSpace, OpenGL +Y as Blender bakes; Unity: import as normal map)"
+      },
+      "texel_density_px_per_m": {
+        "UV0 tiling classes": 1024,
+        "UV1 unique normal": 1280
+      },
+      "simulation": {
+        "state": "open",
+        "settings": {
+          "quality": 12,
+          "mass": 0.5,
+          "air_damping": 1.0,
+          "time_scale": 1.0,
+          "tension_stiffness": 40.0,
+          "compression_stiffness": 80.0,
+          "shear_stiffness": 20.0,
+          "bending_stiffness": 60.0,
+          "tension_damping": 8.0,
+          "compression_damping": 8.0,
+          "shear_damping": 8.0,
+          "bending_damping": 1.0,
+          "collision_distance": 0.002,
+          "collision_quality": 4,
+          "friction": 10.0,
+          "self_distance": 0.0025,
+          "self_friction": 8.0,
+          "shrink": 0.01,
+          "webbing_bending_max": 300.0,
+          "frames": 120,
+          "split": true,
+          "self_collision": true,
+          "pressure": false,
+          "gravity": -9.81,
+          "mouth": [
+            0.17,
+            0.24,
+            40
+          ],
+          "pin_stiffness": 0.8,
+          "proxy": [
+            0.29,
+            0.56,
+            0.15
+          ]
+        },
+        "blender": "5.2.1 LTS",
+        "vertices": 8977,
+        "faces": 11308,
+        "seconds": 41.6,
+        "units": "Blender cloth units (stiffness per spring, mass per vertex kg)"
+      },
+      "assembly": {
+        "fold": {
+          "lifted_out_of_floor_mm": 1.5
+        },
+        "game_shell_step_mm": 34.5,
+        "parts_pressed_to_floor_mm": {
+          "SM_Gear_Bag_Open_Webbing": 2.05,
+          "SM_Gear_Bag_Open_Hardware": 0.0
+        },
+        "lifted_to_floor_mm": -0.42,
+        "stitches": 3652,
+        "mouth_open_m": 0.34,
+        "handles_apex_above_floor_m": 0.172,
+        "handles_above_shell_max_m": 0.027,
+        "strap_length_m": 1.361,
+        "fray": "5 loose threads, 6 to 16 mm, at the +x base corner piping of the -y end panel",
+        "points": {
+          "handle_root": [
+            [
+              0.11988995224237442,
+              -0.13422632217407227,
+              0.16824928112328053
+            ],
+            [
+              0.2624862492084503,
+              0.0014522051205858588,
+              0.9649345874786377
+            ]
+          ],
+          "d_ring": [
+            [
+              0.007060244679450989,
+              -0.2713140845298767,
+              0.2244288194924593
+            ],
+            [
+              -0.16080385446548462,
+              -0.8900148868560791,
+              0.4266328513622284
+            ]
+          ],
+          "base_corner": [
+            [
+              0.16299213469028473,
+              -0.32421204447746277,
+              0.010636798106133938
+            ],
+            [
+              0.252005398273468,
+              -0.8711497783660889,
+              -0.4214159846305847
+            ]
+          ],
+          "zip": [
+            [
+              0.0,
+              0.012272723019123077,
+              0.2450765985995531
+            ],
+            [
+              0.9761164784431458,
+              0.012847915291786194,
+              0.2168675661087036
+            ]
+          ]
+        },
+        "ropes": {
+          "steps": 900,
+          "iters": 4,
+          "dt": 0.004166666666666667,
+          "bend": 1.0,
+          "damping": 0.985,
+          "seg_strap": 0.06,
+          "seg_handle": 0.019,
+          "strap_length": 1.35,
+          "handle_free_length": 0.46
+        },
+        "shell_target_triangles": 2523,
+        "bake": {
+          "cage_extrusion_m": 0.003,
+          "max_ray_distance_m": 0.006,
+          "as_baked": {
+            "into_surface_share": 0.012345,
+            "far_from_flat_share": 0.026894,
+            "texels": 4194304
+          },
+          "filled_texels": 51779,
+          "filled_share": 0.012345,
+          "fill_passes": 18,
+          "fill": "round 3: texels pointing into the surface are filled from their valid neighbours (4-neighbour mean, grown inward pass by pass), not set flat",
+          "as_saved": {
+            "into_surface_share": 0.0,
+            "far_from_flat_share": 0.018307,
+            "texels": 4194304
+          },
+          "settings": {
+            "cage_extrusion_m": 0.003,
+            "max_ray_distance_m": 0.006,
+            "margin_px": 8,
+            "note": "rays start 3 mm outside the game mesh and search 6 mm inward: +-3 mm about the game surface, so a ray cannot reach another cloth layer; each part is baked against its own high poly only"
+          }
+        },
+        "high_poly_triangles": {
+          "shell": 17860,
+          "stitches": 44976
+        }
+      },
+      "status": "in-repo, round 1 for review"
+    },
+    "SM_Gear_Bag_Folded": {
+      "role": "Loot bag, folded: 95 L class duffel holdall in coated 1000D nylon, 840D ballistic base, lighter lining; coil zip with a double slider; two 38 mm webbing handles on a harness round the bag, grip wrap; shoulder strap with snap hooks on D-rings. Simulated soft goods (Batch08b).",
+      "kind": "hero",
+      "triangles": 7780,
+      "budget": 8000,
+      "within_budget": true,
+      "triangles_by_part": {
+        "SM_Gear_Bag_Folded_Shell": 5076,
+        "SM_Gear_Bag_Folded_Webbing": 1824,
+        "SM_Gear_Bag_Folded_Hardware": 880
+      },
+      "size_unity": [
+        0.4737,
+        0.1754,
+        0.1709
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.2361,
+          0.0,
+          -0.0828
+        ],
+        "max": [
+          0.2377,
+          0.1754,
+          0.088
+        ]
+      },
+      "shell_size_unity": [
+        0.4716,
+        0.1718,
+        0.1663
+      ],
+      "material_slots": [
+        "Fabric_Nylon",
+        "Fabric_Ballistic",
+        "Nylon_Webbing",
+        "Zip_Coil",
+        "Tool_Steel_Dark",
+        "Plastic_Dark"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "pattern as cut (all three states): tube length, end panel width and height",
+          "measured_m": [
+            0.645,
+            0.42,
+            0.406
+          ],
+          "ref_m": [
+            0.711,
+            0.406,
+            0.406
+          ],
+          "deviation_pct": [
+            -9.28,
+            3.45,
+            0.0
+          ],
+          "corner_radius_m": 0.06,
+          "section_perimeter_m": 1.549,
+          "nominal_sewn_volume_m3": 0.1079,
+          "note": "the tube is cut 645 mm on purpose: loaded, the end panels dome out by about 40 mm each and the bag measures the 711 mm class length (first runs cut at 711 mm measured 773 to 778 mm loaded, +9 percent). The outside dimensions of the full bag are the reference check; the cut is the means"
+        }
+      ],
+      "mesh_faults": {
+        "SM_Gear_Bag_Folded_Shell": {
+          "open_edges": 0,
+          "non_manifold_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0
+        },
+        "SM_Gear_Bag_Folded_Webbing": {
+          "open_edges": 0,
+          "non_manifold_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0
+        },
+        "SM_Gear_Bag_Folded_Hardware": {
+          "open_edges": 0,
+          "non_manifold_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0
+        }
+      },
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "empties": [
+        {
+          "name": "Use_Point",
+          "unity_local": [
+            0.02,
+            0.0565,
+            0.0542
+          ]
+        },
+        {
+          "name": "Grip_R",
+          "unity_local": [
+            0.0649,
+            0.0549,
+            0.0568
+          ]
+        }
+      ],
+      "fbx": "Art/Export/Batch08b_LootBag/SM_Gear_Bag_Folded.fbx",
+      "fbx_round_trip": {
+        "objects": 6,
+        "meshes": 3,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "missing_empties": [],
+        "uv_layers_kept": true,
+        "wear_vertex_colours": true,
+        "material_slots": [
+          "Fabric_Ballistic",
+          "Fabric_Nylon",
+          "Nylon_Webbing",
+          "Plastic_Dark",
+          "Tool_Steel_Dark",
+          "Zip_Coil"
+        ],
+        "ok": true
+      },
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch08b_LootBag/SM_Gear_Bag_Folded_LOD1.fbx",
+          "triangles": 3890,
+          "ratio_of_lod0": 0.5
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch08b_LootBag/SM_Gear_Bag_Folded_LOD2.fbx",
+          "triangles": 1944,
+          "ratio_of_lod0": 0.25
+        }
+      ],
+      "texture": {
+        "file": "Art/Export/Batch08b_LootBag/T_Gear_Bag_Folded_N.png",
+        "size_px": [
+          2048,
+          2048
+        ],
+        "uv": "UV1 'BakeUV' (pattern packed in a 1.6 m square: 1280 px/m)",
+        "content": "tangent-space normal (MikkTSpace, OpenGL +Y as Blender bakes; Unity: import as normal map)"
+      },
+      "texel_density_px_per_m": {
+        "UV0 tiling classes": 1024,
+        "UV1 unique normal": 1280
+      },
+      "simulation": {
+        "flat_run": {
+          "state": "flat",
+          "settings": {
+            "quality": 12,
+            "mass": 0.5,
+            "air_damping": 1.0,
+            "time_scale": 1.0,
+            "tension_stiffness": 40.0,
+            "compression_stiffness": 80.0,
+            "shear_stiffness": 20.0,
+            "bending_stiffness": 60.0,
+            "tension_damping": 8.0,
+            "compression_damping": 8.0,
+            "shear_damping": 8.0,
+            "bending_damping": 1.0,
+            "collision_distance": 0.002,
+            "collision_quality": 4,
+            "friction": 10.0,
+            "self_distance": 0.0025,
+            "self_friction": 8.0,
+            "shrink": 0.01,
+            "webbing_bending_max": 300.0,
+            "frames": 120,
+            "split": false,
+            "self_collision": true,
+            "pressure": false,
+            "plate": [
+              0.47,
+              0.016,
+              70
+            ],
+            "gravity": -9.81
+          },
+          "blender": "5.2.1 LTS",
+          "vertices": 8932,
+          "faces": 11308,
+          "seconds": 109.2,
+          "units": "Blender cloth units (stiffness per spring, mass per vertex kg)"
+        },
+        "fold": {
+          "flat_spin_removed_deg": -2.98,
+          "flat_size_m": [
+            0.5473,
+            0.7283,
+            0.0361
+          ],
+          "crumple_scale": 0.35,
+          "edge_tuck_m": 0.045,
+          "sheet_thickness_m": 0.0229,
+          "turn_gap_m": 0.0259,
+          "core_radius_m": 0.014,
+          "turns": 2.5,
+          "outer_radius_m": 0.093,
+          "tuck_rolls_mm": [
+            11.6,
+            13.2
+          ],
+          "strap_squeeze_mm": 6.0,
+          "strap_x_m": 0.03,
+          "size_m": [
+            0.4755,
+            0.1728,
+            0.1753
+          ]
+        }
+      },
+      "assembly": {
+        "fold": {
+          "flat_spin_removed_deg": -2.98,
+          "flat_size_m": [
+            0.5473,
+            0.7283,
+            0.0361
+          ],
+          "crumple_scale": 0.35,
+          "edge_tuck_m": 0.045,
+          "sheet_thickness_m": 0.0229,
+          "turn_gap_m": 0.0259,
+          "core_radius_m": 0.014,
+          "turns": 2.5,
+          "outer_radius_m": 0.093,
+          "tuck_rolls_mm": [
+            11.6,
+            13.2
+          ],
+          "strap_squeeze_mm": 6.0,
+          "strap_x_m": 0.03,
+          "size_m": [
+            0.4755,
+            0.1728,
+            0.1753
+          ]
+        },
+        "game_shell_step_mm": 23.3,
+        "parts_pressed_to_floor_mm": {
+          "SM_Gear_Bag_Folded_Webbing": 0.0,
+          "SM_Gear_Bag_Folded_Hardware": 0.0
+        },
+        "lifted_to_floor_mm": -1.84,
+        "stitches": 2053,
+        "folded_harness_outer_share": [
+          0.083,
+          0.571
+        ],
+        "handles_apex_above_floor_m": 0.157,
+        "handles_above_shell_max_m": 0.002,
+        "strap_wrap_x_m": 0.03,
+        "strap_shown_m": 0.456,
+        "grip_r": [
+          0.029699504375457764,
+          0.008908133953809738,
+          0.1307242065668106
+        ],
+        "fray": "5 loose threads, 6 to 16 mm, at the +x base corner piping of the -y end panel",
+        "points": {
+          "handle_root": [
+            [
+              0.1630343496799469,
+              -0.04490220174193382,
+              0.07521812478080392
+            ],
+            [
+              0.1138421818614006,
+              0.988807737827301,
+              0.09643258154392242
+            ]
+          ],
+          "d_ring": [
+            [
+              0.026172693818807602,
+              0.003929419443011284,
+              0.12440346786752343
+            ],
+            [
+              -0.023406680673360825,
+              -0.7854599356651306,
+              -0.618469774723053
+            ]
+          ],
+          "base_corner": [
+            [
+              0.19302307069301605,
+              0.015898656100034714,
+              0.05573374638333917
+            ],
+            [
+              -0.0770193487405777,
+              -0.05080726742744446,
+              -0.9957342147827148
+            ]
+          ],
+          "zip": [
+            [
+              0.020010145381093025,
+              0.05419102683663368,
+              0.05651286104694009
+            ],
+            [
+              0.048251762986183167,
+              0.8090884685516357,
+              -0.5857025980949402
+            ]
+          ]
+        },
+        "ropes": {
+          "steps": 900,
+          "iters": 4,
+          "dt": 0.004166666666666667,
+          "bend": 1.0,
+          "damping": 0.985,
+          "seg_strap": 0.06,
+          "seg_handle": 0.019,
+          "strap_length": 1.35,
+          "handle_free_length": 0.46
+        },
+        "shell_target_triangles": 5216,
+        "bake": {
+          "cage_extrusion_m": 0.0015,
+          "max_ray_distance_m": 0.003,
+          "as_baked": {
+            "into_surface_share": 0.004006,
+            "far_from_flat_share": 0.004635,
+            "texels": 4194304
+          },
+          "filled_texels": 16803,
+          "filled_share": 0.004006,
+          "fill_passes": 14,
+          "fill": "round 3: texels pointing into the surface are filled from their valid neighbours (4-neighbour mean, grown inward pass by pass), not set flat",
+          "as_saved": {
+            "into_surface_share": 0.0,
+            "far_from_flat_share": 0.000809,
+            "texels": 4194304
+          },
+          "settings": {
+            "cage_extrusion_m": 0.003,
+            "max_ray_distance_m": 0.006,
+            "margin_px": 8,
+            "note": "rays start 3 mm outside the game mesh and search 6 mm inward: +-3 mm about the game surface, so a ray cannot reach another cloth layer; each part is baked against its own high poly only"
+          }
+        },
+        "high_poly_triangles": {
+          "shell": 17860,
+          "stitches": 25212
+        }
+      },
+      "status": "in-repo, round 1 for review"
+    }
+  },
+  "views": {
+    "SM_Gear_Bag_Full": {
+      "34": {
+        "file": "SM_Gear_Bag_Full_34.png",
+        "framing": {
+          "x": [
+            0.207,
+            0.759
+          ],
+          "y": [
+            0.008,
+            0.848
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.2874,
+          "mean_luminance": 0.3772,
+          "clipped": 0.0,
+          "crushed": 0.0006,
+          "seconds": 4.1
+        }
+      },
+      "side": {
+        "file": "SM_Gear_Bag_Full_side.png",
+        "framing": {
+          "x": [
+            0.242,
+            0.758
+          ],
+          "y": [
+            0.197,
+            0.735
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.2345,
+          "mean_luminance": 0.3202,
+          "clipped": 0.0,
+          "crushed": 0.0032,
+          "seconds": 2.6
+        }
+      },
+      "end": {
+        "file": "SM_Gear_Bag_Full_end.png",
+        "framing": {
+          "x": [
+            0.287,
+            0.715
+          ],
+          "y": [
+            0.175,
+            0.736
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.2672,
+          "mean_luminance": 0.3453,
+          "clipped": 0.0,
+          "crushed": 0.0003,
+          "seconds": 3.6
+        }
+      },
+      "top": {
+        "file": "SM_Gear_Bag_Full_top.png",
+        "ortho_m": 0.682,
+        "framing": {
+          "x": [
+            0.255,
+            0.745
+          ],
+          "y": [
+            -0.047,
+            1.05
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.2374,
+          "mean_luminance": 0.3036,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.8
+        }
+      },
+      "vm": {
+        "file": "SM_Gear_Bag_Full_vm.png",
+        "fov_v_deg": 52.0,
+        "camera": [
+          0,
+          0,
+          1.65
+        ],
+        "framing": {
+          "x": [
+            0.195,
+            0.765
+          ],
+          "y": [
+            0.107,
+            0.945
+          ],
+          "inside": true
+        },
+        "turn_toward_bag": 1.0,
+        "stats": {
+          "mean_log_luminance": 0.3225,
+          "mean_luminance": 0.3725,
+          "clipped": 0.0,
+          "crushed": 0.0001,
+          "seconds": 3.7
+        }
+      },
+      "clay": {
+        "file": "SM_Gear_Bag_Full_clay.png",
+        "framing": {
+          "x": [
+            0.207,
+            0.759
+          ],
+          "y": [
+            0.008,
+            0.848
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4029,
+          "mean_luminance": 0.431,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.5
+        }
+      },
+      "wire": {
+        "file": "SM_Gear_Bag_Full_wire.png",
+        "framing": {
+          "x": [
+            0.207,
+            0.759
+          ],
+          "y": [
+            0.008,
+            0.848
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.39,
+          "mean_luminance": 0.4246,
+          "clipped": 0.0,
+          "crushed": 0.0001,
+          "seconds": 3.2
+        }
+      },
+      "compare": {
+        "file": "compare_full.png",
+        "framing": {
+          "x": [
+            0.164,
+            0.788
+          ],
+          "y": [
+            0.086,
+            0.792
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.2709,
+          "mean_luminance": 0.3568,
+          "clipped": 0.0,
+          "crushed": 0.0009,
+          "seconds": 3.7
+        },
+        "left": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Full.fbx"
+      },
+      "detail_zip": {
+        "file": "SM_Gear_Bag_Full_detail_zip.png",
+        "frame_height_m": 0.3,
+        "distance_m": 0.602,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.179,
+          "mean_luminance": 0.216,
+          "clipped": 0.0,
+          "crushed": 0.0025,
+          "seconds": 3.8
+        }
+      },
+      "detail_handle_root": {
+        "file": "SM_Gear_Bag_Full_detail_handle_root.png",
+        "frame_height_m": 0.3,
+        "distance_m": 0.602,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.1789,
+          "mean_luminance": 0.2286,
+          "clipped": 0.0,
+          "crushed": 0.0018,
+          "seconds": 4.6
+        }
+      },
+      "detail_d_ring": {
+        "file": "SM_Gear_Bag_Full_detail_d_ring.png",
+        "frame_height_m": 0.3,
+        "distance_m": 0.602,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.1411,
+          "mean_luminance": 0.26,
+          "clipped": 0.0,
+          "crushed": 0.0042,
+          "seconds": 2.3
+        }
+      },
+      "detail_base_corner": {
+        "file": "SM_Gear_Bag_Full_detail_base_corner.png",
+        "frame_height_m": 0.3,
+        "distance_m": 0.602,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.1342,
+          "mean_luminance": 0.2266,
+          "clipped": 0.0,
+          "crushed": 0.0025,
+          "seconds": 1.6
+        }
+      },
+      "with_take": {
+        "file": "SM_Gear_Bag_Full_with_take.png",
+        "framing": {
+          "x": [
+            0.195,
+            0.765
+          ],
+          "y": [
+            0.136,
+            0.775
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.2831,
+          "mean_luminance": 0.3583,
+          "clipped": 0.0,
+          "crushed": 0.0003,
+          "seconds": 1.4
+        },
+        "note": "left: the full bag; right: the seven pieces it holds, packed as in the cloth run (78.6 L)"
+      }
+    },
+    "SM_Gear_Bag_Open": {
+      "34": {
+        "file": "SM_Gear_Bag_Open_34.png",
+        "framing": {
+          "x": [
+            0.19,
+            0.787
+          ],
+          "y": [
+            0.099,
+            0.76
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3422,
+          "mean_luminance": 0.4285,
+          "clipped": 0.0,
+          "crushed": 0.0045,
+          "seconds": 2.8
+        }
+      },
+      "side": {
+        "file": "SM_Gear_Bag_Open_side.png",
+        "framing": {
+          "x": [
+            0.262,
+            0.715
+          ],
+          "y": [
+            0.296,
+            0.639
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3086,
+          "mean_luminance": 0.3923,
+          "clipped": 0.0,
+          "crushed": 0.0059,
+          "seconds": 3.5
+        }
+      },
+      "end": {
+        "file": "SM_Gear_Bag_Open_end.png",
+        "framing": {
+          "x": [
+            0.223,
+            0.773
+          ],
+          "y": [
+            0.311,
+            0.635
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3174,
+          "mean_luminance": 0.3941,
+          "clipped": 0.0,
+          "crushed": 0.0036,
+          "seconds": 2.1
+        }
+      },
+      "top": {
+        "file": "SM_Gear_Bag_Open_top.png",
+        "ortho_m": 0.969,
+        "framing": {
+          "x": [
+            0.255,
+            0.745
+          ],
+          "y": [
+            0.141,
+            0.861
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.2961,
+          "mean_luminance": 0.3796,
+          "clipped": 0.0,
+          "crushed": 0.004,
+          "seconds": 4.2
+        }
+      },
+      "vm": {
+        "file": "SM_Gear_Bag_Open_vm.png",
+        "fov_v_deg": 52.0,
+        "camera": [
+          0,
+          0,
+          1.65
+        ],
+        "framing": {
+          "x": [
+            0.347,
+            0.653
+          ],
+          "y": [
+            0.073,
+            0.631
+          ],
+          "inside": true
+        },
+        "turn_toward_bag": 0.8,
+        "stats": {
+          "mean_log_luminance": 0.3768,
+          "mean_luminance": 0.4247,
+          "clipped": 0.0,
+          "crushed": 0.0029,
+          "seconds": 2.3
+        }
+      },
+      "clay": {
+        "file": "SM_Gear_Bag_Open_clay.png",
+        "framing": {
+          "x": [
+            0.19,
+            0.787
+          ],
+          "y": [
+            0.099,
+            0.76
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.423,
+          "mean_luminance": 0.4551,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.3
+        }
+      },
+      "wire": {
+        "file": "SM_Gear_Bag_Open_wire.png",
+        "framing": {
+          "x": [
+            0.19,
+            0.787
+          ],
+          "y": [
+            0.099,
+            0.76
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.415,
+          "mean_luminance": 0.4519,
+          "clipped": 0.0,
+          "crushed": 0.0001,
+          "seconds": 2.6
+        }
+      },
+      "compare": {
+        "file": "compare_open.png",
+        "framing": {
+          "x": [
+            0.185,
+            0.796
+          ],
+          "y": [
+            0.188,
+            0.721
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3225,
+          "mean_luminance": 0.3882,
+          "clipped": 0.0,
+          "crushed": 0.0025,
+          "seconds": 3.4
+        },
+        "left": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Open.fbx"
+      },
+      "inside": {
+        "file": "SM_Gear_Bag_Open_inside.png",
+        "note": "studio key plus a soft 0.35 m area light 0.65 m above the mouth (review light, as a torch held over the bag)",
+        "framing": {
+          "x": [
+            0.072,
+            1.489
+          ],
+          "y": [
+            -0.382,
+            0.858
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.4098,
+          "mean_luminance": 0.4862,
+          "clipped": 0.0,
+          "crushed": 0.0007,
+          "seconds": 1.6
+        }
+      }
+    },
+    "SM_Gear_Bag_Folded": {
+      "34": {
+        "file": "SM_Gear_Bag_Folded_34.png",
+        "framing": {
+          "x": [
+            0.229,
+            0.806
+          ],
+          "y": [
+            0.108,
+            0.785
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.2955,
+          "mean_luminance": 0.4068,
+          "clipped": 0.0,
+          "crushed": 0.003,
+          "seconds": 3.9
+        }
+      },
+      "side": {
+        "file": "SM_Gear_Bag_Folded_side.png",
+        "framing": {
+          "x": [
+            0.37,
+            0.63
+          ],
+          "y": [
+            0.206,
+            0.685
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3321,
+          "mean_luminance": 0.4635,
+          "clipped": 0.0,
+          "crushed": 0.0299,
+          "seconds": 2.2
+        }
+      },
+      "end": {
+        "file": "SM_Gear_Bag_Folded_end.png",
+        "framing": {
+          "x": [
+            0.2,
+            0.797
+          ],
+          "y": [
+            0.288,
+            0.681
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.2993,
+          "mean_luminance": 0.4172,
+          "clipped": 0.0,
+          "crushed": 0.0058,
+          "seconds": 3.8
+        }
+      },
+      "top": {
+        "file": "SM_Gear_Bag_Folded_top.png",
+        "ortho_m": 0.545,
+        "framing": {
+          "x": [
+            0.255,
+            0.745
+          ],
+          "y": [
+            0.345,
+            0.659
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3673,
+          "mean_luminance": 0.3996,
+          "clipped": 0.0,
+          "crushed": 0.0001,
+          "seconds": 3.2
+        }
+      },
+      "vm": {
+        "file": "SM_Gear_Bag_Folded_vm.png",
+        "fov_v_deg": 52.0,
+        "camera": [
+          0,
+          0,
+          1.65
+        ],
+        "framing": {
+          "x": [
+            0.41,
+            0.686
+          ],
+          "y": [
+            0.004,
+            0.796
+          ],
+          "inside": true
+        },
+        "turn_toward_bag": 0.9,
+        "stats": {
+          "mean_log_luminance": 0.2626,
+          "mean_luminance": 0.2959,
+          "clipped": 0.0,
+          "crushed": 0.0037,
+          "seconds": 2.5
+        }
+      },
+      "clay": {
+        "file": "SM_Gear_Bag_Folded_clay.png",
+        "framing": {
+          "x": [
+            0.229,
+            0.806
+          ],
+          "y": [
+            0.108,
+            0.785
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3966,
+          "mean_luminance": 0.4472,
+          "clipped": 0.0,
+          "crushed": 0.0002,
+          "seconds": 3.3
+        }
+      },
+      "wire": {
+        "file": "SM_Gear_Bag_Folded_wire.png",
+        "framing": {
+          "x": [
+            0.229,
+            0.806
+          ],
+          "y": [
+            0.108,
+            0.785
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3795,
+          "mean_luminance": 0.4404,
+          "clipped": 0.0,
+          "crushed": 0.0006,
+          "seconds": 3.4
+        }
+      },
+      "compare": {
+        "file": "compare_folded.png",
+        "framing": {
+          "x": [
+            0.168,
+            0.815
+          ],
+          "y": [
+            0.187,
+            0.653
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3762,
+          "mean_luminance": 0.4452,
+          "clipped": 0.0,
+          "crushed": 0.0033,
+          "seconds": 3.2
+        },
+        "left": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_Folded.fbx"
+      }
+    },
+    "contact_sheet": {
+      "file": "contact_sheet.png",
+      "ortho_m": 1.4,
+      "scale_bar_mm": 100,
+      "stats": {
+        "mean_log_luminance": 0.2322,
+        "mean_luminance": 0.2804,
+        "clipped": 0.0,
+        "crushed": 0.001,
+        "seconds": 1.5
+      }
+    },
+    "in_use": {
+      "use_bag_by_safe_night": {
+        "file": "use_bag_by_safe_night.png",
+        "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+        "exposure_stops": 3.42,
+        "camera_unity": [
+          7.65,
+          1.45,
+          11.72
+        ],
+        "target_unity": [
+          8.5,
+          0.3,
+          13.12
+        ],
+        "fov_v_deg": 55.0,
+        "note": "full bag set down by the safe in the strong room; the player's torch from beside the camera",
+        "stats": {
+          "mean_log_luminance": 0.0295,
+          "mean_luminance": 0.0396,
+          "clipped": 0.0,
+          "crushed": 0.0002,
+          "seconds": 2.4
+        }
+      },
+      "use_bag_by_safe_day": {
+        "file": "use_bag_by_safe_day.png",
+        "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+        "exposure_stops": 1.42,
+        "camera_unity": [
+          7.65,
+          1.45,
+          11.72
+        ],
+        "target_unity": [
+          8.5,
+          0.3,
+          13.12
+        ],
+        "fov_v_deg": 55.0,
+        "note": "full bag set down by the safe; the strong room batten switched on (by day it is off until staff go in; review light keyed as the workshop batten)",
+        "stats": {
+          "mean_log_luminance": 0.116,
+          "mean_luminance": 0.1522,
+          "clipped": 0.0,
+          "crushed": 0.0003,
+          "seconds": 3.0
+        }
+      },
+      "use_bag_carried_night": {
+        "file": "use_bag_carried_night.png",
+        "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+        "exposure_stops": 3.42,
+        "camera_unity": [
+          8.25,
+          1.649999976158142,
+          12.069999694824219
+        ],
+        "target_unity": [
+          8.102496147155762,
+          0.668692946434021,
+          12.14791488647461
+        ],
+        "fov_v_deg": 62.0,
+        "note": "full bag carried at the right hip, hanging from the hand by its handles (taut through the grip wrap; review variant of the webbing); from the carrier's eye at 1.65 m, the player's torch",
+        "stats": {
+          "mean_log_luminance": 0.0274,
+          "mean_luminance": 0.0339,
+          "clipped": 0.0,
+          "crushed": 0.0044,
+          "seconds": 2.4
+        },
+        "torch_power_w": 2.5
+      },
+      "use_bag_carried_day": {
+        "file": "use_bag_carried_day.png",
+        "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+        "exposure_stops": 1.42,
+        "camera_unity": [
+          8.25,
+          1.649999976158142,
+          12.069999694824219
+        ],
+        "target_unity": [
+          8.102496147155762,
+          0.668692946434021,
+          12.14791488647461
+        ],
+        "fov_v_deg": 62.0,
+        "note": "the same carry under the strong room batten",
+        "stats": {
+          "mean_log_luminance": 0.1084,
+          "mean_luminance": 0.1332,
+          "clipped": 0.0,
+          "crushed": 0.0003,
+          "seconds": 3.1
+        }
+      },
+      "use_bag_open_by_safe_night": {
+        "file": "use_bag_open_by_safe_night.png",
+        "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+        "exposure_stops": 3.42,
+        "camera_unity": [
+          7.6,
+          1.45,
+          11.8
+        ],
+        "target_unity": [
+          8.4,
+          0.2,
+          13.05
+        ],
+        "fov_v_deg": 52.0,
+        "note": "the open bag on the strong room floor by the safe, a jewellery tray (stand-in) going in at its Use_Point",
+        "stats": {
+          "mean_log_luminance": 0.0299,
+          "mean_luminance": 0.0396,
+          "clipped": 0.0,
+          "crushed": 0.0032,
+          "seconds": 2.4
+        }
+      },
+      "use_bag_open_by_safe_day": {
+        "file": "use_bag_open_by_safe_day.png",
+        "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+        "exposure_stops": 1.42,
+        "camera_unity": [
+          7.6,
+          1.45,
+          11.8
+        ],
+        "target_unity": [
+          8.4,
+          0.2,
+          13.05
+        ],
+        "fov_v_deg": 52.0,
+        "note": "the open bag on the strong room floor by the safe, a jewellery tray (stand-in) going in at its Use_Point",
+        "stats": {
+          "mean_log_luminance": 0.1099,
+          "mean_luminance": 0.1442,
+          "clipped": 0.0,
+          "crushed": 0.012,
+          "seconds": 3.1
+        }
+      },
+      "use_bag_rolled_0.6m_day": {
+        "file": "use_bag_rolled_0.6m_day.png",
+        "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+        "exposure_stops": 1.42,
+        "camera_unity": [
+          8.263761520385742,
+          0.45711469650268555,
+          12.196306228637695
+        ],
+        "target_unity": [
+          7.949999809265137,
+          0.08771780878305435,
+          12.55000114440918
+        ],
+        "fov_v_deg": 50.0,
+        "note": "the rolled bag on the strong room floor, camera 0.6 m from it, 38 degrees down",
+        "stats": {
+          "mean_log_luminance": 0.1022,
+          "mean_luminance": 0.1397,
+          "clipped": 0.0,
+          "crushed": 0.0023,
+          "seconds": 3.0
+        }
+      },
+      "use_bag_rolled_1.2m_day": {
+        "file": "use_bag_rolled_1.2m_day.png",
+        "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+        "exposure_stops": 1.42,
+        "camera_unity": [
+          8.577522277832031,
+          0.8265116214752197,
+          11.842612266540527
+        ],
+        "target_unity": [
+          7.949999809265137,
+          0.08771780878305435,
+          12.55000114440918
+        ],
+        "fov_v_deg": 50.0,
+        "note": "the rolled bag on the strong room floor, camera 1.2 m from it, 38 degrees down",
+        "stats": {
+          "mean_log_luminance": 0.1305,
+          "mean_luminance": 0.1529,
+          "clipped": 0.0,
+          "crushed": 0.0003,
+          "seconds": 3.0
+        }
+      },
+      "use_bag_rolled_1.2m_night": {
+        "file": "use_bag_rolled_1.2m_night.png",
+        "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+        "exposure_stops": 3.42,
+        "camera_unity": [
+          8.577522277832031,
+          0.8265116214752197,
+          11.842612266540527
+        ],
+        "target_unity": [
+          7.949999809265137,
+          0.08771780878305435,
+          12.55000114440918
+        ],
+        "fov_v_deg": 50.0,
+        "note": "the rolled bag on the strong room floor, camera 1.2 m from it, 38 degrees down",
+        "stats": {
+          "mean_log_luminance": 0.0324,
+          "mean_luminance": 0.0433,
+          "clipped": 0.0,
+          "crushed": 0.0076,
+          "seconds": 2.3
+        }
+      }
+    },
+    "loadout_layout": {
+      "file": "loadout_layout.png",
+      "stats": {
+        "mean_log_luminance": 0.2118,
+        "mean_luminance": 0.3117,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 1.7
+      },
+      "items": [
+        "BagFolded",
+        "Drill",
+        "Crowbar",
+        "LockPick",
+        "Bits",
+        "Cutter",
+        "CardL1",
+        "CardL2",
+        "Torch"
+      ]
+    }
+  },
+  "decisions": [
+    "Method: the bag is a sewn pattern (pattern.py) meshed as one welded shell; the cut tube is 645 mm and the end panels 420 x 406 mm, so that loaded the bag measures the 711 x 406 x 406 mm class outside. The nominal sewn bag is the cloth's rest shape. One fabric for all runs (sim.COMMON: bending 60, compression 80, mass 0.5, shrink 0.01; the harness bands a stiffer vertex group, bending x5).",
+    "Full: the shell closes round collision proxies of the packed L1 take that grow from 86 percent to full size; pressure 0.3. Approved in round 2 (docs/art-review/Batch08b_LootBag.md); round 3 changes only its webbing (closed, square-cut) and its normal bake (fill, no subdivision on the high shell).",
+    "Open: the bag rests over a 290 x 560 x 150 mm collision block (not exported) with both zip edges softly pinned (pin stiffness 0.8) to a 340 x 580 mm mouth at 240 mm, opened over 40 frames, self-collision on.",
+    "Folded (round 3): the pressed flat run (sim 'flat', plate to 16 mm) with its crumple scaled to 35 percent, both long edges turned in, rolled along an Archimedean spiral whose turns lie the sheet thickness plus 3 mm apart (fold.roll_spiral, gap 3 mm, core radius 14 mm): no two layers can meet. The strap is laid once round the roll and draws it in 6 mm. The round 2 hinge-fold run (sim state 'fold') is kept in sim.py but no longer used.",
+    "Game shell: the pattern re-meshed coarser and placed on the simulated surface (build.game_shell); the open bag has a 5 mm lining layer (Fabric_Lining, no unique map). Webbing sewn to the shell is a closed solid (top face and two sides sloping to a keel under it, capped ends); free webbing is solved as ropes against the shell.",
+    "Normal maps (UV1): each part baked against its own high poly (+-3 mm rays; the rolled bag's webbing +-1.5 mm, its shell not baked because its layers lie millimetres apart). Texels pointing into the surface are filled from their valid neighbours, not set flat; the build fails if any remain (assembly.bake).",
+    "Materials: no new class. Fabric_Ballistic stepped to #26282B (luma 40) in round 2 so the base separates.",
+    "The body (shell) rests on the floor; webbing, piping and strap under it are pressed to the floor, and a part more than 10 mm under the floor fails the build.",
+    "The batch 08 bag FBX files stay in Art/Export/Batch08_ToolsGear until this batch is approved; these replace them under the same model names."
+  ],
+  "integration": [
+    "Same model names as Batch08 (SM_Gear_Bag_Folded, _Open, _Full): the Unity model table needs no new rows; point the three rows at Art/Export/Batch08b_LootBag once approved.",
+    "Each FBX: root empty <name> with three meshes (<name>_Shell, _Webbing, _Hardware) and the empties Grip_R and Use_Point. UV0 'UVMap' carries the tiling class detail in metres; UV1 'BakeUV' carries the unique normal map T_Gear_Bag_<State>_N.png (2048, normal map import, MikkTSpace).",
+    "Material variants: the bag's Fabric_Nylon, Fabric_Ballistic, Fabric_Lining and Nylon_Webbing slots take a variant of the class material that adds the bag's normal map on UV1 (detail normal of the class stays on UV0).",
+    "Vertex colour 'Wear' (R scuffs, G hand polish, B dust, A = 1 - worn through) as every Batch08 model.",
+    "LOD1 and LOD2 are single static meshes (collapse decimation of LOD0 at 50 and 25 percent)."
+  ],
+  "take": {
+    "source": "Assets/_Project/Editor/JewellerBuilder.cs, MakeLoot and AddLoot boxes (three trays, gold bar case, two watch boxes, cash box)",
+    "pieces": [
+      {
+        "piece": "jewellery tray",
+        "builder_size_unity_m": [
+          0.16,
+          0.12,
+          0.27
+        ],
+        "volume_l": 5.18,
+        "value": 12000
+      },
+      {
+        "piece": "jewellery tray",
+        "builder_size_unity_m": [
+          0.16,
+          0.12,
+          0.27
+        ],
+        "volume_l": 5.18,
+        "value": 12000
+      },
+      {
+        "piece": "jewellery tray",
+        "builder_size_unity_m": [
+          0.16,
+          0.12,
+          0.27
+        ],
+        "volume_l": 5.18,
+        "value": 12000
+      },
+      {
+        "piece": "gold bar case",
+        "builder_size_unity_m": [
+          0.3,
+          0.1,
+          0.45
+        ],
+        "volume_l": 13.5,
+        "value": 8000
+      },
+      {
+        "piece": "watch box",
+        "builder_size_unity_m": [
+          0.3,
+          0.15,
+          0.4
+        ],
+        "volume_l": 18.0,
+        "value": 4000
+      },
+      {
+        "piece": "watch box",
+        "builder_size_unity_m": [
+          0.3,
+          0.15,
+          0.4
+        ],
+        "volume_l": 18.0,
+        "value": 4000
+      },
+      {
+        "piece": "cash box",
+        "builder_size_unity_m": [
+          0.3,
+          0.15,
+          0.3
+        ],
+        "volume_l": 13.5,
+        "value": 1500
+      }
+    ],
+    "total_l": 78.55,
+    "note": "the brief's 79.5 L is not reproduced from the builder boxes (78.55 L); the display watch (SecurityPass, 300 x 80 x 200 mm trigger box) is not packed: it is one watch, not a box",
+    "packing": [
+      {
+        "piece": "watch box",
+        "centre_m": [
+          0.0,
+          -0.153
+        ],
+        "base_z_m": 0.0,
+        "yaw_deg": 0.0
+      },
+      {
+        "piece": "cash box",
+        "centre_m": [
+          0.0,
+          0.203
+        ],
+        "base_z_m": 0.0,
+        "yaw_deg": 0.0
+      },
+      {
+        "piece": "watch box",
+        "centre_m": [
+          0.003,
+          -0.152
+        ],
+        "base_z_m": 0.15,
+        "yaw_deg": 1.0
+      },
+      {
+        "piece": "jewellery tray",
+        "centre_m": [
+          -0.088,
+          0.219
+        ],
+        "base_z_m": 0.15,
+        "yaw_deg": 90.0
+      },
+      {
+        "piece": "jewellery tray",
+        "centre_m": [
+          0.088,
+          0.219
+        ],
+        "base_z_m": 0.15,
+        "yaw_deg": 90.0
+      },
+      {
+        "piece": "gold bar case",
+        "centre_m": [
+          -0.002,
+          -0.13
+        ],
+        "base_z_m": 0.3,
+        "yaw_deg": -1.0
+      },
+      {
+        "piece": "jewellery tray",
+        "centre_m": [
+          0.004,
+          0.186
+        ],
+        "base_z_m": 0.271,
+        "yaw_deg": 2.0
+      }
+    ]
+  },
+  "supersedes": "Art/Export/Batch08_ToolsGear/SM_Gear_Bag_* (kept until this batch is approved)",
+  "reproduce": "Builds/bag-cache is the cloth cache (not in git); --resim reruns the three cloth runs from sim.py's settings (deterministic, no random numbers); the wear noise is seeded (808)"
+}
