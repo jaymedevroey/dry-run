@@ -574,3 +574,124 @@ def albedo_luma(hexc):
     h = hexc.lstrip("#")
     r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
     return round(0.2126 * r + 0.7152 * g + 0.0722 * b, 1)
+
+
+# ---------------------------------------------------------------- Batch04_SecurityFittings (added; nothing above changes)
+# Surface classes for the alarm devices, cameras, the fuse box and the light fittings, and one emitter class per light
+# colour the game switches (LightingPass Fittings: warm, cool, display, green, red, orange). Every emitter is its own
+# part with one slot, because Practical.Show swaps the renderer's sharedMaterial. The albedo of an emitter class is
+# what the lens or diffuser looks like unlit; EMIT_ON is its lit colour and strength (ART_BIBLE 4 Emissive: HDR 2 to 6).
+SECURITY_CLASSES = {
+    "Paint_Enclosure_Grey": dict(albedo="#CBD0CC", metallic=0.0, smooth=0.42, kind="plain",
+                                 unity="M_Paint_Enclosure_Grey (new: RAL 7035 powder-coated steel and painted cast aluminium enclosures: alarm panel, fuse box, camera housing; wear mask: chips to bare steel)"),
+    "Plastic_White_Aged":   dict(albedo="#D8D2BE", metallic=0.0, smooth=0.40, kind="plain",
+                                 unity="M_Plastic_White_Aged (new: ABS and polycarbonate of detectors, contacts, bell box and conduit after 15 years of UV and heat, yellowed from Plastic_White #E2E2DC)"),
+    "Plastic_Red":          dict(albedo="#B0383A", metallic=0.0, smooth=0.50, kind="plain",
+                                 unity="M_Plastic_Red (new, round 2: safety red of the fuse box's rotary main switch handle; Plastic tint B0383A)"),
+    "Paint_Wall_Old":       dict(albedo="#BDB5A4", metallic=0.0, smooth=0.25, kind="plain",
+                                 unity="M_Paint_Wall_Old (new: the older, yellower wall paint left round a fitting when the wall was repainted without taking it down; a 1 mm halo part, no wear)"),
+    "Paper_Label":          dict(albedo="#E6E2D2", metallic=0.0, smooth=0.15, kind="plain",
+                                 unity="M_Paper (existing LevelKit key Paper, aged: circuit chart, breaker labels, installer label; not a wear material)"),
+    "Sign_Yellow":          dict(albedo="#E8A90E", metallic=0.0, smooth=0.50, kind="plain",
+                                 unity="M_Sign_Yellow (new variant: Plastic tint, ISO 7010 warning yellow, the electrical hazard triangle; sibling of Sign_Blue)"),
+    "Emit_Diffuser":        dict(albedo="#E6E4DC", metallic=0.0, smooth=0.50, kind="plain",
+                                 unity="M_Diffuser_Off (new, round 2: the one opal off material of every switched diffuser: downlights, batten, LED profiles); lit: Fittings.warm, .cool or .display per the part's emitter 'lit' class"),
+    "Emit_ExitGreen":       dict(albedo="#3A9A62", metallic=0.0, smooth=0.60, kind="plain",
+                                 unity="LightingPass Fittings.green (Exit Green #3DDC84 x4), always lit (battery-backed)"),
+    "Emit_ExitWhite":       dict(albedo="#E8E8E2", metallic=0.0, smooth=0.60, kind="plain",
+                                 unity="M_Exit_White (new: the white ISO 7010 pictogram of the exit legend, lit #F4FFF8 x4 with the green)"),
+    "Emit_Red":             dict(albedo="#5A1F1C", metallic=0.0, smooth=0.70, kind="plain",
+                                 unity="LightingPass Fittings.red (standby-red #FF3B2F) lit / Fittings.dark off: panel, camera and detector LEDs"),
+    "Emit_Orange":          dict(albedo="#C46A1C", metallic=0.0, smooth=0.65, kind="plain",
+                                 unity="LightingPass Fittings.orange (Strobe Orange #FF6A00 x6) lit / an amber lens off material: bell box strobe"),
+}
+CLASSES.update(SECURITY_CLASSES)
+EMIT_ON = {"Emit_Warm": ("#FFF1DC", 4.0), "Emit_Cool": ("#F4F7FF", 3.0), "Emit_Display": ("#FFF6E8", 3.0),
+           "Emit_ExitGreen": ("#3DDC84", 4.0), "Emit_ExitWhite": ("#F4FFF8", 4.0), "Emit_Red": ("#FF3B2F", 6.0),
+           "Emit_Orange": ("#FF6A00", 6.0)}
+SECURITY_WEAR = {"Paint_Enclosure_Grey": "paint", "Plastic_White_Aged": "plastic", "Sign_Yellow": "plastic",
+                 "Plastic_Red": "plastic"}
+# Round 2: the lit diffuser colours are materials only (no mesh carries them): every diffuser's slot is Emit_Diffuser
+# and its emitter names the lit class. The off albedos were within 3 luma of each other (review round 1).
+EMIT_LIT_ONLY = {"Emit_Warm": "Emit_Diffuser", "Emit_Cool": "Emit_Diffuser", "Emit_Display": "Emit_Diffuser"}
+# Round 2: classes merged into an existing one (review round 1): exported slots use the target.
+MERGED_SECURITY_CLASSES = {"Paint_White_Fitting": "Plastic_White"}
+
+
+def set_emit_scale(mats, k, gain=None):
+    """Review renders only: the lit copies at k x their EMIT_ON strength (x gain[class] where given: a 3 mm LED needs
+    more than a sign to read in a render without bloom). EMIT_ON is the Unity HDR value (ART_BIBLE 4); under the
+    review exposures (+1.42 day, +3.42 night) it would clip to white, so the renders scale it down."""
+    for name, (hexc, strength) in EMIT_ON.items():
+        m = mats.get(name + "__on")
+        if m is not None:
+            g = (gain or {}).get(name, 1.0)
+            m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = strength * k * g
+
+
+def build_security_details(mats):
+    """Review-only detail on the Batch04 classes: the wear mask on the surface classes and, for every emitter class,
+    a lit copy `<class>__on` (the exported slot is the unlit class; scenes switch objects to the copy)."""
+    for name, profile in SECURITY_WEAR.items():
+        if name in mats:
+            add_wear(mats[name], profile)
+    for name, (hexc, strength) in EMIT_ON.items():
+        base = mats[EMIT_LIT_ONLY.get(name, name)]
+        b = base.node_tree.nodes["Principled BSDF"]
+        if name not in EMIT_LIT_ONLY:
+            b.inputs["Emission Color"].default_value = hex_lin(hexc)
+            b.inputs["Emission Strength"].default_value = 0.0
+        on = base.copy()
+        on.name = name + "__on"
+        ob = on.node_tree.nodes["Principled BSDF"]
+        ob.inputs["Emission Color"].default_value = hex_lin(hexc)
+        ob.inputs["Emission Strength"].default_value = strength
+        mats[on.name] = on
+    return mats
+
+
+def soften_dust(mats, names, amount=0.45, colour="#A9A294", grain=2600.0, amount_dark=0.15):
+    """Review renders of batch 04 (round 2): dust as a soft value step instead of grains. add_wear mixes the dust
+    colour in at the full mask through a 1 mm noise (scale 900) at full contrast, which reads as white pumice grains on
+    upward faces at review distances (batch 08 S1). Here the dust colour is a light warm grey mixed in at `amount` of
+    the mask (0.15 on dark classes, where a light dust shows more), and the grain is a 0.4 mm noise that varies the dust
+    by under 10 percent: at most about 15 percent contrast against the surface. Only the materials named are changed, in the scene that calls it; add_wear itself is
+    unchanged (batch 08 relies on it)."""
+    dust_lin = hex_lin("#7E786E")
+    done = []
+    for name in names:
+        m = mats.get(name)
+        if m is None or not m.use_nodes:
+            continue
+        nt = m.node_tree
+        noise = [n for n in nt.nodes if n.type == "TEX_NOISE" and abs(n.inputs["Scale"].default_value - 900.0) < 1e-3]
+        mix = [n for n in nt.nodes if n.type == "MIX" and getattr(n, "data_type", "") == "RGBA"
+               and all(abs(a - b) < 1e-4 for a, b in zip(_sock(n, "B_Color").default_value, dust_lin))]
+        if not noise or not mix:
+            continue
+        for n2 in noise:
+            for lk in list(n2.outputs["Fac"].links):
+                mr = lk.to_node
+                if mr.type == "MAP_RANGE" and abs(mr.inputs["From Min"].default_value - 0.35) < 1e-4:
+                    fine = nt.nodes.new("ShaderNodeTexNoise")
+                    fine.inputs["Scale"].default_value = grain
+                    fine.inputs["Detail"].default_value = 2.0
+                    src = n2.inputs["Vector"].links[0].from_socket if n2.inputs["Vector"].is_linked else None
+                    if src is not None:
+                        nt.links.new(src, fine.inputs["Vector"])
+                    nt.links.new(fine.outputs["Fac"], mr.inputs["Value"])
+                    mr.inputs["From Min"].default_value = 0.3
+                    mr.inputs["From Max"].default_value = 0.7
+                    mr.inputs["To Min"].default_value = 0.9
+                    mr.inputs["To Max"].default_value = 1.0
+        spec = CLASSES.get(name)
+        dark = spec is not None and albedo_luma(spec["albedo"]) < 100
+        for mx in mix:
+            _sock(mx, "B_Color").default_value = hex_lin(colour)
+            fac = _sock(mx, "Factor_Float")
+            if fac.is_linked:
+                src = fac.links[0].from_socket
+                k = _math(nt, "MULTIPLY", src, amount_dark if dark else amount)
+                nt.links.new(k, fac)
+        done.append(name)
+    return done
