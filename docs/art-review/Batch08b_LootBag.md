@@ -159,3 +159,128 @@ not torn. Shading change S4.
 | The round grey disc above the top in `SM_Gear_Bag_Full_vm` | It may be a studio reflection or geometry; not visible in any other view |
 | The full bag's weight read when moved (sway, sag on lift) | Static meshes only; GDD 8 load is per bag, not per piece |
 | Fabric stiffness against a measured value | No measured reference in the repository |
+
+## Round 2 (27-11-2026)
+
+Reviewer: the same separate agent as round 1. Material: `Builds/art-review/Batch08b_LootBag/round2/` at `77f44cb` (all 41
+JPGs, `metrics.json`). I opened the three maps in `Art/Export/Batch08b_LootBag/` again and counted their texels. Every
+state was compared with its round 1 images (`round1_round2_*`). Image names below are that folder's JPGs. One rework
+round is left by the project's rule, so every state that is not approved is ruled (a) a short list a last round can
+finish, (b) a method that cannot get there and what replaces it, or (c) good enough at the distances the game shows it,
+with the distance where it stops holding.
+
+**Batch verdict: rework, with one round left and a ruling for each state.**
+- **Full bag: approved for the game.** It reads as a loaded holdall set down by the safe at night, by day, and seen from
+  the carrier's eye. It does not hold up as a 0.3 m hero shot. That is not a distance the game shows a full bag.
+- **Open bag: rework (a).** It now reads as an open bag that loot goes into, the biggest gain of the round. A short list
+  finishes it: pale patches on the shell, shards on the rim.
+- **Folded bag: (c) in the loadout, and (b) for anything closer.** Simulating the fold did not get there. It reads as a
+  packed soft bundle on the loadout mat from above. From 1 m and lower it reads as a crumpled, torn tarp roll with a
+  hollow end.
+
+### Verdicts per model
+
+| Model | Verdict | Ruling | Main reason (image) |
+| --- | --- | --- | --- |
+| SM_Gear_Bag_Full | approve | For 1 m and further: set down, carried, in the strong room at night | The black slots are gone. The harness lies on the shell, the base reads a step darker, and the snap hook has a gate. It reads as a holdall with the take in it at 1.5 m (`round1_round2_full`, `use_bag_by_safe_night`, `use_bag_by_safe_day`, `use_bag_carried_night`). At 0.3 m it is still rough: torn-looking tabs at the handle roots and the harness ends, a flat flange where the top meets the end panels, and a faceted strap (`_detail_handle_root`, `_detail_d_ring`, `_detail_base_corner`). The notes below go with the next export and are not a review gate |
+| SM_Gear_Bag_Open | rework | (a) | Held open over a partial fill: walls stand, the mouth is 340 mm, the lining reads, a tray goes in at `Use_Point` (`round1_round2_open`, `use_bag_open_by_safe_night`, `_inside`). Two faults show at game distance. Pale rectangular patches on the shell, absent in `_clay`, read in `use_bag_open_by_safe_day` at about 1.6 m and in `_34`, `_side`, `_vm`. Shards stand at the binding ends and the rim corners (`_inside`, `_end`) |
+| SM_Gear_Bag_Folded | rework | (c) in the loadout, (b) closer | The fold is now simulated (rolls, harness in the cloth), but it reads as a rolled, crumpled tarp. The layer edges are ragged, one roll end is an open hollow tube, and strips stand on edge (`_34`, `_end`, `_side`, `_vm`, `_clay`). In `loadout_layout`, seen from above at about 1.2 m, it reads as a packed soft bag on the mat, and that holds. It stops holding below about 1 m or from any low angle |
+
+### Round 1 points against round 2
+
+| State | Round 1 point | Round 2 (image) |
+| --- | --- | --- |
+| Shared | S1 bake | Answered in the method, partly in the result. Maps as saved: 0 inverted texels in all three (my count). Strongly tilted non-flat texels: Full 0.09 percent, Open 1.7 percent, Folded 2.5 percent, as folds should give. But the builder's check reached 0 by setting inverted texels flat: 0.95, 0.97 and 7.0 percent. Flat texels inside a folded panel read as pale patches, which is what the open bag shows (`use_bag_open_by_safe_day`). Ruling below |
+| | S2 collapsed UV1 | Answered: no black face on any webbing, in any image |
+| | S3 lining | Answered: no map on the lining, 5 mm inside, clean in `_inside` and `use_bag_open_by_safe_night` |
+| | S4 wear | Partly. The base reads a step darker (`_side`, `use_bag_by_safe_day`), and there is scuffing at the base corner at 0.3 m (`_detail_base_corner`). Nothing reads as use at 1.5 m. The blurred dark band across the top of the end panel (`_end`, `_detail_d_ring`) reads as a smudge, not dust. The tech ticket stands: URP does not read the `Wear` vertex colour, so the game shows none of it |
+| Full | 1 black slots | Answered (`round1_round2_full`) |
+| | 2 shards and flange at the top seam, piping | Partly. The shards are mostly gone at 1.5 m. The top-to-end seam is still a flat flange standing proud of the end panel, not a round cord (`_detail_d_ring`, `_end`). The base piping is still a flat plate (`_detail_base_corner`) |
+| | 3 take reads, sag, rounded ends | Not answered. Still a box with flat panels and hard vertical edges (`_side`, `_with_take`). Ruled under "Rulings": accepted for a bag packed with rigid boxes |
+| | 4 harness on the shell | Answered along its length (`_side`, `_34`). Its ends and the tabs at the handle roots still end in torn-looking jags (`_detail_handle_root`, `_detail_base_corner`, `_side`) |
+| | 5 width | Answered: 413.8 mm (+1.92 percent). Height now 419.3 mm (+3.28 percent). Ruled below |
+| | 6 handles | Partly. They lie on the top (17 mm above the shell at most), with a soft wrap. They cross in a figure 8, and the loops are faceted at 0.3 m (`_detail_zip`) |
+| | 7 snap hook | Partly. Gate and swivel read; the eye is still an octagon (`_detail_d_ring`) |
+| | 8 below the floor | Answered: bounds min y 0.0 |
+| Open | 1 new setup | Answered. Open, standing, usable (`_34`, `_top`, `use_bag_open_by_safe_night`) |
+| | 2 patches, blotches | Black blotches answered. Pale patches remain (S1 flattening; see above) |
+| | 3 shell step | Answered: 34.6 mm (asked 30 or less; the walls read smooth enough in `_34`, accepted) |
+| | 4 handles at rest | Answered: one handle out over each wall (`_side`) |
+| | 5 triangles | Answered: shell 4400, webbing 1994. Hardware 916 against my 900: accepted, 16 triangles |
+| | 6 below the floor | Answered |
+| | 7 `_inside` | Answered |
+| Folded | 1 simulated fold, webbing in the cloth, strap | Partly. Fold simulated, harness as a stiffer group. No roll reads at the ends: one end is an open tube (`_34`, `_side`). The strap does not read as wrapped round the pack in any view |
+| | 2 no ragged edge | Not answered (`_34`, `_top`, `_clay`) |
+| | 3 handles flat, zip visible | Handles flat: answered (3 mm proud at most). Zip line: partly, a short run on top (`_top`). Hook tucked: answered |
+| | 4 bake | Ruled below |
+| | 5 triangles | Answered: shell 5076, webbing 1804 |
+| | 6 size 360 to 420 x 280 to 320 x 80 to 110 | Not answered: 550 x 242 x 128 mm. Accepted under the (c) ruling, since a roll of this bag is this long |
+| In-use | 1 carried | Answered. It hangs from the hand point with the handles taut, it is clear of the floor (offset shadow), and it is seen from the carrier's eye. Night 0.027, inside the band (`use_bag_carried_night`, `use_bag_carried_day`) |
+| | 2 carried shape (design) | Open. The review shot uses a taut-handle variant of the webbing. The exported full bag has the handles lying on the top |
+| | 3 open bag by the safe | Answered (`use_bag_open_by_safe_night`, `use_bag_open_by_safe_day`) |
+
+### Rulings
+
+| Point | Ruling |
+| --- | --- |
+| Flattening inverted texels to pass the bake check | Accepted as a guard, not as a fix. On the full map (0.95 percent, on webbing and seam edges) nothing shows: accepted. On the open map it shows as pale patches on the shell at 1.6 m: not accepted, Open #1. On the folded map (7.0 percent) it hides that layers lie within 3 mm of each other. Accepted only because the folded bag is ruled (c): seen from above at 1.2 m, the patches are lost in the crumple |
+| Full bag height 419.3 mm (+3.28 percent, 1.3 mm over) | Accepted. The 406 mm is the catalogue figure of an empty, shaped bag. The full height is set by the stacked take (300 mm of boxes plus the 100 mm gold bar case) under 2 mm fabric, and lowering it would mean squeezing the take. The width, the reference dimension that was failing, is now in |
+| Full bag still a box, no box corners proud, no sag | Accepted for the game. A duffel packed with seven rigid boxes is a box with soft edges. At 1.5 m under the torch it reads as a loaded holdall, which is what the game needs. Round 1's #3 asked for more than the read needs |
+| Base `#26282B` changed in the shared `drylib/materials.py` | Accepted, since I asked for it. The batch 08 placeholder renders change with it, and they are superseded anyway. Doc ticket for the art lead: write `Fabric_Ballistic` `#26282B` into the ART_PIPELINE 3 slot table |
+| Webbing now has open edges (Full 232, Open 212, Folded 222; round 1: 0) | The 2 mm ribbons I asked for were built single-sided with uncapped ends and sides. ART_PIPELINE 2 asks for closed solids, and a single-sided strap seen from below is invisible in Unity unless the material is double-sided. Cap the ribbon sides and ends with the next export. Non-blocking, but it must not reach the Unity package as it is |
+| `metrics.json` `decisions` | Stale. It still describes round 1: a computed fold, a 2.2 mm lining, pressure 0.3. Update it with the next export |
+| Folded "pack floats about 13 mm" | Explained by the pictures. `_wire` shows a stray thin line from the pack to the floor. That strand sets the bounds minimum at 0, so the "lift to floor" stopped 13.6 mm short, and the pack sits on two bulges with a gap under the middle (`_side`). Delete the strand, then rest the pack on the floor |
+
+### Change lists
+
+**SM_Gear_Bag_Full** (approved; notes for the next export, no review gate)
+
+| # | Change | Seen in |
+| --- | --- | --- |
+| 1 | Cap the webbing ribbons (open edges 232 to 0) | `metrics.json` |
+| 2 | Handle-root tabs and harness ends: square-cut webbing ends with a box-X tack, no jagged tip | `_detail_handle_root`, `_side`, `_detail_base_corner` |
+| 3 | Remove the blurred dark band across the top of the end panels, or turn it into dust that follows the seam | `_end`, `_detail_d_ring` |
+| 4 | Update `decisions` in `metrics.json` | `metrics.json` |
+
+**SM_Gear_Bag_Open** (a: the last round, one review)
+
+| # | Change | Seen in |
+| --- | --- | --- |
+| 1 | Pale patches on the shell. Do not set the inverted texels flat on this map. Rebake them with a shorter ray (1.5 mm), or fill them from their neighbours (dilate or inpaint within each UV island), so they carry the fold around them. Check in `_34`, `_side` and `use_bag_open_by_safe_day` that no rectangle reads | `use_bag_open_by_safe_day`, `_34`, `_side`, `_vm` |
+| 2 | Rim: no shard at the binding ends or the mouth corners. The binding ends tuck under the end-panel piping | `_inside`, `_end`, `_34` |
+| 3 | Cap the webbing ribbons (open edges 212 to 0) | `metrics.json` |
+| 4 | Re-render `_34`, `_inside` and both `use_bag_open_by_safe_*` | |
+
+**SM_Gear_Bag_Folded** ((c) in the loadout; (b) closer)
+
+| # | Change | Seen in |
+| --- | --- | --- |
+| 1 | For the loadout, the last round does only this. Delete the stray strand and rest the pack on the floor. Close or turn the hollow roll end away from the loadout camera. Cap the webbing (open edges 222 to 0). Check `loadout_layout` again | `_wire`, `_side`, `_34`, `loadout_layout` |
+| 2 | If the game is ever to show it closer than 1 m (set down in the level, on a bench, in a hand), the cloth method does not reach it in one round. Replace it with a computed roll. Roll the pressed flat run round an axis along a spiral, layer gap equal to the sheet thickness plus 2 mm, so no two layers can meet. Carry the webbing by the same mapping. Close the ends with the end panels tucked in. Wrap the strap once round it as a rope, pulling it in 5 to 8 mm, buckled. That is geometry with no collision to fail, and it ends ragged edges and hollow ends by construction. It is a new build, not this batch's last round | `_34`, `_end`, `_clay` |
+
+### Numbers
+
+| Check | Result | Ruling |
+| --- | --- | --- |
+| Full shell against 711 x 406 x 406 | 728.0 x 413.8 x 419.3 mm: +2.39, +1.92, +3.28 percent | Accepted (Rulings) |
+| End panels cut at 420 mm (+3.45 percent on the pattern) | To bring the loaded width up | Accepted. The pattern is the means, and the loaded outside is the check |
+| Volume | 96.4 L round the 78.55 L take | Accepted |
+| Triangles (8000) | Full 7892 (shell 5076, webbing 1936, hardware 880). Open 7310 (4400, 1994, 916). Folded 7760 (5076, 1804, 880) | Accepted. The shell is now the largest share in all three |
+| Shell step | Full 23.3 mm, Open 34.6 mm, Folded 23.3 mm | Accepted |
+| LODs | 50 and 25 percent on all three (Full 3946 / 1973, Open 3655 / 1826, Folded 3880 / 1939) | Counts only, not rendered |
+| Mesh faults | Shell and hardware 0 on all three. Webbing open edges 232 / 212 / 222 | Cap them (Rulings) |
+| Normal maps as saved | 0 inverted texels in all three; flattened as baked 0.95 / 0.97 / 7.0 percent | Rulings |
+| Bounds | Full and Open min y 0.0. Folded 0.0 only through a stray strand | Folded #1 |
+| Night exposure | By the safe 0.0295, open by the safe 0.0299, carried 0.0274: all inside the strong room band 0.02 to 0.05 | Accepted |
+| Folded size | 548 x 148 x 238 mm bounds (pack 550 x 242 x 128 as reported) | Accepted under (c) |
+
+### Could not judge
+
+| Item | Why |
+| --- | --- |
+| The maps in Unity (OpenGL +Y as baked, MikkTSpace, UV1 import) | Nothing imported. I counted texels and looked at the maps as images only |
+| LOD1 and LOD2 | Counts only, no image. The ragged folded mesh at 25 percent may lose its silhouette |
+| Wear in the game | URP does not read the `Wear` vertex colour |
+| Whether the cloth cache rebuilds to the same meshes | Not rebuilt clean by the builder |
+| The carried bag in the game | The shot uses a review variant with taut handles. The game mesh has them lying on the top, and there are no arms |
+| The folded bag anywhere but the loadout | No shot places it in the level. The (c) ruling rests on the loadout view only |
