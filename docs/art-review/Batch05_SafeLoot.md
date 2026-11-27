@@ -216,3 +216,116 @@ Doc ticket for the art lead: add the kept classes to ART_BIBLE 3.2 and 4 with th
 | Dust on the safe's top | The studio top light washes it out; not visible at night |
 | Ring, earring and watch sizes, cash box style | Estimates by the builder, plausible from the pictures; not measured against a source |
 | The MUELLER and Valcambi figures | Taken from `metrics.json`; not fetched |
+
+## Round 2 (28-11-2026)
+
+Reviewer: separate agent (not the builder), against the same sources as round 1 and the round 1 lists above. Material:
+`Builds/art-review/Batch05_SafeLoot/round2/` at `e0d27a2` (all 108 JPGs: 70 model views, 31 set views, 5 `compare_*`
+sheets, the contact sheet and `take_beside_bag`; full resolution for the dial, handle, drilled, base, earrings, bars and the
+trays-in-safe and drilled-door night views, the rest at half resolution), `Art/Export/Batch05_SafeLoot/metrics.json`
+(identical to the review folder's copy) and `build.log`. `round2_interrupted` and `round2_probe` were not used.
+
+**Batch verdict: rework, last round, `SM_Safe_A` only (four points below).** Eight of the nine models are approved
+and can go to the Unity import now. The loot came a long way: the chains, earrings and rings now read as a jeweller's
+stock at arm's length, the two value fictions are fixed in the models, the wood is walnut, the bars are cast bars,
+the notes are paper. The safe's big round 1 faults are gone (no cloud halo, the hole reads, the handle is round), but
+the one part the player handles longest, the dial knob, is still wrong in a new way, and the drilled door now carries
+a drawn rectangle that is the most visible mark on it at 0.5 m by night. Both are cheap to fix and both sit exactly
+where the player looks, so the last round is worth spending on them.
+
+### Last round: SM_Safe_A (most important first)
+
+| # | Change | Seen in |
+| --- | --- | --- |
+| R1 | Dial knob grip. The flutes are an irregular collar of black blocks sticking out from under a large smooth chrome cap; their mirror faces carry reflections of the scale figures, which read as doubled or mirrored numbers ("60" next to "09", ghosts under "0" and "10"). Build the grip as the knob itself: 20 to 24 regular, rounded flutes round a 45 to 50 mm knob skirt, flush with a smaller domed cap, smooth shading with hard edges only at the flute tips; finish satin black or dark chrome at smoothness 0.5 to 0.6, not a mirror | `SM_Safe_A_detail_dial`, `_detail_drilled`, `set_drilled_open_door_night` |
+| R2 | Drilled state. (a) The magnet footprint is a thin dark outline 195 x 70 mm: at 0.5 m under the torch it reads as a drawn panel line. Replace it with what a magnet base leaves: two short bright scuffs along the long edges and a few dull rub marks, no closed outline; or delete it. (b) The bare ring round the hole is a regular cog edge with grey speckle: make the edge irregular (no repeating teeth) and add the heat tint (straw to blue, low saturation) on its inner half | `_detail_drilled`, `set_drilled_open_door_night`, `_drilled_34` |
+| R3 | Hand-wear scratches. The arcs below the dial and at the rose are long, dark, even hairlines concentric with the dial: they read as pencil arcs. Key scratches cut paint to primer: make them light (`#7C8084` and bare steel), short (20 to 40 mm), slightly irregular, five to eight, not concentric. Fewer and lighter is better than these | `_detail_dial`, `_detail_handle`, `set_drilled_open_door_night` |
+| R4 | Round the bolt holes in both jambs and the bolt heads: they are 8-sided and in the money shot they are black octagons at arm's length beside the trays. 16 segments is enough at that distance | `set_trays_in_safe_night`, `_detail_interior`, `_detail_bolts` |
+
+Budget for the last round: 7890 of 8000 counting hidden state parts. **Ruling:** the 8 k hero budget applies to what
+is drawn in one state, as a renderer only draws what is switched on: the worst state is drilled at 7574, so R1 to R4
+have about 420 triangles. If they need more, take them from the door face's interior fan (it carries no detail).
+
+Not in the last round, ship as is: the smoothness-only polish zone and the primer and bare patches round dial and
+rose (round 1 #2). They do not show because the door face is a fan of long triangles from the hole rims to the
+corners (`_wire_34`): a vertex mask has no vertices 60 to 80 mm out to live on. Doing it right needs a baked mask on
+the door face's metre UVs, a material job (`DryRun/Wear Lit`), not a modelling job; record it as debt. The door
+without it reads as a well kept enamel door, which is honest; the cloud of round 1 was not.
+
+### Round 1 points, one line each
+
+| Round 1 point | Round 2 | What I see |
+| --- | --- | --- |
+| Safe #1 wear skins | Fixed | No skins in `_wire_34`, no outline, no z-fight, no halo by day or night |
+| Safe #2 what the wear shows | Not | No polish zone, no primer or bare patches; the arc scratches are dark hairlines (R3; the polish zone deferred as debt, above) |
+| Safe #3 dial knob | Not | Cap domed, ring round enough (its silhouette shows facets at 0.3 m, acceptable); the flutes are irregular blocks with mirror ghosts (R1) |
+| Safe #4 drilled state | Partly | Bore reads dark with a bright chamfer; swarf is two small bright curls at the hole, right; chips on the floor part. Bare ring a regular cog, no heat tint; footprint a drawn outline (R2) |
+| Safe #5 handle ball and hub | Fixed | Round and smooth at 0.3 m; rose silhouette faintly faceted, acceptable |
+| Safe #6 plinth chips, dust | Partly, accepted | A continuous fine chip line along the plinth arris and one bright scrape on the corner; no scuffs below 0.15 m. Dust is a fine stipple on the top (`_detail_dust`). Invisible from the player's 0.9 m; ships |
+| Rings #1 seated in the slits | Fixed | Bands sit down between the rolls (`_detail_tray`, `_elev`) |
+| Rings #2 bands | Fixed | Smooth round bands; 30 rings; 7992 of 8000 |
+| Chains #1 to #3 | Fixed | Four chains, each in its own channel in a soft U, rope reads as a twisted chain, lobster clasps, pendants on bails at the bottom of the U |
+| Earrings #1 grid | Fixed | 5 x 4 cells of slit cushions, one pair per cell, hoops side by side and clear of each other |
+| Earrings #2 brilliants, hoops | Fixed | Studs read as claw-set brilliants; hoops round |
+| Watch #1 lugs | Partly, accepted | Lugs now join case and bracelet, but as straight square slabs, not curved horns |
+| Watch #2 bracelet | Partly, accepted | Three rows, two-tone, links touch; still square blocks, the clasp a flat plate (`_clay_34`) |
+| Watch #3 bezel, case, crown | Fixed | Smooth bezel and case; crown fluted |
+| Watch box #1 watches | Partly, accepted | Round cases, no pucks; lugs stand out as square ears, bracelets carry a mottled noise like stone; no crystals (recorded by the builder) |
+| Watch box #2 split dial | Fixed | No split dial in `_detail_open` |
+| Gold case #1 cast bars | Fixed | Draft, rounded edges, frosted tops, figures sunk into the metal. The figures glow orange in Cycles (gold inter-reflection in the recess); URP will not show that (Unity notes) |
+| Gold case #2 contents | Fixed | Four bars, 50 + 20 + 20 + 10 g = 100 g, in one corner of the 16-cavity insert |
+| Gold case #3 sheet aluminium, dents | Partly, accepted | Smooth sheet shell, black corner caps (right for such a case); no dents seen; the latch plates still carry the hammertone speckle (`_elev`) |
+| Cash box #1 notes | Fixed | Thin paper sheets, 140 x 77, generic print in low contrast, no black block (`_detail_notes`) |
+| Cash box #2 contents | Fixed | One pile under a rubber band, no bank straps; coins in the tray |
+| Cash box #3 glyphs | Fixed | Figures round |
+| Cash box #4 handle, hinge, scuffs | Partly, accepted | Handle folded into a lid recess, piano hinge at the back; no scuffs on corners or base, the box looks new. Read at the desk from 1 m it does not matter |
+| S1 wood | Fixed | Straight fine grain. Lit by the torch it measures `#805E43` to `#825B3D` in `set_trays_in_safe_night` (studio `#6E584B`), inside the 3.2 veneer range; still the warmest thing in the night frame, acceptable as one warm colour (pillar 3) |
+| S2 velvet | Fixed | The stucco is gone on the cuff, rolls and pillows |
+| S3 gold values | Fixed | Bars deeper and more saturated than the jewellery (`compare_gold_cash`, `compare_trays`); values in ART_PIPELINE 3 |
+| Set #1 strap, bit entry | Fixed | Ratchet strap round the safe through the base's eye (`set_drill_strap_*`); the bit entering the door (`set_drill_bit_entry_night`) |
+| Set #2 trays in the safe | Fixed | `set_safe_open_*`, `set_trays_in_safe_night` with the door at 105 degrees |
+| Set #3 drilled door at 0.5 m by night | Fixed | `set_drilled_open_door_night` (it shows R1 to R3) |
+| Ruling: no tray stand | Done | Stand deleted; trays on the middle shelf at the round 1 positions (`tray_positions`); level tickets carried in `metrics.json` |
+| F1 gold, F2 cash | Done in the models | 100 g of fine gold; 1,500 in notes. Nit: `decisions` still says "two cast 50 g bars" while the model has four bars; the model is right, the sentence is stale |
+| 5.1 bands | Done, with a caveat | All 15 banded views are in band. Four reach it by scaling a review fill per view (`review_fill_factor`: strong room 0.66 and 1.99, gold shelf 2.23, the street lamp 2.22), so "in band" here says nothing about the level's own key; and `set_display_watch_window_night` is in band with 10 % of its pixels clipped on an orange-lit window reveal, with the watch a speck in a black bed. Not a model fault |
+| Doc ticket: kept classes into ART_BIBLE 3.2 and 4 | Open | ART_BIBLE has no row for the gold, velvet, banknote or safe paint classes yet (they are in ART_PIPELINE 3) |
+
+### Verdicts per model
+
+| Model | Verdict | Reasons (image) | Holds from |
+| --- | --- | --- | --- |
+| SM_Safe_A | Rework (R1 to R4) | Right safe, right construction, as round 1. The front reads at the player's drill and dial distance by day and by night (`set_safe_front_*`, `set_safe_front_drill_*`). Closer, the knob grip is a ragged collar, the drilled door shows a drawn rectangle and dark pencil arcs, and the jamb holes are octagons beside the trays | 0.9 m now (the drill stand point); 0.5 m after R1 to R3 |
+| SM_Loot_Tray_Rings_A | Approve | Rings seated in the slits, gold and white, solitaires, signets, three-stone rings; walnut shell (`_detail_tray`, `_elev`) | 0.3 m |
+| SM_Loot_Tray_Chains_A | Approve | Four chains in channels with slack, clasps, pendants on bails; the twist reads as a chain, not wire (`_detail_tray`) | 0.3 m |
+| SM_Loot_Tray_Earrings_A | Approve | Ordered 5 x 4 cushion grid, pairs side by side, claw-set studs, hoops and drops (`_detail_tray`) | 0.3 m |
+| SM_Loot_Watch_Display_A | Approve, ships as is | Face, hands, batons, date, bezel and crown are good at 0.3 m (`_detail_face_close`); the bracelet and lugs are blocky at 0.3 m. The player sees it through the window from the pavement and takes it in a smash-and-grab; he never holds it up | 0.5 m |
+| SM_Prop_WatchStand_A | Approve (round 1) | Velvet no longer stucco (`compare_watches`) | 0.3 m |
+| SM_Loot_WatchBox_A | Approve, ships as is | Reads as a walnut watch box with eight watches under a glass lid on the shelf by torch (`set_watch_boxes_*`). Close up the watches' square lugs and mottled bracelets show; no crystals, but they lie under the lid's glass | 0.5 m through the lid; 1 m open |
+| SM_Loot_GoldCase_A | Approve | Aluminium case with corner caps, cast bars in a mostly empty insert, which is the fiction (`_detail_bars`, `_open_34`). On the shelf at night its lid reflects the dark room and reads dark, the sides read aluminium (`set_gold_case_shelf_night`) | 0.3 m |
+| SM_Loot_CashBox_A | Approve, ships as is | Office cash box with recessed handle, lock, lift-out coin tray, paper notes under a band. Factory clean: no scuffs | 1 m (the desk); the notes hold at 0.3 m |
+
+### For the Unity import and the level package
+
+| Point | Note |
+| --- | --- |
+| Hidden state parts | `Door_Face_Drilled`, `Drill_Damage`, `Drill_Chips_Floor` are off in the closed state; `ArtPass.DrillScars` switches them instead of the decal quad, at the `Drill_Scar` empty (round 1 ruling stands). The magnet footprint is inside `Door_Face_Drilled` or `Drill_Damage`: after R2 it must not show under the drill's base as a line when the drill is mounted |
+| Wear | `DryRun/Wear Lit` reads the same vertex mask: the door face will show no polish zone in Unity either (fan topology). Expect the door to look clean round the dial; that is the accepted state until a baked mask exists |
+| Gold and jewellery in URP | The Cycles frames get their warm gold and the orange stamped figures from multi-bounce light inside recesses and the safe's cavity. URP Lit metals reflect the reflection probe: inside the safe the strong room's box probe is the wrong environment. Check in Unity that the trays' gold reads as gold under the torch at arm's length (`set_trays_in_safe_night` is the reference); if it reads grey, give the safe cavity its own small probe or raise the jewellery's smoothness. The stamped figures will read as faint grooves, which is right |
+| Velvet | `M_Fabric_Cloth` variant; no sheen in URP (round 1 ruling stands) |
+| Trays | Loot boxes move into the safe at `tray_positions`; the boxes stay 120 mm pick-up volumes and the GDD 14.4 brackets must frame the render bounds (38 to 48 mm), as ruled in round 1 |
+| Tray stand point | `PreparedPlayer.TrayStand` to about (8.4, 13.0) and the open leaf's collider, as in `level_tickets` (round 1 ruling 2) |
+| Open edges | Safe 8 under the plinth against the floor: allowed. Gold case 6 in the stamped figures (the shared `realize` of batch 08): invisible at any game distance, no shading fault seen; fix with batch 08's tool, not a blocker |
+| Triangles | Rings tray 7992 of 8000: no headroom, any later change there must pay for itself |
+| LODs | Safe, watch box, gold case and cash box at 50 and 25 %; counts only, no LOD image in the round |
+| Bag | The eight pieces are 83.34 L of builder boxes against the bag's 90.7 L (`take_volumes`); `take_beside_bag` shows the set beside the bag but not packed: Batch08b decides whether two rigid 400 x 300 watch boxes, the case and the cash box pack into it |
+
+### Could not judge
+
+| Item | Why |
+| --- | --- |
+| Anything in Unity (import axes, `DryRun/Wear Lit`, the gold under URP, the trays' read in the game's torch) | Nothing imported; all frames are Cycles |
+| The display watch in the window at night | `set_display_watch_window_night` is clipped and the watch is a speck in it; only the close night view (`set_display_watch_close_night`) shows it |
+| LOD1 and LOD2 looks | Counts only |
+| The open states of the loot in play | `Loot.cs` takes a piece whole and switches it off: the game never shows the cash box, gold case or watch box open. Their open states and contents are judged from the review frames only; if a later package adds an open state, the notes and bars hold at 0.3 m, the box watches at 0.5 m |
+| Whether the drill point meets the lock case | Lock case not modelled (round 1) |
+| The 20 g and 10 g bar plans and the jewellery sizes | Builder's estimates, plausible in the pictures, not measured against a source |
