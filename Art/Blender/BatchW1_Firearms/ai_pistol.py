@@ -337,7 +337,7 @@ REGIONS = {
 }
 # triangle targets of the decimated AI parts before their cutters (budget split in AI_METHOD.md)
 VOXEL_MM = 0.15            # remesh voxel of each extracted part (the high poly keeps the fine detail for the bake)
-TARGET_TRIS = {"Slide": 2300, "Frame": 2900, "Hammer": 150, "Ring": 380, "Trigger": 160, "FloorPlate": 170}
+TARGET_TRIS = {"Slide": 2000, "Frame": 2600, "Hammer": 150, "Ring": 380, "Trigger": 160, "FloorPlate": 170}
 
 
 def dummy_materials():
@@ -502,6 +502,10 @@ def repair(obj, passes=4):
         bm.from_mesh(obj.data)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
         bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-5)
+        slivers = [f for f in bm.faces if f.calc_area() < 1e-10]
+        if slivers:
+            short = list({min(f.edges, key=lambda e: e.calc_length()) for f in slivers})
+            bmesh.ops.collapse(bm, edges=short, uvs=True)
         bad = {f for f in bm.faces if f.calc_area() < 1e-10}
         for e in bm.edges:
             if len(e.link_faces) > 2:
@@ -560,6 +564,132 @@ def drop_small_components(obj, min_diag_mm=2.5, log=print):
     return len(kill)
 
 
+def snap_plane(obj, axis, value_mm, tol_mm=0.5):
+    """Put vertices within tol of a split plane exactly on it, so two parts cut by that plane and decimated apart
+    still meet without a see-through slit."""
+    co = mesh_co(obj.data) * 1000.0
+    sel = np.abs(co[:, axis] - value_mm) < tol_mm
+    co[sel, axis] = value_mm
+    set_co(obj.data, co / 1000.0)
+    return int(sel.sum())
+
+
+def grip_axis(W, log):
+    """Magazine well from the AI grip itself: centre line, rake and the largest box that keeps 4 mm walls, from the
+    grip's mid-plane front and back lines and its width, in 5 mm slices from 8 mm above the floor plate to the
+    guard."""
+    co = mesh_co(W.data) * 1000.0
+    mid = co[np.abs(co[:, 0]) < 2.0]
+    zs, ys, depth = [], [], []
+    for z in np.arange(Z_FLOOR + 8.0, -58.0, 5.0):
+        s = mid[(mid[:, 2] >= z) & (mid[:, 2] < z + 5.0) & (mid[:, 1] < -20.0) & (mid[:, 1] > -100.0)]
+        if len(s) < 20:
+            continue
+        back, front = s[:, 1].min(), s[:, 1].max()
+        zs.append(z + 2.5)
+        ys.append((back + front) / 2)
+        depth.append(front - back)
+    a, b = np.polyfit(zs, ys, 1)
+    rake = math.degrees(math.atan(a))
+    half_d = float(min(depth)) / 2 * math.cos(math.radians(rake)) - 4.0
+    widths = []
+    for z, yc in zip(zs, ys):
+        s = co[(co[:, 2] >= z - 2.5) & (co[:, 2] < z + 2.5) & (np.abs(co[:, 1] - yc) < 3.0)]
+        if len(s):
+            widths.append(min(-s[:, 0].min(), s[:, 0].max()))
+    half_w = float(min(widths)) - 3.5
+    g = {"rake_deg": round(rake, 2), "base_y_mm": round(float(a * Z_FLOOR + b), 2), "base_z_mm": Z_FLOOR,
+         "half_depth_mm": round(min(half_d, 15.8), 2), "half_width_mm": round(min(half_w, 10.8), 2),
+         "slices": [[round(z, 1), round(y, 1), round(d, 1)] for z, y, d in zip(zs, ys, depth)],
+         "min_half_width_mm": round(float(min(widths)), 2)}
+    fp = co[co[:, 2] < Z_FLOOR]
+    g["floor_plate"] = {"y0": round(float(fp[:, 1].min()), 2), "y1": round(float(fp[:, 1].max()), 2),
+                        "z0": round(float(fp[:, 2].min()), 2), "hx": round(float(np.abs(fp[:, 0]).max()) - 0.3, 2)}
+    log("grip axis " + json.dumps(g))
+    json.dump(g, open(os.path.join(TMP, "grip.json"), "w"), indent=1)
+    return g
+
+
+def plane_mode(vals, step=0.05):
+    """Most common value (histogram mode): a flat face dominates the vertex positions of its region."""
+    h, e = np.histogram(vals, bins=np.arange(vals.min(), vals.max() + step, step))
+    i = int(h.argmax())
+    return float((e[i] + e[i + 1]) / 2)
+
+
+def measure_planes(co):
+    """The machined flats of the AI mesh (mm): slide flanks and top, frame flanks along the dust cover."""
+    def sel(y0, y1, z0, z1, xs):
+        m = (co[:, 1] > y0) & (co[:, 1] < y1) & (co[:, 2] > z0) & (co[:, 2] < z1)
+        return co[m & (co[:, 0] > 6.0), 0] if xs > 0 else co[m & (co[:, 0] < -6.0), 0]
+    p = {"slide_r": plane_mode(sel(30, 80, -8, 5, 1)), "slide_l": plane_mode(sel(30, 80, -8, 5, -1)),
+         "frame_r": plane_mode(sel(45, 90, -27, -16, 1)), "frame_l": plane_mode(sel(45, 90, -27, -16, -1)),
+         "frame_rear_r": plane_mode(sel(-40, -6, -29, -15, 1)), "frame_rear_l": plane_mode(sel(-40, -6, -29, -15, -1))}
+    m = (co[:, 1] > 30) & (co[:, 1] < 78) & (np.abs(co[:, 0]) < 5.0) & (co[:, 2] > 5.0)
+    p["slide_top"] = plane_mode(co[m, 2])
+    return {k: round(v, 3) for k, v in p.items()}
+
+
+def snap_flats(co, P, tol=0.6, serr_tol=1.4):
+    """Dents out of the machined flats: vertices within tol of a measured flat go onto it (the serration band of
+    the slide flanks takes a larger tolerance so the melted AI grooves fill flat; script cuts new ones). Returns the
+    count moved per flat."""
+    y, z = co[:, 1], co[:, 2]
+    n = {}
+    serr = (y > -54.0) & (y < -22.0)
+    slide = (y > -62.0) & (y < Y_SF) & (z > Z_SB + 0.6) & (z < 8.8)
+    for k in ("slide_r", "slide_l"):
+        t = np.where(serr, serr_tol, tol)
+        m = slide & (np.abs(co[:, 0] - P[k]) < t)
+        co[m, 0] = P[k]
+        n[k] = int(m.sum())
+    m = (y > -40.0) & (y < 82.0) & (np.abs(co[:, 0]) < 7.5) & (np.abs(z - P["slide_top"]) < 0.5)
+    co[m, 2] = P["slide_top"]
+    n["slide_top"] = int(m.sum())
+    frame = (y > -22.0) & (y < Y_SF + 1.0) & (z > -29.5) & (z < Z_SB - 0.6)
+    for k in ("frame_r", "frame_l"):
+        m = frame & (np.abs(co[:, 0] - P[k]) < tol)
+        co[m, 0] = P[k]
+        n[k] = int(m.sum())
+    return n
+
+
+def cleanup_cuts(P):
+    """Melted AI small parts removed before the split (rebuilt by script in the assemble stage): sights, the
+    slide's decocker levers, the frame's slide stop, takedown lever and pins, the lever hanging off the front
+    strap."""
+    T = P["slide_top"]
+    return [
+        ("sight_rear", lambda s: s.box((-11.5, -57.0, T + 0.25), (11.5, -38.5, 30.0), "X")),
+        ("sight_front", lambda s: s.box((-6.0, 79.0, T + 0.25), (6.0, 94.5, 30.0), "X")),
+        ("decocker_r", lambda s: s.box((P["slide_r"] + 0.3, -60.0, -9.0), (30.0, -37.0, 18.0), "X")),
+        ("decocker_l", lambda s: s.box((-30.0, -60.0, -9.0), (P["slide_l"] - 0.3, -37.0, 18.0), "X")),
+        ("levers_r", lambda s: s.box((P["frame_rear_r"] + 0.3, -44.0, -29.0), (30.0, -5.0, Z_SB - 0.1), "X")),
+        ("levers_l", lambda s: s.box((-30.0, -44.0, -29.0), (P["frame_rear_l"] - 0.3, -5.0, Z_SB - 0.1), "X")),
+        ("levers_fr", lambda s: s.box((P["frame_r"] + 0.3, -5.0, -29.0), (30.0, 33.0, Z_SB - 0.1), "X")),
+        ("levers_fl", lambda s: s.box((-30.0, -5.0, -29.0), (P["frame_l"] - 0.3, 33.0, Z_SB - 0.1), "X")),
+        ("front_strap", lambda s: s.prism([(-30.2, -59.5), (-15.0, -59.5), (-15.0, -104.0), (-33.6, -104.0)],
+                                          -30.0, 30.0, "X", plane="yz")),
+    ]
+
+
+def serration_cuts(P):
+    """Rear slide serrations as cut geometry: 9 grooves 1.4 mm wide, 0.7 mm deep, 3.1 mm pitch, both flanks."""
+    out = []
+    for i in range(9):
+        y = -51.0 + i * 3.1
+        out.append((f"serr_r{i}", lambda s, y=y: s.box((P["slide_r"] - 0.7, y, -10.0), (P["slide_r"] + 3.0, y + 1.4, 7.0),
+                                                     "X")))
+        out.append((f"serr_l{i}", lambda s, y=y: s.box((P["slide_l"] - 3.0, y, -10.0), (P["slide_l"] + 0.7, y + 1.4, 7.0),
+                                                     "X")))
+    return out
+
+
+def load_grip():
+    g = json.load(open(os.path.join(TMP, "grip.json")))
+    return g
+
+
 def weld_highpoly(H, log):
     import bmesh
     bm = bmesh.new()
@@ -609,6 +739,30 @@ def stage_low(args):
     drop_small_components(W, log=log)
     report["work"] = mesh_faults(W)
     log(f"work mesh decimated to {n}, remeshed at {VOXEL_MM} mm to {nr}: " + json.dumps(report["work"]))
+    G = grip_axis(W, log)
+    report["grip"] = G
+    # ---- hard-surface clean-up of the high-resolution solid: true flats, melted small parts removed
+    co = mesh_co(W.data) * 1000.0
+    P = measure_planes(co)
+    report["planes_mm"] = P
+    report["cleanup_vertices_snapped_highres"] = snap_flats(co, P)
+    report["cleanup_vertices_total_highres"] = len(co)
+    set_co(W.data, co / 1000.0)
+    json.dump(P, open(os.path.join(TMP, "planes.json"), "w"), indent=1)
+    log(f"flats {P}, snapped {report['cleanup_vertices_snapped_highres']} of {len(co)} vertices")
+    for name, fn in cleanup_cuts(P):
+        c = solid_object("Clean_" + name, fn, work_coll)
+        n0 = tri_count(W)
+        s = apply_boolean(W, c, "DIFFERENCE", log=log)
+        log(f"  clean-up cut {name} ({s}): {n0} -> {tri_count(W)} tris")
+    drop_small_components(W, log=log)
+    serr = solid_object("Serrations", lambda s: [fn(s) for _, fn in serration_cuts(P)], work_coll)
+    bake_coll = bpy.data.collections.new("Bake")
+    scene.collection.children.link(bake_coll)
+    BS = copy_obj(W, "BakeSource", bake_coll)
+    apply_boolean(BS, serr, "DIFFERENCE", log=log)
+    BS.data.materials.clear()
+    report["bake_source"] = {"triangles": tri_count(BS)}
     regions = {k: region_solid(k, p, xr, work_coll) for k, (p, xr) in REGIONS.items()}
     parts = {}
     for k in ("Slide", "Hammer", "Ring", "Trigger", "FloorPlate"):
@@ -624,7 +778,8 @@ def stage_low(args):
     parts["Frame"] = F
     log(f"Frame: {tri_count(F)} tris")
     # cutters (mm, weapon frame)
-    rk = math.radians(GRIP_RAKE)
+    rk = math.radians(G["rake_deg"])
+    hw, hd = G["half_width_mm"], G["half_depth_mm"]
 
     slide_cuts = [
         lambda s: s.box((-8.6, 0.0, Z_SB - 1.0), (8.6, Y_SF - 6.0, 7.3), "X"),          # barrel and spring channel
@@ -637,8 +792,8 @@ def stage_low(args):
     ]
 
     def frame_cut(s):
-        s.push(Matrix.Translation(Vector((0, WELL_BASE[0], WELL_BASE[1]))) @ Matrix.Rotation(-rk, 4, "X"))
-        s.box((-10.2, -14.8, -8.0), (10.2, 14.8, 100.0), "X")                         # magazine well
+        s.push(Matrix.Translation(Vector((0, G["base_y_mm"], G["base_z_mm"]))) @ Matrix.Rotation(-rk, 4, "X"))
+        s.box((-hw, -hd, -8.0), (hw, hd, 100.0), "X")                                 # magazine well
         s.pop()
 
     cut_slide = [solid_object(f"Cut_Slide{i}", fn, work_coll) for i, fn in enumerate(slide_cuts)]
@@ -653,16 +808,32 @@ def stage_low(args):
         drop_small_components(o, log=log)
         cut = mesh_faults(o)
         decimate_to(o, TARGET_TRIS[k])
+        snapped = {}
+        if k in ("Slide", "Frame", "Hammer"):
+            snapped["z_slide"] = snap_plane(o, 2, Z_SB)
+        if k in ("Frame", "FloorPlate"):
+            snapped["z_floor"] = snap_plane(o, 2, Z_FLOOR)
+        if k in ("Slide", "Ring", "Frame"):
+            snapped["y_front"] = snap_plane(o, 1, Y_SF)
+        lco = mesh_co(o.data) * 1000.0
+        snapped["flats"] = snap_flats(lco, P, tol=0.8)
+        set_co(o.data, lco / 1000.0)
+        log(f"  {k}: vertices snapped to split planes and flats {snapped}")
         dc = mesh_faults(o)
         clean_mesh(o, fill=True)
         drop_small_components(o, log=log)
         repair(o)
+        if k == "Slide":
+            s = apply_boolean(o, serr, "DIFFERENCE", solvers=("MANIFOLD", "EXACT"), log=log)
+            log(f"  Slide serrations cut ({s}): {tri_count(o)} tris")
+            repair(o)
         f = mesh_faults(o)
         f["triangles_after_region_cut"] = before
         f["faults_after_region_cut"] = cut
         f["faults_after_decimation"] = dc
         report["parts"][k] = f
         log(f"{k}: " + json.dumps(f))
+    report["low_vertices_total"] = {k: len(o.data.vertices) for k, o in parts.items()}
     for o in list(work_coll.objects):
         if o.name != "Work":
             bpy.data.objects.remove(o, do_unlink=True)
@@ -690,11 +861,13 @@ def stage_low(args):
 TEX_PX = 2048
 TEX_DIR = os.path.join(REPO, "Art", "Export", "BatchW1_Firearms", "round3_ai", "Textures")
 TEX_NAME = "T_Weapon_Pistol_A"
-AI_PARTS = ("Slide", "Frame", "Hammer", "Ring", "Trigger", "FloorPlate")
+AI_PARTS = ("Slide", "Frame", "Hammer", "Trigger")   # muzzle ring and floor plate are rebuilt by script
 METAL_PARTS = ("Slide", "Hammer", "Ring", "Trigger")     # blued steel; the frame and floor plate are coated
 BARE_STEEL = (0.604, 0.616, 0.631)                          # #9A9DA1, Steel_Bare (round 1 review ruling)
 SCUFF_COAT = (0.353, 0.369, 0.388)                          # #5A5E63, coating worn through to grey
 MIN_NONMETAL_SRGB = 40.0 / 255.0                            # ART_BIBLE 3.2
+CAGE_M, RAY_M = 0.002, 0.006                                # bake cage 2 mm: the 2-3 k decimation cuts chords up to ~1.5 mm inside
+UV_ANGLE = 72.0                                             # smart-project angle: fewer, larger islands
 
 
 def unwrap(parts, log):
@@ -703,12 +876,12 @@ def unwrap(parts, log):
     bpy.context.view_layer.objects.active = parts[0]
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=math.radians(55.0), island_margin=0.002, area_weight=0.0,
+    bpy.ops.uv.smart_project(angle_limit=math.radians(UV_ANGLE), island_margin=0.0015, area_weight=0.0,
                              correct_aspect=True, scale_to_bounds=False)
     bpy.ops.uv.select_all(action="SELECT")
     bpy.ops.uv.average_islands_scale()
     try:
-        bpy.ops.uv.pack_islands(rotate=True, margin_method="SCALED", margin=0.004)
+        bpy.ops.uv.pack_islands(shape_method="CONCAVE", rotate=True, margin_method="SCALED", margin=0.003)
     except TypeError:
         bpy.ops.uv.pack_islands(rotate=True, margin=0.004)
     bpy.ops.object.mode_set(mode="OBJECT")
@@ -809,7 +982,7 @@ def high_emission(H, mode):
         m2.name = "BK_M2"
         m2.operation = "MULTIPLY"
         m2.use_clamp = True
-        m2.inputs[1].default_value = 6.0
+        m2.inputs[1].default_value = 12.0
         nt.links.new(m1.outputs[0], m2.inputs[0])
         cc = nt.nodes.new("ShaderNodeCombineColor")
         cc.name = "BK_Combine"
@@ -855,11 +1028,14 @@ def bake_pass(H, parts, nodes, image, kind, log, samples):
         t = time.time()
         if kind == "NORMAL":
             bpy.ops.object.bake(type="NORMAL", normal_space="TANGENT", use_selected_to_active=True,
-                                cage_extrusion=0.0008, max_ray_distance=0.004, margin=6, margin_type="EXTEND",
+                                cage_extrusion=CAGE_M, max_ray_distance=RAY_M, margin=6, margin_type="EXTEND",
                                 use_clear=False)
+        elif kind == "AO":
+            bpy.ops.object.bake(type="AO", use_selected_to_active=True, cage_extrusion=CAGE_M,
+                                max_ray_distance=RAY_M, margin=6, margin_type="EXTEND", use_clear=False)
         else:
-            bpy.ops.object.bake(type="EMIT", use_selected_to_active=True, cage_extrusion=0.0008,
-                                max_ray_distance=0.004, margin=6, margin_type="EXTEND", use_clear=False)
+            bpy.ops.object.bake(type="EMIT", use_selected_to_active=True, cage_extrusion=CAGE_M,
+                                max_ray_distance=RAY_M, margin=6, margin_type="EXTEND", use_clear=False)
         log(f"  baked {image.name} on {o.name} in {time.time() - t:.1f} s")
 
 
@@ -961,22 +1137,45 @@ def stage_bake(args):
     except Exception:
         scene.cycles.device = "CPU"
     nodes = bake_target_materials(parts)
-    imgs = {"bc": new_image("bake_bc", (0.17, 0.18, 0.20, 1), False),
+    BS = bpy.data.objects["BakeSource"]
+    bsm = bpy.data.materials.new("BS_Plain")
+    bsm.use_nodes = True
+    BS.data.materials.clear()
+    BS.data.materials.append(bsm)
+    imgs = {"bc": new_image("bake_bc", (1.0, 0.0, 1.0, 1), False),
             "n": new_image("bake_n", (0.5, 0.5, 1.0, 1), True),
             "orm": new_image("bake_orm", (1.0, 0.5, 0.0, 1), True),
-            "edge": new_image("bake_edge", (0.0, 0.0, 0.0, 1), True)}
+            "edge": new_image("bake_edge", (0.0, 0.0, 0.0, 1), True),
+            "ao": new_image("bake_ao", (1.0, 1.0, 1.0, 1), True)}
     t0 = time.time()
-    high_restore(H)
-    bake_pass(H, parts, nodes, imgs["n"], "NORMAL", log, 16)
-    for mode, samples in (("bc", 8), ("orm", 8), ("edge", 32)):
+    # shape maps from the cleaned solid (geometry normals only: the AI normal map carries the dents), colour and
+    # metal/roughness from the AI high poly and its textures
+    bake_pass(BS, parts, nodes, imgs["n"], "NORMAL", log, 16)
+    if scene.world is None:
+        scene.world = bpy.data.worlds.new("BakeWorld")
+    scene.world.light_settings.distance = 0.008       # 8 mm: contact shadow at weapon scale
+    bake_pass(BS, parts, nodes, imgs["ao"], "AO", log, 64)
+    high_emission(BS, "edge")
+    bake_pass(BS, parts, nodes, imgs["edge"], "EMIT", log, 32)
+    high_restore(BS)
+    for mode, samples in (("bc", 8), ("orm", 8)):
         high_emission(H, mode)
         bake_pass(H, parts, nodes, imgs[mode], "EMIT", log, samples)
     high_restore(H)
     report["bake_seconds"] = round(time.time() - t0, 1)
     # ---- wear, albedo floor, marks: post-process of the baked maps
-    ids = dilate_ids(raster_ids(parts), 6)
+    ids_raw = raster_ids(parts)
+    ids = dilate_ids(ids_raw, 6)
     bc, orm, edge = px_get(imgs["bc"]), px_get(imgs["orm"]), px_get(imgs["edge"])
-    ao, rough, metal = orm[..., 0], orm[..., 1], orm[..., 2]
+    miss = (bc[..., 0] > 0.97) & (bc[..., 1] < 0.03) & (bc[..., 2] > 0.97)
+    report["bc_texels_without_ai_surface_pct"] = round(float((miss & (ids_raw >= 0)).sum() / max((ids_raw >= 0).sum(), 1) * 100), 2)
+    bc[miss, :3] = (0.105, 0.11, 0.12)                       # faces the AI mesh never had (split planes, cuts)
+    orm[miss, 1] = 0.55
+    orm[miss, 2] = 0.6
+    rough, metal = orm[..., 1], orm[..., 2]
+    ao = px_get(imgs["ao"])[..., 0]
+    report["ao_source"] = ("baked from the high poly (Cycles AO, 8 mm distance): the GLB's ORM red channel is not wired "
+                           "to anything by the glTF importer" if orm[..., 0].min() > 0.99 else "baked from the high poly")
     stats = {}
     for k, o in enumerate(parts):
         m = ids == k
@@ -987,8 +1186,8 @@ def stage_bake(args):
     report["ai_maps_as_baked"] = stats
     n1 = value_noise((TEX_PX, TEX_PX), 96, 11)
     n2 = value_noise((TEX_PX, TEX_PX), 400, 12)
-    breakup = np.clip((0.6 * n1 + 0.4 * n2 - 0.38) * 3.0, 0.0, 1.0)
-    e = np.clip((edge[..., 0] - 0.18) * 2.2, 0.0, 1.0)
+    breakup = np.clip((0.6 * n1 + 0.4 * n2 - 0.30) * 3.0, 0.0, 1.0)
+    e = np.clip((edge[..., 0] - 0.06) * 3.0, 0.0, 1.0)
     wear = e * breakup * np.clip((ao - 0.55) * 3.0, 0.0, 1.0)
     metal_ids = [k for k, o in enumerate(parts) if o.name[3:] in METAL_PARTS]
     is_metal = np.isin(ids, metal_ids)
@@ -1117,12 +1316,87 @@ def add_marking(obj, text, size, y, z, side, materials, coll):
         return None
     s = rig.Solid("Mark_" + text).mm()
     right = (0, 1, 0) if side > 0 else (0, -1, 0)
-    s.text(text, size, (x - side * 0.05, y, z), right, (0, 0, 1), 0.12, "Steel_Bare")
+    s.text(text, size, (x - side * 0.05, y, z), right, (0, 0, 1), 0.12, "Steel_Bare", resolution=1)
     t = rig._to_object(s, coll, materials, "Mark_" + text)
     with bpy.context.temp_override(active_object=obj, selected_editable_objects=[obj, t], object=obj,
                                    selected_objects=[obj, t]):
         bpy.ops.object.join()
     return x
+
+
+def join_solid(obj, name, build, materials, coll):
+    """A scripted rig.Solid (mm, weapon frame) joined into an AI part object; keeps its own class slots."""
+    from drylib import rig
+    s = rig.Solid(name).mm()
+    build(s)
+    t = rig._to_object(s, coll, materials, name)
+    n = tri_count(t)
+    area = sum(p.area for p in t.data.polygons)
+    with bpy.context.temp_override(active_object=obj, selected_editable_objects=[obj, t], object=obj,
+                                   selected_objects=[obj, t]):
+        bpy.ops.object.join()
+    return n, area
+
+
+def add_features(ai, P, materials, coll, log):
+    """Clean scripted parts on the AI shape where the AI's were melted (removed in the low stage): sights with a
+    readable notch, post and white inserts; decocker levers; slide stop, takedown lever and pins; grip screws."""
+    SB, PW, SX = "Steel_Blued", "Plastic_White", "Steel_Bare"
+    T = P["slide_top"]
+    top = SIGHT_TOP_Z
+    Sr, Sl, Fr, Fl = P["slide_r"], P["slide_l"], P["frame_r"], P["frame_l"]
+    out = {}
+
+    def rear_sight(s):
+        s.box((-8.6, -54.0, T - 0.6), (8.6, -43.4, T + 2.0), SB, bevel=0.4)
+        for sx in (-1, 1):
+            a, b = sorted((sx * 1.7, sx * 8.6))
+            s.prism([(-54.0, T + 1.9), (-43.4, T + 1.9), (-43.4, T + 3.4), (-47.0, top), (-54.0, top)], a, b, SB,
+                    bevel=0.3)
+            a, b = sorted((sx * 1.7, sx * 2.5))
+            s.box((a, -54.2, T + 2.0), (b, -53.95, top - 0.25), PW)                      # white U, rear face
+        s.box((-2.5, -54.2, T + 2.0), (2.5, -53.95, T + 2.7), PW)
+
+    def front_sight(s):
+        s.prism([(84.0, T - 0.4), (91.0, T - 0.4), (91.0, top - 1.6), (89.4, top), (84.0, top)], -1.6, 1.6, SB,
+                bevel=0.25)
+        s.rod((0, 83.8, top - 1.5), (0, 84.05, top - 1.5), 0.95, PW, segs=12)          # white dot, rear face
+
+    def decockers(s):
+        for sx, S in ((1, Sr), (-1, Sl)):
+            p0, p1 = (S - 0.3, S + 2.4) if sx > 0 else (S - 2.4, S + 0.3)
+            s.rod((p0, -48.5, 3.0), (p1, -48.5, 3.0), 5.0, SB, segs=20, chamfer=0.5)
+            a, b = sorted((S - sx * 0.2, S + sx * 2.0))
+            s.prism([(-51.5, 6.0), (-45.5, 6.0), (-46.8, 11.6), (-53.4, 11.6)], a, b, SB, bevel=0.4)
+
+    def frame_parts(s):
+        Rr, Rl = P.get("frame_rear_r", Fr), P.get("frame_rear_l", Fl)
+        s.prism([(-36.0, -19.6), (-6.0, -19.6), (-1.0, -17.8), (-2.6, -15.0), (-36.0, -15.3)], Rr - 0.3, Rr + 1.7, SB,
+                bevel=0.35)
+        s.prism([(-40.0, -21.4), (-33.0, -21.4), (-33.0, -15.0), (-40.0, -15.0)], Rr - 0.3, Rr + 2.6, SB, bevel=0.6)
+        s.rod((Rr - 0.3, -2.0, -17.3), (Rr + 2.2, -2.0, -17.3), 1.7, SB, segs=12, chamfer=0.3)
+        s.rod((Fl - 1.8, 12.0, -21.5), (Fl + 0.3, 12.0, -21.5), 3.0, SB, segs=16, chamfer=0.4)
+        s.prism([(10.6, -23.5), (13.4, -23.5), (15.6, -27.6), (12.6, -27.6)], Fl - 1.6, Fl + 0.3, SB, bevel=0.3)
+        for (y, z, r, l) in ((24.0, -24.5, Fr, Fl), (-14.0, -25.0, Rr, Rl)):
+            s.rod((r - 0.3, y, z), (r + 0.5, y, z), 1.25, SX, segs=10, chamfer=0.2)
+            s.rod((l - 0.5, y, z), (l + 0.3, y, z), 1.25, SX, segs=10, chamfer=0.2)
+
+    def grip_screws(s):
+        for (y, z) in ((-49.0, -72.0),):
+            for side in (1, -1):
+                x = surface_x(ai["Frame"], y, z, side)
+                if x is None:
+                    continue
+                p0, p1 = (x - 0.4, x + 0.9) if side > 0 else (x - 0.9, x + 0.4)
+                s.rod((p0, y, z), (p1, y, z), 2.6, SB, segs=14, chamfer=0.35)
+
+    for name, obj, fn in (("rear_sight", "Slide", rear_sight), ("front_sight", "Slide", front_sight),
+                          ("decockers", "Slide", decockers), ("frame_controls", "Frame", frame_parts),
+                          ("grip_screws", "Frame", grip_screws)):
+        n, area = join_solid(ai[obj], "F_" + name, fn, materials, coll)
+        out[name] = {"part": obj, "triangles": n, "area_mm2": round(area * 1e6, 1)}
+    log("scripted features " + json.dumps(out))
+    return out
 
 
 def lod_copies(p, coll):
@@ -1189,7 +1463,11 @@ def build_hybrid(materials, coll, log):
     import build as B
     SB, PB, BR, SX = "Steel_Blued", "Polymer_Black", "Brass_Cartridge", "Steel_Bare"
     V = B.V
-    rk = math.radians(GRIP_RAKE)
+    G = load_grip()
+    P = json.load(open(os.path.join(TMP, "planes.json")))
+    T = P["slide_top"]
+    rk = math.radians(G["rake_deg"])
+    WB = (G["base_y_mm"], G["base_z_mm"])
     up = (0, math.sin(rk), math.cos(rk))
     A = rig.Assembly("PST3", "SM_Weapon_Pistol_A", "Pistol", "Handgun", dict(
         example="Glock 19 Gen 5 MOS (compact striker-fired 9 x 19), the round 2 reference; outer shape from the AI base "
@@ -1204,6 +1482,7 @@ def build_hybrid(materials, coll, log):
         o.data.materials.append(bm_)
     add_marking(ai["Slide"], "9x19", 3.0, 40.0, -6.5, -1, materials, coll)
     add_marking(ai["Frame"], "No 26-0417", 2.2, 60.0, -21.5, 1, materials, coll)
+    rebuilt = add_features(ai, P, materials, coll, log)
     specs = {
         "Frame": dict(parent=None, pivot=V(0, 0, 0), desc="AI frame: dust cover with rail, guard, grip with panels, "
                       "tang; magazine well cut by script", explode=V(0, 0, 0)),
@@ -1232,6 +1511,8 @@ def build_hybrid(materials, coll, log):
                    motion=dict(type="rotate", axis=(1, 0, 0), travel=1.56,
                                note="unlocks by tilting the breech 2.5 mm down about the muzzle end"),
                    explode=V(0, 0, 40 if alt is None else 58)).mm()
+        b.lathe([(4.5, Y_SF - 0.4), (8.2, Y_SF - 0.4), (8.2, 101.4), (7.5, 102.6), (6.6, 103.0), (5.1, 103.0),
+                 (4.5, 102.5)], (0, 0, 0), (0, 1, 0), SB, segs=28)              # muzzle ring rebuilt (true round)
         b.box((-7.4, 0.4, -6.8), (7.4, 24.2, 6.9), SB, bevel=0.5)
         b.box((-4.5, 6.0, -12.4), (4.5, 22.0, -6.0), SB, bevel=0.5)
         b.tube((0, 23.6, 0), (0, Y_SF + 0.6, 0), 6.0, 0.0, SB, segs=16, chamfer=0.4)
@@ -1269,42 +1550,44 @@ def build_hybrid(materials, coll, log):
     for y in (-35.0, -9.5):
         c.prism(circle((0, y), 0.85, 6), 10.25, 10.9, SB, plane="xy")
     # ---- magazine: AI floor plate + scripted body, lips, top round
-    wb = Vector((0, WELL_BASE[0], WELL_BASE[1]))
-    mg = A.part("Magazine", parent="Frame", pivot=V(0, WELL_BASE[0], WELL_BASE[1]),
-                desc="15-round magazine: AI floor plate, scripted body, witness holes, feed lips, top round",
+    wb = Vector((0, WB[0], WB[1]))
+    mg = A.part("Magazine", parent="Frame", pivot=V(0, WB[0], WB[1]),
+                desc="15-round magazine, scripted: base plate on the AI plate's outline, body, witness holes, "
+                     "feed lips, top round",
                 motion=dict(type="translate", axis=(0, -math.sin(rk), -math.cos(rk)), travel=0.105,
                             note="drops free along the well"), explode=V(0, -30, -60)).mm()
+    fp = G["floor_plate"]
+    mg.prism([(fp["y0"] + 0.6, Z_FLOOR - 0.1), (fp["y1"] - 0.3, Z_FLOOR - 0.1), (fp["y1"], Z_FLOOR - 2.6),
+              (fp["y1"] - 2.4, fp["z0"] + 1.6), (fp["y1"] - 6.0, fp["z0"]), (fp["y0"] + 2.0, fp["z0"] + 0.8),
+              (fp["y0"], fp["z0"] + 3.0)], -fp["hx"], fp["hx"], PB, bevel=0.9, seg=2)
+    bw, bd = G["half_width_mm"] - 0.3, G["half_depth_mm"] - 0.4
     mg.push(Matrix.Translation(wb) @ Matrix.Rotation(-rk, 4, "X"))
-    mg.box((-9.9, -14.4, -1.0), (9.9, 14.4, 86.5), PB, bevel=0.8)
-    mg.prism([(-14.4, 86.5), (14.4, 86.5), (11.8, 90.0), (-12.8, 90.0)], -9.9, 9.9, PB, bevel=0.6)
+    mg.box((-bw, -bd, -1.0), (bw, bd, 86.5), PB, bevel=0.8)
+    mg.prism([(-bd, 86.5), (bd, 86.5), (bd - 2.6, 90.0), (-bd + 1.6, 90.0)], -bw, bw, PB, bevel=0.6)
     c = mg.cutter()
     c.push(Matrix.Translation(wb) @ Matrix.Rotation(-rk, 4, "X"))
-    c.box((-6.0, -12.8, 84.5), (6.0, 12.8, 95.0), PB)
+    c.box((-bw + 4.0, -bd + 1.6, 84.5), (bw - 4.0, bd - 1.6, 95.0), PB)
     for n in (5, 10, 15):
         zz = 78.0 - (n - 1) * 4.7
         for s in (-1, 1):
-            c.rod((s * 8.4, -8.0, zz), (s * 11.0, -8.0, zz), 1.55, PB, segs=8)
+            c.rod((s * (bw - 1.5), -8.0, zz), (s * (bw + 1.0), -8.0, zz), 1.55, PB, segs=8)
     c.pop()
-    mg.push(Matrix.Translation(wb) @ Matrix.Rotation(-rk, 4, "X") @ Matrix.Translation(Vector((0, 0, 92.0)))
+    mg.pop()
+    mg.push(Matrix.Translation(wb) @ Matrix.Rotation(-rk, 4, "X") @ Matrix.Translation(Vector((0, 0, 90.5)))
             @ Matrix.Rotation(rk + math.radians(3.0), 4, "X"))
     mg.rod((0, -15.0, 0), (0, 4.0, 0), 4.92, BR, segs=10, chamfer=0.3)
     mg.lathe([(0, 4.0), (4.5, 4.0), (4.4, 7.5), (3.4, 10.8), (1.6, 12.4), (0, 12.6)], (0, 0, 0), (0, 1, 0), BR, segs=10)
     mg.pop()
-    mg.pop()
-    ring_t = ai["Ring"].copy()
-    ring_t.data = ai["Ring"].data.copy()
-    coll.objects.link(ring_t)
-    rings = {"Barrel": ai["Ring"], "Barrel_Threaded": ring_t}
     # ---- empties
-    A.empty("Mount_Magazine", V(0, WELL_BASE[0], WELL_BASE[1]), parent="Frame", fwd=(0, math.cos(rk), -math.sin(rk)),
+    A.empty("Mount_Magazine", V(0, WB[0], WB[1]), parent="Frame", fwd=(0, math.cos(rk), -math.sin(rk)),
             up=up, info="Magazine well mouth on the grip axis; a magazine's origin sits here, its +up along the well")
     A.empty("Mount_Optic", V(0, -22.2, 8.4), parent="Slide",
             info="Floor of the optics pocket (37.6 x 17.8 mm, 2 mm deep), screw holes at y -35 and -9.5 mm")
     A.empty("Mount_UnderRail", V(0, 72.0, -29.8), parent="Frame", up=(0, 0, -1),
             info="Face of the AI accessory rail under the dust cover, centre of its slotted length")
-    A.empty("Grip_R", V(0, WELL_BASE[0] + 41.6 * math.tan(rk), -62.0), parent="Frame", up=up,
+    A.empty("Grip_R", V(0, WB[0] + (WB[1] + 62.0) * -math.tan(rk), -62.0), parent="Frame", up=up,
             info="Firing hand: palm centre on the grip axis")
-    A.empty("Grip_L", V(-22.0, WELL_BASE[0] + 31.6 * math.tan(rk) + 6.0, -72.0), parent="Frame", up=up,
+    A.empty("Grip_L", V(-22.0, WB[0] + (WB[1] + 72.0) * -math.tan(rk) + 6.0, -72.0), parent="Frame", up=up,
             info="Support hand: palm over the firing hand's fingers, left side")
     A.empty("Aim_Eye", V(0, REAR_SIGHT_Y - 400.0, SIGHT_TOP_Z), parent=None,
             info="Eye on the sight line (rear blade tops = front post top, z 14.8 mm after the post was raised "
@@ -1314,9 +1597,10 @@ def build_hybrid(materials, coll, log):
     A.hip = (0.085, 0.03, -0.085, 6.0, 3.0, -8.0)
     A.open_state = {"Slide": 38.0 / 41.0, "Hammer": 1.0, "Barrel": 1.0, "Barrel_Threaded": 1.0}
     A.open_view = dict(target=V(4, -10, -2), view=(0.75, 0.2, 0.9))
-    A.names = {"Frame": "frame (AI)", "Slide": "slide (AI)", "Hammer": "hammer (AI)", "Trigger": "trigger (AI)",
-               "OpticPlate": "optic plate", "Barrel": "barrel (AI ring)", "Barrel_Threaded": "threaded barrel",
-               "RecoilSpring": "recoil spring", "Magazine": "magazine (AI plate)"}
+    A.names = {"Frame": "frame (AI + script)", "Slide": "slide (AI + script)", "Hammer": "hammer (AI)",
+               "Trigger": "trigger (AI)", "OpticPlate": "optic plate", "Barrel": "barrel",
+               "Barrel_Threaded": "threaded barrel", "RecoilSpring": "recoil spring", "Magazine": "magazine"}
+    A.rebuilt = rebuilt
     # ---- build: AI parts already finished; scripted ones through rig.finish_part; magazine gets the AI plate
     A.root = bpy.data.objects.new(f"{A.key}.root", None)
     A.root.empty_display_size = 0.05
@@ -1324,8 +1608,11 @@ def build_hybrid(materials, coll, log):
     for p in A._ordered():
         if getattr(p, "obj", None) is None:
             rig.finish_part(p, coll, materials, log)
-            extra = {"Magazine": ai["FloorPlate"]}.get(p.part) or rings.get(p.part)
+            extra = None
             if extra is not None:
+                co = mesh_co(extra.data) * 1000
+                log(f"  join {extra.name} into {p.part}: extra world {co.min(0).round(1)}..{co.max(0).round(1)}, "
+                    f"matrix {list(extra.matrix_world.translation)}, target {list(p.obj.matrix_world.translation)}")
                 extra.data.transform(Matrix.Translation(-p.pivot))
                 with bpy.context.temp_override(active_object=p.obj, selected_editable_objects=[p.obj, extra],
                                                object=p.obj, selected_objects=[p.obj, extra]):
@@ -1432,6 +1719,12 @@ def stage_assemble(args):
         me = H.data
         bpy.data.objects.remove(H, do_unlink=True)
         bpy.data.meshes.remove(me)
+    for nm in ("AI_Ring", "AI_FloorPlate", "BakeSource"):
+        o = bpy.data.objects.get(nm)
+        if o is not None:
+            me = o.data
+            bpy.data.objects.remove(o, do_unlink=True)
+            bpy.data.meshes.remove(me)
     for c in list(bpy.data.collections):
         if c.name in ("Work",):
             bpy.data.collections.remove(c)
@@ -1443,6 +1736,13 @@ def stage_assemble(args):
             c.objects.unlink(o)
         coll.objects.link(o)
     A = build_hybrid(materials, coll, log)
+    A.configure(())
+    A.pose()
+    for p in A.parts.values():
+        vs = [p.obj.matrix_world @ v.co for v in p.obj.data.vertices]
+        log(f"  {p.part}: y {min(q.y for q in vs) * 1000:.1f}..{max(q.y for q in vs) * 1000:.1f}, z "
+            f"{min(q.z for q in vs) * 1000:.1f}..{max(q.z for q in vs) * 1000:.1f}, x {min(q.x for q in vs) * 1000:.1f}.."
+            f"{max(q.x for q in vs) * 1000:.1f}, hidden {p.obj.hide_render}")
     lod_tris = {1: 0, 2: 0}
     for p in A.parts.values():
         lod_copies(p, coll)
@@ -1455,10 +1755,43 @@ def stage_assemble(args):
     m["lods"] = {p.part: [p.tris] + [tri_count(l) for l in p.lods] for p in A.parts.values()}
     m["lod_convention"] = ("each part object is LOD0 and the pivot the code moves; its children <Part>_LOD1 and "
                            "<Part>_LOD2 share pivot, UVs and slots (50 and 25 percent, ART_BIBLE 7)")
-    m["source"] = {"ai_parts": ["Frame", "Slide", "Hammer", "Trigger", "Barrel (muzzle ring)", "Magazine (floor plate)"],
-                   "scripted_parts": ["Barrel (hood, lug, tube, bore)", "Barrel_Threaded", "RecoilSpring", "OpticPlate",
-                                      "Magazine (body, lips, top round)", "markings 9x19 and No 26-0417"],
-                   "not_separate": ["slide stop and magazine release stay moulded into the AI frame"]}
+    share = {}
+    for p in A.parts.values():
+        if p.alt is not None:
+            continue
+        me = p.obj.data
+        a_ai = sum(q.area for q in me.polygons if me.materials[q.material_index].name == BAKED_SLOT) * 1e6
+        a_all = sum(q.area for q in me.polygons) * 1e6
+        t_ai = sum(len(q.vertices) - 2 for q in me.polygons if me.materials[q.material_index].name == BAKED_SLOT)
+        share[p.part] = {"ai_surface_mm2": round(a_ai, 1), "scripted_surface_mm2": round(a_all - a_ai, 1),
+                         "ai_triangles": t_ai, "scripted_triangles": p.tris - t_ai}
+    tot = {k: sum(v[k] for v in share.values()) for k in ("ai_surface_mm2", "scripted_surface_mm2", "ai_triangles",
+                                                          "scripted_triangles")}
+    outer = ["Frame", "Slide", "Hammer", "Trigger"]
+    o_ai = sum(share[k]["ai_surface_mm2"] for k in outer)
+    o_sc = sum(share[k]["scripted_surface_mm2"] for k in outer)
+    lowrep = json.load(open(os.path.join(TMP, "low.json"))) if os.path.isfile(os.path.join(TMP, "low.json")) else {}
+    sn = lowrep.get("cleanup_vertices_snapped_highres", {})
+    m["ai_share"] = {
+        "per_part": share, "total": tot,
+        "ai_surface_pct_all_parts": round(tot["ai_surface_mm2"] / (tot["ai_surface_mm2"] + tot["scripted_surface_mm2"]) * 100, 1),
+        "ai_surface_pct_outer_parts": round(o_ai / (o_ai + o_sc) * 100, 1),
+        "highres_vertices_snapped_to_flats": sum(sn.values()),
+        "highres_vertices_total": lowrep.get("cleanup_vertices_total_highres"),
+        "scripted_features": getattr(A, "rebuilt", {}),
+        "note": ("AI surface = faces carrying the baked AI atlas (decimated AI shape, its flats snapped true, its colour "
+                 "baked); scripted = class-material geometry built by script (internals, sights, levers, pins, screws, "
+                 "muzzle ring, magazine, markings). Cut faces made by script cutters on AI parts (port walls, "
+                 "channel, well, serrations) count as AI surface here because they carry the atlas.")}
+    log("AI share " + json.dumps({k: v for k, v in m["ai_share"].items() if k != "per_part"}))
+    m["source"] = {"ai_parts": ["Frame (outer shape, grip, guard, dust cover)", "Slide (outer shape)", "Hammer",
+                                "Trigger"],
+                   "scripted_parts": ["Barrel incl. muzzle ring", "Barrel_Threaded", "RecoilSpring", "OpticPlate",
+                                      "Magazine incl. base plate", "rear and front sights with white inserts",
+                                      "decocker levers", "slide stop", "takedown lever", "pins", "grip screws",
+                                      "serrations (cut)", "markings 9x19 and No 26-0417"],
+                   "not_separate": ["slide stop and takedown lever are scripted but static (joined to the frame); "
+                                    "the magazine release stays moulded into the AI frame"]}
     for name, f in (("fit", "fit.json"), ("low", "low.json"), ("bake", "bake.json")):
         fp = os.path.join(TMP, f)
         if os.path.isfile(fp):
@@ -1517,7 +1850,7 @@ def stage_assemble(args):
                                                cove, L, V3(30, 60, 0), (0.55, 0.75, 0.35), width=0.16)
             a.pose({"Magazine": 0.55})
             v["magazine_out"] = RR.detail(scene, a, os.path.join(out, f"{a.name}_magazine_out.png"), log, cove, L,
-                                          V3(0, -50, -105), (0.8, 0.15, -0.35), width=0.2)
+                                          V3(0, -62, -128), (0.8, 0.15, -0.3), width=0.2)
             a.pose()
             v["muzzle"] = RR.detail(scene, a, os.path.join(out, f"{a.name}_muzzle.png"), log, cove, L,
                                     V3(0, 100, -8), (0.25, 1.0, 0.15), width=0.08)
