@@ -17,7 +17,7 @@ import math
 from mathutils import Matrix, Vector
 
 import common5 as K
-from common5 import (AC, FF, GC, GL, GP, PB, PD, PN, PSW, PW, RG, S, SS, TSD, VEL, WV, Tool, mm)
+from common5 import (AC, FF, GC, GL, GP, PB, PD, PN, PSI, PSW, PW, RG, S, SS, TSD, VEL, WV, Tool, mm)
 
 # builder boxes (Unity min, max) and their placements
 # round 2 (review ruling): the trays lie side by side on the safe's middle shelf; their Loot boxes move there
@@ -935,19 +935,134 @@ def _bar_layout(W_, D_):
 
 # ---------------------------------------------------------------- cash box
 
+NOTE_L, NOTE_W, NOTE_T = 0.140, 0.077, 0.00011        # euro-50 size class, about 0.11 mm a sheet
+CASH = [(50, 20), (20, 20), (10, 10)]                  # (value, count): 1,000 + 400 + 100 = 1,500 (GDD value)
+
+
+def note_print(p, z, value, ink_a=PB, ink_b=PSI, ink_c=PSW, base=PN, corners=(True, True, True, True)):
+    """The top note of a group: a 140 x 77 mm sheet whose top face carries a generic print as faces of a constrained
+    triangulation (border, a portrait-free oval panel, guilloche-like waves, a value panel) in two low-contrast
+    tones, the figure raised 0.1 mm in each corner (16 segments a curve) in a third. Side and underside closed."""
+    from mathutils.geometry import delaunay_2d_cdt
+    L, W = NOTE_L, NOTE_W
+    marks = []                                         # (outer polygon, [holes], slot)
+
+    def rect(x0, y0, x1, y1):
+        return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+    def ellipse(cx, cy, rx, ry, n=28):
+        return [(cx + rx * math.cos(2 * math.pi * i / n), cy + ry * math.sin(2 * math.pi * i / n)) for i in range(n)]
+    marks.append((rect(-L / 2 + 0.003, -W / 2 + 0.003, L / 2 - 0.003, W / 2 - 0.003),
+                  [rect(-L / 2 + 0.0042, -W / 2 + 0.0042, L / 2 - 0.0042, W / 2 - 0.0042)], ink_a))
+    marks.append((ellipse(0.028, 0.0, 0.021, 0.024), [ellipse(0.028, 0.0, 0.0185, 0.0215)], ink_a))
+    marks.append((ellipse(0.028, 0.0, 0.0150, 0.0175), [], ink_b))
+    marks.append((rect(-L / 2 + 0.010, -0.020, -L / 2 + 0.042, 0.020), [], ink_b))
+    for k in range(3):                                 # guilloche-like waves across the middle
+        y0 = -0.026 + 0.026 * k
+        top = [(-0.026 + 0.050 * i / 24, y0 + 0.004 * math.sin(i / 24 * 4 * math.pi + k)) for i in range(25)]
+        strip = top + [(x, y - 0.0007) for x, y in reversed(top)]
+        marks.append((strip, [], ink_a))
+    verts, cons = [], []
+    for outer, holes, _ in marks:
+        for poly in [outer] + holes:
+            b = len(verts)
+            verts += poly
+            cons += [(b + i, b + (i + 1) % len(poly)) for i in range(len(poly))]
+    b_out = len(verts)
+    verts += rect(-L / 2, -W / 2, L / 2, W / 2)
+    cons += [(b_out + i, b_out + (i + 1) % 4) for i in range(4)]
+    ov, _, faces, orig, _, _ = delaunay_2d_cdt([Vector(v) for v in verts], cons, [], 0, 1e-9)
+
+    def inside(pt, poly):
+        hit = False
+        for i in range(len(poly)):
+            a, b = poly[i], poly[(i + 1) % len(poly)]
+            if (a[1] > pt[1]) != (b[1] > pt[1]) and a[0] + (pt[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]) > pt[0]:
+                hit = not hit
+        return hit
+
+    top = [p._vert((v.x, v.y, z), True) for v in ov]
+    for f in faces:
+        a, b, c = f
+        cen = (ov[a] + ov[b] + ov[c]) / 3
+        if abs(cen.x) > L / 2 or abs(cen.y) > W / 2:
+            continue
+        if (ov[b] - ov[a]).cross(ov[c] - ov[a]) < 0:
+            b, c = c, b
+        slot = base
+        for outer, holes, sl in marks:
+            if inside(cen, outer) and not any(inside(cen, h) for h in holes):
+                slot = sl
+        p.bm.faces.new((top[a], top[b], top[c])).material_index = p.slot(slot)
+    where = {}
+    for k, origs in enumerate(orig):
+        for o in origs:
+            where.setdefault(o, k)
+    edge = [top[where[b_out + i]] for i in range(4)]
+    bot = [p._vert((x, y, z - NOTE_T), True) for x, y in rect(-L / 2, -W / 2, L / 2, W / 2)]
+    sl = p.slot(base)
+    for i in range(4):
+        j = (i + 1) % 4
+        p.bm.faces.new((bot[i], bot[j], edge[j], edge[i])).material_index = sl
+    p.bm.faces.new(list(reversed(bot))).material_index = sl
+    p.parts += 1
+    big, small = 0.0105, 0.0065
+    for (sx_, sy_), on in zip(((1, 1), (-1, -1), (-1, 1), (1, -1)), corners):
+        if not on:
+            continue
+        size_ = big if sx_ * sy_ > 0 else small
+        S.text(p, str(value), size_, ink_c, depth=0.0001, resolution=16,
+               at=Matrix.Translation((sx_ * (L / 2 - 0.016), sy_ * (W / 2 - 0.011), z)))
+
+
+def note_pile(p, at, rng):
+    """The office's float: about 20 x 50, 20 x 20 and 10 x 10 in one pile, each value slightly turned and shifted
+    from the one under it (the edges fan), a few sheets in each value standing proud, one rubber band round it."""
+    p.push(at)
+    z = 0.0
+    for gi, (value, count) in enumerate(CASH):
+        rot_ = (-0.05, 0.035, -0.02)[gi]
+        off = Vector(((0.004, -0.003, 0.002)[gi], (0.002, -0.002, 0.003)[gi], 0.0))
+        p.push(Matrix.Translation(off + Vector((0, 0, z))) @ Matrix.Rotation(rot_, 4, "Z"))
+        h_group = count * NOTE_T
+        # the group's sheets as four packets, each shifted by up to 1 mm: the side shows stacked lines and uneven edges
+        packets = 4 if count >= 20 else 2
+        hp = (h_group - NOTE_T) / packets
+        for k in range(packets):
+            dx, dy = rng.uniform(-0.0010, 0.0010), rng.uniform(-0.0008, 0.0008)
+            p.box((-NOTE_L / 2 + dx, -NOTE_W / 2 + dy, k * hp), (NOTE_L / 2 + dx, NOTE_W / 2 + dy, (k + 1) * hp - 0.00002), PN)
+        corners = (True, True, True, True) if gi == len(CASH) - 1 else (False, False, False, False)
+        note_print(p, h_group, value, corners=corners)
+        p.pop()
+        z += h_group + 0.00002
+    # one rubber band across the pile, 40 mm in from its right end
+    hz = z
+    xb = 0.030
+    ring_ = []
+    for a in range(16):
+        t = 2 * math.pi * a / 16
+        y = (NOTE_W / 2 + 0.0012) * max(-1.0, min(1.0, 1.25 * math.cos(t)))
+        zz = hz / 2 + (hz / 2 + 0.0008) * max(-1.0, min(1.0, 1.25 * math.sin(t)))
+        ring_.append((xb, y, zz))
+    S.sweep(p, ring_ + [ring_[0]], S.rect(0.0016, 0.0006), RG, up=[(1, 0, 0)] * 17, caps=(True, True))
+    p.pop()
+    return hz
+
+
 def cash_box():
     sx, sy, sz = 0.300, 0.300, 0.150
+    total = sum(v * n for v, n in CASH)
     ref = [dict(what="builder box (Unity x, y, z), core", ref_m=[0.3, 0.15, 0.3],
                 source="JewellerBuilder.BuildHeist cash box: Unity 0.3 x 0.15 x 0.3 m (office desk); lock, feet and the "
-                       "folded handle stand off it (footprint)", key="box"),
-           dict(what="banknote 140 x 72 mm", ref_m=[0.140, 0.072], source="generic note of euro-50 size class "
-                "(estimate; no real design)", key="note")]
-    t = Tool("SM_Loot_CashBox_A", "CashBox", "Cash box: a painted steel cash box with a folding handle and a cylinder "
-             "lock, a lift-out coin tray, and under it banded bundles of generic notes; 1,500 in the game's money, an "
-             "eighth of a bag", ref)
-    base = t.part("Base", note="steel body, lock, coin tray with coins, note bundles")
+                       "piano hinge stand off it (footprint)", key="box"),
+           dict(what="banknote 140 x 77 mm", ref_m=[0.140, 0.077], source="euro 50 size (the game's euro implies it; "
+                "review round 1): a generic note, no real design", key="note")]
+    t = Tool("SM_Loot_CashBox_A", "CashBox", f"Cash box: the office's painted steel cash box, its handle folded flat "
+             f"into a recess in the lid, a piano hinge at the back and a cylinder lock; a lift-out coin tray and under "
+             f"it the float in one pile under a rubber band (20 x 50, 20 x 20, 10 x 10 = {total:,} in generic notes, "
+             f"no bank straps); 1,500 in the game's money, an eighth of a bag", ref)
+    base = t.part("Base", note="steel body, lock, the lower half of the piano hinge, the pile of notes")
     hb = 0.110
-    th = 0.0012
     K.box(base, (-sx / 2, -sy / 2, 0.0), (sx / 2, sy / 2, 0.004), PSW, bevel=0.002)
     for yy in (-1, 1):
         y0 = -sy / 2 if yy < 0 else sy / 2 - 0.004
@@ -955,14 +1070,24 @@ def cash_box():
     for xx in (-1, 1):
         x0 = -sx / 2 if xx < 0 else sx / 2 - 0.004
         K.box(base, (x0, -sy / 2 + 0.004, 0.004), (x0 + 0.004, sy / 2 - 0.004, hb), PSW, bevel=0.0015)
-    # lock: cylinder escutcheon on the front, the bolt keep
+    # lock: cylinder escutcheon on the front, its key slot
     S.lathe(base, S.chamfered_cyl(0.011, 0.0, 0.004, 0.001), SS, segs=16,
             at=K.clear_frame(Vector((0.0, -sy / 2, hb - 0.022)), (0, -1, 0)))
     K.box(base, (-0.0009, -sy / 2 - 0.0045, hb - 0.028), (0.0009, -sy / 2 - 0.0040, hb - 0.016), PD)
-    # banded note bundles: 4 bundles of 100 notes (140 x 72 x 11 mm), paper band round the middle
-    for i, (x, y, rot_) in enumerate(((-0.072, -0.060, 0.0), (0.072, -0.060, 0.0), (-0.072, 0.060, 0.0), (0.072, 0.060, 0.03))):
-        _bundle(base, Vector((x, y, 0.004)), rot_, 0.011, i)
-        _bundle(base, Vector((x, y, 0.015)), rot_ + 0.02 * (i - 1.5), 0.011, i + 4)
+    # piano hinge along the back: 12 knuckles on the hinge axis, the even ones on the body, the odd ones on the lid
+    n_k, kl = 12, (sx - 0.020) / 12
+    hinge_axis = (sy / 2 + 0.0025, hb)
+    for k in range(n_k):
+        x0 = -sx / 2 + 0.010 + k * kl + 0.0003
+        part_ = base if k % 2 == 0 else None
+        if part_ is None:
+            continue
+        S.lathe(base, S.chamfered_cyl(0.0025, 0.0, kl - 0.0006, 0.0003), SS, segs=8,
+                at=S.axis_frame((x0, hinge_axis[0], hinge_axis[1]), (x0 + 1, hinge_axis[0], hinge_axis[1])))
+        K.box(base, (x0, sy / 2, hb - 0.012), (x0 + kl - 0.0006, sy / 2 + 0.0008, hb - 0.0015), SS)
+    import random
+    rng = random.Random(7)
+    pile_h = note_pile(base, Matrix.Translation((-0.050, 0.020, 0.004)) @ Matrix.Rotation(0.06, 4, "Z"), rng)
     # coin tray: lifts out, five compartments, coins
     tray = t.part("Coin_Tray", parent=base, loc=(0.0, 0.0, hb - 0.045),
                   motion=dict(kind="slide", axis=(0, 0, 1), travel_m=[0.0, 0.08], note="lifts out: 0 seated, up 80 mm"))
@@ -979,7 +1104,6 @@ def cash_box():
         x = -tw / 2 + tw * k / 5
         K.box(tray, (x - 0.0015, comp_y0, tz0 + 0.003), (x + 0.0015, comp_y1, tz0 + 0.030), PD)
     K.box(tray, (-tw / 2, comp_y1 - 0.0015, tz0 + 0.003), (tw / 2, comp_y1 + 0.0015, tz0 + 0.030), PD)
-    import random
     rng = random.Random(3)
     for k in range(5):
         cx = -tw / 2 + tw * (k + 0.5) / 5
@@ -987,62 +1111,63 @@ def cash_box():
         for j in range(3 + k % 3):
             c = Vector((cx + rng.uniform(-0.012, 0.012), -sy / 2 + 0.051 + rng.uniform(-0.025, 0.025), tz0 + 0.003 + 0.002 * j))
             slot = GP if k in (0, 1) and j % 2 == 0 else SS
-            S.lathe(tray, S.chamfered_cyl(d / 2, 0.0, 0.0021, 0.0004), slot, segs=16,
+            S.lathe(tray, S.chamfered_cyl(d / 2, 0.0, 0.0021, 0.0004), slot, segs=12,
                     at=Matrix.Translation(c) @ Matrix.Rotation(rng.uniform(-0.15, 0.15), 4, "X"))
-    # a few loose notes in the back of the tray, folded once
-    for k in range(2):
-        z = tz0 + 0.003 + 0.0012 * k
-        K.box(tray, (-0.11 + 0.02 * k, comp_y1 + 0.010, z), (0.03 + 0.02 * k, comp_y1 + 0.082, z + 0.0012), PN)
     tray.pop()
-    lid = t.part("Lid", parent=base, loc=(0.0, sy / 2, hb),
-                 motion=dict(kind="rotate", axis=(-1, 0, 0), travel_deg=[0, 100], note="0 shut, 100 open"))
+    lid = t.part("Lid", parent=base, loc=(0.0, sy / 2 + 0.0025, hb),
+                 motion=dict(kind="rotate", axis=(-1, 0, 0), travel_deg=[0, 100], note="0 shut, 100 open (piano hinge)"))
     lid.tool_frame()
     lh = sz - hb
-    K.box(lid, (-sx / 2, -sy / 2, hb + lh - 0.004), (sx / 2, sy / 2, hb + lh), PSW, bevel=0.002)
+    # lid top with a recess pressed in for the folded handle (150 x 34 x 3 mm): the top plate in four abutting pieces
+    # round it (flat, no bevel, so no joint shows) and the recess floor under it
+    rx0, rx1, ry0, ry1, rd = -0.075, 0.075, -0.047, -0.013, 0.003
+    zt0, zt1 = hb + lh - 0.004, hb + lh
+    K.box(lid, (-sx / 2, -sy / 2, zt0), (sx / 2, ry0, zt1), PSW)
+    K.box(lid, (-sx / 2, ry1, zt0), (sx / 2, sy / 2, zt1), PSW)
+    K.box(lid, (-sx / 2, ry0, zt0), (rx0, ry1, zt1), PSW)
+    K.box(lid, (rx1, ry0, zt0), (sx / 2, ry1, zt1), PSW)
+    K.box(lid, (rx0, ry0, zt0), (rx1, ry1, zt1 - rd), PSW)
     for yy in (-1, 1):
         y0 = -sy / 2 if yy < 0 else sy / 2 - 0.004
         K.box(lid, (-sx / 2, y0, hb), (sx / 2, y0 + 0.004, hb + lh - 0.004), PSW, bevel=0.0015)
     for xx in (-1, 1):
         x0 = -sx / 2 if xx < 0 else sx / 2 - 0.004
         K.box(lid, (x0, -sy / 2 + 0.004, hb), (x0 + 0.004, sy / 2 - 0.004, hb + lh - 0.004), PSW, bevel=0.0015)
-    # folding handle on the lid: two pivots and a bar lying flat
-    for x in (-0.07, 0.07):
-        K.box(lid, (x - 0.008, -0.006, sz), (x + 0.008, 0.006, sz + 0.008), PSW, bevel=0.0015)
-    S.sweep(lid, [(-0.070, 0.0, sz + 0.006), (-0.066, -0.030, sz + 0.006), (0.066, -0.030, sz + 0.006), (0.070, 0.0, sz + 0.006)],
-            S.circle(0.0035, 8), SS, up=(0, 0, 1))
+    # the handle folded flat in its recess: two pivot blocks and a flat steel bow
+    zr = zt1 - rd
+    for x in (rx0 + 0.006, rx1 - 0.006):
+        K.box(lid, (x - 0.004, ry1 - 0.010, zr), (x + 0.004, ry1 - 0.002, zr + 0.0026), SS, bevel=0.0006)
+    S.sweep(lid, [(rx0 + 0.006, ry1 - 0.006, zr + 0.0013), (rx0 + 0.012, ry0 + 0.008, zr + 0.0013),
+                  (rx1 - 0.012, ry0 + 0.008, zr + 0.0013), (rx1 - 0.006, ry1 - 0.006, zr + 0.0013)],
+            S.rounded_rect(0.008, 0.0024, 0.0008, seg=1), SS, up=(0, 0, 1))
+    # the lid's half of the piano hinge
+    for k in range(n_k):
+        if k % 2 == 0:
+            continue
+        x0 = -sx / 2 + 0.010 + k * kl + 0.0003
+        S.lathe(lid, S.chamfered_cyl(0.0025, 0.0, kl - 0.0006, 0.0003), SS, segs=8,
+                at=S.axis_frame((x0, hinge_axis[0], hinge_axis[1]), (x0 + 1, hinge_axis[0], hinge_axis[1])))
+        K.box(lid, (x0, sy / 2, hb + 0.0015), (x0 + kl - 0.0006, sy / 2 + 0.0008, hb + 0.012), SS)
     lid.pop()
-    t.checks.update(box=[sy, sz, sx], note=(0.140, 0.072))
+    t.checks.update(box=[sy, sz, sx], note=(NOTE_L, NOTE_W))
+    t.notes.append(f"notes 140 x 77 mm, {sum(n for _, n in CASH)} sheets in one pile {pile_h * 1000:.1f} mm high: "
+                   f"{', '.join(f'{n} x {v}' for v, n in CASH)} = {total:,}; one rubber band, no bank straps; print "
+                   "generic (border, oval panel, waves, value panel) in Paper_Band and Paint_Safe_Interior on "
+                   "Paper_Banknote, figures raised 0.1 mm in Paint_Safe_Worn at 16 segments a curve")
 
     def wear(part, p_, n, conv):
-        r = 0.4 * conv + (0.25 if p_.z < 0.01 else 0.0)
-        g = 0.7 if (part == "Lid" and p_.z > sz and abs(p_.y + 0.03) < 0.006) else 0.0
+        # the office's daily box: corners and the base scuffed to bare steel, the handle recess rubbed
+        corner = abs(abs(p_.x) - sx / 2) < 0.006 and abs(abs(p_.y) - sy / 2) < 0.006
+        r = max(0.4 * conv, 0.9 * conv + 0.3 if corner else 0.0, 0.6 if p_.z < 0.006 else 0.0)
+        g = 0.7 if (part == "Lid" and abs(p_.y + 0.03) < 0.02 and abs(p_.x) < 0.075 and n.z > 0.5
+                    and p_.z > sz - 0.0035) else 0.0
         b = 0.3 if (n.z > 0.9 and p_.z > sz - 0.003 and part == "Lid") else 0.0
-        return (r, g, b)
+        return (min(1.0, r), g, b)
 
     t.wear = wear
     t.lods = True
     t.front = Vector((0, -1, 0))
     return t
-
-
-def _bundle(p, at, rot_, h, seed):
-    """A bundle of notes 140 x 72 mm: a stack (its edge lines as three slabs), the top note's print, a paper band."""
-    p.push(Matrix.Translation(at) @ Matrix.Rotation(rot_, 4, "Z"))
-    L, W = 0.140, 0.072
-    for k in range(3):
-        dz = h / 3
-        o = 0.0008 * ((seed + k) % 3 - 1)
-        p.box((-L / 2 + o, -W / 2 - o, k * dz), (L / 2 + o, W / 2 - o, (k + 1) * dz - 0.0001), PN, bevel=0.0003)
-    # top note print: a frame line, a broad value panel and the figure "50", generic
-    z = h - 0.0001
-    p.box((-L / 2 + 0.006, -W / 2 + 0.005, z), (-L / 2 + 0.040, W / 2 - 0.005, z + 0.0001), PD)
-    try:
-        S.label(p, "50", 0.016, PN, PD, 0.034, 0.020, 0.0001, resolution=2, at=Matrix.Translation((0.044, 0.016, z)))
-    except ValueError:
-        pass
-    # band
-    p.box((-0.016, -W / 2 - 0.0004, -0.0004), (0.016, W / 2 + 0.0004, h + 0.0003), PB)
-    p.pop()
 
 
 # ---------------------------------------------------------------- registry, poses, sets
@@ -1093,7 +1218,9 @@ def registry():
                     builder=dict(name="Loot/gold bar case", min=BOX["gold"][0], max=BOX["gold"][1])))
     t = cash_box()
     out.append(dict(tool=t, pose=pose_box, states=["closed", "open", "open_tray_out"], rest="closed",
-                    details=[("open", "open_tray_out", ("tool", (0.0, -0.01, 0.03)), (0.10, -0.62, 0.78), 0.34)],
+                    details=[("open", "open_tray_out", ("tool", (0.0, -0.01, 0.03)), (0.10, -0.62, 0.78), 0.34),
+                             ("notes", "open_tray_out", ("tool", (-0.045, 0.020, 0.008)), (0.25, -0.55, 0.80), 0.22),
+                             ("lid", "closed", ("tool", (0.0, -0.03, 0.150)), (0.30, -0.70, 0.65), 0.30)],
                     place=[("cash box", centre("cash"), 270.0, "Loot/cash box")],
                     builder=dict(name="Loot/cash box", min=BOX["cash"][0], max=BOX["cash"][1])))
     return out

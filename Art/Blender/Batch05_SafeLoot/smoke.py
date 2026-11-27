@@ -6,7 +6,7 @@ import bpy
 import bmesh
 import common5 as K
 from drylib import materials as MAT
-names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+names = [a for a in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []) if not a.startswith("--")]
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
 mats = MAT.build_all()
@@ -29,6 +29,17 @@ for n in (names or list(fns)):
             mn = [round(min(v[i] for v in vs), 4) for i in range(3)]
             mx = [round(max(v[i] for v in vs), 4) for i in range(3)]
             print(f"   {p.short}: {K.C.tris([p.obj])} tris, open {p.open_edges}, bounds {mn} {mx}")
+            if p.open_edges and "--open" in sys.argv:
+                me = p.obj.data
+                bm = bmesh.new()
+                bm.from_mesh(me)
+                by = {}
+                for e in bm.edges:
+                    if len(e.link_faces) == 1:
+                        k_ = me.materials[e.link_faces[0].material_index].name if me.materials else "?"
+                        by[k_] = by.get(k_, 0) + 1
+                print(f"      open edges by material: {by}")
+                bm.free()
             far = sorted(vs, key=lambda v: -abs(v.x))[:3]
             print(f"      far x: {[tuple(round(c, 4) for c in v) for v in far]}")
     except Exception:
