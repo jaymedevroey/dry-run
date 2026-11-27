@@ -55,6 +55,16 @@ namespace DryRun.Tests
                 yield return RestAndSwitch(tool, "night-backdoor");
             }
 
+            // Right against the door, looking at it: the tool goes down out of the way.
+            foreach (ToolId tool in Tools)
+            {
+                inventory.SetLoadout(new[] { tool });
+                Stand(keyway + normal * 0.32f, -normal);
+                bot.LookAt(keyway + Vector3.up * 0.62f);
+                for (int i = 0; i < 40; i++) yield return null;
+                Shot($"night-backdoor-{tool}-wall");
+            }
+
             yield return Use(ToolId.LockPick, "night-backdoor", () => { Stand(keyway + normal * 0.45f, -normal); bot.LookAt(keyway); });
             yield return Load(LevelPhase.Night);
             // Aimed at the leaf by the lock (the gap itself is the frame's): the chisel goes to the gap.
