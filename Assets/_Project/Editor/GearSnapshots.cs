@@ -53,6 +53,8 @@ namespace DryRun.EditorTools
             Safe safe = level.GetComponentInChildren<Safe>(true);
             Mount mount = GearMounts.DrillPoint(safe, safe.transform.position + Vector3.left * 3f);
             Vector3 along = Vector3.Cross(Vector3.up, mount.Normal).normalized;
+            // The trays stay inactive in the game until the safe opens (Safe.Awake); the saved scene has them showing.
+            foreach (GameObject tray in safe.contents) tray.SetActive(false);
             var drill = new DrillRig(Spawn(kit.drill));
             drill.Place(mount);
             GameObject bits = Spawn(kit.bitCase);
@@ -94,8 +96,8 @@ namespace DryRun.EditorTools
             cutter.Pose(0f);
             cutter.ShowDisc(true);
             if (!GearPresenter.SetDownPlace(mount, out Vector3 setAt, out Quaternion setRotation)) throw new InvalidOperationException("No floor below the cut");
-            cutter.Root.transform.SetPositionAndRotation(setAt, setRotation);
-            Vector3 floor = cutter.Root.transform.position;
+            cutter.SetDown(setAt, setRotation);
+            Vector3 floor = setAt;
             Shoot(shot, prefix + "cutter_disc_out", floor + mount.Normal * 0.45f + along * 0.3f + Vector3.up * 0.75f, Vector3.Lerp(floor, mount.Point, 0.5f), 55f);
             Shoot(shot, prefix + "cutter_disc_out_player", alley, Vector3.Lerp(floor, mount.Point, 0.5f), 75f);
             foreach (GameObject mark in marks.marks) mark.SetActive(false);

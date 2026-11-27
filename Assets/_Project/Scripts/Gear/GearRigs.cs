@@ -159,6 +159,26 @@ namespace DryRun.Gear
             ShowDisc(false);
         }
 
+        // Set down flat on a floor with the disc under the cup: the lowest point of any mesh (the disc's underside) 1 mm
+        // above the floor, so no face lies in the floor's plane.
+        public void SetDown(Vector3 floor, Quaternion lay)
+        {
+            Root.transform.SetPositionAndRotation(floor, lay);
+            float lowest = 0f;
+            foreach (MeshFilter f in Root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (f.sharedMesh == null) continue;
+                Bounds m = f.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 corner = m.center + Vector3.Scale(m.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    lowest = Mathf.Min(lowest, Root.transform.InverseTransformPoint(f.transform.TransformPoint(corner)).y);
+                }
+            }
+
+            Root.transform.position = floor + lay * Vector3.up * (0.001f - lowest);
+        }
+
         // The cut is through: the disc rides on the cup.
         public void ShowDisc(bool show)
         {

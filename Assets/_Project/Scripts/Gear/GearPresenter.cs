@@ -219,7 +219,7 @@ namespace DryRun.Gear
             if (!SetDownPlace(CutMount, out Vector3 floor, out Quaternion lay)) return false;
             Cutter.Pose(0f);
             Cutter.ShowDisc(true);
-            cutterObject.transform.SetPositionAndRotation(floor, lay);
+            Cutter.SetDown(floor, lay);
             CutterRestSpot = floor;
             return true;
         }

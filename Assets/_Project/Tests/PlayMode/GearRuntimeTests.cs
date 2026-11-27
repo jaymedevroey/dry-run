@@ -200,7 +200,9 @@ namespace DryRun.Tests
             Assert.Greater(Vector3.Dot(root.up, Vector3.up), 0.9999f, "Set down flat");
             Assert.IsTrue(Physics.Raycast(root.position + Vector3.up * 0.05f, Vector3.down, out RaycastHit floor, 0.2f, ~(1 << PlayerFactory.PlayerLayer), QueryTriggerInteraction.Ignore),
                 "Not set down on a floor");
-            Assert.Less(floor.distance - 0.05f, 3f * Millimetre, "The cutter floats above the floor");
+            Assert.Less(floor.distance - 0.05f, 8f * Millimetre, "The cutter floats above the floor");
+            float lowest = gear.Cutter.Root.GetComponentsInChildren<Renderer>().Where(r => r.enabled).Min(r => r.bounds.min.y);
+            Assert.AreEqual(floor.point.y + Millimetre, lowest, 0.5f * Millimetre, "The disc must lie 1 mm clear of the floor, not in its plane or under it");
 
             bot.Player.Teleport(new Vector3(3f, 0.02f, 15.5f), 0f);
             yield return bot.Wait(0.2f);
