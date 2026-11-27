@@ -935,6 +935,13 @@ def build_set(scene, rigs, materials, log):
     log(f"  set: {removed} stand-in emitters of the keys replaced by this batch's models")
     # the review set's own key: every light of level_l1's keys is grouped by the room it stands in, so each room can
     # be keyed into its ART_BIBLE 5.1 band (calibrate) without changing level_l1 for other batches
+    # level_l1 hangs the showroom's night fill 0.6 m under the ceiling, straight under the security downlight: with
+    # the power cut that fill (baked in the game, so it stays) painted a glow round the dead fitting. Here it hangs at
+    # the room centre 1.5 m up with a wide radius, nearer the even spill of the game's probe bake.
+    sf = night.objects.get("Fill Showroom")
+    if sf is not None:
+        sf.location.z = 1.5
+        sf.data.shadow_soft_size = 1.0
     lights = []
     for c in (day, night):
         for o in c.objects:
@@ -982,8 +989,9 @@ def build_set(scene, rigs, materials, log):
 def set_state(S_, materials, phase, flags=(), key=None):
     """Emitters and event lights of every instance for a phase and the view's flags (alarm, tripped, powercut); the
     lights at the review key `key` ({room: factor}) with the power's switching: with the power cut every mains light
-    and every interior fill goes off (the fills stand for the bounce of the mains lights); the street, the moon, the
-    exit signs and the alley stay."""
+    goes off. The room fills stay: in the game they are baked into the Night probe scenario (LightingPass.BuildFills,
+    ART_BIBLE 6.1: street spill and standby practicals), which a power cut does not change. Round 2 first switched
+    them off too, which crushed every power-cut view to black, a frame the game never shows."""
     power = "powercut" not in flags
     for k_, (r_, made, root, pl) in S_["inst"].items():
         for p in r_.parts:
@@ -1021,8 +1029,7 @@ def set_state(S_, materials, phase, flags=(), key=None):
     for e in S_["lights"]:
         o = e["obj"]
         o.data.energy = e["base"] * key.get(e["room"], 1.0)
-        interior = e["room"] != "Outside"
-        o.hide_render = (e["mains"] or (e["fill"] and interior)) and not power
+        o.hide_render = e["mains"] and not power
     for g in S_["grilles"]:
         g.location.z = 0.9 + (0.0 if phase == "night" else 1.05)
 
@@ -1384,7 +1391,7 @@ DECISIONS = [
     "centre of the band (factor 0.05 to 8, sets._keys and each view's room_key_factor). The state views from the same "
     "position (alarm, tripped, power cut) reuse that key, so a pair differs only by its state; views of one room from "
     "different positions can carry different factors (a framing into a lit ceiling needs less than a wide view). With the power cut "
-    "the mains lights and every interior fill go off (the fills stand for their bounce); the street, the moon, the "
+    "the mains lights go off; the room fills stay, as the game's baked Night probes do (a cut does not rebake them); the street, the moon, the "
     "exit signs and the alley stay. Event lights (camera beams with their cones, the strobe, the torch) are not keyed. "
     "level_l1 itself is unchanged.",
 ]
