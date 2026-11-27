@@ -171,7 +171,7 @@ BAKE = dict(cage_extrusion_m=0.003, max_ray_distance_m=0.006, margin_px=8,
                  "ray cannot reach another cloth layer; each part is baked against its own high poly only")
 
 
-BAKE_RAYS = {"folded": (0.0015, 0.003)}    # round 3: +-1.5 mm on the roll, whose turns lie 10 mm apart
+BAKE_RAYS = {"folded": (0.0015, 0.003)}    # round 3: +-1.5 mm on the roll's webbing (turns lie 3 mm apart)
 
 
 def _bake_part(scene, img, target, highs, cage, dist):
@@ -569,28 +569,31 @@ def take_table():
                         for k, cx, cy, z0, yaw, roll in PT.PACK]}
 
 DECISIONS = [
-    "Method: the bag is a sewn pattern (pattern.py) meshed as one welded shell with the nominal sewn bag as the "
-    "cloth's rest shape; Blender's cloth solver gives every state (sim.py): full round growing collision proxies of "
-    "the packed take, open with the zip split and the top panels swung out, flat under a plate. The folded state is "
-    "the flat run folded in thirds round rolls (fold.py). Settings, frames and run times are in each model's "
-    "'simulation'.",
-    "One fabric for all states: the same stiffness, mass and damping in every run (sim.COMMON). Pressure 0.3 in the "
-    "full run only (higher values, tried at 1, 3 and 6, blew the panels into a cushion and hid the contents).",
-    "Game mesh: the simulated shell decimated (collapse) to what the 8 k budget leaves after the parts; the open bag "
-    "gets a 2.2 mm lining layer inside (Fabric_Lining) and a rim under the mouth binding. Silhouette folds stay in "
-    "geometry; stitch rows, bar tacks and the folds the decimation drops are in the baked normal map (UV1).",
-    "Sewn parts are defined on the pattern and carried onto the simulated surface (surface.Surface); free webbing "
-    "(handles, strap) is solved as ropes against the simulated shell (surface.rope); hard parts are placed in the "
-    "surface frame where they attach.",
-    "Materials: no new class. Fabric_Nylon shell, Fabric_Ballistic base, Fabric_Lining inside, Nylon_Webbing "
-    "webbing, tape, binding and piping, Zip_Coil chain, Tool_Steel_Dark D-rings, hooks and sliders, Plastic_Dark "
-    "pulls and slide. The unique normal map is an input on the bag's fabric materials (UV1), not a new class.",
-    "Normals: the shell is smooth-shaded from its geometry (no weighted normals), so the baked tangent space is the "
-    "one Unity rebuilds; webbing and hardware keep the pipeline's 40 degree sharp rule.",
+    "Method: the bag is a sewn pattern (pattern.py) meshed as one welded shell; the cut tube is 645 mm and the end "
+    "panels 420 x 406 mm, so that loaded the bag measures the 711 x 406 x 406 mm class outside. The nominal sewn bag "
+    "is the cloth's rest shape. One fabric for all runs (sim.COMMON: bending 60, compression 80, mass 0.5, shrink "
+    "0.01; the harness bands a stiffer vertex group, bending x5).",
+    "Full: the shell closes round collision proxies of the packed L1 take that grow from 86 percent to full size; "
+    "pressure 0.3. Approved in round 2 (docs/art-review/Batch08b_LootBag.md); round 3 changes only its webbing "
+    "(closed, square-cut) and its normal bake (fill, no subdivision on the high shell).",
+    "Open: the bag rests over a 290 x 560 x 150 mm collision block (not exported) with both zip edges softly pinned "
+    "(pin stiffness 0.8) to a 340 x 580 mm mouth at 240 mm, opened over 40 frames, self-collision on.",
+    "Folded (round 3): the pressed flat run (sim 'flat', plate to 16 mm) with its crumple scaled to 35 percent, both "
+    "long edges turned in, rolled along an Archimedean spiral whose turns lie the sheet thickness plus 3 mm apart "
+    "(fold.roll_spiral, gap 3 mm, core radius 14 mm): no two layers can meet. The strap is laid once round the roll and draws it in 6 mm. The "
+    "round 2 hinge-fold run (sim state 'fold') is kept in sim.py but no longer used.",
+    "Game shell: the pattern re-meshed coarser and placed on the simulated surface (build.game_shell); the open bag "
+    "has a 5 mm lining layer (Fabric_Lining, no unique map). Webbing sewn to the shell is a closed solid (top face and "
+    "two sides sloping to a keel under it, capped ends); free webbing is solved as ropes against the shell.",
+    "Normal maps (UV1): each part baked against its own high poly (+-3 mm rays; the rolled bag's webbing +-1.5 mm, "
+    "its shell not baked because its layers lie millimetres apart). Texels pointing into the surface are filled from "
+    "their valid neighbours, not set flat; the build fails if any remain (assembly.bake).",
+    "Materials: no new class. Fabric_Ballistic stepped to #26282B (luma 40) in round 2 so the base separates.",
+    "The body (shell) rests on the floor; webbing, piping and strap under it are pressed to the floor, and a part more "
+    "than 10 mm under the floor fails the build.",
     "The batch 08 bag FBX files stay in Art/Export/Batch08_ToolsGear until this batch is approved; these replace "
     "them under the same model names.",
 ]
-
 INTEGRATION = [
     "Same model names as Batch08 (SM_Gear_Bag_Folded, _Open, _Full): the Unity model table needs no new rows; "
     "point the three rows at Art/Export/Batch08b_LootBag once approved.",

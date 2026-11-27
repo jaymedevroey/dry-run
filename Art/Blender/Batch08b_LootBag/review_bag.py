@@ -312,7 +312,7 @@ def clay_wire(scene, bags, bag, out, log, cove, lights, coll):
         mod = w.modifiers.new("Wire", "WIREFRAME")
         mod.thickness = 0.0009
         mod.use_replace = True
-        mod.use_even_offset = True
+        mod.use_even_offset = False       # round 3: even offset shot spikes out of near-degenerate corners (the 'stray line')
         wires.append(w)
     v["wire"] = studio_shot(scene, cove, lights, meshes(bag), os.path.join(out, f"{bag.name}_wire.png"), (0.57, -0.82), 24.0)
     for w in wires:
@@ -528,6 +528,24 @@ def in_use(scene, bags, materials, out, log, coll):
         shot(f"use_bag_open_by_safe_{key}", key, (7.60, 1.45, 11.80), (8.40, 0.20, 13.05), 52.0,
              "the open bag on the strong room floor by the safe, a jewellery tray (stand-in) going in at its Use_Point",
              ("STAND_Safe", "STAND_Tray"))
+    # 4 round 3: the rolled bag where the level could show it, on the strong room floor, at 0.6 m and 1.2 m
+    fb = bags["folded"]
+    show(bags, [fb])
+    floor_place(fb, yaw=25.0, at=B(7.95, 0, 12.55)[:2])
+    mn, mx = bounds(fb)
+    c = (mn + mx) / 2
+    for dist, key in ((0.6, "day"), (1.2, "day"), (1.2, "night")):
+        clear()
+        d = Vector((0.55, -0.62, 0.0)).normalized()
+        cam = c + d * (dist * math.cos(math.radians(38))) + Vector((0, 0, dist * math.sin(math.radians(38))))
+        if key == "night":
+            R.light(scene, lights, "Torch Beam", "SPOT", tuple(cam + Vector((0.05, 0.0, 0.25))), tuple(c), power=4.0,
+                    colour="#FFF4E8", angle=40, blend=0.45, radius=0.008)
+        else:
+            R.light(scene, lights, "Batten Light Strong Room", "AREA", B(8.35, 2.93, 12.75), B(8.35, 0, 12.75),
+                    power=L1.BOH_DAY * 2.0, colour="#F4F7FF", size=1.2)
+        shot(f"use_bag_rolled_{dist:.1f}m_{key}", key, (cam.x, cam.z, cam.y), (c.x, c.z, c.y), 50.0,
+             f"the rolled bag on the strong room floor, camera {dist:.1f} m from it, 38 degrees down")
     show(bags, [full])
     clear()
     set_coll.hide_render = True

@@ -90,7 +90,7 @@ def strap_squeeze(co, x_s, depth=0.006, half=0.045):
 # method): the pressed flat run rolled along an Archimedean spiral whose turns lie a fixed gap apart, so no two layers
 # can meet; the long edges are turned in first so the roll ends show folded fabric, not a cut edge.
 
-def roll_spiral(rest, co, log=None, crumple=0.35, tuck=0.045, core=0.022, gap_extra=0.010):
+def roll_spiral(rest, co, log=None, crumple=0.35, tuck=0.045, core=0.014, gap_extra=0.003):
     co, spin = align(rest, co)
     info = {"flat_spin_removed_deg": round(spin, 2), "flat_size_m": [round(float(v), 4) for v in co.max(axis=0) - co.min(axis=0)]}
     # keep the fine crumple of the press low: the sheet's height is scaled towards the floor (it read as foil)

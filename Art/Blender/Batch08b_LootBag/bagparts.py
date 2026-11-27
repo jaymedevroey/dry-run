@@ -364,7 +364,14 @@ def solidify_inside(ob, t, materials, log=None):
     bm.normal_update()
     outer = list(bm.faces)
     open_edges = [e for e in bm.edges if len(e.link_faces) == 1]
-    vmap = {v: bm.verts.new(v.co - v.normal * t) for v in list(bm.verts)}
+    def inset(v):
+        # where the shell folds sharply (the mouth corners), the vertex normal is no inward direction: keep the lining
+        # close there instead of letting it shoot out through the shell (round 3: those were the rim shards)
+        fn = [f.normal for f in v.link_faces]
+        k = min((fv.dot(v.normal) for fv in fn), default=1.0)
+        return v.co - v.normal * (t if k > 0.5 else t * max(0.15, k))
+
+    vmap = {v: bm.verts.new(inset(v)) for v in list(bm.verts)}
     layers = [bm.loops.layers.uv[k] for k in range(len(bm.loops.layers.uv))]
     for f in outer:
         src = list(f.loops)[::-1]

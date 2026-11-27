@@ -25,9 +25,11 @@ def font(size):
     return ImageFont.load_default()
 
 
-def main(a, b):
+def main(a, b, states=None):
     out = os.path.join(ROOT, f"round{b}")
     for st, name in NAMES.items():
+        if states and st not in states:
+            continue
         ims = [Image.open(os.path.join(ROOT, f"round{r}", f"{name}_34.png")).convert("RGB") for r in (a, b)]
         w, h = ims[0].size
         sheet = Image.new("RGB", (w * 2 + 20, h + 90), (24, 24, 24))
@@ -43,4 +45,4 @@ def main(a, b):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]), int(sys.argv[2]))
+    main(int(sys.argv[1]), int(sys.argv[2]), sys.argv[3].split(",") if len(sys.argv) > 3 else None)
