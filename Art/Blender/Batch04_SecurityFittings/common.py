@@ -141,20 +141,23 @@ def halo(m, w, h, margin=0.012, t=0.0008, seed=1.0, cx=0.0, cz=0.0, n=44):
     prism_y(m, pts, 0.0, t, OLD, core=False, cx=cx, cz=cz)
 
 
-def wear_profile(dust=0.55, chips=0.25, scuffs=(), polish=(), streak=None, none=(), dust_floor=0.0):
-    """A wear function for drylib.rig.apply_wear: dust (B) on faces that look up, heavier on their edges; chips (R)
-    on convex edges with a hash so they are sparse; scuffs (R) and polish (G) in spheres [(centre, radius, amount)];
-    streak: callable(p, n) -> extra dust (grime runs on an outside cover). none: parts without wear (emitters)."""
-    def fn(part, p, n, conv):
+def wear_profile(dust=0.85, chips=0.35, part_chips=None, polish=(), streak=None, none=(), dust_floor=0.0):
+    """A wear function for drylib.rig.apply_wear. The Unity shader (DryRun/Wear Lit) places chips on arrises by its
+    curvature term and spreads dust with its own noise, so the mask is kept even over each part: R (chips) a level per
+    part (part_chips overrides), more on convex vertices; B (dust) on what looks up (the most upward face round a
+    vertex above 0.8, so a top face and the upper half of its arris carry it and a vertical face does not); G (hand
+    polish) and extra dust only on small parts with their own vertices (screws, a lock boss, a handle), never as a
+    sphere on a big face, whose few vertices would smear it across the face. streak: callable(p, n) -> extra dust.
+    none: parts without wear (emitters)."""
+    def fn(part, p, n, conv, up):
         if part in none:
             return (0.0, 0.0, 0.0)
-        up = max(0.0, min(1.0, (n.z - 0.35) / 0.5))
+        u = max(0.0, min(1.0, (up - 0.8) / 0.2))
         h = RG.hash01(p * 37.0)
-        b = dust * up * (0.55 + 0.45 * h) * (0.75 + 0.25 * conv) + dust_floor
-        r = chips * conv * (1.0 if RG.hash01(p * 91.0, 1.3) > 0.55 else 0.25)
+        b = dust * u * (0.8 + 0.2 * h) + dust_floor
+        lvl = (part_chips or {}).get(part, chips)
+        r = lvl * (0.75 + 0.25 * conv)
         g = 0.0
-        for c, rad, amt in scuffs:
-            r = max(r, amt * RG.zone(p, c, rad, 0.6))
         for c, rad, amt in polish:
             g = max(g, amt * RG.zone(p, c, rad, 0.6))
         if streak is not None:
@@ -173,7 +176,7 @@ def greek(m, f, x0, x1, v, cap, ink=PD, z=0.0, seed=0.0, core=False):
         wl = (0.25 + 0.75 * RG.hash01((x * 97.0 + seed, v * 13.0, k))) * cap * 5.5
         xe = min(x1, x + wl)
         if xe - x > cap * 0.6:
-            m.box((x, v - cap * 0.375, z), (xe, v + cap * 0.375, z + 0.00008), ink, core=core)
+            m.box((x, v - cap * 0.28, z), (xe, v + cap * 0.28, z + 0.00008), ink, core=core)
         x = xe + cap * 0.9
         k += 1
     m.pop()

@@ -115,7 +115,7 @@ def exit_sign():
     h.model_frame()
     halo(h, W, H, margin=0.010, seed=1.7)
     h.pop()
-    r.wear = wear_profile(dust=0.8, chips=0.12, none=("Legend", "Legend_Figure", "LED_Charge", "Halo"))
+    r.wear = wear_profile(dust=1.0, chips=0.3, none=("Legend", "Legend_Figure", "LED_Charge", "Halo"))
     r.lods = True
     r.states = {"rest": dict(desc="Lit (always)", emit={"Legend": True, "Legend_Figure": True, "LED_Charge": True}),
                 "unlit": dict(desc="Review only: the legend unlit, to show the panel", emit={"Legend": False,
@@ -155,7 +155,7 @@ def downlight(dia, name, tag, role, placements, builder, state):
     q.model_frame()
     S.lathe(q, [(0.0, -0.0352), (R0 - 0.014, -0.0352), (R0 - 0.014, -0.034), (0.0, -0.034)], E_WARM, segs=48)
     q.pop()
-    r.wear = wear_profile(dust=0.3, chips=0.05, none=("Diffuser",))
+    r.wear = wear_profile(dust=0.6, chips=0.2, none=("Diffuser",))
     r.states = {"lit": dict(desc="On", emit={"Diffuser": True}), "off": dict(desc="Off", emit={"Diffuser": False})}
     r.placements = placements
     r.checks = {"size": (dia, Dp)}
@@ -228,7 +228,7 @@ def batten():
     # the frame's z is model -y: the section (x, z) extrudes from +DL / 2 to -DL / 2
     S.plate(q, sec2, 0.0, DL, E_COOL, at=S.frame((0.0, DL / 2, 0.0), (1, 0, 0), (0, 0, 1)))
     q.pop()
-    r.wear = wear_profile(dust=0.8, chips=0.1, none=("Diffuser",))
+    r.wear = wear_profile(dust=1.0, chips=0.3, none=("Diffuser",))
     r.lods = True
     r.states = {"lit": dict(desc="On", emit={"Diffuser": True}), "off": dict(desc="Off", emit={"Diffuser": False})}
     battens = [("Consultation", 1.75, 8.25), ("Corridor South", 4.4, 8.8), ("Corridor North", 4.4, 12.2),
@@ -275,7 +275,7 @@ def led_profile_window():
     q.model_frame()
     q.box((-L / 2 + 0.004, -PWd / 2 + 0.0015, -PH), (L / 2 - 0.004, PWd / 2 - 0.0015, -0.0012), E_DISP)
     q.pop()
-    r.wear = wear_profile(dust=0.2, chips=0.05, none=("Diffuser",))
+    r.wear = wear_profile(dust=0.8, chips=0.2, none=("Diffuser",))
     r.lods = True
     r.states = {"lit": dict(desc="On", emit={"Diffuser": True}), "off": dict(desc="Off", emit={"Diffuser": False})}
     r.placements = [dict(instance="Display Strip West", unity_position=(1.675, 1.95, 0.27), unity_yaw=0.0,

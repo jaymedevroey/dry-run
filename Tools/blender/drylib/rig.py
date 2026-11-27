@@ -55,7 +55,7 @@ class Rig:
         self.root = None
         self.notes = []
         self.states = {}                     # state name -> dict(description, pose callable(rig), emit {part: on})
-        self.wear = None                     # callable(part_short, p_model, n_model, convex) -> (r, g, b[, a])
+        self.wear = None                     # callable(part_short, p_model, n_model, convex, up) -> (r, g, b[, a])
         self.lods = False
         self.export_mode = None
         self.placements = []                 # dict(instance, unity_position, unity_yaw, replaces, note)
@@ -149,7 +149,12 @@ def apply_wear(rig, p):
     r3 = rm.to_3x3()
     vals = []
     for v in bm.verts:
-        vals.append(rig.wear(p.short, rm @ v.co, (r3 @ v.normal).normalized(), conv[v.index]))
+        # the area-weighted facing of the faces round the vertex (model frame): a top face's corners see about 1, a side
+        # face's corners about 0 even where a small chamfer or cap looks up, so dust stays on what looks up
+        fs = list(v.link_faces)
+        area = sum(f.calc_area() for f in fs) or 1.0
+        up = sum((r3 @ f.normal).normalized().z * f.calc_area() for f in fs) / area
+        vals.append(rig.wear(p.short, rm @ v.co, (r3 @ v.normal).normalized(), conv[v.index], up))
     bm.free()
     for d, v in zip(attr.data, vals):
         a = 1.0 - (v[3] if len(v) > 3 else 0.0)

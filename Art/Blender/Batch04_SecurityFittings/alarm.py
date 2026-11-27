@@ -18,7 +18,7 @@ import math
 
 from mathutils import Matrix, Vector
 
-from common import (label_block, AB, AC, E_ORANGE, E_RED, GL, GV, MM, PAPER, PD, PEG, PG, PW, PWA, RG, S, SB, SS, halo, label,
+from common import (face_frame, label_block, AB, AC, E_ORANGE, E_RED, GL, GV, MM, PAPER, PD, PEG, PG, PW, PWA, RG, S, SB, SS, halo, label,
                     prism_x, prism_y, prism_z, screw, smooth_path, tube_path, wear_profile)
 
 Rig = RG.Rig
@@ -143,10 +143,8 @@ def alarm_panel():
     led.cyl((0.10, 0.1238, 0.15), (0.10, 0.1245, 0.15), 0.0017, E_RED, segs=12)
     led.pop()
     r.empty("Focus", (0.0, 0.121, 0.0), parent=lid, note="Front face centre: intel focus point")
-    r.wear = wear_profile(dust=0.65, chips=0.22, none=("LED_Power",),
-                          scuffs=[(Vector((-0.15, 0.121, -0.19)), 0.03, 0.75), (Vector((0.16, 0.12, -0.2)), 0.02, 0.5)],
-                          polish=[(Vector((-0.142, 0.122, 0.17)), 0.012, 0.85), (Vector((-0.142, 0.122, -0.17)), 0.012, 0.85),
-                                  (Vector((-0.15, 0.12, 0.0)), 0.03, 0.4)])
+    r.wear = wear_profile(dust=0.9, chips=0.3, part_chips={"Lid": 0.45}, none=("LED_Power",),
+                          polish=[(Vector((-0.142, 0.122, 0.17)), 0.010, 0.9), (Vector((-0.142, 0.122, -0.17)), 0.010, 0.9)])
     r.lods = True
     r.states = {
         "rest": dict(desc="Lid closed, power on: LED lit (the level at night and by day)", emit={"LED_Power": True}),
@@ -177,10 +175,17 @@ def glass_break():
     prism_y(p, S.rounded_rect(W - 0.002, H - 0.002, 0.0055, seg=4), 0.007, D - 0.004, PWA)
     prism_y(p, S.rounded_rect(W - 0.004, H - 0.004, 0.0045, seg=4), D - 0.004, D, PWA, chamfer=0.0018, seg=2)
     p.box((-W / 2 + 0.002, 0.0068, -H / 2 + 0.002), (W / 2 - 0.002, 0.0072, H / 2 - 0.002), PD, core=False)  # parting line
-    for i in range(3):
-        for k in range(3):
-            x, z = -0.008 + i * 0.008, 0.008 + k * 0.008
-            p.cyl((x, D - 0.0002, z), (x, D + 0.0003, z), 0.0014, PD, segs=8, core=False)
+    # microphone grille: a round recessed boss with radial slots, as acoustic detectors have
+    S.lathe(p, [(0.0, 0.0), (0.009, 0.0), (0.009, 0.0006), (0.0, 0.0006)], PD, segs=24,
+            at=face_frame((0.0, D - 0.0002, 0.004), (0, 1, 0)), core=False)
+    for k in range(8):
+        a_ = math.radians(22.5 * k)
+        c, s_ = math.cos(a_), math.sin(a_)
+        f = face_frame((0.0, D + 0.0004, 0.004), (0, 1, 0)) @ Matrix.Rotation(a_, 4, "Z")
+        p.push(f)
+        p.box((0.0025, -0.0006, 0.0), (0.0075, 0.0006, 0.0003), PWA, core=False)
+        p.pop()
+    label_block(p, (0.0, D, -0.016), (0, 1, 0), 0.032, lines=["GLASS BREAK"], line_cap=0.0022, slot=PWA, t=0.0002)
     screw(p, (0.0, D, -0.026), (0, 1, 0), r=0.0026, h=0.0008, slot=PW, recess=PD, segs=8)
     tube_path(p, smooth_path([(0.0, 0.004, -H / 2 + 0.001), (0.0, 0.004, -H / 2 - 0.02), (0.0, 0.003, -H / 2 - 0.15)]),
               0.0025, PWA, segs=8)
@@ -188,14 +193,14 @@ def glass_break():
         p.box((-0.004, 0.0, z - 0.003), (0.004, 0.0062, z + 0.003), PWA, bevel=0.0006, core=False)
         p.cyl((0.0, 0.0062, z), (0.0, 0.0072, z), 0.0011, SS, segs=6, core=False)
     p.pop()
-    led = r.part("LED_Alarm", parent=base, loc=(0.0, D, 0.026),
+    led = r.part("LED_Alarm", parent=base, loc=(0.014, D, 0.026),
                  emitter=dict(slot=E_RED, state="dark in normal; lit (latched alarm memory) once the zone tripped: the "
                                                  "pane smashed (Sensor.IsOpen for GlassBreak)", practical="new: Tripped"),
                  note="Alarm LED, 3 mm")
     led.model_frame()
-    led.cyl((0.0, D - 0.0002, 0.026), (0.0, D + 0.0008, 0.026), 0.0017, E_RED, segs=10)
+    led.cyl((0.014, D - 0.0002, 0.026), (0.014, D + 0.0008, 0.026), 0.0017, E_RED, segs=10)
     led.pop()
-    r.wear = wear_profile(dust=0.6, chips=0.05, none=("LED_Alarm",))
+    r.wear = wear_profile(dust=0.9, chips=0.06, none=("LED_Alarm",))
     r.states = {"rest": dict(desc="Normal: LED dark", emit={"LED_Alarm": False}),
                 "tripped": dict(desc="The pane was smashed: LED lit (alarm memory)", emit={"LED_Alarm": True})}
     r.placements = [dict(instance="Glass Break West", unity_position=(0.96, 1.76, 0.85), unity_yaw=180.0,
@@ -231,19 +236,15 @@ def pir():
     q = body
     q.model_frame()
     y0 = yf + 0.002
-    prism_y(q, S.rounded_rect(W, H, 0.008, seg=4), y0, y0 + 0.020, PWA, chamfer=0.0005)
-    # front: a curved cover, deepest at the lens; built as stacked rounded slices
-    for i, (dy, shrink) in enumerate(((0.012, 0.000), (0.010, 0.002), (0.0055, 0.006))):
-        ya = y0 + 0.020 + (0.0 if i == 0 else (0.012 if i == 1 else 0.022))
-        prism_y(q, S.rounded_rect(W - shrink * 2, H - shrink * 2, max(0.002, 0.008 - shrink), seg=4), ya, ya + dy, PWA,
-                chamfer=0.0012 if i == 2 else 0.0)
+    prism_y(q, S.rounded_rect(W, H, 0.008, seg=4), y0, y0 + 0.036, PWA, chamfer=0.0006)
+    prism_y(q, S.rounded_rect(W - 0.0008, H - 0.0008, 0.0076, seg=4), y0 + 0.036, y0 + 0.0475, PWA, chamfer=0.006, seg=3)
     # Fresnel lens window: upper part of the front, vertical ribs
     lz0, lz1 = 0.004, 0.044
     yl = y0 + 0.0475
-    q.box((-0.022, yl - 0.004, lz0), (0.022, yl + 0.0003, lz1), PW, bevel=0.0012, seg=2)
-    for i in range(9):
-        x = -0.02 + i * 0.005
-        q.box((x - 0.0008, yl + 0.0003, lz0 + 0.002), (x + 0.0008, yl + 0.0007, lz1 - 0.002), PW, core=False)
+    q.box((-0.022, yl - 0.004, lz0), (0.022, yl + 0.0015, lz1), PW, bevel=0.0025, seg=3)
+    for i in range(4):
+        x = -0.0165 + i * 0.011
+        q.box((x - 0.0002, yl + 0.0015, lz0 + 0.003), (x + 0.0002, yl + 0.0017, lz1 - 0.003), PWA, core=False)
     screw(q, (0.0, y0 + 0.0475, -0.044), (0, 1, 0), r=0.0024, h=0.0007, slot=PWA, recess=PD, segs=8)
     q.pop()
     led = r.part("LED_WalkTest", parent=body, loc=(0.0, y0 + 0.0475 - (yf + 0.002), -0.006),
@@ -260,7 +261,7 @@ def pir():
     tube_path(c, smooth_path([(0.0, 0.012, -H / 2 + 0.006), (0.0, 0.006, -H / 2 - 0.01), (0.0, 0.0035, -H / 2 - 0.25)]),
               0.0025, PWA, segs=8, caps=(True, True))
     c.pop()
-    r.wear = wear_profile(dust=0.75, chips=0.05, none=("LED_WalkTest",))
+    r.wear = wear_profile(dust=1.0, chips=0.06, none=("LED_WalkTest",))
     r.states = {"rest": dict(desc="Installed, not set (perimeter mode): LED dark", emit={"LED_WalkTest": False}),
                 "walk_test": dict(desc="Walk-test LED lit (design option by day)", emit={"LED_WalkTest": True})}
     r.placements = [
@@ -292,10 +293,8 @@ def bell_box():
     p = base
     p.model_frame()
     prism_y(p, S.rounded_rect(W, H, 0.012, seg=4), 0.0, 0.010, PWA, chamfer=0.0008)
-    # cover: tapered front in three slices
-    for ya, yb, inset, ch in ((0.010, 0.032, 0.002, 0.0), (0.032, 0.048, 0.006, 0.0), (0.048, D, 0.012, 0.003)):
-        prism_y(p, S.rounded_rect(W - inset * 2, H - inset * 2, max(0.004, 0.012 - inset * 0.5), seg=4), ya, yb, PWA,
-                chamfer=ch, seg=2)
+    # cover: one moulding with a deep rounded edge
+    prism_y(p, S.rounded_rect(W - 0.002, H - 0.002, 0.011, seg=4), 0.010, D, PWA, chamfer=0.009, seg=3)
     # raised front panel with the printed ALARM legend
     pw, ph = W - 0.05, 0.12
     p.box((-pw / 2, D, -0.005), (pw / 2, D + 0.002, ph - 0.005), PWA, bevel=0.0012, seg=2)
@@ -305,7 +304,7 @@ def bell_box():
     # sound louvres: horizontal slots under the panel
     for i in range(6):
         z = -0.035 - i * 0.012
-        p.box((-0.06, D - 0.0004, z - 0.0025), (0.06, D + 0.0012, z + 0.0025), PWA, bevel=0.0006, core=False)
+        p.box((-0.06, D - 0.0004, z - 0.0025), (0.06, D + 0.0012, z + 0.0025), PWA, core=False)
         p.box((-0.058, D + 0.0012, z - 0.0024), (0.058, D + 0.0015, z - 0.0010), PD, core=False)
     # lens bezel across the foot
     p.box((-0.075, D - 0.001, -H / 2 + 0.012), (0.075, D + 0.0015, -H / 2 + 0.050), PWA, bevel=0.0012, seg=2)
@@ -318,7 +317,7 @@ def bell_box():
                   note="Strobe lens, amber, across the foot")
     q = lens
     q.model_frame()
-    prism_y(q, S.rounded_rect(0.136, 0.030, 0.006, seg=3), D - 0.004, D + 0.0035, E_ORANGE, chamfer=0.002, seg=2,
+    prism_y(q, S.rounded_rect(0.136, 0.030, 0.006, seg=3), D - 0.004, D + 0.0055, E_ORANGE, chamfer=0.0035, seg=2,
             cz=-H / 2 + 0.031)
     q.pop()
     r.empty("Strobe_Point", (0.0, D + 0.01, -H / 2 + 0.031), parent=lens, note="Where the strobe light sits")
@@ -332,7 +331,7 @@ def bell_box():
         s = RG.hash01(Vector((round(pp.x / 0.008) * 0.008, 0, 0)) * 13.0)
         return 0.55 * max(0.0, s - 0.4) * min(1.0, (-0.035 - z) / 0.04)
 
-    r.wear = wear_profile(dust=0.85, chips=0.1, streak=streak, none=("Lens_Strobe",), dust_floor=0.06)
+    r.wear = wear_profile(dust=1.0, chips=0.08, streak=streak, none=("Lens_Strobe",), dust_floor=0.08)
     r.lods = True
     r.states = {"rest": dict(desc="Quiet: lens dark", emit={"Lens_Strobe": False}),
                 "sounding": dict(desc="Loud alarm: strobe lit (the 2 Hz flash's on phase)", emit={"Lens_Strobe": True})}
@@ -372,7 +371,7 @@ def contact_window():
     q.model_frame()
     q.box((0.0015, 0.028, -0.020), (0.0135, 0.040, 0.020), PWA, bevel=0.0018, seg=2)
     q.pop()
-    r.wear = wear_profile(dust=0.8, chips=0.05)
+    r.wear = wear_profile(dust=1.0, chips=0.06)
     r.states = {"rest": dict(desc="Casement shut: magnet 15 mm from the switch", emit={})}
     r.placements = [dict(instance="Basement Window Contact", unity_position=(8.85, -0.70, 13.9665), unity_yaw=-90.0,
                          builder="Level/Security/Alarm/Basement Window Contact",
@@ -412,7 +411,7 @@ def contact_hatch():
     q.model_frame()
     q.box((-0.030, 0.002, 0.021), (0.030, 0.016, 0.035), AC, bevel=0.0015, seg=2)
     q.pop()
-    r.wear = wear_profile(dust=0.5, chips=0.3)
+    r.wear = wear_profile(dust=0.9, chips=0.45)
     r.states = {"rest": dict(desc="Lid shut: magnet 8 mm over the switch", emit={})}
     r.placements = [dict(instance="Roof Hatch Contact", unity_position=(1.25, 3.165, 13.05), unity_yaw=-90.0,
                          builder="Level/Security/Alarm/Roof Hatch Contact",

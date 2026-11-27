@@ -591,7 +591,7 @@ SECURITY_CLASSES = {
     "Paint_Wall_Old":       dict(albedo="#BDB5A4", metallic=0.0, smooth=0.25, kind="plain",
                                  unity="M_Paint_Wall_Old (new: the older, yellower wall paint left round a fitting when the wall was repainted without taking it down; a 1 mm halo part, no wear)"),
     "Paper_Label":          dict(albedo="#E6E2D2", metallic=0.0, smooth=0.15, kind="plain",
-                                 unity="M_Paper (existing LevelKit key Paper, aged: circuit chart, breaker labels, installer label)"),
+                                 unity="M_Paper (existing LevelKit key Paper, aged: circuit chart, breaker labels, installer label; not a wear material)"),
     "Sign_Yellow":          dict(albedo="#E8A90E", metallic=0.0, smooth=0.50, kind="plain",
                                  unity="M_Sign_Yellow (new variant: Plastic tint, ISO 7010 warning yellow, the electrical hazard triangle; sibling of Sign_Blue)"),
     "Emit_Warm":            dict(albedo="#E6E3DA", metallic=0.0, smooth=0.50, kind="plain",
@@ -614,7 +614,16 @@ EMIT_ON = {"Emit_Warm": ("#FFF1DC", 4.0), "Emit_Cool": ("#F4F7FF", 3.0), "Emit_D
            "Emit_ExitGreen": ("#3DDC84", 4.0), "Emit_ExitWhite": ("#F4FFF8", 4.0), "Emit_Red": ("#FF3B2F", 6.0),
            "Emit_Orange": ("#FF6A00", 6.0)}
 SECURITY_WEAR = {"Paint_Enclosure_Grey": "paint", "Plastic_White_Aged": "plastic", "Paint_White_Fitting": "paint",
-                 "Sign_Yellow": "plastic", "Paper_Label": "card"}
+                 "Sign_Yellow": "plastic"}
+
+
+def set_emit_scale(mats, k):
+    """Review renders only: the lit copies at k x their EMIT_ON strength. EMIT_ON is the Unity HDR value (ART_BIBLE 4);
+    under the review exposures (+1.42 day, +3.42 night) it would clip to white, so the renders scale it down."""
+    for name, (hexc, strength) in EMIT_ON.items():
+        m = mats.get(name + "__on")
+        if m is not None:
+            m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = strength * k
 
 
 def build_security_details(mats):

@@ -98,8 +98,8 @@ def fuse_box():
                 x -= w
                 continue
             slot = PW if kind != "spd" else PWA
-            p.box((xa, rail_y1, z - 0.044), (xb, 0.087, z + 0.044), slot)
-            p.box((xa, 0.087, z - 0.0225), (xb, dev_front, z + 0.0225), slot, bevel=0.0008)
+            # the device body (90 mm, behind the shroud) is not modelled: only its nose shows through the window
+            p.box((xa, 0.080, z - 0.0225), (xb, dev_front, z + 0.0225), slot, bevel=0.0008)
             if kind == "main":
                 main_xz = (cx, z)
             else:
@@ -219,11 +219,8 @@ def fuse_box():
     d.pop()
     r.empty("Focus", (0.0, D, 0.0), parent=door, note="Door centre: intel focus and the interaction point")
     r.empty("Switch_Point", (mx, dev_front + 0.02, mz), parent=body, note="Where a hand works the main switch")
-    r.wear = wear_profile(dust=0.7, chips=0.28,
-                          scuffs=[(Vector((0.29, D, -0.39)), 0.04, 0.8), (Vector((-0.29, D, -0.39)), 0.03, 0.6),
-                                  (Vector((0.255, D, 0.0)), 0.025, 0.5)],
-                          polish=[(Vector((0.255, D + 0.004, 0.0)), 0.02, 0.9), (Vector((0.29, D, 0.0)), 0.06, 0.5),
-                                  (Vector((mx, dev_front + 0.02, mz)), 0.03, 0.8)])
+    r.wear = wear_profile(dust=0.95, chips=0.35, part_chips={"Door": 0.5, "Main_Switch": 0.1},
+                          polish=[(Vector((0.255, D + 0.004, 0.0)), 0.016, 0.9), (Vector((mx, dev_front + 0.02, mz)), 0.03, 0.8)])
     r.lods = True
     r.states = {
         "rest": dict(desc="Door shut, main switch I (power on)", emit={}),
@@ -323,10 +320,11 @@ def camera():
     r.empty("Lens_Point", (0.0, yf, zc + 0.004), parent=head,
             note="Window centre: where the beam and Sight should start (now the head pivot, 0.10 m behind and 0.08 m "
                  "above it)")
-    r.wear = wear_profile(dust=0.7, chips=0.15, none=("LED_Status",),
-                          scuffs=[(Vector((0.0, yf, zb)), 0.02, 0.4)])
+    r.wear = wear_profile(dust=1.0, chips=0.3, none=("LED_Status",))
     r.lods = True
     r.states = {"rest": dict(desc="Head at its base yaw, pitch 0 (as authored), LED lit", emit={"LED_Status": True}),
+                "installed": dict(desc="As in the showroom: pitch 22 degrees, LED lit", pose={"Head": (0.0, 22.0)},
+                                  emit={"LED_Status": True}),
                 "power_cut": dict(desc="Power cut: LED dark, the head stops where it was", emit={"LED_Status": False})}
     r.placements = [
         dict(instance="Camera Showroom", unity_position=(9.5, 2.7, 6.5), unity_yaw=0.0, pitch=22.0, base_yaw=225.0,

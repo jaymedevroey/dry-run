@@ -37,6 +37,7 @@ from drylib import review as RV        # noqa: E402
 
 BATCH = "Batch04_SecurityFittings"
 EXPOSURE = {"day": 1.42, "night": 3.42}  # the pipeline's fixed exposure (batch 01 round 2)
+EMIT_REVIEW = {"studio": 0.15, "day": 0.15, "night": 0.05}   # review emission scale (materials.set_emit_scale)
 BAND = {("public", "day"): (0.16, 0.24), ("public", "night"): (0.04, 0.08), ("staff", "day"): (0.12, 0.20),
         ("staff", "night"): (0.02, 0.05), ("dark", "day"): (0.02, 0.05), ("dark", "night"): (0.02, 0.05),
         ("street", "day"): (0.20, 0.28), ("street", "night"): (0.05, 0.09)}
@@ -285,6 +286,8 @@ def placement_matrix(pl):
 
 
 def studio_rotation(rig):
+    if rig.tag == "Batten":      # long axis (model y) along x, front (-z) to the camera (+y)
+        return Matrix(((0, 1, 0, 0), (0, 0, -1, 0), (-1, 0, 0, 0), (0, 0, 0, 1)))
     if rig.front.z < -0.5:
         return Matrix.Rotation(math.radians(90), 4, "X")
     return Matrix.Identity(4)
@@ -298,7 +301,7 @@ DETAIL = {
                    ("detail_inside", (-0.04, 0.05, -0.02), (-0.75, 1.0, 0.35), 0.62)],
     "FuseBox": [("detail", (0.12, 0.10, 0.215), (-0.25, 1.0, 0.2), 0.55),
                 ("detail_door", (0.20, 0.15, 0.10), (0.2, 1.0, 0.1), 0.7)],
-    "Camera": [("detail", (0.0, 0.10, -0.08), (0.45, 1.0, -0.25), 0.55), ("detail_mount", (0.0, 0.0, 0.07), (0.6, 1.0, 0.1), 0.5)],
+    "Camera": [("detail", (0.0, 0.10, -0.08), (0.45, 1.0, 0.15), 0.55), ("detail_mount", (0.0, 0.0, 0.07), (0.6, 1.0, 0.1), 0.5)],
     "GlassBreak": [("detail", (0.0, 0.025, 0.0), (0.3, 1.0, 0.25), 0.28)],
     "PIR": [("detail", (0.0, 0.07, 0.0), (0.35, 1.0, 0.2), 0.40)],
     "BellBox": [("detail", (0.0, 0.055, -0.08), (0.3, 1.0, -0.2), 0.55)],
@@ -372,8 +375,8 @@ def scale_bar(coll, materials, length, at, height=0.006):
     from drylib.export import finish
     finish(m, coll, materials)
     txt = f"{int(round(length * 1000))} mm"
-    lab = RV._label(coll, "REVIEW_ScaleBar_Label", txt, (at[0] + length / 2, at[1] + 0.001, at[2] - 0.004),
-                    max(0.006, length * 0.07), materials["SET_Label"])
+    lab = RV._label(coll, "REVIEW_ScaleBar_Label", txt, (at[0] + length / 2, at[1] + 0.001, at[2] - 0.003),
+                    max(0.008, length * 0.12), materials["SET_Label"])
     lab.rotation_euler = (math.radians(90), 0, math.radians(180))
     return [m.obj, lab]
 
@@ -399,12 +402,12 @@ def studio_views(scene, rig, rigs, materials, out, log, cove, lights, clay, wire
     coll = bpy.data.collections.get("Review") or bpy.data.collections.new("Review")
     if coll.name not in scene.collection.children:
         scene.collection.children.link(coll)
-    bar = scale_bar(coll, materials, bar_len, (mn.x, mx.y + 0.02, lift * 0.35))
+    bar = scale_bar(coll, materials, bar_len, (mn.x, mx.y + 0.02, lift * 0.35), height=max(0.004, size.x * 0.015))
     scale = max(size.z + lift, size.x / aspect) * 1.25
     cam = R.camera(scene, "Cam", (centre.x, mx.y + 10.0, centre.z), (centre.x, 0.0, centre.z), ortho=scale)
     cam.data.clip_start = 0.01
     RV._place_studio(cove, lights, centre, Vector((0, 1, 0)), max(size.length / 2, 0.08))
-    cove.location.z = 0.0
+    cove.location.z = min(0.0, centre.z - scale)
     path = os.path.join(out, f"{rig.name}_elevation.png")
     views["elevation"] = {"file": os.path.basename(path), "scale_bar_m": bar_len, "ortho_scale_m": round(scale, 3),
                           "stats": R.render(scene, path, log)}
@@ -463,6 +466,8 @@ def studio_views(scene, rig, rigs, materials, out, log, cove, lights, clay, wire
         p = mw @ Vector(pt)
         dv = (mw.to_3x3() @ Vector(dvec)).normalized()
         loc = p + dv * dist
+        if loc.z < 0.03:                      # never under the studio floor
+            loc.z = 0.03
         cam = R.camera(scene, "Cam", loc, p, fov=DETAIL_FOV)
         cam.data.clip_start = 0.005
         hd = Vector((dv.x, dv.y, 0))
@@ -500,8 +505,6 @@ def contact_sheet(scene, rigs, metrics, materials, out, log, cove, lights):
             rot = studio_rotation(r_)
             if r_.tag in ("LEDWindow", "LEDIsland"):
                 rot = Matrix.Rotation(math.radians(90), 4, "X")
-            if r_.tag == "Batten":      # long axis (model y) along x, front (-z) to the camera (+y)
-                rot = Matrix(((0, 1, 0, 0), (0, 0, -1, 0), (-1, 0, 0, 0), (0, 0, 0, 1)))
             objs, root = instance(r_, coll, "CS_" + name, rot)
             emitters = [(objs[p.short], p) for p in r_.parts]
             set_emit(emitters, materials, True)
@@ -510,12 +513,12 @@ def contact_sheet(scene, rigs, metrics, materials, out, log, cove, lights):
             bpy.context.view_layer.update()
             ms = [o for o in objs.values() if not o.hide_render]
             mn, mx = RG.bounds(ms)
-            root.matrix_world = Matrix.Translation((x - mn.x, -(mn.y + mx.y) / 2, z - mn.z)) @ rot
+            root.matrix_world = Matrix.Translation((-x - mx.x, -(mn.y + mx.y) / 2, z - mn.z)) @ rot
             bpy.context.view_layer.update()
             mn, mx = RG.bounds(ms)
             items.append((name, mn, mx))
             made += ms
-            x += (mx.x - mn.x) + gap
+            x += max((mx.x - mn.x) + gap, 0.40)
             row_h = max(row_h, mx.z - mn.z)
         for name, mn, mx in items:
             s = metrics[name]["size_unity"]
@@ -628,7 +631,7 @@ def cut_hatch(building, coll, materials):
     """The roof hatch opening through the staff room ceiling slab (JewellerBuilder: lid 1 x 1 at x 0.25..1.25,
     z 12.55..13.55), its lid shut on the roof and the hatch ladder, for the review set only."""
     cut = geo.Model("SET_HatchCut", kind="architecture")
-    cut.box(L1.B(0.25, 2.95, 12.55), L1.B(1.25, 3.25, 13.55), "SET_Dark")
+    cut.box(L1.B(0.25, 2.95, 12.55), L1.B(1.25, 3.25, 13.55), "SET_PlasterBack")   # the cut faces: a plastered shaft
     from drylib.export import finish
     finish(cut, coll, materials)
     mod = building.modifiers.new("Hatch", "BOOLEAN")
@@ -639,7 +642,7 @@ def cut_hatch(building, coll, materials):
         bpy.ops.object.modifier_apply(modifier=mod.name)
     bpy.data.objects.remove(cut.obj, do_unlink=True)
     m = geo.Model("SET_Hatch", kind="architecture")
-    m.box(L1.B(0.23, 3.2, 12.53), L1.B(1.27, 3.26, 13.57), "Galvanised")
+    m.box(L1.B(0.23, 3.2, 12.53), L1.B(1.27, 3.26, 13.57), "SET_Prop")
     m.box(L1.B(0.10, 0.0, 12.80), L1.B(0.16, 2.99, 13.30), "SET_Prop")
     for i in range(9):
         y = 0.3 + i * 0.3
@@ -770,17 +773,23 @@ VIEWS = [
     ("set_shopfront_alarm", "street", (6.2, 1.65, -3.4), (7.4, 2.0, 0.0), ("night",), ("alarm",), False),
     ("set_bellbox_scout", "street", (7.7, 1.65, -2.4), (8.5, 2.7, -0.1), ("day", "night"), (), False),
     ("set_window_glassbreak", "street", (1.7, 1.65, -1.3), (0.96, 1.62, 0.85), ("day",), (), False),
-    ("set_window_glassbreak_tripped", "street", (1.7, 1.65, -1.3), (0.96, 1.62, 0.85), ("night",), ("tripped", "alarm"), False),
-    ("set_showroom_camera", "public", (5.2, 1.65, 1.3), (9.0, 2.35, 6.2), ("day", "night"), (), False),
+    ("set_window_glassbreak_tripped", "street", (1.25, 1.65, -0.75), (0.96, 1.7, 0.85), ("night",), ("tripped", "alarm"), False),
+    ("set_showroom_camera", "public", (7.4, 1.65, 4.3), (9.45, 2.55, 6.45), ("day", "night"), (), False),
     ("set_showroom_ceiling", "public", (1.6, 1.65, 1.2), (5.5, 2.75, 4.2), ("day", "night"), (), False),
-    ("set_showroom_powercut", "public", (1.6, 1.65, 1.2), (5.5, 2.75, 4.2), ("night",), ("powercut",), False),
+    ("set_security_downlight", "public", (3.3, 1.65, 1.9), (5.0, 2.85, 3.4), ("day", "night"), (), False),
+    ("set_showroom_powercut", "public", (3.3, 1.65, 1.9), (5.0, 2.85, 3.4), ("night",), ("powercut",), False),
+    ("set_window_profile", "street", (2.6, 1.65, -1.5), (2.0, 1.75, 0.3), ("day", "night"), (), False),
+    ("set_island_strip", "public", (5.0, 1.65, 1.75), (5.0, 1.22, 2.85), ("day", "night"), (), False),
     ("set_front_door_inside", "public", (5.4, 1.65, 2.6), (5.0, 2.2, 0.1), ("day", "night"), (), False),
     ("set_corridor_north", "staff", (4.45, 1.65, 8.0), (4.6, 2.05, 13.9), ("day", "night"), (), False),
     ("set_corridor_pir", "staff", (4.1, 1.65, 11.6), (5.1, 2.15, 7.1), ("day", "night"), (), False),
     ("set_utility_panel", "dark", (7.5, -0.95, 10.1), (9.9, -1.25, 11.8), ("day", "night"), (), False),
-    ("set_utility_powercut_torch", "dark", (8.3, -0.95, 10.6), (9.9, -1.15, 11.55), ("night",), ("powercut", "open"), True),
+    ("set_utility_torch", "dark", (8.75, -0.95, 11.75), (9.9, -1.15, 11.4), ("night",), ("open",), True),
+    ("set_utility_powercut_torch", "dark", (8.75, -0.95, 11.75), (9.9, -1.15, 11.4), ("night",), ("powercut", "open"), True),
     ("set_staffroom_hatch", "staff", (1.9, 1.65, 12.35), (1.15, 3.05, 13.05), ("day", "night"), (), False),
     ("set_basement_window", "dark", (7.8, -0.95, 12.6), (8.8, -0.85, 13.95), ("day", "night"), (), False),
+    ("set_basement_window_torch", "dark", (8.2, -0.95, 13.0), (8.84, -0.75, 13.96), ("night",), (), True),
+    ("set_staffroom_hatch_torch", "staff", (1.6, 1.65, 12.6), (1.22, 3.15, 13.05), ("night",), (), True),
     ("set_strongroom_camera", "dark", (7.3, 1.65, 11.9), (9.4, 2.45, 13.4), ("day", "night"), (), False),
     ("set_stockroom_pir", "dark", (7.3, 1.65, 9.8), (9.85, 2.25, 11.35), ("day",), (), False),
 ]
@@ -794,10 +803,11 @@ def render_set(scene, rigs, materials, out, log, only=None):
         if only and name not in only:
             continue
         for ph in phases:
+            MAT.set_emit_scale(materials, EMIT_REVIEW[ph])
             set_state(S_, materials, ph, flags)
             if fuse:
                 r_, made, root, pl = fuse
-                st = "power_cut" if "powercut" in flags and "open" in flags else "rest"
+                st = ("power_cut" if "powercut" in flags else "open") if "open" in flags else "rest"
                 pose(r_, st, materials, made)
             torch(scene, S_["coll"], cam, target, use_torch)
             R.camera(scene, "Cam", geo.unity_to_blender(cam), geo.unity_to_blender(target), fov=R.PLAYER_FOV)
@@ -958,11 +968,15 @@ def main():
             f"{[(x['what'], x.get('deviation_pct')) for x in e['reference']]}, footprint {e['footprint'].get('match')}, "
             f"lods {[d['triangles'] for d in e['lods']]}, trip {trip['ok']}")
     extra = {"decisions": DECISIONS, "integration": INTEGRATION_COMMON, "materials_added": material_table(),
-             "exposure_fixed": EXPOSURE}
+             "exposure_fixed": EXPOSURE,
+             "review_emission_scale": {"value": EMIT_REVIEW, "note": "the renders show emitters at this fraction of the "
+                                       "Unity HDR strength (materials_added lit.strength); at full strength under the "
+                                       "fixed review exposure they clip to white"}}
     views = {}
     if not no_render:
         device = R.setup_cycles(scene, samples=96)
         log(f"cycles device {device}")
+        MAT.set_emit_scale(materials, EMIT_REVIEW["studio"])
         studio_coll, cove, lights = RV.studio(scene, materials)
         clay, wire = clay_material(), wire_material()
         if not sets_only:
