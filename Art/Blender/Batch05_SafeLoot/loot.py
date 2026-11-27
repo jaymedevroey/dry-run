@@ -219,98 +219,125 @@ def rect_mark(cx, cy, w, h, ang):
 
 def watch_head(p, at, hero=True, bezel_slot=GP, case_slot=SS, dial_slot=PW, hand_slot=GP):
     """A 40 mm automatic wristwatch head in the frame `at` (dial centre on the origin, face +z, 12 o'clock +y, crown at
-    3 o'clock +x): case, lugs, bezel, crystal, dial with its minute track, applied indices, date window, hands,
-    crown. Generic dial, no maker."""
-    segs = 48 if hero else 16
+    3 o'clock +x): case with its bezel, four lugs growing out of the case middle and curving down (20 mm between
+    them), crystal, dial with applied indices, hands, fluted crown. Generic dial, no maker. hero: 48 segments round,
+    minute track, date, seconds hand; box version: 32 segments, the same construction simplified."""
+    segs = 48 if hero else 32
     p.push(at)
-    # case: back, mid-case and the bezel seat
-    # (a ring round the dial: the dial sits on the case's seat at z 0.0012, under the crystal)
+    # case middle, bezel (its own slot) and the dial seat: one closed lathe
     if hero:
-        S.lathe(p, [(0.0, -0.0080), (0.0150, -0.0080), (0.0175, -0.0062), (0.0195, -0.0040), (0.0197, 0.0010),
-                    (0.0185, 0.0022), (0.0160, 0.0022), (0.0160, 0.0012), (0.0, 0.0012)], case_slot, segs=segs)
-    else:
-        S.lathe(p, [(0.0, -0.0080), (0.0170, -0.0080), (0.0197, -0.0040), (0.0197, 0.0022), (0.0160, 0.0022),
-                    (0.0160, 0.0012), (0.0, 0.0012)], case_slot, segs=segs)
-    # bezel: polished gold, sloped, inner edge round the crystal
-    K.lathe_ring(p, 0.0160, 0.0194, 0.0022, 0.0046, bezel_slot, segs=segs, c=0.0012)
-    # dial with the minute track (hero) and the date window
-    marks = []
-    if hero:
+        prof = [(0.0, -0.0060), (0.0168, -0.0060), (0.0190, -0.0042), (0.0197, -0.0010), (0.0197, 0.0022),
+                (0.0194, 0.0034), (0.0180, 0.0046), (0.0163, 0.0046), (0.0160, 0.0016), (0.0, 0.0016)]
+        slots = [case_slot] * 4 + [bezel_slot] * 4 + [case_slot]
+    else:                                       # box version: the seat is the dial itself
+        prof = [(0.0, -0.0050), (0.0185, -0.0050), (0.0197, -0.0020), (0.0197, 0.0024), (0.0172, 0.0046),
+                (0.0162, 0.0046), (0.0160, 0.0020), (0.0, 0.0020)]
+        slots = [case_slot] * 3 + [bezel_slot] * 3 + [dial_slot]
+    S.lathe(p, prof, case_slot, segs=segs, slots=slots)
+    if hero:                                    # dial with the minute track on the seat
+        marks = []
         for i in range(60):
             if i % 5 == 0:
                 continue
             a = math.pi / 2 - 2 * math.pi * i / 60
             marks.append(rect_mark(0.0148 * math.cos(a), 0.0148 * math.sin(a), 0.0016, 0.00028, a))
-    print_disc(p, 0.0158, 0.0016, marks, dial_slot, PD, n=segs)
+        print_disc(p, 0.0159, 0.0020, marks, dial_slot, PD, n=segs)
     # applied indices: batons, double at 12; the 3 o'clock gives way to the date window
     for i in range(12):
         a = math.pi / 2 - 2 * math.pi * i / 12
-        if i == 3 or (not hero and i % 3):
+        if (hero and i == 3) or (not hero and i % 3):
             continue
-        r_ = 0.0122
-        c = Vector((r_ * math.cos(a), r_ * math.sin(a), 0.0016))
+        c = Vector((0.0122 * math.cos(a), 0.0122 * math.sin(a), 0.0020))
         offs = [-0.0009, 0.0009] if i == 0 else [0.0]
         for o in offs:
             q = c + Vector((-math.sin(a), math.cos(a), 0)) * o
             p.push(Matrix.Translation(q) @ Matrix.Rotation(a, 4, "Z"))
             p.box((-0.0022, -0.00055, 0.0), (0.0022, 0.00055, 0.00045), hand_slot, bevel=0.00012 if hero else 0.0)
             p.pop()
-    # date window at 3: a gold frame round a white date wheel with a dark figure stroke
-    if hero:
-        K.box(p, (0.0094, -0.0016, 0.0016), (0.0130, 0.0016, 0.0019), hand_slot)
-        K.box(p, (0.0098, -0.0012, 0.0019), (0.0126, 0.0012, 0.00195), PW)
-        K.box(p, (0.0106, -0.0008, 0.00195), (0.0109, 0.0008, 0.0020), PD)
-        K.box(p, (0.0113, -0.0008, 0.00195), (0.0118, 0.0008, 0.0020), PD)
+    if hero:                                    # date window at 3
+        K.box(p, (0.0094, -0.0016, 0.0020), (0.0130, 0.0016, 0.0023), hand_slot)
+        K.box(p, (0.0098, -0.0012, 0.0023), (0.0126, 0.0012, 0.00235), PW)
+        K.box(p, (0.0106, -0.0008, 0.00235), (0.0109, 0.0008, 0.0024), PD)
+        K.box(p, (0.0113, -0.0008, 0.00235), (0.0118, 0.0008, 0.0024), PD)
     # hands (10:09), centre cap
-    hands = ((math.radians(90 - 304.5), 0.0085, 0.0013, hand_slot, 0.0021),
-             (math.radians(90 - 54), 0.0128, 0.0010, hand_slot, 0.0024),
-             (math.radians(90 - 200), 0.0140, 0.00030, case_slot, 0.0027))
+    hands = ((math.radians(90 - 304.5), 0.0085, 0.0013, hand_slot, 0.0025),
+             (math.radians(90 - 54), 0.0128, 0.0010, hand_slot, 0.0028),
+             (math.radians(90 - 200), 0.0140, 0.00030, case_slot, 0.0031))
     for ang, L_, w_, slot, z0 in (hands if hero else hands[:2]):
         p.push(Matrix.Rotation(ang, 4, "Z"))
         S.plate(p, [(-0.0020, -w_ * 0.5), (L_ * 0.85, -w_ * 0.5), (L_, 0.0), (L_ * 0.85, w_ * 0.5), (-0.0020, w_ * 0.5)],
                 z0, z0 + 0.00025, slot)
         p.pop()
     if hero:
-        S.lathe(p, [(0.0, 0.0021), (0.0011, 0.0021), (0.0011, 0.0030), (0.0, 0.0031)], hand_slot, segs=8)
-    # crystal: sapphire, flat with a bevelled edge, seated in the bezel
+        S.lathe(p, [(0.0, 0.0025), (0.0011, 0.0025), (0.0011, 0.0034), (0.0, 0.0035)], hand_slot, segs=8)
+    # crystal: sapphire, its top faintly domed (a flat top mirrors the room as a hard half-and-half split)
     if hero:
-        S.lathe(p, [(0.0, 0.0033), (0.0161, 0.0033), (0.0161, 0.0046), (0.0150, 0.0052), (0.0, 0.0053)], GL, segs=segs)
-    else:
-        S.lathe(p, [(0.0, 0.0033), (0.0161, 0.0033), (0.0161, 0.0050), (0.0, 0.0050)], GL, segs=segs)
-    # lugs at 12 and 6, 20 mm apart inside
+        S.lathe(p, [(0.0, 0.0037), (0.0162, 0.0037), (0.0162, 0.0046), (0.0120, 0.0051), (0.0, 0.0054)], GL, segs=segs)
+    # box version: no crystal mesh. A flat or low-poly crystal mirrors the lid and the lights as hard patches across
+    # the dark dials at 0.3 m (round 1 'split dial'); at the box's distance a glass shader adds nothing
+    # lugs: grow out of the case middle and curve down past the case back's level, 20 mm apart inside
+    nl = 6 if hero else 2
+    sec = S.rounded_rect(0.0026, 0.0034, 0.0006, seg=1) if hero else S.rect(0.0026, 0.0034)
     for sy in (-1, 1):
         for sx in (-1, 1):
-            x0 = sx * 0.0100
-            x1 = sx * 0.0135
-            K.box(p, (min(x0, x1), sy * 0.0130 if sy > 0 else -0.0245, -0.0058),
-                  (max(x0, x1), 0.0245 if sy > 0 else -0.0130, 0.0004), case_slot, bevel=0.0009 if hero else 0.0)
-    # crown at 3: fluted
-    fl = 12 if hero else 4
-    sec = [((0.0029 if k % 2 == 0 else 0.0026) * math.cos(math.pi * k / fl), (0.0029 if k % 2 == 0 else 0.0026) * math.sin(math.pi * k / fl))
-           for k in range(fl * 2)]
-    S.plate(p, sec, 0.0, 0.0034, case_slot, at=S.axis_frame((0.0196, 0.0, -0.0020), (0.04, 0.0, -0.0020)))
+            x = sx * (0.0100 + 0.0017)
+            path = []
+            for k in range(nl + 1):
+                f = k / nl
+                path.append((x, sy * (0.0150 + 0.0098 * f), -0.0008 - 0.0050 * f * f))
+            S.sweep(p, path, [sec] * len(path), case_slot, up=(1, 0, 0))
+    # crown at 3: fluted, 48 points round (hero) or 8
+    fl = 24 if hero else 4
+    sec = [((0.0029 if k % 2 == 0 else 0.0026) * math.cos(math.pi * k / fl),
+            (0.0029 if k % 2 == 0 else 0.0026) * math.sin(math.pi * k / fl)) for k in range(fl * 2)]
+    S.plate(p, sec, 0.0, 0.0030, case_slot, at=S.axis_frame((0.0194, 0.0, -0.0012), (0.04, 0.0, -0.0012)))
+    p.pop()
+
+
+LUG_TIP = (0.0248, -0.0058)       # head frame: (along 12-6, z) of the lug tips' centre line
+
+
+def end_links(p, at, outer=SS, centre=GP, hero=True):
+    """The bracelet's end links, fitted between the lugs at 12 and 6 (spring bars hidden in them)."""
+    p.push(at)
+    y0, z = LUG_TIP
+    rows_ = ((-0.0099, -0.0032, outer), (-0.0032, 0.0032, centre), (0.0032, 0.0099, outer)) if hero else \
+        ((-0.0099, 0.0099, outer),)
+    for sy in (-1, 1):
+        for x0, x1, sl in rows_:
+            ya, yb = sy * (y0 - 0.0055), sy * (y0 + 0.0002)
+            p.box((x0 + 0.00015, min(ya, yb), z - 0.0012), (x1 - 0.00015, max(ya, yb), z + 0.0016), sl,
+                  bevel=0.0003 if hero else 0.0)
     p.pop()
 
 
 def bracelet_on_oval(p, at, ay, az, t_from, t_to, links, hero=True, outer=SS, centre=GP):
-    """A three-piece-link bracelet on an oval in the y-z plane of `at` (semi-axes ay, az, centred on its origin; the
-    point at parameter t is (0, ay sin t, az cos t)), from t_from to t_to, the clasp at the bottom."""
+    """A three-row-link bracelet on an oval in the y-z plane of `at` (semi-axes ay, az, centred on its origin; the
+    point at parameter t is (0, ay sin t, az cos t)), from t_from to t_to: links 0.3 mm apart, a folding clasp at the
+    bottom of the loop."""
     p.push(at)
     span = t_to - t_from
     n = links
+    pt_at = lambda t_: Vector((0.0, ay * math.sin(t_), az * math.cos(t_)))
     for i in range(n):
         t0 = t_from + span * i / n
-        t1 = t_from + span * (i + 0.86) / n
+        t1 = t_from + span * (i + 1) / n
         tm = (t0 + t1) / 2
-        pt = Vector((0.0, ay * math.sin(tm), az * math.cos(tm)))
+        pt = pt_at(tm)
         tan = Vector((0.0, ay * math.cos(tm), -az * math.sin(tm))).normalized()
-        L_ = (Vector((0.0, ay * math.sin(t1), az * math.cos(t1))) - Vector((0.0, ay * math.sin(t0), az * math.cos(t0)))).length
+        L_ = (pt_at(t1) - pt_at(t0)).length - 0.0003
         fr = S.frame(pt, (1, 0, 0), tan)          # x across, y along, z out of the oval
         p.push(fr)
         clasp = abs(((tm % (2 * math.pi)) - math.pi)) < abs(span) / n * 0.6
         w_half = 0.0098
-        if clasp:
-            p.box((-0.0085, -L_ * 1.3, -0.0010), (0.0085, L_ * 1.3, 0.0022), outer, bevel=0.0004)
+        if clasp:                               # folding clasp: blade, cover, hinge barrel, lift lip
+            p.box((-0.0084, -L_ * 1.5, -0.0012), (0.0084, L_ * 1.5, 0.0008), outer, bevel=0.0003)
+            p.box((-0.0078, -L_ * 1.35, 0.0008), (0.0078, L_ * 1.25, 0.0020), outer, bevel=0.0004)
+            S.lathe(p, S.chamfered_cyl(0.0010, -0.0080, 0.0080, 0.0002), outer, segs=8,
+                    at=S.axis_frame((-0.0080, -L_ * 1.45, 0.0004), (0.0080, -L_ * 1.45, 0.0004)) @ Matrix.Translation((0, 0, 0.0080)))
+            p.box((-0.0030, L_ * 1.25, 0.0012), (0.0030, L_ * 1.25 + 0.0012, 0.0020), outer, bevel=0.0002)
+        elif abs(((tm % (2 * math.pi)) - math.pi)) < abs(span) / n * 1.6:
+            pass                                # the clasp's blades fill the links next to it
         else:
             for x0, x1, sl in ((-w_half, -0.0032, outer), (-0.0032, 0.0032, centre), (0.0032, w_half, outer)):
                 p.box((x0 + 0.00015, -L_ / 2, -0.0016), (x1 - 0.00015, L_ / 2, 0.0016), sl,
@@ -557,11 +584,12 @@ def display_watch():
         for k in range(1, 400):
             t_ = tw + sign * k * 0.002
             q = Vector((0.0, ay * math.sin(t_), zc + az * math.cos(t_)))
-            d_ = abs((q - head).dot(twelve) - sign * 0.0240)
+            d_ = abs((q - head).dot(twelve) - sign * (LUG_TIP[0] + 0.0012))
             if d_ < best:
                 best, tb = d_, t_
         return tb
     t12, t6 = solve(1), solve(-1)
+    end_links(p, fr, hero=True)
     bracelet_on_oval(p, Matrix.Translation((0, 0, zc)), ay, az, t12, t6 + 2 * math.pi, 26, hero=True)
     t.checks.update(box=None, case=0.0394)
     t.empty("Grip_R", tuple(fr.translation), note="the watch head, where a hand takes it")
@@ -630,33 +658,66 @@ def watch_box():
     # lock escutcheon on the front wall
     K.box(base, (-0.012, -sy / 2 - 0.0012, hz - 0.030), (0.012, -sy / 2, hz - 0.004), SS, bevel=0.0005)
     K.box(base, (-0.0012, -sy / 2 - 0.0014, hz - 0.022), (0.0012, -sy / 2 - 0.0012, hz - 0.012), PD)
-    # eight pillows (2 rows of 4), each with a watch whose bracelet or strap goes round it
+    # eight pillows (2 rows of 4), each with a watch: four on leather straps with a buckle, four on steel or gold
+    # bracelets; strap and bracelet leave the lugs and lie round the pillow, their ends tucked into the tray floor
     cols, rows = 4, 2
     pw = (sx - 2 * wall) / cols
     ph = (sy - 2 * wall) / rows
-    looks = [(SS, SS, PW), (GP, GP, PW), (SS, GP, PD), (SS, SS, PD), (GP, GP, PW), (SS, GP, PW), (SS, SS, PW), (GP, SS, PD)]
+    looks = [(SS, SS, PW, "strap"), (GP, GP, PW, "bracelet"), (SS, GP, PD, "bracelet"), (SS, SS, PD, "strap"),
+             (GP, GP, PW, "strap"), (SS, GP, PW, "bracelet"), (SS, SS, PW, "bracelet"), (GP, SS, PD, "strap")]
     k = 0
     for r_ in range(rows):
         for c_ in range(cols):
             cx = -sx / 2 + wall + pw * (c_ + 0.5)
             cy = -sy / 2 + wall + ph * (r_ + 0.5)
-            ay, az = 0.026, 0.020
+            ay, az = 0.030, 0.021
             pzc = zf + az - 0.004
-            # pillow: a velvet roll along x
             S.sweep(base, [(cx - pw * 0.40, cy, pzc), (cx + pw * 0.40, cy, pzc)],
                     [(ay * math.cos(2 * math.pi * i / 12), az * math.sin(2 * math.pi * i / 12)) for i in range(12)], VEL,
                     up=(0, 0, 1))
-            case, bez, dial = looks[k % len(looks)]
-            top = Vector((cx, cy, pzc + az + 0.0016 + 0.0080))
+            case, bez, dial, kind = looks[k % len(looks)]
+            top = Vector((cx, cy, pzc + az + 0.0052))
             fr = S.frame(top, (1, 0, 0), (0, 1, 0))
             watch_head(base, fr, hero=False, bezel_slot=bez, case_slot=case, dial_slot=dial,
                        hand_slot=GP if bez == GP else SS)
-            # bracelet as a band round the pillow (box watches: one swept band, 18 mm)
-            band = []
-            for i in range(17):
-                a = math.radians(22) + (2 * math.pi - math.radians(44)) * i / 16
-                band.append((cx, cy + (ay + 0.0012) * math.sin(a), pzc + (az + 0.0012) * math.cos(a)))
-            S.sweep(base, band, S.rect(0.0024, 0.018), case, up=(1, 0, 0))
+            if kind == "bracelet":
+                end_links(base, fr, outer=case, centre=bez, hero=False)
+            for sy_ in (-1, 1):
+                # from the lug tips (or the end link) down onto the pillow and round it to the floor
+                y_tip = LUG_TIP[0] + (0.0 if kind == "strap" else 0.0004)
+                path = [Vector((cx, cy + sy_ * (y_tip - 0.0030), top.z + LUG_TIP[1]))]
+                for i in range(5):
+                    a = math.radians(62 + (142 - 62) * i / 4)
+                    path.append(Vector((cx, cy + sy_ * (ay + 0.0010) * math.sin(a), pzc + (az + 0.0010) * math.cos(a))))
+                if kind == "strap":
+                    S.sweep(base, [tuple(q) for q in path], S.rect(0.0016, 0.0196), PD, up=(1, 0, 0))
+                    if sy_ < 0:                 # the buckle on the six o'clock strap, low on the pillow's front
+                        a = math.radians(118)
+                        bc = Vector((cx, cy - (ay + 0.0012) * math.sin(a), pzc + (az + 0.0012) * math.cos(a)))
+                        tan = Vector((0.0, -ay * math.cos(a), -az * math.sin(a))).normalized()
+                        base.push(S.frame(bc, (1, 0, 0), tan))
+                        for x0, x1 in ((-0.0112, -0.0100), (0.0100, 0.0112)):
+                            base.box((x0, -0.0050, -0.0012), (x1, 0.0050, 0.0016), case)
+                        base.box((-0.0112, 0.0040, -0.0012), (0.0112, 0.0050, 0.0016), case)
+                        base.box((-0.0005, -0.0040, 0.0008), (0.0005, 0.0046, 0.0015), case)
+                        base.pop()
+                else:                           # links of the simplified bracelet: one row, 0.3 mm apart
+                    dist = [0.0]
+                    for a_, b_ in zip(path, path[1:]):
+                        dist.append(dist[-1] + (b_ - a_).length)
+                    pitch = 0.0065
+                    nlk = int(dist[-1] / pitch)
+                    for i in range(nlk):
+                        d_ = (i + 0.5) * pitch
+                        j = max(q for q in range(len(dist)) if dist[q] <= d_)
+                        j = min(j, len(path) - 2)
+                        f = (d_ - dist[j]) / max(1e-9, dist[j + 1] - dist[j])
+                        q = path[j].lerp(path[j + 1], f)
+                        tan = (path[j + 1] - path[j]).normalized()
+                        base.push(S.frame(q, (1, 0, 0), tan))
+                        base.box((-0.0098, -(pitch - 0.0003) / 2, -0.0013), (0.0098, (pitch - 0.0003) / 2, 0.0013),
+                                 case if i % 2 == 0 or bez == case else bez)
+                        base.pop()
             k += 1
     lid = t.part("Lid", parent=base, loc=(0.0, sy / 2, hz),
                  motion=dict(kind="rotate", axis=(-1, 0, 0), travel_deg=[0, 105], note="0 shut, 105 open (hinged at the back)"))
