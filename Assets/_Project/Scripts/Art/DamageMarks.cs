@@ -12,6 +12,7 @@ namespace DryRun.Art
         public Lock target;
         public GlassPane pane;
         public GameObject[] marks;
+        public GameObject[] intact;   // shown until the marks show (the safe model's undrilled door face, batch 05)
 
         public bool Shown { get; private set; }
 
@@ -28,6 +29,9 @@ namespace DryRun.Art
         void Show(bool show)
         {
             Shown = show;
+            if (intact != null)
+                foreach (GameObject part in intact)
+                    if (part != null) part.SetActive(!show);
             if (marks == null) return;
             foreach (GameObject mark in marks)
                 if (mark != null) mark.SetActive(show);

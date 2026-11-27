@@ -708,8 +708,10 @@ namespace DryRun.EditorTools
             Box("Parts Cabinet", ground, V(6.6f, 0f, 7.1f), V(7.6f, 1.8f, 7.6f), prop);
             Shelf("Stock Shelves", ground, V(6.8f, 0f, 9.9f), V(7.3f, 2f, 11.1f), prop);
             Shelf("Strong Room Shelves", ground, V(6.8f, 0f, 12f), V(7.3f, 2f, 13.6f), prop);
-            Box("Safe", ground, V(9f, 0f, 12.8f), V(9.8f, 1.6f, 13.8f), safe);
-            Box("Safe Tray Stand", ground, V(8.8f, 0f, 12.85f), V(9f, 0.9f, 13.75f), safe);
+            // Batch 05 (docs/art-review/Batch05_SafeLoot.md, ruling 1): the box is the model's footprint, a Grade III value
+            // safe of 750 x 1600 x 630 mm (with its hardware 0.695 m deep), front face at x 9.0, south face at z 12.8. The
+            // tray stand is gone (ruling 2): the trays spend the night on the safe's middle shelf (BuildHeist).
+            Box("Safe", ground, V(9f, 0f, 12.8f), V(9.63f, 1.6f, 13.55f), safe);
 
             Racking("Storage Shelves", basement, prop);
             Box("Storage Crates", basement, V(8.5f, BasementY, 5.3f), V(9.5f, BasementY + 1f, 6.3f), prop);
@@ -907,12 +909,15 @@ namespace DryRun.EditorTools
             state.transform.SetParent(heist, false);
             state.fuseBoxStand = V(9.2f, BasementY, 11.3f);
 
-            // The trays lie on the safe's tray stand, in front of its door, and appear when the safe opens.
+            // The trays spend the night inside the safe, side by side on its middle shelf (felt top y 0.843), 270 mm into
+            // the safe and 160 mm wide, south to north earrings, chains, rings (Batch05 metrics tray_positions), and appear
+            // when the safe opens. The pick-up boxes are 60 mm high, so the focus brackets frame the 38 to 48 mm trays
+            // (GDD 14.4; review round 1, ruling 3).
             GameObject[] trays =
             {
-                MakeLoot(loot, "jewellery tray", 12000, V(8.82f, 0.9f, 12.88f), V(8.98f, 1.02f, 13.15f), gold),
-                MakeLoot(loot, "jewellery tray", 12000, V(8.82f, 0.9f, 13.17f), V(8.98f, 1.02f, 13.44f), gold),
-                MakeLoot(loot, "jewellery tray", 12000, V(8.82f, 0.9f, 13.46f), V(8.98f, 1.02f, 13.73f), gold),
+                MakeLoot(loot, "jewellery tray", 12000, V(9.15f, 0.843f, 12.925f), V(9.42f, 0.903f, 13.085f), gold),
+                MakeLoot(loot, "jewellery tray", 12000, V(9.15f, 0.843f, 13.095f), V(9.42f, 0.903f, 13.255f), gold),
+                MakeLoot(loot, "jewellery tray", 12000, V(9.15f, 0.843f, 13.265f), V(9.42f, 0.903f, 13.425f), gold),
             };
             foreach (GameObject tray in trays) state.lootTotal += tray.GetComponent<Loot>().value;
             state.lootTotal += AddLoot(loot, "gold bar case", 8000, V(6.95f, 0.9f, 12.3f), V(7.25f, 1.0f, 12.75f), gold);
@@ -923,6 +928,7 @@ namespace DryRun.EditorTools
             GameObject safeBody = ground.Find("Props/Safe").gameObject;
             AddLock(safeBody, 3, 0, false);
             safeBody.AddComponent<Safe>().contents = trays;
+            SafeOpenColliders(safeBody, ground.Find("Props"));
 
             Box("Key Card L1", pickups, V(1.95f, 0.9f, 12.3f), V(2.09f, 0.93f, 12.39f), card1, true, false).AddComponent<KeyCard>().level = 1;
             Box("Safe Code Note", pickups, V(0.5f, 0.75f, 11.2f), V(0.7f, 0.78f, 11.4f), paper, true, false).AddComponent<SafeCodeNote>();
@@ -941,6 +947,64 @@ namespace DryRun.EditorTools
             };
             AddGuard(security, route, guardMaterial, device, card2);
             return route;
+        }
+
+        // The open safe as a body (SafeDoor): the box shrinks to the back wall (x 9.5 to 9.63; 380 mm inside behind a
+        // 118 mm door), the walls round the 580 x 1425 mm opening come on, and the leaf stands on its hinge axis (8.977,
+        // 13.518; Batch05 metrics door_swing) at 105 degrees, 63 mm thick and 630 mm wide, where it lies at x 8.31 to 8.94,
+        // z 13.39 to 13.67. It carves the NavMesh, so no one walks through it either. All inactive while the safe is shut.
+        public static readonly Vector3 SafeHinge = V(8.977f, 0f, 13.518f);
+        public const float SafeOpenAngle = 105f;
+
+        static void SafeOpenColliders(GameObject safeBody, Transform props)
+        {
+            Transform safe = safeBody.transform;
+            var open = new List<GameObject>();
+            GameObject Part(string name, Vector3 min, Vector3 max, Transform parent)
+            {
+                GameObject box = Box(name, props, min, max, LevelKit.Mat("Safe", Color.grey), true, false);
+                UnityEngine.Object.DestroyImmediate(box.GetComponent<MeshRenderer>());
+                UnityEngine.Object.DestroyImmediate(box.GetComponent<MeshFilter>());
+                box.transform.SetParent(parent, true);
+                box.SetActive(false);
+                open.Add(box);
+                return box;
+            }
+
+            Part("Safe Wall South", V(9f, 0f, 12.8f), V(9.5f, 1.6f, 12.885f), safe);
+            Part("Safe Wall North", V(9f, 0f, 13.465f), V(9.5f, 1.6f, 13.55f), safe);
+            Part("Safe Plinth", V(9f, 0f, 12.885f), V(9.5f, 0.12f, 13.465f), safe);
+            Part("Safe Top", V(9f, 1.545f, 12.885f), V(9.5f, 1.6f, 13.465f), safe);
+            // The three felted shelves (tops 0.473, 0.843, 1.193; the model's), 30 mm behind the rebate: the trays sit on the middle one.
+            foreach (float top in new[] { 0.473f, 0.843f, 1.193f })
+                Part("Safe Shelf", V(9.148f, top - 0.02f, 12.885f), V(9.5f, top, 13.465f), safe);
+
+            var pivot = new GameObject("Safe Leaf").transform;
+            pivot.SetParent(props, false);
+            pivot.position = SafeHinge;
+            GameObject leaf = Box("Leaf", props, V(9f, 0.123f, 12.86f), V(9.118f, 1.542f, 13.49f), LevelKit.Mat("Safe", Color.grey), true, false);
+            UnityEngine.Object.DestroyImmediate(leaf.GetComponent<MeshRenderer>());
+            UnityEngine.Object.DestroyImmediate(leaf.GetComponent<MeshFilter>());
+            leaf.transform.SetParent(pivot, true);
+            var carve = leaf.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+            carve.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+            carve.center = Vector3.zero;
+            carve.size = Vector3.one;
+            carve.carving = true;
+            pivot.gameObject.SetActive(false);
+            open.Add(pivot.gameObject);
+
+            var door = safeBody.AddComponent<SafeDoor>();
+            door.body = safeBody.GetComponent<BoxCollider>();
+            door.leafPivot = pivot;
+            door.openAngle = SafeOpenAngle;
+            door.openColliders = open.ToArray();
+            Bounds b = door.body.bounds;
+            Vector3 backMin = V(9.5f, b.min.y, b.min.z), backMax = b.max;
+            door.closedCenter = door.body.center;
+            door.closedSize = door.body.size;
+            door.openCenter = safe.InverseTransformPoint((backMin + backMax) * 0.5f);
+            door.openSize = Vector3.Scale(backMax - backMin, V(1f / safe.lossyScale.x, 1f / safe.lossyScale.y, 1f / safe.lossyScale.z));
         }
 
         // GDD 8 counts load in bags; GDD 13.13 #17: a bag takes eight pieces of jewellery, watches, cash or a small

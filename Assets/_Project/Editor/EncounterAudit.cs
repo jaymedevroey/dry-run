@@ -210,12 +210,24 @@ namespace DryRun.EditorTools
             report.Add($"LOOT (reach {Reach} m from eye {EyeHeight} m)");
             var rooms = new Dictionary<Loot, string>();
             var path = new NavMeshPath();
-            foreach (Loot item in loot)
+            // What lies in a safe is met with the safe open (batch 05: the trays on its middle shelf, behind its door).
+            SafeDoor[] safes = UnityEngine.Object.FindObjectsByType<SafeDoor>(FindObjectsInactive.Include);
+            foreach (SafeDoor safe in safes) safe.SetColliders(true);
+            Physics.SyncTransforms();
+            try
             {
-                Collider body = item.GetComponent<Collider>();
-                string room = roomOf(body.bounds.center);
-                rooms[item] = room;
-                CheckReach("Loot", item.label, item.value > 0 ? HeistState.Money(item.value) : "", body, start, room, path, report, problems);
+                foreach (Loot item in loot)
+                {
+                    Collider body = item.GetComponent<Collider>();
+                    string room = roomOf(body.bounds.center);
+                    rooms[item] = room;
+                    CheckReach("Loot", item.label, item.value > 0 ? HeistState.Money(item.value) : "", body, start, room, path, report, problems);
+                }
+            }
+            finally
+            {
+                foreach (SafeDoor safe in safes) safe.SetColliders(false);
+                Physics.SyncTransforms();
             }
 
             report.Add("");
