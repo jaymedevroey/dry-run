@@ -40,10 +40,11 @@ namespace DryRun.EditorTools
         public static readonly Row[] Table =
         {
             // The level 1 spare card on the staff room's kitchen counter (top 0.9 m, x 1.5 to 2.5, z 12.1 to 12.7). The model
-            // lies flat as built, the card on the stand-in's centre, its lanyard laid out east along the counter (yaw 90),
-            // the hook's underside on the top. Under the KeyCard object, so it goes when the card is taken.
+            // lies flat as built, the card on the stand-in's centre, its lanyard laid out west along the counter (yaw -90:
+            // east it ran over the kettle's standby LED at x 2.3), the hook's underside on the top. Under the KeyCard
+            // object, so it goes when the card is taken.
             new Row { model = "SM_Tool_KeyCard_L1", piece = "Pickups/Key Card L1", parent = "Pickups/Key Card L1", replaces = new[] { "" },
-                at = V(2.02f, 0.9039f, 12.345f), euler = V(0f, 90f, 0f) },
+                at = V(2.02f, 0.9039f, 12.345f), euler = V(0f, -90f, 0f) },
             // The night guard's level 2 card on his belt at the back (the Pickpocket trigger): the holder clipped at 1.04 m,
             // hanging down (x -90), its face outward (-z), its back on the body's surface (0.35 m behind his centre).
             new Row { model = "SM_Tool_KeyCard_L2", piece = "Security/Guard/Belt Card", parent = "Security/Guard/Belt Card", replaces = new[] { "Card" },

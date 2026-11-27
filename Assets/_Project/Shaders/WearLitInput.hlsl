@@ -327,14 +327,24 @@ float WearNoise(float3 p)
     return (WearValue(p) * 0.5333 + WearValue(p * 2.03 + 7.1) * 0.2667 + WearValue(p * 4.01 + 3.3) * 0.1333 + WearValue(p * 8.05 + 1.7) * 0.0667);
 }
 
-void ApplyWear(half4 vertexColour, float3 positionOS, inout SurfaceData surface)
+// Chips gather on arrises (the review renders find them with a bevel node): the edge term is the surface's curvature,
+// the change of the interpolated normal per metre across the pixel quad, 0 on flats and 1 from a 2.5 mm radius down.
+half WearEdge(float3 positionOS, float3 normalWS)
+{
+    float bend = length(fwidth(normalWS));
+    float step = max(length(fwidth(positionOS)), 1e-6);
+    return saturate(bend / step / 400.0);
+}
+
+void ApplyWear(half4 vertexColour, float3 positionOS, float3 normalWS, inout SurfaceData surface)
 {
     half3 c = vertexColour.rgb;
     half3 mask = c * (c * (c * 0.305306011h + 0.682171111h) + 0.012522878h);
     half through = saturate(1.0h - vertexColour.a);
     float coarse = WearNoise(positionOS * _WearScale);
     float fine = WearNoise(positionOS * _WearScale * 2.14 + 17.0);
-    half chips = saturate((coarse + mask.r * 0.8 - 0.96) / 0.06);
+    half zone = mask.r * (0.3h + 0.7h * WearEdge(positionOS, normalWS));
+    half chips = saturate((coarse + zone * 0.85 - 0.96) / 0.06);
     chips = max(chips, saturate(through * 1.6 - (1.0 - fine) * 0.6));
     half w = chips * _WearChipWeight;
     surface.albedo = lerp(surface.albedo, _WearChipColor.rgb, w);

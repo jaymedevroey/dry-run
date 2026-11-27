@@ -382,7 +382,8 @@ namespace DryRun.Tests
                     if (material == null) continue;
                     string path = AssetPath(material);
                     if (path != null && path.Contains("/Lighting/")) continue;
-                    if (material.shader.name != LitShader) bad.Add($"{renderer.name}: {material.name} uses {material.shader.name}");
+                    // Batch 08's wear shader is URP Lit plus the Wear mask; GearImportTests proves the SRP batcher takes it.
+                    if (material.shader.name != LitShader && material.shader.name != "DryRun/Wear Lit") bad.Add($"{renderer.name}: {material.name} uses {material.shader.name}");
                 }
             }
 

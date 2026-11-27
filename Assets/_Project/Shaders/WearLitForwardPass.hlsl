@@ -265,7 +265,7 @@ void LitPassFragment(
 
     SurfaceData surfaceData;
     InitializeStandardLitSurfaceData(input.uv, surfaceData);
-    ApplyWear(input.wearColour, input.wearPositionOS, surfaceData);
+    ApplyWear(input.wearColour, input.wearPositionOS, input.normalWS, surfaceData);
 
 #ifdef LOD_FADE_CROSSFADE
     LODFadeCrossFade(input.positionCS);
