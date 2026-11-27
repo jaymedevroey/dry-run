@@ -29,10 +29,14 @@ namespace DryRun.EditorTools
     //                   class detail normal), so a model with such a map gets the tangents of UV1 in UV channel 3
     //                   (TEXCOORD3, w the bitangent sign), the frame DryRun/Wear Lit's _BAGNORMALMAP reads. The map
     //                   imports as a normal map, linear, green as baked (OpenGL +Y, Blender's and Unity's convention).
+    //                   Known limit: the map is baked against Blender's triangulation of the exported quads, and Unity
+    //                   splits some quads along the other diagonal (BagNormalCheck counts them). Keep Quads is no way
+    //                   out: it splits each slot into a quad and a triangle submesh and the slots no longer line up.
+    //                   The fix is on the export side (a triangulated game mesh, baked and exported as such).
     public sealed class ArtImport : AssetPostprocessor
     {
         public const string Folder = LevelKit.Root + "/Art/";
-        public const int Version = 3;
+        public const int Version = 6;
         public const int BakeTangentChannel = 3;
         public const string NestedFolder = Folder + "Tools/";
 
