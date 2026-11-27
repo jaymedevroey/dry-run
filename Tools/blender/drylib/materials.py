@@ -574,3 +574,39 @@ def albedo_luma(hexc):
     h = hexc.lstrip("#")
     r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
     return round(0.2126 * r + 0.7152 * g + 0.0722 * b, 1)
+
+
+# ---------------------------------------------------------------- Batch05_SafeLoot (added; nothing above changes)
+# The safe and the loot. Each class has a reason: no existing class carries it (ART_PIPELINE 3 rows).
+LOOT_CLASSES = {
+    "Paint_Safe_Worn":     dict(albedo="#5A5F66", metallic=0.0, smooth=0.42, kind="plain", unity="M_Paint_Safe_Worn (new: the safe's and the stand's enamel at the light end of the painted steel range of ART_BIBLE 3.2, so the safe is no black slab in its 0.03 room; a wear class: the vertex-colour mask chips it to bare steel, polishes it where hands go, dusts the top; Steel_Painted_Worn's baked door mask does not fit a 1.6 m free-standing body)"),
+    "Paint_Safe_Interior": dict(albedo="#A9ADA8", metallic=0.0, smooth=0.40, kind="plain", unity="M_Paint_Safe_Interior (new: light grey interior enamel as safes are finished inside, so the open safe reads by torch light; wear class)"),
+    "Gold_Polished":       dict(albedo="#F2D38E", metallic=1.0, smooth=0.90, kind="plain", unity="M_Gold_Polished (new: 18 carat yellow gold, polished: rings, chains, earrings, watch bezel and links; specular colour of gold, a little paler than fine gold)"),
+    "Gold_Cast":           dict(albedo="#FFE19B", metallic=1.0, smooth=0.66, kind="plain", unity="M_Gold_Cast (new: 999.9 fine gold as cast, frosted: the investment bars; rougher than polished jewellery so bars and jewellery read apart)"),
+    "Fabric_Velvet":       dict(albedo="#3A4250", metallic=0.0, smooth=0.12, kind="fabric", unity="M_Fabric_Velvet (new: jeweller's velvet, tray inserts and watch pillows: dark blue-grey with a grazing sheen, which Fabric_Felt's flat nap does not have)"),
+    "Paper_Banknote":      dict(albedo="#A9B09A", metallic=0.0, smooth=0.14, kind="plain", unity="M_Paper_Banknote (new: ART_BIBLE 4 Paper class, banknote stock; generic currency, no real design; the print is Plastic_Dark ink)"),
+    "Paper_Band":          dict(albedo="#D6CDB2", metallic=0.0, smooth=0.12, kind="plain", unity="M_Paper_Band (new: ART_BIBLE 4 Paper class, the kraft-white paper strap round a bundle of notes; lighter than the notes so a bundle reads as one)"),
+}
+CLASSES.update(LOOT_CLASSES)
+LOOT_WEAR_PROFILE = {"Paint_Safe_Worn": "paint", "Paint_Safe_Interior": "paint"}
+
+
+def build_loot_details(mats):
+    """Review-only detail on the Batch05 classes, built after build_all() and build_tool_details(): wear on the two
+    safe paints, a grazing sheen on velvet, a fine paper tooth on the banknote and band stock."""
+    for name, profile in LOOT_WEAR_PROFILE.items():
+        if name in mats:
+            add_wear(mats[name], profile)
+            add_worn_through(mats[name], profile)
+    m = mats.get("Fabric_Velvet")
+    if m is not None:
+        nt = m.node_tree
+        bsdf = nt.nodes["Principled BSDF"]
+        bsdf.inputs["Sheen Weight"].default_value = 1.0
+        bsdf.inputs["Sheen Roughness"].default_value = 0.30
+        bsdf.inputs["Sheen Tint"].default_value = hex_lin("#8E99AE")
+    for name in ("Gold_Polished", "Gold_Cast"):
+        m = mats.get(name)
+        if m is not None:
+            m.node_tree.nodes["Principled BSDF"].inputs["Specular Tint"].default_value = hex_lin(LOOT_CLASSES[name]["albedo"])
+    return mats
