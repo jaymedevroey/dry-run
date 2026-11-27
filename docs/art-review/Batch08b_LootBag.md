@@ -284,3 +284,74 @@ with the distance where it stops holding.
 | Whether the cloth cache rebuilds to the same meshes | Not rebuilt clean by the builder |
 | The carried bag in the game | The shot uses a review variant with taut handles. The game mesh has them lying on the top, and there are no arms |
 | The folded bag anywhere but the loadout | No shot places it in the level. The (c) ruling rests on the loadout view only |
+
+## Round 3 (final, 27-11-2026)
+
+Reviewer: the same separate agent as rounds 1 and 2. Material: `Builds/art-review/Batch08b_LootBag/round3/` at `80e913d`
+(all 43 JPGs, `metrics.json`), exported from a clean re-simulation. I opened the three maps in
+`Art/Export/Batch08b_LootBag/` again and counted their texels. This is the last round the project allows, so there is no
+further rework list. Each state gets one of two rulings: `approve`, with the nearest distance it holds at, or
+`in-repo placeholder` (ART_BIBLE pillar 5), with where it is usable, what a later version must fix and what should
+replace the method. For each state I also say whether batch 08b's model or batch 08's scripted model is the better one to
+ship now. Image names below are the round 3 folder's JPGs.
+
+**Batch verdict: closed.**
+- **Full bag: approve.** The round 2 approval is confirmed.
+- **Open bag: in-repo placeholder.** Ship batch 08b's.
+- **Folded bag: in-repo placeholder.** Ship batch 08's scripted one.
+
+### Rulings per state
+
+| State | Ruling | Holds from, in | Ship now | Why (image) |
+| --- | --- | --- | --- | --- |
+| SM_Gear_Bag_Full | approve (round 2 approval confirmed) | 1 m and further: set down by the safe at night and by day, carried at the hip seen from the carrier's eye, the strong room at night. Not a 0.3 m hero view | batch 08b | The export changes since round 2 are closed webbing, the body on the floor and capped ribbons. They change nothing that reads at 1 m (`use_bag_by_safe_night` 0.0295, `use_bag_by_safe_day`, `use_bag_carried_night` 0.0274, `use_bag_carried_day`, `compare_full`). Batch 08's full bag is a smooth cushion; 08b's is a loaded holdall. What is still rough at 0.3 m is unchanged and not seen in play: ragged webbing ends at the handle roots (`_detail_handle_root`), a flat flange at the top seam and a smudged band at the top of the end panel (`_detail_d_ring`, `_end`), a small shard and a few threads at a base corner (`_detail_base_corner`) |
+| SM_Gear_Bag_Open | in-repo placeholder | 1.2 m and further, standing over the bag by the safe at night under the torch, loot going in. By day it holds from about 2 m | batch 08b | It reads as an open, standing holdall with a lighter lining and a mouth loot goes into (`use_bag_open_by_safe_night`, `round2_round3_open`). It is much better than batch 08's open bag, whose flaps stand like trunk lids (`compare_open`). Not final, for three reasons. Pale blocky patches remain on the shell sides along the harness. They read by day at about 1.6 m (`use_bag_open_by_safe_day`, `_side`, `_vm`) and come from the neighbour fill smeared through the harness and end-panel regions of the map. Shards and small flaps stand at both ends of the mouth (`_inside`, `_end`, `_34`). The lining collar stands stiff and even like a tub rim (`_inside`, `_top`) |
+| SM_Gear_Bag_Folded | in-repo placeholder | Batch 08's scripted folded bag: in the loadout from above, at the `loadout_layout` distance (about 1.2 m) | batch 08 | The geometric roll fixed the silhouette, the floor contact and the stray strand. From 1.2 m at night it reads as a dark rolled bundle (`use_bag_rolled_1.2m_night` 0.0324). But it reads as a rolled mat or tarp, not a duffel. The outer surface carries torn-looking flaps and spiky webbing and piping edges at every distance shown, 0.6 m and 1.2 m and in the loadout (`use_bag_rolled_0.6m_day`, `use_bag_rolled_1.2m_day`, `loadout_layout`, `_34`, `_clay`). The ends are open spirals with the hook visible in the core (`_end`, `_34`). The strap runs along the roll and is neither wrapped nor buckled (`_top`, `_vm`). The shell has no baked map (99.3 percent flat texels). Batch 08's folded pack is cruder, but it is clean, strapped and reads as a folded bag with handles and buckle from the loadout camera (`compare_folded`). Under pillar 5, a clean placeholder beats a detailed one that looks damaged |
+
+### What a later version must fix, and what replaces the method
+
+| State | Must fix | Method |
+| --- | --- | --- |
+| Open | 1. No pale patches on the shell by day at 1.5 m: harness and shell baked separately with a cage, no neighbour fill across islands. 2. Mouth ends closed into the end-panel piping, no shard or flap. 3. A collar that slumps unevenly (20 to 40 mm) instead of a level rim | Keep the cloth simulation for the body. It works. Finish the mouth and the seams by hand on the simulated mesh (a sculpt or shape-key pass), then bake against that cleaned high poly |
+| Folded | 1. A clean outer surface, with no flap, shard or spiky edge. 2. Closed ends, with the end panels tucked in and no spiral or hardware visible in the core. 3. Strap wrapped once round the roll and buckled, handles lying on the outside so it reads as a duffel | Do not roll the pressed, crumpled cloth result. Roll the clean flat pattern from `pattern.py` along the spiral, with the crumple only in a baked shell map. Or model the roll by hand, as a closed lofted roll with tucked ends and one strap. Either way, carry the webbing as surface-following strips with closed ends |
+| Full (approved, for a later polish, not a condition) | Square-cut, box-X-tacked webbing ends at the handle roots. Round cord piping in place of the flat flange at the top seam. No smudged band on the end panel | Same simulation; the fixes are in the part placement and the bake |
+
+### Round 2 points against round 3
+
+| State | Round 2 point | Round 3 (image) |
+| --- | --- | --- |
+| Full | 1 cap ribbons | Answered: 0 open edges on all sub-meshes |
+| | 2 webbing ends | Not answered (`_detail_handle_root`) |
+| | 3 smudged band | Not answered (`_end`, `_detail_d_ring`) |
+| | 4 `decisions` text | Not checked; immaterial to the ruling |
+| Open | 1 pale patches | Partly. Filled from neighbours, not flattened: no inverted texel as saved (my count). The patches remain by day along the harness (`use_bag_open_by_safe_day`, `_side`) |
+| | 2 rim shards | Partly. Smaller; still at both mouth ends (`_inside`) |
+| | 3 cap ribbons | Answered |
+| | 4 re-render | Answered |
+| Folded | 1 floor, strand, roll end, caps | Floor contact, strand and caps answered. The open roll ends now show the whole spiral (`_end`) |
+| | 2 computed roll (a new build) | Done in this round, as a spiral roll. The silhouette is right; the surface is not (rulings above) |
+
+### Numbers
+
+| Check | Result | Ruling |
+| --- | --- | --- |
+| Full shell against 711 x 406 x 406 | 728.0 x 413.8 x 419.3 mm (+2.39, +1.92, +3.28 percent), unchanged | Accepted as in round 2 |
+| Volume | 96.4 L round the 78.55 L take | Accepted |
+| Triangles (8000) | Full 7906 (shell 5076, webbing 1950, hardware 880). Open 7438 (4616, 1938, 884). Folded 7780 (5076, 1824, 880) | Accepted |
+| LODs | Full 3952 / 1976, Open 3718 / 1858, Folded 3890 / 1944 | Counts only, not rendered |
+| Mesh faults | 0 open edges, 0 non-manifold edges, 0 small or zero-area faces on all nine sub-meshes | Accepted |
+| Bounds | min y 0.0 on all three; the folded strand is gone | Accepted |
+| Normal maps as saved | 0 inverted texels on all three. Non-flat share: Full 26.5 percent, Open 38.8 percent, Folded 0.7 percent (webbing only, the shell unbaked). Open: neighbour fill 1.235 percent, smeared along the harness and end-panel islands | Full accepted; Open and Folded as ruled |
+| Exposure, night (strong room band 0.02 to 0.05) | Full by the safe 0.0295, carried 0.0274, open by the safe 0.0299, rolled at 1.2 m 0.0324 | All in band |
+| Rolled bag size | 474 x 175 x 171 mm | Plausible for this bag rolled; immaterial since batch 08's folded ships |
+
+### Could not judge
+
+| Item | Why |
+| --- | --- |
+| The maps and the materials in Unity | Nothing imported; maps read as images and counted only |
+| LOD1 and LOD2 | Counts only, no image |
+| Wear in the game | URP does not read the `Wear` vertex colour (tech ticket from Batch08 still open) |
+| Batch 08's folded bag in this round's loadout | `loadout_layout` shows batch 08b's roll; my choice of batch 08 rests on `compare_folded` and its batch 08 review. Check it on the mat once it is placed |
+| The carried bag in the game | The shot uses a taut-handle review variant; the game mesh has the handles lying on the top, and there are no arms |
+| The two models side by side in one level | Batch 08's folded bag and batch 08b's open and full bags differ in fabric detail; whether that shows when the player sees the loadout and then the heist was not shown |
