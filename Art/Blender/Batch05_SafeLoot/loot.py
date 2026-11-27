@@ -1,10 +1,10 @@
 """Batch05: the loot of L1 as the game counts and carries it (JewellerBuilder.BuildHeist, SecurityPass display watch).
 
-Eight pieces, each an eighth of a bag (GDD 13.13 #17), each built in the builder's box: three jewellery trays on the
-safe's tray stand (rings, chains, earrings), the gold bar case on the strong room shelf, two watch boxes on the
-stockroom shelf, the cash box on the office desk, the display watch in the east window. The game takes a piece whole
-(Loot.Interact deactivates its object), so a piece has no taken state of its own; what stays behind is the stand
-(SM_Safe_TrayStand_A, empty) and the display watch's cuff (SM_Prop_WatchStand_A). Closed and open states are built
+Eight pieces, each an eighth of a bag (GDD 13.13 #17), each built in the builder's box: three jewellery trays side by
+side on the safe's middle shelf (rings, chains, earrings; round 2 ruling, no tray stand), the gold bar case on the
+strong room shelf, two watch boxes on the stockroom shelf, the cash box on the office desk, the display watch in the
+east window. The game takes a piece whole (Loot.Interact deactivates its object), so a piece has no taken state of its
+own; what stays behind is the display watch's cuff (SM_Prop_WatchStand_A). Closed and open states are built
 for the boxes and the case (the game shows them closed; the open state is the review's look inside and a later
 interaction's).
 
@@ -64,11 +64,12 @@ def tray_shell(p, slot=WV, lining=VEL, inner_depth=0.006):
     return floor
 
 
-def ring(p, c, axis, R, band_w, band_t, slot, stone=None, stone_slot=GL, nu=14, nv=5):
-    """A finger ring standing in a slit: centre c, its axis along `axis`; band of width band_w (along the axis) and
-    thickness band_t (radial); stone: None, ("solitaire", d), ("trio", d), ("signet", w)."""
+def ring(p, c, axis, R, band_w, band_t, slot, stone=None, stone_slot=GL, nu=20, nv=4):
+    """A finger ring: centre c, its axis along `axis`; band of width band_w (along the axis) and thickness band_t
+    (radial). nv 4: a flat-sided band (inner, outer and two side faces, the section of a real band), smooth round its
+    nu segments. stone: None, ("solitaire", d), ("trio", d), ("signet", w)."""
     at = S.axis_frame(Vector(c), Vector(c) + Vector(axis))
-    # torus whose tube is an ellipse: radial half-thickness band_t/2, axial half-width band_w/2
+    k_ = math.sqrt(2.0) if nv == 4 else 1.0         # the 4 corners sit at 45 degrees: scale to the true section
     p.push(at)
     rings = []
     for i in range(nu):
@@ -76,8 +77,8 @@ def ring(p, c, axis, R, band_w, band_t, slot, stone=None, stone_slot=GL, nu=14, 
         ring_ = []
         for k in range(nv):
             b = 2 * math.pi * k / nv + math.pi / nv
-            rr = R + band_t / 2 * math.cos(b)
-            ring_.append(p._vert((rr * math.cos(a), rr * math.sin(a), band_w / 2 * math.sin(b)), True))
+            rr = R + k_ * band_t / 2 * math.cos(b)
+            ring_.append(p._vert((rr * math.cos(a), rr * math.sin(a), k_ * band_w / 2 * math.sin(b)), True))
         rings.append(ring_)
     sl = p.slot(slot)
     for i in range(nu):
@@ -91,41 +92,75 @@ def ring(p, c, axis, R, band_w, band_t, slot, stone=None, stone_slot=GL, nu=14, 
         return
     top = Vector(c) + Vector((0, 0, R + band_t / 2))
     kind, d = stone
-    if kind == "signet":
-        K.box(p, (top.x - d / 2 * abs(axis[1]) - 0.0035 * abs(axis[0]), top.y - d / 2 * abs(axis[0]) - 0.0035 * abs(axis[1]), top.z - 0.0012),
-              (top.x + d / 2 * abs(axis[1]) + 0.0035 * abs(axis[0]), top.y + d / 2 * abs(axis[0]) + 0.0035 * abs(axis[1]), top.z + 0.0012),
-              slot, bevel=0.0004)
-        return
-    # a four-claw head (a small cone) and the stone(s)
-    offs = [0.0] if kind == "solitaire" else [-d * 0.95, 0.0, d * 0.95]
     tangent = Vector(axis).cross(Vector((0, 0, 1))).normalized()      # along the band at its top
-    for o in offs:
-        oc = top + tangent * o
-        dd = d if o == 0.0 else d * 0.7
-        S.lathe(p, [(0.0, -0.0012), (dd * 0.28, -0.0012), (dd * 0.46, dd * 0.18), (0.0, dd * 0.18)], slot, segs=6,
-                at=Matrix.Translation(oc))
-        K.brilliant(p, oc + Vector((0, 0, dd * 0.43 + dd * 0.12)), dd, stone_slot, n=8)
+    if kind == "signet":
+        ax = Vector(axis).normalized()
+        q0 = top - tangent * d / 2 - ax * 0.0035 + Vector((0, 0, -0.0010))
+        q1 = top + tangent * d / 2 + ax * 0.0035 + Vector((0, 0, 0.0012))
+        K.box(p, tuple(min(a, b) for a, b in zip(q0, q1)), tuple(max(a, b) for a, b in zip(q0, q1)), slot, bevel=0.0004)
+        return
+    if kind == "solitaire":
+        set_stone(p, top + Vector((0, 0, 0.0012 + d * 0.43 * 0.6)), d, slot, stone_slot, n=12, basket_to=top.z - 0.0004)
+    else:                                   # three stones in a rubbed-over channel along the band's top
+        for o in (-d * 1.02, 0.0, d * 1.02):
+            oc = top + tangent * o
+            K.lathe_ring(p, d * 0.50, d * 0.62, -0.0008, d * 0.22, slot, segs=8, at=Matrix.Translation(oc))
+            K.brilliant(p, oc + Vector((0, 0, d * 0.10)), d, stone_slot, n=8)
 
 
-def chain(p, path, w, slot, pitch=0.003):
-    """A chain lying on velvet along a polyline: a twisted square section (rope chain), its twist every 1.5 pitches
-    so the light runs along the links."""
+def set_stone(p, c, d, metal, stone_slot=GL, n=12, claws=4, basket_to=None):
+    """A round brilliant (girdle centre c, n facets round, a table) held by `claws` square claws that rise past its
+    girdle and lean over the crown; basket_to: z down to which a small cone basket carries it."""
+    K.brilliant(p, c, d, stone_slot, n=n)
+    r = d / 2
+    for k in range(claws):
+        a = math.pi / 4 + 2 * math.pi * k / claws
+        q = Vector((c.x + r * 1.02 * math.cos(a), c.y + r * 1.02 * math.sin(a), c.z))
+        K.box(p, (q.x - 0.00028, q.y - 0.00028, c.z - d * 0.30), (q.x + 0.00028, q.y + 0.00028, c.z + d * 0.10), metal)
+    if basket_to is not None:
+        S.lathe(p, [(0.0, basket_to - c.z), (r * 0.35, basket_to - c.z), (r * 0.80, -d * 0.30), (0.0, -d * 0.30)],
+                metal, segs=6, at=Matrix.Translation(c))
+
+
+def chaikin(path, n=2):
+    """Corner-cutting smoothing of a polyline (end points kept)."""
+    pts = [Vector(q) for q in path]
+    for _ in range(n):
+        out = [pts[0]]
+        for a, b in zip(pts, pts[1:]):
+            out += [a.lerp(b, 0.25), a.lerp(b, 0.75)]
+        out.append(pts[-1])
+        pts = out
+    return pts
+
+
+def chain(p, path, w, slot, pitch=0.0022):
+    """A rope chain lying along a smoothed path: a hexagonal section turned 30 degrees at every 2.2 mm step, so its
+    six faceted strands twist along the chain and catch the light at about 4.4 mm (no normal map in this pipeline)."""
+    path = chaikin(path, 2)
     pts = []
     for a, b in zip(path, path[1:]):
-        a, b = Vector(a), Vector(b)
-        n = max(1, int((b - a).length / pitch))
+        n = max(1, int(round((b - a).length / (pitch / 8))))
         for i in range(n):
             pts.append(a + (b - a) * (i / n))
-    pts.append(Vector(path[-1]))
+    pts.append(path[-1])
+    # resample at an even pitch so the twist is regular
+    even = [pts[0]]
+    acc = 0.0
+    for a, b in zip(pts, pts[1:]):
+        acc += (b - a).length
+        if acc >= pitch:
+            even.append(b)
+            acc = 0.0
+    if (even[-1] - pts[-1]).length > 1e-6:
+        even.append(pts[-1])
+    pts = even
     secs = []
     for i in range(len(pts)):
-        # cable chain: each link a flat oval, every other one turned 90 degrees (the section alternates its long axis)
-        a = w / 2
-        b = w * 0.24
-        if i % 2:
-            a, b = b, a
-        secs.append([(a, 0.0), (0.0, b), (-a, 0.0), (0.0, -b)])
+        ph = math.radians(30) * i
+        secs.append([(w / 2 * math.cos(ph + math.pi / 3 * k), w / 2 * math.sin(ph + math.pi / 3 * k)) for k in range(6)])
     S.sweep(p, [tuple(q) for q in pts], secs, slot, up=(0, 0, 1))
+    return sum((b - a).length for a, b in zip(pts, pts[1:]))
 
 
 def print_disc(p, r, z, marks, base_slot, ink_slot, n=36):
@@ -301,7 +336,7 @@ def _tray_tool(name, tag, contents, key):
 
 def tray_rings():
     t = _tray_tool("SM_Loot_Tray_Rings_A", "TrayRings", "rings", "tray_rings")
-    p = t.part("Tray", note="shell, six velvet ring rolls, 35 rings in their slits")
+    p = t.part("Tray", note="shell, six velvet ring rolls, 30 rings seated in the five slits")
     floor = tray_shell(p)
     L, Wd, wall = TRAY_L, TRAY_W, 0.008
     n_rolls = 6
@@ -312,28 +347,35 @@ def tray_rings():
     for i in range(n_rolls):
         y = -inner_w / 2 + r_roll * (2 * i + 1)
         S.lathe(p, [(0.0, -L / 2 + wall + 0.0005), (r_roll, -L / 2 + wall + 0.0005), (r_roll, L / 2 - wall - 0.0005),
-                    (0.0, L / 2 - wall - 0.0005)], VEL, segs=12, at=S.axis_frame((0, y, zc), (1, y, zc)) @ Matrix.Translation((0, 0, 0)))
-    styles = [("band", GP), ("solitaire", GP), ("band", SS), ("trio", GP), ("signet", GP), ("solitaire", SS), ("band", GP)]
+                    (0.0, L / 2 - wall - 0.0005)], VEL, segs=12, at=S.axis_frame((0, y, zc), (1, y, zc)))
+    # 30 rings, 6 per slit: the band pinched between two rolls, its lowest point 2 mm under the rolls' centre line,
+    # so 5 to 7 mm of the band is down in the slit (the rolls meet the band 6 mm under their tops)
+    styles = [("band", GP), ("solitaire", GP), ("band", SS), ("signet", GP), ("band", GP), ("solitaire", SS),
+              ("trio", GP), ("band", GP), ("solitaire", GP), ("band", SS)]
     k = 0
+    seat = []
     for g in range(n_rolls - 1):
         y = -inner_w / 2 + r_roll * 2 * (g + 1)
-        for j in range(7):
-            x = -L / 2 + wall + 0.020 + j * (L - 2 * wall - 0.040) / 6
-            style, slot = styles[(j + 2 * g) % len(styles)]
-            R = 0.0088 + 0.0004 * ((j + g) % 3)
-            c = (x, y, TRAY_H + 0.012 - R)
-            # the ring's band is pinched in the slit between two rolls: its plane along the slit, its hole to the front
+        for j in range(6):
+            x = -L / 2 + wall + 0.024 + j * (L - 2 * wall - 0.048) / 5
+            style, slot = styles[(j + 3 * g) % len(styles)]
+            R = 0.0085 + 0.0004 * ((j + g) % 3)
+            bt = 0.0017
+            c = (x, y, zc - 0.002 + R + bt / 2)
+            seat.append(round((TRAY_H - (zc - 0.002)) * 1000, 1))
             if style == "band":
-                ring(p, c, (0, 1, 0), R, 0.0040 if slot == GP else 0.0030, 0.0018, slot)
+                ring(p, c, (0, 1, 0), R, 0.0045 if slot == GP else 0.0035, bt, slot)
             elif style == "solitaire":
-                ring(p, c, (0, 1, 0), R, 0.0022, 0.0016, slot, stone=("solitaire", 0.0052))
+                ring(p, c, (0, 1, 0), R, 0.0024, bt, slot, stone=("solitaire", 0.0055))
             elif style == "trio":
-                ring(p, c, (0, 1, 0), R, 0.0024, 0.0016, slot, stone=("trio", 0.0036))
+                ring(p, c, (0, 1, 0), R, 0.0026, bt, slot, stone=("trio", 0.0032))
             else:
-                ring(p, c, (0, 1, 0), R, 0.0028, 0.0018, slot, stone=("signet", 0.009))
+                ring(p, c, (0, 1, 0), R, 0.0030, 0.0020, slot, stone=("signet", 0.009))
             k += 1
     t.checks.update(box=None, plan=(L, Wd))
-    t.notes.append(f"{k} rings: plain bands, solitaires, three-stone rings, signets; yellow gold and white gold "
+    t.notes.append(f"{k} rings seated in the slits (band bottom {seat[0]} mm under the roll tops; the rolls close on "
+                   "the band 6 mm under their tops), bands 20 segments round with a flat 4-sided section: plain bands, "
+                   "solitaires on four claws, three-stone channel rings, signets; yellow gold and white gold "
                    "(Stainless_Brushed stands for white gold and platinum)")
     t.wear = _tray_wear
     t.front = Vector((0, -1, 0))
@@ -342,44 +384,65 @@ def tray_rings():
 
 def tray_chains():
     t = _tray_tool("SM_Loot_Tray_Chains_A", "TrayChains", "chains and pendants", "tray_chains")
-    p = t.part("Tray", note="shell, velvet pad, six chains laid in loops, four with pendants")
+    p = t.part("Tray", note="shell, velvet pad in four channels, four chains laid in a soft U with pendants")
     floor = tray_shell(p)
     L, Wd, wall = TRAY_L, TRAY_W, 0.008
-    zt = floor + 0.022
-    K.box(p, (-L / 2 + wall, -Wd / 2 + wall, floor), (L / 2 - wall, Wd / 2 - wall, zt), VEL, bevel=0.002)
-    pitch = (Wd - 2 * wall - 0.012) / 6
-    for i in range(6):
-        y0 = -Wd / 2 + wall + 0.006 + pitch * i + 0.004
-        y1 = y0 + pitch * 0.55
-        xa, xb = -L / 2 + wall + 0.012, L / 2 - wall - 0.022
-        w = 0.0011 + 0.0003 * (i % 3)
+    zt = floor + 0.016
+    K.box(p, (-L / 2 + wall, -Wd / 2 + wall, floor), (L / 2 - wall, Wd / 2 - wall, zt), VEL, bevel=0.0015)
+    cw = (L - 2 * wall) / 4
+    for k in range(1, 4):                       # velvet ribs between the channels
+        x = -L / 2 + wall + cw * k
+        K.box(p, (x - 0.0025, -Wd / 2 + wall, zt - 0.001), (x + 0.0025, Wd / 2 - wall, zt + 0.005), VEL, bevel=0.0015)
+    lengths = []
+    for k in range(4):
+        cx = -L / 2 + wall + cw * (k + 0.5)
+        w = (0.0018, 0.0022, 0.0016, 0.0024)[k]
+        slot = (GP, GP, SS, GP)[k]
         z = zt + w / 2
+        a = 0.015 + 0.002 * (k % 2)
+        y_top = Wd / 2 - wall - 0.014
+        y_b = -Wd / 2 + wall + 0.040
         path = []
-        for s_ in range(11):
-            f = s_ / 10
-            path.append((xa + (xb - xa) * f, y0 + 0.0008 * math.sin(f * 9 + i), z))
-        rr = (y1 - y0) / 2
-        for s_ in range(1, 8):
-            a = -math.pi / 2 + math.pi * s_ / 8
-            path.append((xb + rr * math.cos(a), (y0 + y1) / 2 + rr * math.sin(a), z))
-        for s_ in range(11):
-            f = s_ / 10
-            path.append((xb - (xb - xa) * f, y1 + 0.0008 * math.sin(f * 7 + i * 2), z))
-        slot = GP if i % 3 != 2 else SS
-        chain(p, path, w, slot, pitch=0.0032)
-        # clasp ring at the open ends and a pendant on four of them at the loop
-        for yy in (y0, y1):
-            K.torus(p, 0.0016, 0.0004, slot, nu=8, nv=4, at=Matrix.Translation((xa - 0.002, yy, z)))
-        if i % 3 != 1:
-            pc = Vector((xb + rr + 0.006, (y0 + y1) / 2, zt + 0.0012))
-            if i % 2 == 0:
-                S.lathe(p, S.chamfered_cyl(0.0050, -0.0008, 0.0008, 0.0004), slot, segs=16, at=Matrix.Translation(pc))
-            else:
-                K.brilliant(p, pc + Vector((0, 0, 0.0015)), 0.0060, GL, n=8)
-                K.lathe_ring(p, 0.0029, 0.0034, -0.0012, 0.0012, slot, segs=12, at=Matrix.Translation(pc))
+        # the clasp end, the left leg with slack, the U round the bottom, the right leg, the ring end
+        path.append((cx - 0.004, y_top + 0.006, z))
+        for s_ in range(0, 13):
+            f = s_ / 12
+            yy = y_top + (y_b - y_top) * f
+            path.append((cx - a - 0.003 * math.sin(math.pi * f * 1.5 + k) * (1 - f) - 0.004 * (1 - f) ** 3, yy, z))
+        for s_ in range(1, 12):
+            ang = math.pi + math.pi * s_ / 12
+            path.append((cx + a * math.cos(ang), y_b + a * math.sin(ang) * 1.15, z))
+        for s_ in range(0, 13):
+            f = 1 - s_ / 12
+            yy = y_top + (y_b - y_top) * f
+            path.append((cx + a + 0.003 * math.sin(math.pi * f * 1.3 + 2 * k) * (1 - f) + 0.004 * (1 - f) ** 3, yy, z))
+        path.append((cx + 0.004, y_top + 0.006, z))
+        lengths.append(round(chain(p, path, w, slot) * 1000))
+        # lobster clasp on one end, the jump ring on the other, both lying on the velvet
+        K.ellipsoid(p, (cx - 0.006, y_top + 0.0095, zt + 0.0012), 0.0018, 0.0034, 0.0012, slot, nu=10, nv=5)
+        K.torus(p, 0.0020, 0.0005, slot, nu=10, nv=4, at=Matrix.Translation((cx + 0.005, y_top + 0.0085, zt + 0.0005)))
+        # a pendant threaded on the U's bottom: a bail round the chain, the pendant lying below it
+        yb = y_b - a * 1.15
+        S.lathe(p, [(0.0, -0.0012), (0.0017, -0.0012), (0.0017, 0.0012), (0.0, 0.0012)], slot, segs=10,
+                at=S.axis_frame((cx - 0.0012, yb, z), (cx + 0.0012, yb, z)))
+        K.torus(p, 0.0019, 0.0005, slot, nu=10, nv=4, at=S.axis_frame((cx - 0.001, yb, z + 0.0002), (cx + 0.001, yb, z + 0.0002)))
+        kind = ("disc", "solitaire", "bar", "disc")[k]
+        if kind == "disc":
+            pc = Vector((cx, yb - 0.0025 - 0.0065, zt + 0.0006))
+            S.lathe(p, [(0.0, -0.0006), (0.0065, -0.0006), (0.0065, 0.0004), (0.0058, 0.0008), (0.0, 0.0008)],
+                    slot, segs=28, at=Matrix.Translation(pc))
+        elif kind == "solitaire":
+            pc = Vector((cx, yb - 0.0025 - 0.004, zt + 0.0022))
+            K.lathe_ring(p, 0.0031, 0.0038, -0.0022, 0.0006, slot, segs=16, at=Matrix.Translation(pc))
+            K.brilliant(p, pc + Vector((0, 0, 0.0004)), 0.0062, GL, n=12)
+        else:
+            pc = Vector((cx, yb - 0.0025 - 0.009, zt + 0.0006))
+            K.box(p, (pc.x - 0.0016, pc.y - 0.009, zt), (pc.x + 0.0016, pc.y + 0.009, zt + 0.0012), slot, bevel=0.0004)
     t.checks.update(box=None, plan=(L, Wd))
-    t.notes.append("six chains (rope chain, twisted square section at 3.2 mm pitch: the links read by their twist), "
-                   "loops 450 to 480 mm long, two discs and two solitaire pendants")
+    t.notes.append(f"four chains, each in its own velvet channel, laid in a soft U with slack (laid lengths "
+                   f"{lengths} mm), a rope chain: hexagonal section turned 30 degrees every 2.2 mm (the strands twist "
+                   "and catch the light; no normal map in this pipeline), lobster clasp and jump ring at the ends; pendants on "
+                   "bails at the bottom of the U: two discs, a solitaire in a bezel, a bar")
     t.wear = _tray_wear
     t.front = Vector((0, -1, 0))
     return t
@@ -387,35 +450,55 @@ def tray_chains():
 
 def tray_earrings():
     t = _tray_tool("SM_Loot_Tray_Earrings_A", "TrayEarrings", "earrings", "tray_earrings")
-    p = t.part("Tray", note="shell, velvet insert with a slit per pair, 20 pairs: studs, hoops, drops")
+    p = t.part("Tray", note="shell, four rows of slit cushions (pairs of velvet rolls), 5 x 4 cells, 20 pairs")
     floor = tray_shell(p)
     L, Wd, wall = TRAY_L, TRAY_W, 0.008
-    zt = floor + 0.024
-    K.box(p, (-L / 2 + wall, -Wd / 2 + wall, floor), (L / 2 - wall, Wd / 2 - wall, zt), VEL, bevel=0.002)
-    cols, rows = 5, 4
+    inner_w = Wd - 2 * wall
+    rows, cols = 4, 5
+    r_roll = inner_w / (2 * rows) / 2
+    zc = TRAY_H - 0.004 - r_roll
+    K.box(p, (-L / 2 + wall, -Wd / 2 + wall, floor), (L / 2 - wall, Wd / 2 - wall, zc), VEL)
+    for i in range(2 * rows):
+        y = -inner_w / 2 + r_roll * (2 * i + 1)
+        S.lathe(p, [(0.0, -L / 2 + wall + 0.0005), (r_roll, -L / 2 + wall + 0.0005), (r_roll, L / 2 - wall - 0.0005),
+                    (0.0, L / 2 - wall - 0.0005)], VEL, segs=16, at=S.axis_frame((0, y, zc), (1, y, zc)))
+    cell = (L - 2 * wall) / cols
+    for c_ in range(1, cols):                   # thin velvet dividers mark the cells across the rows
+        x = -L / 2 + wall + cell * c_
+        K.box(p, (x - 0.0007, -Wd / 2 + wall, zc), (x + 0.0007, Wd / 2 - wall, zc + r_roll + 0.0015), VEL)
+    top_at = lambda dy: zc + math.sqrt(max(0.0, r_roll ** 2 - (r_roll - abs(dy)) ** 2))
+    plan = ["hoop", "stud", "drop", "stud", "hoop",
+            "stud", "hoop", "stud", "drop", "stud",
+            "drop", "stud", "hoop", "stud", "drop",
+            "hoop", "drop", "stud", "hoop", "stud"]
     n = 0
+    clear = []
     for r_ in range(rows):
+        ys = -inner_w / 2 + r_roll * (4 * r_ + 2)              # the slit of row r_ (between its two rolls)
         for c_ in range(cols):
-            x = -L / 2 + wall + 0.026 + c_ * (L - 2 * wall - 0.052) / (cols - 1)
-            y = -Wd / 2 + wall + 0.020 + r_ * (Wd - 2 * wall - 0.040) / (rows - 1)
-            kind = (r_ + c_) % 3
-            slot = GP if (r_ + 2 * c_) % 4 else SS
-            for s_ in (-1, 1):
-                q = Vector((x + s_ * 0.0085, y, zt))
-                if kind == 0:          # studs: a solitaire in a four-claw setting, post in the velvet
-                    S.lathe(p, [(0.0, -0.0004), (0.0013, -0.0004), (0.0022, 0.0012), (0.0, 0.0012)], slot, segs=6,
-                            at=Matrix.Translation(q))
-                    K.brilliant(p, q + Vector((0, 0, 0.0012 + 0.0016)), 0.0042, GL, n=8)
-                elif kind == 1:        # hoops standing in the slit
-                    ring(p, (q.x, q.y, q.z + 0.0060), (0, 1, 0), 0.0085, 0.0022, 0.0018, slot, nu=14, nv=5)
-                else:                  # drops: a ball and a pear-shaped drop on a short bar
-                    K.ellipsoid(p, (q.x, q.y, q.z + 0.0018), 0.0020, 0.0020, 0.0018, slot, nu=8, nv=4)
-                    K.box(p, (q.x - 0.0004, q.y - 0.0004, q.z + 0.0030), (q.x + 0.0004, q.y + 0.0004, q.z + 0.0040), slot)
-                    K.ellipsoid(p, (q.x, q.y - 0.0055, q.z + 0.0012), 0.0028, 0.0042, 0.0014, slot, nu=10, nv=4)
+            x = -L / 2 + wall + cell * (c_ + 0.5)
+            kind = plan[r_ * cols + c_]
+            slot = GP if (r_ + 2 * c_) % 3 else SS
+            if kind == "hoop":                 # side by side in the slit, in one plane, 2 mm clear
+                R, bt = 0.0072, 0.0016
+                off = R + bt / 2 + 0.001
+                for s_ in (-1, 1):
+                    ring(p, (x + s_ * off, ys, zc + 0.002 + R + bt / 2), (0, 1, 0), R, 0.0020, bt, slot, nu=24)
+                clear.append(round((2 * off - 2 * (R + bt / 2)) * 1000, 2))
+            elif kind == "stud":               # pushed through the slit: the setting on the velvet, the post below
+                for s_ in (-1, 1):
+                    set_stone(p, Vector((x + s_ * 0.0065, ys, top_at(0.0018) + 0.0012)), 0.0048, slot, n=12)
+            else:                              # ball stud in the slit, a pear drop lying on the front roll
+                for s_ in (-1, 1):
+                    q = Vector((x + s_ * 0.0075, ys, top_at(0.0018)))
+                    K.ellipsoid(p, (q.x, q.y, q.z + 0.0018), 0.0021, 0.0021, 0.0019, slot, nu=10, nv=4)
+                    yd = ys - 0.0068
+                    K.ellipsoid(p, (q.x, yd, top_at(yd - ys) + 0.0011), 0.0026, 0.0040, 0.0013, slot, nu=10, nv=4)
             n += 1
     t.checks.update(box=None, plan=(L, Wd))
-    t.notes.append(f"{n} pairs on a velvet insert: solitaire studs, hoops standing in their slits, ball-and-drop "
-                   "earrings lying flat")
+    t.notes.append(f"{n} pairs in a 5 x 4 grid of slit cushions, one pair per cell: studs (round brilliants, 12 facets "
+                   f"and a table, on four claws), hoops standing in the slit side by side, 24 segments round, "
+                   f"{min(clear)} mm clear between them, ball studs with a pear drop lying on the front roll")
     t.wear = _tray_wear
     t.front = Vector((0, -1, 0))
     return t
