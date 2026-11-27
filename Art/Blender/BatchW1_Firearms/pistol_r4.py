@@ -394,16 +394,21 @@ def stage_bake(args):
     used = ids >= 0
     rep["atlas_used_pct"] = round(float(used.mean() * 100), 2)
     rep["normal_texels_from_wide_cage"] = BK.merge_wide(maps, ids)
+    z_before = maps["normal"][..., 2] * 2 - 1
+    pre = (ids >= 0) & (z_before < 0.02)
+    rep["inward_before_flatten_by_part"] = {n: int((pre & (ids == k)).sum()) for k, n in enumerate(names)
+                                            if (pre & (ids == k)).any()}
+    flat = BK.flatten_rest(maps, ids)
     # ---- maps: normal (bled), ao, curvature
     n_map = bleed(maps["normal"][..., :3], used, 12)
     nimg = BK.image(TEX_NAME + "_N", (0.5, 0.5, 1, 1), True)
     BK.set_pixels(nimg, np.dstack([n_map, np.ones(used.shape)]))
     BK.save(nimg, os.path.join(TEX, TEX_NAME + "_N.png"))
     n_png = BK.load_png(os.path.join(TEX, TEX_NAME + "_N.png"))
-    chk, inward, unusable = BK.checks(maps, ids, count, normal_png=n_png)
+    chk, inward, unusable = BK.checks(maps, ids, count, normal_png=n_png, flattened=flat)
     rep["checks"] = chk
     rep["checks"]["limits"] = {"inward_texels_max": 0, "unusable_pct_max": 3.0}
-    rep["checks"]["pass"] = chk["inward_texels"] == 0 and chk["unusable_pct"] <= 3.0
+    rep["checks"]["pass"] = bool(chk["inward_texels"] == 0 and chk["unusable_pct"] <= 3.0)
     rep["checks"]["inward_by_part"] = {n: int((inward & (ids == k)).sum()) for k, n in enumerate(names)
                                        if (inward & (ids == k)).any()}
     rep["checks"]["unusable_by_part"] = {n: int((unusable & (ids == k)).sum()) for k, n in enumerate(names)

@@ -381,7 +381,19 @@ def merge_wide(maps, ids):
     maps["normal"][take] = maps["normal_wide"][take]
     return int(take.sum())
 
-def checks(maps, ids, count, normal_png=None):
+
+def flatten_rest(maps, ids, zmin=0.02):
+    """Texels that still point into the surface after both cages had no front-facing high poly under either ray: they
+    get the low poly's own normal (0.5, 0.5, 1), so nothing renders inverted, and are returned as a mask that
+    checks() counts as unusable (they carry no high-poly detail)."""
+    z = maps["normal"][..., 2] * 2 - 1
+    bad = (ids >= 0) & (z < zmin)
+    maps["normal"][bad, 0] = 0.5
+    maps["normal"][bad, 1] = 0.5
+    maps["normal"][bad, 2] = 1.0
+    return bad
+
+def checks(maps, ids, count, normal_png=None, flattened=None):
     """The two bake shares on the used texels (ids >= 0). normal_png: the saved 8-bit normal map (what ships);
     if given its blue channel is checked, otherwise the float bake is."""
     used = ids >= 0
@@ -396,7 +408,9 @@ def checks(maps, ids, count, normal_png=None):
     miss = used & (maps["hit"][..., 0] < 0.5)
     overlap = used & (count > 1)
     unusable = miss | overlap
-    return {"used_texels": nu, "used_pct_of_atlas": round(nu / ids.size * 100, 2),
+    if flattened is not None:
+        unusable = unusable | (used & flattened)
+    return {"flattened_texels": int((used & flattened).sum()) if flattened is not None else 0,"used_texels": nu, "used_pct_of_atlas": round(nu / ids.size * 100, 2),
             "inward_texels": int(inward.sum()), "inward_pct": round(inward.sum() / nu * 100, 4),
             "normal_z_below_0p3_pct": round(float((used & (z < 0.3)).sum()) / nu * 100, 3),
             "missed_texels": int(miss.sum()), "overlap_texels": int(overlap.sum()),
