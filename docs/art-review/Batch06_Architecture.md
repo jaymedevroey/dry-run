@@ -133,3 +133,83 @@ not an art decision.
 | FBX import, axes, slot mapping, transparency sorting of `Glass_Crazed`, colliders on render-only parts, the swing of the pull handle past the reveal | Untested in Unity |
 | Cornice mesh flow | `_clay` and `_wire` renders failed (black) |
 | Whether the 94 mm reach-through was ever wired | Not in the code at `318b68b`; the recommendation removes it |
+
+## Round 2 (28-11-2026)
+
+Reviewer: a separate agent, against the same documents as round 1 plus the round 1 rulings (door glass not cuttable;
+grate lifted before the basement pane is cut, padlock on a hasp on top, L1 ships `Padlock = Removed`) and the
+integrator's additions (fascia and basement window in this batch, hatch `Lid = Ajar` with a roof-side latch tell,
+`SM_Trim_WallAngle_A` instead of a laid back cornice). Material: `Builds/art-review/Batch06_Architecture/round2/` at
+`b3188f2` (all 252 JPGs, read as contact sheets and the key views at full size, the eight `compare_*` sheets),
+`set_lighting.txt`, `metrics.json`, the export folder, `Tools/blender/drylib/arch_materials.py` (`thin_pane`) and the
+level data in `JewellerBuilder`, `LightingPass` and `SecurityPass`. Image names below are that folder's.
+
+**Batch verdict: approve.** Rework items 1 to 5, the conditions for approval, are met at the distances the game uses
+these pieces, and items 6 and 7 are settled by building both pieces. What is left is a close-range material matter for
+the Unity import (the crazing), level-package changes the builder has listed, and a small model fault that only matters
+to a later level (hasp and padlock of the grate). None of it justifies the last rework round; each point is carried below
+to the place it belongs.
+
+### Round 1 rework items
+
+| # | Item | Round 2 | What the pictures and numbers show |
+| --- | --- | --- | --- |
+| 1 | Laminated glass states | Fixed for play distances; the close look goes to the Unity import | (a) No seam: every Cracked and Broken pane is one closed part with 0 open edges (`metrics.json`: `WinW_Pane_Main_Broken` 4264 tris, `DoorB_Glass_Upper_Broken` 3064, all 0) and no rectangle shows in any state view (`compare_glass_windows`, `compare_door_leaf`). (b) The break reads as laminated: a white crazed ring round a ragged hole, radial and ring cracks out to about 0.6 m, a dark torn rim on the hole (`*_detail_smash_hole_street`). Not met in full: the ring is evenly opaque instead of dense at the rim and fading outwards, and the triangle confetti beyond it is coarse; under 1 m it reads as a paper cut-out more than as glass (`SM_Shopfront_Window_West_detail_smash_hole_street`). The 12 mm dish does not read in any view; harmless. (c) `set_smash_west_night` 0.0626, in band: the hole and the white ring read at a glance in front of the dropped grille; `set_smash_west_day` and `set_cracked_west_*` are added and read too |
+| 2 | OPEN / CLOSED sign | Fixed | OPEN reads off-white with black letters in `set_front_door_outside_day` (2 m) and, small but legible, in `set_shopfront_day` (3.6 m); CLOSED faces the street at night and OPEN faces in (`set_front_door_inside_night`). Letters are round at 1 m (`compare_minor_geometry`). The cause holds: `thin_pane` lets diffuse rays pass the review glass as shadow rays already did; a vertical face behind a pane under the overcast key is lit mostly by bounce, which the old node dropped, while the studio lamp reached it by a shadow ray, hence the disagreement. No light was raised. I did not see the four proof renders; I judge the code and the result (set and studio now agree in every view) |
+| 3 | Roof hatch `Lid = Ajar` | Fixed | The lid stands off its seal at 8 degrees with a dark gap under the skirt, clear from the roof by day and still readable by night (`set_hatch_from_roof_ajar_day`, `_night`, `SM_Roof_Hatch_A_state_Lid_Ajar_street`); strut reach is computed per angle in the notes (rod inside the body from 0 to 88 degrees). From the staff room the ajar gap is only a faint light line (`set_hatch_from_below_ajar_day`); accepted, nobody reads the hatch from below |
+| 4 | Light-well grate | Fixed, one new small fault | A real walkable grating, 30 x 3 bearing bars at 34 mm (31 mm clear), cross bars at 100 mm, flush with the alley; the well and its window still read through it from the alley stand point by day (`set_grate_from_alley_day`) and as a dark well by night. `Reach_Gap` gone, hasp on the south border, padlock on top (`SM_LightWell_Grate_A_detail_hasp_padlock`). New fault: in the level the south border is the building's wall face (hole from z 14.1, the face of the wall on line 14), so the staple and its plate at z 13.99 to 14.08 sit inside the brick (`set_grate_padlocked_from_above_day` shows the hasp tab at the wall and no staple). The padlock body floats 4 mm over the hasp (the builder's own note) |
+| 5 | Door leaf: Cut state removed | Fixed | No `Glass_Cut` part or state in the export or `metrics.json` (states Intact, Cracked, Broken) |
+| 6 | Fascia | Fixed: built (`SM_Shopfront_Fascia_A`) | See the assembly table |
+| 7 | Basement window | Fixed: built (`SM_Window_Basement_A`) | See the assembly table |
+| 8 | Minor geometry | Fixed | Bottom handrail return a smooth bend, no pinch (`SM_Stair_Basement_A_detail_handrail_return_bottom`); goose-neck and sign letters round at 1 m (`compare_minor_geometry`) |
+| 9 | Review set | Partly | Cornice `_clay` and `_wire` render now, but framed so small that the mesh flow still cannot be read; the back door and the stair door are in the shell (`set_roof_ladder_alley_*`, `set_stairwell_from_basement_*`); every set's fills, scales, states and band are listed (`set_lighting.txt`). `contact_sheet.png` (00:41) predates the dark roof-side lever (00:45) |
+
+### Verdicts per assembly
+
+| Assembly | Verdict | Reasons (images) | Holds from |
+| --- | --- | --- | --- |
+| SM_Shopfront_Window_West | approve | Frame, cill and riser unchanged and right. Broken and Cracked read as laminated and as evidence at the pavement by night; Cracked (a hold in progress) is a small white star with a crack web, plainly the lesser state (`set_cracked_west_*`). Worst state 6826 of 8000 | 2.5 m and beyond, day and night. Under 1 m the crazing reads flat and opaque: Unity point 3 |
+| SM_Shopfront_Window_East | approve | Same system, its own crack pattern. 6898 of 8000. The smash-and-grab piece is in this window (GDD 13.11), so this is the pane the player breaks most often: the same read holds (`SM_Shopfront_Window_East_state_Glass_Broken_street`) | As West |
+| SM_Door_Leaf_Front_B | approve | Sign fixed and round; glass states without seam; Cut removed. The Broken ring runs into the glazing bead beside the thumb turn as real crazing would. 6316 of 8000 with Broken | Sign: 2 m and 3.6 m by day. Glass: 2.5 m |
+| SM_Door_Frame_Front_B | approve (round 1) | Unchanged; reads with the leaf in every door set | Street distance |
+| SM_Shopfront_Fascia_A (new) | approve | A credible high-street fascia: 25 mm powder-coated tray on battens, capping with a drip, returned ends, built-up brushed stainless letters and a cut-vinyl strapline, a clear panel at the east end for the bell box (`SM_Shopfront_Fascia_A_detail_*`). 0.55 m deep over a 2.5 m shopfront is in proportion. With it the shop reads as a jeweller from the street by day (`set_shopfront_day`, `set_fascia_street_day` at about 12 m); the empty window beds are batch 05's loot, not this batch. Anthracite and stainless add no colour (pillar 3). "DELACOURT" is not a jewellery brand I know of, and a web search for the name with "jewellers" found none. Unlit, the name is barely legible at night under the street lamp (`set_fascia_street_night`); right for a closed shop, a trough light would be a batch 04 fitting | About 12 m by day; at night the bell box and the grilles carry the read |
+| SM_Stair_Basement_A | approve | Return fixed; reads in passing from both ends by day. Dark from the landing by night (`set_stairwell_from_landing_night` 0.0158), the review set's scaled fills, not the model | In passing, by day |
+| SM_Roof_Hatch_A | approve | Ajar reads from the roof by day and night. The roof-side lever, black, 180 mm, lies along the edge when latched and turns out when unlatched: clear at about 2 m by day (`set_hatch_lever_*_day`, `detail_outside_lever_*`), barely visible by night (`set_hatch_lever_*_night`, 0.0448, under band), where the ajar lid is the tell anyway. The lever turns 60 degrees (the model's `integration`), not the 90 of the builder's account; it reads either way. An outside lever on a roof hatch is credible only with a key, which the euro cylinder in the skirt provides (`detail_latch_cylinder`) | Ajar: about 5 m, day and night. Lever: 2 m by day |
+| SM_Ladder_Hatch_A | approve (round 1) | Unchanged | |
+| SM_Ladder_Roof_A | approve | Goose-neck now round; the cage still says "the way up" from the alley by night | Alley stand point, day and night |
+| SM_LightWell_Grate_A | approve, one fault carried | Walkable, flush, the well visible through it (item 4). The hasp's staple is inside the building wall in the level and the padlock floats 4 mm. With `Padlock = Removed` in L1 the missing staple reads as no more than a plain hasp tab at the wall; it must be fixed before any level uses `Padlock = Locked` (a pick target needs a visible staple): a staple on the frame's south leg, or a staple plate on the wall face. Product note: catalogue "35 mm ball-proof" gratings are typically 30 x 5 bars at about 38 mm centres; 3 mm bars at 34 mm are lighter than usual, plausible, and invisible at play distance | 2.5 m from the alley |
+| SM_Window_Basement_A (new) | approve | Painted steel frame, bottom-hung vent opening into the utility on a cam fastener, putty line, contact positions (`SM_Window_Basement_A_*`). Cut is a clean 181 mm hole whose rim is 94 mm from the fastener, so a hand through it turns the fastener (`detail_cut_hole_well`, `set_well_window_cut_*`): it reads at a glance looking down the well, day and night. Broken leaves jagged shards in the putty and the opening clear (`detail_broken_well`); in the well by day the shards read thinly but the hole reads. Ajar (5 degrees) shows at 1 m in the studio (stay arm, gap at the top) and hardly from the top of the well (`set_well_window_ajar_day`); acceptable for L1, where the taught silent route is the hatch. The 0.96 x 0.76 m vent is a credible crawl-through. From the utility by day the window is a dark recess (`set_basement_window_from_utility_day` 0.0071), a review-set lighting matter | Cut and Broken: about 1.5 m looking down the well. Ajar: 1 m |
+| SM_Trim_Skirting_Front_A, SM_Trim_Skirting_Back_A, SM_Trim_Cornice_Front_A | approve (round 1) | Unchanged | |
+| SM_Trim_Cornice_Back_A | approve as a model, not laid in L1 | As ruled | |
+| SM_Trim_WallAngle_A (new) | approve | 24 x 19 painted steel angle with mitred corners and a square end: what a 600 grid meets the wall with (`SM_Trim_WallAngle_A_detail_*`). 164 tris | Room scale |
+
+The builder's three figures from memory, checked: walkway gratings, catalogues sell "35 mm ball-proof" gratings (for
+example F.H. Brundle's 38/125 with 30 x 5 mm bars), so the 31 mm clear opening is on the right side of that limit; the
+fascia, 0.55 m on a 2.5 m shopfront is ordinary for a high street; annealed glass, 4 to 6 mm float for a window of about
+0.7 m2 is ordinary, 6 mm at the heavy end. None changes a verdict.
+
+### What the Unity import and the level package need to know (round 2 additions)
+
+Round 1's table stands; these points add to or replace it.
+
+| # | Point |
+| --- | --- |
+| 1 | Door sign behind alpha-blended glass: it reads in Unity if the sign is an opaque material (drawn before the transparent queue, so it never sorts against the pane) and every glass renderer has Cast Shadows off; a transparent URP Lit material that casts shadows throws a solid shadow over the sign. The pane at alpha 0.18 to 0.25 dims the sign by about that much; check the view of `set_front_door_outside_day` in the day build at 2 m |
+| 2 | `Glass_Crazed` was rendered at alpha 0.85 with transmission 0.35 (`arch_materials`); ART_PIPELINE gives `M_Glass_Crazed` alpha about 0.55. At 0.55 the night read of `set_smash_west_night` will be weaker than reviewed: start `M_Glass_Crazed` at 0.85 and check the smashed pane from the pavement at night |
+| 3 | The crazing's close look (under 1 m, where the player reaches through after a smash): give `M_Glass_Crazed` a crazed texture (a fine crack network in alpha and normal, opaque at the rim and fading outwards) on the ring's own UVs rather than more triangles; a decal is the alternative if those UVs do not suit |
+| 4 | Sorting: `Glass_Crazed` and `M_Glass` are two submeshes of one renderer. Within a renderer Unity draws submeshes in material order and the material's sort priority does not reorder them; keep the crazed submesh after the clear one (or split it into its own renderer with the higher priority) and check from both faces |
+| 5 | Roof hatch, level: the builder's change holds against `JewellerBuilder.BuildTraversals`: `Hatch Lid` hinge (0.25, 3.2, 13.05) up to y 3.536, leaf 1.0 x 0.07 x 1.0, an upstand box collider (x 0.26..1.24, y 3.2..3.53, z 12.56..13.54, centred on the 0.9 m `ceilingHole` at 0.3, 12.6), and the `Roof Hatch` link's second waypoint (0.75, 3.2, 13.05), today inside the upstand, needs a point over it. The model's `integration` lists the lid states as Closed and Open only: add `Lid = Ajar` (8 degrees, struts aimed) as the visual of an omitted Z3 and of route B's day preparation, and `Latch = Unlocked` (lever 60 degrees) for the day unlatching. The contact moves from SecurityPass's ceiling box (1.2, 2.94, 13.0) to `Contact_Reed` on the upstand |
+| 6 | Light-well grate, level: the builder's flush leaf (x 7.612..9.088, y -0.031..-0.001, z 14.112..14.988, hinge (8.35, -0.008, 15.038), 88 degrees) fits the alley slab hole (7.6, 14.1, 1.5 x 0.9); today's leaf is 1.6 m wide and lies on the paving. The hasp and staple at z 13.99..14.08 are inside the wall on line 14 (z 13.9..14.1): render only, no collider, and see the grate's verdict before a level uses the padlock |
+| 7 | Basement window, level: the model meets `Opening 'Basement Window'` (x 7.85..8.85, y -1.1..-0.3, line 14) and the `Window Pane` flap (hinge (8.35, -1.08, 14), 0.96 x 0.76 x 0.04) exactly; the vent opens into the utility as the link's waypoints need. States to wire: Glass Cut (cutter, hole left; `MaterialTests` already expects the mark on the pane), Broken (crowbar), Vent Ajar for GDD 13.3's window off its seal. Contact: `Contact_Reed` on the east jamb, utility face, next to SecurityPass's box (8.87..8.95, -0.85..-0.75, 13.87..13.9) |
+| 8 | Fascia and bell box, level: the fascia is new render-only geometry (board x 0.3..9.7, y 2.55..3.1, z -0.15..-0.1). `LightingPass` still builds a placeholder `Bell Box` at z -0.2..-0.1 and its `Bell Box Strobe` at z -0.18..-0.11, both partly inside the new board: move them 50 mm south with the batch 04 bell box (the fascia's `integration`), or drop the placeholder when batch 04 lands |
+| 9 | Front door: `Art/Export/level_door_refit.json` still names `SM_Door_Leaf_Front_A` and `SM_Door_Frame_Front_A` (round 1 point 1, still open) |
+
+### Could not judge
+
+| Item | Why |
+| --- | --- |
+| Everything in Unity: the sign behind alpha-blended glass, crazed sorting and alpha, the glass's shadow casting, FBX import, slot mapping, colliders, the struts' LookAt at 8 degrees in play | Nothing was imported; points 1 to 5 above say what to check |
+| The night read of the well, the utility by day and the stair from the landing by night under the game key | Those set shots are out of band in the review set (well night about 0.0044, utility day 0.0071, landing night 0.0158); the pieces are judged as objects from the studio and the in-band views |
+| The builder's four proof renders of the sign fault | Not in the round 2 folder; judged from the code (`thin_pane`) and the result |
+| Cornice mesh flow | `_clay` and `_wire` render now but the pieces fill a few percent of the frame |
+| Whether "DELACOURT" is free of every small business of that name | A web search found no jewellery brand of that name; not a trademark search |
