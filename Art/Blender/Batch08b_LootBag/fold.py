@@ -1,12 +1,12 @@
 """Batch08b: folding the flattened bag in thirds (kinematic, on the simulated flat shell).
 
 The `flat` cloth run presses the empty, closed bag flat (about 16 mm, crumpled). That shell is folded here the way a
-crew folds a duffel to pack it: the two outer thirds tucked under the middle (two folds across the width), then the
-whole stack folded under in half along its length. Each fold maps the sheet round a roll: a point at arc length u past
+crew folds a duffel to pack it: the two end thirds tucked under the middle. Each fold maps the sheet round a roll: a point at arc length u past
 the fold line and height h in the stack goes to radius (R - h) round the roll's axis, and past half a turn it lies back
 on the stack (z = 2R - h). R is chosen so the folded layer lands on the stack it folds onto with 4 mm of air at least
 (R >= layer thickness + 4 mm): the rolls are the soft, thick fold edges of real fabric, the layers keep the crumple the
 solver gave them. Then the shoulder strap, wrapped once round the middle, pulls the pack in by up to 6 mm.
+Round 1 folds the length in thirds only (a third fold across the width made the pack 143 mm thick and chaotic).
 """
 
 import math
@@ -61,30 +61,27 @@ def fold(co, axis, at, side, under=True, clearance=0.004, log=None):
 def fold_in_thirds(rest, co, log=None):
     co, spin = align(rest, co)
     info = {"flat_spin_removed_deg": round(spin, 2), "flat_size_m": [round(float(v), 4) for v in co.max(axis=0) - co.min(axis=0)]}
-    x0, x1 = co[:, 0].min(), co[:, 0].max()
-    a, b = x0 + (x1 - x0) / 3, x1 - (x1 - x0) / 3
-    co, r1 = fold(co, 0, a, -1, log=log)
-    co, r2 = fold(co, 0, b, +1, log=log)
     y0, y1 = co[:, 1].min(), co[:, 1].max()
-    ym = (y0 + y1) / 2
-    co, r3 = fold(co, 1, ym, +1, log=log)
+    a, b = y0 + (y1 - y0) / 3, y1 - (y1 - y0) / 3
+    co, r1 = fold(co, 1, a, -1, log=log)
+    co, r2 = fold(co, 1, b, +1, log=log)
     # centre the pack on the origin
     c = (co.min(axis=0) + co.max(axis=0)) / 2
     co[:, 0] -= c[0]
     co[:, 1] -= c[1]
-    info["rolls_mm"] = [round(r * 1000, 1) for r in (r1, r2, r3)]
+    info["rolls_mm"] = [round(r * 1000, 1) for r in (r1, r2)]
     return co, info
 
 
-def strap_squeeze(co, y_s, depth=0.006, half=0.045):
-    """The strap round the pack at y = y_s pulls the top and the sides in (up to `depth`), fading over `half`."""
+def strap_squeeze(co, x_s, depth=0.006, half=0.045):
+    """The strap round the pack at x = x_s pulls the top and the ends in (up to `depth`), fading over `half`."""
     co = co.copy()
     zc = (co[:, 2].min() + co[:, 2].max()) / 2
     zt = co[:, 2].max() - zc
-    xc = (co[:, 0].min() + co[:, 0].max()) / 2
-    xt = co[:, 0].max() - xc
-    g = np.exp(-((co[:, 1] - y_s) / half) ** 2)
+    yc = (co[:, 1].min() + co[:, 1].max()) / 2
+    yt = co[:, 1].max() - yc
+    g = np.exp(-((co[:, 0] - x_s) / half) ** 2)
     up = co[:, 2] > zc
     co[up, 2] = zc + (co[up, 2] - zc) * (1 - depth / zt * g[up])
-    co[:, 0] = xc + (co[:, 0] - xc) * (1 - 0.5 * depth / xt * g)
+    co[:, 1] = yc + (co[:, 1] - yc) * (1 - 0.5 * depth / yt * g)
     return co

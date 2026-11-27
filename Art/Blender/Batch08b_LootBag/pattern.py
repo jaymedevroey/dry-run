@@ -22,7 +22,8 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector, geometry
 
-L, W, H, RC = 0.645, 0.406, 0.406, 0.060     # L: the tube as cut; the end panels dome out to the 711 mm outside length
+L, W, H, RC = 0.645, 0.406, 0.406, 0.060     # as cut: the tube 645 long, the end panels 406 x 406; loaded, the
+#                                               end panels dome out to the 711 mm class length
 STEP = 0.0125
 S_SHOULDER, S_BASE = 0.190, 0.503
 ZIP_HALF = 0.290                 # the zip runs y -290 .. +290 mm; past it the top panels are sewn shut
@@ -258,18 +259,18 @@ LOOT = [
 # packed by hand: (index into LOOT, centre x, centre y, base z, yaw degrees, roll degrees). Bottom layer: a watch box and
 # the cash box; on the watch box the second watch box and on that the gold bar case, which reaches 45 mm over the
 # trays; two trays side by side on the cash box, the third across them. Gaps of 1 to 6 mm between pieces; the upper
-# pieces sit a degree or two off square. Length of the pack 716 mm, height 402 mm.
+# pieces sit a degree or two off square. Length of the pack 716 mm, height 400 mm.
 PACK = [
     (4, 0.000, -0.153, 0.000, 0.0, 0.0),        # watch box A: y -0.353 .. 0.047, z 0 .. 0.150
     (6, 0.000, 0.203, 0.000, 0.0, 0.0),         # cash box:    y  0.053 .. 0.353, z 0 .. 0.150
-    (5, 0.003, -0.152, 0.151, 1.0, 0.0),        # watch box B: y -0.355 .. 0.051, z 0.151 .. 0.301
-    (0, -0.088, 0.219, 0.151, 90.0, 0.0),       # tray, 160 across, 270 along: y 0.084 .. 0.354, z 0.151 .. 0.271
-    (1, 0.088, 0.219, 0.151, 90.0, 0.0),
-    (3, -0.002, -0.130, 0.302, -1.0, 0.0),      # gold bar case: y -0.358 .. 0.098, z 0.302 .. 0.402
-    (2, 0.004, 0.186, 0.272, 2.0, 0.0),         # third tray across the two: y 0.106 .. 0.266, z 0.272 .. 0.392
+    (5, 0.003, -0.152, 0.150, 1.0, 0.0),        # watch box B: y -0.355 .. 0.051, z 0.150 .. 0.300
+    (0, -0.088, 0.219, 0.150, 90.0, 0.0),       # tray, 160 across, 270 along: y 0.084 .. 0.354, z 0.150 .. 0.270
+    (1, 0.088, 0.219, 0.150, 90.0, 0.0),
+    (3, -0.002, -0.130, 0.300, -1.0, 0.0),      # gold bar case: y -0.358 .. 0.098, z 0.300 .. 0.400
+    (2, 0.004, 0.186, 0.271, 2.0, 0.0),         # third tray across the two: y 0.106 .. 0.266, z 0.271 .. 0.391
 ]
 
-def loot_boxes(base_z=FLOOR_GAP + 0.0015):
+def loot_boxes(base_z=FLOOR_GAP + 0.0005):
     """World matrices and half sizes of the packed take (for the collision proxies and the review renders)."""
     out = []
     for k, cx, cy, z0, yaw, roll in PACK:

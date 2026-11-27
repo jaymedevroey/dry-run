@@ -71,8 +71,8 @@ def shell_positions(state, caches, log):
         return [Vector(c) for c in co], {"lifted_out_of_floor_mm": round(lift * 1000, 1)}
     rest = np.array([tuple(v) for v in PT.Pattern().verts])
     co, info = FO.fold_in_thirds(rest, caches["flat"][0], log=log)
-    y_s = (co[:, 1].min() + co[:, 1].max()) / 2 + 0.02
-    co = FO.strap_squeeze(co, y_s)
+    x_s = (co[:, 0].min() + co[:, 0].max()) / 2 + 0.03
+    co = FO.strap_squeeze(co, x_s)
     co[:, 2] += 0.0035                      # the pack rests on the strap that runs under it
     info["strap_squeeze_mm"] = 6.0
     info["size_m"] = r4(co.max(axis=0) - co.min(axis=0))
@@ -183,6 +183,7 @@ def bake_normal(scene, name, targets, highs, path, log):
     low.data.uv_layers.active = low.data.uv_layers["BakeUV"]
     img = bpy.data.images.new(name, TEX, TEX, alpha=False)
     img.colorspace_settings.name = "Non-Color"
+    img.generated_color = (0.5, 0.5, 1.0, 1.0)        # rays that find nothing leave a flat normal, not black
     mat = bpy.data.materials.new("BAKE_" + name)
     mat.use_nodes = True
     node = mat.node_tree.nodes.new("ShaderNodeTexImage")
@@ -212,7 +213,7 @@ def bake_normal(scene, name, targets, highs, path, log):
     scene.cycles.samples = 4
     scene.render.bake.margin = 8
     bpy.ops.object.bake(type="NORMAL", normal_space="TANGENT", use_selected_to_active=True, cage_extrusion=0.005,
-                        max_ray_distance=0.012, margin=8, use_clear=True, target="IMAGE_TEXTURES")
+                        max_ray_distance=0.020, margin=8, use_clear=False, target="IMAGE_TEXTURES")
     img.filepath_raw = path
     img.file_format = "PNG"
     img.save()
@@ -266,10 +267,10 @@ def build_state(scene, state, caches, materials, coll, log):
     web, hard, hi, emp, info = AS.assemble(state, pat, co, None, ropes, log, with_high=False)
     hw = web.tris() + hard.tris()
     web.bm.free(); hard.bm.free(); hi.bm.free()
-    rim_est = 260 if state == "open" else 0
+    rim_est = 60 if state == "open" else 0
     target = (BUDGET - hw - rim_est - 80) // (2 if state == "open" else 1)
-    low = BP.shell_object(pat, co, coll, materials, f"{bag.name}_Shell")
-    BP.decimate(low, target, log)
+    low, pc, step = game_shell(state, pat, co, target, coll, materials, f"{bag.name}_Shell", log)
+    bag.info["game_shell_step_mm"] = round(step * 1000, 1)
     web, hard, hi, emp, info = AS.assemble(state, pat, co, low, ropes, log, with_high=True)
     wob = web.obj(coll, materials)
     wob.name = f"{bag.name}_Webbing"
@@ -558,6 +559,71 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, BATCH + ".blend"), compress=True)
     log(f"done in {time.time() - t0:.0f} s")
     logf.close()
+
+
+
+# ---------------------------------------------------------------- the game shell: the pattern re-meshed coarser,
+# each vertex placed where its pattern point lies on the simulated shell (clean UVs on the panels' grain)
+
+def _pattern_lookup(pat, co):
+    import bisect
+    ns = len(pat.ss)
+    ss = list(pat.ss) + [PT.P]
+    dup = dict(zip(pat.mouth_a, pat.mouth_b))
+    ys = pat.ys
+    ends = {}
+    for side, tris in pat.ends.items():
+        ends[side] = [(t, [Vector((pat.verts[v].x, pat.verts[v].z, 0)) for v in t]) for t in tris]
+    from mathutils import geometry
+
+    def col(j, i, mouth_b):
+        if i < ns:
+            return pat.grid[j][i]
+        v = pat.grid[j][0]
+        return dup.get(v, v) if mouth_b else v
+
+    def at(kind, a, b):
+        if kind == "tube":
+            s = min(max(a, 0.0), PT.P)
+            i = min(max(bisect.bisect_right(ss, s) - 1, 0), len(ss) - 2)
+            j = min(max(bisect.bisect_right(ys, b) - 1, 0), len(ys) - 2)
+            fs = (s - ss[i]) / max(ss[i + 1] - ss[i], 1e-9)
+            fy = (b - ys[j]) / max(ys[j + 1] - ys[j], 1e-9)
+            mb = a > PT.P / 2
+            v00, v10 = Vector(co[col(j, i, mb)]), Vector(co[col(j, i + 1, mb)])
+            v01, v11 = Vector(co[col(j + 1, i, mb)]), Vector(co[col(j + 1, i + 1, mb)])
+            return (v00 * (1 - fs) + v10 * fs) * (1 - fy) + (v01 * (1 - fs) + v11 * fs) * fy
+        q = Vector((a, b, 0))
+        best, bd = None, 1e9
+        for t, (p0, p1, p2) in ends[kind]:
+            w = geometry.barycentric_transform(q, p0, p1, p2, Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1)))
+            d = -min(w.x, w.y, w.z)
+            if d < bd:
+                best, bd = (t, w), d
+                if d <= 0:
+                    break
+        t, w = best
+        w = Vector((max(w.x, 0), max(w.y, 0), max(w.z, 0)))
+        w /= max(w.x + w.y + w.z, 1e-9)
+        return Vector(co[t[0]]) * w.x + Vector(co[t[1]]) * w.y + Vector(co[t[2]]) * w.z
+
+    return at
+
+
+def game_shell(state, pat, co, target, coll, materials, name, log):
+    area = PT.P * PT.L + 2 * PT.W * PT.H
+    step = math.sqrt(2.0 * area / max(target, 500)) * 0.97
+    for _ in range(6):
+        pc = PT.Pattern(split_zip=(state == "open"), step=step)
+        tris = sum(len(f) - 2 for f in pc.faces)
+        if tris <= target:
+            break
+        step *= math.sqrt(tris / target) * 1.01
+    at = _pattern_lookup(pat, co)
+    cc = [at(*pc.pat[v]) for v in range(pc.n)]
+    ob = BP.shell_object(pc, cc, coll, materials, name)
+    log(f"  game shell {name}: pattern re-meshed at {step * 1000:.1f} mm, {tris} triangles (target {target})")
+    return ob, pc, step
 
 
 if __name__ == "__main__":

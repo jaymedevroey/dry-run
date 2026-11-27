@@ -68,24 +68,21 @@ class Surface:
 
 
 def resample(pts, step):
-    """Polyline resampled at a constant arc length step (last point kept)."""
+    """Polyline resampled at a constant arc length step (both ends kept)."""
     pts = [Vector(p) for p in pts]
-    out = [pts[0]]
-    acc = 0.0
-    for p0, p1 in zip(pts, pts[1:]):
-        seg = (p1 - p0).length
-        t = step - acc
-        while t <= seg:
-            out.append(p0.lerp(p1, t / seg))
-            t += step
-        acc = (acc + seg) % step if seg > 0 else acc
-        acc = seg - (t - step) if seg > 0 else acc
-    if (out[-1] - pts[-1]).length > step * 0.3:
-        out.append(pts[-1])
-    else:
-        out[-1] = pts[-1]
+    cum = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        cum.append(cum[-1] + (b - a).length)
+    total = cum[-1]
+    n = max(1, int(round(total / step)))
+    out, k = [], 0
+    for i in range(n + 1):
+        s = total * i / n
+        while k < len(cum) - 2 and cum[k + 1] < s:
+            k += 1
+        seg = max(cum[k + 1] - cum[k], 1e-12)
+        out.append(pts[k].lerp(pts[k + 1], min(1.0, max(0.0, (s - cum[k]) / seg))))
     return out
-
 
 def length(pts):
     return sum((b - a).length for a, b in zip(pts, pts[1:]))

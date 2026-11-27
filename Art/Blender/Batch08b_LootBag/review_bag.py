@@ -142,6 +142,8 @@ def state_views(scene, bags, bag, out, log, cove, lights):
 def detail_shot(scene, bag, name, point, normal, out, log, cove, lights, side=(0.5, -0.6, 0.0), frame_m=0.30):
     p, n = Vector(point), Vector(normal).normalized()
     d = (n * 1.0 + Vector(side) * 0.8 + Vector((0, 0, 0.35))).normalized()
+    if d.z < 0.30:                        # never from under the floor
+        d = Vector((d.x, d.y, 0.0)).normalized() * 0.954 + Vector((0, 0, 0.30))
     dist = frame_m / 2 / math.tan(math.radians(DETAIL_FOV / 2))
     cam = R.camera(scene, "Cam", p + d * dist, p, fov=DETAIL_FOV)
     cam.data.clip_start = 0.005
@@ -457,14 +459,14 @@ def in_use(scene, bags, materials, out, log, coll):
     for key in ("night", "day"):
         clear()
         if key == "night":
-            R.light(scene, lights, "Torch Beam", "SPOT", B(7.30, 1.50, 12.25), B(8.45, 0.20, 13.10), power=8.0,
+            R.light(scene, lights, "Torch Beam", "SPOT", B(7.75, 1.55, 11.80), B(8.45, 0.20, 13.10), power=8.0,
                     colour="#FFF4E8", angle=42, blend=0.45, radius=0.008)
             note = "full bag set down by the safe in the strong room; the player's torch from beside the camera"
         else:
             R.light(scene, lights, "Batten Light Strong Room", "AREA", B(8.35, 2.93, 12.75), B(8.35, 0, 12.75),
                     power=L1.BOH_DAY * 2.0, colour="#F4F7FF", size=1.2)
             note = "full bag set down by the safe; the strong room batten switched on (by day it is off until staff go in; review light keyed as the workshop batten)"
-        shot(f"use_bag_by_safe_{key}", key, (7.25, 1.50, 12.10), (8.50, 0.30, 13.12), 55.0, note, ("STAND_Safe",))
+        shot(f"use_bag_by_safe_{key}", key, (7.65, 1.45, 11.72), (8.50, 0.30, 13.12), 55.0, note, ("STAND_Safe",))
     # 2 carried at the hip, walking out of the strong room
     place(full, Matrix.Rotation(math.radians(180), 4, "Z"))
     g = empty_pos(full, "Grip_R")
@@ -472,14 +474,14 @@ def in_use(scene, bags, materials, out, log, coll):
     for key in ("night", "day"):
         clear()
         if key == "night":
-            R.light(scene, lights, "Torch Beam", "SPOT", B(8.95, 1.55, 11.70), B(8.0, 0.60, 12.15), power=9.0,
+            R.light(scene, lights, "Torch Beam", "SPOT", B(7.62, 1.60, 11.66), B(8.0, 0.55, 12.20), power=6.0,
                     colour="#FFF4E8", angle=50, blend=0.45, radius=0.008)
             note = "full bag carried at the right hip by its handles (grip wrap at Grip_R in the hand) by a capsule stand-in of the player; a second torch from beside the camera"
         else:
             R.light(scene, lights, "Batten Light Strong Room", "AREA", B(8.35, 2.93, 12.75), B(8.35, 0, 12.75),
                     power=L1.BOH_DAY * 2.0, colour="#F4F7FF", size=1.2)
             note = "the same carry under the strong room batten"
-        shot(f"use_bag_carried_{key}", key, (9.30, 1.35, 11.62), (8.05, 0.62, 12.25), 50.0, note, ("STAND_Safe",), True)
+        shot(f"use_bag_carried_{key}", key, (7.50, 1.25, 11.60), (8.05, 0.62, 12.22), 62.0, note, ("STAND_Safe",), True)
     clear()
     set_coll.hide_render = True
     day.hide_render = night.hide_render = True

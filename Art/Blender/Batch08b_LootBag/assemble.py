@@ -10,7 +10,7 @@ import pattern as PT
 import surface as SF
 from bagparts import FB, FN, NW, PD, TSD, ZC, WEB_T, WEB_W, HY, S_ROOT
 
-ROPE = dict(steps=900, iters=4, dt=1 / 240, bend=0.25, damping=0.985, seg_strap=0.030, seg_handle=0.020,
+ROPE = dict(steps=900, iters=4, dt=1 / 240, bend=1.0, damping=0.985, seg_strap=0.030, seg_handle=0.020,
             strap_length=1.35, handle_free_length=0.46)
 
 
@@ -145,7 +145,7 @@ def assemble_sewn(state, pat, co, low_ob, ropes, log, with_high=True):
     # harness: two bands round the sides and under the base, the handles' roots at their top ends
     for yh in (-HY, HY):
         rest = [tube_rest(s, yh) for s in arange(S_ROOT, PT.P - S_ROOT, 0.030)]
-        pts, ups = L.path(rest, WEB_T / 2 + 0.0008)
+        pts, ups = L.path(rest, WEB_T / 2 + 0.0014)
         BP.ribbon(web, pts, ups, WEB_W, WEB_T, NW, atlas)
         edges(pts, ups, WEB_W, WEB_T)
         for k in (2, len(pts) - 3):
@@ -324,20 +324,26 @@ def assemble(state, pat, co, low_ob, ropes, log, with_high=True):
     if state in ("full", "open"):
         segs = ROPE["seg_strap"]
         ns_ = int(round(ROPE["strap_length"] / segs))
-        E, H = {}, {}
-        for sg in (-1, 1):
-            A, d, ex, n = dr[sg]
-            h = (d + Vector((0, sg * 0.5, 0))).normalized()
-            H[sg] = (A, h, ex)
-            E[sg] = A + h * 0.080
         key = "strap"
         if key not in ropes:
-            bulge = Vector((0.15, 0.0, 1.0)) if state == "full" else Vector((1.0, 0.0, 0.35))
-            init = handle_arc(E[-1], E[1], bulge.normalized(), ROPE["strap_length"], ns_)
-            pn = {0: E[-1], 1: E[-1] + H[-1][1] * segs, len(init) - 2: E[1] + H[1][1] * segs, len(init) - 1: E[1]}
+            # the strap (with its hooks) hangs from the two D-ring apexes; it falls over the +x side
+            A0, A1 = dr[-1][0], dr[1][0]
+            bulge = Vector((1.0, 0.0, 0.15)) if state == "full" else Vector((1.0, 0.0, 0.10))
+            init = handle_arc(A0, A1, bulge.normalized(), ROPE["strap_length"] + 0.15, ns_ + 5)
+            pn = {0: A0, len(init) - 1: A1}
             ropes[key] = SF.rope(init, pn, surf, 0.0009 + 0.0035, **rr)
             log(f"  {state}: strap solved ({len(init)} points)")
-        pts = ropes[key]
+        sol = ropes[key]
+        H = {}
+        cut = []
+        for sg, seq in ((-1, list(range(len(sol)))), (1, list(range(len(sol) - 1, -1, -1)))):
+            A, d, ex, n = dr[sg]
+            k = next(i for i in seq if (sol[i] - A).length >= 0.075)
+            h = (sol[k] - A).normalized()
+            H[sg] = (A, h, ex)
+            cut.append(k)
+        pts = [H[-1][0] + H[-1][1] * 0.078] + sol[cut[0]:cut[1] + 1] + [H[1][0] + H[1][1] * 0.078]
+        pts = SF.resample(pts, segs)
         ups = ups_for(pts, sf, centre=None)
         BP.ribbon(web, pts, ups, 0.038, 0.0018, NW, atlas, bottom_atlas=True)
         edges(pts, ups, 0.038, 0.0018)
@@ -395,12 +401,12 @@ def folded_strap(co, L, web, hard, hi, atlas, sf, low_ob, info, with_high):
     bvh = BVHTree.FromPolygons(vs, fs) if fs else sf.bvh_def
     mn = Vector([min(v[i] for v in vs) for i in range(3)])
     mx = Vector([max(v[i] for v in vs) for i in range(3)])
-    y_s = (mn.y + mx.y) / 2 + 0.02
-    c = Vector(((mn.x + mx.x) / 2, y_s, (mn.z + mx.z) / 2))
+    x_s = (mn.x + mx.x) / 2 + 0.03
+    c = Vector((x_s, (mn.y + mx.y) / 2, (mn.z + mx.z) / 2))
     loop, ups = [], []
     for k in range(0, 72 + 9):
         a = math.radians(90 - k * 5)
-        dv = Vector((math.cos(a), 0.0, math.sin(a)))
+        dv = Vector((0.0, math.cos(a), math.sin(a)))
         loc, n, _, _ = bvh.ray_cast(c, dv)
         if loc is None:
             continue
@@ -410,7 +416,7 @@ def folded_strap(co, L, web, hard, hi, atlas, sf, low_ob, info, with_high):
     BP.ribbon(web, loop, ups, 0.038, 0.0018, NW, atlas, bottom_atlas=True)
     tail, tups = [loop[-1]], [ups[-1]]
     for t in arange(0.02, 0.20, 0.02):
-        q = Vector((loop[-1].x + 0.004 * t, loop[-1].y + t, mx.z + 0.05))
+        q = Vector((loop[-1].x + t, loop[-1].y + 0.004 * t, mx.z + 0.05))
         loc, n, _, _ = bvh.ray_cast(q, Vector((0, 0, -1)))
         if loc is not None:
             tail.append(loc + n * 0.0013)
@@ -430,5 +436,5 @@ def folded_strap(co, L, web, hard, hi, atlas, sf, low_ob, info, with_high):
     mw = Matrix((tuple(sd), tuple(tg), tuple(up))).transposed().to_4x4()
     mw.translation = loop[k] + up * 0.0012
     BP.slide_buckle(hard, mw)
-    return {"strap_wrap_y_m": round(y_s, 3), "strap_shown_m": round(SF.length(loop) + SF.length(tail), 3),
+    return {"strap_wrap_x_m": round(x_s, 3), "strap_shown_m": round(SF.length(loop) + SF.length(tail), 3),
             "grip_r": tuple(loop[-3])}

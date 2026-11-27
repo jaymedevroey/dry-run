@@ -258,6 +258,9 @@ def shell_mesh(pat, co, name="Shell"):
         slot = FB if panel == "base" else FN
         uv0, uv1 = [], []
         pats = [pat.pat[i] for i in f]
+        if panel in ("end_pos", "end_neg"):
+            # the ring vertices carry tube coordinates; on the end panel every corner takes its (x, z) on the panel
+            pats = [(panel, pat.verts[i].x, pat.verts[i].z) for i in f]
         wrap = any(p[0] == "tube" and p[1] > PT.P * 0.75 for p in pats)
         for (kind, a, b) in pats:
             if kind == "tube":
@@ -292,15 +295,24 @@ def shell_object(pat, co, coll, materials, name):
     return ob
 
 
-def decimate(ob, target_tris, log=None):
+def decimate(ob, target_tris, log=None, keep=()):
+    """Collapse decimation to target_tris; vertices in `keep` (the mouth edges) are left where they are."""
     t0 = sum(len(p.vertices) - 2 for p in ob.data.polygons)
     mod = ob.modifiers.new("Decimate", "DECIMATE")
     mod.decimate_type = "COLLAPSE"
+    if keep:
+        vg = ob.vertex_groups.new(name="Decimate")
+        vg.add(list(range(len(ob.data.vertices))), 1.0, "REPLACE")
+        vg.add(list(keep), 0.0, "REPLACE")
+        mod.vertex_group = vg.name
+        mod.vertex_group_factor = 1.0
     mod.ratio = max(0.01, min(1.0, target_tris / max(1, t0)))
     mod.use_collapse_triangulate = True
     with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
         bpy.ops.object.modifier_apply(modifier=mod.name)
     t1 = sum(len(p.vertices) - 2 for p in ob.data.polygons)
+    if keep and "Decimate" in ob.vertex_groups:
+        ob.vertex_groups.remove(ob.vertex_groups["Decimate"])
     if log:
         log(f"  decimate {ob.name}: {t0} -> {t1} triangles (target {target_tris})")
     return t1
