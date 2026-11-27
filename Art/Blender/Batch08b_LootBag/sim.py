@@ -1,0 +1,267 @@
+"""Batch08b: cloth simulations of the loot bag (Blender's cloth solver, background mode).
+
+    blender -b --factory-startup --python sim.py -- --state full|open|flat [--out DIR] [--preview]
+
+Each state starts from the sewn pattern (pattern.Pattern) with the nominal sewn bag as the cloth's rest shape (a shape
+key), so the solver always pulls the panels back to their cut lengths:
+
+    full   the shell starts 6 to 8 percent oversize round collision proxies of the packed level 1 take (pattern.PACK)
+           and is drawn onto them by its own tension, gravity and a light internal pressure
+    open   the zip is split between its stops; the two top panels start swung 100 degrees out over the shoulder seams;
+           gravity, the floor and self-collision do the rest (sides slump and crease, the flaps fall over the sides)
+    flat   the closed, empty bag under a plate pressed down to 35 mm (the first step of folding it; build.py folds the
+           result in thirds)
+
+The cache (vertex positions at the last frame and the settings) goes to Builds/bag-cache/<state>.npz (not in git).
+The solver is deterministic for a given Blender build and these settings; nothing is random.
+"""
+
+import json
+import math
+import os
+import sys
+import time
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+sys.path.insert(0, HERE)
+import pattern as PT   # noqa: E402
+
+CACHE = os.path.join(REPO, "Builds", "bag-cache")
+
+# Blender cloth units. Tuned on renders against the behaviour of a coated 1000D nylon duffel: holds a soft shape on
+# its own, slumps and creases in broad folds when empty, does not drape like a cloth.
+COMMON = dict(quality=12, mass=0.30, air_damping=1.0, time_scale=1.0,
+              tension_stiffness=40.0, compression_stiffness=40.0, shear_stiffness=20.0, bending_stiffness=6.0,
+              tension_damping=8.0, compression_damping=8.0, shear_damping=8.0, bending_damping=1.0,
+              collision_distance=0.0030, collision_quality=4, friction=10.0,
+              self_distance=0.0025, self_friction=8.0)
+STATES = {
+    "full": dict(frames=100, split=False, self_collision=False, pressure=True, pressure_force=3.0,
+                 start_scale=(1.06, 1.08, 1.08), gravity=-9.81),
+    "open": dict(frames=140, split=True, self_collision=True, pressure=False, open_deg=100.0, gravity=-9.81),
+    "flat": dict(frames=120, split=False, self_collision=True, pressure=False, plate=(0.47, 0.035, 70), gravity=-9.81),
+}
+
+
+def clear():
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    for me in list(bpy.data.meshes):
+        bpy.data.meshes.remove(me)
+
+
+def box_obj(name, half, mw, coll):
+    import bmesh
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bm.transform(Matrix.Diagonal((half[0] * 2, half[1] * 2, half[2] * 2, 1.0)))
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    coll.objects.link(ob)
+    ob.matrix_world = mw
+    return ob
+
+
+def collider(ob, outer=0.001, friction=5.0):
+    ob.modifiers.new("Collision", "COLLISION")
+    c = ob.collision
+    c.thickness_outer = outer
+    c.cloth_friction = friction
+    c.damping = 0.5
+    return ob
+
+
+def smooth(a, b, x):
+    t = max(0.0, min(1.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def start_shape(pat, state, cfg):
+    """Initial vertex positions of the run (the rest shape is always the nominal sewn bag)."""
+    vs = [v.copy() for v in pat.verts]
+    if state == "full":
+        sx, sy, sz = cfg["start_scale"]
+        for v in vs:
+            v.x *= sx
+            v.y *= sy
+            v.z = PT.FLOOR_GAP + (v.z - PT.FLOOR_GAP) * sz
+    elif state == "open":
+        mouth_b = set(pat.mouth_b)
+        for k, v in enumerate(vs):
+            kind, s, y = pat.pat[k]
+            if kind != "tube":
+                continue
+            d = min(s % PT.P, PT.P - s % PT.P) if k not in mouth_b else 0.0
+            if d >= PT.S_SHOULDER or abs(y) >= PT.ZIP_HALF:
+                continue
+            plus = (s % PT.P) < PT.P / 2 and k not in mouth_b
+            w = smooth(PT.ZIP_HALF, PT.ZIP_HALF - 0.10, abs(y))
+            ang = math.radians(cfg["open_deg"]) * w * (1.0 if plus else -1.0)
+            px, pz, _, _ = PT.section_point(PT.S_SHOULDER if plus else PT.P - PT.S_SHOULDER)
+            pz += PT.FLOOR_GAP
+            rx, rz = v.x - px, v.z - pz
+            c, sn = math.cos(ang), math.sin(ang)
+            v.x, v.z = px + rx * c + rz * sn, pz - rx * sn + rz * c
+    return vs
+
+
+def run(state, out_dir=CACHE, preview=False, log=print):
+    cfg = dict(COMMON)
+    cfg.update(STATES[state])
+    clear()
+    scene = bpy.context.scene
+    scene.gravity = (0.0, 0.0, cfg["gravity"])
+    scene.frame_start, scene.frame_end = 1, cfg["frames"]
+    scene.render.fps = 24
+    coll = scene.collection
+    pat = PT.Pattern(split_zip=cfg["split"])
+    ob = pat.mesh("BagSim", coll)
+    log(f"{state}: pattern {pat.n} vertices, {len(pat.faces)} faces")
+    # shape keys: Basis = start, Rest = nominal sewn bag
+    ob.shape_key_add(name="Basis")
+    rest = ob.shape_key_add(name="Rest", from_mix=False)
+    vs = start_shape(pat, state, cfg)
+    basis = ob.data.shape_keys.key_blocks["Basis"]
+    for k, v in enumerate(vs):
+        basis.data[k].co = v
+        ob.data.vertices[k].co = v
+    for k, v in enumerate(pat.verts):
+        rest.data[k].co = v
+    # floor
+    bpy.ops.mesh.primitive_plane_add(size=6.0, location=(0, 0, 0))
+    floor = bpy.context.active_object
+    collider(floor, 0.001, 20.0)
+    extra = []
+    if state == "full":
+        for i, b in enumerate(PT.loot_boxes()):
+            extra.append(collider(box_obj(f"Loot_{i}", b["half"], b["matrix"], coll), 0.0015, 10.0))
+    if state == "flat":
+        z0, z1, fr = cfg["plate"]
+        plate = collider(box_obj("Plate", (0.75, 0.75, 0.01), Matrix.Translation((0, 0, z0 + 0.01)), coll), 0.001, 30.0)
+        plate.location.z = z0 + 0.01
+        plate.keyframe_insert("location", index=2, frame=1)
+        plate.location.z = z1 + 0.01
+        plate.keyframe_insert("location", index=2, frame=fr)
+        for fc in plate.animation_data.action.fcurves if hasattr(plate.animation_data.action, "fcurves") else []:
+            for kp in fc.keyframe_points:
+                kp.interpolation = "LINEAR"
+        extra.append(plate)
+    mod = ob.modifiers.new("Cloth", "CLOTH")
+    st = mod.settings
+    st.quality = cfg["quality"]
+    st.mass = cfg["mass"]
+    st.air_damping = cfg["air_damping"]
+    st.time_scale = cfg["time_scale"]
+    st.tension_stiffness = cfg["tension_stiffness"]
+    st.compression_stiffness = cfg["compression_stiffness"]
+    st.shear_stiffness = cfg["shear_stiffness"]
+    st.bending_stiffness = cfg["bending_stiffness"]
+    st.tension_damping = cfg["tension_damping"]
+    st.compression_damping = cfg["compression_damping"]
+    st.shear_damping = cfg["shear_damping"]
+    st.bending_damping = cfg["bending_damping"]
+    st.rest_shape_key = rest
+    st.use_pressure = cfg["pressure"]
+    if cfg["pressure"]:
+        st.uniform_pressure_force = cfg["pressure_force"]
+    cs = mod.collision_settings
+    cs.use_collision = True
+    cs.distance_min = cfg["collision_distance"]
+    cs.collision_quality = cfg["collision_quality"]
+    cs.use_self_collision = cfg["self_collision"]
+    cs.self_distance_min = cfg["self_distance"]
+    cs.self_friction = cfg["self_friction"]
+    mod.point_cache.frame_start = 1
+    mod.point_cache.frame_end = cfg["frames"]
+    t0 = time.time()
+    for f in range(1, cfg["frames"] + 1):
+        scene.frame_set(f)
+        if f % 10 == 0:
+            log(f"{state}: frame {f}/{cfg['frames']} {time.time() - t0:.0f} s")
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = ob.evaluated_get(dg)
+    me = ev.to_mesh()
+    co = np.array([tuple(v.co) for v in me.vertices], dtype=np.float64)
+    ev.to_mesh_clear()
+    os.makedirs(out_dir, exist_ok=True)
+    meta = dict(state=state, settings=cfg, blender=bpy.app.version_string, vertices=pat.n, faces=len(pat.faces),
+                seconds=round(time.time() - t0, 1), units="Blender cloth units (stiffness per spring, mass per vertex kg)")
+    np.savez_compressed(os.path.join(out_dir, f"{state}.npz"), co=co)
+    with open(os.path.join(out_dir, f"{state}.json"), "w", encoding="utf-8") as fh:
+        json.dump(meta, fh, indent=2)
+    mn, mx = co.min(axis=0), co.max(axis=0)
+    log(f"{state}: done in {meta['seconds']} s, bounds {np.round(mn, 4)} .. {np.round(mx, 4)}, nan {np.isnan(co).any()}")
+    if preview:
+        render_preview(ob, co, state, out_dir, extra)
+    return co, meta
+
+
+def render_preview(ob, co, state, out_dir, extra):
+    """Quick look for the builder (not review output): the simulated shell in clay from four sides."""
+    ob.modifiers.clear()
+    ob.shape_key_clear()
+    for k, c in enumerate(co):
+        ob.data.vertices[k].co = c
+    ob.data.update()
+    for p in ob.data.polygons:
+        p.use_smooth = True
+    for e in extra:
+        e.hide_render = state != "full" or True
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 32
+    scene.cycles.device = "GPU"
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    prefs.compute_device_type = "OPTIX"
+    prefs.get_devices()
+    for d in prefs.devices:
+        d.use = d.type == "OPTIX"
+    scene.render.resolution_x, scene.render.resolution_y = 960, 640
+    scene.view_settings.view_transform = "AgX"
+    mat = bpy.data.materials.new("Clay")
+    mat.use_nodes = True
+    mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.35, 0.36, 0.38, 1)
+    ob.data.materials.append(mat)
+    w = bpy.data.worlds.new("W")
+    scene.world = w
+    w.use_nodes = True
+    w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.4
+    sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN"))
+    sun.data.energy = 3.0
+    sun.rotation_euler = (math.radians(50), 0, math.radians(30))
+    scene.collection.objects.link(sun)
+    cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    c = Vector(tuple((co.min(axis=0) + co.max(axis=0)) / 2))
+    for tag, d in (("34", (1.0, -1.3, 0.9)), ("end", (0.02, -1.0, 0.25)), ("side", (1.0, 0.02, 0.25)), ("top", (0.01, -0.05, 1.0))):
+        dv = Vector(d).normalized()
+        cam.location = c + dv * 1.9
+        cam.rotation_euler = (-dv).to_track_quat("-Z", "Y").to_euler()
+        cam.data.angle = math.radians(35)
+        scene.render.filepath = os.path.join(out_dir, f"preview_{state}_{tag}.png")
+        bpy.ops.render.render(write_still=True)
+
+
+if __name__ == "__main__":
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    state = argv[argv.index("--state") + 1]
+    out = argv[argv.index("--out") + 1] if "--out" in argv else CACHE
+    if "--frames" in argv:
+        STATES[state]["frames"] = int(argv[argv.index("--frames") + 1])
+    logf = open(os.path.join(out if os.path.isdir(out) else REPO, f"sim_{state}.log"), "w", encoding="utf-8") if os.path.isdir(out) else None
+
+    def log(m):
+        print(m, flush=True)
+        if logf:
+            logf.write(m + "\n")
+            logf.flush()
+
+    run(state, out, preview="--preview" in argv, log=log)
