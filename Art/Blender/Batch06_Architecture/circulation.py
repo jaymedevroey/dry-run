@@ -383,7 +383,7 @@ def hatch():
         reach[deg] = round((r - pb_).length, 3)
     asm.notes += [f"Gas strut pivot distance by lid angle (deg: m) {reach}; body 0.30 + rod 0.32 = 0.62 m fully "
                   "extended, rod 0.32 m: the rod stays in the body at every angle (closed 3 mm short of the body's "
-                  "pivot, open 88 degrees 14 mm still inside)."]
+                  f"pivot, open 88 degrees {(0.62 - reach[88]) * 1000:.0f} mm still inside)."]
     asm.empty("Contact_Reed", _h(HX1, top - 0.02, 13.30), note="batch 04: surface reed contact on the upstand's inside "
               "face, east (latch) side, 20 mm under the top; magnet on the lid's skirt above it")
     asm.empty("Contact_Magnet", Vector(_h(HX1 - 0.004, ly0 - 0.01, 13.30)) - Vector(lid_piv), parent=lid,

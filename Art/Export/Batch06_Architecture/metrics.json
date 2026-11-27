@@ -2862,7 +2862,7 @@
         }
       ],
       "notes": [
-        "Gas strut pivot distance by lid angle (deg: m) {0: 0.323, 8.0: 0.36, 30: 0.453, 60: 0.553, 88: 0.612}; body 0.30 + rod 0.32 = 0.62 m fully extended, rod 0.32 m: the rod stays in the body at every angle (closed 3 mm short of the body's pivot, open 88 degrees 14 mm still inside).",
+        "Gas strut pivot distance by lid angle (deg: m) {0: 0.323, 8.0: 0.36, 30: 0.453, 60: 0.553, 88: 0.612}; body 0.30 + rod 0.32 = 0.62 m fully extended, rod 0.32 m: the rod stays in the body at every angle (closed 3 mm short of the body's pivot, open 88 degrees 8 mm still inside).",
         "Closed height 406 mm follows the Staka upstand (330) plus a 70 mm lid; Gorter's 375 mm is a different maker's figure and is listed for comparison, not matched."
       ],
       "integration": [
