@@ -1,5 +1,5 @@
 {
-  "file": "Art/Export/level_door_refit.json, written by Art/Blender/Batch02_Doors/build.py (refit of 26-11-2026)",
+  "file": "Art/Export/level_door_refit.json, written by Art/Blender/Batch02_Doors/build.py (refit of 26-11-2026); front door models renamed to batch 06's SM_Door_Leaf_Front_B and SM_Door_Frame_Front_B at the batch 06 import (same root and stops)",
   "convention": "Unity world metres: x east, y up, z north. yaw = the Door root's Quaternion.Euler(0, yaw, 0) in degrees. Door-local axes as JewellerBuilder.BuildDoor/LevelKit.Flap: origin on the hinge axis at floor level, x along the closed leaf from the hinge, y up, z through the leaf; the stops lie on the leaf's +z face and the leaf opens towards -z. Models: parent 'Pivot' turns with the leaf, 'root' is fixed to the Door root; local_position and local_yaw are in the Door root's space. Devices give their world bounds; builder_object names the box they replace.",
   "hinge_root_offset": 0.01,
   "hinge_root_rule": "hinge_root = BuildDoor's root (a + 0.02 along the wall) moved hinge_root_offset into the opening: the axis is 30 mm from the hinge jamb, the latch gap 10 mm; the leaf collider is unchanged. LightingPass stops: hinge stop from the hinge jamb, latch stop to the latch jamb (stops_local), no longer LeafGap 0.02 on both sides.",
@@ -91,7 +91,7 @@
       "alarmed": "Yes: Z1 contact, instant",
       "models": [
         {
-          "model": "SM_Door_Leaf_Front_A",
+          "model": "SM_Door_Leaf_Front_B",
           "parent": "Pivot",
           "local_position": [
             0.0,
@@ -107,7 +107,7 @@
           "world_yaw": 0.0
         },
         {
-          "model": "SM_Door_Frame_Front_A",
+          "model": "SM_Door_Frame_Front_B",
           "parent": "root",
           "local_position": [
             0.0,
@@ -148,7 +148,7 @@
         "leaf_hit_parts": [],
         "reverse_blocked_at": 1.0,
         "reverse_blocked_by": [
-          "Door_Frame_Front_A"
+          "Door_Frame_Front_B"
         ]
       }
     },

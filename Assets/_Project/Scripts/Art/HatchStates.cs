@@ -17,7 +17,7 @@ namespace DryRun.Art
         public float ajarAngle = 8f;
         public Transform[] strutBodies = new Transform[0], strutRods = new Transform[0];
 
-        Vector3 restPosition, bodyAxis0, rodAxis0;
+        Vector3 restPosition;
         Quaternion restRotation;
         Vector3[] bodyAxes, rodAxes;
         bool ready;
