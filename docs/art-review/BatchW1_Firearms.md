@@ -460,3 +460,185 @@ Whether the world zooms while aiming is a design choice outside this review.
 | The 21.2 mm rail width and every "not published" dimension | Built from knowledge of the construction, as the builder says; not checked against a drawing |
 | The cause of the 0.278 % "z below 0.3" figure in `metrics.json` against the 2.4 % I measure on the saved map | Different base, not traced; both are far from a fault |
 | Animation fit (hand placement on `Grip_R`, `Grip_L`) | No arms exist (GDD 15.13) |
+
+## Round 5 (scripted copy, last round, pistol only) (29-11-2026)
+
+Reviewer: separate agent, cold; same sources as round 4, plus the amended `Art/Blender/BatchW1_Firearms/METHOD.md`
+(section 0, mistakes 16 to 23, section 10a), `Builds/pistol-r5-progress.txt` and the code behind each method rule
+(`Tools/blender/drylib/finishes.py`, `hardsurface.py`, `bake.py`, `wear.py`, `fpview.py`, `pistol_r5.py`). Material:
+`Builds/art-review/BatchW1_Firearms/round5/` at `f8ac580` (every view, both material samples, `metrics.json`,
+`views.json`, `annotate.json`) beside `round4/`. Every image looked at full size; crops and pixel measurements made
+with Pillow into `Builds/art-review/BatchW1_Firearms/round5_review_crops/` (not in git). Pixel positions are in each
+image's 1920 x 1080 frame; luminance is sRGB luma 0 to 255.
+
+**Verdict for SM_Weapon_Pistol_A: not approved as final art. Good enough for: the game's pistol now, as a labelled
+placeholder (ART_BIBLE pillar 5) and as the reference the other weapons are built against. No round 6 by this
+method: the remaining gap to the bar is not a list of faults this builder can close, it is the method's ceiling.**
+At a glance and in silhouette it is a Glock 19 Gen5 MOS, true to the maker's table within 0.7 % on every figure, with a
+clean bake, correct mechanics and a sight picture that reads at the ruled framing. Against a commercial first-person
+game at the held distance it is not there: the part the player looks at for hours (slide rear, tang, rear sight) is a
+flat black slab with a grey rectangle and a faceted wedge below it; in studio light the gun reads two-tone (near-black
+slide on a mid-grey frame) where the real one reads black; the controls a reload shows are lumpy (slide stop) or flat
+plates (trigger); there is no surface story (wear is invisible at play distance, the serial field is a squiggle); and
+the dark-room test shows half the rear face crushed to pure black. It is a correct, clean, honest scripted model: a
+good placeholder, not a hero weapon.
+
+### 1. Round 4 findings
+
+| # | Round 4 item | State | Evidence |
+| --- | --- | --- | --- |
+| 1 | Finish back to the class, readability from light | Partly. The albedo is right: slide 56, barrel 56, frame 56 median luma, no blue cast, `finishes.check` holds it (`metrics.json` `materials`). The read is not: in every studio view the matte polymer returns the grey backdrop and the satin nitride the dark one, so the right elevation measures slide 33 against frame 72 and grip 70 (crop measurement), a black-slide-on-grey-frame gun; a real Gen5 reads one near-black object with a sheen difference. The slide also reads dead matte black (no satin roll-off on the flanks) in `_34` and `_right` | `compare_r4_r5` top right; `_right_dims` slide x 600 to 1400 against frame x 560 to 1390 y 330 to 410; `_34`, `_34_back` |
+| 2 | Grip and frame as real forms | Partly. Fixed: rounded beavertail with a concave underside (`_right_dims` x 505 to 600 y 325 to 440), palm swell, flared well, rounded lower corners, grip texture now reads as pyramids on both sides under raking light (the round 4 "ribs" were the lights). Not fixed: the upper grip, between the texture and the frame, is an inset trapezoid panel with hard facets and a notch at the front strap (`_grip_right_raking` x 900 to 1280 y 60 to 340, `_grip_left_raking` x 600 to 1110 y 60 to 340, `_clay_high_right` x 650 to 780 y 385 to 470): the round 4 "lighter rectangle" is geometry, not light. The tang seen from behind is a broad wedge of three flat facets (`_rear` x 870 to 1060 y 340 to 420), directly under the sights in `_fp_aim_detail` (x 830 to 1090 y 910 to 1060). The trigger still reads as two thin flat plates, not a shoe with a blade (`_trigger` x 700 to 1060 y 330 to 840), whatever its 6.0 mm in the parts table | as listed |
+| 3 | Crown and guide-rod hole | Partly. The crown is a bright ring with no dark notches and the guide-rod hole is round. Still: a ragged white dotted line on the crown's inner edge, chipped edges on the slide's muzzle and guide-rod openings, dark blotches on the rod end (`_muzzle` x 800 to 1120 y 230 to 300 and x 900 to 1060 y 780 to 890; `_threaded` x 990 to 1250 y 300 to 660; `_action_open_front` x 1090 to 1140 y 400 to 700). White dashes on the vertical edges of the slide's front face (`_muzzle` x 600 to 610, x 1330 to 1340) are the round 4 dotted edge wear again | as listed |
+| 4 | Silhouette segments | Fixed. Guard, undercut, tang and floor plate show no polygon in `_silhouette` | `_silhouette` |
+| 5 | High-poly diamond shading | Not fixed in the picture. `flat_normal_check` reports 0.44 deg on the slide, yet `_clay_high_right` shows the same large light and dark wedges on the slide flank (x 700 to 960 y 190 to 320) and on the frame flank; the frame (moulded) is not covered by the check at all. The bake hides it today; a check that passes while the picture fails is the finding | `_clay_high_right`, `_clay_vs_textured` left |
+| 6 | First-person framing | Fixed: 55 deg viewmodel, `Aim_Eye` 0.30 m (`mounts` `Aim_Eye` y -364.5 against the rear sight at -64.5), the dark-room view and the 75 deg pair | `fp_*` |
+| 7 | Review set | Fixed: `magazine_top` 95 % unobstructed, dims labels clear of the gun, `top` lit and whole (subject luma 100, no clipping). New: the exploded view's labels overlap each other and the grip (`_exploded` "Trigger"/"TriggerSafety", "SlideStop", "MagRelease") | `_magazine_top`, `_left_dims`, `_top`, `_exploded` |
+| 8 | Optic plate screws | Fixed: two screws | `_top` x 640 to 790 y 530 to 545 |
+
+### 2. Likeness
+
+| Aspect | Ruling | Evidence |
+| --- | --- | --- |
+| At a glance | Yes. Silhouette, proportions and every published figure match the G19 Gen5 MOS (length 185.2, slide 174.3, width 33.6, slide 25.5, height 127.6, sight radius 157.0, trigger distance 69.5, barrel 102.0; grip 21.5 deg on the two-ray measure, line built at 22) | `_right_dims`, `_left_dims`, `_silhouette` |
+| Slide | Section, Gen5 nose bevel, front and rear serrations, port and MOS cut right. Against the real gun: the flanks read flat matte black with no satin; the serrations read as slots without visible floors from most angles (`_34` x 620 to 720); the extractor is a raised rectangular slab with square ends where the class's sits nearly flush and tapers (`_action_open` x 290 to 520 y 540 to 615); the slide's rear cover plate renders mid-grey (luma 70 against the face's 34 in `_fp_aim_detail`) and reads as a screen in the face, where the real plate is black | as listed |
+| Grip, guard, undercut | Outline right; texture right in kind and pitch. Upper-grip inset panel and the front-strap step (item 2 above); guard section and squared front right | `_grip_*_raking`, `_trigger` |
+| Controls and sides | Correct: magazine release left, slide stop both sides, takedown lever both sides. The slide stop is a lumpy remesh (`remesh_fallback` in `parts`): wavy faces, ragged serrations, smeared texture (`round5_review_crops/c4_slidestop_x2.png`, from `_action_open_port` x 1090 to 1670 y 880 to 1070). Pin holes have ragged dark rims (`_trigger` x 1100 to 1220 y 0 to 40; same crop) | as listed |
+| Sights and MOS | Polymer factory sights: white U rear, white dot front, front post level with the rear blades; plate with two screws | `_fp_aim_detail`, `_top` |
+| Open action | Slide back, barrel tilted and protruding, top round on the follower; the port interior is a dark void with a brown glow in which the barrel hood does not read (`_action_open_port` x 330 to 1290 y 150 to 640) | as listed |
+| Markings | Generic only, no trademarks; but the serial field renders as an unreadable dashed squiggle (`_action_open` x 1070 to 1215 y 430 to 445; `_threaded` top left) | as listed |
+| Under scrutiny | No. It reads as a clean CG copy: two-tone value, no sheen, invisible wear, lumpy and flat small parts | all of the above |
+
+### 3. First person
+
+| View | Ruling | Evidence |
+| --- | --- | --- |
+| Aimed (`fp_aim`, 55 deg, 0.30 m) | Sight picture right and readable: slide about 90 px wide, notch about 14 px, dot 3 to 4 px, as the round 4 table predicted. The rear of the gun holds its outline but no surface: slide face mean luma 34 against a 208 wall, a black silhouette with a grey rectangle; the tang below is three flat facets. Nothing clips (subject clip 0.0 %) | `_fp_aim`, `_fp_aim_detail`, `round5_review_crops/c1_fp_aim_rear_x5.png` |
+| Hip (`fp_hip`) | Reads as the right pistol at a usable size (about 220 x 440 px). The grip's 1.05 mm pyramids alias into horizontal ribs at this size; in Unity the mips will smear them, so judge after import. No hands exist, so the grip in the hand cannot be judged | `_fp_hip`, `round5_review_crops/c2_fp_hip_gun_x3.png` |
+| Dark room (`fp_aim_night`) | Fails pillar 2. The one light sits at the chest, below the gun: the tang throws its shadow over the lower half of the rear face (luma 0.15, pure black, `_fp_aim_night_detail` x 830 to 1090 y 790 to 960), while the polymer frame below is lit to luma 171 (cream) and the floor plate to 138; the front post is a black silhouette and its dot is not visible. The upper rear face (46) and the cover plate (106) read. This is a lighting finding, not an albedo one: do not lift the finish | `_fp_aim_night`, `_fp_aim_night_detail` |
+| What the game's held-view light must do | A viewmodel-only fill on the viewmodel layer, from above and slightly behind the eye (not from the chest), soft and not shadowing the viewmodel onto itself, capped so the polymer stays inside about luma 40 to 90 in the night band; plus a viewmodel reflection probe whose upper hemisphere is lit, so the satin rear face and top chamfers return about luma 40 to 60 instead of black. The front dot needs that fill to reach the post's rear face; if it cannot, the dot is unreadable at night (factory white paint, no tritium) and that is a design choice to record | |
+
+### 4. Materials against the art bible
+
+| Item | Ruling |
+| --- | --- |
+| Nitride, polymer, finish table | Albedo and metallic inside the rules (non-metals 40 to 235, metallic 0 on non-metals, metals on their floors); `finishes.check` raises on a lifted or tinted class. The read in light is the problem (section 1 item 1): either take the polymer to the low end (round 1 ruled `#2E3033`, luma about 48, against the `#383838` now) and give the nitride a visible satin response, or accept the two-tone studio read and judge only in the Unity viewmodel light. Decide after the import, not before |
+| Wear | Only where it belongs, never darker (0 texels darker after repair). But at play distance it is invisible: the gun is as factory-clean as round 1's catalogue, which round 1 point 2 already rejected for a crew's gun. Where it shows, at the slide's front edges and the crown, it still reads as white dashes |
+| Texel density | Slide 4,752 px/m; at the aimed framing the rear face is drawn at about 3,500 px/m, so above one texel per pixel. Enough for the pistol |
+| Bake | Clean: 0 inward texels, 0.145 % unusable, 0.199 % below z 0.3 (`bake_checks`). The maps sheet shows no painted light |
+| Documentation | Still open from rounds 1 and 3: ART_BIBLE 4 and ART_PIPELINE 3 carry none of the weapon classes and no first-person texel-density row |
+
+### 5. Technical
+
+| Item | Ruling |
+| --- | --- |
+| Triangles | LOD0 7,752 (threaded 7,976) of 8,000; LOD1 3,874, LOD2 1,930. Spent: frame 2,898, slide 1,128, barrel 920 (threaded 1,144), magazine 724, rounds 672, guide 336. About 1,800 sit in parts seen only on reload or with the slide back; acceptable because those views exist, but the threaded build has 24 triangles of headroom, so any fix to the tang or trigger must be paid for elsewhere (rounds and magazine interior first) |
+| LODs | 50 / 25 % per part as children; the Unity package must build the LOD groups by code (round 3 ruling) |
+| Moving parts and pivots | Right: slide translates 41 mm (held at 38), barrel 3 mm back then 1.49 deg about its pivot, trigger 24 deg about the trigger pin, trigger safety 9 deg, slide stop 6.6 deg, slide lock 2 mm, magazine release 2.2 mm, magazine along the 18 deg axis, follower, recoil spring by scale (`parts`) |
+| Mount points | `Aim_Eye`, `Grip_R`, `Grip_L`, `Mount_Optic`, `Mount_UnderRail`, `Mount_Muzzle` (threaded only), `Mount_Magazine`, `Serial_Field` present and seated where the real parts are |
+| Atlas | 56.7 % against the 60 % rule. On a pistol the density is enough; the fault is that no code fails the build on it (`atlas_used_pct` is only recorded), so the rule is paper |
+| Faults | 0 open, non-manifold and degenerate on every low and high part listed in `parts`; the remesh-fallback parts (slide stop, recoil spring, rounds) are where the visible lumps are |
+
+### 6. The eleven method changes
+
+| # | Change | In METHOD.md | Enforced by code | Met by this build |
+| --- | --- | --- | --- | --- |
+| 1 | Framing first | Yes (0.1) | Yes (`FRAMING`, `fpview`) | Yes |
+| 2 | Finish table, light not albedo | Yes (0.2, mistake 9 reworded) | Yes (`finishes.check` raises) | Yes in albedo; the studio read is two-tone (section 1 item 1) |
+| 3 | Soft forms by measured sections, traced photo overlay | Yes (0.3) | Sections yes (tables in `pistol_parts`); overlay no code | **No: overlay not done**, the builder says so. Paper on the step that decides likeness of soft forms |
+| 4 | Wear only brightens | Yes (0.4) | Yes (`wear.compose` repairs and counts) | Yes by the count; dotted white edges remain |
+| 5 | Minimum segments | Yes (0.5) | Yes (`RuleSolid`, `SegmentRuleError`) | Yes |
+| 6 | Flat-normal check | Yes (0.6) | Partly: `finish_machined` only; moulded parts (frame) unchecked | **No in the picture**: `_clay_high_right` still shows the wedges the check reports gone |
+| 7 | Seams by rule, 60 % packing | Yes (0.7) | Seams yes; the 60 % number is only recorded | **No: 56.7 %**, and nothing fails the build. Paper for the number |
+| 8 | Walnut and stamped sheet proven on samples | Yes (0.8) | Yes (`samples_r5.py`) | Built, **not proven** (section 7) |
+| 9 | One owner of drylib | Yes (0.9) | No (process) | **Paper**: the progress note says the arms worktree already holds copies of `bake.py` and `wear.py` |
+| 10 | Standard review-set checks | Yes (0.10) | Partly: clipping re-renders darker but never fails; occlusion is judged only where a view sets `close`, so the close views it was written for record `null` (`muzzle` 53 %, `action_open_port` 16.5 %, `action_open_front` 69.7 %, subject box out of frame); the label test runs on the elevations only | Partly |
+| 11 | One Unity import before the fan-out | Yes (0.11) | No | **Not done. Paper** |
+
+Only on paper: 3 (overlay), 7 (the 60 % number), 9, 11; partly enforced: 6, 10.
+
+### 7. Fan-out
+
+What the method reaches, on this evidence: exact dimensions and mechanics, correct parts on correct pivots, clean
+machined steel, clean bakes, rule-abiding materials, a rebuild from the repository in minutes. What it does not reach:
+a surface a player believes at 0.3 m (sheen, authored wear, crisp small parts), soft moulded transitions without
+facets, and organic material. Every weapon built by it will land where this pistol landed: a good placeholder.
+
+The samples:
+
+| Sample | Proven? | Evidence |
+| --- | --- | --- |
+| Walnut | **No.** Reads as cherry or pine, not oiled walnut: warm light orange-brown with a large cartoon flame figure; the top face clips near white in `_34`; the end face shows straight long-grain lines, not rings or pores; the checkering reads as cut checkering at 5 cm but soft-edged up close | `sample_walnut_34` x 500 to 1480 y 300 to 400 (top) and x 1340 to 1480 y 380 to 760 (end); `sample_walnut_close` |
+| Stamped sheet | **No.** The rib is a soft blurred bulge with no shoulders, flange or run-out that reads; the close view is a blur, not a surface; dome rivets read, a rivet in a dimple and a rib turning a corner were not built; panel 10 cm, not receiver-sized | `sample_sheet_34` x 640 to 1370 y 430 to 620; `sample_sheet_close` |
+
+| Weapon | Can a script builder following METHOD.md reach the bar? | Risk | First |
+| --- | --- | --- | --- |
+| Replica (PPK/S class) | Placeholder grade, yes; final, no | Medium-low: small, machined, round slide top | Build first, as the method's second proof |
+| Pepper spray | Yes for what it is (a can, an actuator, a printed label); the bar is lower for a canister | Low | Any time, in parallel |
+| CEW | Placeholder grade, yes | Low: panel-flat mouldings, small exact features | Any time, in parallel |
+| Revolver | Placeholder grade only | Medium-high: the forged frame (top strap into the shield, grip-frame curve) is compound curvature, exactly where this pistol's tang and upper grip failed, and it is what the player looks along | After the replica and the Unity import; trace the overlay (rule 3) for real |
+| SMG | Placeholder grade only | Medium: many small controls (the slide stop shows what remesh fallback does to them), polymer housing forms as the grip | After the revolver |
+| Shotgun | **Not yet** | High: walnut not proven; rasped sawn-off grip irregular by nature; long-gun atlas | Only after a second walnut sample passes under the game's light at stock size (a 25 cm stock-shaped loft with end grain and a cut face) |
+| Rifle | **Not yet** | High: stamped sheet not proven; trunnion, ribs into flanges, rivets in dimples | Only after a receiver-sized sheet sample passes (rib turning a corner, flange, rivet in a dimple) |
+
+Order: Unity import of the pistol (rule 11) and the viewmodel light; then the replica; pepper spray and CEW in
+parallel; revolver; SMG; shotgun and rifle only behind their samples. Not to be attempted by script at all: final-grade
+wood (the shotgun's walnut stock, pump and rasped grip; any wood furniture on the rifle). Script can make their
+placeholders; final wood needs a person, which is Jayme's decision under the 27-11-2026 rule. For every firearm, final
+hero quality is outside this method; that too is Jayme's decision, not a builder's task.
+
+### Debt list (fix in SM_Weapon_Pistol_A when it is next touched)
+
+| # | Debt | How to check |
+| --- | --- | --- |
+| 1 | Slide stop rebuilt as a clean machined part (no remesh fallback): flat faces, crisp serrations | `_action_open_port` lower right at full size: no wavy faces; `parts.SlideStop.high_poly.method` is `bevel` |
+| 2 | Tang from behind as one rounded form, not three facets | `_rear` x 870 to 1060 y 340 to 420 and `_fp_aim_detail` y 910 to 1060: a smooth gradient, no hard facet lines |
+| 3 | Upper grip: remove the inset trapezoid panel and the notch at the front strap; texture border as a soft step on one surface | `_grip_right_raking`, `_grip_left_raking`, `_clay_high_right`: no rectangle, no notch |
+| 4 | Trigger as a shoe with a blade that reads in side view | `_trigger`: a curved face with depth, not two plates |
+| 5 | Crown, muzzle and guide-rod openings without dotted or chipped edges; rod end without blotches; no white dashes on the slide's front edges | `_muzzle`, `_threaded`, `_action_open_front` at full size |
+| 6 | Slide rear cover plate black (polymer at the class value), not mid-grey | `_fp_aim_detail`: plate within 15 luma of the face |
+| 7 | High-poly wedges traced and removed; extend the flat-normal check to moulded parts | `_clay_high_right` slide and frame flanks uniform; check reported for `Frame` |
+| 8 | Two-tone studio read: decide after the Unity import whether polymer goes to `#2E3033` or the nitride gets a visible satin response | Right elevation: slide and frame within about 15 luma of each other, or a written decision |
+| 9 | Wear visible at 0.5 m on slide edges, serration ridges, rail edges and the grip's high points, as round 1 point 2 asked | `_34` and `fp_hip`: wear seen without zoom |
+| 10 | Serial field legible as engraving, not a squiggle | `_action_open` at full size |
+| 11 | Extractor nearly flush with tapered ends | `_action_open` x 290 to 520 y 540 to 615 |
+| 12 | Port: barrel hood readable with the slide back | `_action_open_port`: hood visible at the port's front |
+| 13 | Atlas to 60 % as a failing check, or the rule changed in METHOD with a reason | `atlas_used_pct` and a build that fails below the limit |
+| 14 | Triangle headroom for 1 to 4: take it from rounds and magazine interior | threaded build at most 8,000 |
+| 15 | Exploded-view labels clear of each other and the gun | `_exploded`, label test extended to it |
+
+### Method ruling
+
+**Go with named conditions, for placeholder-grade weapons only.** Not a go for final art: on this evidence the method's
+ceiling is a correct, clean placeholder, and five rounds have shown that further rounds of the same method buy
+correctness, not believability. Conditions before the second weapon starts:
+
+| # | Condition |
+| --- | --- |
+| 1 | Unity import of the pistol (rule 11) with the viewmodel camera, the held-view light of section 3 and a reflection probe; rerun the dark-room view in Unity. Until then the night read of every weapon is unknown |
+| 2 | Rules 7 and 10 made failing checks (atlas limit or a written per-weapon decision; occlusion judged on every close view; clipping fails after two re-renders), and rule 6 extended to moulded parts and checked against the clay render |
+| 3 | Rule 3's overlay actually done per weapon (photographs looked at in a scratch folder, nothing committed) or the weapon labelled as not traced; for the revolver it is mandatory |
+| 4 | Rule 9 enforced: the arms worktree's copies of `bake.py` and `wear.py` reconciled with this branch before anyone builds |
+| 5 | Remesh fallback is a build failure on any part seen in first person (slide stop, controls), not a silent substitute |
+| 6 | Shotgun and rifle wait for samples that pass (section 7) |
+| 7 | Every weapon ships labelled placeholder (pillar 5) until Jayme decides how final hero weapons are made |
+
+### Five pictures
+
+| Picture | What it shows |
+| --- | --- |
+| `C:\Users\jayme\source\repos\dry-run-wt\art-weapons\Builds\art-review\BatchW1_Firearms\round5\compare_r4_r5.jpg` | Round 4 against round 5: the finish back to near-black, and the new two-tone read against the grey frame |
+| `C:\Users\jayme\source\repos\dry-run-wt\art-weapons\Builds\art-review\BatchW1_Firearms\round5\SM_Weapon_Pistol_A_right_dims.jpg` | The right gun to the millimetre, and its weak points at once: grey frame, upper-grip panel, flat trigger |
+| `C:\Users\jayme\source\repos\dry-run-wt\art-weapons\Builds\art-review\BatchW1_Firearms\round5\SM_Weapon_Pistol_A_fp_aim_detail.png` | The view the player holds: a correct sight picture over a flat black slab, grey plate and faceted tang |
+| `C:\Users\jayme\source\repos\dry-run-wt\art-weapons\Builds\art-review\BatchW1_Firearms\round5\SM_Weapon_Pistol_A_fp_aim_night_detail.png` | Weakest: the dark-room test, half the rear face crushed to black and the frame blown to cream |
+| `C:\Users\jayme\source\repos\dry-run-wt\art-weapons\Builds\art-review\BatchW1_Firearms\round5_review_crops\c4_slidestop_x2.png` | Weakest detail: the slide stop a reload shows, a lumpy remesh with ragged pin holes |
+
+### Could not judge
+
+| Item | Why |
+| --- | --- |
+| The pistol in Unity and URP, the night read under a real viewmodel light, the grip texture after mipmapping | Nothing imported |
+| The grip in the hand, hand placement on `Grip_R` and `Grip_L` | No arms exist |
+| Likeness of the soft forms against tracings | No overlay was made; I compared against my knowledge of the class, not against a traced photograph |
+| Unpublished dimensions (rail 21.2 mm, slide height, port, grip sections) | Not checked against a drawing |
+| Walnut under the game's light | Studio render only |
