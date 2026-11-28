@@ -375,7 +375,10 @@ namespace DryRun.Tests
 
             if (best == 0 || door.HeldShut) yield break;
             yield return EquipSlot(best);
-            yield return bot.Hold(door.leaf, seconds + 0.1f);
+            // Batch 06: the front door's leaf is mostly glass, and a crowbar aimed at the glass smashes it (GlassPane) instead
+            // of forcing the lock. A player forcing a door puts the tool to its lock edge: the lock stile where there is one.
+            Collider grip = System.Array.Find(door.leafParts, c => c != null && c.name == "Stile Lock") ?? door.leaf;
+            yield return bot.Hold(grip, seconds + 0.1f);
         }
 
         IEnumerator Open(Door door)

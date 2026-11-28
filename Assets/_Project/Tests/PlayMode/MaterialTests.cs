@@ -255,7 +255,9 @@ namespace DryRun.Tests
                 Assert.Less((encoded - box.transform.localScale).magnitude, 0.002f, box.name + ": mesh size is not the box size");
             }
 
-            Assert.Greater(named, 10, "Too few unbatched generated boxes to check");            Assert.Greater(boxes, 150, "Too few builder boxes with colliders found");
+            // Batch 06's models took the render of the traversal handles and the hatch lid, grate and pane leaves, which were
+            // most of the unbatched boxes (11 before, 6 after): the floor of this control follows them.
+            Assert.Greater(named, 5, "Too few unbatched generated boxes to check");            Assert.Greater(boxes, 150, "Too few builder boxes with colliders found");
         }
 
         static bool Shown(DamageMarks marks)

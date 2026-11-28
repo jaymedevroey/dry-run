@@ -136,6 +136,10 @@ namespace DryRun.Tests
         {
             yield return LoadNight(stage);
             var bot = new Bot(GameObject.Find("Player").GetComponent<FirstPersonController>());
+            // Batch 06: the front door is glazed, and the street spawn (5, -3) is in his view through it from the shop floor
+            // (measured: he made a player standing there out at t = 44.8 s and chased). The round is measured with the
+            // player in the alley, behind solid walls, so "nobody in the building" is also "nobody in sight".
+            bot.Player.Teleport(new Vector3(2f, 0.02f, 17f), 0f);
             Guard guard = GameObject.Find("Level/Security/Guard").GetComponent<Guard>();
             Vector3[] route = guard.route;
             var stops = new List<(int, float, float)>();

@@ -222,6 +222,9 @@ namespace DryRun.EditorTools
             var pane = upper.AddComponent<GlassPane>();
             pane.pane = upper.GetComponent<Collider>();
             pane.door = door;
+            // Open, the pane turns to a trigger with the rest of the leaf (it stays in reach of a hand and an eye).
+            parts.Add(pane.pane);
+            door.leafParts = parts.ToArray();
             var states = model.AddComponent<PaneStates>();
             states.pane = pane;
             states.intact = Part(model, "DoorB_Glass_Upper_Intact", problems)?.gameObject;
@@ -240,7 +243,13 @@ namespace DryRun.EditorTools
             // snapshots: with a half turn added, the street read OPEN mirrored through the plate by day).
             var sign = model.AddComponent<PhaseSign>();
             sign.sign = Part(model, "DoorB_Sign_OpenClosed", problems);
-            if (sign.sign != null) sign.open = sign.sign.localRotation;
+            if (sign.sign != null)
+            {
+                sign.open = sign.sign.localRotation;
+                // The cord is vertical in the world; the part's own axes are Blender's (z up), so its turn axis is the
+                // world's up in the part's frame (Vector3.up there turned the sign upside down).
+                sign.axis = sign.sign.InverseTransformDirection(Vector3.up).normalized;
+            }
 
             // Locked: the hook bolt thrown 19 mm through the latch gap, the thumb turn's wing horizontal (the rest pose);
             // unlocked: the bolt drawn, the turn a quarter round.
@@ -377,12 +386,21 @@ namespace DryRun.EditorTools
             ajar.latch = glass;
             ajar.cover = vent;
             ajar.ajarAngle = 5f;
+            // ArtPass's cut-hole decals stay as the marks DamageMarks shows and the glass cutter seats on (GearMounts.CutPoint),
+            // without their renderers (the model's Cut state is the hole), moved onto the model's hole by the fastener
+            // (Cut_Centre), one on each face of the pane.
             DamageMarks damage = holder.GetComponent<DamageMarks>();
-            if (damage != null)
-            {
-                ModelDamage(damage, null);
-                Object.DestroyImmediate(damage);
-            }
+            Transform centre = Part(model, "Cut_Centre", problems);
+            if (damage != null && damage.marks != null && centre != null)
+                foreach (GameObject mark in damage.marks)
+                {
+                    if (mark == null) continue;
+                    MeshRenderer r = mark.GetComponent<MeshRenderer>();
+                    if (r != null) r.enabled = false;
+                    Vector3 at = mark.transform.position;
+                    mark.transform.position = V(centre.position.x, centre.position.y, at.z);
+                }
+            else problems.Add("Architecture pass: the basement window has no cut marks to seat the cutter on");
         }
 
         // ---- Trims ----

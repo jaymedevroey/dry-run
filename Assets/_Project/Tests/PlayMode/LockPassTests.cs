@@ -152,6 +152,10 @@ namespace DryRun.Tests
             // Outside: the well in the alley, then the roof.
             bot.Player.Teleport(new Vector3(7f, 0.02f, 14.6f), 180f);
             yield return bot.Wait(0.2f);
+            // Batch 06 (GDD 13.11, 13.13 #19): the light-well grate is lifted before the pane below is worked.
+            yield return bot.Interact(Handle("Level/Traversals/Basement Window/Well Grate/Pivot/Leaf"));
+            yield return bot.Wait(0.5f);
+            Assert.IsTrue(GameObject.Find("Level/Traversals/Basement Window").GetComponent<TraversalLink>().gate.IsOpen, "Control: the grate is up");
             yield return bot.Interact(Handle("Level/Traversals/Basement Window/Well Grate/Pivot/Leaf"));
             Assert.IsFalse(bot.Player.IsTraversing, "The window must stay locked from the alley");
             Assert.AreEqual("Alley", bot.Room);
