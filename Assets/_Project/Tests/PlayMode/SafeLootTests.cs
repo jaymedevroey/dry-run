@@ -204,23 +204,27 @@ namespace DryRun.Tests
             Assert.Less(body.max.z, leafMax.z + 0.02f, "The leaf collider stands outside the drawn door");
             Assert.Less(body.min.z, 13.42f, "The leaf collider does not cover the drawn door's south edge");
 
-            // He walks north at the leaf from in front of the safe, crouched (the slower, closer approach), for 3 s.
+            // He walks at the leaf from in front of the safe for 3 s, always toward the nearest point of its body. The leaf's
+            // face runs at a slant (it stands at 105 degrees), so he slides along it; he must never be inside it.
             Vector3 start = new Vector3(8.62f, 0f, 12.95f);
             yield return Stand(start, start + Vector3.forward);
-            float furthest = 0f;
+            CharacterController capsule = bot.Player.GetComponent<CharacterController>();
+            float nearest = float.MaxValue;
+            Vector3 at = start;
             for (int i = 0; i < 150; i++)
             {
-                bot.Player.SetLook(0f, 0f);
+                Vector3 p = bot.Player.transform.position + Vector3.up * 0.9f;
+                Vector3 to = leaf.ClosestPoint(p) - p;
+                to.y = 0f;
+                if (to.magnitude < nearest) { nearest = to.magnitude; at = bot.Player.transform.position; }
+                bot.Player.SetLook(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 0f);
                 bot.Input.frame.move = Vector2.up;
                 yield return null;
-                furthest = Mathf.Max(furthest, bot.Player.transform.position.z);
             }
 
             bot.Input.frame.move = Vector2.zero;
-            CharacterController capsule = bot.Player.GetComponent<CharacterController>();
-            Assert.Less(furthest + capsule.radius, body.max.z, $"He walked into the open leaf: z {furthest:F3}");
-            Assert.Less(furthest, 13.39f - capsule.radius + 0.06f, $"He walked through the open leaf to z {furthest:F3}");
-            Assert.Greater(furthest, 12.95f + 0.05f, "Control: he walked");
+            Assert.Greater(nearest, capsule.radius - 0.03f, $"He walked into the open leaf: {nearest:F3} m from it at {at:F3}");
+            Assert.Less(nearest, capsule.radius + 0.06f, $"Control: he walked up to the leaf (nearest {nearest:F3} m)");
         }
 
         // ---- Every piece on its surface ----
