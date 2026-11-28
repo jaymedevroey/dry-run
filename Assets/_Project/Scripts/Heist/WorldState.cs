@@ -179,7 +179,7 @@ namespace DryRun.Heist
                     if (!missing) t.noticed = false;
                     return missing;
                 case Kind.SmashedPane:
-                    return t.pane != null && t.pane.Broken;
+                    return t.pane != null && (t.pane.Broken || t.pane.Cracked);
                 case Kind.OpenSafe:
                     return t.safe != null && t.safe.IsOpen;
                 default:
@@ -200,7 +200,7 @@ namespace DryRun.Heist
             Door door = DoorOf(t);
             if (door != null) return door.DoorwayCenter;
             if (t.latch == null) return t.anchor;
-            Collider collider = t.latch.GetComponentInChildren<Collider>();
+            Collider collider = t.latch.evidence != null ? t.latch.evidence : t.latch.GetComponentInChildren<Collider>();
             return collider != null ? collider.bounds.center : t.latch.transform.position;
         }
 
@@ -208,6 +208,7 @@ namespace DryRun.Heist
         {
             if (t.pane != null) return t.pane.pane != null ? t.pane.pane : t.pane.GetComponentInChildren<Collider>();
             if (t.safe != null) return t.safe.GetComponentInChildren<Collider>();
+            if (t.latch != null && t.latch.evidence != null) return t.latch.evidence;
             return t.latch != null ? t.latch.GetComponentInChildren<Collider>() : null;
         }
 

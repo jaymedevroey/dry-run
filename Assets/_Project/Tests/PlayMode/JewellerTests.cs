@@ -95,6 +95,9 @@ namespace DryRun.Tests
         {
             yield return Place(new Vector3(7f, 0.02f, 15.8f), 180f);
             yield return bot.WalkTo(WellStand);
+            // Batch 06 (GDD 13.11, 13.13 #19): the light-well grate is lifted before the pane below is worked.
+            yield return bot.Interact(Handle(Grate));
+            yield return bot.Wait(0.5f);
             yield return bot.Use(Handle(Grate));
             Assert.AreEqual("Utility", bot.Room);
             yield return Tour();

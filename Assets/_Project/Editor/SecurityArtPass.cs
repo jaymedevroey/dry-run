@@ -93,6 +93,9 @@ namespace DryRun.EditorTools
             // The staff room's ceiling hole ends at x 1.2 (JewellerBuilder ceilingHole 0.3..1.2); the review set cut it to
             // 1.25 under the 1 m lid. On the metrics placement the switch body stood 34 to 50 mm inside the slab.
             ["Roof Hatch Contact"] = (new Vector3(-0.05f, 0f, 0f), "onto the level's hatch reveal at x 1.2 (the review set's opening ended at 1.25)"),
+            // Batch 06: the fascia board (SM_Shopfront_Fascia_A, z -0.15..-0.1) is fixed on the brick face; the bell box sits
+            // on its BellBox_Mount panel, 50 mm forward of the brick.
+            ["Bell Box"] = (new Vector3(0f, 0f, -0.05f), "onto the batch 06 fascia's bell box panel (BellBox_Mount, z -0.15)"),
         };
 
         public sealed class Placement

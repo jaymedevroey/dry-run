@@ -147,9 +147,11 @@ namespace DryRun.EditorTools
         // The loud alarm's bell box strobe on the fascia and the stage 1 patrol car's light bar.
         static void BuildEvents(Transform level, Transform parent, Fittings fit)
         {
-            Box("Bell Box", parent, V(8.3f, 2.65f, -0.2f), V(8.7f, 3.0f, -0.1f), fit.housing, false);
-            GameObject lens = Emitter("Bell Box Strobe", parent, V(8.42f, 2.6f, -0.18f), V(8.58f, 2.65f, -0.11f), fit.dark);
-            Light strobe = Spot("Alarm Strobe", parent, V(8.5f, 2.62f, -0.4f), Quaternion.Euler(20f, 180f, 0f), 150f, 4f, 6f,
+            // On the batch 06 fascia's bell box panel (its BellBox_Mount): 50 mm south of the brick face, in front of the
+            // 50 mm board (z -0.15..-0.1).
+            Box("Bell Box", parent, V(8.3f, 2.65f, -0.25f), V(8.7f, 3.0f, -0.15f), fit.housing, false);
+            GameObject lens = Emitter("Bell Box Strobe", parent, V(8.42f, 2.6f, -0.23f), V(8.58f, 2.65f, -0.16f), fit.dark);
+            Light strobe = Spot("Alarm Strobe", parent, V(8.5f, 2.62f, -0.45f), Quaternion.Euler(20f, 180f, 0f), 150f, 4f, 6f,
                 Hex("#FF6A00"), LightShadows.None, LightmapBakeType.Realtime);
             strobe.enabled = false;
             AddPractical(lens, Practical.Kind.Strobe, fit.orange, fit.dark, new[] { strobe }, new[] { lens.GetComponent<Renderer>() }, true, true);

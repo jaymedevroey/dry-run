@@ -167,6 +167,9 @@ namespace DryRun.Tests
             inventory.SetLoadout(new[] { ToolId.GlassCutter });
             bot.Player.Teleport(WellStand, 180f);
             yield return bot.Wait(0.2f);
+            // Batch 06 (GDD 13.11, 13.13 #19): the light-well grate is lifted before the pane below is worked.
+            yield return bot.Interact(handle);
+            yield return bot.Wait(0.5f);
             Assert.IsTrue(GearMounts.CutPoint(window, bot.Player.EyePosition, out Mount cut), "No cut mark on the window");
             Assert.AreEqual(0.09f, cut.Radius, 2f * Millimetre, "The hole decal's ring is the cutter's 180 mm hole");
 
@@ -225,6 +228,9 @@ namespace DryRun.Tests
             inventory.SetLoadout(new[] { ToolId.GlassCutter });
             bot.Player.Teleport(WellStand, 180f);
             yield return bot.Wait(0.2f);
+            // Batch 06 (GDD 13.11, 13.13 #19): the light-well grate is lifted before the pane below is worked.
+            yield return bot.Interact(handle);
+            yield return bot.Wait(0.5f);
             bot.LookAt(handle.bounds.center);
             yield return null;
             bot.Input.frame.interactHeld = true;

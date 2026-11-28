@@ -25,7 +25,10 @@ namespace DryRun.EditorTools
         // Batch 05, the safe and the loot: nested like batch 08 (ArtImport), placed by the same rows.
         public const string SafeLootMetricsPath = "Art/Export/Batch05_SafeLoot/metrics.json";
         public const string SafeLootFolder = LevelKit.Root + "/Art/SafeLoot";
-        static readonly string[] Folders = { Folder, SafeLootFolder };
+        // Batch 06, architecture: nested the same way, placed by ArchPass with this class's Instantiate.
+        public const string ArchitectureMetricsPath = "Art/Export/Batch06_Architecture/metrics.json";
+        public const string ArchitectureFolder = LevelKit.Root + "/Art/Architecture";
+        static readonly string[] Folders = { Folder, SafeLootFolder, ArchitectureFolder };
 
         // ART_BIBLE 7: LOD0 above 25 % screen height, LOD1 above 10 %, LOD2 down to the cull at 1.5 %; a model under 0.3 m
         // has one LOD, culled below 1 %.
@@ -323,11 +326,12 @@ namespace DryRun.EditorTools
             model.transform.SetPositionAndRotation(position, rotation);
             Unscale(model.transform, problems);
             string normalMap = ArtImport.UniqueNormalMap(AssetPathOf(name));
+            bool building = AssetPathOf(name).StartsWith(ArchitectureFolder + "/", System.StringComparison.Ordinal);
 
             var lod0 = new List<Renderer>();
             foreach (MeshRenderer r in model.GetComponentsInChildren<MeshRenderer>(true))
             {
-                Map(r, name, normalMap, lit, problems);
+                Map(r, name, normalMap, lit, building, problems);
                 r.receiveGI = ReceiveGI.LightProbes;
                 if (Metrics.HiddenAtRest(name, r.name)) r.enabled = false;
                 else lod0.Add(r);
@@ -350,7 +354,7 @@ namespace DryRun.EditorTools
                     child.AddComponent<MeshFilter>().sharedMesh = source.sharedMesh;
                     var r = child.AddComponent<MeshRenderer>();
                     r.sharedMaterials = lodAsset.GetComponent<MeshRenderer>().sharedMaterials;
-                    Map(r, name, normalMap, lit, problems);
+                    Map(r, name, normalMap, lit, building, problems);
                     r.receiveGI = ReceiveGI.LightProbes;
                     levels.Add(new LOD(LodHeights[Mathf.Min(k + 1, LodHeights.Length - 1)], new Renderer[] { r }));
                 }
@@ -384,14 +388,16 @@ namespace DryRun.EditorTools
 
         // Every slot of a renderer, from its imported placeholder's name (the slot name), to its art material; on a model
         // with a unique normal map (batch 08b) the slots that carry UV1 take the model's variant (MaterialLibrary.BagSlot).
-        static void Map(MeshRenderer r, string model, string normalMap, bool lit, List<string> problems)
+        // A building part (batch 06) takes the level's own class materials (MaterialLibrary.Slot), not the kit's worn variants.
+        static void Map(MeshRenderer r, string model, string normalMap, bool lit, bool building, List<string> problems)
         {
             Material[] slots = r.sharedMaterials;
             var materials = new Material[slots.Length];
             for (int i = 0; i < slots.Length; i++)
             {
                 string slot = SlotName(slots[i]);
-                materials[i] = MaterialLibrary.BagSlot(model, slot, normalMap) ?? MaterialLibrary.GearSlot(slot, lit, problems);
+                materials[i] = building ? MaterialLibrary.Slot(slot, problems)
+                    : MaterialLibrary.BagSlot(model, slot, normalMap) ?? MaterialLibrary.GearSlot(slot, lit, problems);
             }
 
             r.sharedMaterials = materials;
@@ -439,7 +445,7 @@ namespace DryRun.EditorTools
                 {
                     if (models != null) return models;
                     models = new Dictionary<string, object>();
-                    foreach (string path in new[] { MetricsPath, SafeLootMetricsPath })
+                    foreach (string path in new[] { MetricsPath, SafeLootMetricsPath, ArchitectureMetricsPath })
                     {
                         var root = (Dictionary<string, object>)DoorRefit.Json.Parse(File.ReadAllText(path));
                         foreach (var pair in (Dictionary<string, object>)root["models"]) models[pair.Key] = pair.Value;

@@ -174,6 +174,9 @@ namespace DryRun.Tests
             inventory.SetLoadout(new[] { ToolId.GlassCutter });
             bot.Player.Teleport(WellStand, 180f);
             yield return bot.Wait(0.5f);
+            // Batch 06 (GDD 13.11, 13.13 #19): the light-well grate is lifted before the pane below is worked.
+            yield return bot.Interact(handle);
+            yield return bot.Wait(0.5f);
             AssertOnly(ToolId.GlassCutter, "Before the cut");
             bot.LookAt(handle.bounds.center);
             yield return null;

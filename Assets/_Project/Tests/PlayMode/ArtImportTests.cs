@@ -42,7 +42,8 @@ namespace DryRun.Tests
 
         // Batch 01's fourteen showroom rows plus the 59 models of the eleven doors in Art/Export/level_door_refit.json.
         const int Models = 73;
-        const int ReplacingBoxes = 42;
+        const int NestedRows = 2;   // batch 06: the front door's leaf and frame (nested, ArchPass)
+        const int ReplacingBoxes = 40;   // 42 before batch 06: the front door's two rows are nested now (NestedRows)
 
         // The NavMesh of feature/M6-slice at 89b1a41, before any model was imported. The models add no collider, so the
         // bake must not move. A ticket that changes the layout on purpose updates this value in the same commit: batch 05
@@ -109,6 +110,10 @@ namespace DryRun.Tests
             }
 
             Assert.AreEqual(Models, rows.Count, "Control: batch 01's showroom and the doors of the refit file");
+            // Batch 06's front door (SM_Door_Leaf_Front_B, SM_Door_Frame_Front_B) comes through the same refit rows but is a
+            // nested model with states, placed by ArchPass; its checks are Batch06Tests'. These checks are single-mesh rows.
+            rows.RemoveAll(r => r.model.EndsWith("_Front_B", StringComparison.Ordinal));
+            Assert.AreEqual(Models - NestedRows, rows.Count, "Control: the batch 06 front door's two rows");
             return rows;
         }
 
@@ -185,7 +190,7 @@ namespace DryRun.Tests
                 if (!r.isPartOfStaticBatch) Assert.AreEqual(Call("MeshOf", new[] { typeof(string) }, row.model), mesh, $"{row.model}: not the imported mesh");
             }
 
-            Assert.AreEqual(Models, seen.Count, "Every row placed its own model");
+            Assert.AreEqual(Models - NestedRows, seen.Count, "Every row placed its own model");
         }
 
         [UnityTest]
@@ -273,7 +278,7 @@ namespace DryRun.Tests
                 Assert.IsNull(r.GetComponent<Rigidbody>(), r.name + " has a body");
             }
 
-            Assert.AreEqual(Models, models, "Control: every placed model");
+            Assert.AreEqual(Models - NestedRows, models, "Control: every placed single-mesh model");
             Assert.IsEmpty(level.GetComponentsInChildren<MeshCollider>(true), "A render mesh became a collider");
 
             // The import itself: no colliders, cameras or lights in any model of the pipeline.
@@ -350,6 +355,8 @@ namespace DryRun.Tests
             foreach (string line in checkedLines.Concat(clashes)) Debug.Log("[DryRun] Swing: " + line);
             var doors = new List<string> { "Showcase West", "Showcase East" };
             foreach (Row row in Table()) if (row.door != null && !doors.Contains("Doors/" + row.door)) doors.Add("Doors/" + row.door);
+            // Batch 06's front door is no single-mesh row any more, but its leaf still swings through the same check.
+            if (!doors.Contains("Doors/Front Door")) doors.Add("Doors/Front Door");
             Assert.AreEqual(13, doors.Count, "Control: two showcase doors and the eleven doors of the refit file");
             foreach (string door in doors)
                 for (int angle = 10; angle <= 90; angle += 10)

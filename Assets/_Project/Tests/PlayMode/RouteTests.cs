@@ -238,6 +238,9 @@ namespace DryRun.Tests
 
             yield return AroundTheSide();
             yield return bot.WalkTo(WellStand);
+            // Batch 06 (GDD 13.11, 13.13 #19): the light-well grate is lifted before the pane below is worked.
+            yield return bot.Interact(Handle(Grate));
+            yield return bot.Wait(0.5f);
             yield return Defeat(Handle(Grate), LockAt("Level/Traversals/Basement Window"), 1.5f);
             Assert.AreEqual(HeistState.Phase.Stealth, heist.Current, "Forcing the window lock is not yet opening the pane");
             yield return bot.Use(Handle(Grate));

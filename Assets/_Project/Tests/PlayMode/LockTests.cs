@@ -369,6 +369,9 @@ namespace DryRun.Tests
             Lock glass = AddLock(window.gameObject, 1, glazing: true);
             TraversalEnd end = GameObject.Find(GrateHandle).GetComponent<TraversalEnd>();
             yield return Place(WellStand, 180f);
+            // Batch 06 (GDD 13.11, 13.13 #19): the light-well grate is lifted before the pane below is worked.
+            yield return bot.Interact(GameObject.Find(GrateHandle).GetComponent<Collider>());
+            yield return bot.Wait(0.5f);
 
             inventory.SetLoadout(new[] { ToolId.LockPick, ToolId.Drill });
             Assert.IsFalse(end.CanHold(bot.Player, out _, out _), "A pick cannot pick glass");

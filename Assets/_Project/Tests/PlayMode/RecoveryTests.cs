@@ -66,7 +66,10 @@ namespace DryRun.Tests
             yield return GuardAtTheBack();
             Place(FrontDoorOutside, 0f);
             Door front = Door("Front Door");
-            yield return Do(bot.Hold(front.leaf, front.Lock.SecondsWith(inventory.Equipped) + 0.1f));
+            // Batch 06: the leaf is mostly glass and a crowbar at the glass smashes it (Z5) instead of forcing the lock (Z1): the
+            // bar goes to the lock stile, as a player forcing a door puts it.
+            Collider lockEdge = System.Array.Find(front.leafParts, c => c != null && c.name == "Stile Lock") ?? front.leaf;
+            yield return Do(bot.Hold(lockEdge, front.Lock.SecondsWith(inventory.Equipped) + 0.1f));
             yield return Do(Open(front));
             AssertAlarm(AlarmKind.Loud, "Z1");
             bot.Input.frame.sprint = true;

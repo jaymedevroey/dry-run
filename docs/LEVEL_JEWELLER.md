@@ -78,10 +78,10 @@ any lock with keyLevel <= N at once. Tier 3 opens with the drill (45 s) or the s
 
 | Lock | Tier | keyLevel | Opens by hand from | Why |
 | --- | --- | --- | --- | --- |
-| Front Door | 2 | 0 | Showroom | Street entry, in camera view: slow with a pick, loud with a crowbar |
+| Front Door | 2 | 0 | Showroom | Street entry, in camera view: slow with a pick, loud with a crowbar. Glazed (batch 06): its two panes are P6B laminated glass, seen through by watchers and the scouting player; the cutter is refused, the crowbar smashes the upper pane (GlassPane rules: loud, Z5, evidence) without opening the door |
 | Back Door | 2 | 0 | Corridor | Alley entry, out of sight |
-| Roof Hatch (link) | 1 | 0 | Staff Room | Padlock; the ladder and roof are free |
-| Basement Window (link) | glazing | 0 | Utility | Cutter (8 s) or crowbar (1.5 s); never picked; either leaves visible damage |
+| Roof Hatch (link) | 1 | 0 | Staff Room | Euro cylinder (tier 1) on the roof side of a two-point latch, an inside lever below (batch 06; was listed as a padlock); the ladder and roof are free. Unlatched, the lid rests ajar on its gas struts (8 degrees) |
+| Basement Window (link) | glazing | 0 | Utility | Annealed float glass, the cutter's only target in L1: cutter (8 s, a round hole by the fastener) or crowbar (1.5 s, broken); never picked; either leaves visible damage, seen at the pane from the well and the utility. Worked only once the light-well grate is lifted (batch 06): the grate is a walkable grating flush in the alley, lifted by hand (3 m noise), no padlock in L1 |
 | Staff Door | 1 | 1 | | Showroom to staff area |
 | Office Door | 1 | 2 | | Manager's office: the guard's card, or a tool |
 | Workshop Door | 1 | 1 | | Gate to the secure wing |
@@ -114,7 +114,7 @@ root is 10 mm into the opening (axis 30 mm from the hinge jamb, latch gap 10 mm)
 
 | Door | Opening (wall, from..to) | Hinge root, yaw | Hinge side | Opens into (pulled from) | Stops on (pushed from) | Leaf, frame, ironmongery | Devices and signs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Front Door | z 0, x 4.45..5.55 | 4.48, 0, 0; 0 | West | Street | Showroom | Front_A leaf and frame (batch 01) | Z1 contact on the head architrave (unchanged) |
+| Front Door | z 0, x 4.45..5.55 | 4.48, 0, 0; 0 | West | Street | Showroom | Front_B glazed aluminium leaf and frame (batch 06): two laminated panes, pull handle, hook lock with euro cylinder and thumb turn, letter plate, OPEN/CLOSED sign that turns with the phase. Collider: the leaf box on the glass layer, stiles and rails solid (`Door.leafParts`), the upper pane a `GlassPane` | Z1 contact on the head architrave (unchanged) |
 | Staff Door | z 7, x 3.85..4.95 | 3.88, 0, 7.0; 0 | West | Showroom | Corridor | Veneer, Timber, Card | Reader A both faces; STAFF ONLY on the showroom face |
 | Consultation Door | z 7, x 1.2..2.3 | 1.23, 0, 7.0; 0 | West | Showroom | Consultation | Veneer, Timber, Passage | |
 | Workshop Door | x 5.3, z 7.7..8.8 | 5.3, 0, 7.73; -90 | South | Workshop | Corridor | Steel, Steel, Card | Reader A both faces; WORKSHOP on the corridor face |
@@ -188,6 +188,11 @@ DAY SIGHTLINES, OBSERVABILITY, CUSTOMER VANTAGE POINTS in `Builds/encounter.txt`
 | Secure | Stockroom, Strong Room |
 
 The light well is not in the GDD table. It is the shop's own, under its grate: Staff (level choice, for sign-off).
+
+Batch 06 level changes: the roof hatch stands on a 330 mm upstand (solid on the roof, x 0.26..1.24, z 12.56..13.54, top
+y 3.53; lid hinge y 3.536; the climb steps over it); the light-well grate is flush in the alley slab's hole (leaf x
+7.612..9.088, z 14.112..14.988, hinge on its north edge, 88 degrees) and is the Basement Window link's gate; the
+fascia (render only) carries the bell box 50 mm in front of the brick.
 
 ### Phase content
 
@@ -356,7 +361,8 @@ the maglocks, which sit on their door objects (magnet child `Maglock`), and the 
 | Z7 Safe | Safe Seismic Detector | Safe | 3 s drilling | Silent | Safe's south face (9.38, 0.56, 12.79) |
 | Z8 Pendant | Panic Pendant (`PanicButton`) | | Radio, always | Silent | On the night guard's chest |
 
-The well grate has no zone. Z5 and Z6 have one device per opening; the keypad lists 7 zone names.
+The well grate has no zone. Z5 and Z6 have one device per opening; the west window's acoustic glass-break detector also
+hears the glazed front door's pane (batch 06, `Sensor.alsoHears`); the keypad lists 7 zone names.
 
 | Item | Where | Data |
 | --- | --- | --- |

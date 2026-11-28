@@ -20,6 +20,9 @@ namespace DryRun.Level
     {
         public Transform pivot;
         public Collider leaf;
+        // More solid parts of the same leaf (batch 06: the front door's stiles and rails, whose panes are glass): they turn
+        // to triggers with it.
+        public Collider[] leafParts = new Collider[0];
         public Vector3 axis = Vector3.up;
         public float openAngle = 90f;
         // Both ways, away from whoever opens it (a door without stops). A door with stops (every building door since the
@@ -138,7 +141,7 @@ namespace DryRun.Level
             target = flip ? -openAngle : openAngle;
             IsOpen = true;
             IsMoving = true;
-            leaf.isTrigger = true;
+            SetTrigger(true);
             Changed?.Invoke(this, true);
         }
 
@@ -159,7 +162,7 @@ namespace DryRun.Level
             {
                 if (!IsMoving) return;
                 IsMoving = false;
-                if (!IsOpen) leaf.isTrigger = false;
+                if (!IsOpen) SetTrigger(false);
                 return;
             }
 
@@ -192,6 +195,14 @@ namespace DryRun.Level
                 step.y = 0f;
                 body.Move(step);
             }
+        }
+
+        void SetTrigger(bool trigger)
+        {
+            leaf.isTrigger = trigger;
+            if (leafParts == null) return;
+            foreach (Collider part in leafParts)
+                if (part != null) part.isTrigger = trigger;
         }
 
         // From a point to the leaf in plan, the segment from the hinge axis to its tip.

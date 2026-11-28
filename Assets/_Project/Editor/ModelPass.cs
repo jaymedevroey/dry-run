@@ -26,6 +26,7 @@ namespace DryRun.EditorTools
         public const float BoxTolerance = 0.0015f;   // ART_PIPELINE 2: core parts meet each box face within 1.5 mm
         public const float ClashTolerance = 0.0005f; // a swing clash is a penetration deeper than 0.5 mm
         public const float SwingStep = 10f;          // degrees between the checked angles of a one-way door
+        public const float SealTolerance = 0.003f;   // a leaf's own seal brushing its own frame (batch 06 front door: the brush seal on the threshold)
 
         public sealed class Row
         {
@@ -164,6 +165,7 @@ namespace DryRun.EditorTools
             var report = new List<string> { "code " + NavMeshHolder.CodeHash(), "Model pass (ART_PIPELINE): placements" };
             foreach (Row row in Table) Place(level, row, problems, report);
             GearPass.Apply(level, problems, report);
+            ArchPass.Apply(level, problems, report);
             SecurityArtPass.Apply(level, problems, report);
             problems.AddRange(MaterialLibrary.TakeProblems());
 
@@ -180,6 +182,8 @@ namespace DryRun.EditorTools
 
         static void Place(Transform level, Row row, List<string> problems, List<string> report)
         {
+            // Batch 06's front door (nested, with states) is placed by the architecture pass on the same row.
+            if (ArchPass.IsArchitecture(row.model)) { ArchPass.PlaceDoorModel(level, row, problems, report); return; }
             Transform parent = level.Find(row.parent);
             if (parent == null) { problems.Add($"Model pass: {row.model}: no parent {row.parent}"); return; }
             Transform piece = row.piece != null ? level.Find(row.piece) : null;
@@ -422,7 +426,7 @@ namespace DryRun.EditorTools
                 var models = new List<MeshFilter>();
                 if (door != null)
                     foreach (MeshFilter f in door.pivot.GetComponentsInChildren<MeshFilter>(true))
-                        if (f.name.StartsWith("SM_", StringComparison.Ordinal)) models.Add(f);
+                        if (f.name.StartsWith("SM_", StringComparison.Ordinal) || InModel(f.transform, door.pivot)) models.Add(f);
                 if (door == null || models.Count == 0) { clashes.Add($"HARDWARE {path}: no door with a model to swing"); continue; }
 
                 Bounds leafBox = new Bounds(door.leaf.transform.localPosition, door.leaf.transform.localScale);
@@ -456,6 +460,7 @@ namespace DryRun.EditorTools
                         if (!geometry.TryGetValue(r, out List<Tri> other)) geometry[r] = other = Geometry(r);
                         if (other == null) continue;
                         obstacles++;
+                        bool own = r.transform.IsChildOf(door.transform);
                         Bounds near = r.bounds;
                         near.Expand(0.01f);
                         // The leaf's vertices inside the obstacle, and the obstacle's vertices inside the leaf.
@@ -464,7 +469,7 @@ namespace DryRun.EditorTools
                             {
                                 if (!near.Contains(v)) continue;
                                 float depth = Depth(v, other);
-                                if (depth > ClashTolerance) Worst(worst, (t.hardware ? "HARDWARE " : "BODY ") + PathOf(r.transform, level), depth);
+                                if (depth > ClashTolerance) Worst(worst, (own && depth <= SealTolerance ? "SEAL " : t.hardware ? "HARDWARE " : "BODY ") + PathOf(r.transform, level), depth);
                             }
 
                         foreach (Tri t in other)
@@ -473,7 +478,7 @@ namespace DryRun.EditorTools
                                 if (!swept.Contains(v)) continue;
                                 float depth = Depth(v, leaf);
                                 bool hardware = !leafBox.Contains(toPivot.MultiplyPoint3x4(v));
-                                if (depth > ClashTolerance) Worst(worst, (hardware ? "HARDWARE " : "BODY ") + PathOf(r.transform, level), depth);
+                                if (depth > ClashTolerance) Worst(worst, (own && depth <= SealTolerance ? "SEAL " : hardware ? "HARDWARE " : "BODY ") + PathOf(r.transform, level), depth);
                             }
                     }
 
@@ -490,6 +495,14 @@ namespace DryRun.EditorTools
             }
 
             return clashes;
+        }
+
+        // A part of a nested model (batch 06's front door leaf) under the pivot: an ancestor below the pivot is an SM_ root.
+        static bool InModel(Transform t, Transform pivot)
+        {
+            for (Transform p = t.parent; p != null && p != pivot; p = p.parent)
+                if (p.name.StartsWith("SM_", StringComparison.Ordinal)) return true;
+            return false;
         }
 
         static string PathOf(Transform t, Transform root) => t == root || t.parent == null ? t.name : PathOf(t.parent, root) + "/" + t.name;

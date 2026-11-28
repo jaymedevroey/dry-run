@@ -450,6 +450,11 @@ The alarm layer adds preparation and bypass around every one of them; the solver
 | Smash-and-grab | One display watch, 1,500, left in the east shop window bed behind laminated glass, a grille and a showcase lock (tier 1, card level 1) |
 | Take | 53,500 + 1,500 = 55,000 |
 | Intel by day | Contacts and readers: from 2.5 m on the frame (lock facts gain "contact" / "card reader, alarmed"). Glass-break sensors and grilles: from the showroom. Keypad: zone list and BATTERY FAULT from 2.5 m. Checklist: code and "checked at closing: front door, back door" from 2.5 m. Seismic sensor: on the safe, secure zone |
+| Front door, glazed (batch 06, owner 26-11-2026) | An aluminium shop door with two P6B laminated panes. Sight: the panes let a guard's, a camera's, the police's and the scouting player's eye through (`Sight.ThroughGlassMask`); the stiles and rails do not; nothing passes for a body, a hand or a sound. Glass: the laminated rule of the shop windows. The cutter is refused (it scores one ply of several); the crowbar cracks the upper pane past half its 1.5 s hold and smashes it at the end (12 m, Z5: the west window's acoustic detector hears it), and the hole gives no reach to the thumb turn: the door stays locked. Cracked and smashed are evidence to a guard. The lock is unchanged (tier 2, pick 14 s, crowbar 5 s, Z1 on the leaf) |
+| Glass kinds | Laminated (the shop windows, the front door): crowbar only. Annealed float (the basement window): the cutter (8 s, a round hole) or the crowbar (1.5 s, broken). Rule in `GlassPane.Cuts`, shared by panes and glazing locks |
+| Basement window and light-well grate (batch 06) | The grate is a walkable galvanised grating flush in the alley, no padlock in L1, lifted by hand (3 m noise) before anything else: the pane below can be worked, and the link used from the alley, only with the grate up. A cut or broken pane is evidence, seen at the pane (from the well and from the utility), not at the grate |
+| Roof hatch (batch 06) | On a 330 mm upstand, solid on the roof; tier 1 euro cylinder on a two-point latch. Unlatched (by day from inside, or a lock picked at night) the lid rests ajar on its gas struts: the visible tell of route B's preparation; the contact does not move (an omitted Z3 stays omitted) |
+| Door sign | OPEN to the street by day, CLOSED by night: the shop's hours, not the lock |
 
 ### 13.12 Gates (M4.12, M4.13)
 
@@ -494,6 +499,10 @@ separate maglocked doors.
 | 15 | The blind cap (13.12) is measured with the building fully live (guard, cameras, panel, police) and a bot that flees what a player perceives; guard-off runs are reported as the upper bound only (decided by the integrator in the M4 qa wave, pending the owner) | Cap measured on the alarm layer alone |
 | 16 | The night guard never opens an exterior door (an entry) on his round, an investigation or a search; only a chase, already loud, takes him through one (decided in #148, pending the owner). Measured cause: his wp4 (4.4, 13.0) is 1.0 m from the back door; his door probe opened it every lap (t=28.5 s) and the Z2 entry delay he started ended in a loud alarm at t=58.5 s with nobody in the building, so no night with the panel set (routes B and C, every blind run) stayed quiet past its first minute | He keeps opening it and sets off his own alarm (as built); he carries the code and unsets the panel |
 | 17 | Load counts bags (GDD 8): every L1 piece (tray, watch box, gold bar case, cash box, display watch) is a small valuable, an eighth of a bag, so the full take of 55,000 is one bag: speed x 0.88, stride noise + 1.5 m (decided in #148, pending the owner). Measured cause: at one bag a piece the prepared run left the strong room carrying six bags (speed x 0.4, crouched stride 9 m); the best expected strong-room camera meter on the way back to the door was 0.92 crouched and 1.00 on foot (alarm at 1.0) | Every piece a bag (load 1, the code default): the full take is eight bags |
+| 18 | The front door is glazed with laminated glass; watchers see through it; the cutter is refused and a smashed pane gives no reach to the thumb turn (owner 26-11-2026; integrator after the batch 06 review) | A solid leaf (as built before); a cuttable door pane (an 8 s quiet street-side hole next to the pick, blurs "each tool has its own door") |
+| 19 | The light-well grate is lifted before the basement pane is worked; L1 ships it unpadlocked (integrator after the batch 06 review) | Cutting through the bars (no walkable grating has a hand-sized gap); a padlocked grate (a new lock and a GDD change) |
+| 20 | A cracked laminated pane is evidence to a guard, like a smashed one (batch 06 import, the fiction: a white star in a shop window is seen by anyone who passes) | Only the smashed state counts |
+| 21 | The cut hole is noticed where it is, at the pane (batch 06 import; Jayme's rule that a cut hole must be noticed) | At the grate in the alley, where no guard goes |
 
 ### 13.14 Measured at the M4 gate (QA wave, 26-11-2026)
 
@@ -616,6 +625,27 @@ of a door that opens towards him, the one that makes the shorter walk, and lets 
 
 Recovery probe 3 (stockroom forced, out by the break-glass) now ends "got away empty, 0" (was hot, 4,000): the guard is
 making him out before he has the watch box. Cause not measured. The other four probes are as in the table above.
+
+Measured again with batch 06 in the level (29-11-2026, `feature/M6-b06-import`): the glazed front door (13.11, 13.13 #18),
+the grate before the basement pane (#19), the hatch upstand. Route A is not played clean: it fails, and the cause is the
+glazed door.
+
+| What | Before (batch 05) | Batch 06 | Cause |
+| --- | --- | --- | --- |
+| Route A (`PreparedRunTests`, three runs) | Clean, 55,000, drove off 4.37 s before the cash box is missed | Loud alarm "The guard saw you", take 0, at t = 46.0 to 46.8 s of the night | The guard's first rota point is (5.0, 1.4), 1.4 m inside the front door, facing it. Through the door's glass he makes out the bot at its timing slot (4.0, -2.75): the slot was the shadow of the pier between the west window and the door, and the door is no longer a shadow. Investigate at 46.0 s, chase at 46.5 s |
+| Dwell mutation (2 s) | Aborts in the stockroom, no alarm | Loud alarm at 36.1 s while he picks the front door at (5.03, -0.85): seen from (4.25, 7.10), 8 m, through the glass | The pick is made before the guard is timed |
+| Guided tutorial bot (route A) | Clean | Loud alarm, "The guard saw you" | The same street leg |
+| Blind runs, live | Best 1,500 (2.7 %) | Best 1,500 (2.7 %): smash and grab; front door crowbar or pick 0; back door runs 0 | Unchanged |
+| Blind runs, guard off duty | 19,000 at most | 19,000 at most; front door 3,000 | Unchanged |
+| Recovery probes 1 to 5 | Empty 0; Hot 1,500; Empty 0; Hot 8,000; Hot 4,000 | The same | Probe 1 now forces the lock at the lock stile (a crowbar at the glass smashes it, Z5) |
+| Guard's lap | 45.58 s, dwell 3.38 s (2 s mutation 39.58 s, 2.38 s) | 45.58 s, dwell 3.36 s by `DeterminismTests` (player in the alley); the 2 s mutation was not measured (the run fails earlier) | The round is unchanged; the dwell figure is the determinism test's own measure |
+| NavMesh | vertices 702, triangles 332, area 795.175 m2, hash 507DBC47C7B06C16 | The same | The upstand, the flush grate and the stair model add no walkable area to the agents' mesh |
+| A player standing at the level's street spawn (5, -3) | Not in the guard's view | Made out at 44.8 s (investigate 41.3 s) from his walk down the shop floor | The door's glass |
+
+Proposed, smallest change, not made: the bot, not the level. Route A keeps every rule; the bot times the guard from a
+place the glazed door leaves dark from all his stops (or from inside the stairwell), and picks the front door inside a
+measured absence from the shop floor (his stay there is 14.25 s of 45.58 s; the pick 14 s). The street spawn needs the
+same thought for the blind player (13.13 #15): either moved out of the door's view or left as a lesson.
 
 ## 14. Vertical slice (M6)
 
