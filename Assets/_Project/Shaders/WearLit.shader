@@ -72,6 +72,8 @@ Shader "DryRun/Wear Lit"
         _WearDustColor("Wear dust colour", Color) = (0.49, 0.47, 0.43, 1)
         _WearDust("Wear dust", Range(0, 1)) = 1
         _WearScale("Wear noise per metre", Float) = 420
+        _WearDustTint("Wear dust as a tint (batch 04)", Range(0, 1)) = 0
+        _WearPolishDarken("Wear polish darkens (batch 04)", Range(0, 1)) = 0
 
         // Batch 08b unique normal map on UV1 (MaterialLibrary sets it on the bag variants, with _BAGNORMALMAP)
         [Normal] _BagNormalMap("Unique normal map (UV1)", 2D) = "bump" {}

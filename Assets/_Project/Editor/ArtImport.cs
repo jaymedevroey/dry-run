@@ -23,6 +23,9 @@ namespace DryRun.EditorTools
     //                   and Mount_Point empties as transforms (metrics.json integration). The axis conversion is on the
     //                   root object, so Unity's Bake Axis Conversion is off and the root's rotation carries it. The
     //                   _LOD1 and _LOD2 files are single static meshes exported with the batch 01 settings.
+    //                   Batch 04 (security devices and light fittings, Art/Security/) is nested the same way, and so are
+    //                   its _LOD1 and _LOD2 files (export_lods_nested): a door, lid, switch or camera head keeps its pivot
+    //                   at a distance, so the LODs are moved with the parts.
     //                   Batch 05 (the safe and the loot, Art/SafeLoot/) is nested the same way: a root empty, the parts
     //                   on their pivots (the safe's door on its hinge, the lids), the Mount_Point, Drill_Scar, Dial_Point,
     //                   Handle_Point and Grip_R empties as transforms.
@@ -45,13 +48,15 @@ namespace DryRun.EditorTools
         public const int Version = 7;
         public const int BakeTangentChannel = 3;
         public const string NestedFolder = Folder + "Tools/";
+        public const string SecurityFolder = Folder + "Security/";
         public const string SafeLootFolder = Folder + "SafeLoot/";
         public const string ArchitectureFolder = Folder + "Architecture/";
 
-        // A batch 08, 05 or 06 model file (not its LODs): imported with its hierarchy.
+        // A batch 08, 05 or 06 model file (not its LODs) or any batch 04 file: imported with its hierarchy.
         public static bool Nested(string path) =>
-            (path.StartsWith(NestedFolder, StringComparison.Ordinal) || path.StartsWith(SafeLootFolder, StringComparison.Ordinal) ||
-             path.StartsWith(ArchitectureFolder, StringComparison.Ordinal)) && !path.Contains("_LOD");
+            ((path.StartsWith(NestedFolder, StringComparison.Ordinal) || path.StartsWith(SafeLootFolder, StringComparison.Ordinal) ||
+              path.StartsWith(ArchitectureFolder, StringComparison.Ordinal)) && !path.Contains("_LOD")) ||
+            path.StartsWith(SecurityFolder, StringComparison.Ordinal);
 
         public static bool Applies(string path) =>
             path.StartsWith(Folder, StringComparison.Ordinal) && path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase);

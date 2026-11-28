@@ -189,6 +189,113 @@ namespace DryRun.EditorTools
             }
         }
 
+        // Batch 04 (security devices and fittings) in the states play shows, into Builds/Snapshots/sec_*.jpg. Edit mode
+        // runs no Practical or FuseBoxPose, so each state is set here as the game sets it: power on or cut (mains and
+        // standby practicals, the camera beams, the fuse box pose), the loud alarm's strobe on its lit phase. "torch":
+        // a hand torch at the eye, a stand-in (the player's torch is GDD 12 question 2), for the views a player can only
+        // read by torchlight.
+        static readonly (string name, LevelPhase phase, bool power, bool strobe, bool torch, Vector3 eye, Vector3 target, float fov)[] SecurityViews =
+        {
+            ("sec_fusebox_2m5_I_night", LevelPhase.Night, true, false, false, new Vector3(7.4f, -0.95f, 11.3f), new Vector3(9.85f, -1.1f, 11.3f), 60f),
+            ("sec_fusebox_2m5_O_night", LevelPhase.Night, false, false, false, new Vector3(7.4f, -0.95f, 11.3f), new Vector3(9.85f, -1.1f, 11.3f), 60f),
+            ("sec_fusebox_2m5_I_night_torch", LevelPhase.Night, true, false, true, new Vector3(7.4f, -0.95f, 11.3f), new Vector3(9.85f, -1.1f, 11.3f), 60f),
+            ("sec_fusebox_2m5_O_night_torch", LevelPhase.Night, false, false, true, new Vector3(7.4f, -0.95f, 11.3f), new Vector3(9.85f, -1.1f, 11.3f), 60f),
+            ("sec_fusebox_0m4_I_night_torch", LevelPhase.Night, true, false, true, new Vector3(9.4f, -0.92f, 11.45f), new Vector3(9.8f, -0.92f, 11.5175f), 60f),
+            ("sec_fusebox_0m4_O_night_torch", LevelPhase.Night, false, false, true, new Vector3(9.4f, -0.92f, 11.45f), new Vector3(9.8f, -0.92f, 11.5175f), 60f),
+            ("sec_showroom_mains_on_night", LevelPhase.Night, true, false, false, new Vector3(5f, 1.65f, 0.6f), new Vector3(5f, 1.2f, 6f), 75f),
+            ("sec_showroom_mains_cut_night", LevelPhase.Night, false, false, false, new Vector3(5f, 1.65f, 0.6f), new Vector3(5f, 1.2f, 6f), 75f),
+            ("sec_alarm_panel_night_torch", LevelPhase.Night, true, false, true, new Vector3(8.6f, -0.95f, 11.9f), new Vector3(9.85f, -1.3f, 12.0f), 55f),
+            ("sec_alarm_panel_day", LevelPhase.Day, true, false, false, new Vector3(8.6f, -0.95f, 11.9f), new Vector3(9.85f, -1.3f, 12.0f), 55f),
+            ("sec_camera_showroom_below_day", LevelPhase.Day, true, false, false, new Vector3(8.5f, 1.65f, 5.4f), new Vector3(9.5f, 2.72f, 6.45f), 45f),
+            ("sec_camera_showroom_below_night", LevelPhase.Night, true, false, false, new Vector3(8.5f, 1.65f, 5.4f), new Vector3(9.5f, 2.72f, 6.45f), 45f),
+            ("sec_bellbox_street_day", LevelPhase.Day, true, false, false, new Vector3(8.5f, 1.65f, -8.5f), new Vector3(8.5f, 2.6f, -0.1f), 45f),
+            ("sec_bellbox_street_strobe_night", LevelPhase.Night, true, true, false, new Vector3(8.5f, 1.65f, -8.5f), new Vector3(8.5f, 2.6f, -0.1f), 45f),
+            ("sec_bellbox_street_quiet_night", LevelPhase.Night, true, false, false, new Vector3(8.5f, 1.65f, -8.5f), new Vector3(8.5f, 2.6f, -0.1f), 45f),
+            ("sec_exit_sign_front_night", LevelPhase.Night, true, false, false, new Vector3(5f, 1.65f, 3.2f), new Vector3(5f, 2.35f, 0.1f), 45f),
+            ("sec_exit_sign_front_close_night", LevelPhase.Night, true, false, false, new Vector3(5f, 1.9f, 1.4f), new Vector3(5f, 2.35f, 0.1f), 35f),
+            ("sec_glassbreak_west_street_day", LevelPhase.Day, true, false, false, new Vector3(1.2f, 1.65f, -1.6f), new Vector3(0.96f, 1.75f, 0.84f), 35f),
+            ("sec_contact_window_night_torch", LevelPhase.Night, true, false, true, new Vector3(8.1f, -0.9f, 13.2f), new Vector3(8.84f, -0.7f, 13.96f), 50f),
+            ("sec_contact_hatch_day", LevelPhase.Day, true, false, false, new Vector3(1.6f, 1.65f, 12.4f), new Vector3(1.25f, 3.0f, 13.05f), 55f),
+            ("sec_corridor_battens_day", LevelPhase.Day, true, false, false, new Vector3(4.4f, 1.65f, 7.5f), new Vector3(4.4f, 2.6f, 12f), 70f),
+        };
+
+        public static void CaptureSecurity()
+        {
+            MethodInfo apply = typeof(LevelSnapshot).GetMethod("ApplyPhase", Private);
+            MethodInfo shot = typeof(LevelSnapshot).GetMethod("Shot", Private);
+            if (apply == null || shot == null) throw new InvalidOperationException("LevelSnapshot.ApplyPhase or Shot not found");
+            foreach (LevelPhase phase in new[] { LevelPhase.Night, LevelPhase.Day })
+            {
+                EditorSceneManager.OpenScene(JewellerBuilder.ScenePath);
+                Transform level = GameObject.Find("Level").transform;
+                apply.Invoke(null, new object[] { level, phase });
+                shot.Invoke(null, new object[] { "warmup", new Vector3(5f, 40f, 5f), new Vector3(90f, 0f, 0f), 11f, 75f });
+                apply.Invoke(null, new object[] { level, phase });
+                shot.Invoke(null, new object[] { "warmup", new Vector3(5f, 40f, 5f), new Vector3(90f, 0f, 0f), 11f, 75f });
+                foreach (var view in SecurityViews)
+                {
+                    if (view.phase != phase) continue;
+                    ShowState(level, phase, view.power, view.strobe);
+                    GameObject torch = null;
+                    if (view.torch)
+                    {
+                        torch = new GameObject("Snapshot Torch");
+                        Light light = torch.AddComponent<Light>();
+                        light.type = LightType.Spot;
+                        light.spotAngle = 40f;
+                        light.innerSpotAngle = 18f;
+                        light.range = 8f;
+                        light.intensity = 3f;
+                        light.color = new Color(1f, 0.96f, 0.9f);
+                        torch.transform.SetPositionAndRotation(view.eye + new Vector3(0f, -0.25f, 0f), Quaternion.LookRotation(view.target - view.eye));
+                    }
+
+                    shot.Invoke(null, new object[] { view.name, view.eye, Look(view.eye, view.target), 0f, view.fov });
+                    if (torch != null) UnityEngine.Object.DestroyImmediate(torch);
+                }
+
+                ShowState(level, phase, true, false);
+            }
+
+            System.IO.File.Delete("Builds/Snapshots/warmup.jpg");
+            Debug.Log("[DryRun] Security snapshots written to Builds/Snapshots");
+        }
+
+        // The building's state as the practicals, cameras and fuse box show it at runtime (Practical.Refresh, SecurityCamera,
+        // FuseBoxPose), set by hand for an edit-mode render.
+        static void ShowState(Transform level, LevelPhase phase, bool power, bool strobe)
+        {
+            bool day = phase == LevelPhase.Day;
+            foreach (Practical p in level.GetComponentsInChildren<Practical>(true))
+            {
+                bool lit;
+                switch (p.kind)
+                {
+                    case Practical.Kind.Mains: lit = power && (day ? p.day : p.night); break;
+                    case Practical.Kind.ExitSign: lit = true; break;
+                    case Practical.Kind.Strobe: lit = strobe; break;
+                    case Practical.Kind.PoliceBar: lit = false; break;
+                    case Practical.Kind.CameraLed: lit = power && p.securityCamera != null && p.securityCamera.enabled; break;
+                    default: lit = power; break;
+                }
+
+                foreach (Light light in p.lights) if (light != null) light.enabled = lit;
+                Material want = lit ? p.onMaterial : p.offMaterial;
+                foreach (Renderer r in p.emitters)
+                {
+                    if (r == null || want == null) continue;
+                    Material[] m = r.sharedMaterials;
+                    for (int i = 0; i < m.Length; i++)
+                        if (m.Length == 1 || m[i] == p.onMaterial || m[i] == p.offMaterial) m[i] = want;
+                    r.sharedMaterials = m;
+                }
+            }
+
+            foreach (SecurityCamera camera in level.GetComponentsInChildren<SecurityCamera>(true))
+                if (camera.beam != null) camera.beam.enabled = power && !day;
+            foreach (DryRun.Art.FuseBoxPose pose in level.GetComponentsInChildren<DryRun.Art.FuseBoxPose>(true)) pose.Snap(power);
+        }
+
         public static void Capture()
         {
             EditorSceneManager.OpenScene(JewellerBuilder.ScenePath);
