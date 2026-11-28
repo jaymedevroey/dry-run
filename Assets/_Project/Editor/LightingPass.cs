@@ -992,10 +992,21 @@ namespace DryRun.EditorTools
                 case "green": return fit.green;
                 case "red": return fit.red;
                 case "orange": return fit.orange;
-                case "exit legend": return Emissive("Exit Legend", Hex("#3DDC84"), ExitLegendStrength);
-                case "exit figure": return Emissive("Exit Figure", Hex("#F4FFF8"), ExitFigureStrength);
+                case "exit legend": return Glowing(Emissive("Exit Legend", Hex("#3DDC84"), ExitLegendStrength));
+                case "exit figure": return Glowing(Emissive("Exit Figure", Hex("#F4FFF8"), ExitFigureStrength));
                 default: throw new ArgumentException("LightingPass: no fitting material " + role);
             }
+        }
+
+        // The URP Lit import step sets _EMISSION from the material's global illumination flag: EmissiveIsBlack (Emissive's
+        // default) switches the keyword off again the first time the editor reimports the file, and the legend and the figure
+        // stop emitting. The two batch 04 exit sign materials are not baked, so they take the realtime flag instead.
+        static Material Glowing(Material material)
+        {
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            material.EnableKeyword("_EMISSION");
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         static Material Emissive(string name, Color colour, float strength)
