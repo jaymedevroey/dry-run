@@ -500,6 +500,24 @@ reads.
 | `HeistTests`, `LadderTests`, `OutcomeTests` reading `Hud` static text | HUD rebuilt | ui | None expected: the strings are kept |
 | Every suite | `PlayerParts.AddTo` adds parts to every player | stubs | None expected; a failing suite is fixed by the part's owner |
 
+### 8e.12 Chaining the probe bakes (lighting)
+
+`LightingPass.Bake` bakes the Night and then the Day scenario into one fresh `ProbeVolumeBakingSet` per build.
+
+| Rule | Why |
+| --- | --- |
+| Start the probe system (one render) and attach the set with `SetActiveBakingSet` before the first bake; fail if it does not hold | A batch-mode editor has no render pipeline until something renders. Without one the reference volume only schedules the set, once, and the schedule is spent when the bake's first render creates URP |
+| A probe bake counts only when its scenario's files are on disk and no `AdaptiveProbeVolumes` exception was logged; otherwise re-attach and bake that scenario again, 3 attempts, then a build problem | `FinalizeBake` swallows exceptions of its write and `Lightmapping.Bake` still returns true. The write keys the scenario by the reference volume's scenario (`ProbeGIBaking.Serialization.cs` 1141), null once the volume has dropped the set, and leaves an empty entry that `HasBakedData` counts |
+| After the final save, load each scenario the way a phase load does (release, select, attach, `PerformPendingOperations`); any error is a build problem | The build proves what the player will load. `LightingTests.Probe_Data_Of_Both_Scenarios_Is_On_Disk_And_Loads` holds the level to the same file check |
+| Keep the guard: a scenario switch that does not hold before a bake is a build problem | A silent switch failure was the only trace of the fault in the logs |
+
+The fault (cycles m15 and m16, 28-11-2026): a reset of the probe system during the first bake of a fresh set (the render
+pipeline disposed and recreated, or the scene's `ProbeVolumePerSceneData` re-registered) drops the set for good, because
+the per-scene data names no set until the first write, so the engine's own re-registration restores null. Both resets
+reproduce the logged signature exactly when forced (`DRYRUN_BAKE_FAULT=pipeline|perscene`; `DRYRUN_BAKE_TRACE=1` for the
+trace). Which reset happened on 28-11 under machine load was not identified; the chain no longer depends on it: a
+second attempt runs with the per-scene data already naming the set, and a reset then recovers inside the bake.
+
 ## 9. Tooling
 
 Unity Profiler, Frame Debugger, Memory Profiler, Rendering Debugger, Test Runner, GameCI, `gh`, Git LFS, `Tools/roadmap` (plan generator), `Builds/compile-check.ps1` (Roslyn compile without editor licence).

@@ -70,3 +70,8 @@ Rules learned from corrections. Read these at the start of every session.
     He moved the vertical slice ahead of the meta loop and made L1 the tutorial level. Rule: once the
     core loop exists, the next milestone makes one level look and sound like the game; no builds go
     to him for a look before that.
+21. **A build step is proved by its output, not by the call's return value (28-11-2026).** The probe bake reported
+    success and the build said 0 problems while the engine had swallowed the exception of its write; twelve tests found it
+    at run time, three times. Rule: every generated artifact the player needs is checked by the builder through the
+    player's own load path, and a failure there fails the build. An intermittent fault gets a forced reproduction of its
+    mechanism before a fix is accepted.
