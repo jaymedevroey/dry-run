@@ -20,7 +20,12 @@ import poses as PO
 FINGERS4 = ("Index", "Middle", "Ring", "Pinky")
 
 
+REST_STAND = None        # (eye, forward) in the level for the rest views; None: the origin
+
+
 def level_cam():
+    if REST_STAND is not None:
+        return HT.Cam(np.array(REST_STAND[0], float), np.array(REST_STAND[1], float))
     return HT.Cam(np.array([0.0, HT.EYE, 0.0]), np.array([0.0, 0.0, 1.0]))
 
 
@@ -100,7 +105,7 @@ def pen_grip(ctx, side, item, other_items=(), dorsal_hint=None):
         ang, dd, s_ = fit.curl(ctx.rots, ctx.locs, n, start=st, spread=AR.mirror_spread(side, PO.SHAPES["pen"]["s"][n]))
         fingers[n] = dict(angles=[round(a, 1) for a in ang], touch_mm=[round(x, 2) for x in dd], state=s_)
     t = PO.SHAPES["pen"]["t"]
-    ang, dd, s_ = fit.curl(ctx.rots, ctx.locs, "Thumb", start=(t[0] * 0.5, t[2] * 0.5, t[3] * 0.5), thumb=True,
+    ang, dd, s_ = fit.curl(ctx.rots, ctx.locs, "Thumb", start=(0.0, 0.0, 0.0), thumb=True,
                            spread=AR.mirror_spread(side, t[1]), rates=(0.7, 1.0, 1.0))
     fingers["Thumb"] = dict(angles=[round(a, 1) for a in ang], touch_mm=[round(x, 2) for x in dd], state=s_)
     rep["fingers"] = fingers
@@ -145,14 +150,20 @@ def lockpick(arm, skin, tool, its, mode, rest_override=None):
         ctx = start(arm, skin, cam, [tool])
         HT.set_items(its, HT.rest_pose(tool, its, rest_override), cam.blender())
     else:
+        # proposed stand: crouched 0.40 m off the door, looking at the keyway. Standing at the capture's 0.45 m the
+        # wrist is 0.68 m from the shoulder (an arm reaches 0.565 m); standing at 0.30 m the view looks 65 degrees
+        # down and the shoulders and upper arms fill the bottom of the frame (round 0 working views)
         d = HT.BACK_DOOR
-        cam = HT.Cam.stand_look((d["keyway"][0], d["keyway"][2] + 0.45), HT.CROUCH_EYE, d["keyway"])
+        cam = HT.Cam.stand_look((d["keyway"][0], d["keyway"][2] + LOCK_STAND), HT.CROUCH_EYE, d["keyway"])
         cam.feet_y = HT.CROUCH_EYE - HT.EYE
         ctx = start(arm, skin, cam, [tool])
+        ctx.report["stand"] = f"proposed: crouched (eye {HT.CROUCH_EYE} m) {LOCK_STAND} m off the door, looking at the keyway"
         HT.set_items(its, HT.work_pose(tool, its, cam), cam.blender())
     for k in getattr(tool, "hidden_parts", []):
         tool.objs[k].hide_render = True
-    surface(ctx, [it.obj for it in its])
+    # the fingers close on the pick; at rest HeldGearView lays the tension tool along the same fingers, so it is
+    # left out of the fit (its overlap with the hand is reported by the fit numbers)
+    surface(ctx, [its[0].obj] if mode == "rest" else [it.obj for it in its])
     ctx.report["camera"] = cam_report(cam, HT.VIEW_FOV if mode == "rest" else HT.WORLD_FOV)
     hint = Vector((0.55, -0.1, 0.85)).normalized() if mode == "rest" else Vector((0.7, 0.3, 0.6)).normalized()
     ctx.report["hands"]["_R"] = pen_grip(ctx, "_R", its[0], dorsal_hint=hint)
@@ -206,11 +217,14 @@ def crowbar(arm, skin, tool, its, mode, rest_override=None):
         cam0 = HT.Cam.stand_look((d["gap"][0], d["gap"][2] + 0.45), HT.EYE, d["keyway"])
         R0, t0 = HT.work_pose(tool, its, cam0)[0]
         claw_w = cam0.R @ (R0 @ tool.marker_u("Grip_R") + t0) + cam0.eye
-        feet = claw_w + d["normal"] * 0.30 + HT.door_side() * 0.05
-        cam = HT.Cam.stand_look((feet[0], feet[2]), HT.EYE, d["gap"])
+        feet = claw_w + d["normal"] * 0.36 + HT.door_side() * 0.08
+        aim = d["gap"] * 0.6 + claw_w * 0.4           # between the bite and the hands
+        cam = HT.Cam.stand_look((feet[0], feet[2]), HT.CROUCH_EYE, aim)
+        cam.feet_y = HT.CROUCH_EYE - HT.EYE
         ctx = start(arm, skin, cam, [tool])
         HT.set_items(its, HT.work_pose(tool, its, cam), cam.blender())
-        ctx.report["stand"] = "proposed: 0.30 m out from the bar's end, standing, looking at the latch gap"
+        ctx.report["stand"] = ("proposed: crouched, 0.36 m out and 0.08 m to the frame side of the bar's end, looking "
+                               "between the latch gap and the hands")
     surface(ctx, tool.meshes())
     ctx.report["camera"] = cam_report(cam, HT.VIEW_FOV if mode == "rest" else HT.WORLD_FOV)
     tip = to_arm(ctx, marker_world(it, it.tip))
@@ -241,7 +255,10 @@ def crowbar(arm, skin, tool, its, mode, rest_override=None):
 
 # ---------------------------------------------------------------------------------------------------- drill
 
-def drill(arm, skin, tool, its, mode, rest_override=None, work_stand=0.70):
+LOCK_STAND = 0.40
+
+
+def drill(arm, skin, tool, its, mode, rest_override=None, work_stand=0.62):
     it = its[0]
     if mode == "rest":
         cam = level_cam()
@@ -302,13 +319,13 @@ def drill(arm, skin, tool, its, mode, rest_override=None, work_stand=0.70):
         centres = [sum(g, Vector()) / len(g) for g in groups]
         knob = min(centres, key=lambda c: (c - sh).length)
         spoke = ((knob - hub) - caxis * (knob - hub).dot(caxis)).normalized()
-        grip = knob - spoke * 0.022
-        kr = radius_at(ctx.surf, to_arm(ctx, grip))
-        ctx.report["hands"]["notes"] += f"; {len(groups)} capstan spokes, spoke radius at the grip {kr:.1f} mm"
-        ctx.report["hands"]["_R"] = fist_on(ctx, "_R", to_arm(ctx, grip), dir_to_arm(ctx, -spoke),
-                                            dir_to_arm(ctx, caxis), kr, thumb=True)
-        ctx.report["hands"]["_R"]["holds"] = "feed spoke by its knob (Grip_R's spoke, nearest the shoulder), fist"
-        F.socket(ctx, "_R", to_arm(ctx, grip), dir_to_arm(ctx, spoke), ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
+        ctx.report["hands"]["notes"] += f"; {len(groups)} capstan spokes"
+        # the palm on the knob's end, the fingers round the knob and the spoke: the way a capstan is pulled round
+        tangent = caxis.cross(spoke).normalized()
+        ctx.report["hands"]["_R"] = palm_press(ctx, "_R", to_arm(ctx, knob), dir_to_arm(ctx, spoke),
+                                               dir_to_arm(ctx, caxis))
+        ctx.report["hands"]["_R"]["holds"] = "feed spoke knob (the spoke nearest the shoulder), palm on its end, fingers round it"
+        F.socket(ctx, "_R", to_arm(ctx, knob), dir_to_arm(ctx, -spoke), ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
         ctx.report["camera"]["stand_m_from_door"] = work_stand
     return ctx
 
@@ -334,7 +351,7 @@ def palm_press(ctx, side, pt, normal, fingers_dir, names=FINGERS4):
     return rep
 
 
-def cutter(arm, skin, tool, its, mode, rest_override=None, work_stand=0.38):
+def cutter(arm, skin, tool, its, mode, rest_override=None, work_stand=0.40):
     it = its[0]
     if mode == "rest":
         cam = level_cam()
@@ -343,7 +360,7 @@ def cutter(arm, skin, tool, its, mode, rest_override=None, work_stand=0.38):
     else:
         p, n, rad = HT.PANE_POINT
         stand = p + n * work_stand
-        well_floor = -1.40         # Batch08 STAND_LightWell pit floor (Unity y)
+        well_floor = -1.40         # Batch08 STAND_LightWell pit floor (Unity y): crouched in the well
         cam = HT.Cam.stand_look((stand[0], stand[2]), well_floor + HT.CROUCH_EYE, p)
         cam.feet_y = well_floor + HT.CROUCH_EYE - HT.EYE
         ctx = start(arm, skin, cam, [tool])
@@ -375,14 +392,14 @@ def cutter(arm, skin, tool, its, mode, rest_override=None, work_stand=0.38):
         ctx.report["rod_section_mm"] = [round(float(sl[:, 0].max() - sl[:, 0].min()) * 1000, 1),
                                          round(float(sl[:, 1].max() - sl[:, 1].min()) * 1000, 1)]
         rod_w = root @ HT.u2b_vec(rod_u)
-        ax = -zdir
         g = to_arm(ctx, rod_w)
         r = radius_at(ctx.surf, g)
         ctx.report["hands"]["notes"] = f"rod radius {r:.1f} mm at the proposed Grip_Carry"
-        ctx.report["hands"]["_R"] = fist_on(ctx, "_R", g, dir_to_arm(ctx, ax), dir_to_arm(ctx, ydir) + Vector((0.4, 0, 0)),
-                                            r, ch=F.CH_HOOK)
-        ctx.report["hands"]["_R"]["holds"] = "rod behind the head (proposed Grip_Carry), rod pinch: across the fingers, thumb on top"
-        F.socket(ctx, "_R", g, dir_to_arm(ctx, ax), ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
+        # rod pinch: the rod between the thumb pad and the index and middle pads, like a pen pointing the cup forward,
+        # the hand coming in from the lower right under the tool (a fist round it hid the tool: round 0 working view)
+        rod_item = HT.Item(tool.root, rod_u, rod_u + np.array([0.0, 0.0, -0.1]), np.eye(3))
+        ctx.report["hands"]["_R"] = pen_grip(ctx, "_R", rod_item, dorsal_hint=Vector((0.75, -0.2, 0.6)).normalized())
+        ctx.report["hands"]["_R"]["holds"] = "rod behind the head (proposed Grip_Carry), rod pinch: thumb and two finger pads, cup forward"
         # carried one-handed by the rod (as HeldGearView holds it); the left hand under the cup crossed the view
         # end-on as a sleeve stump (round 1 working view), so it stays lowered until the work
         ctx.report["hands"]["_L"] = F.lower_hand(ctx, "_L", Vector((-0.22, 0.30, -0.34)))

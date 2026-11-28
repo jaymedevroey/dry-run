@@ -304,19 +304,273 @@ def stage_grips(out):
         json.dump(report, f, indent=1, default=str)
 
 
+EXPORT = os.path.join(REPO, "Art", "Export", BATCH)
+CACHE = os.path.join(REPO, "Builds", "arms-cache")
+TEX = "Player_Arms_A"
+
+
+def stage_bake(out):
+    import numpy as np
+    import armdetail as D
+    import armtex as TX
+    from drylib import bake as BK
+    scene = setup_scene(16, (1920, 1080))
+    os.makedirs(EXPORT, exist_ok=True)
+    os.makedirs(CACHE, exist_ok=True)
+    parts = build_arms()
+    lows = [parts["glove_lo"], parts["sleeve_lo"]]
+    TX.unwrap(lows)
+    TX.save_uvs(lows, os.path.join(CACHE, "uv.npz"))
+    for o in lows:
+        log(f"  {o.name}: {G.tri_count(o)} triangles, texel density {BK.texel_density(o, TX.PX)}")
+    c_hi = coll("High")
+    gh, gd = TX.build_high(parts["glove_cage"], "Glove_R_high", c_hi, False, 4, log)
+    sh, sd = TX.build_high(parts["sleeve_cage"], "Sleeve_R_high", c_hi, True, 4, log)
+    bake_dir = os.path.join(CACHE, "bake")
+    maps, rep = BK.run([(lows[0], gh), (lows[1], sh)], bake_dir, "arms", D.CLASS_NAMES, cage_mm=3.0, ray_mm=5.0,
+                       ao_mm=8.0, edge_mm=1.0, px=TX.PX, log=log, wide_cage_mm=7.5,
+                       cages={"Glove_R_low": 3.0, "Sleeve_R_low": 7.0})
+    ids, count = BK.raster(lows, TX.PX)
+    rep["wide_cage_texels"] = BK.merge_wide(maps, ids)
+    flat = BK.flatten_rest(maps, ids)
+    np.savez_compressed(os.path.join(CACHE, "maps.npz"), **{k: v for k, v in maps.items()})
+    rids, pos, nrm = TX.raster_attr(lows, TX.PX)
+    files, stats, nmap = TX.compose(maps, ids, count, pos, nrm, EXPORT, TEX, log)
+    saved = BK.load_png(files["N"])
+    chk, inward, unusable = BK.checks(maps, ids, count, normal_png=saved, flattened=flat)
+    rep["checks"] = chk
+    rep["classes"] = stats
+    rep["high_displacement_mm"] = {"glove": [round(float(gd.min()), 2), round(float(gd.max()), 2)],
+                                   "sleeve": [round(float(sd.min()), 2), round(float(sd.max()), 2)]}
+    rep["high_vertices"] = {"glove": len(gh.data.vertices), "sleeve": len(sh.data.vertices)}
+    rep["texel_density"] = {o.name: BK.texel_density(o, TX.PX) for o in lows}
+    rep["texel_mm"] = round(TX.texel_size_mm(ids, pos), 4)
+    import numpy as np
+    for nm_, m_ in (("check_inward.png", inward), ("check_unusable.png", unusable)):
+        im = np.zeros((TX.PX, TX.PX, 3))
+        im[ids >= 0] = 0.25
+        im[m_] = (1, 0, 0)
+        TX._save_rgb(im, os.path.join(bake_dir, nm_), srgb=False)
+    with open(os.path.join(CACHE, "bake.json"), "w") as f:
+        json.dump(rep, f, indent=1, default=str)
+    log("bake checks", json.dumps(chk))
+    if chk["inward_texels"] > 0 or chk["unusable_pct"] > 3.0:
+        log("BAKE CHECK FAILED")
+
+
+def u_vec(v):
+    return [round(float(v[0]), 4), round(float(v[2]), 4), round(float(v[1]), 4)]
+
+
+def bone_report(arm, pose, name):
+    m = pose[name]
+    return {"position_unity_cam": u_vec(m.translation), "forward_unity_cam": u_vec(m.to_3x3() @ Vector((0, 1, 0))),
+            "up_unity_cam": u_vec(m.to_3x3() @ Vector((0, 0, 1)))}
+
+
+def studio_set(scene, out, arm, mesh, mats, st, tools, arm_mat):
+    from drylib import review as RV
+    from drylib import render as R
+    for t in tools.values():
+        t.show(False)
+    st["coll"].hide_render = True
+    st["day"].hide_render = True
+    st["night"].hide_render = True
+    st["torch"].data.energy = 0.0
+    R.world(scene, "#8A9099", 0.35)
+    scene.view_settings.exposure = 0.0
+    cove, lights = RV.studio(scene, mats)
+    arm.matrix_world = Matrix.Translation((0.0, 0.0, 1.05))
+    centre = Vector((0.0, 0.25, 0.58))
+    clay = clay_mat("Clay_Studio", (0.42, 0.43, 0.45))
+    wire = bpy.data.materials.new("Wire_Studio")
+    wire.use_nodes = True
+    nt = wire.node_tree
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Roughness"].default_value = 0.6
+    wf = nt.nodes.new("ShaderNodeWireframe")
+    wf.use_pixel_size = True
+    wf.inputs["Size"].default_value = 1.2
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.inputs["A"].default_value = (0.55, 0.56, 0.58, 1)
+    mix.inputs["B"].default_value = (0.05, 0.05, 0.06, 1)
+    nt.links.new(wf.outputs["Fac"], mix.inputs["Factor"])
+    nt.links.new(mix.outputs["Result"], b.inputs["Base Color"])
+    views = {}
+
+    def shot(fname, d, elev, dist, fov=28.0, target=None, mat=None):
+        tgt = target or centre
+        dd = Vector((d[0], d[1], 0)).normalized()
+        RV._place_studio(cove, lights, tgt, dd, 0.45)
+        e = math.radians(elev)
+        loc = tgt + Vector((dd.x * math.cos(e), dd.y * math.cos(e), math.sin(e))) * dist
+        R.camera(scene, "StudioCam", loc, tgt, fov=fov)
+        scene.camera.data.clip_start = 0.01
+        mesh.data.materials[0] = mat or arm_mat
+        render(scene, os.path.join(out, fname))
+        views[fname] = {"camera": [round(x, 3) for x in loc], "target": [round(x, 3) for x in tgt], "fov_v_deg": fov}
+
+    rots = {}
+    for side in AR.SIDES:
+        PO.apply_shape(rots, side, "relaxed")
+    AR.apply_pose(arm, rots)
+    shot(f"{NAME}_34.png", (0.7, 1.0), 25, 1.6)
+    shot(f"{NAME}_back_34.png", (-0.5, -1.0), 30, 1.6)
+    shot(f"{NAME}_backs.png", (0.05, 1.0), 72, 1.2)
+    shot(f"{NAME}_palms.png", (0.05, 1.0), -55, 1.1)
+    shot(f"{NAME}_clay_34.png", (0.7, 1.0), 25, 1.6, mat=clay)
+    shot(f"{NAME}_wire_34.png", (0.7, 1.0), 25, 1.6, mat=wire)
+    hand_c = Vector((0.19, 0.335, 0.52))
+    shot(f"{NAME}_hand_close_34.png", (0.8, 1.0), 30, 0.55, target=hand_c)
+    shot(f"{NAME}_hand_close_palm.png", (0.3, 1.0), -50, 0.5, target=hand_c)
+    shot(f"{NAME}_hand_close_clay.png", (0.8, 1.0), 30, 0.55, target=hand_c, mat=clay)
+    shot(f"{NAME}_hand_close_wire.png", (0.8, 1.0), 30, 0.55, target=hand_c, mat=wire)
+    tests = {"fist": dict(shape="fist"), "flat": dict(shape="flat"), "pinch": dict(shape="pinch"),
+             "wrist_flex60": dict(shape="relaxed", wrist=-60.0), "wrist_ext60": dict(shape="relaxed", wrist=60.0)}
+    for tn, spec in tests.items():
+        rots = {}
+        for side in AR.SIDES:
+            PO.apply_shape(rots, side, spec["shape"])
+            if "wrist" in spec:
+                rots["Hand" + side] = Quaternion(Vector((1, 0, 0)), math.radians(spec["wrist"]))
+        AR.apply_pose(arm, rots)
+        shot(f"deform_{tn}.png", (1.0, 0.9) if "wrist" in tn else (0.8, 1.0), 20 if "wrist" in tn else 35, 0.6,
+             target=hand_c + Vector((0, 0.02, 0)))
+        shot(f"deform_{tn}_clay.png", (1.0, 0.9) if "wrist" in tn else (0.8, 1.0), 20 if "wrist" in tn else 35, 0.6,
+             target=hand_c + Vector((0, 0.02, 0)), mat=clay)
+    mesh.data.materials[0] = arm_mat
+    AR.apply_pose(arm, {})
+    arm.matrix_world = Matrix()
+    for o in list(bpy.data.collections["Studio"].objects):
+        o.hide_render = True
+    st["coll"].hide_render = False
+    return views
+
+
+def stage_review(out):
+    import actions as A
+    import armtex as TX
+    import grips as GR
+    import heldtools as HT
+    import review as RVW
+    from drylib import bake as BK
+    samples = int(arg("--samples", 64))
+    scene = setup_scene(samples, (1920, 1080))
+    parts = build_arms()
+    lows = [parts["glove_lo"], parts["sleeve_lo"]]
+    TX.load_uvs(lows, os.path.join(CACHE, "uv.npz"))
+    c_out = coll("Arms")
+    arm, mesh = assemble(parts, c_out)
+    for o in list(coll("ArmsWork").objects):
+        o.hide_render = True
+    tools, mats = load_tools(coll("Tools"))
+    arm_mat = TX.material("M_Player_Arms_A", EXPORT, TEX)
+    mesh.data.materials.clear()
+    mesh.data.materials.append(arm_mat)
+    skin = GR.Skin(mesh, arm)
+    st = RVW.build_set(scene, mats, log)
+    cam_obj = camera(scene, "FPCam", Matrix(), HT.WORLD_FOV, 0.02)
+    A.REST_STAND = RVW.SHOWROOM_STAND
+    only = arg("--only")
+    keys = arg("--keys", "day,night").split(",")
+    poses = {"Rest": ({}, {})}
+    table = {}
+    frames = {}
+    for name, tool, mode in ACTIONS:
+        if only and name not in only.split(","):
+            continue
+        t0 = time.time()
+        ctx = solve_action(name, tool, mode, arm, skin, tools)
+        AR.apply_pose(arm, ctx.rots, ctx.locs)
+        poses[name] = (dict(ctx.rots), dict(ctx.locs))
+        holding = [s for s in AR.SIDES if "nothing" not in ctx.report["hands"].get(s, {}).get("holds", "nothing")]
+        fit = RVW.fit_numbers(ctx, arm, mesh, [tools[tool]] if tool else [], holding) if tool else {}
+        pose = AR.fk(arm, ctx.rots, ctx.locs)
+        entry = dict(ctx.report)
+        entry["fit"] = fit
+        entry["sockets"] = {s: bone_report(arm, pose, f"Grip{s}_Socket") for s in AR.SIDES}
+        entry["hand_bones"] = {s: bone_report(arm, pose, f"Hand{s}") for s in AR.SIDES}
+        entry["mode"] = mode
+        entry["tool"] = tool
+        table[name] = entry
+        log(name, f"solved in {time.time() - t0:.1f} s; fit {json.dumps(fit)[:400]}")
+        frames[name] = {}
+        for key in keys:
+            RVW.set_key(scene, st, key)
+            RVW.set_torch(st, ctx.cam, RVW.TORCH_W if key == "night" else 0.0)
+            for hands in ((True, False) if tool else (True,)):
+                p = RVW.fp_frame(scene, st, ctx, mode, key, f"fp_{name}", out, arm, mesh, tools, hands, log, cam_obj)
+                frames[name][f"{key}{'' if hands else '_nohands'}"] = os.path.basename(p)
+        mesh.hide_render = False
+    if not only:
+        views = studio_set(scene, out, arm, mesh, mats, st, tools, arm_mat)
+    else:
+        views = {}
+    with open(os.path.join(out, "poses.json"), "w") as f:
+        json.dump({"table": table, "frames": frames, "studio": views}, f, indent=1, default=str)
+    if not only:
+        export_and_metrics(arm, mesh, poses, table, frames, views, out, tools)
+
+
+def export_and_metrics(arm, mesh, poses, table, frames, views, out, tools):
+    import review as RVW
+    import heldtools as HT
+    acts = RVW.bake_actions(arm, poses)
+    fbx = os.path.join(EXPORT, NAME + ".fbx")
+    for t in tools.values():
+        t.show(False)
+    RVW.export_fbx(arm, mesh, fbx)
+    log("exported", fbx, "actions", len(acts))
+    rt = RVW.round_trip(fbx, log)
+    bake = json.load(open(os.path.join(CACHE, "bake.json")))
+    tris = G.tri_count(mesh)
+    bones = [b.name for b in arm.data.bones]
+    m = {
+        "batch": BATCH, "round": int(arg("--round", 1)), "model": NAME,
+        "units": "metres; positions and directions in Unity camera space (x right, y up, z forward) unless named",
+        "triangles": tris, "budget_triangles": 12000, "within_budget": tris <= 12000,
+        "triangles_per_part": {"glove_per_arm": G.tri_count(bpy.data.objects["Glove_R_low"]),
+                               "sleeve_per_arm": G.tri_count(bpy.data.objects["Sleeve_R_low"])},
+        "bones": len(bones), "bone_names": bones,
+        "deforming_bones": [b.name for b in arm.data.bones if b.use_deform],
+        "max_influences": 4,
+        "material": {"slot": "M_Player_Arms_A", "textures": {k: f"T_{TEX}_{k}.png" for k in ("BC", "N", "MS", "AO")},
+                     "size_px": 2048, "normal": "OpenGL tangent space (Y+), MikkTSpace on the triangulated low",
+                     "MS": "R metallic (0), A smoothness", "uv": "UV0; the left arm shares the right arm's islands mirrored"},
+        "bake": bake,
+        "fbx": os.path.relpath(fbx, REPO).replace("\\", "/"),
+        "fbx_round_trip": rt,
+        "actions": sorted(poses.keys()),
+        "camera": {"rest_fov_v_deg": HT.VIEW_FOV, "work_fov_v_deg": HT.WORLD_FOV, "near_m": 0.02,
+                   "stand_eye_m": HT.EYE, "crouch_eye_m": HT.CROUCH_EYE,
+                   "shoulder": "body-fixed, 0.23 m under the eye and 0.19 m to the side (HeldGearView: 1.42 m, 0.19 m)"},
+        "poses": table, "frames": frames, "studio_views": views,
+        "proposed_rest_transforms_unity_cam": {f"{k[0]}[{k[1]}]": {"at": v[0], "dir": v[1], "up": v[2]}
+                                               for k, v in HT.REST_PROPOSED.items()},
+        "game_rest_transforms_unity_cam": {f"{k[0]}[{k[1]}]": {"at": v[0], "dir": v[1], "up": v[2]}
+                                           for k, v in HT.REST.items()},
+    }
+    with open(os.path.join(EXPORT, "metrics.json"), "w") as f:
+        json.dump(m, f, indent=1, default=str)
+    with open(os.path.join(out, "metrics.json"), "w") as f:
+        json.dump(m, f, indent=1, default=str)
+    log("metrics written")
+
+
 def main():
     global LOGF
     stage = arg("--stage", "rigtest")
     rnd = int(arg("--round", 1))
     out = arg("--out", os.path.join(REPO, "Builds", "art-review", BATCH, f"round{rnd}"))
-    if stage in ("rigtest", "grips"):
+    if stage in ("rigtest", "grips", "bake"):
         out = os.path.join(REPO, "Builds", "arms-scratch", stage)
     os.makedirs(out, exist_ok=True)
     LOGF = os.path.join(out, f"{stage}.log")
     open(LOGF, "w").close()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     t0 = time.time()
-    {"rigtest": stage_rigtest, "grips": stage_grips}[stage](out)
+    {"rigtest": stage_rigtest, "grips": stage_grips, "bake": stage_bake, "review": stage_review}[stage](out)
     log(f"done {stage} in {time.time() - t0:.0f} s")
 
 

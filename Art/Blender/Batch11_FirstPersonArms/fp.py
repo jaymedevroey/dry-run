@@ -19,7 +19,7 @@ import grips as GR
 import heldtools as HT
 import poses as PO
 
-POLE = {"_R": Vector((0.75, -0.25, -1.0)).normalized(), "_L": Vector((-0.75, -0.25, -1.0)).normalized()}
+POLE = {"_R": Vector((0.45, -0.2, -1.0)).normalized(), "_L": Vector((-0.45, -0.2, -1.0)).normalized()}
 HAND_Z = (0.0, 0.0, 1.0)
 CH_POWER = dict(g=(-5.0, 60.0, -18.0), d=(-1.0, 0.32, 0.0))   # handle across the palm, hypothenar to index base
 CH_HOOK = dict(g=(-6.0, 103.0, -11.0), d=(-1.0, 0.05, 0.0))   # handle across the proximal phalanges

@@ -232,11 +232,11 @@ def build_right_glove_cage():
         mid = 0.5 * (pip + dip) * 0.95
         stations = [  # (s from MCP, rx, rz, dz, weights)
             (0.62 * L[0], pip * 1.01, pip * 0.84, 0.0, {name + "_01": 1.0}),
-            (L[0], pip, pip * 0.80, 0.3, {name + "_01": 0.5, name + "_02": 0.5}),
+            (L[0], pip, pip * 0.84, 0.9, {name + "_01": 0.5, name + "_02": 0.5}),
             (L[0] + 0.5 * L[1], mid, mid * 0.79, 0.0, {name + "_02": 1.0}),
-            (L[0] + L[1], dip, dip * 0.78, 0.2, {name + "_02": 0.5, name + "_03": 0.5}),
-            (L[0] + L[1] + 0.45 * L[2], dip * 0.97, dip * 0.80, -0.8, {name + "_03": 1.0}),
-            (L[0] + L[1] + 0.80 * L[2], dip * 0.84, dip * 0.70, -0.6, {name + "_03": 1.0}),
+            (L[0] + L[1], dip, dip * 0.82, 0.6, {name + "_02": 0.5, name + "_03": 0.5}),
+            (L[0] + L[1] + 0.45 * L[2], dip * 0.98, dip * 0.80, -0.8, {name + "_03": 1.0}),
+            (L[0] + L[1] + 0.86 * L[2], dip * 0.93, dip * 0.74, -0.7, {name + "_03": 1.0}),
         ]
         prev = port
         for s, rx, rz, dz, wt in stations:
@@ -247,7 +247,8 @@ def build_right_glove_cage():
                 ring.append(g.v(c + x * (rx * comp6 * math.cos(ar)) + z * (rz * comp6 * math.sin(ar)), wt, "finger"))
             g.band(prev, ring)
             prev = ring
-        g.cap(prev, g.v(o + y * (sum(L) + 3.5) - z * 1.0, {name + "_03": 1.0}, "finger"))
+        # a glove's fingertip is blunter than a finger's: the seam round the tip squares it off
+        g.cap(prev, g.v(o + y * (sum(L) + 1.8) - z * 1.0, {name + "_03": 1.0}, "finger"))
 
     # ---- thumb: 8-vertex rings out of the hole in the thenar
     comp8 = _comp(8)
@@ -306,12 +307,12 @@ def sleeve_rings():
     Z = V(0.0, 0.0, 1.0)
     for y, rx, rz, tag, dz in ((-48.0, 37.6, 30.6, "hem_in", 1.0), (-36.0, 38.8, 32.0, "hem", 1.0),
                                (-35.0, 40.0, 33.0, "rib", 1.0), (-62.0, 40.2, 33.0, "rib", 1.0),
-                               (-89.0, 40.4, 33.5, "rib", 1.0), (-91.5, 45.0, 39.0, "shell", 1.5),
-                               (-112.0, 47.5, 41.5, "shell", 1.5), (-150.0, 50.5, 44.5, "shell", 1.0),
-                               (-185.0, 52.5, 46.5, "shell", 0.0)):
+                               (-89.0, 40.4, 33.5, "rib", 1.0), (-91.5, 44.5, 38.5, "shell", 1.5),
+                               (-112.0, 45.5, 40.0, "shell", 1.5), (-150.0, 48.0, 42.5, "shell", 1.0),
+                               (-185.0, 50.0, 44.5, "shell", 0.0)):
         out.append((V(0.0, y, dz), X, Z, rx, rz, _fore_weights(y), tag))
     C = V(0.0, -FOREARM_MM + ELBOW_RC, ELBOW_RC)
-    for k, (deg, rx, rz) in enumerate(((0.0, 54.0, 48.5), (30.0, 55.5, 51.0), (60.0, 57.0, 53.5), (90.0, 58.0, 55.0))):
+    for k, (deg, rx, rz) in enumerate(((0.0, 52.0, 46.5), (30.0, 54.0, 49.5), (60.0, 56.0, 52.5), (90.0, 57.0, 54.5))):
         a = math.radians(deg)
         c = C + ELBOW_RC * V(0.0, -math.sin(a), -math.cos(a))
         z_axis = V(0.0, math.sin(a), math.cos(a))
