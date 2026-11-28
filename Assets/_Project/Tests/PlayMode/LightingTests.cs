@@ -550,5 +550,55 @@ namespace DryRun.Tests
                 Assert.AreEqual(0f, Value<float>(Effect(profile, "PaniniProjection"), "distance"), p + " panini");
             }
         }
+
+        // ---- Emissive fittings (the emissive flag, TDD 8e.13) ----
+
+        // The materials LightingPass.Emissive writes (Lighting/Generated), as the editor loads them in a launch after the
+        // build: every one with a strength above zero, and the one that is off.
+        static readonly string[] Emitting =
+        {
+            "M_Fitting_Warm", "M_Fitting_Batten", "M_Fitting_Display", "M_Exit_Green", "M_LED_Red", "M_LED_Amber",
+            "M_Strobe_Orange", "M_Exit_Legend", "M_Exit_Figure",
+        };
+
+        const string NotEmitting = "M_Fitting_Off";
+
+        static Material GeneratedMaterial(string name)
+        {
+            Type database = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("UnityEditor.AssetDatabase")).FirstOrDefault(t => t != null);
+            Assert.IsNotNull(database, "UnityEditor.AssetDatabase not found");
+            MethodInfo load = database.GetMethod("LoadAssetAtPath", new[] { typeof(string), typeof(Type) });
+            return load.Invoke(null, new object[] { "Assets/_Project/Lighting/Generated/" + name + ".mat", typeof(Material) }) as Material;
+        }
+
+        // URP derives _EMISSION from the global illumination flags whenever it validates a Lit material: EmissiveIsBlack
+        // switches the keyword off on the next editor start after a build, and every later launch (tests, player build)
+        // rendered dark lenses. The level build and this run are separate launches, so this sees what the player gets.
+        [UnityTest]
+        public IEnumerator Emissive_Fittings_Keep_Their_Emission_After_A_Restart()
+        {
+            yield return Load(LevelPhase.Night);
+            var misses = new List<string>();
+            foreach (string name in Emitting)
+            {
+                Material m = GeneratedMaterial(name);
+                if (m == null) { misses.Add(name + ": not on disk (rebuild the level)"); continue; }
+                Color e = m.GetColor("_EmissionColor");
+                if (!m.IsKeywordEnabled("_EMISSION")) misses.Add($"{name}: _EMISSION off (GI flags {m.globalIlluminationFlags})");
+                if (e.maxColorComponent < 0.1f) misses.Add($"{name}: emission colour {e} is black");
+                if ((m.globalIlluminationFlags & MaterialGlobalIlluminationFlags.EmissiveIsBlack) != 0) misses.Add($"{name}: flagged EmissiveIsBlack");
+            }
+
+            Material off = GeneratedMaterial(NotEmitting);
+            Assert.IsNotNull(off, NotEmitting + " not on disk (rebuild the level)");
+            if (off.IsKeywordEnabled("_EMISSION")) misses.Add(NotEmitting + ": _EMISSION on");
+
+            // Control: the lit security downlight shows one of these materials on its diffuser at night.
+            Practical security = UnityEngine.Object.FindObjectsByType<Practical>(FindObjectsInactive.Exclude).First(p => p.name == "Security Downlight Fitting");
+            Assert.IsTrue(security.Lit, "Control: the security downlight is lit at night");
+            Assert.IsTrue(security.emitters.Length > 0 && security.emitters.All(r => r.sharedMaterials.Contains(security.onMaterial)), "Control: its diffusers show the lit material");
+            Assert.AreEqual(GeneratedMaterial("M_Fitting_Warm"), security.onMaterial, "Control: the lit material is M_Fitting_Warm");
+            Assert.IsEmpty(misses, string.Join("\n", misses));
+        }
     }
 }

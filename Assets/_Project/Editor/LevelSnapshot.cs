@@ -1,9 +1,14 @@
+using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Reflection;
 using DryRun.Heist;
 using DryRun.Level;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace DryRun.EditorTools
 {
@@ -69,6 +74,111 @@ namespace DryRun.EditorTools
             StandPointViews(level);
             ApplyPhase(level, LevelPhase.Night);
             Debug.Log("[DryRun] Snapshots written to " + Folder);
+        }
+
+        // Close-ups of the lit fittings by day and by night (the M6 emissive flag package): a showroom downlight, the
+        // security downlight, a batten, the island display strip, the alarm panel's power LED and the front exit sign.
+        // Every practical is shown as it shows itself at its first frame with the power on, so the LEDs, which the scene
+        // stores on their off material, are lit too. DRYRUN_SNAP_TAG names the set (before, after); Builds/emitters_<tag>.txt
+        // lists each fitting's material, its _EMISSION keyword and the brightest pixel over the emitter (sRGB, after post).
+        [MenuItem("Dry Run/Capture Emitter Snapshots")]
+        public static void CaptureEmitters()
+        {
+            EditorSceneManager.OpenScene(JewellerBuilder.ScenePath);
+            Directory.CreateDirectory(Folder);
+            Transform level = GameObject.Find("Level").transform;
+            string tag = Environment.GetEnvironmentVariable("DRYRUN_SNAP_TAG");
+            if (string.IsNullOrEmpty(tag)) tag = "now";
+            var targets = new (string name, string part, Vector3 near, Vector3 offset, float fov, bool day, bool night)[]
+            {
+                ("downlight", "Downlight_Diffuser", new Vector3(5f, 3f, 2f), new Vector3(0f, -1.1f, -0.9f), 40f, true, false),
+                ("security_downlight", "DownlightSec_Diffuser", new Vector3(5f, 3f, 3.4f), new Vector3(0f, -1.1f, -0.9f), 40f, false, true),
+                ("batten", "Batten_Diffuser", new Vector3(4.4f, 3f, 9f), new Vector3(0f, -1.2f, -0.7f), 50f, true, false),
+                ("island_strip", "LEDIsland_Diffuser", new Vector3(5f, 1.26f, 2.83f), new Vector3(0.25f, -0.3f, -0.95f), 60f, true, false),
+                ("panel_led", "AlarmPanel_LED_Power", new Vector3(9.7f, -1.2f, 12.1f), new Vector3(-0.45f, 0.05f, -0.12f), 35f, true, true),
+                ("exit_sign", "ExitSign_Legend", new Vector3(5f, 2.32f, 0.1f), new Vector3(0.3f, -0.55f, 1.3f), 40f, true, true),
+            };
+
+            var report = new List<string> { "# phase\tfitting\trenderer centre size\tmaterial\t_EMISSION\tGI flags\tbrightest sRGB pixel in the middle of the emitter" };
+            MethodInfo refresh = typeof(Practical).GetMethod("Refresh", BindingFlags.Instance | BindingFlags.NonPublic);
+            LevelPhase kept = Session.Phase;
+            // People stand where a close-up camera would: the fittings are shot without them.
+            foreach (Civilian person in level.GetComponentsInChildren<Civilian>(true)) person.gameObject.SetActive(false);
+            foreach (Guard person in level.GetComponentsInChildren<Guard>(true)) person.gameObject.SetActive(false);
+            Shot("warmup", new Vector3(5f, 40f, 5f), new Vector3(90f, 0f, 0f), 11f);
+            File.Delete(Folder + "/warmup.jpg");
+            foreach (LevelPhase phase in new[] { LevelPhase.Day, LevelPhase.Night })
+            {
+                bool day = phase == LevelPhase.Day;
+                ApplyPhase(level, phase);
+                Session.Phase = phase;
+                foreach (Practical practical in level.GetComponentsInChildren<Practical>(true)) refresh.Invoke(practical, new object[] { 0f });
+                foreach (var t in targets)
+                {
+                    if (day ? !t.day : !t.night) continue;
+                    Renderer emitter = level.GetComponentsInChildren<MeshRenderer>(true)
+                        .Where(r => r.name.StartsWith(t.part, StringComparison.Ordinal) && !r.name.Contains("Figure") && !r.name.Contains("LOD1") && !r.name.Contains("LOD2"))
+                        .OrderBy(r => (r.bounds.center - t.near).sqrMagnitude).FirstOrDefault();
+                    string file = $"emitters_{tag}_{(day ? "day" : "night")}_{t.name}";
+                    if (emitter == null) { report.Add($"{phase}\t{t.name}\tnone\t\t\t\t"); continue; }
+                    Material m = emitter.sharedMaterials.FirstOrDefault(x => x != null && x.name.StartsWith("M_", StringComparison.Ordinal) && x.HasProperty("_EmissionColor")) ?? emitter.sharedMaterial;
+                    Color peak = Close(file, emitter.bounds, t.offset, t.fov);
+                    report.Add($"{phase}\t{t.name}\t{emitter.name} {emitter.bounds.center:F2} {emitter.bounds.size:F2}\t{m.name}\t{(m.IsKeywordEnabled("_EMISSION") ? "on" : "off")}\t{m.globalIlluminationFlags}\t{peak.r:F3} {peak.g:F3} {peak.b:F3}");
+                }
+            }
+
+            Session.Phase = kept;
+            File.WriteAllLines($"Builds/emitters_{tag}.txt", report);
+            Debug.Log("[DryRun] Emitter snapshots:\n" + string.Join("\n", report));
+        }
+
+        // One close-up looking at the emitter's bounds from the offset; returns the brightest pixel inside its screen box.
+        static Color Close(string name, Bounds target, Vector3 offset, float fov)
+        {
+            const int width = 960, height = 540;
+            var holder = new GameObject("SnapshotCamera");
+            var camera = holder.AddComponent<Camera>();
+            camera.transform.SetPositionAndRotation(target.center + offset, Quaternion.LookRotation(-offset));
+            camera.fieldOfView = fov;
+            camera.nearClipPlane = 0.02f;
+            camera.farClipPlane = 200f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = sky;
+            CameraRig.Configure(camera);
+            var texture = new RenderTexture(width, height, 24);
+            camera.targetTexture = texture;
+            camera.Render();
+            RenderTexture.active = texture;
+            var image = new Texture2D(width, height, TextureFormat.RGB24, false);
+            image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            image.Apply();
+            File.WriteAllBytes($"{Folder}/{name}.jpg", image.EncodeToJPG(90));
+
+            Rect box = Rect.MinMaxRect(width, height, 0f, 0f);
+            Vector3 c = target.center, e = target.extents;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 s = camera.WorldToScreenPoint(c + Vector3.Scale(e, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1)));
+                box.xMin = Mathf.Min(box.xMin, s.x); box.yMin = Mathf.Min(box.yMin, s.y);
+                box.xMax = Mathf.Max(box.xMax, s.x); box.yMax = Mathf.Max(box.yMax, s.y);
+            }
+
+            // The emitter's own pixels: the middle third of its screen box (the box's rim is ceiling, wall or housing).
+            Color peak = Color.black;
+            float tx = box.width / 3f, ty = box.height / 3f;
+            for (int y = Mathf.Clamp((int)(box.yMin + ty), 0, height - 1); y <= Mathf.Clamp((int)(box.yMax - ty), 0, height - 1); y++)
+                for (int x = Mathf.Clamp((int)(box.xMin + tx), 0, width - 1); x <= Mathf.Clamp((int)(box.xMax - tx), 0, width - 1); x++)
+                {
+                    Color p = image.GetPixel(x, y);
+                    if (p.r + p.g + p.b > peak.r + peak.g + peak.b) peak = p;
+                }
+
+            RenderTexture.active = null;
+            camera.targetTexture = null;
+            Object.DestroyImmediate(texture);
+            Object.DestroyImmediate(image);
+            Object.DestroyImmediate(holder);
+            return peak;
         }
 
         // What Session.Phase does at load, done by hand for an edit-mode scene: PhaseGroups switch their objects and
