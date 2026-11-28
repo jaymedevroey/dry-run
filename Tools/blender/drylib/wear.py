@@ -14,9 +14,19 @@ Layers, in order, each a weight 0..1 per texel:
     scratches    thin streaks in real space along the draw direction on the flanks
 Rules held after compositing (and reported): metallic 0 on every non-metal class; non-metal albedo luma inside sRGB
 40..235; metal albedo luma not below the class floor.
+
+Round 5 wear rules (method change 4; they hold for every weapon, no rule table can switch them off):
+    edge wear and scratches only brighten: a texel they touch is never darker than it was before them (checked
+        per texel and repaired; the count before the repair is reported as `wear_darkened_texels_repaired`)
+    no dark notches on crowns, bores and muzzles: grime on metal is a smooth film from occlusion alone (no
+        breakup noise, at most 45 %), and classes with grime=False (a crown's polished ring, a feed ramp) get none
+    bright metal is the finish's own bare steel (drylib.finishes steel_bare), rubbed regions polish lighter and
+        smoother in the same neutral grey: wear never adds a colour cast
 """
 
 import numpy as np
+
+from .finishes import FINISHES
 
 
 def srgb_to_lin(c):
@@ -122,16 +132,18 @@ def compose(cls_idx, part_idx, pos, ao, edge, used, classes, part_names, rules, 
     n_hi = noise3(pos, 0.35, seed + 11)
     bc *= (0.97 + 0.06 * n_lo)[..., None]
     smooth += (n_hi - 0.5) * 0.06 + (n_lo - 0.5) * 0.05
-    # grime in cavities
-    cav = np.clip((0.82 - ao) / 0.5, 0, 1) ** 1.3 * (0.55 + 0.45 * fbm3(pos, 2.5, seed + 2))
+    # grime in cavities: patchy on polymer, a smooth film on metal (patchy grime on a crown reads as chips)
+    cav_s = np.clip((0.82 - ao) / 0.5, 0, 1) ** 1.3
+    cav = cav_s * np.where(is_metal, 1.0, 0.55 + 0.45 * fbm3(pos, 2.5, seed + 2))
     grime_col = srgb_to_lin(hex_srgb("#2C2A27"))
-    gw = cav * 0.75
+    no_grime = np.array([not c.get("grime", True) for c in classes])[cls_idx]
+    gw = cav * np.where(is_metal, 0.45, 0.75) * (~no_grime)
     bc = bc * (1 - gw[..., None]) + grime_col * gw[..., None]
     smooth = smooth * (1 - gw) + 0.22 * gw
     metal = metal * (1 - 0.6 * gw)
     # holster and hand rubbing
     hol = np.clip(rules["holster"](pos, pname), 0, 1) * (0.5 + 0.5 * fbm3(pos, 6.0, seed + 4))
-    rub_m = srgb_to_lin(hex_srgb("#5A5E64"))
+    rub_m = srgb_to_lin(hex_srgb("#5B5C5D"))
     hm = hol * is_metal * 0.45
     bc = bc * (1 - hm[..., None]) + rub_m * hm[..., None]
     smooth = smooth + hol * np.where(is_metal, 0.12, 0.14)
@@ -140,7 +152,9 @@ def compose(cls_idx, part_idx, pos, ao, edge, used, classes, part_names, rules, 
     brk = np.clip((fbm3(pos, 4.0, seed + 5) - 0.42) * 3.0, 0, 1)
     ew = np.clip((edge - 0.08) * 2.6, 0, 1) * brk * np.clip(rules["edge_region"](pos, pname), 0, 1)
     ew *= np.clip((ao - 0.55) * 4.0, 0, 1)
-    bare = srgb_to_lin(hex_srgb("#9A9DA1"))
+    bare = srgb_to_lin(hex_srgb(FINISHES["steel_bare"]["albedo"]))
+    bc_before = bc.copy()
+    sm_before = smooth.copy()
     scuff = srgb_to_lin(hex_srgb("#56595D"))
     em = ew * is_metal * 0.8
     bc = bc * (1 - em[..., None]) + bare * em[..., None]
@@ -158,6 +172,12 @@ def compose(cls_idx, part_idx, pos, ao, edge, used, classes, part_names, rules, 
     metal = np.where(is_metal, np.maximum(metal, smm), metal)
     spp = sc * (~is_metal) * 0.5
     bc = bc * (1 - spp[..., None]) + scuff * spp[..., None]
+    # wear only brightens: wherever edge wear or a scratch touched a texel, it may not end darker than before
+    touched = (ew > 0.02) | (sc > 0.02)
+    darker = touched & (luma(bc) < luma(bc_before) - 1e-6)
+    n_darkened = int((darker & used).sum())
+    bc = np.where(darker[..., None], bc_before, bc)
+    smooth = np.where(darker, np.maximum(smooth, sm_before), smooth)
     smooth = np.clip(smooth, 0.05, 0.92)
     # rules: metallic 0 on non-metals, non-metal albedo inside 40..235 sRGB luma, metal not below its floor
     metal = np.where(is_metal, np.clip(metal, 0, 1), 0.0)
@@ -183,5 +203,9 @@ def compose(cls_idx, part_idx, pos, ao, edge, used, classes, part_names, rules, 
         "grime_over_0p3": round(float((used & (gw > 0.3)).sum() / max(used.sum(), 1) * 100), 2),
         "holster_over_0p3": round(float((used & (hol > 0.3)).sum() / max(used.sum(), 1) * 100), 2),
         "edge_wear_over_0p3": round(float((used & (ew > 0.3)).sum() / max(used.sum(), 1) * 100), 2),
-        "scratch_texels": round(float((used & (sc > 0.3)).sum() / max(used.sum(), 1) * 100), 2)}
+        "scratch_texels": round(float((used & (sc > 0.3)).sum() / max(used.sum(), 1) * 100), 2),
+        "wear_darkened_texels_repaired": n_darkened}
+    Lb = luma(lin_to_srgb(bc_before))
+    stats["_wear_rule"] = {"edge_or_scratch_texels": int((touched & used).sum()),
+                           "darker_than_before_after_repair": int((touched & used & (L < Lb - 0.5 / 255)).sum())}
     return out, metal, smooth, stats

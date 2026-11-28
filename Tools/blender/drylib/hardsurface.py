@@ -35,13 +35,155 @@ from .rig import Solid, _to_object, arc, circle, clean2d, rrect, smooth2d  # noq
 HI, LO = "hi", "lo"
 
 
+# ------------------------------------------------------------------ first-person segment rules (round 5)
+# Anything a first-person weapon shows is drawn at about 3.5 px per mm (55 deg viewmodel field, eye 0.30 m behind the
+# rear sight, 1080 px high): a facet whose chord stands more than SAGITTA_MM off the true curve starts to show in a
+# silhouette or a highlight. Every circle and every curved outline of a Construction is checked against it, at both
+# levels; a violation fails the build (SegmentRuleError) with the part, the primitive and the count it needs.
+# The low poly may stand 0.08 mm off (0.28 px at 3.5 px/mm: no visible facet in a silhouette; the normal map carries
+# the shading); the high poly, which the normal map is baked from, 0.03 mm.
+SAGITTA_MM = 0.08
+SAGITTA_HI_MM = 0.03
+CORNER_DEG = 40.0          # a vertex turning more than this is a designed corner, not a sampled curve
+
+
+class SegmentRuleError(ValueError):
+    pass
+
+
+def min_segments(d_mm):
+    """Floor by size: 24 for any circle of 8 mm or more, 16 for smaller holes, pins and screws."""
+    return 24 if d_mm >= 8.0 else 16
+
+
+def arc_segments(r_mm, sweep_deg=360.0, sagitta=SAGITTA_MM):
+    """Segments an arc of radius r needs so no chord stands more than `sagitta` off the circle."""
+    if r_mm <= sagitta:
+        return 1
+    step = 2.0 * math.acos(1.0 - sagitta / r_mm)
+    return max(1, int(math.ceil(math.radians(sweep_deg) / step)))
+
+
+def circle_segments(d_mm, mult=4):
+    """Segments for a full circle of diameter d: the size floor or the sagitta rule, whichever is more, rounded up to
+    a multiple of `mult` (quadrants stay symmetric)."""
+    n = max(min_segments(d_mm), arc_segments(d_mm / 2.0))
+    return int(math.ceil(n / mult) * mult)
+
+
+def outline_faults(pts, closed=True, sagitta=SAGITTA_MM):
+    """Vertices of a 2D or 3D polyline that sample a curve too coarsely: the vertex turns between 3 and CORNER_DEG
+    degrees, a neighbour turns the same way (a run of bends is a curve; one bend is a soft corner), and the chord
+    sagitta L * theta / 8 (L the mean of its two segments) exceeds SAGITTA_MM. Returns [(index, sagitta_mm)]."""
+    P = [Vector(tuple(p) + ((0.0,) if len(p) == 2 else ())) for p in pts]
+    n = len(P)
+    if n < 3:
+        return []
+    turn, sgn, lens = [0.0] * n, [0] * n, [0.0] * n
+    rng = range(n) if closed else range(1, n - 1)
+    ref = None
+    for i in rng:
+        a, b, c = P[i - 1], P[i], P[(i + 1) % n]
+        u, v = b - a, c - b
+        if u.length < 1e-9 or v.length < 1e-9:
+            continue
+        ang = u.angle(v)
+        turn[i] = math.degrees(ang)
+        cr = u.cross(v)
+        if ref is None and cr.length > 1e-12:
+            ref = cr.normalized()
+        sgn[i] = (1 if ref is None or cr.dot(ref) >= 0 else -1) if cr.length > 1e-12 else 0
+        lens[i] = 0.5 * (u.length + v.length)
+    out = []
+    for i in rng:
+        if not 3.0 < turn[i] < CORNER_DEG:
+            continue
+        nb = [j % n for j in (i - 1, i + 1) if closed or 0 < j < n - 1]
+        if not any(3.0 < turn[j] < CORNER_DEG and sgn[j] == sgn[i] for j in nb):
+            continue
+        s = lens[i] * math.radians(turn[i]) / 8.0
+        if s > sagitta:
+            out.append((i, round(s, 3)))
+    return out
+
+
+def fair(pts, closed=True, passes=None, corner_deg=CORNER_DEG, sagitta=SAGITTA_HI_MM):
+    """Chaikin corner cutting of the curved runs of an outline until outline_faults is empty (at most 6 passes):
+    every soft vertex is replaced by the two points a quarter of the way along its edges; vertices turning
+    corner_deg or more (and the ends of an open outline) stay where they are. For outlines drawn as control points."""
+    pts = [tuple(float(x) for x in p) for p in pts]
+    dim = len(pts[0])
+    for _ in range(passes or 6):
+        if passes is None and not outline_faults(pts, closed, sagitta):
+            break
+        n = len(pts)
+        V = [Vector(p + (0.0,) * (3 - dim)) for p in pts]
+        out = []
+        for i in range(n):
+            a, b, c = V[i - 1], V[i], V[(i + 1) % n]
+            if (not closed and i in (0, n - 1)) or (b - a).length < 1e-9 or (c - b).length < 1e-9 \
+                    or math.degrees((b - a).angle(c - b)) >= corner_deg:
+                out.append(pts[i])
+                continue
+            out.append(tuple((0.25 * a + 0.75 * b)[:dim]))
+            out.append(tuple((0.75 * b + 0.25 * c)[:dim]))
+        pts = out
+    return pts
+
+
+class RuleSolid(Solid):
+    """rig.Solid that checks every circle and curved outline against the first-person segment rules."""
+
+    def _rule(self, what, msg):
+        log = getattr(self, "violations", None)
+        if log is not None:
+            log.append(f"{self.name}: {what}: {msg}")
+
+    def _segs(self, what, d_mm, segs):
+        need = circle_segments(d_mm)
+        if segs < need:
+            self._rule(what, f"diameter {d_mm:.2f} mm with {segs} segments, needs {need}")
+
+    def _outline(self, what, pts, closed=True):
+        f = outline_faults(pts, closed, getattr(self, "sagitta", SAGITTA_MM))
+        if f:
+            worst = max(f, key=lambda t: t[1])
+            self._rule(what, f"{len(f)} curve vertices too coarse (worst sagitta {worst[1]} mm at vertex "
+                             f"{worst[0]} of {len(pts)}); draw the curve with arc_segments or HS.fair")
+
+    def tube(self, p0, p1, r_out, r_in, slot, segs=16, **kw):
+        self._segs("tube", 2 * r_out, segs)
+        return super().tube(p0, p1, r_out, r_in, slot, segs=segs, **kw)
+
+    def lathe(self, prof, p0, axis, slot, segs=16, **kw):
+        self._segs("lathe", 2 * max(abs(p[0]) for p in prof), segs)
+        self._outline("lathe profile", prof, closed=True)
+        return super().lathe(prof, p0, axis, slot, segs=segs, **kw)
+
+    def prism(self, pts, a0, a1, slot, **kw):
+        self._outline("prism outline", pts, closed=True)
+        return super().prism(pts, a0, a1, slot, **kw)
+
+    def sweep(self, path, w, h, slot, **kw):
+        self._outline("sweep path", path, closed=kw.get("closed", False))
+        return super().sweep(path, w, h, slot, **kw)
+
+
 class Construction:
-    def __init__(self, name, lvl):
+    def __init__(self, name, lvl, rules=True):
         self.name = name
         self.lvl = lvl
-        self.S = Solid(name).mm()
-        self.after = Solid(name + ".after").mm()
+        self.rules = rules
+        self.violations = []
+        self.S = self._solid(name)
+        self.after = self._solid(name + ".after")
         self.cutters = []
+
+    def _solid(self, name):
+        s = (RuleSolid if self.rules else Solid)(name).mm()
+        s.violations = self.violations
+        s.sagitta = SAGITTA_HI_MM if self.lvl == HI else SAGITTA_MM
+        return s
 
     @property
     def hi(self):
@@ -51,7 +193,7 @@ class Construction:
         return hi if self.lvl == HI else lo
 
     def cut(self):
-        c = Solid(f"{self.name}.cut{len(self.cutters)}").mm()
+        c = self._solid(f"{self.name}.cut{len(self.cutters)}")
         self.cutters.append(c)
         return c
 
@@ -64,6 +206,12 @@ def loft(S, rings, slot, caps=True):
     n = len(rings[0])
     if any(len(r) != n for r in rings):
         raise ValueError(f"{S.name}: loft rings differ in vertex count")
+    if isinstance(S, RuleSolid):
+        for k, r in enumerate(rings):
+            S._outline(f"loft ring {k}", r, closed=True)
+        if len(rings) > 2:
+            for i in range(n):
+                S._outline(f"loft rail {i}", [r[i] for r in rings], closed=False)
     vs = [[S._vert(p, True) for p in r] for r in rings]
     faces = []
     for k in range(len(vs) - 1):
@@ -127,6 +275,8 @@ def realise(c, coll, materials, name=None, log=None):
     """Run the exact boolean of a Construction: union of c.S (self intersection resolved) minus every cutter, then
     c.after joined. Returns a mesh object in metres in the assembly frame (origin at the assembly origin)."""
     name = name or c.name
+    if c.violations:
+        raise SegmentRuleError(f"{name} ({c.lvl}): first-person segment rules:\n  " + "\n  ".join(c.violations))
     obj = _to_object(c.S, coll, materials, name)
     cc = bpy.data.collections.new(name + ".cutters")
     bpy.context.scene.collection.children.link(cc)
