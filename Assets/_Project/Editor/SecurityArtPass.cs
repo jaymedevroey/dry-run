@@ -87,6 +87,14 @@ namespace DryRun.EditorTools
             ["SM_Fit_LEDStrip_Island_A"] = new PartNames { led = "LEDIsland_Diffuser" },
         };
 
+        // Placements that differ from metrics.json's, and why (the level is the truth where the review set was not).
+        public static readonly Dictionary<string, (Vector3 offset, string why)> Moves = new Dictionary<string, (Vector3, string)>
+        {
+            // The staff room's ceiling hole ends at x 1.2 (JewellerBuilder ceilingHole 0.3..1.2); the review set cut it to
+            // 1.25 under the 1 m lid. On the metrics placement the switch body stood 34 to 50 mm inside the slab.
+            ["Roof Hatch Contact"] = (new Vector3(-0.05f, 0f, 0f), "onto the level's hatch reveal at x 1.2 (the review set's opening ended at 1.25)"),
+        };
+
         public sealed class Placement
         {
             public string instance, piece;
@@ -109,13 +117,15 @@ namespace DryRun.EditorTools
                 int cut = builder.IndexOf(" (", StringComparison.Ordinal);
                 if (cut > 0) builder = builder.Substring(0, cut);
                 if (builder.StartsWith("Level/", StringComparison.Ordinal)) builder = builder.Substring(6);
-                list.Add(new Placement
+                var placement = new Placement
                 {
                     instance = (string)p["instance"],
                     piece = builder,
                     at = new Vector3((float)(double)v[0], (float)(double)v[1], (float)(double)v[2]),
                     yaw = (float)(double)p["unity_yaw"],
-                });
+                };
+                if (Moves.TryGetValue(placement.instance, out var move)) placement.at += move.offset;
+                list.Add(placement);
             }
 
             return list;
@@ -287,6 +297,8 @@ namespace DryRun.EditorTools
                 "{0} '{1}' at {2} yaw {3} beside {4}: replaces {5} renderers; box {6} size {7}, model {8} size {9}, moved {10} ({11:0} mm)",
                 row.model, p.instance, p.at.ToString("F4"), p.yaw, p.piece, replaced.Count, box.center.ToString("F4"), box.size.ToString("F3"),
                 art.center.ToString("F4"), art.size.ToString("F3"), moved.ToString("F4"), moved.magnitude * 1000f));
+            if (Moves.TryGetValue(p.instance, out var shift))
+                report.Add(string.Format(CultureInfo.InvariantCulture, "  placed {0} off metrics.json: {1}", shift.offset.ToString("F3"), shift.why));
             report.AddRange(notes);
             return true;
         }
