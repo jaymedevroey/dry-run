@@ -519,7 +519,7 @@ trace). Which reset happened on 28-11 under machine load was not identified; the
 second attempt runs with the per-scene data already naming the set, and a reset then recovers inside the bake.
 
 
-### 8e.13 First-person arms: the animation contract (M6.06, #74)
+### 8e.14 First-person arms: the animation contract (M6.06, #74)
 
 The arms (`SK_Player_Arms_A`, Batch11) hold every tool in first person. The Blender builder delivers mesh, skeleton,
 clips and `metrics.json`; Unity plays them on the held layer of `HeldGearView` (8e.5, PR #167) and adds only the
@@ -527,16 +527,16 @@ procedural layer below. A re-export with the names and data of this section drop
 importer (`Editor/ArmsPass.cs`) reads everything per tool from the FBX and `metrics.json` and fails the build on a
 contract break. Brief for the builder: `docs/briefs/M6-player-arms-anim.md`.
 
-#### 8e.13.1 How Unity plays the arms
+#### 8e.14.1 How Unity plays the arms
 
 | Decision | Chosen | Rejected | Why |
 | --- | --- | --- | --- |
 | Player | Playables: one `PlayableGraph` per player (`ArmsAnimator`), an `AnimationMixerPlayable` per tool over `AnimationClipPlayable` inputs, `DirectorUpdateMode.Manual`, evaluated by `HeldGearView.LateUpdate` after the Interactor and the gear presenter have updated | Animator Controller with states, transitions and a blend tree per tool | The state is the game's: hold progress (0 to 1, owned by `Interactor`), raise (0 to 1) and the work weight are computed in code. An Animator would duplicate them as parameters and run its transitions on its own clock, so a release in the middle of a transition blends by Animator time, not by the game's value, and two runs at the same input can differ. Progress-driven clips are `SetTime(progress x length)` on a paused clip playable: direct in Playables, a normalized-time parameter per state in an Animator. Manual evaluation in the same `LateUpdate` keeps the hands and the world rigs (`DrillRig`, `CutterRig`, driven by the same progress) on the same frame, and makes the pose a pure function of the inputs at `captureFramerate` (tests). With 4 to 8 inputs per tool a controller asset buys nothing and would be one more generated asset |
 | Rig type | Generic, no Avatar retargeting, root node none, Optimize Game Objects off (the sockets and the hand bones stay transforms) | Humanoid | An arms-only skeleton cannot form a valid Humanoid avatar (Hips, Spine, Head and legs are required). Humanoid muscle space would re-solve and clamp the fingers the builder solved to sub-millimetre contact, and moves the sockets off the tool. Retargeting (the only gain) has no use: nothing else shares these clips |
 | Root motion | None. `Root` sits at the eye (the camera origin) and is identity in every key of every clip | | Every motion of the arms as a whole is the game's (procedural layer, stance camera); a clip that moved `Root` would fight it |
-| Missing clips | Each clip below is optional except `<Tool>_Rest` and `<Tool>_Work`. Unity falls back: no `_Rest_Idle`: the static `_Rest`; no `_Work_Loop` or `_Work_Progress`: the static `_Work`; no `_Equip`/`_Unequip`: the procedural raise and lower of 8e.13.3; no `_RestToWork`/`_WorkToRest`: a linear blend by the work weight | | Round 1 is one key per action; every later round adds clips without a code change |
+| Missing clips | Each clip below is optional except `<Tool>_Rest` and `<Tool>_Work`. Unity falls back: no `_Rest_Idle`: the static `_Rest`; no `_Work_Loop` or `_Work_Progress`: the static `_Work`; no `_Equip`/`_Unequip`: the procedural raise and lower of 8e.14.3; no `_RestToWork`/`_WorkToRest`: a linear blend by the work weight | | Round 1 is one key per action; every later round adds clips without a code change |
 
-#### 8e.13.2 Clips
+#### 8e.14.2 Clips
 
 Names are `<Tool>_<Clip>`, `<Tool>` one of `LockPick`, `Crowbar`, `Drill`, `Cutter` (the four `ToolId`s), plus `Empty`.
 30 fps. A clip's driver says what sets its time: **clock** (game time, loops), **raise** (the held view's raise value
@@ -556,10 +556,10 @@ The game's hold durations (`ToolCatalog`, `JewellerBuilder.LockTable`), which ev
 | --- | --- | --- | --- | --- |
 | `<Tool>_Equip` | 9 (0.30) | no | raise | Tool comes up from below the frame into the rest hold; last frame = `_Rest`. Unity plays it over `RaiseSeconds` (0.28 s) whatever its length |
 | `<Tool>_Unequip` | 6 (0.20) | no | raise (1 - raise) | Rest hold down out of the frame; first frame = `_Rest`. Played over `LowerSeconds` (0.20 s) |
-| `<Tool>_Rest` | 1 | no | static | **Required.** The rest hold at the ruled rest transform (8e.13.4) |
+| `<Tool>_Rest` | 1 | no | static | **Required.** The rest hold at the ruled rest transform (8e.14.4) |
 | `<Tool>_Rest_Idle` | 120 (4.0) | yes | clock | Small finger and grip shifts, one weight shift of the hand on the tool; no breathing and no sway (procedural). Hand within 5 mm and 3 degrees of `_Rest` at every frame; first frame = last frame = `_Rest` |
 | `<Tool>_RestToWork` | 9 (0.30) | no | work | Rest hold to the work pose at progress 0, with any regrip (the crowbar's second hand, the lock pick's tension tool going to the left hand); last frame = `_Work` |
-| `<Tool>_Work` | 1 | no | static | **Required.** The work pose at progress 0, at the work stance (8e.13.4) |
+| `<Tool>_Work` | 1 | no | static | **Required.** The work pose at progress 0, at the work stance (8e.14.4) |
 | `LockPick_Work_Loop` | 48 (1.6) | yes | clock | Raking: two strokes of the pick in the keyway (1.25 strokes/s, as the held view rakes today), the pick's tip staying in the keyway (pivot at the tip, the handle rocks 6 to 10 degrees and the tip moves in and out 2 to 4 mm); the left index holds the tension tool with steady pressure (no motion). Seamless loop; every frame within 15 mm and 8 degrees of `_Work` at the hands, so a release at any frame blends out without a pop. Looks right at 6 s (3.75 loops) and 14 s (8.75 loops): nothing in it counts toward completion |
 | `Crowbar_Work_Progress` | 30 (1.0) | no | progress | Levering: progress 0 the chisel seated in the latch gap (frame 0 = `_Work`), the bar's end pulled out from the leaf round the bite by 20 degrees at progress 1, both fists on the bar, the body leaning into it from the hinge side. 1.5 s, 2 s and 5 s are the same clip faster or slower: no step in it may read as a timed event |
 | `Drill_Work_Progress` | 43 (1.43) | no | progress | Feeding: the right fist on the capstan knob turns the capstan 430 degrees over the 135 mm stroke (`DrillRig.CapstanDegrees`, one key per 10 degrees); the left palm steadies the column. The capstan, carriage and chuck are posed by `DrillRig` from the same progress: the knob the right hand holds must be where `DrillRig` puts it at every key (the builder solves the hand to `DrillRig`'s knob at that progress) |
@@ -593,7 +593,7 @@ waits on one (a lock opens when the hold completes, not on an event). Names: `Pi
 (crowbar, 0.05), `LeafGives` (crowbar, 1.0), `BitBites` (drill, 0.02), `Breakthrough` (drill, 1.0), `CircleClosed`
 (cutter, 1.0), `DiscFree`, `SetDown` (`Cutter_Lift`).
 
-#### 8e.13.3 What Blender animates and what Unity adds
+#### 8e.14.3 What Blender animates and what Unity adds
 
 Hands and fingers, every grip and regrip, the arms' own path between rest and work: clips. Everything that moves the
 arms as one piece is Unity's, applied to the arms root (`Held Arms` under the view rig), additive on the clip pose,
@@ -609,12 +609,12 @@ never to a single joint. The tool is parented to its socket, so it moves with th
 | Sprint | (0.025, -0.06, -0.03) m, pitch 16 deg, roll -12 deg | x (1 - w) |
 | Raise and lower (no `_Equip` clip) | Down (0.08, -0.34, -0.06) m and 32 deg pitch at raise 0, smoothstep | x (1 - w) |
 | Rest correction (round 1 only) | Rotation about the right socket that takes the clip's rest transform to the ruled one (crowbar lean, cutter 0.03 m left); zero when `metrics.json` carries the ruled transform | x (1 - w) |
-| Work correction | Translation that puts the clip's working end on the game's target; the measure of a stance mismatch. Must be 10 mm or less once the clips are solved at the stances of 8e.13.4 (a test from round 2) | x w |
+| Work correction | Translation that puts the clip's working end on the game's target; the measure of a stance mismatch. Must be 10 mm or less once the clips are solved at the stances of 8e.14.4 (a test from round 2) | x w |
 | Recoil | Reserved for the firearms (additive on the root) | |
 
 -no-view-motion turns the motion rows off (tests); the corrections stay.
 
-#### 8e.13.4 Skeleton, files and data
+#### 8e.14.4 Skeleton, files and data
 
 | Rule | Value |
 | --- | --- |
@@ -627,7 +627,7 @@ never to a single joint. The tool is parented to its socket, so it moves with th
 | Take names | The clip name alone (`Crowbar_Rest`), no armature or object prefix (round 1 has `SK_Player_Arms_A|`: Unity strips everything up to the last `|` and reports it). Mesh data `SK_Player_Arms_A_Mesh` |
 | Materials and maps | One slot `M_Player_Arms_A`; `T_Player_Arms_A_BC` (sRGB), `_N` (OpenGL Y+), `_MS` (R metallic, A smoothness: URP's metallic map), `_AO` (G channel read), 2048 |
 | Tools | Never in the arms FBX. The game parents the batch 08 model to the socket; moving parts are posed by `DrillRig` and `CutterRig` only |
-| `metrics.json` per clip | `poses.<Clip>`: `sockets` (as round 1), `hands.<S>.wrist_flexion_deg`, `wrist_deviation_deg`, `forearm_roll_deg`, `elbow_flexion_deg`, `fit` (as round 1), `events` (8e.13.2). Rest clips add `rest_transform_unity_cam: { "<model>[<item>]": { at, dir, up } }`, the transform the hold was solved at (it must be the ruled one below). Work clips add `stance` (below) and `target_unity_cam` (the target point and face normal in the stance's camera space). Top level: `joint_limits` (8e.13.5), `fps` 30, `round` |
+| `metrics.json` per clip | `poses.<Clip>`: `sockets` (as round 1), `hands.<S>.wrist_flexion_deg`, `wrist_deviation_deg`, `forearm_roll_deg`, `elbow_flexion_deg`, `fit` (as round 1), `events` (8e.14.2). Rest clips add `rest_transform_unity_cam: { "<model>[<item>]": { at, dir, up } }`, the transform the hold was solved at (it must be the ruled one below). Work clips add `stance` (below) and `target_unity_cam` (the target point and face normal in the stance's camera space). Top level: `joint_limits` (8e.14.5), `fps` 30, `round` |
 
 Ruled rest transforms (Unity camera space at the 55 degree held view; the arguments of `HeldGearView` `Place`):
 
@@ -640,7 +640,7 @@ Ruled rest transforms (Unity camera space at the 55 degree held view; the argume
 | Cutter | (0.12, -0.115, 0.30) | (-0.32, 0.10, 1.0) | (0.05, 1.0, 0.0) | Carried by knob and head in a loose fist, rod forward and left, cup out front; hand clear of the edges |
 
 Stances (`poses.<Tool>_Work.stance`): where the camera goes for the hold, relative to the target, and what the clip
-is solved from. Unity moves the **view only** (8e.13.6).
+is solved from. Unity moves the **view only** (8e.14.6).
 
 | Work | `posture` | `eye_height_m` (over the player's floor) | `distance_m` (off the face, along its normal) | `side_m` | `pitch_deg` | Target |
 | --- | --- | ---: | ---: | --- | ---: | --- |
@@ -652,7 +652,7 @@ is solved from. Unity moves the **view only** (8e.13.6).
 The yaw faces the target horizontally from the stance eye. `side_m` is measured along the face, signed by `side_ref`
 (`hinge`, `capstan`, `none`).
 
-#### 8e.13.5 Joint limits
+#### 8e.14.5 Joint limits
 
 The builder enforces anatomical limits in the solve and publishes them in `metrics.json` (`joint_limits`, degrees,
 per joint and axis). Wrist (review change 4, hard): flexion 75, extension 65, ulnar deviation 35, radial deviation 25.
@@ -665,7 +665,7 @@ graph writes the clip values unmodified (no IK, no Humanoid). `ArmsPass` reads `
 limits: a breach is reported for round 1 and fails the build from round 2. `ArmsTests` checks at runtime that every
 bone's local rotation equals the sampled clip pose within 0.5 degrees at rest and at work.
 
-#### 8e.13.6 Stance camera
+#### 8e.14.6 Stance camera
 
 | Decision | Chosen | Rejected |
 | --- | --- | --- |
@@ -674,7 +674,7 @@ bone's local rotation equals the sampled clip pose within 0.5 degrees at rest an
 | Path | In 0.30 s (smoothstep), out 0.25 s; position along the straight line from the real eye, cut short at a sphere cast (radius 0.12 m) against the world; the stance eye itself needs 0.12 m of clearance or it moves toward the real eye until it has | |
 | Interrupted hold | The stance follows `Interactor.IsHolding`: any end (release, completion, a guard, a teleport) returns the view at once over 0.25 s; a teleport or traversal snaps it home | |
 
-#### 8e.13.7 Held-view light
+#### 8e.14.7 Held-view light
 
 A spot light on the view rig, 0.25 m above and 0.20 m behind the eye, aimed at the rest hold (forward and 35 deg
 down), colour 4000 K, range 1.5 m, angle 80 deg, no shadows, rendering layer `HeldGearView.LitLayer` only (no world
@@ -684,7 +684,7 @@ and the brightest (leather 0.36 smoothness) under 235 in the captures. A realtim
 time-sliced) gives the held layer a reflection of where the player is. Values for the Blender renders:
 `Builds/Snapshots/held/held-light.txt` (written by the capture).
 
-#### 8e.13.8 Tests (`ArmsTests`, played through `Bot`)
+#### 8e.14.8 Tests (`ArmsTests`, played through `Bot`)
 
 | Test | Fails when |
 | --- | --- |

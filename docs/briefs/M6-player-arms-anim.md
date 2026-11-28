@@ -1,6 +1,6 @@
 # M6 brief: first-person arms, what the Blender builder delivers (M6.06, #74)
 
-For the Batch11 builder (`art-arms`, `feature/M6-art-arms`). The contract with every reason is `docs/TDD.md` 8e.13;
+For the Batch11 builder (`art-arms`, `feature/M6-art-arms`). The contract with every reason is `docs/TDD.md` 8e.14;
 this page is the checklist to build to without asking. Unity imports the export as it is (`Editor/ArmsPass.cs`): if
 the names and data below hold, a re-export drops in with no code change, and the importer fails the build where they
 do not.
@@ -90,6 +90,6 @@ driver. Names: `PickSet` (lock pick work, 1.0), `BarBite` (0.05) and `LeafGives`
 
 ## 6. Light for the review renders
 
-Match the game's held-view fill (TDD 8e.13.7; final values in `Builds/Snapshots/held/held-light.txt` of the
+Match the game's held-view fill (TDD 8e.14.7; final values in `Builds/Snapshots/held/held-light.txt` of the
 `m6-ui` worktree): a spot 0.25 m above and 0.20 m behind the eye aimed 35 deg down, 4000 K, no shadows, night 0.35,
 day 0.15 (URP units), lighting only the arms and the held tool.
