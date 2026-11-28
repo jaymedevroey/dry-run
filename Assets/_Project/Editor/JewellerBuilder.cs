@@ -999,7 +999,8 @@ namespace DryRun.EditorTools
             door.leafPivot = pivot;
             door.openAngle = SafeOpenAngle;
             door.openColliders = open.ToArray();
-            Bounds b = door.body.bounds;
+            // From the transform, not body.bounds: a collider made this frame has no bounds until physics syncs.
+            var b = new Bounds(safe.position, safe.lossyScale);
             Vector3 backMin = V(9.5f, b.min.y, b.min.z), backMax = b.max;
             door.closedCenter = door.body.center;
             door.closedSize = door.body.size;

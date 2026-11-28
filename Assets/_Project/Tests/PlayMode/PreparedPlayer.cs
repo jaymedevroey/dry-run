@@ -788,8 +788,10 @@ namespace DryRun.Tests
         public static readonly Vector3 LiftSpot = new Vector3(4.4f, 0f, 12.25f);
         public static readonly Vector3 StockroomEast = new Vector3(9.1f, 0f, 10.9f);
         public static readonly Vector3 SafeStand = new Vector3(9.5f, 0f, 12.3f);   // the corner under the camera's bracket
-        // In front of the open safe, south of its leaf (batch 05: the trays are on its middle shelf, the stand is gone).
-        public static readonly Vector3 TrayStand = new Vector3(8.4f, 0f, 13.0f);
+        // In front of the open safe's opening, just south of its open leaf (batch 05: the trays are on the middle shelf,
+        // the stand is gone), 0.9 m from the strong room camera's bracket: crouched, below its cone. At (8.4, 13.0),
+        // 1.2 m out, the camera read him at 0.57 and no way back out of the strong room was left (measured 28-11-2026).
+        public static readonly Vector3 TrayStand = new Vector3(8.68f, 0f, 13.12f);
         public static readonly Vector3 FrontOutside = new Vector3(5.0f, 0f, -0.85f);
         public static readonly Vector3 Threshold = new Vector3(4.7f, 0f, -0.6f);
         // East of the doorway, in the shadow of the pier between the door and the east shop window (at z -0.6 the pier

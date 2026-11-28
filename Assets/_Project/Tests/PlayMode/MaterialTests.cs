@@ -172,12 +172,12 @@ namespace DryRun.Tests
             Assert.AreEqual(1024f, Density(holder, heroMesh, 0, loot.mainTexture.width, Vector3.up), 102.4f, "0.3 m hero box");
             UnityEngine.Object.Destroy(holder.gameObject);
 
-            // And what the builder placed (static boxes are batched in play mode, so the probes are two that are not):
-            // the getaway van at the 2 m architecture tile and a watch box at the 1 m hero tile.
+            // And what the builder placed (static boxes are batched in play mode, so the probe is one that is not): the
+            // getaway van at the 2 m architecture tile. The watch box was the built probe of the 1 m hero tile; since batch
+            // 05 every loot box renders its model and keeps only its collider, so the hero tile is checked on the kit above.
             MeshRenderer van = Find("Level/Heist/Getaway Van").GetComponent<MeshRenderer>();
             Assert.AreEqual(512f, Density(van.transform, van.GetComponent<MeshFilter>().sharedMesh, 0, van.sharedMaterial.mainTexture.width, Vector3.back), 51.2f, "built van");
-            MeshRenderer watch = Find("Level/Loot/watch box").GetComponent<MeshRenderer>();
-            Assert.AreEqual(1024f, Density(watch.transform, watch.GetComponent<MeshFilter>().sharedMesh, 0, watch.sharedMaterial.mainTexture.width, Vector3.up), 102.4f, "built watch box");
+            Assert.IsNull(Find("Level/Loot/watch box").GetComponent<MeshRenderer>(), "Control: the watch box renders its batch 05 model");
         }
         [Test]
         public void Albedo_Means_Within_Range()
