@@ -244,8 +244,9 @@ def subject_stats(scene, path):
         hmask = _mask(scene, others, os.path.join(Checks.tmp, base + "_hold.png"), holdout=sub)
         vis = s & (hmask < 0.5)
         out["occlusion_visible_pct"] = round(float(vis.sum() / max(s.sum(), 1) * 100), 1)
-        out["occlusion_pass"] = bool(out["subject_bbox_in_frame"] and (not Checks.close
-                                                                        or out["occlusion_visible_pct"] >= 90.0))
+        # judged only where the view says its subject must be whole and unblocked (Checks.close); elsewhere recorded
+        out["occlusion_pass"] = bool(out["subject_bbox_in_frame"] and out["occlusion_visible_pct"] >= 90.0) \
+            if Checks.close else None
     return out
 
 

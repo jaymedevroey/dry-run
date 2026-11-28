@@ -313,8 +313,8 @@ def grip_nf(t):
 
 GRIP_T_HI = [5.5, 5.52, 5.6, 5.72, 5.9, 6.1, 6.35, 6.65, 7.0, 7.45, 8.0, 8.6, 9.0, 9.8, 11.0, 12.5, 14.5, 17.0, 20.0,
              23.5, 27.0, 30.5, 34.0, 37.5, 41.0, 44.5, 48.0, 51.5, 55.0, 58.5, 62.0, 65.5, 69.0, 72.0, 74.0]
-GRIP_T_LO = [5.5, 5.6, 5.8, 6.1, 6.5, 7.0, 7.7, 8.5, 9.0, 10.5, 13.0, 17.0, 22.0, 28.0, 34.0, 40.0, 46.0, 52.0,
-             57.0, 62.0, 66.0, 70.0, 74.0]
+GRIP_T_LO = [5.5, 5.6, 5.8, 6.1, 6.5, 7.0, 7.7, 8.5, 9.0, 10.5, 17.0, 22.0, 28.0, 34.0, 40.0, 46.0, 52.0,
+             57.0, 62.0, 66.0, 74.0]
 
 # Side outline of the frame above the grip: dust cover, the tang and its beavertail (rounded tip, concave underside
 # flowing into the backstrap), the undercut behind the guard. Control points, faired per level (HS.fair).
@@ -615,8 +615,12 @@ def follower(c):
 def cartridge(c, x, y0, z):
     """9 x 19: rim 9.96, base 9.93, neck 9.65, case 19.15, bullet 9.01, overall 29.69 (sources in pistol_r5.py)."""
     seg = c.seg(9.96)
-    c.S.lathe([(0, 0), (4.98, 0), (4.98, 1.27), (4.1, 1.27), (4.1, 2.0), (4.965, 2.6), (4.93, 15.0), (4.825, 19.15),
-               (4.505, 19.15), (0, 19.15)], (x, y0, z), (0, 1, 0), BR, segs=seg)
+    # the extractor groove only on the high poly (the normal map carries it; the case is seen in the port and the
+    # magazine mouth, never in profile): keeps the threaded-barrel build inside the 8,000 budget
+    case = ([(0, 0), (4.98, 0), (4.98, 1.27), (4.1, 1.27), (4.1, 2.0), (4.965, 2.6), (4.93, 15.0), (4.825, 19.15),
+             (4.505, 19.15), (0, 19.15)] if c.hi else
+            [(0, 0), (4.98, 0), (4.98, 1.27), (4.93, 15.0), (4.825, 19.15), (4.505, 19.15), (0, 19.15)])
+    c.S.lathe(case, (x, y0, z), (0, 1, 0), BR, segs=seg)
     ogive = c.fair([(4.505, 21.4), (4.3, 24.4), (3.6, 26.9), (2.45, 28.8), (1.1, 29.6), (0, 29.69)], closed=False)
     c.S.lathe([(0, 18.6), (4.505, 18.6)] + ogive, (x, y0, z), (0, 1, 0), CU, segs=seg)
     if c.hi:

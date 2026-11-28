@@ -131,6 +131,15 @@ def compose(cls_idx, part_idx, pos, ao, edge, used, classes, part_names, rules, 
     n_lo = fbm3(pos, 9.0, seed)
     n_hi = noise3(pos, 0.35, seed + 11)
     bc *= (0.97 + 0.06 * n_lo)[..., None]
+    # a finish's own fine pattern (drylib.finishes 'mottle': the crystalline coat of a phosphate finish)
+    for i, c in enumerate(classes):
+        if c.get("mottle"):
+            amp, cell = c["mottle"]
+            m = cls_idx == i
+            if m.any():
+                mt = fbm3(pos[m], cell, seed + 21) - 0.5
+                bc[m] *= (1.0 + 2.0 * amp * mt)[:, None]
+                smooth[m] += 0.08 * mt
     # metal: half the low-frequency smoothness wander (round 4's barrel read as a wrinkled surface at 0.1 m)
     smooth += (n_hi - 0.5) * 0.06 + (n_lo - 0.5) * np.where(is_metal, 0.025, 0.05)
     # grime in cavities: patchy on polymer, a smooth film on metal (patchy grime on a crown reads as chips)

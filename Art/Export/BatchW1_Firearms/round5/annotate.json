@@ -1,0 +1,14 @@
+{
+ "right_dims": {
+  "labels": 8,
+  "labels_on_gun_px": {},
+  "mask": true,
+  "pass": true
+ },
+ "left_dims": {
+  "labels": 8,
+  "labels_on_gun_px": {},
+  "mask": true,
+  "pass": true
+ }
+}

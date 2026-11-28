@@ -187,7 +187,7 @@ def elevation_at(folder, oh, target=6.0):
     sc = target / k
     im = im.resize((int(im.width * sc), int(im.height * sc)), Image.LANCZOS)
     cx, cy = im.width // 2, im.height // 2
-    return im.crop((cx - 700, cy - 470, cx + 700, cy + 520))
+    return im.crop((cx - 700, cy - 560, cx + 700, cy + 470))
 
 
 def compare():

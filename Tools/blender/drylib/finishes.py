@@ -26,7 +26,7 @@ FINISHES = {
     "blued": dict(albedo="#33373D", metallic=1, smooth=(0.55, 0.48, 0.65), floor=50,
                   note="hot-blued carbon steel (revolver frame and cylinder, shotgun receiver and barrel): blue-black, "
                        "the only finish with a cool cast"),
-    "parkerised": dict(albedo="#45463F", metallic=0, smooth=(0.22, 0.16, 0.28), floor=0,
+    "parkerised": dict(albedo="#45463F", metallic=0, smooth=(0.22, 0.16, 0.28), floor=0, mottle=(0.10, 0.45),
                        note="manganese or zinc phosphate (stamped receivers, military furniture): matte grey-green, a "
                             "crystalline coat over the steel, so dielectric; wear exposes steel through it"),
     "stainless_satin": dict(albedo="#9EA1A3", metallic=1, smooth=(0.55, 0.48, 0.62), floor=140,
@@ -85,17 +85,20 @@ def walnut_albedo(pos_mm, axis=(0.0, 1.0, 0.0), seed=3, log_centre_mm=(-70.0, -1
     du = pu - log_centre_mm[0] + s * 0.07
     dv = pv - log_centre_mm[1]
     r = np.sqrt(du * du + dv * dv)
+    # rings wander slowly along the grain and unevenly across it (a real board's rings are neither straight nor
+    # evenly spaced: a sample with 2.2 cycles of wobble read as stacked planks)
     wob = fbm3(np.stack([pu * 0.2, s * 0.02, pv * 0.2], -1), 6.0, seed) - 0.5
-    ph = r / ring_mm + 2.2 * wob
+    wid = fbm3(np.stack([pu * 0.05, s * 0.01, pv * 0.05], -1), 4.0, seed + 2) - 0.5
+    ph = r / (ring_mm * (1.0 + 0.6 * wid)) + 5.0 * wob
     f = ph - np.floor(ph)
-    late = np.clip((f - 0.62) / 0.3, 0, 1) ** 1.5             # late wood: the darker part of each ring
+    late = 0.7 * np.clip((f - 0.62) / 0.3, 0, 1) ** 1.5       # late wood: the darker part of each ring
     # pores: short dark streaks along the axis (anisotropic noise: 40 x longer along the grain)
     pq = np.stack([pu / 0.18, s / 7.0, pv / 0.18], -1)
     pore = np.clip((noise3(pq, 1.0, seed + 5) - 0.78) * 6.0, 0, 1)
     # figure: slow light and dark patches (heartwood colour variation)
     fig = fbm3(np.stack([pu, s * 0.25, pv], -1), 14.0, seed + 9)
     dark, light = hex_srgb("#3E2718"), hex_srgb("#7A5236")
-    t = np.clip(0.62 + 0.45 * (fig - 0.5) - 0.55 * late - 0.35 * pore, 0, 1)
+    t = np.clip(0.48 + 0.45 * (fig - 0.5) - 0.5 * late - 0.35 * pore, 0, 1)
     return dark[None, :] * (1 - t[:, None]) + light[None, :] * t[:, None]
 
 
@@ -126,6 +129,8 @@ def classes(spec):
         c = dict(name=s["name"], finish=s["finish"], albedo=s.get("albedo", f["albedo"]), metallic=f["metallic"],
                  smooth=s.get("smooth", f["smooth"][0]), desc=s.get("desc", f["note"]),
                  grime=s.get("grime", True))
+        if f.get("mottle"):
+            c["mottle"] = f["mottle"]      # (luma amplitude, cell mm): the finish's own fine surface pattern
         if f["metallic"]:
             c["metal_floor_luma"] = f["floor"]
         out.append(c)

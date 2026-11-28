@@ -286,19 +286,24 @@ def views(name, lo, hi, log):
         l.hide_render = True
     L = RR.lights_for(scene, cove_coll)
     hi.hide_render = True
+    # stood on edge, the worked face to the camera side as a receiver flank or a fore-end side is in the hand (laid
+    # flat, every studio light falls straight on it and a dark finish renders near white)
+    for o in (lo, hi):
+        o.rotation_euler = (0.0, math.pi / 2, 0.0)
+    bpy.context.view_layer.update()
     A = Sample([lo])
     FV.install_checks(os.path.join(TMP, "masks"), lambda: [lo, hi], log)
     out = lambda v: os.path.join(REVIEW, f"sample_{name}_{v}.png")
-    res = {"34": RR.three_quarter(scene, A, out("34"), log, cove, L, yaw=35.0, elev=30.0)}
+    res = {"34": RR.three_quarter(scene, A, out("34"), log, cove, L, yaw=35.0, elev=15.0)}
     mn, mx = A.bounds()
-    tgt = Vector(((mn.x + mx.x) / 2, (mn.y + mx.y) / 2 + 0.01, mx.z - 0.002))
-    res["close"] = RR.detail(scene, A, out("close"), log, cove, L, target=tuple(tgt), view=(0.5, -0.55, 0.85),
+    tgt = Vector((mx.x - 0.002, (mn.y + mx.y) / 2 + 0.01, (mn.z + mx.z) / 2))
+    res["close"] = RR.detail(scene, A, out("close"), log, cove, L, target=tuple(tgt), view=(1.0, -0.55, 0.3),
                              width=0.045, fov=24.0)
     hi.hide_render = False
     lo.hide_render = True
     old = FV.override_material([hi], FV.clay_material())
     A.objs = [hi]
-    res["clay"] = RR.three_quarter(scene, A, out("clay"), log, cove, L, yaw=35.0, elev=30.0)
+    res["clay"] = RR.three_quarter(scene, A, out("clay"), log, cove, L, yaw=35.0, elev=15.0)
     FV.restore_material([hi], old)
     return res
 

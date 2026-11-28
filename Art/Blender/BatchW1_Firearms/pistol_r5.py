@@ -284,7 +284,8 @@ def wear_rules():
     def holster(pos, pn):
         x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
         w = np.zeros(len(pos))
-        w = np.where(pn == "Slide", 0.25 + 0.6 * sm(10.0, 95.0, y) * (np.abs(x) > 11.5), w)
+        # round 5: no rub over the whole slide (round 4's 0.25 everywhere lifted the slide's median above the frame)
+        w = np.where(pn == "Slide", 0.6 * sm(10.0, 95.0, y) * (np.abs(x) > 11.5), w)
         w = np.where(pn == "Frame", 0.55 * (y > 30.0) + 0.35 * (z < -50.0) * (y > -10.0), w)
         hood = (z > 8.0) & (y < 31.0)
         # round 5: the barrel's front rubs lightly and evenly (round 4's 0.7 with breakup read as a wrinkled surface)
@@ -303,6 +304,9 @@ def wear_rules():
         # the crown: no broken edge wear on the muzzle face and its outer radius (it read as chips in round 4); its
         # brightness is the polished ring of bare steel (class Steel_Bare) in the recess
         w = np.where(np.isin(pn, ["Barrel", "Barrel_Threaded"]) & (y > 100.5), 0.0, w)
+        # nor on the slide's muzzle opening and guide-rod hole (a broken ring there read as chips too)
+        holes = (y > 97.0) & ((np.hypot(x, z) < 8.5) | (np.hypot(x, z + 10.9) < 4.2))
+        w = np.where((pn == "Slide") & holes, 0.0, w)
         w = np.where(pn == "Magazine", 0.9, w)
         w = np.where(np.isin(pn, ["Trigger", "TriggerSafety", "MagRelease"]), 0.45, w)
         return w
@@ -390,7 +394,13 @@ def stage_bake(args):
     t0 = time.time()
     # sights: 3x the texel density (the white U and dot are 0.95 mm features read at 0.4 m for hours)
     sight = lambda co: co.z > (P.SLIDE_TOP + 0.2) * 0.001
-    uvinfo = BK.unwrap_seams(lows, seam_deg=60.0, margin_px=4, log=log, boost={"Slide_lo": (sight, 3.0)})
+    # crown: the muzzle face, its radius and the recessed cone at 3x (round 5: at 1x the 0.65 mm face was three
+    # texels wide and its edge read as a dotted, chipped ring at inspect distance)
+    crown = lambda co: co.y > 0.1004
+    crown_t = lambda co: co.y > 0.1124
+    uvinfo = BK.unwrap_seams(lows, seam_deg=60.0, margin_px=4, log=log,
+                             boost={"Slide_lo": (sight, 3.0), "Barrel_lo": (crown, 3.0),
+                                    "Barrel_Threaded_lo": (crown_t, 3.0)})
     rep = {"texture_px": BK.PX, "texel_density": {n: BK.texel_density(o) for n, o in zip(names, lows)},
            "unwrap": uvinfo}
     log("texel density " + json.dumps(rep["texel_density"]))
@@ -776,10 +786,11 @@ def stage_views(args):
     for name, loc, up in (("top", (ctr.x, ctr.y, 1.0), None), ("rear", (ctr.x, -1.0, ctr.z), None),
                           ("front", (ctr.x, 1.0, ctr.z), None)):
         if want(name):
-            ortho = 0.15 if name != "top" else 0.12
+            ortho = 0.15 if name != "top" else 0.215
             cam = R.camera(scene, "Cam", loc, ctr, ortho=ortho)
             if name == "top":
-                cam.rotation_euler = (0, 0, 0)
+                # round 5: the gun lies along the frame, muzzle right, whole (round 4 showed 67 mm of it)
+                cam.rotation_euler = (0, 0, math.pi / 2)
             d = Vector(loc) - ctr
             d.z = 0
             dd = d.normalized() if d.length > 1e-6 else Vector((1, 0, 0))

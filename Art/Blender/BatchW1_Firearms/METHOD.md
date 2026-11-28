@@ -187,6 +187,14 @@ Look at every image before handing over (lesson 5).
 | 13 | Ragged, polygonal bore and crown end-on (14 segments) | `_muzzle`, `_action_open_front` | 24 segments for bore, crown and barrel; 28 for the slide's muzzle opening; 12 for the guide rod |
 | 14 | Edge wear as white dashes; scratches across the rear face | `_muzzle`, `_fp_aim_detail` | breakup 4 mm cells, metal wear 0.8; scratches on flanks only |
 | 15 | Grip angle 18 deg against a published 22 | metrics | definition found (section 1.3) and built |
+| 16 | Round 4 slide and barrel lifted to blue-grey (`#50545A`, `#5A5E63`) to cure a black rear face that was a lighting matter | review round 4 item 1 | the finish table (rule 0.2): nitride `#37383A`, black oxide `#363739`, polymer `#383838`; the review room's light behind the eye stays |
+| 17 | Diamond shading on the high-poly slide flanks | `flat_normal_check` (rule 0.6): 9.65 deg on the slide's planar regions after the face-area weighted normals | the weighted normals of the slivers a boolean leaves still tilt a flat's corners; custom normals set to the region normal: 0.44 deg |
+| 18 | Crown read as chipped in round 4 and still as a dotted ring in round 5's first run | `muzzle`, `action_open_front` crops | three causes: broken-up edge wear on the muzzle edges, broken-up holster rub, and a 0.65 mm face only three texels wide. Edge wear off on the muzzle face, crown radius and the slide's muzzle and guide-rod holes; rub on the barrel front 0.3 (was 0.7); the crown at 3x texel density (`unwrap_seams` boost); rifling stops before the crown cone |
+| 19 | `top` read silver and showed 67 mm of the gun | the image | the overhead strip light sits in the mirror direction of every flat seen from above: off for that view; camera turned 90 deg so the gun lies along the frame |
+| 20 | Samples laid flat rendered near white | `sample_*_34` | every studio light falls straight on an upward face: samples stand on edge, the worked face to the camera side, as a receiver flank is seen |
+| 21 | Smart projection: 538 islands, 46 % of the sheet | atlas metrics | seams by rule (rule 0.7): 372 groups, 57 % (60 % on round 4's low poly at 4 px; the target is not met on round 5's) |
+| 22 | Elevation title rendered into the 3D scene collided with the dimension lines; the trigger-distance label sat on the grip | `annotate.json` label test | title drawn in the image corner; trigger distance drawn under the gun with leaders up to z -40; every label box tested against the gun's mask |
+| 23 | Slide's median albedo above the frame's in the first round 5 run (60 against 56) | `materials` in metrics | the holster rub had a 0.25 floor over the whole slide: rub only on the front flanks |
 
 ## 9. What the other weapons need beyond the pistol
 
@@ -197,6 +205,35 @@ Look at every image before handing over (lesson 5).
 | SMG | Stamped or machined receiver with many small controls: controls as separate constructions on real pivots (selector detents in the parts table); folding stock hinge; Picatinny top and under rails: slot pitch 10.01, width 5.23 (Wikipedia) cut by one loop of cutters; magazine with a curve: loft along a curved axis; threaded muzzle mount |
 | Rifle | Stamped sheet receiver: thickness from a profile, rivets as inlays, dust cover as a separate part; wood or polymer furniture as moulded or wood class; gas tube and front sight block; folding stock hinge; two barrels (41.5 and 21 cm) as options; atlas density as the shotgun |
 | All | Copy `PUBLISHED` with sources; keep every check; review from `Aim_Eye` at the game's 75 deg first, product views second |
+
+## 10a. Round 5 result (pistol), measured on the last run
+
+From `Builds/art-review/BatchW1_Firearms/round5/metrics.json` (copy in `Art/Export/BatchW1_Firearms/round5/`):
+
+| Item | Round 4 | Round 5 |
+| --- | --- | --- |
+| Triangles LOD0 / LOD1 / LOD2 (budget 8,000) | 4,988 / 2,490 / 1,236 | 7,752 / 3,874 / 1,930 (threaded barrel build 7,976). The segment rules cost about 2,800 triangles; the cartridge's extractor groove is high-poly only and the low grip has 21 rings, to keep the threaded build inside 8,000 |
+| Dimensions | as round 4 | length 185.2 (+0.1 %), slide 174.3, width 33.6 (-1.2 %), slide width 25.5, height 127.6 (-0.3 %), sight radius 157.0, trigger distance 69.5 (-0.7 %), barrel 102.0 |
+| Grip angle on the backstrap rays (z -50, -85) | 22.0 deg | 21.5 deg: the backstrap LINE is still built at 22.0; the palm swell (1.1 mm at t 38) bulges the upper ray point back. Front strap 18.1 deg |
+| Bake | 0 inward, 0.19 % unusable | 0 inward, 0.145 % unusable, 629 texels flattened |
+| Atlas | 45.6 %, smart projection, 8 px | 56.7 %, seams by rule, 4 px (target 60 % not reached); slide 4,752 px/m; sights and crown 3x |
+| Finish (albedo luma median, sRGB) | slide class `#50545A` (lifted), frame `#2D2F32` | slide 56.0, barrel 55.9, frame 56.0: the slide no lighter than the frame |
+| Flat-normal check (slide) | not measured | 9.65 deg before, 0.44 after (limit 1.0) |
+| Wear rule | dark crown notches | 0 texels darker than before edge wear or scratches |
+| Grip sections | 15 rings, straight straps | 35 (high) and 21 (low) rings from the section tables |
+| View checks | none | gun-pixel clipping 0.1 % or less on every view (re-rendered darker where needed: `exposure_stops_down` per view); `magazine_top` round 95 % unobstructed; dims labels clear of the gun |
+| First person | 75 deg, eye 0.40 m | 55 deg viewmodel, eye 0.30 m (+ dark-room view, + the 75 deg pair) |
+
+Samples (rule 0.8), same bake and wear code, one 1024 sheet each: walnut block 92 triangles low, 0 inward, 0.001 %
+unusable, 78.8 % atlas, 7,182 px/m; stamped sheet 2,912 triangles low, 0 inward, 0.001 % unusable, 82.3 % atlas,
+8,258 px/m. Images `sample_walnut_{34,close,clay}`, `sample_sheet_{34,close,clay}` in the round 5 review folder.
+
+What the samples prove and what they do not: displacement checkering at 20 lpi reads as cut checkering at 5 cm, the
+border groove reads; the grain follows the block's axis and shows figure on a face; a pressed rib with its run-out,
+the sheet's thickness at its edge and dome rivets come from one profile loft and two lathes. Not proven: walnut
+under the game's light (the colour reads warmer than oiled walnut in the studio), end grain (the block end shows the
+rings only faintly), a rib that turns a corner or meets a flange, rivet heads set into a dimple, and a stock-sized
+loft. Builders of the shotgun and rifle start from `samples_r5.py`, not from scratch.
 
 ## 10. Round 4 result (pistol) and the limits of the method
 
