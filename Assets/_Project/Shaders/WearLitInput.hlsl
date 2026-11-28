@@ -44,6 +44,8 @@ half _WearPolish;
 half _WearDust;
 half _WearScale;
 half _BagNormalScale;
+half _WearDustTint;
+half _WearPolishDarken;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -353,7 +355,12 @@ void ApplyWear(half4 vertexColour, float3 positionOS, float3 normalWS, inout Sur
     surface.metallic = lerp(surface.metallic, _WearChipMetallic, w);
     surface.smoothness = lerp(surface.smoothness, _WearChipSmoothness, w);
     surface.smoothness = saturate(surface.smoothness + mask.g * _WearPolish);
+    // Batch 04 wear ruling (docs/art-review/Batch04_SecurityFittings.md round 2): hand grease darkens light paint where
+    // it polishes (_WearPolishDarken, 0 on every class that does not opt in), and dust tints toward the dust colour at
+    // at most 15 percent instead of laying it on at full strength (_WearDustTint 1; 0 keeps the batch 08 dust exactly).
+    surface.albedo *= 1.0h - mask.g * _WearPolishDarken;
     half dust = saturate(mask.b * saturate((fine - 0.35) / 0.3)) * _WearDust;
+    dust *= lerp(1.0h, 0.15h, _WearDustTint);
     surface.albedo = lerp(surface.albedo, _WearDustColor.rgb, dust);
     surface.smoothness = lerp(surface.smoothness, 0.08h, dust);
 }
