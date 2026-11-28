@@ -32,6 +32,112 @@ PX = 2048
 
 # ------------------------------------------------------------------ UVs and low-poly normals
 
+def seam_groups(bm, seam_deg):
+    """Faces grouped by the hard edges of the low poly: an edge sharper than seam_deg (or open, or between two
+    material slots) is a seam. Returns [(faces, is_disk)]: a group is a disk (V - E + F == 1) when it can be
+    flattened as one island without a cut (a flat, a chamfer run, an open strip); bands and closed shells are not."""
+    lim = math.radians(seam_deg)
+    hard = set()
+    for e in bm.edges:
+        lf = e.link_faces
+        if len(lf) != 2 or lf[0].material_index != lf[1].material_index or e.calc_face_angle(0.0) > lim:
+            hard.add(e.index)
+    seen, groups = set(), []
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        grp, stack = [], [f]
+        seen.add(f.index)
+        while stack:
+            g = stack.pop()
+            grp.append(g)
+            for e in g.edges:
+                if e.index in hard:
+                    continue
+                for h in e.link_faces:
+                    if h.index not in seen:
+                        seen.add(h.index)
+                        stack.append(h)
+        vs = {v.index for g in grp for v in g.verts}
+        es = {e.index for g in grp for e in g.edges}
+        disk = len(vs) - len(es) + len(grp) == 1
+        if disk:
+            # a disk that wraps round (a chamfer run turning a corner) can fold over itself in a conformal unwrap:
+            # only groups whose faces all stay within 60 deg of their mean normal are flattened whole
+            mean = sum((g.normal * g.calc_area() for g in grp), grp[0].normal * 0.0)
+            if mean.length < 1e-12 or any(g.normal.angle(mean, 0.0) > math.radians(60.0) for g in grp):
+                disk = False
+        groups.append((grp, disk))
+    return groups, hard
+
+
+def unwrap_seams(objs, seam_deg=50.0, margin_px=6, px=PX, log=None, boost=None, rotate=True):
+    """Round 5 atlas (METHOD 0.7): seams placed by rule on every part instead of smart projection. Every hard edge
+    of the low poly (over seam_deg, open, or a slot border) is a seam, so each flat, each chamfer run and each
+    flank is ONE island (conformal unwrap); groups that are not disks (barrel bands, lathe shells, the grip loft)
+    are cut by smart projection inside the group only. One texel density, packed with margin_px. Then hard edges
+    = island borders, weighted normals, as unwrap(). Returns the island count."""
+    n_disk = n_other = 0
+    for o in bpy.context.scene.objects:
+        o.select_set(False)
+    for o in objs:
+        bpy.context.view_layer.objects.active = o
+        o.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bm = bmesh.from_edit_mesh(o.data)
+        bm.faces.ensure_lookup_table()
+        bm.edges.ensure_lookup_table()
+        groups, hard = seam_groups(bm, seam_deg)
+        for e in bm.edges:
+            e.seam = e.index in hard
+        disk = set()
+        for grp, is_disk in groups:
+            if is_disk:
+                disk.update(f.index for f in grp)
+                n_disk += 1
+            else:
+                n_other += 1
+        for f in bm.faces:
+            f.select = f.index in disk
+        bmesh.update_edit_mesh(o.data)
+        if disk:
+            bpy.ops.uv.unwrap(method="CONFORMAL", margin=0.0)
+        for f in bm.faces:
+            f.select = f.index not in disk
+        bmesh.update_edit_mesh(o.data)
+        if len(disk) < len(bm.faces):
+            bpy.ops.uv.smart_project(angle_limit=math.radians(seam_deg), island_margin=0.0, area_weight=0.0,
+                                     correct_aspect=True, scale_to_bounds=False)
+        bpy.ops.object.mode_set(mode="OBJECT")
+        o.select_set(False)
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.average_islands_scale()
+    if boost:
+        bpy.ops.object.mode_set(mode="OBJECT")
+        for o in objs:
+            if o.name in boost:
+                _boost_faces(o, *boost[o.name], log=log)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(udim_source="CLOSEST_UDIM", rotate=rotate, rotate_method="ANY", scale=True,
+                            merge_overlap=False, margin_method="FRACTION", margin=margin_px / px,
+                            shape_method="CONCAVE")
+    bpy.ops.uv.seams_from_islands(mark_seams=True, mark_sharp=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for o in objs:
+        harden_from_seams(o)
+    if log:
+        log(f"  unwrapped by hard-edge seams: {n_disk} disk groups (one island each), {n_other} groups by "
+            f"smart projection; margin {margin_px} px")
+    return {"disk_groups": n_disk, "smart_groups": n_other, "seam_deg": seam_deg, "margin_px": margin_px}
+
+
 def unwrap(objs, angle=50.0, margin_px=8, px=PX, log=None, boost=None):
     """One UV space for every object: smart projection (flats and chamfers become islands), islands scaled to one
     texel density, packed with margin_px padding. Then hard edges = island borders sharper than 20 degrees, every other
