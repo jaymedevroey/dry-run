@@ -29,6 +29,8 @@ namespace DryRun.EditorTools
         const float CeilingY = 3f;
         const float RoofY = 3.2f;
         const float ParapetTop = 3.7f;
+        const float HatchUpstandTop = 3.53f;   // batch 06: SM_Roof_Hatch_A's upstand, 330 mm on the roof slab
+        const float HatchHinge = 3.536f;       // the lid's hinge line on the upstand
 
         public static readonly Vector3 Spawn = new Vector3(5f, 0.02f, -3f);
 
@@ -178,6 +180,12 @@ namespace DryRun.EditorTools
             BuildProps(Group("Props", storeys[1].parent), Group("Props", storeys[0].parent), prop, safe);
             BuildTraversals(traversals, storeys[0].parent, traversal, glass, prop);
             AddLocks(doors, traversals, rooms, problems);
+            // The basement window's cut or smashed pane is where its damage shows (WorldState), seen from the utility and
+            // the well, not the grate in the alley.
+            Lock windowLock = traversals.Find("Basement Window")?.GetComponent<Lock>();
+            Transform windowPane = traversals.Find("Basement Window/Window Pane/Pivot/Leaf");
+            if (windowLock != null && windowPane != null) windowLock.evidence = windowPane.GetComponent<Collider>();
+            else problems.Add("Lock table: the basement window has no lock or pane for its damage");
             AddEntryPoints(doors, traversals, problems);
             BuildLighting(level);
 
@@ -776,10 +784,14 @@ namespace DryRun.EditorTools
             End(Box("Ladder Top", ladder.transform, V(1.5f, ParapetTop, 13.97f), V(2.1f, ParapetTop + 0.12f, 14.03f), traversal, true, false),
                 ladder, TraversalEnd.Side.End, "Climb down ladder");
 
+            // Batch 06: the lid sits on a 330 mm insulated upstand round the 0.9 m hole (SM_Roof_Hatch_A), not flush on the
+            // roof. The upstand is solid on the roof (a person walks round it, not over it); the climb steps over it.
             TraversalLink hatch = Link("Roof Hatch", parent, -1f,
-                V(2f, RoofY, 13.05f), V(0.75f, RoofY, 13.05f), V(0.75f, 0f, 13.05f));
-            Door lid = Flap("Hatch Lid", hatch.transform, V(0.25f, RoofY, 13.05f), Quaternion.identity,
-                V(0.5f, 0.03f, 0f), V(1f, 0.06f, 1f), Vector3.forward, 90f, false, traversal);
+                V(2f, RoofY, 13.05f), V(1.4f, RoofY, 13.05f), V(1.4f, HatchUpstandTop + 0.12f, 13.05f),
+                V(0.75f, HatchUpstandTop + 0.12f, 13.05f), V(0.75f, 0f, 13.05f));
+            Box("Hatch Upstand", hatch.transform, V(0.26f, RoofY, 12.56f), V(1.24f, HatchUpstandTop, 13.54f), traversal);
+            Door lid = Flap("Hatch Lid", hatch.transform, V(0.25f, HatchHinge, 13.05f), Quaternion.identity,
+                V(0.5f, 0.035f, 0f), V(1f, 0.07f, 1f), Vector3.forward, 90f, false, traversal);
             End(lid.leaf.gameObject, hatch, TraversalEnd.Side.Start, "Open hatch and climb down");
             End(Box("Hatch Ladder", hatch.transform, V(0.1f, 0f, 12.8f), V(0.16f, CeilingY, 13.3f), traversal, true, false),
                 hatch, TraversalEnd.Side.End, "Climb ladder to roof");
@@ -788,9 +800,13 @@ namespace DryRun.EditorTools
             TraversalLink window = Link("Basement Window", parent, 0.45f,
                 V(7f, 0f, 14.6f), V(8f, 0f, 14.6f), V(8f, -1.4f, 14.6f), V(8.35f, -1.1f, 14.05f),
                 V(8.35f, -1.1f, 13.6f), V(8.35f, BasementY, 12.6f));
-            Door grate = Flap("Well Grate", window.transform, V(8.35f, 0f, 15.05f), Quaternion.identity,
-                V(0f, 0.02f, -0.475f), V(1.6f, 0.04f, 0.95f), Vector3.right, 90f, false, traversal);
-            End(grate.leaf.gameObject, window, TraversalEnd.Side.Start, "Lift grate and climb through window");
+            // Batch 06: a walkable galvanised grating flush in the alley slab's hole, hinged on its north edge (the model's
+            // Grate_Grate pivot), 88 degrees open (90 hits the frame's north leg). It is lifted by hand before the pane
+            // below can be worked (TraversalLink.gate): there is no reach through 31 mm bars. L1 ships it unpadlocked.
+            Door grate = Flap("Well Grate", window.transform, V(8.35f, -0.008f, 14.988f), Quaternion.identity,
+                V(0f, -0.008f, -0.438f), V(1.476f, 0.03f, 0.876f), Vector3.right, 88f, false, traversal);
+            End(grate.leaf.gameObject, window, TraversalEnd.Side.Start, "Climb through window");
+            window.gate = grate;
             Door pane = Flap("Window Pane", window.transform, V(8.35f, -1.08f, 14f), Quaternion.identity,
                 V(0f, 0.38f, 0f), V(0.96f, 0.76f, 0.04f), Vector3.left, 90f, false, glass);
             End(pane.leaf.gameObject, window, TraversalEnd.Side.ByNormal, "Climb through window");

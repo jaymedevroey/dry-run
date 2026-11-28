@@ -21,6 +21,7 @@ namespace DryRun.Heist
         public bool entryRoute;
         public Door door;                       // Contact, ForcedDoor
         public GlassPane pane;                  // GlassBreak
+        public GlassPane[] alsoHears = new GlassPane[0]; // GlassBreak: more glass in its range (the front door's pane)
         public Safe safe;                       // Seismic
 
         // Left open at closing: the panel set without this zone for the night. Set by the panel.
@@ -38,7 +39,7 @@ namespace DryRun.Heist
                 switch (kind)
                 {
                     case SensorKind.Contact: return door != null && door.IsOpen;
-                    case SensorKind.GlassBreak: return pane != null && pane.Broken;
+                    case SensorKind.GlassBreak: return (pane != null && pane.Broken) || AnyHeardBroken;
                     case SensorKind.ForcedDoor: return door != null && door.IsOpen && OpenedByTool;
                     default: return false;
                 }
@@ -67,7 +68,19 @@ namespace DryRun.Heist
             }
         }
 
+        bool AnyHeardBroken
+        {
+            get
+            {
+                if (alsoHears == null) return false;
+                foreach (GlassPane heard in alsoHears)
+                    if (heard != null && heard.Broken) return true;
+                return false;
+            }
+        }
+
         AlarmPanel panel;
+        GlassPane[] watchedHeard;
         Door watchedDoor;
         GlassPane watchedPane;
         Safe watchedSafe;
@@ -90,7 +103,7 @@ namespace DryRun.Heist
                 if (panel != null) panel.Register(this);
             }
 
-            if (watchedDoor != door || watchedPane != pane || watchedSafe != safe)
+            if (watchedDoor != door || watchedPane != pane || watchedSafe != safe || watchedHeard != alsoHears)
             {
                 Unwatch();
                 Watch();
@@ -105,6 +118,10 @@ namespace DryRun.Heist
             if (watchedDoor != null) watchedDoor.Changed += OnDoor;
             if (watchedPane != null) watchedPane.Smashed += OnSmashed;
             if (watchedSafe != null) watchedSafe.Worked += OnWorked;
+            watchedHeard = alsoHears;
+            if (watchedHeard != null)
+                foreach (GlassPane heard in watchedHeard)
+                    if (heard != null) heard.Smashed += OnSmashed;
         }
 
         void Unwatch()
@@ -112,6 +129,10 @@ namespace DryRun.Heist
             if (watchedDoor != null) watchedDoor.Changed -= OnDoor;
             if (watchedPane != null) watchedPane.Smashed -= OnSmashed;
             if (watchedSafe != null) watchedSafe.Worked -= OnWorked;
+            if (watchedHeard != null)
+                foreach (GlassPane heard in watchedHeard)
+                    if (heard != null) heard.Smashed -= OnSmashed;
+            watchedHeard = null;
             watchedDoor = null;
             watchedPane = null;
             watchedSafe = null;

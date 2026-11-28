@@ -12,6 +12,19 @@ namespace DryRun.Level
         public float speed = 2.4f;
         public float eyeHeight = -1f;
         public Door[] opens;
+        // A cover that must be open before the link's lock can be worked or the link used from its start (batch 06: the
+        // light-well grate over the basement window). Lifted by hand from the start; pushed up from below by Use.
+        public Door gate;
+        public float gateNoise = 3f;
+
+        public bool GateShut => gate != null && !gate.IsOpen;
+
+        public void LiftGate(FirstPersonController player)
+        {
+            if (!GateShut) return;
+            gate.Open(player.transform.position);
+            Noise.Emit(new NoiseEvent(gate.DoorwayCenter, gateNoise, NoiseSource.Door, gate, true));
+        }
         public float openDelay = 0.35f;
 
         public Lock Lock => linkLock != null ? linkLock : (linkLock = GetComponent<Lock>());

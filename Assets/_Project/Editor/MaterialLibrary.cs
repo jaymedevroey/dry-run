@@ -42,6 +42,7 @@ namespace DryRun.EditorTools
             public WearSpec wear;             // not null: the wear shader, reading the model's Wear vertex colours (batch 08)
             public float emission;            // > 0: lit emitter at this HDR multiple of #FFF4E0 (a torch LED that is on)
             public string bagNormal;          // not null: a model's own normal map on UV1 (batch 08b), asset path
+            public int queueOffset;           // transparent only: drawn this many queue steps after the clear glass (batch 06 Glass_Crazed)
             public float metallic;            // an untextured metal (batch 05 gold, sheet aluminium, temper colours); a textured class takes its metallic from its map
 
             public Spec WithBagNormal(string map)
@@ -197,6 +198,13 @@ namespace DryRun.EditorTools
             ["Fabric_Velvet"] = Tinted("Cloth", 0x3A4250, 0.12f, 1f),
             ["Paper_Banknote"] = Tinted("Paper", 0xA9B09A, 0.14f, 1f),
             ["Paper_Band"] = Tinted("Paper", 0xD6CDB2, 0.12f, 1f),
+            // Batch 06, architecture (ART_PIPELINE 3). Powder coat on the aluminium shopfront and front door, chipped to bare
+            // aluminium; polished granite cill and stall riser (ART_BIBLE 4 has no stone class: a tinted paint class at
+            // the granite's albedo and gloss); the crazing of a cracked or smashed laminated pane, transparent at 0.85
+            // (the review's render value, not ART_PIPELINE's 0.55) and drawn after the clear pane.
+            ["Powder_Coat_Anthracite"] = Gear("Paint", 0x3B4045, 0.55f, 0.2f, 1f, Bare(0xA6A9AC)),
+            ["Stone_Granite"] = Tinted("Paint", 0x3A3936, 0.8f, 1f),
+            ["Glass_Crazed"] = new Spec { tint = 0xD3DCD8, alpha = 0.85f, smoothness = 0.4f, normal = 0f, queueOffset = 1 },
         };
 
         static Spec Metal(int colour, float smoothness) => new Spec { tint = colour, metallic = 1f, smoothness = smoothness, normal = 0f, tile = 1f };
@@ -249,6 +257,16 @@ namespace DryRun.EditorTools
             ["Fabric_Velvet"] = ("Fabric_Velvet", true),
             ["Paper_Banknote"] = ("Paper_Banknote", true),
             ["Paper_Band"] = ("Paper_Band", true),
+            // Batch 06, architecture.
+            ["Powder_Coat_Anthracite"] = ("Powder_Coat_Anthracite", true),
+            ["Stone_Granite"] = ("Stone_Granite", true),
+            ["Glass_Crazed"] = ("Glass_Crazed", true),
+            ["Glass_Float"] = ("Glass", false),
+            ["Concrete_Stair"] = ("Stairs", false),
+            ["Roof_Membrane"] = ("Roof_Membrane", true),
+            ["Skirting_Front"] = ("Skirting_Front", true),
+            ["Skirting_Back"] = ("Skirting_Back", true),
+            ["Cornice"] = ("Cornice", true),
         };
 
         // On a batch 08 model the shared slots take their worn variant (same class, plus the Wear mask), so the kit's
@@ -481,7 +499,7 @@ namespace DryRun.EditorTools
                 SetBlend(material, BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, BlendMode.One, BlendMode.OneMinusSrcAlpha, false);
                 material.SetOverrideTag("RenderType", "Transparent");
                 material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                material.renderQueue = (int)RenderQueue.Transparent;
+                material.renderQueue = (int)RenderQueue.Transparent + spec.queueOffset;
                 material.SetShaderPassEnabled("DepthOnly", false);
                 material.SetShaderPassEnabled("ShadowCaster", false);
             }

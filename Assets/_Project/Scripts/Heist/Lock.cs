@@ -13,6 +13,8 @@ namespace DryRun.Heist
         public int tier = 1;              // 1..3
         public int keyLevel;              // 0: no card opens it; N: a card of level >= N opens it at once
         public bool glazing;              // glass: cut or smashed, never picked
+        public bool laminated;            // glazing of laminated safety glass: the cutter cannot cut it (GlassPane.Cuts)
+        public Collider evidence;         // where its damage shows, when that is not the lock's own first collider (a pane)
         public bool startsLocked = true;
         public bool openByDay;            // unlocked while the shop is open (the front door)
         public bool checkedAtClosing;     // staff lock it again when the shop closes: unlatching it by day gains nothing
@@ -25,6 +27,8 @@ namespace DryRun.Heist
         public bool IsLocked { get; private set; }
         public bool WasForced { get; private set; }
         public LockOpener UnlockedBy { get; private set; }
+        // The tool that last defeated it (meaningful when UnlockedBy is Tool): a cut pane and a smashed one look apart.
+        public ToolId LastTool { get; private set; }
 
         public string LockedLabel => glazing ? "Locked (glazing)" : $"Locked (tier {tier})";
 
@@ -53,7 +57,8 @@ namespace DryRun.Heist
         public float SecondsWith(ToolDef tool)
         {
             if (tool == null || !IsLocked) return 0f;
-            return glazing ? tool.glazingSeconds : tool.SecondsFor(tier);
+            if (glazing) return GlassPane.Cuts(tool, !laminated) ? tool.glazingSeconds : 0f;
+            return tool.SecondsFor(tier);
         }
 
         public bool OpensWithCard(int cardLevel) => keyLevel > 0 && cardLevel >= keyLevel;
@@ -73,6 +78,12 @@ namespace DryRun.Heist
         }
 
         // Back to a fresh locked lock: for tests and for a run restart that keeps the object.
+        public void DefeatedWith(ToolDef tool)
+        {
+            Unlock(tool.forces, LockOpener.Tool);
+            LastTool = tool.id;
+        }
+
         public void Relock()
         {
             IsLocked = true;
@@ -124,7 +135,7 @@ namespace DryRun.Heist
             lastProgress = 1f;
             if (target == null || target.SecondsWith(tool) <= 0f) return false;
 
-            target.Unlock(tool.forces, LockOpener.Tool);
+            target.DefeatedWith(tool);
             if (!tool.continuousNoise) Noise.Emit(new NoiseEvent(at, tool.noiseRadius, NoiseSource.Tool, Inventory.Of(by), true));
             return true;
         }

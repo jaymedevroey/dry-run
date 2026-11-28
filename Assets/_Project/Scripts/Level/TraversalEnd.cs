@@ -15,10 +15,25 @@ namespace DryRun.Level
 
         readonly LockHold hold = new LockHold();
 
-        public string Prompt(FirstPersonController by) => Blocks(by) ? link.Lock.LockedLabel : prompt;
+        public string gatePrompt = "Lift grate";
+
+        public string Prompt(FirstPersonController by)
+        {
+            if (AtShutGate) return gatePrompt;
+            return Blocks(by) ? link.Lock.LockedLabel : prompt;
+        }
+
+        // The start end of a link behind a shut cover: the first act is lifting it, nothing else.
+        bool AtShutGate => side == Side.Start && link.GateShut;
 
         public void Interact(FirstPersonController by)
         {
+            if (AtShutGate)
+            {
+                link.LiftGate(by);
+                return;
+            }
+
             if (Blocks(by)) return;
             if (link.IsLocked) link.Lock.Unlock(false, LockOpener.Hand);
 
@@ -29,7 +44,7 @@ namespace DryRun.Level
 
         public bool CanHold(FirstPersonController by, out float seconds, out string holdPrompt)
         {
-            if (Blocks(by)) return LockHold.CanHold(link.Lock, by, out seconds, out holdPrompt);
+            if (!AtShutGate && Blocks(by)) return LockHold.CanHold(link.Lock, by, out seconds, out holdPrompt);
             seconds = 0f;
             holdPrompt = null;
             return false;
@@ -41,6 +56,10 @@ namespace DryRun.Level
         public void HoldTick(FirstPersonController by, float progress) =>
             hold.Tick(link.Lock, transform.position, by, progress, Time.deltaTime);
 
-        public void HoldComplete(FirstPersonController by) => hold.Complete(link.Lock, transform.position, by);
+        public void HoldComplete(FirstPersonController by)
+        {
+            if (AtShutGate) return;
+            hold.Complete(link.Lock, transform.position, by);
+        }
     }
 }
