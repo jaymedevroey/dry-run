@@ -261,13 +261,23 @@ namespace DryRun.Tests
 
         const float Gap = 0.004f;   // a support within 4 mm behind the mounting face; nothing solid 4 mm in front of it
 
+        // A fitting that lives inside a piece of furniture: the island strip hangs under the case's top profile, behind
+        // its glass. The furniture's gameplay box (JewellerBuilder's "Display Island") encloses the whole case, so the
+        // space in front of the strip is inside that box by design. For these the box is not an obstruction: the strip
+        // must lie inside it, and anything else in front of its face is still a fault.
+        static readonly Dictionary<string, string> Hosts = new Dictionary<string, string>
+        {
+            ["SM_Fit_LEDStrip_Island_A"] = "Display Island",
+        };
+
         // What holds a model up: a collider of the building (not the device's own stand-in, which keeps its collider with
         // no renderer), or, where the support is another model with no collider (the island strip under batch 01's
         // profile), that model's mesh.
-        static bool Solid(Vector3 p, Transform model, bool meshesToo)
+        static bool Solid(Vector3 p, Transform model, bool meshesToo, string host = null)
         {
             foreach (Collider c in Physics.OverlapSphere(p, 0.0015f, ~0, QueryTriggerInteraction.Ignore))
             {
+                if (host != null && c.name == host) continue;
                 if (c.GetComponent<MeshRenderer>() == null && c.bounds.size.magnitude < 1.2f && (c.bounds.center - model.position).magnitude < 0.6f) continue;
                 if (c.transform.IsChildOf(model)) continue;
                 return true;
@@ -285,6 +295,13 @@ namespace DryRun.Tests
             return false;
         }
 
+        static bool InsideHost(Vector3 p, string host)
+        {
+            foreach (Collider c in Physics.OverlapSphere(p, 0.0015f, ~0, QueryTriggerInteraction.Ignore))
+                if (c.name == host) return true;
+            return false;
+        }
+
         [UnityTest]
         public IEnumerator Every_Device_And_Fitting_Sits_On_Its_Wall_Or_Ceiling()
         {
@@ -297,8 +314,10 @@ namespace DryRun.Tests
                 if (!Mounts.TryGetValue(t.name, out var mount) || t.Find(t.name) == null || t.parent.name == t.name) continue;
                 checkedModels++;
                 Vector3 face = t.TransformPoint(mount.point), normal = t.TransformDirection(mount.normal);
-                bool behind = Solid(face + normal * Gap, t, true);
-                bool inFront = Solid(face - normal * Gap, t, false);
+                Hosts.TryGetValue(t.name, out string host);
+                bool behind = Solid(face + normal * Gap, t, true, host);
+                bool inFront = Solid(face - normal * Gap, t, false, host);
+                if (host != null && !InsideHost(face, host)) faults.Add($"{t.name} at {t.position:F4} is not inside its host {host}: face at {face:F4}");
                 if (!behind) faults.Add($"{t.name} at {t.position:F4} floats: nothing within {Gap * 1000f:0} mm behind its face at {face:F4} (towards {normal:F2})");
                 if (inFront) faults.Add($"{t.name} at {t.position:F4} sinks: solid {Gap * 1000f:0} mm in front of its face at {face:F4}");
             }
