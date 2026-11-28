@@ -19,6 +19,9 @@ namespace DryRun.Tests
         // Four metres down the middle of the showroom camera's sweep, and the same for the strong room camera.
         static readonly Vector3 ShowroomCone = new Vector3(6.67f, 0.02f, 3.67f);
         static readonly Vector3 StrongRoomCone = new Vector3(8.3f, 0.02f, 12.4f);
+        // In front of the open safe in the strong room camera's cone: since batch 05 the trays lie on the safe's middle shelf,
+        // reached through its door only (from StrongRoomCone its side wall is in the way).
+        static readonly Vector3 SafeFront = new Vector3(8.3f, 0.02f, 12.95f);
         static readonly Vector3 VanStand = new Vector3(11.2f, 0.02f, -4.5f);
         static readonly Vector3 UtilityStand = new Vector3(9f, -2.58f, 11.3f);
 
@@ -212,7 +215,7 @@ namespace DryRun.Tests
         public IEnumerator Extraction_During_The_Alarm_Still_Wins()
         {
             DisableGuard();
-            yield return Place(StrongRoomCone, 90f);
+            yield return Place(SafeFront, 90f);
             Loot tray = LootItems()[0];
             yield return bot.Interact(tray.GetComponent<Collider>());
             Assert.AreEqual(12000, heist.Loot);
@@ -279,7 +282,7 @@ namespace DryRun.Tests
         public IEnumerator Taken_Item_Cannot_Be_Taken_Twice()
         {
             DisableSecurity();
-            yield return Place(StrongRoomCone, 90f);
+            yield return Place(SafeFront, 90f);
             Loot tray = LootItems()[0];
             Collider collider = tray.GetComponent<Collider>();
             yield return bot.Interact(collider);
@@ -294,7 +297,7 @@ namespace DryRun.Tests
         public IEnumerator Van_With_Loot_Wins()
         {
             DisableSecurity();
-            yield return Place(StrongRoomCone, 90f);
+            yield return Place(SafeFront, 90f);
             yield return bot.Interact(LootItems()[0].GetComponent<Collider>());
             yield return Place(VanStand, 0f);
             Assert.AreEqual(HeistState.Phase.Stealth, heist.Current);
@@ -439,7 +442,7 @@ namespace DryRun.Tests
             // The strong room camera raises the night's alarm, so the night ends Hot and the retry carries heat 1.
             DisableGuard();
             int items = LootItems().Count;
-            yield return Place(StrongRoomCone, 90f);
+            yield return Place(SafeFront, 90f);
             yield return bot.Interact(LootItems()[0].GetComponent<Collider>());
             yield return bot.Interact(LootItems()[1].GetComponent<Collider>());
             Assert.AreEqual(24000, heist.Loot);

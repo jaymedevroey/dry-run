@@ -30,7 +30,7 @@ namespace DryRun.Tests
         static readonly Vector3 LadderFoot = new Vector3(1.8f, 0f, 14.7f);
         static readonly Vector3 HatchStand = new Vector3(2f, 3.2f, 13.05f);
         static readonly Vector3 WellStand = new Vector3(7f, 0f, 14.6f);
-        static readonly Vector3 SafeStand = new Vector3(8.3f, 0f, 13.3f);
+        static readonly Vector3 SafeStand = new Vector3(8.4f, 0f, 13.0f);   // in front of the safe, clear of its open leaf
         static readonly Vector3 VanStand = new Vector3(11.2f, 0f, -4.5f);
         static readonly Vector3 KeypadStand = new Vector3(4.75f, 0f, 13.3f);
         static readonly Vector3 FuseStand = new Vector3(9.2f, -2.6f, 11.3f);

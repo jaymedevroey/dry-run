@@ -23,6 +23,9 @@ namespace DryRun.EditorTools
     //                   and Mount_Point empties as transforms (metrics.json integration). The axis conversion is on the
     //                   root object, so Unity's Bake Axis Conversion is off and the root's rotation carries it. The
     //                   _LOD1 and _LOD2 files are single static meshes exported with the batch 01 settings.
+    //                   Batch 05 (the safe and the loot, Art/SafeLoot/) is nested the same way: a root empty, the parts
+    //                   on their pivots (the safe's door on its hinge, the lids), the Mount_Point, Drill_Scar, Dial_Point,
+    //                   Handle_Point and Grip_R empties as transforms.
     //   Vertex colours: imported as they are (the 'Wear' mask of batch 08: R chips, G polish, B dust, A 1 - worn through).
     //   Unique maps:    batch 08b (the loot bag) carries a tangent-space normal map per model on its second UV set (UV1
     //                   'BakeUV'), T_<name without SM_>_N.png beside the FBX. Unity computes tangents from UV0 only (the
@@ -39,10 +42,11 @@ namespace DryRun.EditorTools
         public const int Version = 6;
         public const int BakeTangentChannel = 3;
         public const string NestedFolder = Folder + "Tools/";
+        public const string SafeLootFolder = Folder + "SafeLoot/";
 
-        // A batch 08 model file (not its LODs): imported with its hierarchy.
+        // A batch 08 or batch 05 model file (not its LODs): imported with its hierarchy.
         public static bool Nested(string path) =>
-            path.StartsWith(NestedFolder, StringComparison.Ordinal) && !path.Contains("_LOD");
+            (path.StartsWith(NestedFolder, StringComparison.Ordinal) || path.StartsWith(SafeLootFolder, StringComparison.Ordinal)) && !path.Contains("_LOD");
 
         public static bool Applies(string path) =>
             path.StartsWith(Folder, StringComparison.Ordinal) && path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase);

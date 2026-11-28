@@ -31,7 +31,7 @@ namespace DryRun.Tests
         static readonly Vector3 OfficeStand = new Vector3(1.9f, 0f, 10.8f);
         static readonly Vector3 StockStand = new Vector3(8.4f, 0f, 10.5f);
         static readonly Vector3 StrongStand = new Vector3(8.4f, 0f, 12.5f);
-        static readonly Vector3 SafeStand = new Vector3(8.3f, 0f, 13.3f);
+        static readonly Vector3 SafeStand = new Vector3(8.4f, 0f, 13.0f);   // in front of the safe, clear of its open leaf
         static readonly Vector3 FuseStand = new Vector3(9.2f, -2.6f, 11.3f);
 
         Bot bot;
