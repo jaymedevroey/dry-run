@@ -196,8 +196,53 @@ def cam_report(cam, fov):
 
 # ---------------------------------------------------------------------------------------------------- crowbar
 
-def fist_on(ctx, side, pt, axis, dorsal_hint, radius_mm, shape="fist", thumb=True, slide_mm=0.0, ch=None):
-    rep, fit = F.hold_channel(ctx, side, ch or F.CH_POWER, radius_mm, pt, axis, dorsal_hint, slide_mm)
+WRIST = dict(flex=55.0, dev=25.0, roll=95.0)      # comfortable limits (deg): flexion/extension, deviation, forearm roll
+
+
+def wrist_cost(rep):
+    f, d, r = abs(rep["wrist_flexion_deg"]), abs(rep["wrist_deviation_deg"]), abs(rep["forearm_roll_deg"])
+    c = (max(0.0, f - WRIST["flex"]) ** 2 + 3.0 * max(0.0, d - WRIST["dev"]) ** 2 + max(0.0, r - WRIST["roll"]) ** 2
+         + 0.05 * f + 0.2 * d + 0.01 * r)
+    return c + (0.0 if rep["reachable"] else 1e5)
+
+
+def search_roll(ctx, side, axis, start, make_H, span=180, step=10, pref=0.4, probe=None):
+    """The hand's free turn about `axis` (a round handle, a knob): every `step` degrees within +-span of `start`, the
+    arm solved and the wrist scored (wrist_cost, plus `pref` per degree away from `start`, plus 60 per mm the probe
+    vertices are inside the tool beyond 0.5 mm: in practice a constraint); returns the best direction and the table."""
+    best, rows = None, []
+    fit = GR.Fitter(ctx.arm, ctx.skin, ctx.surf, side) if probe is not None else None
+    for a in range(-span, span + 1, step):
+        if span == 180 and a == 180:
+            continue
+        h = (Matrix.Rotation(math.radians(a), 3, axis) @ start).normalized()
+        rep = ctx.solve(side, make_H(h))
+        c = wrist_cost(rep) + pref * abs(a)
+        if fit is not None:
+            c += 60.0 * max(0.0, -float(fit.depth(ctx.rots, ctx.locs, probe).min()) - 0.5)
+        rows.append((a, round(c, 1), rep["wrist_flexion_deg"], rep["wrist_deviation_deg"], rep["forearm_roll_deg"]))
+        if best is None or c < best[0]:
+            best = (c, h, a)
+    return best[1], best[2], rows
+
+
+def fist_on(ctx, side, pt, axis, dorsal_hint, radius_mm, shape="fist", thumb=True, slide_mm=0.0, ch=None, span=180,
+            pref=0.4):
+    ch = ch or F.CH_POWER
+    g = list(ch["g"])
+    g[2] -= radius_mm
+    rp = AR.hand_to_bind(tuple(g), side)
+    rd, rz = GR.hand_dir(ch["d"], side), GR.hand_dir(F.HAND_Z, side)
+    PO.apply_shape(ctx.rots, side, "flat")
+    # the probe: palm and every finger segment, flat (a flat finger inside the tool cannot close round the handle)
+    probe = ctx.skin.verts_of([f"Hand{side}"] + [f"{n}_0{k}{side}" for n in FINGERS4 + ("Thumb",) for k in (1, 2, 3)])
+    hint0 = (dorsal_hint - axis * dorsal_hint.dot(axis)).normalized()
+    dorsal_hint, turned, rows = search_roll(ctx, side, axis.normalized(), hint0,
+                                            lambda h: F.place(ctx, side, rp, rd, rz, pt, axis, h)[0],
+                                            span=span, pref=pref, probe=probe)
+    rep, fit = F.hold_channel(ctx, side, ch, radius_mm, pt, axis, dorsal_hint, slide_mm)
+    rep["roll_search_deg"] = turned
+    rep["roll_table"] = rows
     PO.apply_shape(ctx.rots, side, "relaxed")
     th = dict(start=(10, 10, 10), spread=25.0, maxes=(50, 60, 70)) if thumb else None
     rep["fingers"] = F.close_fingers(ctx, side, fit, FINGERS4, start_frac=0.3, thumb=th)
@@ -211,20 +256,12 @@ def crowbar(arm, skin, tool, its, mode, rest_override=None):
         ctx = start(arm, skin, cam, [tool])
         HT.set_items(its, HT.rest_pose(tool, its, rest_override), cam.blender())
     else:
-        # proposed stand: standing at the bar's end on the frame side, 0.30 m back from the claw, looking at the
-        # latch gap (the capture's stand, 0.45 m off the gap, put the end 0.5 m to one side and out of reach)
-        d = HT.BACK_DOOR
-        cam0 = HT.Cam.stand_look((d["gap"][0], d["gap"][2] + 0.45), HT.EYE, d["keyway"])
-        R0, t0 = HT.work_pose(tool, its, cam0)[0]
-        claw_w = cam0.R @ (R0 @ tool.marker_u("Grip_R") + t0) + cam0.eye
-        feet = claw_w + d["normal"] * 0.36 + HT.door_side() * 0.08
-        aim = d["gap"] * 0.6 + claw_w * 0.4           # between the bite and the hands
-        cam = HT.Cam.stand_look((feet[0], feet[2]), HT.CROUCH_EYE, aim)
-        cam.feet_y = HT.CROUCH_EYE - HT.EYE
+        # the capture's stand (standing, 0.45 m off the latch gap) puts the bar's end 0.5 m to one side and out of
+        # reach; the stand is searched instead (crowbar_stand) and reported
+        cam, why = crowbar_stand(tool, its)
         ctx = start(arm, skin, cam, [tool])
         HT.set_items(its, HT.work_pose(tool, its, cam), cam.blender())
-        ctx.report["stand"] = ("proposed: crouched, 0.36 m out and 0.08 m to the frame side of the bar's end, looking "
-                               "between the latch gap and the hands")
+        ctx.report["stand"] = why
     surface(ctx, tool.meshes())
     ctx.report["camera"] = cam_report(cam, HT.VIEW_FOV if mode == "rest" else HT.WORLD_FOV)
     tip = to_arm(ctx, marker_world(it, it.tip))
@@ -253,23 +290,89 @@ def crowbar(arm, skin, tool, its, mode, rest_override=None):
     return ctx
 
 
+def _frame_ok(cam, pts, fov=HT.WORLD_FOV, aspect=16.0 / 9.0, margin=0.82):
+    """All points in front of the camera and inside `margin` of the frame; returns the normalised screen points."""
+    ty = math.tan(math.radians(fov) / 2)
+    out = []
+    for p in pts:
+        q = cam.to_cam(p)
+        if q[2] < 0.12:
+            return None
+        sx, sy = q[0] / (q[2] * ty * aspect), q[1] / (q[2] * ty)
+        if abs(sx) > margin or abs(sy) > margin:
+            return None
+        out.append(np.array([sx, sy]))
+    return out
+
+
+def crowbar_stand(tool, its):
+    """The crowbar's work stand: the bar is where HeldGearView puts it (camera-independent unless the reach clamp acts);
+    over a grid of feet positions, both eye heights and three aim points, keep the stands where each shoulder reaches
+    its grip with 3 cm to spare, the hands do not cross and the chisel, the claw and both hands are in the 75 degree
+    frame; prefer standing, then the longest bar on screen."""
+    d = HT.BACK_DOOR
+    cam0 = HT.Cam.stand_look((d["gap"][0], d["gap"][2] + 0.45), HT.EYE, d["keyway"])
+    R0, t0 = HT.work_pose(tool, its, cam0)[0]
+
+    def w(p_u):
+        return cam0.R @ (R0 @ np.asarray(p_u, float) + t0) + cam0.eye
+
+    gR, gL = w(tool.marker_u("Grip_R")), w(tool.marker_u("Grip_L"))
+    tip, claw = w(its[0].tip), w(tool.marker_u("Use_Point_Claw"))
+    reach = 0.565 - 0.03
+    best = None
+    n = d["normal"]
+    for eye_h, stance in ((HT.EYE, "standing"), (HT.CROUCH_EYE, "crouched")):
+        for fx in np.arange(-0.9, 0.91, 0.05):
+            for fz in np.arange(0.30, 0.95, 0.05):
+                feet = np.array([d["gap"][0] + fx, 0.0, d["gap"][2]]) + n * fz
+                for aim_k in (0.0, 0.35, 0.7):
+                    aim = tip * (1 - aim_k) + (gR + gL) * 0.5 * aim_k
+                    cam = HT.Cam.stand_look((feet[0], feet[2]), eye_h, aim)
+                    cam.feet_y = eye_h - HT.EYE
+                    sR = cam.R @ cam.shoulder(1.0) + cam.eye
+                    sL = cam.R @ cam.shoulder(-1.0) + cam.eye
+                    dR, dL = np.linalg.norm(gR - sR), np.linalg.norm(gL - sL)
+                    if dR > reach or dL > reach or dR < 0.28 or dL < 0.28:
+                        continue
+                    scr = _frame_ok(cam, [tip, claw, gR, gL])
+                    if scr is None or scr[2][0] < scr[3][0] + 0.08:
+                        continue
+                    score = (1.0 if stance == "standing" else 0.0) + np.linalg.norm(scr[0] - scr[2]) \
+                        + 0.5 * min(reach - dR, reach - dL)
+                    if best is None or score > best[0]:
+                        best = (score, cam, stance, fx, fz, aim_k, dR, dL)
+    if best is None:
+        raise RuntimeError("no crowbar stand found")
+    score, cam, stance, fx, fz, aim_k, dR, dL = best
+    why = (f"searched: {stance} (eye {cam.eye[1]:.2f} m), feet {fz:.2f} m out from the door and {abs(fx):.2f} m to the "
+           f"{'frame' if fx * HT.door_side()[0] > 0 else 'keyway'} side of the latch gap, looking {aim_k:.2f} of the way "
+           f"from the chisel to the hands; shoulder to grip R {dR:.3f} m, L {dL:.3f} m (arm 0.565 m)")
+    return cam, why
+
+
 # ---------------------------------------------------------------------------------------------------- drill
 
 LOCK_STAND = 0.40
 
 
-def drill(arm, skin, tool, its, mode, rest_override=None, work_stand=0.62):
+def drill(arm, skin, tool, its, mode, rest_override=None, work_stand=0.68):
     it = its[0]
     if mode == "rest":
         cam = level_cam()
         ctx = start(arm, skin, cam, [tool])
         HT.set_items(its, HT.rest_pose(tool, its, rest_override), cam.blender())
     else:
+        # standing 0.68 m off the safe door, looking at the middle of the drill (0.22 m out, 0.06 m under the drill
+        # point): the drill stands 0.45 m out of the door, so from 0.62 m looking at the drill point its carry handle
+        # and the left hand were under the frame's bottom edge (round 0 working views)
         p, n = HT.SAFE_POINT
         stand = p + n * work_stand
-        cam = HT.Cam.stand_look((stand[0], stand[2]), HT.EYE, p)
+        aim = p + n * 0.22 - np.array([0.0, 0.06, 0.0])
+        cam = HT.Cam.stand_look((stand[0], stand[2]), HT.EYE, aim)
         ctx = start(arm, skin, cam, [tool])
         HT.drill_rig(tool, p, n, 0.5)
+        ctx.report["stand"] = f"standing {work_stand} m off the safe door, looking at the middle of the drill"
     surface(ctx, tool.meshes())
     ctx.report["camera"] = cam_report(cam, HT.VIEW_FOV if mode == "rest" else HT.WORLD_FOV)
     root = tool.root.matrix_world
@@ -289,9 +392,17 @@ def drill(arm, skin, tool, its, mode, rest_override=None, work_stand=0.62):
         ctx.report["hands"]["_L"]["holds"] = "nothing (lowered, out of frame)"
     else:
         # left on the carry handle (vertical on the door), right on a feed spoke
-        side_out = Vector((-1, 0, 0))
-        ctx.report["hands"]["_L"] = fist_on(ctx, "_L", gl, axa, (side_out * 0.8 + Vector((0, -0.6, 0))).normalized(), r)
-        ctx.report["hands"]["_L"]["holds"] = "carry handle (Grip_L), fist, pushing the drill to the door"
+        # the carry handle cannot be gripped here: its bar is 54 mm long between the corner radii with a 25 mm gap
+        # over the column, and from the left shoulder every turn of a fist or hook grip round it (36 tried) put flat
+        # fingers 40 mm into the column. The left hand steadies the drill instead, as an operator does while the other
+        # hand turns the capstan: the palm on the column's outer (-x) face, the fingers over its upper edge
+        xo = (root.to_3x3() @ HT.u2b_vec([1, 0, 0])).normalized()
+        zo = (root.to_3x3() @ HT.u2b_vec([0, 0, 1])).normalized()
+        steady = root @ HT.u2b_vec([-0.056, 0.335, -0.095])
+        ctx.report["hands"]["_L"] = palm_press(ctx, "_L", to_arm(ctx, steady), dir_to_arm(ctx, -xo), dir_to_arm(ctx, zo),
+                                               span=50)
+        ctx.report["hands"]["_L"]["holds"] = ("drill column (not the carry handle): palm on its outer face, fingers over "
+                                             "its upper edge, steadying the drill")
         F.socket(ctx, "_L", gl, axa, ctx.pose()["Hand_L"].to_3x3() @ Vector((0, 0, 1)))
         cap = tool.objs["Drill_Feed_Handles"]
         hub = cap.matrix_world.translation
@@ -319,24 +430,31 @@ def drill(arm, skin, tool, its, mode, rest_override=None, work_stand=0.62):
         centres = [sum(g, Vector()) / len(g) for g in groups]
         knob = min(centres, key=lambda c: (c - sh).length)
         spoke = ((knob - hub) - caxis * (knob - hub).dot(caxis)).normalized()
-        ctx.report["hands"]["notes"] += f"; {len(groups)} capstan spokes"
-        # the palm on the knob's end, the fingers round the knob and the spoke: the way a capstan is pulled round
-        tangent = caxis.cross(spoke).normalized()
-        ctx.report["hands"]["_R"] = palm_press(ctx, "_R", to_arm(ctx, knob), dir_to_arm(ctx, spoke),
-                                               dir_to_arm(ctx, caxis))
-        ctx.report["hands"]["_R"]["holds"] = "feed spoke knob (the spoke nearest the shoulder), palm on its end, fingers round it"
-        F.socket(ctx, "_R", to_arm(ctx, knob), dir_to_arm(ctx, -spoke), ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
+        # a fist round the spoke just inside its knob, the hand turned about the spoke for the most natural wrist
+        # (the palm on the knob's end bent the wrist 77 degrees)
+        grip = knob - spoke * 0.024
+        kr = radius_at(ctx.surf, to_arm(ctx, grip))
+        ctx.report["hands"]["notes"] += f"; {len(groups)} capstan spokes, spoke radius at the grip {kr:.1f} mm"
+        ctx.report["hands"]["_R"] = fist_on(ctx, "_R", to_arm(ctx, grip), dir_to_arm(ctx, -spoke),
+                                            dir_to_arm(ctx, caxis), kr)
+        ctx.report["hands"]["_R"]["holds"] = "feed spoke (the one nearest the shoulder), fist round it under the knob"
+        F.socket(ctx, "_R", to_arm(ctx, grip), dir_to_arm(ctx, spoke), ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
         ctx.report["camera"]["stand_m_from_door"] = work_stand
     return ctx
 
 
 # ---------------------------------------------------------------------------------------------------- cutter
 
-def palm_press(ctx, side, pt, normal, fingers_dir, names=FINGERS4):
+def palm_press(ctx, side, pt, normal, fingers_dir, names=FINGERS4, maxes=None, span=180, pref=0.2):
     """Palm centre on a knob or boss, the palm facing `-normal`, fingers toward fingers_dir, then the fingers close."""
     PO.apply_shape(ctx.rots, side, "relaxed")
     rp = AR.hand_to_bind((-6.0, 55.0, -19.0), side)
-    H, S = F.place(ctx, side, rp, GR.hand_dir((0, 1, 0), side), GR.hand_dir((0, 0, 1), side), pt, fingers_dir, normal)
+    hy, hz = GR.hand_dir((0, 1, 0), side), GR.hand_dir((0, 0, 1), side)
+    fd0 = (fingers_dir - normal * fingers_dir.dot(normal)).normalized()
+    fingers_dir, turned, rows = search_roll(ctx, side, normal.normalized(), fd0,
+                                            lambda fd: F.place(ctx, side, rp, hy, hz, pt, fd, normal)[0],
+                                            span=span, pref=pref)
+    H, S = F.place(ctx, side, rp, hy, hz, pt, fingers_dir, normal)
     fit = GR.Fitter(ctx.arm, ctx.skin, ctx.surf, side)
     palm = ctx.skin.verts_of([f"Hand{side}"])
     off = 0.0
@@ -346,7 +464,8 @@ def palm_press(ctx, side, pt, normal, fingers_dir, names=FINGERS4):
             break
         off += 0.5
     rep["palm_backoff_mm"] = off
-    rep["fingers"] = F.close_fingers(ctx, side, fit, names, start_frac=0.2,
+    rep["roll_search_deg"] = turned
+    rep["fingers"] = F.close_fingers(ctx, side, fit, names, start_frac=0.2, maxes=maxes,
                                      thumb=dict(start=(10, 10, 10), spread=20.0, maxes=(45, 50, 60)))
     return rep
 
@@ -364,7 +483,20 @@ def cutter(arm, skin, tool, its, mode, rest_override=None, work_stand=0.40):
         cam = HT.Cam.stand_look((stand[0], stand[2]), well_floor + HT.CROUCH_EYE, p)
         cam.feet_y = well_floor + HT.CROUCH_EYE - HT.EYE
         ctx = start(arm, skin, cam, [tool])
-        HT.cutter_rig(tool, p, n, rad, 0.5)
+        # the sweep frame: the head a quarter turn round, on the right of the cup (the right hand's side); at half a
+        # turn it is under the cup and the right arm crossed under the left (round 0 working views)
+        prog = None
+        for pr in (0.25, 0.75):
+            tool.reset()
+            HT.cutter_rig(tool, p, n, rad, pr)
+            k = to_arm(ctx, tool.objs["Cutter_Head"].matrix_world.translation)
+            if k.x > 0:
+                prog = pr
+                break
+        tool.reset()
+        HT.cutter_rig(tool, p, n, rad, prog if prog is not None else 0.25)
+        ctx.report["sweep_progress"] = prog
+        ctx.report["stand"] = f"crouched in the light well, {work_stand} m off the pane, looking at the cup"
     tool.objs["Cutter_Disc"].hide_render = True
     surface(ctx, [o for o in tool.meshes() if not o.name.startswith("Cutter_Disc")])
     ctx.report["camera"] = cam_report(cam, HT.VIEW_FOV if mode == "rest" else HT.WORLD_FOV)
@@ -411,11 +543,17 @@ def cutter(arm, skin, tool, its, mode, rest_override=None, work_stand=0.40):
                                                dir_to_arm(ctx, (cup - knob - ydir * (cup - knob).dot(ydir)).normalized()))
         ctx.report["hands"]["_R"]["holds"] = "mushroom knob (Grip_R, moves with the head), palm on top, sweeping the head round"
         F.socket(ctx, "_R", to_arm(ctx, knob), dir_to_arm(ctx, -ydir), ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
+        # left: the palm flat on the glass beside the cup, on the side away from the head, the fingers over the cup's
+        # skirt pressing it down (the boss carries the arm's pivot, so a hand on top of it would stop the sweep)
+        head_dir = (tool.objs["Cutter_Head"].matrix_world.translation - cup)
+        head_dir = (head_dir - ydir * head_dir.dot(ydir)).normalized()
+        palm_pt = cup - head_dir * 0.075 + ydir * 0.004
+        # finger flexion capped: the glass is not part of the fitted surface, so a free finger must not curl into it
+        ctx.report["hands"]["_L"] = palm_press(ctx, "_L", to_arm(ctx, palm_pt), dir_to_arm(ctx, ydir),
+                                               dir_to_arm(ctx, head_dir), maxes=(22.0, 30.0, 18.0),
+                                               span=60)
+        ctx.report["hands"]["_L"]["holds"] = "suction cup: palm on the glass beside it, fingers over its skirt, holding the pivot down"
         boss = root @ HT.u2b_vec(tool.marker_u("Grip_L"))
-        r = radius_at(ctx.surf, to_arm(ctx, boss))
-        ctx.report["hands"]["_L"] = fist_on(ctx, "_L", to_arm(ctx, boss), dir_to_arm(ctx, ydir),
-                                            dir_to_arm(ctx, Vector((-1, 0, 0.6))), r)
-        ctx.report["hands"]["_L"]["holds"] = f"cup boss (Grip_L, radius {r:.1f} mm), fist round it, holding the pivot on the glass"
         F.socket(ctx, "_L", to_arm(ctx, boss), dir_to_arm(ctx, -ydir), ctx.pose()["Hand_L"].to_3x3() @ Vector((0, 0, 1)))
         ctx.report["camera"]["stand_m_from_pane"] = work_stand
     return ctx

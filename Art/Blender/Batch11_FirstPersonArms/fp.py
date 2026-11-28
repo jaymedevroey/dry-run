@@ -158,8 +158,34 @@ def close_fingers(ctx, side, fit, names, start_frac=0.0, shape="relaxed", maxes=
         ang, d, st_ = fit.curl(ctx.rots, ctx.locs, "Thumb", start=thumb.get("start", (0, 0, 0)), thumb=True,
                                maxes=thumb.get("maxes"), spread=AR.mirror_spread(side, thumb.get("spread", 0.0)),
                                rates=thumb.get("rates", (0.6, 1.0, 1.0)))
+        if st_ != "ok":
+            ang, d, st_ = clear_thumb(ctx, side, fit)
         res["Thumb"] = dict(angles=[round(a, 1) for a in ang], touch_mm=[round(x, 2) for x in d], state=st_)
     return res
+
+
+def clear_thumb(ctx, side, fit):
+    """A thumb that is inside the tool even when open: the CMC turned over a grid (flexion -30..50, spread -50..40)
+    and the first pose out of the tool nearest the hand's line kept (the thumb then lies along the tool's side)."""
+    segs = [ctx.skin.verts_of([f"Thumb_0{k + 1}{side}"]) for k in range(3)]
+    best = None
+    for fl in range(-30, 51, 10):
+        for sp in range(-50, 41, 10):
+            for ip in (0.0, 20.0):
+                ctx.rots["Thumb_01" + side] = AR.finger_rot(fl, AR.mirror_spread(side, sp))
+                ctx.rots["Thumb_02" + side] = AR.finger_rot(ip)
+                ctx.rots["Thumb_03" + side] = AR.finger_rot(ip)
+                d = [float(fit.depth(ctx.rots, ctx.locs, s).min()) for s in segs]
+                worst = min(d)
+                key = (0 if worst >= -GR.TOUCH_MM else 1, -worst if worst < -GR.TOUCH_MM else min(d) + 0.02 * abs(sp))
+                if best is None or key < best[0]:
+                    best = (key, (fl, sp, ip), d)
+    fl, sp, ip = best[1]
+    ctx.rots["Thumb_01" + side] = AR.finger_rot(fl, AR.mirror_spread(side, sp))
+    ctx.rots["Thumb_02" + side] = AR.finger_rot(ip)
+    ctx.rots["Thumb_03" + side] = AR.finger_rot(ip)
+    st = "cleared" if best[0][0] == 0 else "inside (least depth kept)"
+    return [fl, ip, ip], best[2], st
 
 
 def socket(ctx, side, pt, along, back):

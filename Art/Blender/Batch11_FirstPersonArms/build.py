@@ -279,8 +279,18 @@ def stage_grips(out):
         t0 = time.time()
         ctx = solve_action(name, tool, mode, arm, skin, tools)
         AR.apply_pose(arm, ctx.rots, ctx.locs)
+        if tool:
+            import review as RVW
+            holding = [s for s in AR.SIDES if "nothing" not in ctx.report["hands"].get(s, {}).get("holds", "nothing")]
+            ctx.report["fit"] = RVW.fit_numbers(ctx, arm, mesh, [tools[tool]], holding)
         report[name] = ctx.report
         log(name, f"solved in {time.time() - t0:.1f} s", json.dumps(ctx.report, default=str)[:1500])
+        if tool:
+            f_ = ctx.report["fit"]
+            log(f"  FIT {name}: worst penetration {f_['worst_penetration_mm']} mm, inside >0.5 mm "
+                f"{f_['vertices_inside_over_0p5mm']}; " + "; ".join(
+                    f"{s} contacts {f_[s]['segments_within_3mm']}" for s in holding) + "; stand: " +
+                str(ctx.report.get("stand", "level")))
         import heldtools as HT
         fov = HT.VIEW_FOV if mode == "rest" else HT.WORLD_FOV
         camera(scene, "Cam", ctx.cam.blender() @ CAM_LOCAL, fov, 0.02)
