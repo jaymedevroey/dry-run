@@ -813,7 +813,14 @@ namespace DryRun.EditorTools
                 phase.ApplyLights(day);
                 SetEnabled(bakedNight, !day);
                 SetEnabled(bakedDay, day);
-                SetScenario(set, scenario);
+                // The first scenario of a fresh set cannot be switched to before it has data. Every later switch must
+                // hold. Seen three times on 28-11-2026 with other work loading the machine: the set is no longer the
+                // reference volume's after the Night bake, the Day bake then runs, nothing reports a problem, and the
+                // probe data does not load at run time (12 red tests). Re-attaching the set here does not repair it
+                // (tried in cycle m16-bake-guard), so the build fails and is run again. The cause is in how the two
+                // bakes are chained: see tasks/HANDOFF.md.
+                if (!SetScenario(set, scenario) && day)
+                    problems.Add($"Lighting bake: the reference volume lost the baking set before the {scenario} bake; the probe data of this build does not load at run time. Rebuild the level");
                 if (!Lightmapping.Bake()) problems.Add($"Lighting bake: the {scenario} probe bake did not complete");
                 if (!set.HasBakedData(scenario)) problems.Add($"Lighting bake: the {scenario} scenario has no probe data after its bake");
 
@@ -835,7 +842,8 @@ namespace DryRun.EditorTools
             phase.dayReflections = dayTextures;
             phase.nightReflections = nightTextures;
             phase.ApplyLights(false);
-            SetScenario(set, PhaseLighting.NightScenario);
+            if (!SetScenario(set, PhaseLighting.NightScenario))
+                problems.Add("Lighting bake: the probes could not be switched back to Night after the bake; the probe data would not load at run time. Rebuild the level");
             phase.ApplyProbes(false);
             SetEnabled(bakedNight, false);
             SetEnabled(bakedDay, false);
@@ -867,15 +875,17 @@ namespace DryRun.EditorTools
 
         // The switch the Lighting window uses: the baking set and the loaded probe data both follow. (A scenario that has
         // never been baked logs one error on the first build.)
-        static void SetScenario(ProbeVolumeBakingSet set, string scenario)
+        static bool SetScenario(ProbeVolumeBakingSet set, string scenario)
         {
             // The baking set's own field decides where a bake writes; the reference volume's decides what is loaded.
             MethodInfo own = typeof(ProbeVolumeBakingSet).GetMethod("SetActiveScenario", BindingFlags.Instance | BindingFlags.NonPublic,
                 null, new[] { typeof(string), typeof(bool) }, null);
             own?.Invoke(set, new object[] { scenario, false });
             if (ProbeReferenceVolume.instance.currentBakingSet == set) ProbeReferenceVolume.instance.lightingScenario = scenario;
-            if (ProbeReferenceVolume.instance.lightingScenario != scenario)
+            bool switched = ProbeReferenceVolume.instance.lightingScenario == scenario;
+            if (!switched)
                 Debug.LogWarning($"[DryRun] Lighting bake: the probes are on {ProbeReferenceVolume.instance.lightingScenario}, not {scenario}");
+            return switched;
         }
         // ---- Albedo measurement (before re-keying any light, lesson 7) ----
 
