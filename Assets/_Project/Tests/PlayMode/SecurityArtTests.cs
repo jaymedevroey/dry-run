@@ -294,7 +294,7 @@ namespace DryRun.Tests
             var faults = new List<string>();
             foreach (Transform t in Level().GetComponentsInChildren<Transform>(true))
             {
-                if (!Mounts.TryGetValue(t.name, out var mount) || t.Find(t.name) == null) continue;
+                if (!Mounts.TryGetValue(t.name, out var mount) || t.Find(t.name) == null || t.parent.name == t.name) continue;
                 checkedModels++;
                 Vector3 face = t.TransformPoint(mount.point), normal = t.TransformDirection(mount.normal);
                 bool behind = Solid(face + normal * Gap, t, true);
@@ -303,7 +303,7 @@ namespace DryRun.Tests
                 if (inFront) faults.Add($"{t.name} at {t.position:F4} sinks: solid {Gap * 1000f:0} mm in front of its face at {face:F4}");
             }
 
-            Assert.AreEqual(29, checkedModels, "Control: 1 fuse box, 1 panel, 3 cameras, 2 glass-breaks, 1 bell box, 2 contacts, 3 exit signs, 7 downlights, 7 battens, 2 profiles, 1 strip");
+            Assert.AreEqual(30, checkedModels, "Control: 1 fuse box, 1 panel, 3 cameras, 2 glass-breaks, 1 bell box, 2 contacts, 3 exit signs, 7 downlights, 7 battens, 2 profiles, 1 strip");
             Assert.IsEmpty(faults, string.Join("\n", faults));
         }
 
@@ -334,7 +334,7 @@ namespace DryRun.Tests
                 Assert.AreEqual(0f, ArtMaterial(other).GetFloat("_WearPolishDarken"), other);
             }
 
-            foreach (string batch08 in new[] { "Gear_Stainless_Brushed", "Gear_Plastic_Dark", "Gear_Plastic_White", "Tool_Steel_Dark", "Paint_Tool_Black",
+            foreach (string batch08 in new[] { "Gear_Stainless_Brushed", "Gear_Plastic_Dark", "Gear_Plastic_White", "Tool_Steel_Dark", "Paint_Tool_Black_Worn",
                          "Rubber_Grip", "Fabric_Nylon", "Fabric_Ballistic", "Nylon_Webbing", "Card_PVC" })
             {
                 Material m = ArtMaterial(batch08);
