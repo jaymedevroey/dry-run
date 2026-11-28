@@ -70,7 +70,16 @@ def pose(rig, state):
 
 def place(rig, mw):
     rig.root.matrix_world = mw
+    host = getattr(rig, "host_rig", None)
+    if host is not None:
+        host.root.matrix_world = mw
     bpy.context.view_layer.update()
+
+
+def meshes(rig):
+    """The rig's visible meshes, and its host's while a render-only kit is shown on the furniture it dresses."""
+    host = getattr(rig, "host_rig", None)
+    return RG.meshes(rig) + (RG.meshes(host) if host is not None else [])
 
 
 def rest_state(rig):
@@ -79,9 +88,9 @@ def rest_state(rig):
 
 def studio_place(rig):
     place(rig, Matrix.Identity(4))
-    mn, mx = RG.bounds(RG.meshes(rig))
+    mn, mx = RG.bounds(meshes(rig))
     place(rig, Matrix.Translation((-(mn.x + mx.x) / 2, -(mn.y + mx.y) / 2, -mn.z)))
-    return RG.bounds(RG.meshes(rig))
+    return RG.bounds(meshes(rig))
 
 
 def hide_all(rigs):
@@ -134,7 +143,7 @@ def scale_bar(coll, materials, length, step, at, label):
     X.finish(m, coll, materials)
     txt = RV._label(coll, m.name + "_txt", label, (at[0] + length / 2, at[1], at[2] + h * 1.6 + h * 2.2), h * 2.2,
                     materials["SET_Label"])
-    txt.rotation_euler = (math.radians(90), 0, 0)
+    txt.rotation_euler = (math.radians(90), 0, math.radians(180))
     txt.data.align_y = "BOTTOM"
     return [m.obj, txt]
 
@@ -153,7 +162,7 @@ def _cam_studio(scene, cove, lights, centre, d, radius, fov=R.STUDIO_FOV, el=22.
 
 
 def three_quarter(scene, rig, out, log, cove, lights, tag, front=None, az=35.0, el=22.0, override=None):
-    mn, mx = RG.bounds(RG.meshes(rig))
+    mn, mx = RG.bounds(meshes(rig))
     centre = (mn + mx) / 2
     radius = max((mx - mn).length / 2, 0.03) * 0.92
     d = RV._yaw(Vector(front or rig.front), az)
@@ -163,11 +172,11 @@ def three_quarter(scene, rig, out, log, cove, lights, tag, front=None, az=35.0, 
     vl.material_override = override
     st = R.render(scene, path, log)
     vl.material_override = None
-    return {"file": os.path.basename(path), "framing": R.framing(scene, cam, RG.meshes(rig)), "stats": st}
+    return {"file": os.path.basename(path), "framing": R.framing(scene, cam, meshes(rig)), "stats": st}
 
 
 def elevation(scene, rig, out, log, cove, lights, materials, coll):
-    mn, mx = RG.bounds(RG.meshes(rig))
+    mn, mx = RG.bounds(meshes(rig))
     w, h = mx.x - mn.x, mx.z - mn.z
     big = max(w, h)
     if big > 0.6:
@@ -199,7 +208,7 @@ def elevation(scene, rig, out, log, cove, lights, materials, coll):
 def player_view(scene, rig, out, log, cove, lights, tag="", front=None):
     """ART_PIPELINE 4: 2.5 m in front of the face, eye 1.65 m, Unity's 75 degree vertical field of view; standing
     pieces are set on the floor as placed (the notice board at its 1.2 m mounting height)."""
-    mn, mx = RG.bounds(RG.meshes(rig))
+    mn, mx = RG.bounds(meshes(rig))
     centre = (mn + mx) / 2
     f = Vector(front or rig.front).normalized()
     reach = max(abs((mx - centre).dot(f)), abs((mn - centre).dot(f)))
@@ -211,7 +220,7 @@ def player_view(scene, rig, out, log, cove, lights, tag="", front=None):
     RV._place_studio(cove, lights, centre, f, (mx - mn).length / 2)
     path = os.path.join(out, f"{rig.name}{tag}_close.png")
     st = R.render(scene, path, log)
-    return {"file": os.path.basename(path), "framing": R.framing(scene, cam, RG.meshes(rig)), "stats": st}
+    return {"file": os.path.basename(path), "framing": R.framing(scene, cam, meshes(rig)), "stats": st}
 
 
 def detail(scene, rig, out, log, cove, lights, spec):
@@ -233,6 +242,12 @@ def detail(scene, rig, out, log, cove, lights, spec):
 def studio_views(scene, rigs, rig, out, log, cove, lights, materials, coll, clay, wire):
     v = {}
     hide_all(rigs)
+    host = next((r for r in rigs if r.tag == getattr(rig, "host", None)), None)
+    if host is not None:
+        pose(host, rest_state(host))
+        for p in host.parts:
+            p.obj.hide_render = p.hidden
+        rig.host_rig = host
     rs = rest_state(rig)
     pose(rig, rs)
     studio_place(rig)
@@ -246,7 +261,7 @@ def studio_views(scene, rigs, rig, out, log, cove, lights, materials, coll, clay
     studio_place(rig)
     v["clay"] = three_quarter(scene, rig, out, log, cove, lights, "_clay", override=clay)
     v["wire"] = three_quarter(scene, rig, out, log, cove, lights, "_wire", override=wire)
-    mn, mx = RG.bounds(RG.meshes(rig))
+    mn, mx = RG.bounds(meshes(rig))
     if max(mx - mn) > 0.25:
         if rig.tag == "NoticeBoard":
             place(rig, rig.root.matrix_world @ Matrix.Translation((0, 0, 1.2)))
@@ -260,6 +275,11 @@ def studio_views(scene, rigs, rig, out, log, cove, lights, materials, coll, clay
     pose(rig, rs)
     place(rig, Matrix.Identity(4))
     hide_all([rig])
+    if host is not None:
+        rig.host_rig = None
+        place(host, Matrix.Identity(4))
+        hide_all([host])
+        v["host_shown"] = host.name + " (the furniture this render-only model dresses, shown under it in the studio views)"
     return v
 
 
@@ -599,7 +619,7 @@ def set_shell(coll, materials):
 
 SET_VIEWS = [
     # name, camera, target, fov, band, worklight, note
-    ("office", (3.15, 1.65, 11.75), (0.8, 0.65, 10.75), 75.0, "staff", None,
+    ("office", (3.2, 1.65, 11.35), (0.8, 0.6, 10.7), 75.0, "staff", None,
      "from the office door, eye 1.65 m, 75 degrees: the desk side-on, its knee-hole and drawers towards the room"),
     ("office_desk", (1.85, 1.65, 10.55), (0.75, 0.78, 10.85), 75.0, "staff", None,
      "the manager's place at the desk: monitor, keyboard, the cash box and the safe code note's place"),
@@ -630,6 +650,15 @@ def render_sets(scene, rigs, materials, out, log, only=None):
     coll = bpy.data.collections.new("Set")
     scene.collection.children.link(coll)
     set_shell(coll, materials)
+    # the level's own intel sheets on the board, where the level ticket puts them (on the cork): review dressing
+    sh = geo.Model("SET_IntelSheets", kind="architecture")
+    for x0, x1, rows in ((1.95, 2.16, 9), (2.25, 2.46, 6)):
+        sh.box(B(x0, 1.33, 13.8727), B(x1, 1.63, 13.873), "Paper_Label")
+        for i in range(rows):
+            yv = 1.585 - i * 0.026
+            sh.box(B(x0 + 0.015, yv, 13.8724), B(x1 - 0.015 - 0.03 * (i % 3), yv + 0.0016, 13.8727), "Plastic_Dark")
+        sh.box(B(x0 + 0.015, 1.60, 13.8724), B(x0 + 0.12, 1.612, 13.8727), "Plastic_Dark")
+    X.finish(sh, coll, materials)
     day, night = L1.build_keys(scene, materials, [dict(name="West", x0=0.1, x1=3.25), dict(name="East", x0=6.75, x1=9.9)])
     L1.build_keys_boh(scene, day, night)
     work = bpy.data.collections.new("Key_Worklight")
@@ -744,8 +773,9 @@ INTEGRATION = [
 
 LEVEL_TICKETS = [
     "Rota and Closing Checklist (JewellerBuilder.BuildRota, SecurityPass): the sheets stand at Unity z 13.855 to 13.865, "
-    "5 to 15 mm in front of the board's front face (13.87) and 17 to 27 mm in front of the cork (13.882 in the model): "
-    "they float (lesson 6). Move both onto the cork: z 13.8815 to 13.882 (the model pins their top corners there).",
+    "5 to 15 mm in front of the board's frame (13.87) and 8 to 18 mm in front of the cork face (13.873 in the model): "
+    "they float (lesson 6). Move both onto the cork: z 13.8727 to 13.873, x and y unchanged (the model pins their top "
+    "corners there; the set shots show them there).",
     "Workbench height: stock jeweller's benches are 960 to 1010 mm high (Durston TB1920, Superior); the box is 900. The "
     "model's work surface is at 850 with the surround to 900. Raise the box to 0.95 to 1.0 m if the bench should match a "
     "stock bench (the jeweller's routine and the snapshot views do not depend on it).",

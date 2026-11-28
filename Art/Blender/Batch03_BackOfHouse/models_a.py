@@ -84,7 +84,7 @@ def desk():
     r.checks["outside"] = [W, D, H]
     r.checks["pedestal_w"] = 0.6
     r.states = {"closed": {}, "drawers_open": {"Drawer_File": 0.35, "Drawer_Box": 0.30, "Drawer_Pencil": 0.25}}
-    r.sides = [("chair", (0, 1, 0)), ("wall", (0, -1, 0))]
+    r.sides = [("wall", (0, -1, 0))]
     r.details = [("drawers", "drawers_open", (-0.5, 0.45, 0.45), (0.55, 1.0, 0.55), 1.1),
                  ("top_edge", "closed", (0.25, 0.38, 0.75), (0.25, 1.0, 0.55), 0.55),
                  ("lock", "closed", (-0.28, 0.4, 0.675), (0.1, 1.0, 0.25), 0.3)]
@@ -157,6 +157,7 @@ def desk_kit():
         led.box((0.1755, -0.1835, z + 0.004), (0.1835, -0.1795, z + 0.0075), ERED, core=False)
     r.wear = wear_rules([dict(box=((0.06, 0.18, 0.76), (0.5, 0.31, 0.8)), soft=0.02, g=0.6, r=0.2, parts={"Kit"}),
                          dict(box=((-0.3, 0.25, 0.75), (-0.2, 0.35, 0.85)), soft=0.02, r=0.4, parts={"Kit"})])
+    r.host = "Desk"
     r.footprint = None
     r.place = [("Desk kit", (0.8, 0.0, 10.8), 90.0, None)]
     r.keep_clear = [("Cash box (Loot)", (0.65, 0.75, 10.65), (0.95, 0.9, 10.95)),
@@ -237,14 +238,14 @@ def kitchen():
     r.dressing = {"Dressing"}
     rules = [
         dict(box=((-0.5, 0.24, 0.86), (0.5, 0.31, 0.91)), soft=0.04, r=0.45, edge=0.6, parts={"Worktop"}),
-        dict(box=((-0.5, 0.18, -0.01), (0.5, 0.22, 0.15)), soft=0.04, r=0.7, edge=0.2, parts={"Carcass"}),
+        dict(box=((-0.5, 0.18, -0.01), (0.5, 0.22, 0.10)), soft=0.05, r=0.45, edge=0.2, parts={"Carcass"}),
         dict(box=((-0.5, 0.24, 0.15), (0.5, 0.3, 0.26)), soft=0.06, r=0.4, edge=0.5),
     ]
     for name in ("Drawer_Left", "Drawer_Right"):
         cx = 0.25 if name == "Drawer_Left" else -0.25
-        rules.append(dict(box=((cx - 0.09, 0.27, 0.77), (cx + 0.09, 0.33, 0.83)), soft=0.05, r=0.35, g=0.7, parts={name}))
+        rules.append(dict(box=((cx - 0.09, 0.27, 0.77), (cx + 0.09, 0.33, 0.83)), soft=0.05, r=0.35, g=0.7, edge=0.8, parts={name}))
     for name, fx in (("Door_Left", 0.0465), ("Door_Right", -0.0465)):
-        rules.append(dict(box=((fx - 0.05, 0.27, 0.5), (fx + 0.05, 0.33, 0.72)), soft=0.06, r=0.45, g=0.6, parts={name}))
+        rules.append(dict(box=((fx - 0.05, 0.27, 0.5), (fx + 0.05, 0.33, 0.72)), soft=0.06, r=0.45, g=0.6, edge=0.7, parts={name}))
     r.wear = wear_rules(rules)
     r.footprint = ((-W / 2, -D / 2, 0.0), (W / 2, D / 2, H))
     r.place = [("Kitchen Counter", (2.0, 0.0, 12.4), 0.0, "Ground/Props/Kitchen Counter")]
@@ -287,7 +288,7 @@ def kettle():
         bx(jug, (-0.012, 0.010, 0.243), (0.012, 0.046, 0.252), PD, bev=0.003, core=False)
         # handle on +y (to the room), spout on -y
         S.sweep(jug, [(0.0, 0.062, 0.215), (0.0, 0.105, 0.205), (0.0, 0.118, 0.15), (0.0, 0.108, 0.075),
-                      (0.0, 0.074, 0.045)], S.rounded_rect(0.026, 0.020, 0.008, 2), PW, core=False)
+                      (0.0, 0.074, 0.045)], S.rounded_rect(0.020, 0.026, 0.008, 2), PW, up=(1, 0, 0), core=False)
         S.plate(jug, [(-0.03, 0.0), (0.03, 0.0), (0.012, 0.042), (-0.012, 0.042)], 0.205, 0.214, PW, chamfer=0.002,
                 at=at(0.0, -0.066, 0.0, 180.0))
         bx(jug, (-0.010, 0.056, 0.03), (0.010, 0.08, 0.05), PD, bev=0.003, core=False)

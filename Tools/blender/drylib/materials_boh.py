@@ -130,11 +130,11 @@ def add_grime(m):
     n1.inputs["Scale"].default_value = 60.0
     n1.inputs["Detail"].default_value = 4.0
     nt.links.new(tc.outputs["Object"], n1.inputs["Vector"])
-    patch = _map(nt, _math(nt, "ADD", n1.outputs["Fac"], _math(nt, "MULTIPLY", R, 0.6)), 0.75, 1.05)
+    patch = _map(nt, n1.outputs["Fac"], 0.3, 0.7, 0.55, 1.0)
     amount = _math(nt, "MULTIPLY", R, patch, clamp=True)
     base = bsdf.inputs["Base Color"]
     src = base.links[0].from_socket if base.is_linked else tuple(base.default_value)
-    dark = _mix_rgb(nt, src, hex_lin("#5B5043"), _math(nt, "MULTIPLY", amount, 0.45))
+    dark = _mix_rgb(nt, src, hex_lin("#5B5043"), _math(nt, "MULTIPLY", amount, 0.6))
     fine = nt.nodes.new("ShaderNodeTexNoise")
     fine.inputs["Scale"].default_value = 2600.0
     nt.links.new(tc.outputs["Object"], fine.inputs["Vector"])

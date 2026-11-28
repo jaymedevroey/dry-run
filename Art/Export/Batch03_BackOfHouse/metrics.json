@@ -1,0 +1,5901 @@
+{
+  "batch": "Batch03_BackOfHouse",
+  "round": 1,
+  "units": "metres, Unity axes (x east, y up, z north)",
+  "models": {
+    "SM_Furn_Desk_Pedestal_A": {
+      "role": "The manager's single pedestal desk (Office Desk, GDD 13.7 hiding spot): 1600 x 800 x 750 beech-effect melamine, 30 mm top, fixed three-drawer pedestal (pencil, box, file) at the north end with a cylinder lock, full-height end panel at the south, modesty panel on the wall side; the knee-hole opens east to the manager's chair",
+      "kind": "prop",
+      "triangles": 1558,
+      "triangles_note": "all parts",
+      "triangles_visible_per_state": {
+        "closed": 1558,
+        "drawers_open": 1558
+      },
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        1.6,
+        0.7515,
+        0.835
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.8,
+          0.0,
+          -0.4
+        ],
+        "max": [
+          0.8,
+          0.7515,
+          0.435
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "uv": "box projection in metres, 1 UV per metre on a 1024 texture (1024 px/m)",
+      "material_slots": [
+        "Wood_Beech",
+        "Plastic_Dark",
+        "Aluminium_Sheet",
+        "Stainless_Brushed"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "desk top 1600 x 800, height 740 +- 20 (EN 527-1 fixed-height work desk; stated from the standard, not fetched); the builder's 750 is inside the band",
+          "ref_m": [
+            1.6,
+            0.8,
+            0.75
+          ],
+          "source": "EN 527-1 office work desks (not fetched); builder box",
+          "measured": [
+            1.6,
+            0.8,
+            0.75
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "what": "pedestal width",
+          "ref_m": 0.6,
+          "source": "builder box (Pedestal 0.6 m); stock pedestals are 400 to 430 mm: level ticket",
+          "measured": 0.6,
+          "deviation_pct": [
+            0.0
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "name": "Desk_Top",
+          "parent": "SM_Furn_Desk_Pedestal_A",
+          "role": "30 mm beech-effect melamine top, 2 mm PVC edge radius, cable grommet",
+          "triangles": 324,
+          "slots": [
+            "Wood_Beech",
+            "Plastic_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Desk_Carcass",
+          "parent": "SM_Furn_Desk_Pedestal_A",
+          "role": "pedestal carcass (sides, back, bottom, recessed kick), end panel, modesty panel",
+          "triangles": 362,
+          "slots": [
+            "Wood_Beech",
+            "Plastic_Dark"
+          ],
+          "open_edges": 38,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 38,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Desk_Drawer_File",
+          "parent": "SM_Furn_Desk_Pedestal_A",
+          "role": "pedestal drawer on ball-bearing runners, 330 mm front",
+          "triangles": 272,
+          "slots": [
+            "Wood_Beech",
+            "Aluminium_Sheet"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            -0.5,
+            0.065,
+            0.4
+          ],
+          "motion": {
+            "kind": "translate",
+            "range_m": [
+              0.0,
+              0.5
+            ],
+            "note": "runner: slides out along the model's +y",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity_local": [
+              -0.5,
+              0.065,
+              0.4
+            ]
+          }
+        },
+        {
+          "name": "Desk_Drawer_Box",
+          "parent": "SM_Furn_Desk_Pedestal_A",
+          "role": "pedestal drawer on ball-bearing runners, 158 mm front",
+          "triangles": 272,
+          "slots": [
+            "Wood_Beech",
+            "Aluminium_Sheet"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            -0.5,
+            0.398,
+            0.4
+          ],
+          "motion": {
+            "kind": "translate",
+            "range_m": [
+              0.0,
+              0.45
+            ],
+            "note": "runner: slides out along the model's +y",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity_local": [
+              -0.5,
+              0.398,
+              0.4
+            ]
+          }
+        },
+        {
+          "name": "Desk_Drawer_Pencil",
+          "parent": "SM_Furn_Desk_Pedestal_A",
+          "role": "pedestal drawer on ball-bearing runners, 158 mm front",
+          "triangles": 328,
+          "slots": [
+            "Wood_Beech",
+            "Aluminium_Sheet",
+            "Stainless_Brushed",
+            "Plastic_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            -0.5,
+            0.559,
+            0.4
+          ],
+          "motion": {
+            "kind": "translate",
+            "range_m": [
+              0.0,
+              0.4
+            ],
+            "note": "runner: slides out along the model's +y",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity_local": [
+              -0.5,
+              0.559,
+              0.4
+            ]
+          }
+        }
+      ],
+      "states": [
+        "closed",
+        "drawers_open"
+      ],
+      "rest_state": "closed",
+      "states_detail": {
+        "closed": {},
+        "drawers_open": {
+          "Drawer_File": 0.35,
+          "Drawer_Box": 0.3,
+          "Drawer_Pencil": 0.25
+        }
+      },
+      "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Desk_Pedestal_A.fbx",
+      "open_edges": 38,
+      "open_edges_elsewhere": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "pivot": "plan centre of the builder box on its base (render-only models: the pivot of the piece they dress)",
+      "placements": [
+        {
+          "instance": "Office Desk",
+          "unity_position": [
+            0.8,
+            0.0,
+            10.8
+          ],
+          "unity_yaw": 90.0,
+          "builder": "Ground/Props/Office Desk"
+        }
+      ],
+      "grid": {
+        "pivot_on_grid_0_1": [
+          true
+        ],
+        "extents_on_grid_0_1": [
+          true,
+          false,
+          false
+        ]
+      },
+      "notes": [],
+      "footprint": [
+        {
+          "builder": "Ground/Props/Office Desk (Top, Pedestal, Modesty Panel, End Panel)",
+          "builder_min": [
+            0.4,
+            0.0,
+            10.0
+          ],
+          "builder_max": [
+            1.2,
+            0.75,
+            11.6
+          ],
+          "parts": [
+            "Carcass",
+            "Drawer_Box",
+            "Drawer_File",
+            "Drawer_Pencil",
+            "Top"
+          ],
+          "core_min_unity": [
+            0.4,
+            0.0,
+            10.0
+          ],
+          "core_max_unity": [
+            1.2,
+            0.75,
+            11.6
+          ],
+          "core_deviation_min_mm": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "core_deviation_max_mm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_max_deviation_mm": 0.0,
+          "match_1_5mm": true,
+          "hardware_bounds_unity": {
+            "min": [
+              0.4,
+              0.0,
+              10.0
+            ],
+            "max": [
+              1.235,
+              0.7515,
+              11.6
+            ]
+          },
+          "beyond_footprint_mm": 35.0
+        }
+      ],
+      "clearance": [
+        {
+          "kind": "volume",
+          "box": "Office Desk Knee-hole (EscapePass hiding spot)",
+          "min": [
+            0.45,
+            0.0,
+            10.05
+          ],
+          "max": [
+            1.2,
+            0.72,
+            10.98
+          ],
+          "hits": {},
+          "clear": true
+        }
+      ],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Desk_Pedestal_A_LOD1.fbx",
+          "triangles": 778,
+          "ratio_of_lod0": 0.499,
+          "parts": {
+            "Top": 162,
+            "Carcass": 180,
+            "Drawer_File": 136,
+            "Drawer_Box": 136,
+            "Drawer_Pencil": 164
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Desk_Pedestal_A_LOD2.fbx",
+          "triangles": 388,
+          "ratio_of_lod0": 0.249,
+          "parts": {
+            "Top": 80,
+            "Carcass": 90,
+            "Drawer_File": 68,
+            "Drawer_Box": 68,
+            "Drawer_Pencil": 82
+          }
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 6,
+        "meshes": 5,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Prop_Desk_Kit_A": {
+      "role": "What is on the manager's desk (render only, no builder box): a 24 inch monitor on its foot with the standby LED where LightingPass puts 'Standby LED Monitor', keyboard, mouse, desk phone, two stacked A4 letter trays with paperwork, a pen pot and a mug; clear of the cash box, the safe code note and the knee-hole",
+      "kind": "prop",
+      "triangles": 2388,
+      "triangles_note": "all parts",
+      "triangles_visible_per_state": {
+        "standby": 2388
+      },
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        1.525,
+        0.472,
+        0.73
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.755,
+          0.75,
+          -0.39
+        ],
+        "max": [
+          0.77,
+          1.222,
+          0.34
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "uv": "box projection in metres, 1 UV per metre on a 1024 texture (1024 px/m)",
+      "material_slots": [
+        "Plastic_Dark",
+        "Plastic_Mid",
+        "Plastic_White",
+        "Paper_Label",
+        "Sign_Blue",
+        "Plastic_Red",
+        "Ceramic_Glazed",
+        "Emit_Red"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "24 inch 16:9 monitor, panel 531 x 299 active (24 in diagonal at 16:9)",
+          "ref_m": [
+            0.531,
+            0.299
+          ],
+          "source": "geometry of a 24 inch 16:9 panel (computed)",
+          "measured": null
+        }
+      ],
+      "parts": [
+        {
+          "name": "DeskKit_Kit",
+          "parent": "SM_Prop_Desk_Kit_A",
+          "role": "monitor, keyboard, mouse, phone, trays, pen pot, mug",
+          "triangles": 2376,
+          "slots": [
+            "Plastic_Dark",
+            "Plastic_Mid",
+            "Plastic_White",
+            "Paper_Label",
+            "Sign_Blue",
+            "Plastic_Red",
+            "Ceramic_Glazed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "DeskKit_Monitor_LED",
+          "parent": "SM_Prop_Desk_Kit_A",
+          "role": "the monitor's standby LED (Emit_Red): LightingPass 'Standby LED Monitor' (Unity 0.6..0.64, 0.75..0.77, 10.62..10.66)",
+          "triangles": 12,
+          "slots": [
+            "Emit_Red"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emitter": {
+            "slot": "Emit_Red",
+            "state": "standby",
+            "practical": "Standby LED Monitor (Practical.Kind.Standby)"
+          }
+        }
+      ],
+      "states": [
+        "standby"
+      ],
+      "rest_state": "standby",
+      "states_detail": {
+        "standby": {}
+      },
+      "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_Desk_Kit_A.fbx",
+      "open_edges": 0,
+      "open_edges_elsewhere": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "pivot": "plan centre of the builder box on its base (render-only models: the pivot of the piece they dress)",
+      "placements": [
+        {
+          "instance": "Desk kit",
+          "unity_position": [
+            0.8,
+            0.0,
+            10.8
+          ],
+          "unity_yaw": 90.0,
+          "builder": null
+        }
+      ],
+      "grid": {
+        "pivot_on_grid_0_1": [
+          true
+        ],
+        "extents_on_grid_0_1": [
+          false,
+          false,
+          false
+        ]
+      },
+      "notes": [],
+      "clearance": [
+        {
+          "kind": "keep_clear",
+          "box": "Cash box (Loot)",
+          "min": [
+            0.65,
+            0.75,
+            10.65
+          ],
+          "max": [
+            0.95,
+            0.9,
+            10.95
+          ],
+          "hits": {},
+          "clear": true
+        },
+        {
+          "kind": "keep_clear",
+          "box": "Safe Code Note (pickup)",
+          "min": [
+            0.5,
+            0.75,
+            11.2
+          ],
+          "max": [
+            0.7,
+            0.78,
+            11.4
+          ],
+          "hits": {},
+          "clear": true
+        },
+        {
+          "kind": "volume",
+          "box": "Office Desk Knee-hole",
+          "min": [
+            0.45,
+            0.0,
+            10.05
+          ],
+          "max": [
+            1.2,
+            0.72,
+            10.98
+          ],
+          "hits": {},
+          "clear": true
+        }
+      ],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_Desk_Kit_A_LOD1.fbx",
+          "triangles": 1200,
+          "ratio_of_lod0": 0.503,
+          "parts": {
+            "Kit": 1188,
+            "Monitor_LED": 12
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_Desk_Kit_A_LOD2.fbx",
+          "triangles": 606,
+          "ratio_of_lod0": 0.254,
+          "parts": {
+            "Kit": 594,
+            "Monitor_LED": 12
+          }
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 3,
+        "meshes": 2,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Furn_Kitchen_BaseUnit_A": {
+      "role": "The staff room's tea point (Kitchen Counter): a 1000 mm kitchen base unit, white melamine carcass, two drawers over two doors, bar handles, recessed plinth, 38 mm grey laminate worktop. No sink: the counter carries the level 1 key card with its lanyard and the kettle, which leave no room for a bowl, and the staff room has no drain in the level (level ticket)",
+      "kind": "prop",
+      "triangles": 1918,
+      "triangles_note": "all parts",
+      "triangles_visible_per_state": {
+        "closed": 1918,
+        "open": 1918
+      },
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        1.0,
+        1.06,
+        0.61
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.5,
+          0.0,
+          -0.3
+        ],
+        "max": [
+          0.5,
+          1.06,
+          0.31
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "uv": "box projection in metres, 1 UV per metre on a 1024 texture (1024 px/m)",
+      "material_slots": [
+        "Laminate_Worktop",
+        "Melamine_White",
+        "Plastic_Dark",
+        "Stainless_Brushed",
+        "Ceramic_Glazed"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "base unit 1000 wide, 600 deep worktop, 900 to the worktop (EN 1116 co-ordinating sizes: depth 600, worktop 850 to 950; stated, not fetched)",
+          "ref_m": [
+            1.0,
+            0.6,
+            0.9
+          ],
+          "source": "EN 1116 (not fetched); builder box",
+          "measured": [
+            1.0,
+            0.6,
+            0.9
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "what": "plinth 150 mm, carcass 720 mm",
+          "ref_m": 0.15,
+          "source": "common European kitchen system sizes (stated, not fetched)",
+          "measured": 0.15,
+          "deviation_pct": [
+            0.0
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "name": "Kitchen_Worktop",
+          "parent": "SM_Furn_Kitchen_BaseUnit_A",
+          "role": "38 mm laminate worktop, front edge radius 3 mm, flush with the unit's sides",
+          "triangles": 204,
+          "slots": [
+            "Laminate_Worktop"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Kitchen_Carcass",
+          "parent": "SM_Furn_Kitchen_BaseUnit_A",
+          "role": "18 mm melamine sides, back, bottom, top rails, recessed plinth, legs",
+          "triangles": 306,
+          "slots": [
+            "Melamine_White",
+            "Plastic_Dark"
+          ],
+          "open_edges": 56,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 56,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Kitchen_Drawer_Left",
+          "parent": "SM_Furn_Kitchen_BaseUnit_A",
+          "role": "cutlery and tea-towel drawer on metal runners",
+          "triangles": 224,
+          "slots": [
+            "Melamine_White",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.25,
+            0.712,
+            0.275
+          ],
+          "motion": {
+            "kind": "translate",
+            "range_m": [
+              0.0,
+              0.4
+            ],
+            "note": "runner: slides out along the model's +y",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity_local": [
+              0.25,
+              0.712,
+              0.275
+            ]
+          }
+        },
+        {
+          "name": "Kitchen_Drawer_Right",
+          "parent": "SM_Furn_Kitchen_BaseUnit_A",
+          "role": "cutlery and tea-towel drawer on metal runners",
+          "triangles": 224,
+          "slots": [
+            "Melamine_White",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            -0.25,
+            0.712,
+            0.275
+          ],
+          "motion": {
+            "kind": "translate",
+            "range_m": [
+              0.0,
+              0.4
+            ],
+            "note": "runner: slides out along the model's +y",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity_local": [
+              -0.25,
+              0.712,
+              0.275
+            ]
+          }
+        },
+        {
+          "name": "Kitchen_Door_Left",
+          "parent": "SM_Furn_Kitchen_BaseUnit_A",
+          "role": "cupboard door on concealed hinges (two cups on the hinge side)",
+          "triangles": 260,
+          "slots": [
+            "Melamine_White",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.4985,
+            0.153,
+            0.257
+          ],
+          "motion": {
+            "kind": "rotate",
+            "range_deg": [
+              -105.0,
+              0.0
+            ],
+            "note": "hinge axis on the leaf's +x edge; opening turns the free edge out to the model's +y",
+            "axis_unity": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "pivot_unity_local": [
+              0.4985,
+              0.153,
+              0.257
+            ]
+          }
+        },
+        {
+          "name": "Kitchen_Door_Right",
+          "parent": "SM_Furn_Kitchen_BaseUnit_A",
+          "role": "cupboard door on concealed hinges (two cups on the hinge side)",
+          "triangles": 260,
+          "slots": [
+            "Melamine_White",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            -0.4985,
+            0.153,
+            0.257
+          ],
+          "motion": {
+            "kind": "rotate",
+            "range_deg": [
+              0.0,
+              105.0
+            ],
+            "note": "hinge axis on the leaf's -x edge; opening turns the free edge out to the model's +y",
+            "axis_unity": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "pivot_unity_local": [
+              -0.4985,
+              0.153,
+              0.257
+            ]
+          }
+        },
+        {
+          "name": "Kitchen_Dressing",
+          "parent": "SM_Furn_Kitchen_BaseUnit_A",
+          "role": "two mugs, a tea caddy; render only, on the worktop (beyond the box top)",
+          "triangles": 440,
+          "slots": [
+            "Ceramic_Glazed",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": true,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "states": [
+        "closed",
+        "open"
+      ],
+      "rest_state": "closed",
+      "states_detail": {
+        "closed": {},
+        "open": {
+          "Drawer_Left": 0.3,
+          "Door_Right": 95.0
+        }
+      },
+      "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Kitchen_BaseUnit_A.fbx",
+      "open_edges": 56,
+      "open_edges_elsewhere": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "pivot": "plan centre of the builder box on its base (render-only models: the pivot of the piece they dress)",
+      "placements": [
+        {
+          "instance": "Kitchen Counter",
+          "unity_position": [
+            2.0,
+            0.0,
+            12.4
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Ground/Props/Kitchen Counter"
+        }
+      ],
+      "grid": {
+        "pivot_on_grid_0_1": [
+          true
+        ],
+        "extents_on_grid_0_1": [
+          true,
+          false,
+          false
+        ]
+      },
+      "notes": [],
+      "footprint": [
+        {
+          "builder": "Ground/Props/Kitchen Counter",
+          "builder_min": [
+            1.5,
+            0.0,
+            12.1
+          ],
+          "builder_max": [
+            2.5,
+            0.9,
+            12.7
+          ],
+          "parts": [
+            "Carcass",
+            "Door_Left",
+            "Door_Right",
+            "Drawer_Left",
+            "Drawer_Right",
+            "Worktop"
+          ],
+          "core_min_unity": [
+            1.5,
+            0.0,
+            12.1
+          ],
+          "core_max_unity": [
+            2.5,
+            0.9,
+            12.7
+          ],
+          "core_deviation_min_mm": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "core_deviation_max_mm": [
+            0.0,
+            -0.0,
+            -0.0
+          ],
+          "core_max_deviation_mm": 0.0,
+          "match_1_5mm": true,
+          "hardware_bounds_unity": {
+            "min": [
+              1.5,
+              0.0,
+              12.1
+            ],
+            "max": [
+              2.5,
+              0.9,
+              12.71
+            ]
+          },
+          "beyond_footprint_mm": 10.0
+        },
+        {
+          "dressing_parts": [
+            "Dressing"
+          ],
+          "dressing_bounds_unity": {
+            "min": [
+              1.518,
+              0.9,
+              12.128
+            ],
+            "max": [
+              2.45,
+              1.06,
+              12.629
+            ]
+          },
+          "dressing_beyond_box_mm": 160.0,
+          "note": "render only, no collider (ModelPass gives a model none)"
+        }
+      ],
+      "clearance": [
+        {
+          "kind": "keep_clear",
+          "box": "Key Card L1 with its lanyard (SM_Tool_KeyCard_L1 as GearPass lays it)",
+          "min": [
+            1.63,
+            0.9,
+            12.235
+          ],
+          "max": [
+            2.05,
+            0.92,
+            12.455
+          ],
+          "hits": {},
+          "clear": true
+        }
+      ],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Kitchen_BaseUnit_A_LOD1.fbx",
+          "triangles": 958,
+          "ratio_of_lod0": 0.499,
+          "parts": {
+            "Worktop": 102,
+            "Carcass": 152,
+            "Drawer_Left": 112,
+            "Drawer_Right": 112,
+            "Door_Left": 130,
+            "Door_Right": 130,
+            "Dressing": 220
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Kitchen_BaseUnit_A_LOD2.fbx",
+          "triangles": 476,
+          "ratio_of_lod0": 0.248,
+          "parts": {
+            "Worktop": 50,
+            "Carcass": 76,
+            "Drawer_Left": 56,
+            "Drawer_Right": 56,
+            "Door_Left": 64,
+            "Door_Right": 64,
+            "Dressing": 110
+          }
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 8,
+        "meshes": 7,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Prop_Kettle_A": {
+      "role": "A 1.7 litre cordless jug kettle on its 360 degree power base, white plastic, water window, lever switch under the handle, a mains lead to the wall; the base's standby LED is where LightingPass puts 'Standby LED Kettle'. Pivot: centre of the base on the worktop (Unity 2.32, 0.9, 12.315)",
+      "kind": "prop",
+      "triangles": 1016,
+      "triangles_note": "all parts",
+      "triangles_visible_per_state": {
+        "standby": 1016
+      },
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        0.17,
+        0.252,
+        0.3414
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.085,
+          0.0,
+          -0.2134
+        ],
+        "max": [
+          0.085,
+          0.252,
+          0.128
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "uv": "box projection in metres, 1 UV per metre on a 1024 texture (1024 px/m)",
+      "material_slots": [
+        "Plastic_Dark",
+        "Plastic_White",
+        "Glass_Laminated",
+        "Emit_Red"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "jug kettle about 230 x 160 x 250 mm, 1.7 L (typical published sizes of 1.7 L jug kettles; stated, not fetched)",
+          "ref_m": [
+            0.23,
+            0.17,
+            0.25
+          ],
+          "source": "typical 1.7 L jug kettle (not fetched)",
+          "measured": null
+        }
+      ],
+      "parts": [
+        {
+          "name": "Kettle_Base",
+          "parent": "SM_Prop_Kettle_A",
+          "role": "power base with mains lead",
+          "triangles": 264,
+          "slots": [
+            "Plastic_Dark",
+            "Plastic_White"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Kettle_Jug",
+          "parent": "SM_Prop_Kettle_A",
+          "role": "the jug; lifts off the base (+z)",
+          "triangles": 740,
+          "slots": [
+            "Plastic_White",
+            "Plastic_Dark",
+            "Glass_Laminated"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.021,
+            0.0
+          ]
+        },
+        {
+          "name": "Kettle_Base_LED",
+          "parent": "SM_Prop_Kettle_A",
+          "role": "standby LED on the base's front (Emit_Red), the level's 'Standby LED Kettle'",
+          "triangles": 12,
+          "slots": [
+            "Emit_Red"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emitter": {
+            "slot": "Emit_Red",
+            "state": "standby",
+            "practical": "Standby LED Kettle (Practical.Kind.Standby)"
+          }
+        }
+      ],
+      "states": [
+        "standby"
+      ],
+      "rest_state": "standby",
+      "states_detail": {
+        "standby": {}
+      },
+      "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_Kettle_A.fbx",
+      "open_edges": 0,
+      "open_edges_elsewhere": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "pivot": "plan centre of the builder box on its base (render-only models: the pivot of the piece they dress)",
+      "placements": [
+        {
+          "instance": "Kettle",
+          "unity_position": [
+            2.32,
+            0.9,
+            12.315
+          ],
+          "unity_yaw": 0.0,
+          "builder": null
+        }
+      ],
+      "grid": {
+        "pivot_on_grid_0_1": [
+          false
+        ],
+        "extents_on_grid_0_1": [
+          false,
+          false,
+          false
+        ]
+      },
+      "notes": [],
+      "clearance": [
+        {
+          "kind": "keep_clear",
+          "box": "Key Card L1 with its lanyard",
+          "min": [
+            1.63,
+            0.9,
+            12.235
+          ],
+          "max": [
+            2.05,
+            0.92,
+            12.455
+          ],
+          "hits": {},
+          "clear": true
+        }
+      ],
+      "lods": "one LOD (under 0.3 m: ART_BIBLE 7, culled below 1 %)",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 4,
+        "meshes": 3,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Prop_NoticeBoard_A": {
+      "role": "The staff room notice board on the north wall: a 1000 x 600 cork board in a silver anodised aluminium frame with grey corner caps, staff notices pinned on it (fire action notice, lunch orders, staff meeting, annual leave chart, a sticky note, a mug reminder; invented English text, no brands or names). The night guard rota and the closing checklist are the level's own intel sheets; their places are left clear and pinned (part Pins_Intel)",
+      "kind": "hero",
+      "triangles": 6102,
+      "triangles_note": "all parts",
+      "triangles_visible_per_state": {
+        "rest": 6102
+      },
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        1.0,
+        0.6,
+        0.0395
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.5,
+          0.0,
+          -0.015
+        ],
+        "max": [
+          0.5,
+          0.6,
+          0.0245
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "uv": "box projection in metres, 1 UV per metre on a 1024 texture (1024 px/m)",
+      "material_slots": [
+        "Plastic_Dark",
+        "Cork",
+        "Aluminium_Sheet",
+        "Plastic_Mid",
+        "Paper_Label",
+        "Sign_Blue",
+        "Plastic_White",
+        "Plastic_Red",
+        "Plastic_Green"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "cork notice board 1000 x 600 mm (a stock size: 900 x 600, 1200 x 900 are the others; stated, not fetched)",
+          "ref_m": [
+            1.0,
+            0.6
+          ],
+          "source": "stock cork board sizes (not fetched); builder box",
+          "measured": [
+            1.0,
+            0.6
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "name": "NoticeBoard_Board",
+          "parent": "SM_Prop_NoticeBoard_A",
+          "role": "MDF back, 7 mm cork face 3 mm below the frame's front, aluminium frame, corner caps",
+          "triangles": 444,
+          "slots": [
+            "Plastic_Dark",
+            "Cork",
+            "Aluminium_Sheet",
+            "Plastic_Mid"
+          ],
+          "open_edges": 90,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 5,
+            "wall": 85,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "NoticeBoard_Notices",
+          "parent": "SM_Prop_NoticeBoard_A",
+          "role": "the staff notices; paper 0.3 mm on the cork, print 0.1 mm, headings as geometry, fine print as ink lines (printed_text in metrics.json)",
+          "triangles": 5466,
+          "slots": [
+            "Paper_Label",
+            "Sign_Blue",
+            "Plastic_White",
+            "Plastic_Dark",
+            "Plastic_Red",
+            "Plastic_Green"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": true,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "NoticeBoard_Pins_Intel",
+          "parent": "SM_Prop_NoticeBoard_A",
+          "role": "the pins of the level's own Rota and Closing Checklist sheets (their top corners; level ticket: move the sheets onto the cork)",
+          "triangles": 192,
+          "slots": [
+            "Plastic_Red",
+            "Plastic_White"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": true,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "states": [
+        "rest"
+      ],
+      "rest_state": "rest",
+      "states_detail": {
+        "rest": {}
+      },
+      "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_NoticeBoard_A.fbx",
+      "open_edges": 90,
+      "open_edges_elsewhere": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "pivot": "plan centre of the builder box on its base (render-only models: the pivot of the piece they dress)",
+      "placements": [
+        {
+          "instance": "Notice Board",
+          "unity_position": [
+            2.1,
+            1.2,
+            13.885
+          ],
+          "unity_yaw": 180.0,
+          "builder": "Ground/Props/Notice Board/Board"
+        }
+      ],
+      "grid": {
+        "pivot_on_grid_0_1": [
+          false
+        ],
+        "extents_on_grid_0_1": [
+          true,
+          true,
+          false
+        ]
+      },
+      "notes": [],
+      "footprint": [
+        {
+          "builder": "Ground/Props/Notice Board/Board",
+          "builder_min": [
+            1.6,
+            1.2,
+            13.87
+          ],
+          "builder_max": [
+            2.6,
+            1.8,
+            13.9
+          ],
+          "parts": [
+            "Board"
+          ],
+          "core_min_unity": [
+            1.6,
+            1.2,
+            13.87
+          ],
+          "core_max_unity": [
+            2.6,
+            1.8,
+            13.9
+          ],
+          "core_deviation_min_mm": [
+            -0.0,
+            0.0,
+            -0.0
+          ],
+          "core_deviation_max_mm": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "core_max_deviation_mm": 0.0,
+          "match_1_5mm": true,
+          "hardware_bounds_unity": {
+            "min": [
+              1.6,
+              1.2,
+              13.87
+            ],
+            "max": [
+              2.6,
+              1.8,
+              13.9
+            ]
+          },
+          "beyond_footprint_mm": 0.0
+        },
+        {
+          "dressing_parts": [
+            "Notices",
+            "Pins_Intel"
+          ],
+          "dressing_bounds_unity": {
+            "min": [
+              1.6257,
+              1.234,
+              13.8605
+            ],
+            "max": [
+              2.5586,
+              1.7555,
+              13.873
+            ]
+          },
+          "dressing_beyond_box_mm": 9.5,
+          "note": "render only, no collider (ModelPass gives a model none)"
+        }
+      ],
+      "clearance": [
+        {
+          "kind": "keep_clear",
+          "box": "Rota (IntelSubject, close only)",
+          "min": [
+            1.95,
+            1.33,
+            13.855
+          ],
+          "max": [
+            2.16,
+            1.63,
+            13.865
+          ],
+          "hits": {},
+          "clear": true
+        },
+        {
+          "kind": "keep_clear",
+          "box": "Closing Checklist (AlarmCodeNote)",
+          "min": [
+            2.25,
+            1.33,
+            13.85
+          ],
+          "max": [
+            2.46,
+            1.63,
+            13.865
+          ],
+          "hits": {},
+          "clear": true
+        }
+      ],
+      "printed_text": [
+        "FIRE ACTION / IF YOU DISCOVER A FIRE / ON HEARING THE ALARM / ASSEMBLY POINT: REAR ALLEY, EAST END / a bold closing line as an ink bar (A4, blue band)",
+        "LUNCH ORDERS - FRIDAY (A6, ruled list)",
+        "STAFF MEETING (A6; the time line as a bold ink bar)",
+        "ANNUAL LEAVE 2026 (A6, 12 x 6 grid, four booked blocks in blue)",
+        "KETTLE DESCALED (sticky note, blue ink)",
+        "PLEASE WASH YOUR OWN MUG (strip)",
+        "a delivery card, ink lines only"
+      ],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_NoticeBoard_A_LOD1.fbx",
+          "triangles": 3050,
+          "ratio_of_lod0": 0.5,
+          "parts": {
+            "Board": 222,
+            "Notices": 2732,
+            "Pins_Intel": 96
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_NoticeBoard_A_LOD2.fbx",
+          "triangles": 1524,
+          "ratio_of_lod0": 0.25,
+          "parts": {
+            "Board": 110,
+            "Notices": 1366,
+            "Pins_Intel": 48
+          }
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 4,
+        "meshes": 3,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Furn_Workbench_Jeweller_A": {
+      "role": "The jeweller's bench (Workbench): a fitted two-pedestal bench in lacquered beech, 40 mm top at 850 mm with a 500 mm half-moon cut-out at the jeweller's place (the middle), a 50 mm retaining surround on the back and both ends, a wooden bench pin with a V slot and saw cuts over the cut-out, a pull-out stainless catch tray under it, five felt-lined drawers with turned knobs in each pedestal",
+      "kind": "hero",
+      "triangles": 4092,
+      "triangles_note": "all parts",
+      "triangles_visible_per_state": {
+        "closed": 4092,
+        "open": 4092
+      },
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        1.9,
+        0.9,
+        0.709
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.95,
+          0.0,
+          -0.35
+        ],
+        "max": [
+          0.95,
+          0.9,
+          0.359
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "uv": "box projection in metres, 1 UV per metre on a 1024 texture (1024 px/m)",
+      "material_slots": [
+        "Wood_Beech",
+        "Plastic_Dark",
+        "Galvanised",
+        "Tool_Steel_Dark",
+        "Stainless_Brushed",
+        "Fabric_Felt"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "stock benches: Durston TB1920 945 x 475 x 960; Durston Superior 1240 x 610 x 1010, retaining surround 20 mm thick, 50 mm above the work surface, knee opening 690 wide; the level's box is 1900 x 700 x 900, so this is a fitted bench at the box's size",
+          "ref_m": [
+            1.9,
+            0.7,
+            0.9
+          ],
+          "source": "hswalsh.com Durston TB1920 and gesswein.com Durston Superior product pages (fetched 2026-11-29); builder box",
+          "measured": [
+            1.9,
+            0.7,
+            0.9
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "what": "retaining surround height above the work surface",
+          "ref_m": 0.05,
+          "source": "gesswein.com Durston Superior (fetched 2026-11-29)",
+          "measured": 0.050000000000000044,
+          "deviation_pct": [
+            0.0
+          ]
+        },
+        {
+          "what": "cut-out width (Superior knee opening 690; half-moon cut-outs 450 to 500)",
+          "ref_m": 0.5,
+          "source": "gesswein.com Durston Superior; stated",
+          "measured": 0.5,
+          "deviation_pct": [
+            0.0
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "name": "Bench_Top",
+          "parent": "SM_Furn_Workbench_Jeweller_A",
+          "role": "40 mm solid beech top with the half-moon cut-out, retaining surround",
+          "triangles": 696,
+          "slots": [
+            "Wood_Beech"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Bench_Carcass",
+          "parent": "SM_Furn_Workbench_Jeweller_A",
+          "role": "two pedestal carcasses, knee-hole back panel, recessed plinths, catch tray runners",
+          "triangles": 516,
+          "slots": [
+            "Wood_Beech",
+            "Plastic_Dark",
+            "Galvanised"
+          ],
+          "open_edges": 56,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 56,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Bench_Bench_Pin",
+          "parent": "SM_Furn_Workbench_Jeweller_A",
+          "role": "beech bench pin in its steel holder, V slot, filed and sawn notches",
+          "triangles": 236,
+          "slots": [
+            "Wood_Beech",
+            "Tool_Steel_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Bench_Catch_Tray",
+          "parent": "SM_Furn_Workbench_Jeweller_A",
+          "role": "pull-out catch tray: stainless pan in a beech frame with a finger pull",
+          "triangles": 244,
+          "slots": [
+            "Wood_Beech",
+            "Stainless_Brushed",
+            "Plastic_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.735,
+            0.335
+          ],
+          "motion": {
+            "kind": "translate",
+            "range_m": [
+              0.0,
+              0.28
+            ],
+            "note": "pulls out towards the jeweller to catch filings and dropped stones",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity_local": [
+              0.0,
+              0.735,
+              0.335
+            ]
+          }
+        },
+        {
+          "name": "Bench_Drawer_L1",
+          "parent": "SM_Furn_Workbench_Jeweller_A",
+          "role": "felt-lined bench drawer",
+          "triangles": 240,
+          "slots": [
+            "Wood_Beech",
+            "Fabric_Felt"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.625,
+            0.096,
+            0.335
+          ],
+          "motion": {
+            "kind": "translate",
+            "range_m": [
+              0.0,
+              0.42
+            ],
+            "note": "runner: slides out along the model's +y",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity_local": [
+              0.625,
+              0.096,
+              0.335
+            ]
+          }
+        },
+        {
+          "name": "Bench_Drawer_L2",
+          "parent": "SM_Furn_Workbench_Jeweller_A",
+          "role": "felt-lined bench drawer",
+          "triangles": 240,
+          "slots": [
+            "Wood_Beech",
+            "Fabric_Felt"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.625,
+            0.239,
+            0.335
+          ],
+          "motion": {
+            "kind": "translate",
+            "range_m": [
+              0.0,
+              0.42
+            ],
+            "note": "runner: slides out along the model's +y",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity_local": [
+              0.625,
+              0.239,
+              0.335
+            ]
+          }
+        },
+        {
+          "name": "Bench_Drawer_L3",
+          "parent": "SM_Furn_Workbench_Jeweller_A",
+          "role": "felt-lined bench drawer",
+          "triangles": 240,
+          "slots": [
+            "Wood_Beech",
+            "Fabric_Felt"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.625,
+            0.382,
+            0.335
+          ],
+          "motion": {
+            "kind": "translate",
+            "range_m": [
+              0.0,
+              0.42
+            ],
+            "note": "runner: slides out along the model's +y",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity_local": [
+              0.625,
+              0.382,
+              0.335
+            ]
+          }
+        },
+        {
+          "name": "Bench_Drawer_L4",
+          "parent": "SM_Furn_Workbench_Jeweller_A",
+          "role": "felt-lined bench drawer",
+          "triangles": 240,
+          "slots": [
+            "Wood_Beech",
+            "Fabric_Felt"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.625,
+            0.525,
+            0.335
+          ],
+          "motion": {
+            "kind": "translate",
+            "range_m": [
+              0.0,
+              0.42
+            ],
+            "note": "runner: slides out along the model's +y",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity_local": [
+              0.625,
+              0.525,
+              0.335
+            ]
+          }
+        },
+        {
+          "name": "Bench_Drawer_L5",
+          "parent": "SM_Furn_Workbench_Jeweller_A",
+          "role": "felt-lined bench drawer",
+          "triangles": 240,
+          "slots": [
+            "Wood_Beech",
+            "Fabric_Felt"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.625,
+            0.668,
+            0.335
+          ],
+          "motion": {
+            "kind": "translate",
+            "range_m": [
+              0.0,
+              0.42
+            ],
+            "note": "runner: slides out along the model's +y",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity_local": [
+              0.625,
+              0.668,
+              0.335
+            ]
+          }
+        },
+        {
+          "name": "Bench_Drawer_R1",
+          "parent": "SM_Furn_Workbench_Jeweller_A",
+          "role": "felt-lined bench drawer",
+          "triangles": 240,
+          "slots": [
+            "Wood_Beech",
+            "Fabric_Felt"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            -0.625,
+            0.096,
+            0.335
+          ],
+          "motion": {
+            "kind": "translate",
+            "range_m": [
+              0.0,
+              0.42
+            ],
+            "note": "runner: slides out along the model's +y",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity_local": [
+              -0.625,
+              0.096,
+              0.335
+            ]
+          }
+        },
+        {
+          "name": "Bench_Drawer_R2",
+          "parent": "SM_Furn_Workbench_Jeweller_A",
+          "role": "felt-lined bench drawer",
+          "triangles": 240,
+          "slots": [
+            "Wood_Beech",
+            "Fabric_Felt"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            -0.625,
+            0.239,
+            0.335
+          ],
+          "motion": {
+            "kind": "translate",
+            "range_m": [
+              0.0,
+              0.42
+            ],
+            "note": "runner: slides out along the model's +y",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity_local": [
+              -0.625,
+              0.239,
+              0.335
+            ]
+          }
+        },
+        {
+          "name": "Bench_Drawer_R3",
+          "parent": "SM_Furn_Workbench_Jeweller_A",
+          "role": "felt-lined bench drawer",
+          "triangles": 240,
+          "slots": [
+            "Wood_Beech",
+            "Fabric_Felt"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            -0.625,
+            0.382,
+            0.335
+          ],
+          "motion": {
+            "kind": "translate",
+            "range_m": [
+              0.0,
+              0.42
+            ],
+            "note": "runner: slides out along the model's +y",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity_local": [
+              -0.625,
+              0.382,
+              0.335
+            ]
+          }
+        },
+        {
+          "name": "Bench_Drawer_R4",
+          "parent": "SM_Furn_Workbench_Jeweller_A",
+          "role": "felt-lined bench drawer",
+          "triangles": 240,
+          "slots": [
+            "Wood_Beech",
+            "Fabric_Felt"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            -0.625,
+            0.525,
+            0.335
+          ],
+          "motion": {
+            "kind": "translate",
+            "range_m": [
+              0.0,
+              0.42
+            ],
+            "note": "runner: slides out along the model's +y",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity_local": [
+              -0.625,
+              0.525,
+              0.335
+            ]
+          }
+        },
+        {
+          "name": "Bench_Drawer_R5",
+          "parent": "SM_Furn_Workbench_Jeweller_A",
+          "role": "felt-lined bench drawer",
+          "triangles": 240,
+          "slots": [
+            "Wood_Beech",
+            "Fabric_Felt"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            -0.625,
+            0.668,
+            0.335
+          ],
+          "motion": {
+            "kind": "translate",
+            "range_m": [
+              0.0,
+              0.42
+            ],
+            "note": "runner: slides out along the model's +y",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity_local": [
+              -0.625,
+              0.668,
+              0.335
+            ]
+          }
+        }
+      ],
+      "states": [
+        "closed",
+        "open"
+      ],
+      "rest_state": "closed",
+      "states_detail": {
+        "closed": {},
+        "open": {
+          "Catch_Tray": 0.22,
+          "Drawer_L2": 0.25,
+          "Drawer_R4": 0.3
+        }
+      },
+      "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Workbench_Jeweller_A.fbx",
+      "open_edges": 56,
+      "open_edges_elsewhere": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "pivot": "plan centre of the builder box on its base (render-only models: the pivot of the piece they dress)",
+      "placements": [
+        {
+          "instance": "Workbench",
+          "unity_position": [
+            9.55,
+            0.0,
+            8.25
+          ],
+          "unity_yaw": 270.0,
+          "builder": "Ground/Props/Workbench"
+        }
+      ],
+      "grid": {
+        "pivot_on_grid_0_1": [
+          false
+        ],
+        "extents_on_grid_0_1": [
+          true,
+          true,
+          false
+        ]
+      },
+      "notes": [],
+      "footprint": [
+        {
+          "builder": "Ground/Props/Workbench",
+          "builder_min": [
+            9.2,
+            0.0,
+            7.3
+          ],
+          "builder_max": [
+            9.9,
+            0.9,
+            9.2
+          ],
+          "parts": [
+            "Bench_Pin",
+            "Carcass",
+            "Catch_Tray",
+            "Drawer_L1",
+            "Drawer_L2",
+            "Drawer_L3",
+            "Drawer_L4",
+            "Drawer_L5",
+            "Drawer_R1",
+            "Drawer_R2",
+            "Drawer_R3",
+            "Drawer_R4",
+            "Drawer_R5",
+            "Top"
+          ],
+          "core_min_unity": [
+            9.2,
+            0.0,
+            7.3
+          ],
+          "core_max_unity": [
+            9.9,
+            0.9,
+            9.2
+          ],
+          "core_deviation_min_mm": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "core_deviation_max_mm": [
+            0.0,
+            -0.0,
+            -0.0
+          ],
+          "core_max_deviation_mm": 0.0,
+          "match_1_5mm": true,
+          "hardware_bounds_unity": {
+            "min": [
+              9.191,
+              0.0,
+              7.3
+            ],
+            "max": [
+              9.9,
+              0.9,
+              9.2
+            ]
+          },
+          "beyond_footprint_mm": 9.0
+        }
+      ],
+      "clearance": [],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Workbench_Jeweller_A_LOD1.fbx",
+          "triangles": 2046,
+          "ratio_of_lod0": 0.5,
+          "parts": {
+            "Top": 348,
+            "Carcass": 258,
+            "Bench_Pin": 118,
+            "Catch_Tray": 122,
+            "Drawer_L1": 120,
+            "Drawer_L2": 120,
+            "Drawer_L3": 120,
+            "Drawer_L4": 120,
+            "Drawer_L5": 120,
+            "Drawer_R1": 120,
+            "Drawer_R2": 120,
+            "Drawer_R3": 120,
+            "Drawer_R4": 120,
+            "Drawer_R5": 120
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Workbench_Jeweller_A_LOD2.fbx",
+          "triangles": 1020,
+          "ratio_of_lod0": 0.249,
+          "parts": {
+            "Top": 174,
+            "Carcass": 128,
+            "Bench_Pin": 58,
+            "Catch_Tray": 60,
+            "Drawer_L1": 60,
+            "Drawer_L2": 60,
+            "Drawer_L3": 60,
+            "Drawer_L4": 60,
+            "Drawer_L5": 60,
+            "Drawer_R1": 60,
+            "Drawer_R2": 60,
+            "Drawer_R3": 60,
+            "Drawer_R4": 60,
+            "Drawer_R5": 60
+          }
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 15,
+        "meshes": 14,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Prop_Bench_Kit_A": {
+      "role": "The jeweller's tools on and over the bench (render only, no builder box): clamp-on LED bench lamp, a flexible-shaft motor hanging from its rod with sheath and handpiece, foot pedal in the knee space, steel ring mandrel, steel bench block, two pairs of pliers, needle files, tweezers, a small parts tray",
+      "kind": "hero",
+      "triangles": 1860,
+      "triangles_note": "all parts",
+      "triangles_visible_per_state": {
+        "rest": 1860
+      },
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        1.6,
+        1.626,
+        0.6094
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.84,
+          0.0,
+          -0.3329
+        ],
+        "max": [
+          0.76,
+          1.626,
+          0.2765
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "uv": "box projection in metres, 1 UV per metre on a 1024 texture (1024 px/m)",
+      "material_slots": [
+        "Plastic_Dark",
+        "Aluminium_Sheet",
+        "Plastic_White",
+        "Rubber_Grip",
+        "Stainless_Brushed",
+        "Tool_Steel_Dark"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "ring mandrel about 300 mm long, 10 to 26 mm taper (common steel ring mandrel; stated, not fetched)",
+          "ref_m": 0.3,
+          "source": "stated",
+          "measured": null
+        }
+      ],
+      "parts": [
+        {
+          "name": "BenchKit_Kit",
+          "parent": "SM_Prop_Bench_Kit_A",
+          "role": "lamp, flex-shaft motor and rod, mandrel, block, pliers, files, tweezers, parts tray",
+          "triangles": 1860,
+          "slots": [
+            "Plastic_Dark",
+            "Aluminium_Sheet",
+            "Plastic_White",
+            "Rubber_Grip",
+            "Stainless_Brushed",
+            "Tool_Steel_Dark"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "states": [
+        "rest"
+      ],
+      "rest_state": "rest",
+      "states_detail": {
+        "rest": {}
+      },
+      "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_Bench_Kit_A.fbx",
+      "open_edges": 0,
+      "open_edges_elsewhere": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "pivot": "plan centre of the builder box on its base (render-only models: the pivot of the piece they dress)",
+      "placements": [
+        {
+          "instance": "Bench kit",
+          "unity_position": [
+            9.55,
+            0.0,
+            8.25
+          ],
+          "unity_yaw": 270.0,
+          "builder": null
+        }
+      ],
+      "grid": {
+        "pivot_on_grid_0_1": [
+          false
+        ],
+        "extents_on_grid_0_1": [
+          true,
+          false,
+          false
+        ]
+      },
+      "notes": [],
+      "clearance": [],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_Bench_Kit_A_LOD1.fbx",
+          "triangles": 930,
+          "ratio_of_lod0": 0.5,
+          "parts": {
+            "Kit": 930
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_Bench_Kit_A_LOD2.fbx",
+          "triangles": 464,
+          "ratio_of_lod0": 0.249,
+          "parts": {
+            "Kit": 464
+          }
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 2,
+        "meshes": 1,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Furn_PartsCabinet_A": {
+      "role": "The workshop's steel parts cabinet (Parts Cabinet): light grey powder-coated steel, a bank of 24 small drawers (4 x 6, 240 x 145 mm fronts) with label holders and pull lips for findings, stones and spares, over a two-door cupboard with a swing handle and cylinder lock, recessed plinth",
+      "kind": "prop",
+      "triangles": 2964,
+      "triangles_note": "all parts",
+      "triangles_visible_per_state": {
+        "closed": 2964,
+        "open": 2964
+      },
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        1.0,
+        1.8,
+        0.526
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.5,
+          0.0,
+          -0.25
+        ],
+        "max": [
+          0.5,
+          1.8,
+          0.276
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "uv": "box projection in metres, 1 UV per metre on a 1024 texture (1024 px/m)",
+      "material_slots": [
+        "Paint_Enclosure_Grey",
+        "Plastic_Dark",
+        "Stainless_Brushed",
+        "Paper_Label"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "steel drawer cabinet 1000 x 500 x 1800 (the builder box; workshop drawer cabinets come 1000 to 1950 high, 500 to 600 deep: stated, not fetched)",
+          "ref_m": [
+            1.0,
+            0.5,
+            1.8
+          ],
+          "source": "builder box; stated range",
+          "measured": [
+            1.0,
+            0.5,
+            1.8
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "name": "Cabinet_Body",
+          "parent": "SM_Furn_PartsCabinet_A",
+          "role": "steel carcass: sides, back, top, rails, plinth, the 24 small drawers as one mesh (gameplay is not expected to open them; split them if it does)",
+          "triangles": 2528,
+          "slots": [
+            "Paint_Enclosure_Grey",
+            "Plastic_Dark",
+            "Stainless_Brushed",
+            "Paper_Label"
+          ],
+          "open_edges": 36,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 36,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Cabinet_Door_Left",
+          "parent": "SM_Furn_PartsCabinet_A",
+          "role": "steel cupboard door, hinged on its outer edge",
+          "triangles": 152,
+          "slots": [
+            "Paint_Enclosure_Grey"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.48,
+            0.072,
+            0.23
+          ],
+          "motion": {
+            "kind": "rotate",
+            "range_deg": [
+              -110.0,
+              0.0
+            ],
+            "note": "hinge axis on the leaf's +x edge; opening turns the free edge out to the model's +y",
+            "axis_unity": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "pivot_unity_local": [
+              0.48,
+              0.072,
+              0.23
+            ]
+          }
+        },
+        {
+          "name": "Cabinet_Door_Right",
+          "parent": "SM_Furn_PartsCabinet_A",
+          "role": "steel cupboard door, hinged on its outer edge",
+          "triangles": 284,
+          "slots": [
+            "Paint_Enclosure_Grey",
+            "Plastic_Dark",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            -0.48,
+            0.072,
+            0.23
+          ],
+          "motion": {
+            "kind": "rotate",
+            "range_deg": [
+              0.0,
+              110.0
+            ],
+            "note": "hinge axis on the leaf's -x edge; opening turns the free edge out to the model's +y",
+            "axis_unity": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "pivot_unity_local": [
+              -0.48,
+              0.072,
+              0.23
+            ]
+          }
+        }
+      ],
+      "states": [
+        "closed",
+        "open"
+      ],
+      "rest_state": "closed",
+      "states_detail": {
+        "closed": {},
+        "open": {
+          "Door_Left": 100.0,
+          "Door_Right": 70.0
+        }
+      },
+      "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_PartsCabinet_A.fbx",
+      "open_edges": 36,
+      "open_edges_elsewhere": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "pivot": "plan centre of the builder box on its base (render-only models: the pivot of the piece they dress)",
+      "placements": [
+        {
+          "instance": "Parts Cabinet",
+          "unity_position": [
+            7.1,
+            0.0,
+            7.35
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Ground/Props/Parts Cabinet"
+        }
+      ],
+      "grid": {
+        "pivot_on_grid_0_1": [
+          false
+        ],
+        "extents_on_grid_0_1": [
+          true,
+          true,
+          false
+        ]
+      },
+      "notes": [],
+      "footprint": [
+        {
+          "builder": "Ground/Props/Parts Cabinet",
+          "builder_min": [
+            6.6,
+            0.0,
+            7.1
+          ],
+          "builder_max": [
+            7.6,
+            1.8,
+            7.6
+          ],
+          "parts": [
+            "Body",
+            "Door_Left",
+            "Door_Right"
+          ],
+          "core_min_unity": [
+            6.6,
+            0.0,
+            7.1
+          ],
+          "core_max_unity": [
+            7.6,
+            1.8,
+            7.6
+          ],
+          "core_deviation_min_mm": [
+            -0.0,
+            0.0,
+            -0.0
+          ],
+          "core_deviation_max_mm": [
+            -0.0,
+            -0.0,
+            -0.0
+          ],
+          "core_max_deviation_mm": 0.0,
+          "match_1_5mm": true,
+          "hardware_bounds_unity": {
+            "min": [
+              6.6,
+              0.0,
+              7.1
+            ],
+            "max": [
+              7.6,
+              1.8,
+              7.626
+            ]
+          },
+          "beyond_footprint_mm": 26.0
+        }
+      ],
+      "clearance": [],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_PartsCabinet_A_LOD1.fbx",
+          "triangles": 1482,
+          "ratio_of_lod0": 0.5,
+          "parts": {
+            "Body": 1264,
+            "Door_Left": 76,
+            "Door_Right": 142
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_PartsCabinet_A_LOD2.fbx",
+          "triangles": 740,
+          "ratio_of_lod0": 0.25,
+          "parts": {
+            "Body": 632,
+            "Door_Left": 38,
+            "Door_Right": 70
+          }
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 4,
+        "meshes": 3,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Furn_Shelving_Steel_A": {
+      "role": "Stock Shelves: boltless galvanised steel shelving 1200 x 500 x 2000, four 35 mm angle uprights with plastic feet, five shelves (bottom 80 mm, then the builder's boards topped at 0.45, 0.9, 1.35, 1.8 m) with 30 mm folded edges, X bracing at the back, and the room's stock on it; the 0.9 m shelf is left clear where the level puts its loot",
+      "kind": "prop",
+      "triangles": 2568,
+      "triangles_note": "all parts",
+      "triangles_visible_per_state": {
+        "rest": 2568
+      },
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        1.2,
+        2.0,
+        0.5
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.6,
+          0.0,
+          -0.25
+        ],
+        "max": [
+          0.6,
+          2.0,
+          0.25
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "uv": "box projection in metres, 1 UV per metre on a 1024 texture (1024 px/m)",
+      "material_slots": [
+        "Galvanised",
+        "Plastic_Dark",
+        "Cardboard",
+        "Plastic_Mid",
+        "Paper_Label",
+        "Plastic_White"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "galvanised boltless shelving 1200 x 500 x 2000 with 5 shelves (a stock size; stated, not fetched)",
+          "ref_m": [
+            1.2,
+            0.5,
+            2.0
+          ],
+          "source": "builder box; stock shelving sizes (not fetched)",
+          "measured": [
+            1.2,
+            0.5,
+            2.0
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "what": "shelf tops as the builder (loot on the 0.9 m board)",
+          "ref_m": [
+            0.45,
+            0.9,
+            1.35,
+            1.8
+          ],
+          "source": "JewellerBuilder.Shelf",
+          "measured": [
+            0.45,
+            0.9,
+            1.35,
+            1.8
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "name": "ShelfA_Frame",
+          "parent": "SM_Furn_Shelving_Steel_A",
+          "role": "uprights, feet, shelves, X bracing",
+          "triangles": 1148,
+          "slots": [
+            "Galvanised",
+            "Plastic_Dark"
+          ],
+          "open_edges": 32,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 32,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "ShelfA_Stock",
+          "parent": "SM_Furn_Shelving_Steel_A",
+          "role": "what is kept on the shelves (cartons, jewellery packaging, document boxes); none on the 0.9 m shelf where the level's loot sits",
+          "triangles": 1420,
+          "slots": [
+            "Cardboard",
+            "Plastic_Mid",
+            "Paper_Label",
+            "Plastic_Dark",
+            "Plastic_White"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": true,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "states": [
+        "rest"
+      ],
+      "rest_state": "rest",
+      "states_detail": {
+        "rest": {}
+      },
+      "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Shelving_Steel_A.fbx",
+      "open_edges": 32,
+      "open_edges_elsewhere": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "pivot": "plan centre of the builder box on its base (render-only models: the pivot of the piece they dress)",
+      "placements": [
+        {
+          "instance": "Stock Shelves",
+          "unity_position": [
+            7.05,
+            0.0,
+            10.5
+          ],
+          "unity_yaw": 90.0,
+          "builder": "Ground/Props/Stock Shelves"
+        }
+      ],
+      "grid": {
+        "pivot_on_grid_0_1": [
+          false
+        ],
+        "extents_on_grid_0_1": [
+          true,
+          true,
+          true
+        ]
+      },
+      "notes": [],
+      "footprint": [
+        {
+          "builder": "Ground/Props/Stock Shelves (Back, End South, End North, Boards)",
+          "builder_min": [
+            6.8,
+            0.0,
+            9.9
+          ],
+          "builder_max": [
+            7.3,
+            2.0,
+            11.1
+          ],
+          "parts": [
+            "Frame"
+          ],
+          "core_min_unity": [
+            6.8,
+            0.0,
+            9.9
+          ],
+          "core_max_unity": [
+            7.3,
+            2.0,
+            11.1
+          ],
+          "core_deviation_min_mm": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "core_deviation_max_mm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_max_deviation_mm": 0.0,
+          "match_1_5mm": true,
+          "hardware_bounds_unity": {
+            "min": [
+              6.8,
+              0.0,
+              9.9
+            ],
+            "max": [
+              7.3,
+              2.0,
+              11.1
+            ]
+          },
+          "beyond_footprint_mm": 0.0
+        },
+        {
+          "dressing_parts": [
+            "Stock"
+          ],
+          "dressing_bounds_unity": {
+            "min": [
+              6.83,
+              0.08,
+              9.9395
+            ],
+            "max": [
+              7.22,
+              1.9884,
+              11.0605
+            ]
+          },
+          "dressing_beyond_box_mm": 0.0,
+          "note": "render only, no collider (ModelPass gives a model none)"
+        }
+      ],
+      "clearance": [
+        {
+          "kind": "keep_clear",
+          "box": "watch box (Loot)",
+          "min": [
+            6.95,
+            0.9,
+            10.0
+          ],
+          "max": [
+            7.25,
+            1.05,
+            10.4
+          ],
+          "hits": {},
+          "clear": true
+        },
+        {
+          "kind": "keep_clear",
+          "box": "watch box (Loot) #2",
+          "min": [
+            6.95,
+            0.9,
+            10.6
+          ],
+          "max": [
+            7.25,
+            1.05,
+            11.0
+          ],
+          "hits": {},
+          "clear": true
+        }
+      ],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Shelving_Steel_A_LOD1.fbx",
+          "triangles": 1284,
+          "ratio_of_lod0": 0.5,
+          "parts": {
+            "Frame": 574,
+            "Stock": 710
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Shelving_Steel_A_LOD2.fbx",
+          "triangles": 640,
+          "ratio_of_lod0": 0.249,
+          "parts": {
+            "Frame": 286,
+            "Stock": 354
+          }
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 3,
+        "meshes": 2,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Furn_Shelving_Steel_B": {
+      "role": "Strong Room Shelves: boltless galvanised steel shelving 1600 x 500 x 2000, four 35 mm angle uprights with plastic feet, five shelves (bottom 80 mm, then the builder's boards topped at 0.45, 0.9, 1.35, 1.8 m) with 30 mm folded edges, X bracing at the back, and the room's stock on it; the 0.9 m shelf is left clear where the level puts its loot",
+      "kind": "prop",
+      "triangles": 2882,
+      "triangles_note": "all parts",
+      "triangles_visible_per_state": {
+        "rest": 2882
+      },
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        1.6,
+        2.0,
+        0.5
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.8,
+          0.0,
+          -0.25
+        ],
+        "max": [
+          0.8,
+          2.0,
+          0.25
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "uv": "box projection in metres, 1 UV per metre on a 1024 texture (1024 px/m)",
+      "material_slots": [
+        "Galvanised",
+        "Plastic_Dark",
+        "Cardboard",
+        "Paper_Label",
+        "Plastic_Mid"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "galvanised boltless shelving 1600 x 500 x 2000 with 5 shelves (a stock size; stated, not fetched)",
+          "ref_m": [
+            1.6,
+            0.5,
+            2.0
+          ],
+          "source": "builder box; stock shelving sizes (not fetched)",
+          "measured": [
+            1.6,
+            0.5,
+            2.0
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "what": "shelf tops as the builder (loot on the 0.9 m board)",
+          "ref_m": [
+            0.45,
+            0.9,
+            1.35,
+            1.8
+          ],
+          "source": "JewellerBuilder.Shelf",
+          "measured": [
+            0.45,
+            0.9,
+            1.35,
+            1.8
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "name": "ShelfB_Frame",
+          "parent": "SM_Furn_Shelving_Steel_B",
+          "role": "uprights, feet, shelves, X bracing",
+          "triangles": 1148,
+          "slots": [
+            "Galvanised",
+            "Plastic_Dark"
+          ],
+          "open_edges": 32,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 32,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "ShelfB_Stock",
+          "parent": "SM_Furn_Shelving_Steel_B",
+          "role": "what is kept on the shelves (cartons, jewellery packaging, document boxes); none on the 0.9 m shelf where the level's loot sits",
+          "triangles": 1734,
+          "slots": [
+            "Cardboard",
+            "Paper_Label",
+            "Plastic_Dark",
+            "Plastic_Mid"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": true,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "states": [
+        "rest"
+      ],
+      "rest_state": "rest",
+      "states_detail": {
+        "rest": {}
+      },
+      "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Shelving_Steel_B.fbx",
+      "open_edges": 32,
+      "open_edges_elsewhere": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "pivot": "plan centre of the builder box on its base (render-only models: the pivot of the piece they dress)",
+      "placements": [
+        {
+          "instance": "Strong Room Shelves",
+          "unity_position": [
+            7.05,
+            0.0,
+            12.8
+          ],
+          "unity_yaw": 90.0,
+          "builder": "Ground/Props/Strong Room Shelves"
+        }
+      ],
+      "grid": {
+        "pivot_on_grid_0_1": [
+          false
+        ],
+        "extents_on_grid_0_1": [
+          true,
+          true,
+          true
+        ]
+      },
+      "notes": [],
+      "footprint": [
+        {
+          "builder": "Ground/Props/Strong Room Shelves (Back, End South, End North, Boards)",
+          "builder_min": [
+            6.8,
+            0.0,
+            12.0
+          ],
+          "builder_max": [
+            7.3,
+            2.0,
+            13.600000000000001
+          ],
+          "parts": [
+            "Frame"
+          ],
+          "core_min_unity": [
+            6.8,
+            0.0,
+            12.0
+          ],
+          "core_max_unity": [
+            7.3,
+            2.0,
+            13.6
+          ],
+          "core_deviation_min_mm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_deviation_max_mm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_max_deviation_mm": 0.0,
+          "match_1_5mm": true,
+          "hardware_bounds_unity": {
+            "min": [
+              6.8,
+              0.0,
+              12.0
+            ],
+            "max": [
+              7.3,
+              2.0,
+              13.6
+            ]
+          },
+          "beyond_footprint_mm": 0.0
+        },
+        {
+          "dressing_parts": [
+            "Stock"
+          ],
+          "dressing_bounds_unity": {
+            "min": [
+              6.826,
+              0.08,
+              12.496
+            ],
+            "max": [
+              7.25,
+              1.955,
+              13.564
+            ]
+          },
+          "dressing_beyond_box_mm": 0.0,
+          "note": "render only, no collider (ModelPass gives a model none)"
+        }
+      ],
+      "clearance": [
+        {
+          "kind": "keep_clear",
+          "box": "gold bar case (Loot)",
+          "min": [
+            6.95,
+            0.9,
+            12.3
+          ],
+          "max": [
+            7.25,
+            1.0,
+            12.75
+          ],
+          "hits": {},
+          "clear": true
+        }
+      ],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Shelving_Steel_B_LOD1.fbx",
+          "triangles": 1440,
+          "ratio_of_lod0": 0.5,
+          "parts": {
+            "Frame": 574,
+            "Stock": 866
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Shelving_Steel_B_LOD2.fbx",
+          "triangles": 718,
+          "ratio_of_lod0": 0.249,
+          "parts": {
+            "Frame": 286,
+            "Stock": 432
+          }
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 3,
+        "meshes": 2,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Furn_Racking_Longspan_A": {
+      "role": "Storage racking (Storage Shelves): two bays of light grey longspan shelving, 2400 high frames of 50 mm box uprights with welded lacing and base plates, 100 mm step beams front and back, 18 mm chipboard decks at 1.24, 1.79 and 2.34 m (the builder's boards), nothing below 1.14 m so the north bay's foot is the crouching hiding spot; the stock on the decks is SM_Prop_Storage_Stock_A (the top deck is 60 mm under the basement ceiling)",
+      "kind": "prop",
+      "triangles": 2208,
+      "triangles_note": "all parts",
+      "triangles_visible_per_state": {
+        "rest": 2208
+      },
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        3.6,
+        2.4,
+        0.85
+      ],
+      "bounds_unity": {
+        "min": [
+          -1.8,
+          0.0,
+          -0.425
+        ],
+        "max": [
+          1.8,
+          2.4,
+          0.425
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "uv": "box projection in metres, 1 UV per metre on a 1024 texture (1024 px/m)",
+      "material_slots": [
+        "Paint_Enclosure_Grey",
+        "Chipboard",
+        "Galvanised"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "longspan bays 1.8 m, frames 0.85 m deep, 2.4 m high (builder; longspan beams run 1.2 to 2.4 m, frames 0.3 to 1.2 m: stated, not fetched)",
+          "ref_m": [
+            3.6,
+            0.85,
+            2.4
+          ],
+          "source": "JewellerBuilder.Racking; stated range",
+          "measured": [
+            3.6,
+            0.85,
+            2.4
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "what": "deck tops",
+          "ref_m": [
+            1.24,
+            1.79,
+            2.34
+          ],
+          "source": "JewellerBuilder.Racking",
+          "measured": [
+            1.24,
+            1.79,
+            2.34
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "name": "Racking_Frame",
+          "parent": "SM_Furn_Racking_Longspan_A",
+          "role": "three upright frames, step beams, decks, deck supports",
+          "triangles": 2208,
+          "slots": [
+            "Paint_Enclosure_Grey",
+            "Chipboard",
+            "Galvanised"
+          ],
+          "open_edges": 24,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 24,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "states": [
+        "rest"
+      ],
+      "rest_state": "rest",
+      "states_detail": {
+        "rest": {}
+      },
+      "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Racking_Longspan_A.fbx",
+      "open_edges": 24,
+      "open_edges_elsewhere": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "pivot": "plan centre of the builder box on its base (render-only models: the pivot of the piece they dress)",
+      "placements": [
+        {
+          "instance": "Storage Shelves",
+          "unity_position": [
+            4.025,
+            -2.6,
+            7.2
+          ],
+          "unity_yaw": 90.0,
+          "builder": "Basement/Props/Storage Shelves"
+        }
+      ],
+      "grid": {
+        "pivot_on_grid_0_1": [
+          false
+        ],
+        "extents_on_grid_0_1": [
+          true,
+          true,
+          false
+        ]
+      },
+      "notes": [],
+      "footprint": [
+        {
+          "builder": "Basement/Props/Storage Shelves (Uprights, Boards)",
+          "builder_min": [
+            3.6,
+            -2.6,
+            5.4
+          ],
+          "builder_max": [
+            4.45,
+            -0.2,
+            9.0
+          ],
+          "parts": [
+            "Frame"
+          ],
+          "core_min_unity": [
+            3.6,
+            -2.6,
+            5.4
+          ],
+          "core_max_unity": [
+            4.45,
+            -0.2,
+            9.0
+          ],
+          "core_deviation_min_mm": [
+            -0.0,
+            0.0,
+            -0.0
+          ],
+          "core_deviation_max_mm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_max_deviation_mm": 0.0,
+          "match_1_5mm": true,
+          "hardware_bounds_unity": {
+            "min": [
+              3.6,
+              -2.6,
+              5.4
+            ],
+            "max": [
+              4.45,
+              -0.2,
+              9.0
+            ]
+          },
+          "beyond_footprint_mm": 0.0
+        }
+      ],
+      "clearance": [
+        {
+          "kind": "volume",
+          "box": "Storage Racking hiding spot (north bay foot, 1.2 m clear)",
+          "min": [
+            3.65,
+            -2.6,
+            7.25
+          ],
+          "max": [
+            4.4,
+            -1.47,
+            8.95
+          ],
+          "hits": {},
+          "clear": true
+        },
+        {
+          "kind": "volume",
+          "box": "South bay foot (kept clear: no collider there)",
+          "min": [
+            3.65,
+            -2.6,
+            5.45
+          ],
+          "max": [
+            4.4,
+            -1.47,
+            7.15
+          ],
+          "hits": {},
+          "clear": true
+        }
+      ],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Racking_Longspan_A_LOD1.fbx",
+          "triangles": 1104,
+          "ratio_of_lod0": 0.5,
+          "parts": {
+            "Frame": 1104
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Racking_Longspan_A_LOD2.fbx",
+          "triangles": 552,
+          "ratio_of_lod0": 0.25,
+          "parts": {
+            "Frame": 552
+          }
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 2,
+        "meshes": 1,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Prop_Storage_Stock_A": {
+      "role": "What the shop keeps on the storage racking (render only, the racking's pivot): archive boxes and seasonal window and display stock in taped and labelled cartons on the 1.24 and 1.79 m decks, a poster tube, a paint tin; nothing on the floor under either bay",
+      "kind": "prop",
+      "triangles": 2854,
+      "triangles_note": "all parts",
+      "triangles_visible_per_state": {
+        "rest": 2854
+      },
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        3.4005,
+        0.9104,
+        0.74
+      ],
+      "bounds_unity": {
+        "min": [
+          -1.7,
+          1.24,
+          -0.38
+        ],
+        "max": [
+          1.7005,
+          2.1504,
+          0.36
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "uv": "box projection in metres, 1 UV per metre on a 1024 texture (1024 px/m)",
+      "material_slots": [
+        "Paper_Label",
+        "Plastic_Dark",
+        "Cardboard",
+        "Plastic_Mid",
+        "Stainless_Brushed"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "archive and shipping cartons 340 to 500 wide (stated)",
+          "ref_m": null,
+          "source": "stated",
+          "measured": null
+        }
+      ],
+      "parts": [
+        {
+          "name": "StorageStock_Stock",
+          "parent": "SM_Prop_Storage_Stock_A",
+          "role": "archive boxes and seasonal shop stock on the 1.24 and 1.79 m decks",
+          "triangles": 2854,
+          "slots": [
+            "Paper_Label",
+            "Plastic_Dark",
+            "Cardboard",
+            "Plastic_Mid",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "states": [
+        "rest"
+      ],
+      "rest_state": "rest",
+      "states_detail": {
+        "rest": {}
+      },
+      "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_Storage_Stock_A.fbx",
+      "open_edges": 0,
+      "open_edges_elsewhere": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "pivot": "plan centre of the builder box on its base (render-only models: the pivot of the piece they dress)",
+      "placements": [
+        {
+          "instance": "Storage stock",
+          "unity_position": [
+            4.025,
+            -2.6,
+            7.2
+          ],
+          "unity_yaw": 90.0,
+          "builder": null
+        }
+      ],
+      "grid": {
+        "pivot_on_grid_0_1": [
+          false
+        ],
+        "extents_on_grid_0_1": [
+          false,
+          false,
+          false
+        ]
+      },
+      "notes": [],
+      "clearance": [
+        {
+          "kind": "volume",
+          "box": "Storage Racking hiding spot (north bay foot, 1.2 m clear)",
+          "min": [
+            3.65,
+            -2.6,
+            7.25
+          ],
+          "max": [
+            4.4,
+            -1.47,
+            8.95
+          ],
+          "hits": {},
+          "clear": true
+        },
+        {
+          "kind": "volume",
+          "box": "South bay foot (kept clear: no collider there)",
+          "min": [
+            3.65,
+            -2.6,
+            5.45
+          ],
+          "max": [
+            4.4,
+            -1.47,
+            7.15
+          ],
+          "hits": {},
+          "clear": true
+        }
+      ],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_Storage_Stock_A_LOD1.fbx",
+          "triangles": 1426,
+          "ratio_of_lod0": 0.5,
+          "parts": {
+            "Stock": 1426
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_Storage_Stock_A_LOD2.fbx",
+          "triangles": 712,
+          "ratio_of_lod0": 0.249,
+          "parts": {
+            "Stock": 712
+          }
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 2,
+        "meshes": 1,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Prop_Crates_Stack_A": {
+      "role": "Storage Crates: two layers of four grey 600 x 400 x 320 Euro stacking containers laid as a pinwheel (1000 x 1000) with two taped cartons on top, 1.0 m high: the shop's packaging and display spares",
+      "kind": "prop",
+      "triangles": 2968,
+      "triangles_note": "all parts",
+      "triangles_visible_per_state": {
+        "rest": 2968
+      },
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        1.0,
+        1.0004,
+        1.0
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.5,
+          0.0,
+          -0.5
+        ],
+        "max": [
+          0.5,
+          1.0004,
+          0.5
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "uv": "box projection in metres, 1 UV per metre on a 1024 texture (1024 px/m)",
+      "material_slots": [
+        "Plastic_Mid",
+        "Paper_Label",
+        "Cardboard",
+        "Fabric_Felt"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "Euro container 600 x 400 (VDA 4500 / EN 13199-1 footprint), 320 high (a standard height); stated, not fetched",
+          "ref_m": [
+            0.6,
+            0.4,
+            0.32
+          ],
+          "source": "VDA 4500 / EN 13199-1 (not fetched)",
+          "measured": [
+            0.6,
+            0.4,
+            0.32
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "name": "Crates_Stack",
+          "parent": "SM_Prop_Crates_Stack_A",
+          "role": "eight containers and two cartons",
+          "triangles": 2968,
+          "slots": [
+            "Plastic_Mid",
+            "Paper_Label",
+            "Cardboard",
+            "Fabric_Felt"
+          ],
+          "open_edges": 16,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 16,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "states": [
+        "rest"
+      ],
+      "rest_state": "rest",
+      "states_detail": {
+        "rest": {}
+      },
+      "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_Crates_Stack_A.fbx",
+      "open_edges": 16,
+      "open_edges_elsewhere": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "pivot": "plan centre of the builder box on its base (render-only models: the pivot of the piece they dress)",
+      "placements": [
+        {
+          "instance": "Storage Crates",
+          "unity_position": [
+            9.0,
+            -2.6,
+            5.8
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Basement/Props/Storage Crates"
+        }
+      ],
+      "grid": {
+        "pivot_on_grid_0_1": [
+          true
+        ],
+        "extents_on_grid_0_1": [
+          true,
+          false,
+          true
+        ]
+      },
+      "notes": [],
+      "footprint": [
+        {
+          "builder": "Basement/Props/Storage Crates",
+          "builder_min": [
+            8.5,
+            -2.6,
+            5.3
+          ],
+          "builder_max": [
+            9.5,
+            -1.6,
+            6.3
+          ],
+          "parts": [
+            "Stack"
+          ],
+          "core_min_unity": [
+            8.5,
+            -2.6,
+            5.3
+          ],
+          "core_max_unity": [
+            9.5,
+            -1.5996,
+            6.3
+          ],
+          "core_deviation_min_mm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_deviation_max_mm": [
+            0.0,
+            0.4,
+            0.0
+          ],
+          "core_max_deviation_mm": 0.4,
+          "match_1_5mm": true,
+          "hardware_bounds_unity": {
+            "min": [
+              8.5,
+              -2.6,
+              5.3
+            ],
+            "max": [
+              9.5,
+              -1.5996,
+              6.3
+            ]
+          },
+          "beyond_footprint_mm": 0.4
+        }
+      ],
+      "clearance": [],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_Crates_Stack_A_LOD1.fbx",
+          "triangles": 1484,
+          "ratio_of_lod0": 0.5,
+          "parts": {
+            "Stack": 1484
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_Crates_Stack_A_LOD2.fbx",
+          "triangles": 742,
+          "ratio_of_lod0": 0.25,
+          "parts": {
+            "Stack": 742
+          }
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 2,
+        "meshes": 1,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Prop_Crate_Pine_A": {
+      "role": "Window Crate: a sawn-pine packing crate (800 x 600 x 800) that the shop keeps under the basement window: sheathing boards in a battened frame, two skids, a nailed lid worn where it is stood on, stencilled handling marks. The player climbs on it to the window",
+      "kind": "prop",
+      "triangles": 2622,
+      "triangles_note": "all parts",
+      "triangles_visible_per_state": {
+        "rest": 2622
+      },
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        0.8,
+        0.8,
+        0.6
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.4,
+          0.0,
+          -0.3
+        ],
+        "max": [
+          0.4,
+          0.8,
+          0.3
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "uv": "box projection in metres, 1 UV per metre on a 1024 texture (1024 px/m)",
+      "material_slots": [
+        "Wood_Pine",
+        "Plastic_Dark"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "made-to-measure export crate, 18 mm boards on 22 x 70 battens (common crate practice; stated, not fetched)",
+          "ref_m": [
+            0.8,
+            0.6,
+            0.8
+          ],
+          "source": "builder box; stated",
+          "measured": [
+            0.8,
+            0.6,
+            0.8
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "name": "PineCrate_Crate",
+          "parent": "SM_Prop_Crate_Pine_A",
+          "role": "boards, battens, skids, lid, stencils",
+          "triangles": 2622,
+          "slots": [
+            "Wood_Pine",
+            "Plastic_Dark"
+          ],
+          "open_edges": 24,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 24,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "states": [
+        "rest"
+      ],
+      "rest_state": "rest",
+      "states_detail": {
+        "rest": {}
+      },
+      "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_Crate_Pine_A.fbx",
+      "open_edges": 24,
+      "open_edges_elsewhere": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "pivot": "plan centre of the builder box on its base (render-only models: the pivot of the piece they dress)",
+      "placements": [
+        {
+          "instance": "Window Crate",
+          "unity_position": [
+            8.35,
+            -2.6,
+            13.6
+          ],
+          "unity_yaw": 180.0,
+          "builder": "Basement/Props/Window Crate"
+        }
+      ],
+      "grid": {
+        "pivot_on_grid_0_1": [
+          false
+        ],
+        "extents_on_grid_0_1": [
+          true,
+          true,
+          true
+        ]
+      },
+      "notes": [],
+      "footprint": [
+        {
+          "builder": "Basement/Props/Window Crate",
+          "builder_min": [
+            7.95,
+            -2.6,
+            13.3
+          ],
+          "builder_max": [
+            8.75,
+            -1.8,
+            13.9
+          ],
+          "parts": [
+            "Crate"
+          ],
+          "core_min_unity": [
+            7.95,
+            -2.6,
+            13.3
+          ],
+          "core_max_unity": [
+            8.75,
+            -1.8,
+            13.9
+          ],
+          "core_deviation_min_mm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_deviation_max_mm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_max_deviation_mm": 0.0,
+          "match_1_5mm": true,
+          "hardware_bounds_unity": {
+            "min": [
+              7.95,
+              -2.6,
+              13.3
+            ],
+            "max": [
+              8.75,
+              -1.8,
+              13.9
+            ]
+          },
+          "beyond_footprint_mm": 0.0
+        }
+      ],
+      "clearance": [],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_Crate_Pine_A_LOD1.fbx",
+          "triangles": 1310,
+          "ratio_of_lod0": 0.5,
+          "parts": {
+            "Crate": 1310
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Prop_Crate_Pine_A_LOD2.fbx",
+          "triangles": 654,
+          "ratio_of_lod0": 0.249,
+          "parts": {
+            "Crate": 654
+          }
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 2,
+        "meshes": 1,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Furn_Locker_Staff_A": {
+      "role": "Staff Locker (EscapePass hiding spot): a full-height single-door steel wardrobe locker, 800 x 760 x 1980, light grey powder coat, louvred door hung on three knuckle hinges on the east edge, turn handle with padlock hasp and a number plate, coat rail and two hooks under the top; inside 0.74 x 0.72 m so a standing body fits with the door shut",
+      "kind": "prop",
+      "triangles": 1820,
+      "triangles_note": "all parts",
+      "triangles_visible_per_state": {
+        "closed": 1820,
+        "open": 1820
+      },
+      "budget": 3000,
+      "within_budget": true,
+      "size_unity": [
+        0.8,
+        1.98,
+        0.827
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.4,
+          0.0,
+          -0.38
+        ],
+        "max": [
+          0.4,
+          1.98,
+          0.447
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "uv": "box projection in metres, 1 UV per metre on a 1024 texture (1024 px/m)",
+      "material_slots": [
+        "Paint_Enclosure_Grey",
+        "Stainless_Brushed",
+        "Plastic_Dark"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "steel lockers are 1800 to 1980 high; single-door wardrobe lockers 600 to 800 wide (stated, not fetched); the builder box",
+          "ref_m": [
+            0.8,
+            0.76,
+            1.98
+          ],
+          "source": "builder box (EscapePass.BuildLocker); stated range",
+          "measured": [
+            0.8,
+            0.76,
+            1.98
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "what": "door leaf as the builder's Flap: 0.72 x 1.92 x 0.03 m, hinge (Unity 6.76, -2.6, 5.88)",
+          "ref_m": [
+            0.72,
+            1.92,
+            0.03
+          ],
+          "source": "EscapePass.BuildLocker",
+          "measured": [
+            0.72,
+            1.92,
+            0.03
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "name": "Locker_Body",
+          "parent": "SM_Furn_Locker_Staff_A",
+          "role": "sides, back, top, base, front flange round the opening, coat rail and hooks",
+          "triangles": 624,
+          "slots": [
+            "Paint_Enclosure_Grey",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 32,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 32,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Locker_Door",
+          "parent": "SM_Furn_Locker_Staff_A",
+          "role": "the builder's Locker Door leaf (0.72 x 1.92 x 0.03), hinged on the east edge, opens north (the model's +y) by up to 90 degrees",
+          "triangles": 1196,
+          "slots": [
+            "Paint_Enclosure_Grey",
+            "Plastic_Dark",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "dressing": false,
+          "open_edges_where": {
+            "floor": 0,
+            "wall": 0,
+            "elsewhere": 0
+          },
+          "pivot_unity_local": [
+            0.36,
+            0.0,
+            0.385
+          ],
+          "motion": {
+            "kind": "rotate",
+            "range_deg": [
+              -90.0,
+              0.0
+            ],
+            "note": "hinge axis on the leaf's +x edge; opening turns the free edge out to the model's +y",
+            "axis_unity": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "pivot_unity_local": [
+              0.36,
+              0.0,
+              0.385
+            ]
+          }
+        }
+      ],
+      "states": [
+        "closed",
+        "open"
+      ],
+      "rest_state": "closed",
+      "states_detail": {
+        "closed": {},
+        "open": {
+          "Door": 90.0
+        }
+      },
+      "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Locker_Staff_A.fbx",
+      "open_edges": 32,
+      "open_edges_elsewhere": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "pivot": "plan centre of the builder box on its base (render-only models: the pivot of the piece they dress)",
+      "placements": [
+        {
+          "instance": "Staff Locker",
+          "unity_position": [
+            6.4,
+            -2.6,
+            5.48
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Basement/Props/Staff Locker"
+        }
+      ],
+      "grid": {
+        "pivot_on_grid_0_1": [
+          false
+        ],
+        "extents_on_grid_0_1": [
+          true,
+          false,
+          false
+        ]
+      },
+      "notes": [],
+      "footprint": [
+        {
+          "builder": "Basement/Props/Staff Locker (Side West, Side East, Back, Top)",
+          "builder_min": [
+            6.0,
+            -2.6,
+            5.1
+          ],
+          "builder_max": [
+            6.8,
+            -0.62,
+            5.86
+          ],
+          "parts": [
+            "Body"
+          ],
+          "core_min_unity": [
+            6.0,
+            -2.6,
+            5.1
+          ],
+          "core_max_unity": [
+            6.8,
+            -0.62,
+            5.86
+          ],
+          "core_deviation_min_mm": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "core_deviation_max_mm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "core_max_deviation_mm": 0.0,
+          "match_1_5mm": true,
+          "hardware_bounds_unity": {
+            "min": [
+              6.0,
+              -2.6,
+              5.1
+            ],
+            "max": [
+              6.8,
+              -0.62,
+              5.86
+            ]
+          },
+          "beyond_footprint_mm": 0.0
+        },
+        {
+          "builder": "Basement/Props/Staff Locker/Locker Door/Pivot/Leaf",
+          "builder_min": [
+            6.04,
+            -2.59,
+            5.865
+          ],
+          "builder_max": [
+            6.76,
+            -0.67,
+            5.895
+          ],
+          "parts": [
+            "Door"
+          ],
+          "core_min_unity": [
+            6.04,
+            -2.59,
+            5.865
+          ],
+          "core_max_unity": [
+            6.76,
+            -0.67,
+            5.895
+          ],
+          "core_deviation_min_mm": [
+            -0.0,
+            0.0,
+            -0.0
+          ],
+          "core_deviation_max_mm": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "core_max_deviation_mm": 0.0,
+          "match_1_5mm": true,
+          "hardware_bounds_unity": {
+            "min": [
+              6.04,
+              -2.59,
+              5.865
+            ],
+            "max": [
+              6.778,
+              -0.67,
+              5.927
+            ]
+          },
+          "beyond_footprint_mm": 32.0
+        }
+      ],
+      "clearance": [
+        {
+          "kind": "volume",
+          "box": "Staff Locker hiding spot (EscapePass HideTable; from 20 mm above the floor: the locker's own floor panel is where he stands)",
+          "min": [
+            6.05,
+            -2.58,
+            5.15
+          ],
+          "max": [
+            6.75,
+            -0.7,
+            5.83
+          ],
+          "hits": {},
+          "clear": true
+        }
+      ],
+      "builder_parts": [
+        [
+          "Body"
+        ],
+        [
+          "Door"
+        ]
+      ],
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Locker_Staff_A_LOD1.fbx",
+          "triangles": 910,
+          "ratio_of_lod0": 0.5,
+          "parts": {
+            "Body": 312,
+            "Door": 598
+          }
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch03_BackOfHouse/SM_Furn_Locker_Staff_A_LOD2.fbx",
+          "triangles": 454,
+          "ratio_of_lod0": 0.249,
+          "parts": {
+            "Body": 156,
+            "Door": 298
+          }
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 3,
+        "meshes": 2,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    }
+  },
+  "views": {},
+  "decisions": [
+    "Every model is a rig (drylib.rig): a root empty at the pivot (the plan centre of the builder box on its base) with one mesh per part; drawers, doors and the catch tray are their own parts with the pivot on the runner end or the hinge axis and a `motion` entry; render-only dressing (things standing on or in the furniture) is its own part, listed under `dressing`, outside the core footprint check.",
+    "Office desk: beech-effect melamine (Wood_Beech) rather than the showroom's walnut veneer, so front and back of house read apart (ART_BIBLE pillar Hitman row: polished front, plainer back). The pedestal follows the builder's 0.6 m.",
+    "Kitchen counter: no sink. The level puts the level 1 card and its lanyard (x 1.63 to 2.05) and the kettle's standby LED (x 2.3) on the worktop; a bowl would not fit beside them, and the staff room has no drain. It is a tea point: a 1000 mm base unit, two drawers over two doors, laminate worktop, kettle, mugs, a caddy.",
+    "Workbench: a fitted two-pedestal bench at the box's 1900 x 700 x 900, with one jeweller's place in the middle (the routine stands at z 8.25, the box's centre), the work surface at 850 and a 50 mm surround to 900 (Durston practice), so the box's top is the surround, not the work surface. Stock benches are 945 to 1240 long and 960 to 1010 high (level ticket on the height).",
+    "Parts cabinet: the 32 small drawers are one mesh (Body); the two cupboard doors are parts. Split the drawers if gameplay ever searches them.",
+    "Shelving: two models (1200 and 1600 long) of one design, galvanised boltless shelving with a bottom shelf at 80 mm added to the builder's four boards (0.45, 0.9, 1.35, 1.8, unchanged). The 0.9 m shelf carries nothing where the level puts the watch boxes and the gold case.",
+    "Racking: light grey longspan, not orange-and-blue: one saturated colour at a time (pillar 3). Nothing stands on the floor under either bay: the north bay is the hiding spot and the south bay has no collider under its 1.2 m deck.",
+    "Crate stack: Euro containers laid as a pinwheel, the only arrangement of 600 x 400 that fills the box's 1000 x 1000.",
+    "Window crate: a sawn pine packing crate (the player stands on it to reach the window); the lid is worn where feet go.",
+    "Staff locker: the builder's body box and leaf (0.72 x 1.92 x 0.03, 5 mm in front of the body, hinge east) kept exactly; the leaf is an overlay door on the body's front flange. Coat rail and hooks above 1.9 m so the hiding volume stays clear.",
+    "Notice board: the rota and the closing checklist are the level's own sheets (IntelSubject, AlarmCodeNote); the board leaves their places free and pins them (Pins_Intel). Every other notice is invented text.",
+    "Kettle and desk kit carry the two standby LEDs the level already places (LightingPass); each LED is its own part with one Emit_Red slot, as the batch 04 practicals."
+  ],
+  "integration": [
+    "Placement: every model at `placements` (Unity position and yaw) as the visual of the builder piece named there; the builder boxes keep their colliders, the models get none (ModelPass rule). Rows for ModelPass: Office Desk (Top, Pedestal, Modesty Panel, End Panel), Kitchen Counter, Workbench, Parts Cabinet, Stock Shelves and Strong Room Shelves (Back, End South, End North, Board), Storage Shelves (Upright, Board), Storage Crates, Window Crate, Notice Board/Board; Staff Locker: the body boxes under the root, SM_Furn_Locker_Staff_A's Door part under 'Locker Door/Pivot' (its pivot is the Flap's hinge, Unity 6.76, -2.6, 5.88) replacing the Leaf renderer, so it turns with the gameplay door.",
+    "Render-only models (no box): SM_Prop_Desk_Kit_A and SM_Prop_Bench_Kit_A at the desk's and the bench's placement, SM_Prop_Kettle_A at Unity (2.32, 0.9, 12.315) yaw 0.",
+    "Practicals: SM_Prop_Kettle_A 'Kettle_Base_LED' and SM_Prop_Desk_Kit_A 'DeskKit_Monitor_LED' are the LEDs of LightingPass 'Standby LED Kettle' and 'Standby LED Monitor' (Practical.Kind.Standby): Practical.Show switches their renderer to Fittings.red; the level's own LED boxes can go (led_checks gives the offsets).",
+    "Moving parts: drawers translate along their motion axis (Unity local +z of the model, i.e. out of the front); doors turn about Unity +y at their pivot within range_deg. None of them is wired to gameplay in this batch.",
+    "Wear: the Wear vertex colour mask (R scuffs and chips, G hand polish, B dust) on every part, as batches 04, 05, 08. Paint_Enclosure_Grey, Steel_Painted and the plastics read it as their existing wear classes; the new classes Wood_Beech, Melamine_White, Laminate_Worktop, Chipboard, Wood_Pine, Cardboard, Cork take a grime response (darker, duller where the mask is high; polish is smoothness only) that the Unity package has to add to DryRun/Wear Lit (new `_WearGrime` mode, not built)."
+  ],
+  "level_tickets": [
+    "Rota and Closing Checklist (JewellerBuilder.BuildRota, SecurityPass): the sheets stand at Unity z 13.855 to 13.865, 5 to 15 mm in front of the board's frame (13.87) and 8 to 18 mm in front of the cork face (13.873 in the model): they float (lesson 6). Move both onto the cork: z 13.8727 to 13.873, x and y unchanged (the model pins their top corners there; the set shots show them there).",
+    "Workbench height: stock jeweller's benches are 960 to 1010 mm high (Durston TB1920, Superior); the box is 900. The model's work surface is at 850 with the surround to 900. Raise the box to 0.95 to 1.0 m if the bench should match a stock bench (the jeweller's routine and the snapshot views do not depend on it).",
+    "Office desk pedestal: the builder's Pedestal box is 0.6 m wide; stock pedestals are 400 to 430 mm. The model keeps 0.6 m. Narrowing it would widen the knee-hole hiding spot (z 10.05 to 10.98 now).",
+    "Kitchen Counter: no sink (decision above). If a sink is wanted, the key card and its lanyard move to the east end and the kettle LED with it.",
+    "Staff locker leaf: the builder's leaf sits 5 mm in front of the body (z 5.865 to 5.895, body to 5.86); the model keeps it as an overlay door. A flush door would need the leaf at z 5.83 to 5.86 inside the body's front flange.",
+    "Racking south bay: no collider under the 1.24 m deck (only the north bay is a hiding spot); the model leaves the floor clear. If dressing should stand there, add a box.",
+    "Monitor and kettle LEDs: the level's LED boxes are replaced by the models' LED parts (offsets in led_checks)."
+  ],
+  "exposure_fixed": {
+    "day": 1.42,
+    "night": 3.42
+  },
+  "led_checks": {
+    "kettle": {
+      "part": "Kettle_Base_LED",
+      "model_led_unity": {
+        "min": [
+          2.316,
+          0.908,
+          12.3955
+        ],
+        "max": [
+          2.324,
+          0.913,
+          12.3995
+        ]
+      },
+      "level_led_box": {
+        "min": [
+          2.3,
+          0.9,
+          12.38
+        ],
+        "max": [
+          2.34,
+          0.92,
+          12.42
+        ]
+      },
+      "centre_offset_mm": [
+        -0.0,
+        0.5,
+        -2.5
+      ],
+      "inside_level_box": true
+    },
+    "monitor": {
+      "part": "DeskKit_Monitor_LED",
+      "model_led_unity": {
+        "min": [
+          0.6165,
+          0.754,
+          10.6165
+        ],
+        "max": [
+          0.6205,
+          0.7575,
+          10.6245
+        ]
+      },
+      "level_led_box": {
+        "min": [
+          0.6,
+          0.75,
+          10.62
+        ],
+        "max": [
+          0.64,
+          0.77,
+          10.66
+        ]
+      },
+      "centre_offset_mm": [
+        -1.5,
+        -4.2,
+        -19.5
+      ],
+      "inside_level_box": true
+    }
+  },
+  "materials": {
+    "Aluminium_Sheet": {
+      "albedo": "#B9BDC1",
+      "metallic": 1.0,
+      "smoothness": 0.48,
+      "luma_srgb": 188.4,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": false,
+      "unity": "M_Aluminium_Sheet (new: smooth rolled aluminium sheet, the gold case's shell and frame; Aluminium_Cast's speckle reads as hammertone on sheet, Stainless_Brushed's grain as speckle on its sides)"
+    },
+    "Cardboard": {
+      "albedo": "#A68A64",
+      "metallic": 0.0,
+      "smoothness": 0.14,
+      "luma_srgb": 141.2,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": true,
+      "unity": "M_Cardboard (new: brown corrugated board of shipping and archive boxes)"
+    },
+    "Ceramic_Glazed": {
+      "albedo": "#DAD6CC",
+      "metallic": 0.0,
+      "smoothness": 0.85,
+      "luma_srgb": 214.1,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": true,
+      "unity": "M_Ceramic_Glazed (new: glazed stoneware mugs; Plastic_White is too matt for a glaze)"
+    },
+    "Chipboard": {
+      "albedo": "#B39B78",
+      "metallic": 0.0,
+      "smoothness": 0.2,
+      "luma_srgb": 157.6,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": true,
+      "unity": "M_Chipboard (new: raw 18 mm chipboard decking of the longspan racking, flecked)"
+    },
+    "Cork": {
+      "albedo": "#9A7652",
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "luma_srgb": 123.1,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": true,
+      "unity": "M_Cork (existing LevelKit key Cork: the notice board's pin board)"
+    },
+    "Emit_Red": {
+      "albedo": "#5A1F1C",
+      "metallic": 0.0,
+      "smoothness": 0.7,
+      "luma_srgb": 43.3,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": false,
+      "unity": "LightingPass Fittings.red (standby-red #FF3B2F) lit / Fittings.dark off: panel, camera and detector LEDs"
+    },
+    "Fabric_Felt": {
+      "albedo": "#2E3A4A",
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "luma_srgb": 56.6,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": false,
+      "unity": "M_Fabric_Cloth (variant)"
+    },
+    "Galvanised": {
+      "albedo": "#A7ABAE",
+      "metallic": 1.0,
+      "smoothness": 0.42,
+      "luma_srgb": 170.4,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": false,
+      "unity": "M_Galvanised_Shelving (variant)"
+    },
+    "Glass_Laminated": {
+      "albedo": "#DCEDE6",
+      "metallic": 0.0,
+      "smoothness": 0.95,
+      "luma_srgb": 232.9,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": false,
+      "unity": "M_Glass (key Glass)"
+    },
+    "Laminate_Worktop": {
+      "albedo": "#7E7B75",
+      "metallic": 0.0,
+      "smoothness": 0.46,
+      "luma_srgb": 123.2,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": true,
+      "unity": "M_Laminate_Worktop (new: grey stone-effect high-pressure laminate worktop with a fine speckle)"
+    },
+    "Melamine_White": {
+      "albedo": "#D6D4CB",
+      "metallic": 0.0,
+      "smoothness": 0.38,
+      "luma_srgb": 211.8,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": true,
+      "unity": "M_Melamine_White (new: white melamine-faced chipboard of the staff-room base unit, slightly aged off-white; wear mask: grime and scuffs)"
+    },
+    "Paint_Enclosure_Grey": {
+      "albedo": "#CBD0CC",
+      "metallic": 0.0,
+      "smoothness": 0.42,
+      "luma_srgb": 206.6,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": false,
+      "unity": "M_Paint_Enclosure_Grey (new: RAL 7035 powder-coated steel and painted cast aluminium enclosures: alarm panel, fuse box, camera housing; wear mask: chips to bare steel)"
+    },
+    "Paper_Label": {
+      "albedo": "#E6E2D2",
+      "metallic": 0.0,
+      "smoothness": 0.15,
+      "luma_srgb": 225.7,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": false,
+      "unity": "M_Paper (existing LevelKit key Paper, aged: circuit chart, breaker labels, installer label; not a wear material)"
+    },
+    "Plastic_Dark": {
+      "albedo": "#2E3033",
+      "metallic": 0.0,
+      "smoothness": 0.45,
+      "luma_srgb": 47.8,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": false,
+      "unity": "M_Device (key Device, Plastic)"
+    },
+    "Plastic_Green": {
+      "albedo": "#2E9A4E",
+      "metallic": 0.0,
+      "smoothness": 0.5,
+      "luma_srgb": 125.6,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": false,
+      "unity": "M_BreakGlass (key BreakGlass, Plastic)"
+    },
+    "Plastic_Mid": {
+      "albedo": "#5E6268",
+      "metallic": 0.0,
+      "smoothness": 0.42,
+      "luma_srgb": 97.6,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": false,
+      "unity": "M_Plastic_Mid (new: mid-grey glass-filled nylon housings)"
+    },
+    "Plastic_Red": {
+      "albedo": "#B0383A",
+      "metallic": 0.0,
+      "smoothness": 0.5,
+      "luma_srgb": 81.7,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": false,
+      "unity": "M_Plastic_Red (new, round 2: safety red of the fuse box's rotary main switch handle; Plastic tint B0383A)"
+    },
+    "Plastic_White": {
+      "albedo": "#E2E2DC",
+      "metallic": 0.0,
+      "smoothness": 0.5,
+      "luma_srgb": 225.6,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": false,
+      "unity": "M_Contact (key Contact, Plastic)"
+    },
+    "Rubber_Grip": {
+      "albedo": "#303134",
+      "metallic": 0.0,
+      "smoothness": 0.22,
+      "luma_srgb": 49.0,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": false,
+      "unity": "M_Rubber_Grip (new: thermoplastic and rubber grips, knobs, buttons; stipple normal no higher than 0.1 mm at a 0.5 mm pitch)"
+    },
+    "Sign_Blue": {
+      "albedo": "#1F4E8C",
+      "metallic": 0.0,
+      "smoothness": 0.5,
+      "luma_srgb": 72.5,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": false,
+      "unity": "M_Sign_Blue (new variant: Plastic tinted #1F4E8C, mandatory-sign blue)"
+    },
+    "Stainless_Brushed": {
+      "albedo": "#B8BBBE",
+      "metallic": 1.0,
+      "smoothness": 0.62,
+      "luma_srgb": 186.6,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": false,
+      "unity": "M_Grille (key Grille, Stainless)"
+    },
+    "Tool_Steel_Dark": {
+      "albedo": "#5A5D61",
+      "metallic": 0.0,
+      "smoothness": 0.45,
+      "luma_srgb": 92.7,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": false,
+      "unity": "M_Tool_Steel_Dark (new: black-oxide and carbide coatings, dielectric as Anodised_Black: bit flutes, chuck body, fasteners)"
+    },
+    "Wood_Beech": {
+      "albedo": "#B48A62",
+      "metallic": 0.0,
+      "smoothness": 0.4,
+      "luma_srgb": 144.0,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": true,
+      "unity": "M_Wood_Beech (new: lacquered beech, solid on the jeweller's bench, beech-effect melamine on the office desk; back-of-house, lighter and plainer than the showroom's walnut Wood_Veneer; wear mask: rubbed and greyed where hands go)"
+    },
+    "Wood_Pine": {
+      "albedo": "#B39366",
+      "metallic": 0.0,
+      "smoothness": 0.22,
+      "luma_srgb": 150.6,
+      "albedo_rule_40_235": true,
+      "new_in_batch03": true,
+      "unity": "M_Wood_Pine (new: sawn pine of the packing crate, rough, with a coarse grain)"
+    }
+  },
+  "contact_sheet": {
+    "file": "contact_sheet.png",
+    "stats": {
+      "mean_log_luminance": 0.1811,
+      "mean_luminance": 0.2199,
+      "clipped": 0.0,
+      "crushed": 0.0006,
+      "seconds": 2.8
+    },
+    "ortho_scale_m": 8.136,
+    "note": "every model in its rest state at one scale, from the front (+y of each model), 30 degrees down; labels in mm, Unity x y z of the model as authored (x across, y up, z depth)"
+  },
+  "sets": {
+    "other_batches_placed": [
+      {
+        "model": "SM_Safe_A",
+        "unity_position": [
+          9.315,
+          0.0,
+          13.175
+        ],
+        "unity_yaw": 90.0
+      },
+      {
+        "model": "SM_Loot_WatchBox_A",
+        "unity_position": [
+          7.1,
+          0.9,
+          10.2
+        ],
+        "unity_yaw": 270.0
+      },
+      {
+        "model": "SM_Loot_WatchBox_A",
+        "unity_position": [
+          7.1,
+          0.9,
+          10.8
+        ],
+        "unity_yaw": 270.0
+      },
+      {
+        "model": "SM_Loot_GoldCase_A",
+        "unity_position": [
+          7.1,
+          0.9,
+          12.525
+        ],
+        "unity_yaw": 270.0
+      },
+      {
+        "model": "SM_Loot_CashBox_A",
+        "unity_position": [
+          0.8,
+          0.75,
+          10.8
+        ],
+        "unity_yaw": 270.0
+      },
+      {
+        "model": "SM_Tool_KeyCard_L1",
+        "unity_position": [
+          2.02,
+          0.9039,
+          12.345
+        ],
+        "unity_yaw": -90.0
+      }
+    ],
+    "set_office_day": {
+      "file": "set_office_day.png",
+      "key": "L1 day (ART_BIBLE 5.3; review keys drylib.level_l1)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        3.2,
+        1.65,
+        11.35
+      ],
+      "target_unity": [
+        0.8,
+        0.6,
+        10.7
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "from the office door, eye 1.65 m, 75 degrees: the desk side-on, its knee-hole and drawers towards the room",
+      "stats": {
+        "mean_log_luminance": 0.1947,
+        "mean_luminance": 0.247,
+        "clipped": 0.0,
+        "crushed": 0.0046,
+        "seconds": 5.5
+      },
+      "band": [
+        0.12,
+        0.2
+      ],
+      "in_band": true
+    },
+    "set_office_night": {
+      "file": "set_office_night.png",
+      "key": "L1 night (5.2) with the player's torch",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        3.2,
+        1.65,
+        11.35
+      ],
+      "target_unity": [
+        0.8,
+        0.6,
+        10.7
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 4.0,
+      "note": "from the office door, eye 1.65 m, 75 degrees: the desk side-on, its knee-hole and drawers towards the room",
+      "stats": {
+        "mean_log_luminance": 0.0468,
+        "mean_luminance": 0.0615,
+        "clipped": 0.0,
+        "crushed": 0.0035,
+        "seconds": 4.0
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true
+    },
+    "set_office_desk_day": {
+      "file": "set_office_desk_day.png",
+      "key": "L1 day (ART_BIBLE 5.3; review keys drylib.level_l1)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        1.85,
+        1.65,
+        10.55
+      ],
+      "target_unity": [
+        0.75,
+        0.78,
+        10.85
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "the manager's place at the desk: monitor, keyboard, the cash box and the safe code note's place",
+      "stats": {
+        "mean_log_luminance": 0.1349,
+        "mean_luminance": 0.1834,
+        "clipped": 0.0,
+        "crushed": 0.006,
+        "seconds": 5.5
+      },
+      "band": [
+        0.12,
+        0.2
+      ],
+      "in_band": true
+    },
+    "set_office_desk_night": {
+      "file": "set_office_desk_night.png",
+      "key": "L1 night (5.2) with the player's torch",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        1.85,
+        1.65,
+        10.55
+      ],
+      "target_unity": [
+        0.75,
+        0.78,
+        10.85
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 4.0,
+      "note": "the manager's place at the desk: monitor, keyboard, the cash box and the safe code note's place",
+      "stats": {
+        "mean_log_luminance": 0.0313,
+        "mean_luminance": 0.0442,
+        "clipped": 0.0,
+        "crushed": 0.0193,
+        "seconds": 4.2
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true
+    },
+    "set_staffroom_counter_day": {
+      "file": "set_staffroom_counter_day.png",
+      "key": "L1 day (ART_BIBLE 5.3; review keys drylib.level_l1)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        3.2,
+        1.65,
+        13.75
+      ],
+      "target_unity": [
+        1.95,
+        0.85,
+        12.4
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "from the staff room door: the base unit, kettle, mugs and the level 1 card on its lanyard",
+      "stats": {
+        "mean_log_luminance": 0.2785,
+        "mean_luminance": 0.3177,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 5.7
+      },
+      "band": [
+        0.12,
+        0.2
+      ],
+      "in_band": false
+    },
+    "set_staffroom_counter_night": {
+      "file": "set_staffroom_counter_night.png",
+      "key": "L1 night (5.2) with the player's torch",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        3.2,
+        1.65,
+        13.75
+      ],
+      "target_unity": [
+        1.95,
+        0.85,
+        12.4
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 4.0,
+      "note": "from the staff room door: the base unit, kettle, mugs and the level 1 card on its lanyard",
+      "stats": {
+        "mean_log_luminance": 0.0514,
+        "mean_luminance": 0.0703,
+        "clipped": 0.0,
+        "crushed": 0.0006,
+        "seconds": 4.6
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": false
+    },
+    "set_staffroom_board_day": {
+      "file": "set_staffroom_board_day.png",
+      "key": "L1 day (ART_BIBLE 5.3; review keys drylib.level_l1)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        2.15,
+        1.65,
+        12.85
+      ],
+      "target_unity": [
+        2.1,
+        1.45,
+        13.9
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "at the rota (T4 stand point area), 1 m from the board: the notices, the rota and checklist places",
+      "stats": {
+        "mean_log_luminance": 0.3512,
+        "mean_luminance": 0.3852,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 5.7
+      },
+      "band": [
+        0.12,
+        0.2
+      ],
+      "in_band": false
+    },
+    "set_staffroom_board_night": {
+      "file": "set_staffroom_board_night.png",
+      "key": "L1 night (5.2) with the player's torch",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        2.15,
+        1.65,
+        12.85
+      ],
+      "target_unity": [
+        2.1,
+        1.45,
+        13.9
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 4.0,
+      "note": "at the rota (T4 stand point area), 1 m from the board: the notices, the rota and checklist places",
+      "stats": {
+        "mean_log_luminance": 0.0782,
+        "mean_luminance": 0.1034,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 4.7
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": false
+    },
+    "set_workshop_day": {
+      "file": "set_workshop_day.png",
+      "key": "L1 day (ART_BIBLE 5.3; review keys drylib.level_l1)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        5.5,
+        1.65,
+        8.95
+      ],
+      "target_unity": [
+        8.6,
+        0.9,
+        8.1
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "from the workshop door: the bench along the east wall, the parts cabinet on the south wall",
+      "stats": {
+        "mean_log_luminance": 0.2697,
+        "mean_luminance": 0.3225,
+        "clipped": 0.0,
+        "crushed": 0.0011,
+        "seconds": 5.7
+      },
+      "band": [
+        0.12,
+        0.2
+      ],
+      "in_band": false
+    },
+    "set_workshop_night": {
+      "file": "set_workshop_night.png",
+      "key": "L1 night (5.2) with the player's torch",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        5.5,
+        1.65,
+        8.95
+      ],
+      "target_unity": [
+        8.6,
+        0.9,
+        8.1
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 4.0,
+      "note": "from the workshop door: the bench along the east wall, the parts cabinet on the south wall",
+      "stats": {
+        "mean_log_luminance": 0.0922,
+        "mean_luminance": 0.133,
+        "clipped": 0.0,
+        "crushed": 0.0032,
+        "seconds": 4.7
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": false
+    },
+    "set_workshop_bench_day": {
+      "file": "set_workshop_bench_day.png",
+      "key": "L1 day (ART_BIBLE 5.3; review keys drylib.level_l1)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.55,
+        1.65,
+        8.55
+      ],
+      "target_unity": [
+        9.55,
+        0.86,
+        8.2
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "standing at the jeweller's place: the cut-out, bench pin, catch tray, tools, lamp and flex shaft",
+      "stats": {
+        "mean_log_luminance": 0.1996,
+        "mean_luminance": 0.2432,
+        "clipped": 0.0,
+        "crushed": 0.0014,
+        "seconds": 5.7
+      },
+      "band": [
+        0.12,
+        0.2
+      ],
+      "in_band": true
+    },
+    "set_workshop_bench_night": {
+      "file": "set_workshop_bench_night.png",
+      "key": "L1 night (5.2) with the player's torch",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.55,
+        1.65,
+        8.55
+      ],
+      "target_unity": [
+        9.55,
+        0.86,
+        8.2
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 4.0,
+      "note": "standing at the jeweller's place: the cut-out, bench pin, catch tray, tools, lamp and flex shaft",
+      "stats": {
+        "mean_log_luminance": 0.0664,
+        "mean_luminance": 0.0912,
+        "clipped": 0.0,
+        "crushed": 0.0068,
+        "seconds": 4.4
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": false
+    },
+    "set_workshop_cabinet_day": {
+      "file": "set_workshop_cabinet_day.png",
+      "key": "L1 day (ART_BIBLE 5.3; review keys drylib.level_l1)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        7.35,
+        1.65,
+        9.05
+      ],
+      "target_unity": [
+        7.1,
+        1.05,
+        7.35
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "the jeweller's stop at the parts cabinet (GDD routine 7.1, 8.1)",
+      "stats": {
+        "mean_log_luminance": 0.2768,
+        "mean_luminance": 0.3256,
+        "clipped": 0.0,
+        "crushed": 0.0012,
+        "seconds": 5.8
+      },
+      "band": [
+        0.12,
+        0.2
+      ],
+      "in_band": false
+    },
+    "set_workshop_cabinet_night": {
+      "file": "set_workshop_cabinet_night.png",
+      "key": "L1 night (5.2) with the player's torch",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        7.35,
+        1.65,
+        9.05
+      ],
+      "target_unity": [
+        7.1,
+        1.05,
+        7.35
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 4.0,
+      "note": "the jeweller's stop at the parts cabinet (GDD routine 7.1, 8.1)",
+      "stats": {
+        "mean_log_luminance": 0.0954,
+        "mean_luminance": 0.1442,
+        "clipped": 0.0,
+        "crushed": 0.0032,
+        "seconds": 4.5
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": false
+    },
+    "set_stockroom_day": {
+      "file": "set_stockroom_day.png",
+      "key": "L1 day (ART_BIBLE 5.3; review keys drylib.level_l1)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.9,
+        1.65,
+        9.75
+      ],
+      "target_unity": [
+        7.05,
+        1.0,
+        10.5
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "from the stockroom door: the shelving with the two watch boxes on the 0.9 m shelf",
+      "stats": {
+        "mean_log_luminance": 0.0587,
+        "mean_luminance": 0.1125,
+        "clipped": 0.0,
+        "crushed": 0.0189,
+        "seconds": 5.5
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": false
+    },
+    "set_stockroom_night": {
+      "file": "set_stockroom_night.png",
+      "key": "L1 night (5.2) with the player's torch",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.9,
+        1.65,
+        9.75
+      ],
+      "target_unity": [
+        7.05,
+        1.0,
+        10.5
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 4.0,
+      "note": "from the stockroom door: the shelving with the two watch boxes on the 0.9 m shelf",
+      "stats": {
+        "mean_log_luminance": 0.0454,
+        "mean_luminance": 0.0651,
+        "clipped": 0.0,
+        "crushed": 0.0091,
+        "seconds": 4.3
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true
+    },
+    "set_stockroom_lit": {
+      "file": "set_stockroom_lit.png",
+      "key": "L1 day with the Stockroom batten switched on (staff in the room; 5.3 keeps it off by day) - for legibility, not a 5.1 stand point",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.9,
+        1.65,
+        9.75
+      ],
+      "target_unity": [
+        7.05,
+        1.0,
+        10.5
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "from the stockroom door: the shelving with the two watch boxes on the 0.9 m shelf",
+      "stats": {
+        "mean_log_luminance": 0.1769,
+        "mean_luminance": 0.2589,
+        "clipped": 0.0,
+        "crushed": 0.0035,
+        "seconds": 5.8
+      },
+      "band": null,
+      "in_band": null
+    },
+    "set_strongroom_day": {
+      "file": "set_strongroom_day.png",
+      "key": "L1 day (ART_BIBLE 5.3; review keys drylib.level_l1)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.55,
+        1.65,
+        11.7
+      ],
+      "target_unity": [
+        7.05,
+        1.0,
+        12.8
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "from the strong room door: the shelving with the gold bar case, the safe on the right",
+      "stats": {
+        "mean_log_luminance": 0.0307,
+        "mean_luminance": 0.0549,
+        "clipped": 0.0,
+        "crushed": 0.0591,
+        "seconds": 5.2
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true
+    },
+    "set_strongroom_night": {
+      "file": "set_strongroom_night.png",
+      "key": "L1 night (5.2) with the player's torch",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.55,
+        1.65,
+        11.7
+      ],
+      "target_unity": [
+        7.05,
+        1.0,
+        12.8
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 4.0,
+      "note": "from the strong room door: the shelving with the gold bar case, the safe on the right",
+      "stats": {
+        "mean_log_luminance": 0.0386,
+        "mean_luminance": 0.0635,
+        "clipped": 0.0,
+        "crushed": 0.0327,
+        "seconds": 5.1
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true
+    },
+    "set_strongroom_lit": {
+      "file": "set_strongroom_lit.png",
+      "key": "L1 day with the Strong Room batten switched on (staff in the room; 5.3 keeps it off by day) - for legibility, not a 5.1 stand point",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.55,
+        1.65,
+        11.7
+      ],
+      "target_unity": [
+        7.05,
+        1.0,
+        12.8
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "from the strong room door: the shelving with the gold bar case, the safe on the right",
+      "stats": {
+        "mean_log_luminance": 0.1962,
+        "mean_luminance": 0.2852,
+        "clipped": 0.0,
+        "crushed": 0.0055,
+        "seconds": 5.7
+      },
+      "band": null,
+      "in_band": null
+    },
+    "set_storage_day": {
+      "file": "set_storage_day.png",
+      "key": "L1 day (ART_BIBLE 5.3; review keys drylib.level_l1)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        7.2,
+        -0.95,
+        9.25
+      ],
+      "target_unity": [
+        4.1,
+        -1.5,
+        7.1
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "from the foot of the basement stairs: the racking along the west wall, its north bay foot the hiding spot",
+      "stats": {
+        "mean_log_luminance": 0.0607,
+        "mean_luminance": 0.1124,
+        "clipped": 0.0,
+        "crushed": 0.0099,
+        "seconds": 4.8
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": false
+    },
+    "set_storage_night": {
+      "file": "set_storage_night.png",
+      "key": "L1 night (5.2) with the player's torch",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        7.2,
+        -0.95,
+        9.25
+      ],
+      "target_unity": [
+        4.1,
+        -1.5,
+        7.1
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 4.0,
+      "note": "from the foot of the basement stairs: the racking along the west wall, its north bay foot the hiding spot",
+      "stats": {
+        "mean_log_luminance": 0.0546,
+        "mean_luminance": 0.1056,
+        "clipped": 0.0,
+        "crushed": 0.0101,
+        "seconds": 3.8
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": false
+    },
+    "set_storage_lit": {
+      "file": "set_storage_lit.png",
+      "key": "L1 day with the Storage batten switched on (staff in the room; 5.3 keeps it off by day) - for legibility, not a 5.1 stand point",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        7.2,
+        -0.95,
+        9.25
+      ],
+      "target_unity": [
+        4.1,
+        -1.5,
+        7.1
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "from the foot of the basement stairs: the racking along the west wall, its north bay foot the hiding spot",
+      "stats": {
+        "mean_log_luminance": 0.1233,
+        "mean_luminance": 0.2021,
+        "clipped": 0.0105,
+        "crushed": 0.0029,
+        "seconds": 5.0
+      },
+      "band": null,
+      "in_band": null
+    },
+    "set_storage_locker_day": {
+      "file": "set_storage_locker_day.png",
+      "key": "L1 day (ART_BIBLE 5.3; review keys drylib.level_l1)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        5.2,
+        -0.95,
+        8.6
+      ],
+      "target_unity": [
+        7.4,
+        -1.6,
+        5.6
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "towards the south wall: the staff locker and the crate stack",
+      "stats": {
+        "mean_log_luminance": 0.0521,
+        "mean_luminance": 0.0932,
+        "clipped": 0.0,
+        "crushed": 0.0006,
+        "seconds": 4.7
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": false
+    },
+    "set_storage_locker_night": {
+      "file": "set_storage_locker_night.png",
+      "key": "L1 night (5.2) with the player's torch",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        5.2,
+        -0.95,
+        8.6
+      ],
+      "target_unity": [
+        7.4,
+        -1.6,
+        5.6
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 4.0,
+      "note": "towards the south wall: the staff locker and the crate stack",
+      "stats": {
+        "mean_log_luminance": 0.0515,
+        "mean_luminance": 0.0911,
+        "clipped": 0.0,
+        "crushed": 0.0008,
+        "seconds": 3.8
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": false
+    },
+    "set_storage_locker_lit": {
+      "file": "set_storage_locker_lit.png",
+      "key": "L1 day with the Storage batten switched on (staff in the room; 5.3 keeps it off by day) - for legibility, not a 5.1 stand point",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        5.2,
+        -0.95,
+        8.6
+      ],
+      "target_unity": [
+        7.4,
+        -1.6,
+        5.6
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "towards the south wall: the staff locker and the crate stack",
+      "stats": {
+        "mean_log_luminance": 0.1147,
+        "mean_luminance": 0.1765,
+        "clipped": 0.01,
+        "crushed": 0.0001,
+        "seconds": 5.0
+      },
+      "band": null,
+      "in_band": null
+    },
+    "set_utility_day": {
+      "file": "set_utility_day.png",
+      "key": "L1 day (ART_BIBLE 5.3; review keys drylib.level_l1)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.1,
+        -0.95,
+        10.3
+      ],
+      "target_unity": [
+        8.35,
+        -2.0,
+        13.6
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "the utility room towards the basement window: the pine crate under it",
+      "stats": {
+        "mean_log_luminance": 0.0199,
+        "mean_luminance": 0.0341,
+        "clipped": 0.0,
+        "crushed": 0.0012,
+        "seconds": 4.0
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": false
+    },
+    "set_utility_night": {
+      "file": "set_utility_night.png",
+      "key": "L1 night (5.2) with the player's torch",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.1,
+        -0.95,
+        10.3
+      ],
+      "target_unity": [
+        8.35,
+        -2.0,
+        13.6
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 4.0,
+      "note": "the utility room towards the basement window: the pine crate under it",
+      "stats": {
+        "mean_log_luminance": 0.0597,
+        "mean_luminance": 0.0681,
+        "clipped": 0.0,
+        "crushed": 0.0001,
+        "seconds": 3.5
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": false
+    },
+    "set_utility_lit": {
+      "file": "set_utility_lit.png",
+      "key": "L1 day with the Utility batten switched on (staff in the room; 5.3 keeps it off by day) - for legibility, not a 5.1 stand point",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.1,
+        -0.95,
+        10.3
+      ],
+      "target_unity": [
+        8.35,
+        -2.0,
+        13.6
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch_w": 0.0,
+      "note": "the utility room towards the basement window: the pine crate under it",
+      "stats": {
+        "mean_log_luminance": 0.1458,
+        "mean_luminance": 0.1747,
+        "clipped": 0.0007,
+        "crushed": 0.0002,
+        "seconds": 4.6
+      },
+      "band": null,
+      "in_band": null
+    }
+  }
+}

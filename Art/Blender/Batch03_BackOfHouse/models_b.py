@@ -20,6 +20,14 @@ def _label(p, text, centre, normal, up, size, w, h, slot, ink=INK, t=0.0001):
     S.label(p, text, size, slot, ink, w, h, t, at=fr, resolution=2)
 
 
+def _archive(p, x0, y0, z0, x1, y1, z1):
+    """A white lidded archive box (the lid 3 mm proud all round, 40 mm deep) with a hand hole in the front."""
+    bx(p, (x0 + 0.003, y0 + 0.003, z0), (x1 - 0.003, y1 - 0.003, z1 - 0.004), PAPER, bev=0.002)
+    bx(p, (x0, y0, z1 - 0.04), (x1, y1, z1), PAPER, bev=0.002)
+    xc = (x0 + x1) / 2
+    bx(p, (xc - 0.04, y1 - 0.0025, z1 - 0.11), (xc + 0.04, y1 - 0.0015, z1 - 0.085), PD, bev=0.0)
+
+
 def _carton(p, x0, y0, z0, x1, y1, z1, slot=CARD, tape=True, lid_gap=True):
     """A closed corrugated box with its two top flaps meeting along x and a strip of tape over the seam."""
     bx(p, (x0, y0, z0), (x1, y1, z1 - 0.004), slot, bev=0.003)
@@ -93,7 +101,7 @@ def workbench():
 
     def pin_cut(m):
         S.plate(m, [(-0.009, 0.226), (0.0, 0.17), (0.009, 0.226)], ZT - 0.05, ZT + 0.02, BEECH)
-        for xc, y0 in ((-0.02, 0.200), (0.017, 0.205), (0.024, 0.190)):
+        for xc, y0 in ((-0.019, 0.217), (0.016, 0.219), (0.024, 0.214)):
             m.box((xc - 0.0006, y0, ZT - 0.05), (xc + 0.0006, 0.23, ZT + 0.02), BEECH)
 
     with Frame(pin):
@@ -223,6 +231,7 @@ def bench_kit():
         k.pop()
     r.wear = wear_rules([dict(box=((-0.14, -0.5, 0.0), (0.14, 0.5, 0.06)), soft=0.03, r=0.5, parts={"Kit"}),
                          dict(box=((-0.68, -0.22, 1.3), (-0.64, -0.18, 1.58)), soft=0.02, g=0.4, parts={"Kit"})])
+    r.host = "Bench"
     r.footprint = None
     r.place = [("Bench kit", (9.55, 0.0, 8.25), 270.0, None)]
     r.lods = True
@@ -496,22 +505,25 @@ def storage_stock():
         ]
         for zt, row in items:
             for (a, b, h, word) in row:
-                _carton(s, a, y0, zt, b, 0.30, zt + h, tape=word is None)
                 if word:
-                    _label(s, word, ((a + b) / 2, 0.30, zt + h * 0.55), (0, 1, 0), (0, 0, 1), 0.022, b - a - 0.04, 0.04,
+                    _archive(s, a, y0, zt, b, 0.30, zt + h)
+                    _label(s, word, ((a + b) / 2, 0.2975, zt + h * 0.45), (0, 1, 0), (0, 0, 1), 0.026, b - a - 0.04, 0.045,
                            PAPER)
+                else:
+                    _carton(s, a, y0, zt, b, 0.30, zt + h)
         s.cyl((-0.15, -0.30, 1.24 + 0.06), (-0.15, 0.36, 1.24 + 0.06), 0.06, CARD, segs=10, core=False)
         S.lathe(s, [(0.0, 1.79), (0.074, 1.79), (0.074, 1.79 + 0.19), (0.066, 1.79 + 0.2), (0.0, 1.79 + 0.2)], SS,
                 segs=14, at=at(1.0, 0.1, 0.0))
     r.wear = wear_rules([dict(box=((-W / 2, -D / 2, 1.2), (W / 2, D / 2, 2.4)), soft=0.01, r=0.35, edge=0.9, vary=0.7)],
                         dust_above=1.2, dust=0.5)
+    r.host = "Racking"
     r.footprint = None
     r.place = [("Storage stock", (4.025, -2.6, 7.2), 90.0, None)]
     r.volumes = [("Storage Racking hiding spot (north bay foot, 1.2 m clear)", (3.65, -2.6, 7.25), (4.4, -1.47, 8.95)),
                  ("South bay foot (kept clear: no collider there)", (3.65, -2.6, 5.45), (4.4, -1.47, 7.15))]
     r.states = {"rest": {}}
     r.sides = []
-    r.details = [("labels", "rest", (-1.0, 0.3, 1.95), (0.2, 1.0, 0.1), 0.9)]
+    r.details = [("labels", "rest", (-1.5, 0.3, 1.4), (0.2, 1.0, 0.1), 1.0)]
     return r
 
 
@@ -521,11 +533,14 @@ def _euro_crate(p, x0, y0, z0, along_x, h=0.32, slot=PM, label=True, rim_bev=0.0
     """A 600 x 400 x h Euro stacking container (VDA 4500 / EN 13199 footprint), open top, hand holes in the short
     ends, a rim, vertical ribs on the long sides."""
     L, Wd = (0.6, 0.4) if along_x else (0.4, 0.6)
+    X0, Y0 = x0, y0
     x1, y1, z1 = x0 + L, y0 + Wd, z0 + h
+    # walls stand 3 mm inside the rim's outline, on a foot 10 mm inside it (the stacking step)
+    x0, y0, x1, y1 = x0 + 0.003, y0 + 0.003, x1 - 0.003, y1 - 0.003
     t = 0.004
+    bx(p, (x0 + 0.007, y0 + 0.007, z0), (x1 - 0.007, y1 - 0.007, z0 + 0.016), slot, bev=0.0, skip=("-z",) if z0 < 1e-6 else ())
+    z0 = z0 + 0.010
     bx(p, (x0 + 0.01, y0 + 0.01, z0), (x1 - 0.01, y1 - 0.01, z0 + 0.006), slot, bev=0.0, skip=("-z",) if z0 < 1e-6 else ())
-    if z0 > 1e-6:
-        bx(p, (x0 + 0.01, y0 + 0.01, z0 + 0.006), (x1 - 0.01, y1 - 0.01, z0 + 0.012), slot, bev=0.0)
 
     wb = 0.001 if rim_bev > 0 else 0.0
 
@@ -558,9 +573,10 @@ def _euro_crate(p, x0, y0, z0, along_x, h=0.32, slot=PM, label=True, rim_bev=0.0
         bx(p, (x0, y0 + t, z0 + 0.006), (x0 + t, y1 - t, z1 - 0.012), slot, bev=wb)
         bx(p, (x1 - t, y0 + t, z0 + 0.006), (x1, y1 - t, z1 - 0.012), slot, bev=wb)
     # rim (inside the 600 x 400 envelope, the real rim is flush with the walls' outside)
-    for (a, b) in (((x0, y0, z1 - 0.012), (x1, y0 + 0.012, z1)), ((x0, y1 - 0.012, z1 - 0.012), (x1, y1, z1)),
-                   ((x0, y0 + 0.012, z1 - 0.012), (x0 + 0.012, y1 - 0.012, z1)),
-                   ((x1 - 0.012, y0 + 0.012, z1 - 0.012), (x1, y1 - 0.012, z1))):
+    xo0, yo0, xo1, yo1 = X0, Y0, X0 + L, Y0 + Wd
+    for (a, b) in (((xo0, yo0, z1 - 0.022), (xo1, yo0 + 0.015, z1)), ((xo0, yo1 - 0.015, z1 - 0.022), (xo1, yo1, z1)),
+                   ((xo0, yo0 + 0.015, z1 - 0.022), (xo0 + 0.015, yo1 - 0.015, z1)),
+                   ((xo1 - 0.015, yo0 + 0.015, z1 - 0.022), (xo1, yo1 - 0.015, z1))):
         bx(p, a, b, slot, bev=rim_bev)
     if label:
         if along_x:
@@ -585,6 +601,8 @@ def crates():
         for (x, y, ax) in pin2:
             _euro_crate(c, x, y, 0.32, ax)
         _carton(c, -0.49, -0.49, 0.64, 0.10, -0.11, 1.0)
+        bx(c, (-0.45, 0.15, 0.346), (-0.13, 0.455, 0.43), FF, bev=0.006)
+        bx(c, (-0.11, 0.16, 0.346), (0.05, 0.31, 0.47), CARD, bev=0.002)
         _carton(c, 0.08, 0.06, 0.64, 0.46, 0.46, 0.89, tape=True)
         for i in range(2):
             bx(c, (0.12, -0.45 + i * 0.002, 0.64 + 0.003 + i * 0.016), (0.46, 0.0, 0.64 + 0.003 + (i + 1) * 0.016 - 0.002),
@@ -718,7 +736,7 @@ def locker():
             p.cyl((0.372, 0.40, zc - 0.05), (0.372, 0.40, zc + 0.05), 0.006, PEG, segs=8, core=False)
     grid_cuts(p, zs=(0.25, 0.9, 1.2), xs=(xa + 0.12, xb - 0.06))
     rules = [
-        dict(box=((xa, 0.41, 0.93), (xa + 0.12, 0.46, 1.16)), soft=0.06, r=0.5, g=0.7, parts={"Door"}),
+        dict(box=((xa, 0.41, 0.93), (xa + 0.12, 0.46, 1.16)), soft=0.06, r=0.5, g=0.7, edge=0.8, parts={"Door"}),
         dict(box=((xa - 0.01, 0.38, 0.8), (xa + 0.02, 0.42, 1.3)), soft=0.04, r=0.6, edge=0.9, parts={"Door"}),
         dict(box=((-0.4, 0.38, 0.0), (0.4, 0.42, 0.25)), soft=0.06, r=0.55, parts={"Door"}),
         dict(box=((-0.4, 0.36, 0.0), (0.4, 0.39, 0.15)), soft=0.04, r=0.6, edge=0.4, parts={"Body"}),
