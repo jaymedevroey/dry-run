@@ -518,6 +518,16 @@ reproduce the logged signature exactly when forced (`DRYRUN_BAKE_FAULT=pipeline|
 trace). Which reset happened on 28-11 under machine load was not identified; the chain no longer depends on it: a
 second attempt runs with the per-scene data already naming the set, and a reset then recovers inside the bake.
 
+### 8e.13 Emissive fittings keep their keyword
+
+`LightingPass.Emissive` flags an emitting material `RealtimeEmissive` and the dark fitting `EmissiveIsBlack`. URP sets
+`_EMISSION` from the flags whenever it validates a Lit material (during the build and at every later editor start): on
+only with `RealtimeEmissive` or `BakedEmissive`. `EmissiveIsBlack` (and `None`) cleared it, so every launch after a build
+rendered the LEDs, display strips and diffusers without emission (28-11-2026). `RealtimeEmissive` bakes nothing: `Bake`
+turns realtime GI off and the probe bake reads only `BakedEmissive`, so the practicals, which switch at run time, stay out
+of the probes. `LightingTests.Emissive_Fittings_Keep_Their_Emission_After_A_Restart` reads the materials in a launch after
+the build.
+
 ## 9. Tooling
 
 Unity Profiler, Frame Debugger, Memory Profiler, Rendering Debugger, Test Runner, GameCI, `gh`, Git LFS, `Tools/roadmap` (plan generator), `Builds/compile-check.ps1` (Roslyn compile without editor licence).
