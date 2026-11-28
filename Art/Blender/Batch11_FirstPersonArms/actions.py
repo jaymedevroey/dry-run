@@ -335,19 +335,22 @@ def crowbar_stand(tool, its):
                     dR, dL = np.linalg.norm(gR - sR), np.linalg.norm(gL - sL)
                     if dR > reach or dL > reach or dR < 0.28 or dL < 0.28:
                         continue
+                    # the nearer hand as far from the eye as the reach allows: close in, the end hand's forearm filled
+                    # the middle of the frame (round 1 first render)
+                    near = min(np.linalg.norm(gR - cam.eye), np.linalg.norm(gL - cam.eye))
                     scr = _frame_ok(cam, [tip, claw, gR, gL])
                     if scr is None or scr[2][0] < scr[3][0] + 0.08:
                         continue
                     score = (1.0 if stance == "standing" else 0.0) + np.linalg.norm(scr[0] - scr[2]) \
-                        + 0.5 * min(reach - dR, reach - dL)
+                        + 0.5 * min(reach - dR, reach - dL) + 4.0 * near
                     if best is None or score > best[0]:
-                        best = (score, cam, stance, fx, fz, aim_k, dR, dL)
+                        best = (score, cam, stance, fx, fz, aim_k, dR, dL, near)
     if best is None:
         raise RuntimeError("no crowbar stand found")
-    score, cam, stance, fx, fz, aim_k, dR, dL = best
+    score, cam, stance, fx, fz, aim_k, dR, dL, near = best
     why = (f"searched: {stance} (eye {cam.eye[1]:.2f} m), feet {fz:.2f} m out from the door and {abs(fx):.2f} m to the "
            f"{'frame' if fx * HT.door_side()[0] > 0 else 'keyway'} side of the latch gap, looking {aim_k:.2f} of the way "
-           f"from the chisel to the hands; shoulder to grip R {dR:.3f} m, L {dL:.3f} m (arm 0.565 m)")
+           f"from the chisel to the hands, nearer hand {near:.2f} m from the eye; shoulder to grip R {dR:.3f} m, L {dL:.3f} m (arm 0.565 m)")
     return cam, why
 
 

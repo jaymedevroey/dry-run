@@ -389,9 +389,10 @@ def studio_set(scene, out, arm, mesh, mats, st, tools, arm_mat):
     st["torch"].data.energy = 0.0
     R.world(scene, "#8A9099", 0.35)
     scene.view_settings.exposure = 0.0
-    cove, lights = RV.studio(scene, mats)
-    arm.matrix_world = Matrix.Translation((0.0, 0.0, 1.05))
-    centre = Vector((0.0, 0.25, 0.58))
+    _, cove, lights = RV.studio(scene, mats)
+    # raised 1 m over the cove's floor so the views from below (palms) stay above it
+    arm.matrix_world = Matrix.Translation((0.0, 0.0, 2.05))
+    centre = Vector((0.0, 0.25, 1.58))
     clay = clay_mat("Clay_Studio", (0.42, 0.43, 0.45))
     wire = bpy.data.materials.new("Wire_Studio")
     wire.use_nodes = True
@@ -431,7 +432,7 @@ def studio_set(scene, out, arm, mesh, mats, st, tools, arm_mat):
     shot(f"{NAME}_palms.png", (0.05, 1.0), -55, 1.1)
     shot(f"{NAME}_clay_34.png", (0.7, 1.0), 25, 1.6, mat=clay)
     shot(f"{NAME}_wire_34.png", (0.7, 1.0), 25, 1.6, mat=wire)
-    hand_c = Vector((0.19, 0.335, 0.52))
+    hand_c = Vector((0.19, 0.335, 1.52))
     shot(f"{NAME}_hand_close_34.png", (0.8, 1.0), 30, 0.55, target=hand_c)
     shot(f"{NAME}_hand_close_palm.png", (0.3, 1.0), -50, 0.5, target=hand_c)
     shot(f"{NAME}_hand_close_clay.png", (0.8, 1.0), 30, 0.55, target=hand_c, mat=clay)
@@ -488,8 +489,6 @@ def stage_review(out):
     table = {}
     frames = {}
     for name, tool, mode in ACTIONS:
-        if only and name not in only.split(","):
-            continue
         t0 = time.time()
         ctx = solve_action(name, tool, mode, arm, skin, tools)
         AR.apply_pose(arm, ctx.rots, ctx.locs)
@@ -506,6 +505,8 @@ def stage_review(out):
         table[name] = entry
         log(name, f"solved in {time.time() - t0:.1f} s; fit {json.dumps(fit)[:400]}")
         frames[name] = {}
+        if only and name not in only.split(","):
+            continue
         for key in keys:
             RVW.set_key(scene, st, key)
             RVW.set_torch(st, ctx.cam, RVW.TORCH_W if key == "night" else 0.0)
@@ -513,13 +514,10 @@ def stage_review(out):
                 p = RVW.fp_frame(scene, st, ctx, mode, key, f"fp_{name}", out, arm, mesh, tools, hands, log, cam_obj)
                 frames[name][f"{key}{'' if hands else '_nohands'}"] = os.path.basename(p)
         mesh.hide_render = False
-    if not only:
-        views = studio_set(scene, out, arm, mesh, mats, st, tools, arm_mat)
-    else:
-        views = {}
+    views = {} if arg("--no-studio") else studio_set(scene, out, arm, mesh, mats, st, tools, arm_mat)
     with open(os.path.join(out, "poses.json"), "w") as f:
         json.dump({"table": table, "frames": frames, "studio": views}, f, indent=1, default=str)
-    if not only:
+    if not arg("--no-export"):
         export_and_metrics(arm, mesh, poses, table, frames, views, out, tools)
 
 

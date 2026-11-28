@@ -1,0 +1,6013 @@
+{
+ "batch": "Batch11_FirstPersonArms",
+ "round": 1,
+ "model": "SK_Player_Arms_A",
+ "units": "metres; positions and directions in Unity camera space (x right, y up, z forward) unless named",
+ "triangles": 8256,
+ "budget_triangles": 12000,
+ "within_budget": true,
+ "triangles_per_part": {
+  "glove_per_arm": 2448,
+  "sleeve_per_arm": 1680
+ },
+ "bones": 43,
+ "bone_names": [
+  "Root",
+  "Clavicle_R",
+  "UpperArm_R",
+  "LowerArm_R",
+  "LowerArmTwist_R",
+  "Hand_R",
+  "Index_01_R",
+  "Index_02_R",
+  "Index_03_R",
+  "Middle_01_R",
+  "Middle_02_R",
+  "Middle_03_R",
+  "Ring_01_R",
+  "Ring_02_R",
+  "Ring_03_R",
+  "Pinky_01_R",
+  "Pinky_02_R",
+  "Pinky_03_R",
+  "Thumb_01_R",
+  "Thumb_02_R",
+  "Thumb_03_R",
+  "Grip_R_Socket",
+  "Clavicle_L",
+  "UpperArm_L",
+  "LowerArm_L",
+  "LowerArmTwist_L",
+  "Hand_L",
+  "Index_01_L",
+  "Index_02_L",
+  "Index_03_L",
+  "Middle_01_L",
+  "Middle_02_L",
+  "Middle_03_L",
+  "Ring_01_L",
+  "Ring_02_L",
+  "Ring_03_L",
+  "Pinky_01_L",
+  "Pinky_02_L",
+  "Pinky_03_L",
+  "Thumb_01_L",
+  "Thumb_02_L",
+  "Thumb_03_L",
+  "Grip_L_Socket"
+ ],
+ "deforming_bones": [
+  "UpperArm_R",
+  "LowerArm_R",
+  "LowerArmTwist_R",
+  "Hand_R",
+  "Index_01_R",
+  "Index_02_R",
+  "Index_03_R",
+  "Middle_01_R",
+  "Middle_02_R",
+  "Middle_03_R",
+  "Ring_01_R",
+  "Ring_02_R",
+  "Ring_03_R",
+  "Pinky_01_R",
+  "Pinky_02_R",
+  "Pinky_03_R",
+  "Thumb_01_R",
+  "Thumb_02_R",
+  "Thumb_03_R",
+  "UpperArm_L",
+  "LowerArm_L",
+  "LowerArmTwist_L",
+  "Hand_L",
+  "Index_01_L",
+  "Index_02_L",
+  "Index_03_L",
+  "Middle_01_L",
+  "Middle_02_L",
+  "Middle_03_L",
+  "Ring_01_L",
+  "Ring_02_L",
+  "Ring_03_L",
+  "Pinky_01_L",
+  "Pinky_02_L",
+  "Pinky_03_L",
+  "Thumb_01_L",
+  "Thumb_02_L",
+  "Thumb_03_L"
+ ],
+ "max_influences": 4,
+ "material": {
+  "slot": "M_Player_Arms_A",
+  "textures": {
+   "BC": "T_Player_Arms_A_BC.png",
+   "N": "T_Player_Arms_A_N.png",
+   "MS": "T_Player_Arms_A_MS.png",
+   "AO": "T_Player_Arms_A_AO.png"
+  },
+  "size_px": 2048,
+  "normal": "OpenGL tangent space (Y+), MikkTSpace on the triangulated low",
+  "MS": "R metallic (0), A smoothness",
+  "uv": "UV0; the left arm shares the right arm's islands mirrored"
+ },
+ "bake": {
+  "cage_mm": 3.0,
+  "cage_mm_by_part": {
+   "Glove_R_low": 3.0,
+   "Sleeve_R_low": 7.0
+  },
+  "ray_mm": 5.0,
+  "ao_mm": 8.0,
+  "edge_mm": 1.0,
+  "px": 2048,
+  "seconds": {
+   "normal": 4.4,
+   "normal_wide": 4.0,
+   "ao": 5.8,
+   "edge": 7.4,
+   "pos": 4.9,
+   "id": 3.7,
+   "hit": 3.6,
+   "total": 33.7
+  },
+  "wide_cage_texels": 7201,
+  "checks": {
+   "flattened_texels": 20716,
+   "used_texels": 2433638,
+   "used_pct_of_atlas": 58.02,
+   "inward_texels": 0,
+   "inward_pct": 0.0,
+   "normal_z_below_0p3_pct": 0.053,
+   "missed_texels": 878,
+   "overlap_texels": 27,
+   "unusable_pct": 0.885
+  },
+  "classes": {
+   "Glove_Leather_Synthetic": {
+    "share_pct": 23.6,
+    "albedo_mean_srgb": "#3C3D40",
+    "luma_mean": 61.4,
+    "luma_min": 47.2,
+    "smoothness_mean": 0.369,
+    "metallic": 0.0
+   },
+   "Glove_Stretch": {
+    "share_pct": 29.2,
+    "albedo_mean_srgb": "#2B2E33",
+    "luma_mean": 45.7,
+    "luma_min": 40.0,
+    "smoothness_mean": 0.158,
+    "metallic": 0.0
+   },
+   "Glove_Rubber_Tab": {
+    "share_pct": 0.3,
+    "albedo_mean_srgb": "#303134",
+    "luma_mean": 49.1,
+    "luma_min": 48.4,
+    "smoothness_mean": 0.24,
+    "metallic": 0.0
+   },
+   "Sleeve_Canvas": {
+    "share_pct": 42.7,
+    "albedo_mean_srgb": "#3A4048",
+    "luma_mean": 63.4,
+    "luma_min": 60.3,
+    "smoothness_mean": 0.12,
+    "metallic": 0.0
+   },
+   "Sleeve_Rib_Knit": {
+    "share_pct": 4.3,
+    "albedo_mean_srgb": "#2C2F35",
+    "luma_mean": 46.7,
+    "luma_min": 40.0,
+    "smoothness_mean": 0.079,
+    "metallic": 0.0
+   }
+  },
+  "high_displacement_mm": {
+   "glove": [
+    -0.7,
+    2.6
+   ],
+   "sleeve": [
+    -4.44,
+    6.58
+   ]
+  },
+  "high_vertices": {
+   "glove": 78338,
+   "sleeve": 53857
+  },
+  "texel_density": {
+   "Glove_R_low": {
+    "surface_mm2": 64949.9,
+    "uv_fraction": 0.3077,
+    "px_per_m": 4458.0
+   },
+   "Sleeve_R_low": {
+    "surface_mm2": 166303.6,
+    "uv_fraction": 0.2725,
+    "px_per_m": 2622.0
+   }
+  },
+  "texel_mm": 0.2715
+ },
+ "fbx": "Art/Export/Batch11_FirstPersonArms/SK_Player_Arms_A.fbx",
+ "fbx_round_trip": {
+  "armature": true,
+  "bones": 43,
+  "mesh_triangles": 8256,
+  "vertex_groups": 38,
+  "actions": [
+   "SK_Player_Arms_A.001|SK_Player_Arms_A|Crowbar_Rest",
+   "SK_Player_Arms_A.001|SK_Player_Arms_A|Crowbar_RestProposed",
+   "SK_Player_Arms_A.001|SK_Player_Arms_A|Crowbar_Work",
+   "SK_Player_Arms_A.001|SK_Player_Arms_A|Cutter_Rest",
+   "SK_Player_Arms_A.001|SK_Player_Arms_A|Cutter_RestProposed",
+   "SK_Player_Arms_A.001|SK_Player_Arms_A|Cutter_Work",
+   "SK_Player_Arms_A.001|SK_Player_Arms_A|Drill_Rest",
+   "SK_Player_Arms_A.001|SK_Player_Arms_A|Drill_RestProposed",
+   "SK_Player_Arms_A.001|SK_Player_Arms_A|Drill_Work",
+   "SK_Player_Arms_A.001|SK_Player_Arms_A|Empty",
+   "SK_Player_Arms_A.001|SK_Player_Arms_A|LockPick_Rest",
+   "SK_Player_Arms_A.001|SK_Player_Arms_A|LockPick_RestProposed",
+   "SK_Player_Arms_A.001|SK_Player_Arms_A|LockPick_Work",
+   "SK_Player_Arms_A.001|SK_Player_Arms_A|Rest"
+  ]
+ },
+ "actions": [
+  "Crowbar_Rest",
+  "Crowbar_RestProposed",
+  "Crowbar_Work",
+  "Cutter_Rest",
+  "Cutter_RestProposed",
+  "Cutter_Work",
+  "Drill_Rest",
+  "Drill_RestProposed",
+  "Drill_Work",
+  "Empty",
+  "LockPick_Rest",
+  "LockPick_RestProposed",
+  "LockPick_Work",
+  "Rest"
+ ],
+ "camera": {
+  "rest_fov_v_deg": 55.0,
+  "work_fov_v_deg": 75.0,
+  "near_m": 0.02,
+  "stand_eye_m": 1.65,
+  "crouch_eye_m": 0.95,
+  "shoulder": "body-fixed, 0.23 m under the eye and 0.19 m to the side (HeldGearView: 1.42 m, 0.19 m)"
+ },
+ "poses": {
+  "Empty": {
+   "hands": {
+    "_R": {
+     "shoulder_to_wrist_m": 0.3277,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 109.4,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": 103.4,
+     "wrist_flexion_deg": -67.8,
+     "wrist_deviation_deg": 36.5,
+     "holds": "nothing"
+    },
+    "_L": {
+     "shoulder_to_wrist_m": 0.3277,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 109.4,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": -103.4,
+     "wrist_flexion_deg": -67.8,
+     "wrist_deviation_deg": -36.5,
+     "holds": "nothing"
+    }
+   },
+   "camera": {
+    "eye_unity": [
+     4.5,
+     1.65,
+     2.6
+    ],
+    "forward_unity": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "pitch_deg": 0.0,
+    "fov_v_deg": 55.0,
+    "near_m": 0.02,
+    "shoulder_cam_R": [
+     0.19,
+     -0.23,
+     0.0
+    ]
+   },
+   "fit": {},
+   "sockets": {
+    "_R": {
+     "position_unity_cam": [
+      0.1575,
+      -0.3553,
+      0.3333
+     ],
+     "forward_unity_cam": [
+      -0.7407,
+      0.2263,
+      0.6325
+     ],
+     "up_unity_cam": [
+      0.6717,
+      0.2656,
+      0.6916
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.1575,
+      -0.3553,
+      0.3333
+     ],
+     "forward_unity_cam": [
+      0.7407,
+      0.2263,
+      0.6325
+     ],
+     "up_unity_cam": [
+      -0.6717,
+      0.2656,
+      0.6916
+     ]
+    }
+   },
+   "hand_bones": {
+    "_R": {
+     "position_unity_cam": [
+      0.2,
+      -0.3,
+      0.32
+     ],
+     "forward_unity_cam": [
+      -0.3131,
+      -0.7346,
+      0.602
+     ],
+     "up_unity_cam": [
+      0.6752,
+      0.2736,
+      0.685
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.2,
+      -0.3,
+      0.32
+     ],
+     "forward_unity_cam": [
+      0.3131,
+      -0.7346,
+      0.602
+     ],
+     "up_unity_cam": [
+      -0.6752,
+      0.2736,
+      0.685
+     ]
+    }
+   },
+   "mode": "rest",
+   "tool": null
+  },
+  "LockPick_Rest": {
+   "hands": {
+    "_R": {
+     "shoulder_to_wrist_m": 0.2589,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 125.9,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": 22.5,
+     "wrist_flexion_deg": 27.7,
+     "wrist_deviation_deg": -32.7,
+     "fingers": {
+      "Index": {
+       "angles": [
+        55.6,
+        33.8,
+        20.6
+       ],
+       "touch_mm": [
+        12.32,
+        7.41,
+        -0.25
+       ],
+       "state": "ok"
+      },
+      "Middle": {
+       "angles": [
+        92.0,
+        105.0,
+        80.0
+       ],
+       "touch_mm": [
+        11.85,
+        13.09,
+        29.13
+       ],
+       "state": "ok"
+      },
+      "Thumb": {
+       "angles": [
+        55.0,
+        60.0,
+        75.0
+       ],
+       "touch_mm": [
+        31.35,
+        35.08,
+        53.85
+       ],
+       "state": "ok"
+      }
+     },
+     "holds": "pick (Grip_R_HookShort), pen grip; tension tool in the same fingers (HeldGearView rest)"
+    },
+    "_L": {
+     "shoulder_to_wrist_m": 0.3209,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 111.1,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": -99.1,
+     "wrist_flexion_deg": -63.3,
+     "wrist_deviation_deg": -34.9,
+     "holds": "nothing (lowered, out of frame)"
+    }
+   },
+   "camera": {
+    "eye_unity": [
+     4.5,
+     1.65,
+     2.6
+    ],
+    "forward_unity": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "pitch_deg": 0.0,
+    "fov_v_deg": 55.0,
+    "near_m": 0.02,
+    "shoulder_cam_R": [
+     0.19,
+     -0.23,
+     0.0
+    ]
+   },
+   "fit": {
+    "worst_penetration_mm": 0.25,
+    "vertices_inside_over_0p5mm": 0,
+    "_R": {
+     "segment_gap_mm": {
+      "Thumb_01": 31.35,
+      "Thumb_02": 25.6,
+      "Thumb_03": 36.97,
+      "Index_01": 12.32,
+      "Index_02": 7.41,
+      "Index_03": -0.25,
+      "Middle_01": 11.85,
+      "Middle_02": 11.79,
+      "Middle_03": 29.13,
+      "Ring_01": 37.82,
+      "Ring_02": 15.58,
+      "Ring_03": 12.25,
+      "Pinky_01": 46.09,
+      "Pinky_02": 32.67,
+      "Pinky_03": 32.06,
+      "Hand": 28.66
+     },
+     "segments_within_3mm": 1,
+     "worst_gap_of_holding_segments_mm": 0.0
+    }
+   },
+   "sockets": {
+    "_R": {
+     "position_unity_cam": [
+      0.135,
+      -0.13,
+      0.3
+     ],
+     "forward_unity_cam": [
+      -0.2666,
+      0.3732,
+      0.8886
+     ],
+     "up_unity_cam": [
+      0.5794,
+      0.7988,
+      -0.1617
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.1775,
+      -0.3953,
+      0.3133
+     ],
+     "forward_unity_cam": [
+      0.7407,
+      0.2263,
+      0.6325
+     ],
+     "up_unity_cam": [
+      -0.6717,
+      0.2656,
+      0.6916
+     ]
+    }
+   },
+   "hand_bones": {
+    "_R": {
+     "position_unity_cam": [
+      0.1781,
+      -0.2378,
+      0.2585
+     ],
+     "forward_unity_cam": [
+      0.0785,
+      0.9861,
+      -0.1467
+     ],
+     "up_unity_cam": [
+      0.4006,
+      -0.1659,
+      -0.9011
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.22,
+      -0.34,
+      0.3
+     ],
+     "forward_unity_cam": [
+      0.3131,
+      -0.7346,
+      0.602
+     ],
+     "up_unity_cam": [
+      -0.6752,
+      0.2736,
+      0.685
+     ]
+    }
+   },
+   "mode": "rest",
+   "tool": "SM_Tool_LockPick_Set"
+  },
+  "LockPick_Work": {
+   "hands": {
+    "_R": {
+     "shoulder_to_wrist_m": 0.3285,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 109.2,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": 1.5,
+     "wrist_flexion_deg": 7.1,
+     "wrist_deviation_deg": -48.9,
+     "fingers": {
+      "Index": {
+       "angles": [
+        55.0,
+        33.6,
+        20.4
+       ],
+       "touch_mm": [
+        13.18,
+        8.43,
+        -0.25
+       ],
+       "state": "ok"
+      },
+      "Middle": {
+       "angles": [
+        92.0,
+        105.0,
+        80.0
+       ],
+       "touch_mm": [
+        11.22,
+        11.41,
+        28.53
+       ],
+       "state": "ok"
+      },
+      "Thumb": {
+       "angles": [
+        55.0,
+        60.0,
+        75.0
+       ],
+       "touch_mm": [
+        31.08,
+        34.71,
+        52.33
+       ],
+       "state": "ok"
+      }
+     },
+     "holds": "pick (Grip_R_HookShort), pen grip"
+    },
+    "_L": {
+     "shoulder_to_wrist_m": 0.4369,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 78.9,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": 88.3,
+     "wrist_flexion_deg": 15.3,
+     "wrist_deviation_deg": -90.3,
+     "pad_backoff_mm": 0.0,
+     "pad_gap_mm": -0.07,
+     "holds": "tension tool (Grip_L_BOK), index pad on the long leg"
+    }
+   },
+   "stand": "proposed: crouched (eye 0.95 m) 0.4 m off the door, looking at the keyway",
+   "camera": {
+    "eye_unity": [
+     4.85,
+     0.95,
+     14.425
+    ],
+    "forward_unity": [
+     0.0,
+     -0.0549,
+     -0.9985
+    ],
+    "pitch_deg": -3.1,
+    "fov_v_deg": 75.0,
+    "near_m": 0.02,
+    "shoulder_cam_R": [
+     0.19,
+     -0.23,
+     0.013
+    ]
+   },
+   "fit": {
+    "worst_penetration_mm": 0.25,
+    "vertices_inside_over_0p5mm": 0,
+    "_R": {
+     "segment_gap_mm": {
+      "Thumb_01": 31.08,
+      "Thumb_02": 34.71,
+      "Thumb_03": 52.33,
+      "Index_01": 13.18,
+      "Index_02": 8.43,
+      "Index_03": -0.25,
+      "Middle_01": 11.22,
+      "Middle_02": 11.41,
+      "Middle_03": 28.53,
+      "Ring_01": 38.37,
+      "Ring_02": 30.1,
+      "Ring_03": 30.15,
+      "Pinky_01": 54.54,
+      "Pinky_02": 49.19,
+      "Pinky_03": 49.25,
+      "Hand": 28.79
+     },
+     "segments_within_3mm": 1,
+     "worst_gap_of_holding_segments_mm": 0.0
+    },
+    "_L": {
+     "segment_gap_mm": {
+      "Thumb_01": 1000000.0,
+      "Thumb_02": 1000000.0,
+      "Thumb_03": 1000000.0,
+      "Index_01": 36.13,
+      "Index_02": 10.32,
+      "Index_03": -0.07,
+      "Middle_01": 46.01,
+      "Middle_02": 58.09,
+      "Middle_03": 1000000.0,
+      "Ring_01": 57.98,
+      "Ring_02": 70.54,
+      "Ring_03": 1000000.0,
+      "Pinky_01": 75.07,
+      "Pinky_02": 1000000.0,
+      "Pinky_03": 1000000.0,
+      "Hand": 62.69
+     },
+     "segments_within_3mm": 1,
+     "worst_gap_of_holding_segments_mm": 0.0
+    }
+   },
+   "sockets": {
+    "_R": {
+     "position_unity_cam": [
+      0.0164,
+      -0.0121,
+      0.3445
+     ],
+     "forward_unity_cam": [
+      -0.2134,
+      0.1695,
+      0.9621
+     ],
+     "up_unity_cam": [
+      0.8112,
+      0.5795,
+      0.0778
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.011,
+      -0.0047,
+      0.3618
+     ],
+     "forward_unity_cam": [
+      0.9962,
+      -0.087,
+      0.0048
+     ],
+     "up_unity_cam": [
+      -0.0872,
+      -0.9947,
+      0.0545
+     ]
+    }
+   },
+   "hand_bones": {
+    "_R": {
+     "position_unity_cam": [
+      0.0272,
+      -0.1114,
+      0.2723
+     ],
+     "forward_unity_cam": [
+      0.3942,
+      0.9062,
+      0.1531
+     ],
+     "up_unity_cam": [
+      0.4058,
+      -0.0222,
+      -0.9137
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.1632,
+      0.0621,
+      0.3368
+     ],
+     "forward_unity_cam": [
+      0.8127,
+      -0.5806,
+      0.0487
+     ],
+     "up_unity_cam": [
+      -0.5825,
+      -0.8116,
+      0.0445
+     ]
+    }
+   },
+   "mode": "work",
+   "tool": "SM_Tool_LockPick_Set"
+  },
+  "Crowbar_Rest": {
+   "hands": {
+    "_R": {
+     "shoulder_to_wrist_m": 0.4121,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 86.5,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": 105.3,
+     "wrist_flexion_deg": 19.8,
+     "wrist_deviation_deg": -25.6,
+     "palm_backoff_mm": 1.0,
+     "palm_gap_mm": 0.08,
+     "roll_search_deg": -30,
+     "roll_table": [
+      [
+       -180,
+       8780.1,
+       146.4,
+       -20.4,
+       -39.1
+      ],
+      [
+       -170,
+       26619.5,
+       45.2,
+       -118.4,
+       1.4
+      ],
+      [
+       -160,
+       38091.4,
+       20.8,
+       -137.0,
+       26.6
+      ],
+      [
+       -150,
+       36968.6,
+       15.4,
+       -135.3,
+       42.7
+      ],
+      [
+       -140,
+       33307.0,
+       13.1,
+       -129.6,
+       53.9
+      ],
+      [
+       -130,
+       28936.4,
+       11.6,
+       -122.4,
+       62.3
+      ],
+      [
+       -120,
+       24395.6,
+       10.6,
+       -114.3,
+       69.0
+      ],
+      [
+       -110,
+       19938.9,
+       9.9,
+       -105.6,
+       74.7
+      ],
+      [
+       -100,
+       15765.1,
+       9.4,
+       -96.5,
+       79.7
+      ],
+      [
+       -90,
+       11905.1,
+       9.2,
+       -86.9,
+       84.2
+      ],
+      [
+       -80,
+       8537.1,
+       9.5,
+       -77.1,
+       88.4
+      ],
+      [
+       -70,
+       5645.4,
+       10.3,
+       -66.9,
+       92.2
+      ],
+      [
+       -60,
+       3388.8,
+       11.7,
+       -56.7,
+       95.8
+      ],
+      [
+       -50,
+       1748.6,
+       13.8,
+       -46.3,
+       99.1
+      ],
+      [
+       -40,
+       786.8,
+       16.5,
+       -36.0,
+       102.3
+      ],
+      [
+       -30,
+       477.9,
+       19.8,
+       -25.7,
+       105.2
+      ],
+      [
+       -20,
+       545.1,
+       23.5,
+       -15.7,
+       108.0
+      ],
+      [
+       -10,
+       621.7,
+       27.5,
+       -6.1,
+       110.5
+      ],
+      [
+       0,
+       710.0,
+       31.7,
+       3.2,
+       112.9
+      ],
+      [
+       10,
+       813.0,
+       35.8,
+       12.0,
+       115.1
+      ],
+      [
+       20,
+       916.3,
+       39.8,
+       20.3,
+       117.2
+      ],
+      [
+       30,
+       1046.7,
+       43.5,
+       28.1,
+       119.1
+      ],
+      [
+       40,
+       1448.6,
+       46.9,
+       35.5,
+       120.8
+      ],
+      [
+       50,
+       2148.4,
+       49.8,
+       42.6,
+       122.5
+      ],
+      [
+       60,
+       3122.2,
+       52.3,
+       49.5,
+       124.2
+      ],
+      [
+       70,
+       4339.7,
+       54.2,
+       56.2,
+       125.9
+      ],
+      [
+       80,
+       5823.9,
+       55.7,
+       62.8,
+       127.8
+      ],
+      [
+       90,
+       7575.1,
+       56.8,
+       69.3,
+       130.0
+      ],
+      [
+       100,
+       9473.8,
+       57.9,
+       75.3,
+       132.7
+      ],
+      [
+       110,
+       11354.4,
+       59.5,
+       80.3,
+       136.4
+      ],
+      [
+       120,
+       12745.8,
+       63.3,
+       82.9,
+       141.7
+      ],
+      [
+       130,
+       12590.4,
+       72.6,
+       79.4,
+       149.5
+      ],
+      [
+       140,
+       10524.6,
+       96.1,
+       61.4,
+       161.6
+      ],
+      [
+       150,
+       13671.6,
+       134.1,
+       27.9,
+       -178.5
+      ],
+      [
+       160,
+       13429.2,
+       157.4,
+       7.2,
+       -145.3
+      ],
+      [
+       170,
+       12077.7,
+       163.0,
+       -1.7,
+       -94.4
+      ]
+     ],
+     "fingers": {
+      "Index": {
+       "angles": [
+        85.4,
+        88.9,
+        48.0
+       ],
+       "touch_mm": [
+        -0.25,
+        4.74,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Crowbar_Bar",
+         -0.25
+        ],
+        [
+         "Crowbar_Bar",
+         4.74
+        ],
+        [
+         "Crowbar_Bar",
+         -0.25
+        ]
+       ]
+      },
+      "Middle": {
+       "angles": [
+        92.0,
+        85.2,
+        48.0
+       ],
+       "touch_mm": [
+        6.86,
+        6.51,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Crowbar_Bar",
+         6.86
+        ],
+        [
+         "Crowbar_Bar",
+         6.51
+        ],
+        [
+         "Crowbar_Bar",
+         -0.25
+        ]
+       ]
+      },
+      "Ring": {
+       "angles": [
+        92.0,
+        80.5,
+        48.0
+       ],
+       "touch_mm": [
+        11.02,
+        7.97,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Crowbar_Bar",
+         11.02
+        ],
+        [
+         "Crowbar_Bar",
+         7.97
+        ],
+        [
+         "Crowbar_Bar",
+         -0.25
+        ]
+       ]
+      },
+      "Pinky": {
+       "angles": [
+        92.0,
+        72.3,
+        45.7
+       ],
+       "touch_mm": [
+        10.57,
+        6.17,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Crowbar_Bar",
+         10.57
+        ],
+        [
+         "Crowbar_Bar",
+         6.17
+        ],
+        [
+         "Crowbar_Bar",
+         -0.25
+        ]
+       ]
+      },
+      "Thumb": {
+       "angles": [
+        50,
+        60,
+        70
+       ],
+       "touch_mm": [
+        1.69,
+        11.48,
+        9.53
+       ],
+       "state": "ok"
+      }
+     },
+     "holds": "crowbar at the balance point (Grip_L), fist, thumb toward the claw"
+    },
+    "_L": {
+     "shoulder_to_wrist_m": 0.3209,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 111.1,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": -99.1,
+     "wrist_flexion_deg": -63.3,
+     "wrist_deviation_deg": -34.9,
+     "holds": "nothing (lowered, out of frame)"
+    }
+   },
+   "camera": {
+    "eye_unity": [
+     4.5,
+     1.65,
+     2.6
+    ],
+    "forward_unity": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "pitch_deg": 0.0,
+    "fov_v_deg": 55.0,
+    "near_m": 0.02,
+    "shoulder_cam_R": [
+     0.19,
+     -0.23,
+     0.0
+    ]
+   },
+   "fit": {
+    "worst_penetration_mm": 4.07,
+    "vertices_inside_over_0p5mm": 3,
+    "_R": {
+     "segment_gap_mm": {
+      "Thumb_01": 1.69,
+      "Thumb_02": 11.48,
+      "Thumb_03": 9.53,
+      "Index_01": -0.25,
+      "Index_02": 4.74,
+      "Index_03": -0.25,
+      "Middle_01": 6.86,
+      "Middle_02": 6.51,
+      "Middle_03": -0.25,
+      "Ring_01": 11.02,
+      "Ring_02": 7.97,
+      "Ring_03": -0.25,
+      "Pinky_01": 10.57,
+      "Pinky_02": 6.17,
+      "Pinky_03": -0.25,
+      "Hand": -4.07
+     },
+     "segments_within_3mm": 7,
+     "worst_gap_of_holding_segments_mm": 1.69
+    }
+   },
+   "sockets": {
+    "_R": {
+     "position_unity_cam": [
+      0.26,
+      -0.39,
+      0.4
+     ],
+     "forward_unity_cam": [
+      0.0799,
+      -0.9556,
+      0.2835
+     ],
+     "up_unity_cam": [
+      0.9884,
+      0.0391,
+      -0.1465
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.1775,
+      -0.3953,
+      0.3133
+     ],
+     "forward_unity_cam": [
+      0.7407,
+      0.2263,
+      0.6325
+     ],
+     "up_unity_cam": [
+      -0.6717,
+      0.2656,
+      0.6916
+     ]
+    }
+   },
+   "hand_bones": {
+    "_R": {
+     "position_unity_cam": [
+      0.2819,
+      -0.4271,
+      0.35
+     ],
+     "forward_unity_cam": [
+      0.0877,
+      0.6516,
+      0.7535
+     ],
+     "up_unity_cam": [
+      0.9888,
+      0.0349,
+      -0.1452
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.22,
+      -0.34,
+      0.3
+     ],
+     "forward_unity_cam": [
+      0.3131,
+      -0.7346,
+      0.602
+     ],
+     "up_unity_cam": [
+      -0.6752,
+      0.2736,
+      0.685
+     ]
+    }
+   },
+   "mode": "rest",
+   "tool": "SM_Tool_Crowbar_A"
+  },
+  "Crowbar_Work": {
+   "hands": {
+    "_R": {
+     "shoulder_to_wrist_m": 0.2665,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 124.1,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": -88.0,
+     "wrist_flexion_deg": -41.5,
+     "wrist_deviation_deg": -23.7,
+     "palm_backoff_mm": 0.5,
+     "palm_gap_mm": 0.14,
+     "roll_search_deg": -100,
+     "roll_table": [
+      [
+       -180,
+       1903.9,
+       -9.4,
+       47.2,
+       -67.7
+      ],
+      [
+       -170,
+       1054.1,
+       -16.2,
+       39.4,
+       -68.8
+      ],
+      [
+       -160,
+       550.1,
+       -23.0,
+       31.1,
+       -70.4
+      ],
+      [
+       -150,
+       448.6,
+       -29.5,
+       22.4,
+       -72.6
+      ],
+      [
+       -140,
+       461.6,
+       -35.0,
+       13.5,
+       -75.2
+      ],
+      [
+       -130,
+       454.0,
+       -39.3,
+       4.4,
+       -78.3
+      ],
+      [
+       -120,
+       451.9,
+       -41.8,
+       -4.8,
+       -81.5
+      ],
+      [
+       -110,
+       433.5,
+       -42.6,
+       -14.1,
+       -84.8
+      ],
+      [
+       -100,
+       415.6,
+       -41.6,
+       -23.6,
+       -87.8
+      ],
+      [
+       -90,
+       613.0,
+       -39.1,
+       -33.4,
+       -90.5
+      ],
+      [
+       -80,
+       1403.7,
+       -35.5,
+       -43.4,
+       -92.7
+      ],
+      [
+       -70,
+       2831.1,
+       -31.3,
+       -53.6,
+       -94.3
+      ],
+      [
+       -60,
+       4915.6,
+       -27.0,
+       -63.9,
+       -95.1
+      ],
+      [
+       -50,
+       7639.0,
+       -23.1,
+       -74.2,
+       -95.1
+      ],
+      [
+       -40,
+       11037.1,
+       -19.9,
+       -84.6,
+       -94.2
+      ],
+      [
+       -30,
+       15170.6,
+       -17.5,
+       -95.2,
+       -92.3
+      ],
+      [
+       -20,
+       19979.9,
+       -16.2,
+       -105.8,
+       -89.1
+      ],
+      [
+       -10,
+       25465.0,
+       -16.0,
+       -116.4,
+       -84.1
+      ],
+      [
+       0,
+       31320.2,
+       -16.8,
+       -126.5,
+       -76.8
+      ],
+      [
+       10,
+       36469.1,
+       -19.5,
+       -134.6,
+       -64.9
+      ],
+      [
+       20,
+       33519.1,
+       -34.0,
+       -130.0,
+       -42.6
+      ],
+      [
+       30,
+       12058.5,
+       -162.8,
+       -8.0,
+       14.8
+      ],
+      [
+       40,
+       10224.2,
+       -139.7,
+       32.6,
+       144.2
+      ],
+      [
+       50,
+       56741.7,
+       -5.5,
+       158.8,
+       -145.5
+      ],
+      [
+       60,
+       48624.5,
+       -0.9,
+       150.9,
+       -119.2
+      ],
+      [
+       70,
+       40601.7,
+       3.3,
+       140.5,
+       -105.1
+      ],
+      [
+       80,
+       33233.2,
+       7.4,
+       129.5,
+       -95.7
+      ],
+      [
+       90,
+       26806.0,
+       11.0,
+       118.7,
+       -88.7
+      ],
+      [
+       100,
+       21374.2,
+       13.7,
+       108.5,
+       -83.2
+      ],
+      [
+       110,
+       16963.4,
+       15.1,
+       99.2,
+       -78.7
+      ],
+      [
+       120,
+       13346.9,
+       15.1,
+       90.6,
+       -75.1
+      ],
+      [
+       130,
+       10451.3,
+       13.8,
+       82.8,
+       -72.3
+      ],
+      [
+       140,
+       8103.4,
+       11.2,
+       75.6,
+       -70.1
+      ],
+      [
+       150,
+       6120.6,
+       7.4,
+       68.6,
+       -68.6
+      ],
+      [
+       160,
+       4456.1,
+       2.6,
+       61.7,
+       -67.7
+      ],
+      [
+       170,
+       3044.2,
+       -3.0,
+       54.6,
+       -67.4
+      ]
+     ],
+     "fingers": {
+      "Index": {
+       "angles": [
+        85.0,
+        88.7,
+        48.0
+       ],
+       "touch_mm": [
+        -0.25,
+        4.96,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Crowbar_Bar",
+         -0.25
+        ],
+        [
+         "Crowbar_Bar",
+         4.96
+        ],
+        [
+         "Crowbar_Bar",
+         -0.25
+        ]
+       ]
+      },
+      "Middle": {
+       "angles": [
+        27.2,
+        105.0,
+        80.0
+       ],
+       "touch_mm": [
+        29.12,
+        39.39,
+        20.37
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Crowbar_Bar",
+         29.12
+        ],
+        [
+         "Crowbar_Bar",
+         39.39
+        ],
+        [
+         "Crowbar_Bar",
+         20.37
+        ]
+       ]
+      },
+      "Ring": {
+       "angles": [
+        22.5,
+        37.9,
+        80.0
+       ],
+       "touch_mm": [
+        36.98,
+        42.47,
+        44.81
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Crowbar_Bar",
+         36.98
+        ],
+        [
+         "Crowbar_Bar",
+         42.47
+        ],
+        [
+         "Crowbar_Bar",
+         44.81
+        ]
+       ]
+      },
+      "Pinky": {
+       "angles": [
+        92.0,
+        73.6,
+        46.1
+       ],
+       "touch_mm": [
+        11.17,
+        7.33,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Crowbar_Bar",
+         11.17
+        ],
+        [
+         "Crowbar_Bar",
+         7.33
+        ],
+        [
+         "Crowbar_Bar",
+         -0.25
+        ]
+       ]
+      },
+      "Thumb": {
+       "angles": [
+        50,
+        60,
+        70
+       ],
+       "touch_mm": [
+        2.04,
+        12.01,
+        9.95
+       ],
+       "state": "ok"
+      }
+     },
+     "holds": "crowbar end (Grip_R), fist, thumb toward the chisel"
+    },
+    "_L": {
+     "shoulder_to_wrist_m": 0.4622,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 70.4,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": 126.7,
+     "wrist_flexion_deg": 0.8,
+     "wrist_deviation_deg": 27.8,
+     "palm_backoff_mm": 0.5,
+     "palm_gap_mm": -0.09,
+     "roll_search_deg": 130,
+     "roll_table": [
+      [
+       -180,
+       1804.5,
+       -36.2,
+       -10.6,
+       132.0
+      ],
+      [
+       -170,
+       1845.7,
+       -42.3,
+       -18.0,
+       132.7
+      ],
+      [
+       -160,
+       1891.0,
+       -47.7,
+       -25.1,
+       133.5
+      ],
+      [
+       -150,
+       2110.7,
+       -52.4,
+       -31.7,
+       134.6
+      ],
+      [
+       -140,
+       2600.6,
+       -56.7,
+       -37.9,
+       136.1
+      ],
+      [
+       -130,
+       3323.7,
+       -60.8,
+       -43.2,
+       138.4
+      ],
+      [
+       -120,
+       4192.0,
+       -65.5,
+       -47.3,
+       141.6
+      ],
+      [
+       -110,
+       5087.9,
+       -71.3,
+       -49.4,
+       146.1
+      ],
+      [
+       -100,
+       5987.1,
+       -79.5,
+       -48.6,
+       152.3
+      ],
+      [
+       -90,
+       7083.7,
+       -91.2,
+       -43.4,
+       160.7
+      ],
+      [
+       -80,
+       9252.9,
+       -106.8,
+       -33.3,
+       171.9
+      ],
+      [
+       -70,
+       11267.4,
+       -123.8,
+       -20.7,
+       -173.0
+      ],
+      [
+       -60,
+       10639.3,
+       -137.6,
+       -9.3,
+       -153.0
+      ],
+      [
+       -50,
+       9636.1,
+       -145.2,
+       -0.4,
+       -127.3
+      ],
+      [
+       -40,
+       8503.7,
+       -144.7,
+       8.9,
+       -96.0
+      ],
+      [
+       -30,
+       5631.8,
+       -126.3,
+       30.6,
+       -62.0
+      ],
+      [
+       -20,
+       15723.7,
+       -59.8,
+       96.3,
+       -29.3
+      ],
+      [
+       -10,
+       33327.9,
+       -22.4,
+       129.7,
+       -0.8
+      ],
+      [
+       0,
+       36600.0,
+       -10.3,
+       134.8,
+       22.7
+      ],
+      [
+       10,
+       34768.5,
+       -3.2,
+       132.0,
+       41.9
+      ],
+      [
+       20,
+       30591.8,
+       3.1,
+       125.3,
+       57.7
+      ],
+      [
+       30,
+       25354.9,
+       9.5,
+       116.2,
+       70.9
+      ],
+      [
+       40,
+       19835.7,
+       15.6,
+       105.5,
+       81.9
+      ],
+      [
+       50,
+       14837.7,
+       20.8,
+       94.4,
+       91.1
+      ],
+      [
+       60,
+       10736.6,
+       24.3,
+       83.7,
+       98.9
+      ],
+      [
+       70,
+       7691.6,
+       25.8,
+       74.0,
+       105.3
+      ],
+      [
+       80,
+       5505.1,
+       25.3,
+       65.3,
+       110.8
+      ],
+      [
+       90,
+       3928.6,
+       22.9,
+       57.3,
+       115.3
+      ],
+      [
+       100,
+       2825.7,
+       19.0,
+       49.8,
+       119.0
+      ],
+      [
+       110,
+       2070.8,
+       13.8,
+       42.5,
+       122.1
+      ],
+      [
+       120,
+       1623.0,
+       7.6,
+       35.2,
+       124.6
+      ],
+      [
+       130,
+       1476.7,
+       0.7,
+       27.8,
+       126.6
+      ],
+      [
+       140,
+       1569.0,
+       -6.8,
+       20.2,
+       128.3
+      ],
+      [
+       150,
+       1654.0,
+       -14.4,
+       12.5,
+       129.5
+      ],
+      [
+       160,
+       1715.4,
+       -22.1,
+       4.7,
+       130.5
+      ],
+      [
+       170,
+       1760.5,
+       -29.4,
+       -3.0,
+       131.3
+      ]
+     ],
+     "fingers": {
+      "Index": {
+       "angles": [
+        85.2,
+        89.4,
+        48.0
+       ],
+       "touch_mm": [
+        -0.25,
+        4.22,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Crowbar_Bar",
+         -0.25
+        ],
+        [
+         "Crowbar_Bar",
+         4.22
+        ],
+        [
+         "Crowbar_Bar",
+         -0.25
+        ]
+       ]
+      },
+      "Middle": {
+       "angles": [
+        92.0,
+        86.3,
+        48.0
+       ],
+       "touch_mm": [
+        7.21,
+        6.66,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Crowbar_Bar",
+         7.21
+        ],
+        [
+         "Crowbar_Bar",
+         6.66
+        ],
+        [
+         "Crowbar_Bar",
+         -0.25
+        ]
+       ]
+      },
+      "Ring": {
+       "angles": [
+        92.0,
+        82.3,
+        48.0
+       ],
+       "touch_mm": [
+        11.58,
+        8.77,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Crowbar_Bar",
+         11.58
+        ],
+        [
+         "Crowbar_Bar",
+         8.77
+        ],
+        [
+         "Crowbar_Bar",
+         -0.25
+        ]
+       ]
+      },
+      "Pinky": {
+       "angles": [
+        92.0,
+        72.9,
+        45.9
+       ],
+       "touch_mm": [
+        10.79,
+        7.85,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Crowbar_Bar",
+         10.79
+        ],
+        [
+         "Crowbar_Bar",
+         7.85
+        ],
+        [
+         "Crowbar_Bar",
+         -0.25
+        ]
+       ]
+      },
+      "Thumb": {
+       "angles": [
+        50,
+        60,
+        70
+       ],
+       "touch_mm": [
+        2.59,
+        11.35,
+        9.76
+       ],
+       "state": "ok"
+      }
+     },
+     "holds": "crowbar mid shank (Grip_L), fist, thumb toward the chisel"
+    }
+   },
+   "stand": "searched: crouched (eye 0.95 m), feet 0.30 m out from the door and 0.60 m to the frame side of the latch gap, looking 0.70 of the way from the chisel to the hands, nearer hand 0.22 m from the eye; shoulder to grip R 0.320 m, L 0.496 m (arm 0.565 m)",
+   "camera": {
+    "eye_unity": [
+     5.534,
+     0.95,
+     14.31
+    ],
+    "forward_unity": [
+     -0.9452,
+     -0.0116,
+     -0.3263
+    ],
+    "pitch_deg": -0.7,
+    "fov_v_deg": 75.0,
+    "near_m": 0.02,
+    "shoulder_cam_R": [
+     0.19,
+     -0.23,
+     0.003
+    ]
+   },
+   "sockets": {
+    "_R": {
+     "position_unity_cam": [
+      0.0813,
+      -0.0094,
+      0.1985
+     ],
+     "forward_unity_cam": [
+      -0.3576,
+      0.0267,
+      0.9335
+     ],
+     "up_unity_cam": [
+      -0.9333,
+      0.0257,
+      -0.3582
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      0.008,
+      0.0007,
+      0.3897
+     ],
+     "forward_unity_cam": [
+      -0.3576,
+      0.0267,
+      0.9335
+     ],
+     "up_unity_cam": [
+      0.9002,
+      -0.2562,
+      0.3521
+     ]
+    }
+   },
+   "fit": {
+    "worst_penetration_mm": 4.12,
+    "vertices_inside_over_0p5mm": 6,
+    "_R": {
+     "segment_gap_mm": {
+      "Thumb_01": 2.04,
+      "Thumb_02": 12.01,
+      "Thumb_03": 9.95,
+      "Index_01": -0.25,
+      "Index_02": 4.96,
+      "Index_03": -0.25,
+      "Middle_01": 29.12,
+      "Middle_02": 39.39,
+      "Middle_03": 20.37,
+      "Ring_01": 34.88,
+      "Ring_02": 42.47,
+      "Ring_03": 44.81,
+      "Pinky_01": 11.17,
+      "Pinky_02": 7.33,
+      "Pinky_03": -0.25,
+      "Hand": -4.12
+     },
+     "segments_within_3mm": 5,
+     "worst_gap_of_holding_segments_mm": 2.04
+    },
+    "_L": {
+     "segment_gap_mm": {
+      "Thumb_01": 2.59,
+      "Thumb_02": 11.35,
+      "Thumb_03": 9.76,
+      "Index_01": -0.25,
+      "Index_02": 4.22,
+      "Index_03": -0.25,
+      "Middle_01": 7.21,
+      "Middle_02": 6.66,
+      "Middle_03": -0.25,
+      "Ring_01": 11.57,
+      "Ring_02": 8.77,
+      "Ring_03": -0.25,
+      "Pinky_01": 10.79,
+      "Pinky_02": 7.85,
+      "Pinky_03": -0.25,
+      "Hand": -3.68
+     },
+     "segments_within_3mm": 7,
+     "worst_gap_of_holding_segments_mm": 2.59
+    }
+   },
+   "hand_bones": {
+    "_R": {
+     "position_unity_cam": [
+      0.0624,
+      -0.0646,
+      0.1681
+     ],
+     "forward_unity_cam": [
+      -0.1147,
+      0.9258,
+      0.3603
+     ],
+     "up_unity_cam": [
+      -0.9317,
+      0.0256,
+      -0.3623
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      0.0269,
+      -0.0603,
+      0.3739
+     ],
+     "forward_unity_cam": [
+      0.0855,
+      0.895,
+      0.4378
+     ],
+     "up_unity_cam": [
+      0.9018,
+      -0.2564,
+      0.348
+     ]
+    }
+   },
+   "mode": "work",
+   "tool": "SM_Tool_Crowbar_A"
+  },
+  "Drill_Rest": {
+   "hands": {
+    "notes": "carry handle radius 10.0 mm at its centre",
+    "_R": {
+     "shoulder_to_wrist_m": 0.5246,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 43.7,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": 106.4,
+     "wrist_flexion_deg": 93.2,
+     "wrist_deviation_deg": 10.1,
+     "palm_backoff_mm": 28.5,
+     "palm_gap_mm": -0.18,
+     "roll_search_deg": -40,
+     "roll_table": [
+      [
+       -180,
+       22910.0,
+       -24.4,
+       -102.1,
+       162.2
+      ],
+      [
+       -170,
+       21816.1,
+       -15.3,
+       -101.8,
+       155.4
+      ],
+      [
+       -160,
+       20029.2,
+       -7.4,
+       -98.6,
+       150.1
+      ],
+      [
+       -150,
+       17629.9,
+       0.4,
+       -93.4,
+       145.6
+      ],
+      [
+       -140,
+       15201.3,
+       8.6,
+       -86.6,
+       141.8
+      ],
+      [
+       -130,
+       12180.2,
+       17.5,
+       -78.4,
+       138.4
+      ],
+      [
+       -120,
+       9709.5,
+       27.4,
+       -68.9,
+       135.2
+      ],
+      [
+       -110,
+       7292.6,
+       37.9,
+       -58.4,
+       132.1
+      ],
+      [
+       -100,
+       5252.4,
+       48.8,
+       -47.2,
+       129.0
+      ],
+      [
+       -90,
+       4065.3,
+       59.3,
+       -36.0,
+       125.6
+      ],
+      [
+       -80,
+       2820.5,
+       69.0,
+       -25.2,
+       122.0
+      ],
+      [
+       -70,
+       2412.3,
+       77.2,
+       -15.2,
+       118.1
+      ],
+      [
+       -60,
+       2229.1,
+       83.7,
+       -6.0,
+       113.7
+      ],
+      [
+       -50,
+       1854.8,
+       88.2,
+       2.7,
+       108.8
+      ],
+      [
+       -40,
+       1533.6,
+       90.6,
+       11.3,
+       103.3
+      ],
+      [
+       -30,
+       1635.7,
+       90.3,
+       20.4,
+       97.2
+      ],
+      [
+       -20,
+       1662.2,
+       86.8,
+       31.1,
+       90.3
+      ],
+      [
+       -10,
+       1846.9,
+       79.0,
+       44.3,
+       82.9
+      ],
+      [
+       0,
+       4160.0,
+       66.5,
+       61.0,
+       74.8
+      ],
+      [
+       10,
+       9189.8,
+       50.4,
+       79.9,
+       66.2
+      ],
+      [
+       20,
+       16068.7,
+       34.3,
+       97.8,
+       57.2
+      ],
+      [
+       30,
+       22767.8,
+       20.9,
+       111.8,
+       47.7
+      ],
+      [
+       40,
+       28042.4,
+       10.6,
+       121.4,
+       37.8
+      ],
+      [
+       50,
+       31570.6,
+       2.4,
+       127.3,
+       27.3
+      ],
+      [
+       60,
+       33333.5,
+       -5.0,
+       130.0,
+       15.8
+      ],
+      [
+       70,
+       33129.3,
+       -13.6,
+       128.8,
+       2.9
+      ],
+      [
+       80,
+       28604.5,
+       -27.3,
+       120.3,
+       -12.0
+      ],
+      [
+       90,
+       15733.0,
+       -58.7,
+       92.5,
+       -29.6
+      ],
+      [
+       100,
+       6710.8,
+       -110.7,
+       41.8,
+       -50.4
+      ],
+      [
+       110,
+       9385.7,
+       -136.6,
+       14.5,
+       -74.1
+      ],
+      [
+       120,
+       9884.6,
+       -142.9,
+       2.4,
+       -99.5
+      ],
+      [
+       130,
+       9538.1,
+       -138.9,
+       -7.9,
+       -124.1
+      ],
+      [
+       140,
+       8419.3,
+       -123.3,
+       -24.3,
+       -146.0
+      ],
+      [
+       150,
+       9156.8,
+       -92.0,
+       -53.2,
+       -164.0
+      ],
+      [
+       160,
+       17435.5,
+       -58.1,
+       -82.5,
+       -178.2
+      ],
+      [
+       170,
+       22055.3,
+       -37.0,
+       -97.3,
+       170.7
+      ]
+     ],
+     "fingers": {
+      "Index": {
+       "angles": [
+        46.9,
+        21.5,
+        80.0
+       ],
+       "touch_mm": [
+        2.74,
+        -0.25,
+        0.7
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Drill_Column",
+         2.74
+        ],
+        [
+         "Drill_Column",
+         -0.25
+        ],
+        [
+         "Drill_Column",
+         0.7
+        ]
+       ]
+      },
+      "Middle": {
+       "angles": [
+        54.1,
+        25.5,
+        80.0
+       ],
+       "touch_mm": [
+        0.36,
+        -0.25,
+        6.34
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Drill_Column",
+         0.36
+        ],
+        [
+         "Drill_Column",
+         -0.25
+        ],
+        [
+         "Drill_Column",
+         6.34
+        ]
+       ]
+      },
+      "Ring": {
+       "angles": [
+        50.7,
+        25.0,
+        80.0
+       ],
+       "touch_mm": [
+        1.23,
+        -0.25,
+        4.3
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Drill_Column",
+         1.23
+        ],
+        [
+         "Drill_Column",
+         -0.25
+        ],
+        [
+         "Drill_Column",
+         4.3
+        ]
+       ]
+      },
+      "Pinky": {
+       "angles": [
+        42.6,
+        23.0,
+        42.1
+       ],
+       "touch_mm": [
+        6.34,
+        -0.25,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Drill_Column",
+         6.34
+        ],
+        [
+         "Drill_Column",
+         -0.25
+        ],
+        [
+         "Drill_Column",
+         -0.25
+        ]
+       ]
+      },
+      "Thumb": {
+       "angles": [
+        5.8,
+        5.0,
+        45.9
+       ],
+       "touch_mm": [
+        8.91,
+        -0.25,
+        -0.25
+       ],
+       "state": "ok"
+      }
+     },
+     "holds": "carry handle (Grip_L), hook grip from the side away from the capstan, the drill hanging"
+    },
+    "_L": {
+     "shoulder_to_wrist_m": 0.3209,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 111.1,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": -99.1,
+     "wrist_flexion_deg": -63.3,
+     "wrist_deviation_deg": -34.9,
+     "holds": "nothing (lowered, out of frame)"
+    }
+   },
+   "camera": {
+    "eye_unity": [
+     4.5,
+     1.65,
+     2.6
+    ],
+    "forward_unity": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "pitch_deg": 0.0,
+    "fov_v_deg": 55.0,
+    "near_m": 0.02,
+    "shoulder_cam_R": [
+     0.19,
+     -0.23,
+     0.0
+    ]
+   },
+   "fit": {
+    "worst_penetration_mm": 0.25,
+    "vertices_inside_over_0p5mm": 0,
+    "_R": {
+     "segment_gap_mm": {
+      "Thumb_01": 8.91,
+      "Thumb_02": -0.25,
+      "Thumb_03": -0.25,
+      "Index_01": 2.74,
+      "Index_02": -0.25,
+      "Index_03": 0.7,
+      "Middle_01": 0.36,
+      "Middle_02": -0.25,
+      "Middle_03": 6.34,
+      "Ring_01": 1.23,
+      "Ring_02": -0.25,
+      "Ring_03": 4.3,
+      "Pinky_01": 6.34,
+      "Pinky_02": -0.25,
+      "Pinky_03": -0.25,
+      "Hand": -0.18
+     },
+     "segments_within_3mm": 12,
+     "worst_gap_of_holding_segments_mm": 2.74
+    }
+   },
+   "sockets": {
+    "_R": {
+     "position_unity_cam": [
+      0.26,
+      -0.2,
+      0.46
+     ],
+     "forward_unity_cam": [
+      -0.2423,
+      -0.0485,
+      0.969
+     ],
+     "up_unity_cam": [
+      0.6749,
+      0.7091,
+      0.2042
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.1775,
+      -0.3953,
+      0.3133
+     ],
+     "forward_unity_cam": [
+      0.7407,
+      0.2263,
+      0.6325
+     ],
+     "up_unity_cam": [
+      -0.6717,
+      0.2656,
+      0.6916
+     ]
+    }
+   },
+   "hand_bones": {
+    "_R": {
+     "position_unity_cam": [
+      0.3626,
+      -0.2364,
+      0.4953
+     ],
+     "forward_unity_cam": [
+      -0.6515,
+      0.7027,
+      -0.286
+     ],
+     "up_unity_cam": [
+      0.6745,
+      0.709,
+      0.2058
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.22,
+      -0.34,
+      0.3
+     ],
+     "forward_unity_cam": [
+      0.3131,
+      -0.7346,
+      0.602
+     ],
+     "up_unity_cam": [
+      -0.6752,
+      0.2736,
+      0.685
+     ]
+    }
+   },
+   "mode": "rest",
+   "tool": "SM_Tool_Drill_Mag_A"
+  },
+  "Drill_Work": {
+   "hands": {
+    "notes": "carry handle radius 10.0 mm at its centre; 3 capstan spokes, spoke radius at the grip 1.4 mm",
+    "_L": {
+     "shoulder_to_wrist_m": 0.4215,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 83.7,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": -75.9,
+     "wrist_flexion_deg": 55.6,
+     "wrist_deviation_deg": 20.1,
+     "palm_backoff_mm": 0.0,
+     "roll_search_deg": 30,
+     "fingers": {
+      "Index": {
+       "angles": [
+        16.1,
+        9.1,
+        6.7
+       ],
+       "touch_mm": [
+        15.77,
+        5.22,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Drill_Carriage",
+         15.77
+        ],
+        [
+         "Drill_Carriage",
+         5.22
+        ],
+        [
+         "Drill_Carriage",
+         -0.25
+        ]
+       ]
+      },
+      "Middle": {
+       "angles": [
+        14.1,
+        9.3,
+        6.1
+       ],
+       "touch_mm": [
+        15.34,
+        6.02,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Drill_Carriage",
+         15.34
+        ],
+        [
+         "Drill_Carriage",
+         6.02
+        ],
+        [
+         "Drill_Carriage",
+         -0.25
+        ]
+       ]
+      },
+      "Ring": {
+       "angles": [
+        12.8,
+        9.3,
+        5.7
+       ],
+       "touch_mm": [
+        12.92,
+        9.17,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Drill_Column",
+         12.92
+        ],
+        [
+         "Drill_Carriage",
+         9.17
+        ],
+        [
+         "Drill_Carriage",
+         -0.25
+        ]
+       ]
+      },
+      "Pinky": {
+       "angles": [
+        11.8,
+        9.5,
+        5.5
+       ],
+       "touch_mm": [
+        9.65,
+        5.11,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Drill_Column",
+         9.65
+        ],
+        [
+         "Drill_Column",
+         5.11
+        ],
+        [
+         "Drill_Carriage",
+         -0.25
+        ]
+       ]
+      },
+      "Thumb": {
+       "angles": [
+        -20,
+        0.0,
+        0.0
+       ],
+       "touch_mm": [
+        0.25,
+        1.23,
+        11.89
+       ],
+       "state": "cleared"
+      }
+     },
+     "holds": "drill column (not the carry handle): palm on its outer face, fingers over its upper edge, steadying the drill"
+    },
+    "_R": {
+     "shoulder_to_wrist_m": 0.3382,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 106.8,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": 103.0,
+     "wrist_flexion_deg": -61.4,
+     "wrist_deviation_deg": -21.6,
+     "palm_backoff_mm": 8.5,
+     "palm_gap_mm": -0.21,
+     "roll_search_deg": 0,
+     "roll_table": [
+      [
+       -180,
+       4136.0,
+       95.1,
+       1.4,
+       -126.6
+      ],
+      [
+       -170,
+       3768.2,
+       98.9,
+       -5.3,
+       -115.6
+      ],
+      [
+       -160,
+       3517.1,
+       99.8,
+       -12.7,
+       -103.6
+      ],
+      [
+       -150,
+       3380.4,
+       97.2,
+       -21.5,
+       -90.8
+      ],
+      [
+       -140,
+       2806.9,
+       90.2,
+       -32.6,
+       -77.4
+      ],
+      [
+       -130,
+       3550.2,
+       78.2,
+       -46.9,
+       -63.7
+      ],
+      [
+       -120,
+       6080.2,
+       62.2,
+       -63.4,
+       -49.8
+      ],
+      [
+       -110,
+       10555.7,
+       45.3,
+       -79.1,
+       -35.9
+      ],
+      [
+       -100,
+       14743.4,
+       30.7,
+       -90.8,
+       -22.3
+      ],
+      [
+       -90,
+       17671.7,
+       18.9,
+       -97.7,
+       -8.9
+      ],
+      [
+       -80,
+       18774.1,
+       9.0,
+       -100.3,
+       4.3
+      ],
+      [
+       -70,
+       18156.5,
+       -0.2,
+       -99.3,
+       17.2
+      ],
+      [
+       -60,
+       15976.1,
+       -9.5,
+       -94.6,
+       30.1
+      ],
+      [
+       -50,
+       12658.5,
+       -19.9,
+       -86.5,
+       42.7
+      ],
+      [
+       -40,
+       8633.1,
+       -31.2,
+       -75.0,
+       55.3
+      ],
+      [
+       -30,
+       4906.6,
+       -42.7,
+       -61.4,
+       67.6
+      ],
+      [
+       -20,
+       2183.8,
+       -52.3,
+       -47.3,
+       79.6
+      ],
+      [
+       -10,
+       749.5,
+       -58.6,
+       -34.4,
+       91.1
+      ],
+      [
+       0,
+       548.3,
+       -60.8,
+       -23.0,
+       102.0
+      ],
+      [
+       10,
+       816.1,
+       -59.4,
+       -12.9,
+       112.1
+      ],
+      [
+       20,
+       1327.4,
+       -54.7,
+       -3.7,
+       121.3
+      ],
+      [
+       30,
+       1992.4,
+       -47.7,
+       4.9,
+       129.8
+      ],
+      [
+       40,
+       2714.4,
+       -38.9,
+       12.7,
+       137.5
+      ],
+      [
+       50,
+       3455.6,
+       -29.2,
+       19.7,
+       144.6
+      ],
+      [
+       60,
+       4225.5,
+       -19.0,
+       25.6,
+       151.0
+      ],
+      [
+       70,
+       5084.9,
+       -8.6,
+       30.2,
+       157.1
+      ],
+      [
+       80,
+       6080.6,
+       1.6,
+       33.5,
+       162.9
+      ],
+      [
+       90,
+       7571.1,
+       11.7,
+       35.4,
+       168.5
+      ],
+      [
+       100,
+       8887.9,
+       21.8,
+       36.0,
+       174.1
+      ],
+      [
+       110,
+       9976.9,
+       31.9,
+       35.2,
+       179.8
+      ],
+      [
+       120,
+       9124.1,
+       42.0,
+       33.1,
+       -174.3
+      ],
+      [
+       130,
+       8167.0,
+       52.2,
+       29.8,
+       -168.1
+      ],
+      [
+       140,
+       7192.1,
+       62.3,
+       25.4,
+       -161.3
+      ],
+      [
+       150,
+       6252.0,
+       72.2,
+       20.1,
+       -153.9
+      ],
+      [
+       160,
+       5461.7,
+       81.2,
+       14.1,
+       -145.7
+      ],
+      [
+       170,
+       4756.6,
+       89.1,
+       7.9,
+       -136.6
+      ]
+     ],
+     "fingers": {
+      "Index": {
+       "angles": [
+        16.6,
+        11.0,
+        7.4
+       ],
+       "touch_mm": [
+        20.21,
+        10.06,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Drill_Column",
+         20.21
+        ],
+        [
+         "Drill_Battery",
+         10.06
+        ],
+        [
+         "Drill_Battery",
+         -0.25
+        ]
+       ]
+      },
+      "Middle": {
+       "angles": [
+        17.7,
+        12.7,
+        7.9
+       ],
+       "touch_mm": [
+        28.26,
+        10.79,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Drill_Column",
+         28.26
+        ],
+        [
+         "Drill_Battery",
+         10.79
+        ],
+        [
+         "Drill_Battery",
+         -0.25
+        ]
+       ]
+      },
+      "Ring": {
+       "angles": [
+        75.0,
+        33.5,
+        28.1
+       ],
+       "touch_mm": [
+        16.09,
+        10.01,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Drill_Column",
+         16.09
+        ],
+        [
+         "Drill_Column",
+         10.01
+        ],
+        [
+         "Drill_Column",
+         -0.25
+        ]
+       ]
+      },
+      "Pinky": {
+       "angles": [
+        92.0,
+        70.9,
+        45.2
+       ],
+       "touch_mm": [
+        9.18,
+        3.86,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Drill_Feed_Handles",
+         9.18
+        ],
+        [
+         "Drill_Column",
+         3.86
+        ],
+        [
+         "Drill_Feed_Handles",
+         -0.25
+        ]
+       ]
+      },
+      "Thumb": {
+       "angles": [
+        -10,
+        0.0,
+        0.0
+       ],
+       "touch_mm": [
+        8.57,
+        -0.0,
+        -0.07
+       ],
+       "state": "cleared"
+      }
+     },
+     "holds": "feed spoke (the one nearest the shoulder), fist round it under the knob"
+    }
+   },
+   "stand": "standing 0.68 m off the safe door, looking at the middle of the drill",
+   "camera": {
+    "eye_unity": [
+     8.31,
+     1.65,
+     13.17
+    ],
+    "forward_unity": [
+     0.7628,
+     -0.6467,
+     0.0
+    ],
+    "pitch_deg": -40.3,
+    "fov_v_deg": 75.0,
+    "near_m": 0.02,
+    "shoulder_cam_R": [
+     0.19,
+     -0.175,
+     0.149
+    ],
+    "stand_m_from_door": 0.68
+   },
+   "fit": {
+    "worst_penetration_mm": 0.25,
+    "vertices_inside_over_0p5mm": 0,
+    "_R": {
+     "segment_gap_mm": {
+      "Thumb_01": 8.57,
+      "Thumb_02": -0.0,
+      "Thumb_03": -0.06,
+      "Index_01": 20.21,
+      "Index_02": 10.06,
+      "Index_03": -0.25,
+      "Middle_01": 28.26,
+      "Middle_02": 10.79,
+      "Middle_03": -0.25,
+      "Ring_01": 16.09,
+      "Ring_02": 10.01,
+      "Ring_03": -0.25,
+      "Pinky_01": 9.18,
+      "Pinky_02": 3.85,
+      "Pinky_03": -0.25,
+      "Hand": -0.21
+     },
+     "segments_within_3mm": 7,
+     "worst_gap_of_holding_segments_mm": 0.0
+    },
+    "_L": {
+     "segment_gap_mm": {
+      "Thumb_01": 0.24,
+      "Thumb_02": 1.23,
+      "Thumb_03": 11.89,
+      "Index_01": 15.76,
+      "Index_02": 5.22,
+      "Index_03": -0.25,
+      "Middle_01": 15.34,
+      "Middle_02": 6.02,
+      "Middle_03": -0.25,
+      "Ring_01": 12.92,
+      "Ring_02": 9.17,
+      "Ring_03": -0.25,
+      "Pinky_01": 9.65,
+      "Pinky_02": 5.11,
+      "Pinky_03": -0.25,
+      "Hand": 2.6
+     },
+     "segments_within_3mm": 7,
+     "worst_gap_of_holding_segments_mm": 2.6
+    }
+   },
+   "sockets": {
+    "_R": {
+     "position_unity_cam": [
+      0.054,
+      -0.1904,
+      0.5291
+     ],
+     "forward_unity_cam": [
+      0.0,
+      -0.9085,
+      -0.418
+     ],
+     "up_unity_cam": [
+      1.0,
+      0.0042,
+      -0.0091
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      0.0,
+      -0.1838,
+      0.4652
+     ],
+     "forward_unity_cam": [
+      0.0,
+      0.7628,
+      -0.6467
+     ],
+     "up_unity_cam": [
+      -1.0,
+      -0.0029,
+      -0.0034
+     ]
+    }
+   },
+   "hand_bones": {
+    "_R": {
+     "position_unity_cam": [
+      0.0819,
+      -0.1881,
+      0.4689
+     ],
+     "forward_unity_cam": [
+      0.0109,
+      -0.0175,
+      0.9998
+     ],
+     "up_unity_cam": [
+      0.9999,
+      0.0002,
+      -0.0109
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.075,
+      -0.1541,
+      0.5537
+     ],
+     "forward_unity_cam": [
+      -0.0109,
+      0.96,
+      -0.2798
+     ],
+     "up_unity_cam": [
+      -0.9999,
+      -0.0105,
+      0.0031
+     ]
+    }
+   },
+   "mode": "work",
+   "tool": "SM_Tool_Drill_Mag_A"
+  },
+  "Cutter_Rest": {
+   "hands": {
+    "notes": "rod radius 2.8 mm at the proposed Grip_Carry",
+    "_R": {
+     "shoulder_to_wrist_m": 0.244,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 129.3,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": 31.6,
+     "wrist_flexion_deg": 5.2,
+     "wrist_deviation_deg": -48.1,
+     "fingers": {
+      "Index": {
+       "angles": [
+        55.6,
+        33.8,
+        20.6
+       ],
+       "touch_mm": [
+        9.89,
+        8.62,
+        -0.25
+       ],
+       "state": "ok"
+      },
+      "Middle": {
+       "angles": [
+        92.0,
+        75.7,
+        79.6
+       ],
+       "touch_mm": [
+        10.89,
+        12.12,
+        29.37
+       ],
+       "state": "ok"
+      },
+      "Thumb": {
+       "angles": [
+        55.0,
+        60.0,
+        75.0
+       ],
+       "touch_mm": [
+        29.41,
+        36.21,
+        53.69
+       ],
+       "state": "ok"
+      }
+     },
+     "holds": "rod behind the head (proposed Grip_Carry), rod pinch: thumb and two finger pads, cup forward"
+    },
+    "_L": {
+     "shoulder_to_wrist_m": 0.3209,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 111.1,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": -99.1,
+     "wrist_flexion_deg": -63.3,
+     "wrist_deviation_deg": -34.9,
+     "holds": "nothing (lowered, out of frame)"
+    }
+   },
+   "camera": {
+    "eye_unity": [
+     4.5,
+     1.65,
+     2.6
+    ],
+    "forward_unity": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "pitch_deg": 0.0,
+    "fov_v_deg": 55.0,
+    "near_m": 0.02,
+    "shoulder_cam_R": [
+     0.19,
+     -0.23,
+     0.0
+    ]
+   },
+   "rod_slice_vertices": 123,
+   "proposed_marker_Grip_Carry_unity_local": [
+    0.0,
+    0.0328,
+    0.175
+   ],
+   "rod_section_mm": [
+    5.9,
+    5.5
+   ],
+   "fit": {
+    "worst_penetration_mm": 0.25,
+    "vertices_inside_over_0p5mm": 0,
+    "_R": {
+     "segment_gap_mm": {
+      "Thumb_01": 29.41,
+      "Thumb_02": 36.21,
+      "Thumb_03": 53.69,
+      "Index_01": 9.89,
+      "Index_02": 8.62,
+      "Index_03": -0.25,
+      "Middle_01": 10.89,
+      "Middle_02": 12.12,
+      "Middle_03": 29.37,
+      "Ring_01": 36.46,
+      "Ring_02": 30.54,
+      "Ring_03": 31.05,
+      "Pinky_01": 53.37,
+      "Pinky_02": 49.74,
+      "Pinky_03": 50.06,
+      "Hand": 24.11
+     },
+     "segments_within_3mm": 1,
+     "worst_gap_of_holding_segments_mm": 0.0
+    }
+   },
+   "sockets": {
+    "_R": {
+     "position_unity_cam": [
+      0.1852,
+      -0.1472,
+      0.3197
+     ],
+     "forward_unity_cam": [
+      -0.1759,
+      0.1173,
+      0.9774
+     ],
+     "up_unity_cam": [
+      0.7572,
+      0.6506,
+      0.0582
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.1775,
+      -0.3953,
+      0.3133
+     ],
+     "forward_unity_cam": [
+      0.7407,
+      0.2263,
+      0.6325
+     ],
+     "up_unity_cam": [
+      -0.6717,
+      0.2656,
+      0.6916
+     ]
+    }
+   },
+   "hand_bones": {
+    "_R": {
+     "position_unity_cam": [
+      0.2012,
+      -0.2427,
+      0.2434
+     ],
+     "forward_unity_cam": [
+      0.3164,
+      0.9339,
+      0.1667
+     ],
+     "up_unity_cam": [
+      0.3562,
+      0.0459,
+      -0.9333
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.22,
+      -0.34,
+      0.3
+     ],
+     "forward_unity_cam": [
+      0.3131,
+      -0.7346,
+      0.602
+     ],
+     "up_unity_cam": [
+      -0.6752,
+      0.2736,
+      0.685
+     ]
+    }
+   },
+   "mode": "rest",
+   "tool": "SM_Tool_GlassCutter_A"
+  },
+  "Cutter_Work": {
+   "hands": {
+    "_R": {
+     "shoulder_to_wrist_m": 0.32,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 111.3,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": -22.0,
+     "wrist_flexion_deg": 24.5,
+     "wrist_deviation_deg": 19.9,
+     "palm_backoff_mm": 2.5,
+     "roll_search_deg": -50,
+     "fingers": {
+      "Index": {
+       "angles": [
+        78.0,
+        30.8,
+        78.6
+       ],
+       "touch_mm": [
+        11.24,
+        -0.25,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Cutter_Arm",
+         11.24
+        ],
+        [
+         "Cutter_Arm",
+         -0.25
+        ],
+        [
+         "Cutter_Arm",
+         -0.25
+        ]
+       ]
+      },
+      "Middle": {
+       "angles": [
+        83.0,
+        34.8,
+        30.7
+       ],
+       "touch_mm": [
+        16.24,
+        12.06,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Cutter_Head",
+         16.24
+        ],
+        [
+         "Cutter_Arm",
+         12.06
+        ],
+        [
+         "Cutter_Head",
+         -0.25
+        ]
+       ]
+      },
+      "Ring": {
+       "angles": [
+        78.3,
+        48.1,
+        35.3
+       ],
+       "touch_mm": [
+        19.37,
+        14.62,
+        0.91
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Cutter_Head",
+         19.37
+        ],
+        [
+         "Cutter_Head",
+         14.62
+        ],
+        [
+         "Cutter_Turret",
+         0.91
+        ]
+       ]
+      },
+      "Pinky": {
+       "angles": [
+        92.0,
+        48.9,
+        37.6
+       ],
+       "touch_mm": [
+        18.23,
+        9.75,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Cutter_Head",
+         18.23
+        ],
+        [
+         "Cutter_Head",
+         9.75
+        ],
+        [
+         "Cutter_Arm",
+         -0.25
+        ]
+       ]
+      },
+      "Thumb": {
+       "angles": [
+        14.1,
+        11.4,
+        11.4
+       ],
+       "touch_mm": [
+        15.94,
+        9.76,
+        -0.25
+       ],
+       "state": "ok"
+      }
+     },
+     "holds": "mushroom knob (Grip_R, moves with the head), palm on top, sweeping the head round"
+    },
+    "_L": {
+     "shoulder_to_wrist_m": 0.3874,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 93.7,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": 24.2,
+     "wrist_flexion_deg": 32.5,
+     "wrist_deviation_deg": -20.3,
+     "palm_backoff_mm": 0.0,
+     "roll_search_deg": 50,
+     "fingers": {
+      "Index": {
+       "angles": [
+        6.5,
+        30.0,
+        18.0
+       ],
+       "touch_mm": [
+        -1.09,
+        9.2,
+        22.35
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Cutter_Cup_Lever",
+         -1.09
+        ],
+        [
+         "Cutter_Cup",
+         9.2
+        ],
+        [
+         "Cutter_Cup",
+         22.35
+        ]
+       ]
+      },
+      "Middle": {
+       "angles": [
+        22.0,
+        30.0,
+        18.0
+       ],
+       "touch_mm": [
+        15.6,
+        25.11,
+        44.57
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Cutter_Cup",
+         15.6
+        ],
+        [
+         "Cutter_Cup",
+         25.11
+        ],
+        [
+         "Cutter_Cup",
+         44.57
+        ]
+       ]
+      },
+      "Ring": {
+       "angles": [
+        22.0,
+        30.0,
+        18.0
+       ],
+       "touch_mm": [
+        34.99,
+        44.18,
+        58.75
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Cutter_Cup",
+         34.99
+        ],
+        [
+         "Cutter_Cup",
+         44.18
+        ],
+        [
+         "Cutter_Cup",
+         58.75
+        ]
+       ]
+      },
+      "Pinky": {
+       "angles": [
+        22.0,
+        30.0,
+        18.0
+       ],
+       "touch_mm": [
+        54.89,
+        62.1,
+        70.89
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Cutter_Cup",
+         54.89
+        ],
+        [
+         "Cutter_Cup",
+         62.1
+        ],
+        [
+         "Cutter_Cup",
+         70.89
+        ]
+       ]
+      },
+      "Thumb": {
+       "angles": [
+        45,
+        50,
+        60
+       ],
+       "touch_mm": [
+        24.29,
+        35.83,
+        56.53
+       ],
+       "state": "ok"
+      }
+     },
+     "holds": "suction cup: palm on the glass beside it, fingers over its skirt, holding the pivot down"
+    }
+   },
+   "sweep_progress": 0.25,
+   "stand": "crouched in the light well, 0.4 m off the pane, looking at the cup",
+   "camera": {
+    "eye_unity": [
+     8.56,
+     -0.45,
+     14.474
+    ],
+    "forward_unity": [
+     0.0,
+     -0.5145,
+     -0.8575
+    ],
+    "pitch_deg": -31.0,
+    "fov_v_deg": 75.0,
+    "near_m": 0.02,
+    "shoulder_cam_R": [
+     0.19,
+     -0.197,
+     0.118
+    ],
+    "stand_m_from_pane": 0.4
+   },
+   "fit": {
+    "worst_penetration_mm": 1.4,
+    "vertices_inside_over_0p5mm": 2,
+    "_R": {
+     "segment_gap_mm": {
+      "Thumb_01": 15.94,
+      "Thumb_02": 9.76,
+      "Thumb_03": -0.25,
+      "Index_01": 11.24,
+      "Index_02": -0.25,
+      "Index_03": -0.25,
+      "Middle_01": 16.24,
+      "Middle_02": 12.06,
+      "Middle_03": -0.25,
+      "Ring_01": 19.37,
+      "Ring_02": 14.62,
+      "Ring_03": -1.4,
+      "Pinky_01": 18.23,
+      "Pinky_02": 9.75,
+      "Pinky_03": -0.25,
+      "Hand": 0.16
+     },
+     "segments_within_3mm": 7,
+     "worst_gap_of_holding_segments_mm": 0.16
+    },
+    "_L": {
+     "segment_gap_mm": {
+      "Thumb_01": 24.29,
+      "Thumb_02": 35.83,
+      "Thumb_03": 56.53,
+      "Index_01": -1.09,
+      "Index_02": 9.2,
+      "Index_03": 22.35,
+      "Middle_01": 15.6,
+      "Middle_02": 25.11,
+      "Middle_03": 44.57,
+      "Ring_01": 34.99,
+      "Ring_02": 44.18,
+      "Ring_03": 58.75,
+      "Pinky_01": 54.89,
+      "Pinky_02": 62.1,
+      "Pinky_03": 70.89,
+      "Hand": 6.02
+     },
+     "segments_within_3mm": 1,
+     "worst_gap_of_holding_segments_mm": 0.0
+    }
+   },
+   "sockets": {
+    "_R": {
+     "position_unity_cam": [
+      0.0898,
+      -0.035,
+      0.4082
+     ],
+     "forward_unity_cam": [
+      0.0,
+      0.5145,
+      0.8575
+     ],
+     "up_unity_cam": [
+      0.7189,
+      -0.5961,
+      0.3577
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.0,
+      -0.0113,
+      0.4476
+     ],
+     "forward_unity_cam": [
+      0.0,
+      0.5145,
+      0.8575
+     ],
+     "up_unity_cam": [
+      -0.7189,
+      -0.5961,
+      0.3577
+     ]
+    }
+   },
+   "hand_bones": {
+    "_R": {
+     "position_unity_cam": [
+      0.1297,
+      -0.0789,
+      0.4094
+     ],
+     "forward_unity_cam": [
+      -0.7188,
+      0.5904,
+      -0.367
+     ],
+     "up_unity_cam": [
+      0.0079,
+      -0.521,
+      -0.8535
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.1149,
+      -0.0447,
+      0.4664
+     ],
+     "forward_unity_cam": [
+      0.7188,
+      0.5904,
+      -0.367
+     ],
+     "up_unity_cam": [
+      -0.0079,
+      -0.521,
+      -0.8535
+     ]
+    }
+   },
+   "mode": "work",
+   "tool": "SM_Tool_GlassCutter_A"
+  },
+  "LockPick_RestProposed": {
+   "hands": {
+    "_R": {
+     "shoulder_to_wrist_m": 0.2661,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 124.2,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": 21.3,
+     "wrist_flexion_deg": 20.7,
+     "wrist_deviation_deg": -33.1,
+     "fingers": {
+      "Index": {
+       "angles": [
+        55.6,
+        33.8,
+        20.6
+       ],
+       "touch_mm": [
+        12.33,
+        7.41,
+        -0.25
+       ],
+       "state": "ok"
+      },
+      "Middle": {
+       "angles": [
+        92.0,
+        105.0,
+        80.0
+       ],
+       "touch_mm": [
+        11.84,
+        13.1,
+        29.14
+       ],
+       "state": "ok"
+      },
+      "Thumb": {
+       "angles": [
+        55.0,
+        60.0,
+        75.0
+       ],
+       "touch_mm": [
+        31.36,
+        35.09,
+        53.85
+       ],
+       "state": "ok"
+      }
+     },
+     "holds": "pick (Grip_R_HookShort), pen grip; tension tool in the same fingers (HeldGearView rest)"
+    },
+    "_L": {
+     "shoulder_to_wrist_m": 0.3209,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 111.1,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": -99.1,
+     "wrist_flexion_deg": -63.3,
+     "wrist_deviation_deg": -34.9,
+     "holds": "nothing (lowered, out of frame)"
+    }
+   },
+   "camera": {
+    "eye_unity": [
+     4.5,
+     1.65,
+     2.6
+    ],
+    "forward_unity": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "pitch_deg": 0.0,
+    "fov_v_deg": 55.0,
+    "near_m": 0.02,
+    "shoulder_cam_R": [
+     0.19,
+     -0.23,
+     0.0
+    ]
+   },
+   "fit": {
+    "worst_penetration_mm": 0.25,
+    "vertices_inside_over_0p5mm": 0,
+    "_R": {
+     "segment_gap_mm": {
+      "Thumb_01": 31.36,
+      "Thumb_02": 25.88,
+      "Thumb_03": 37.18,
+      "Index_01": 12.33,
+      "Index_02": 7.41,
+      "Index_03": -0.25,
+      "Middle_01": 11.84,
+      "Middle_02": 11.65,
+      "Middle_03": 29.14,
+      "Ring_01": 37.81,
+      "Ring_02": 15.45,
+      "Ring_03": 12.32,
+      "Pinky_01": 45.99,
+      "Pinky_02": 32.73,
+      "Pinky_03": 32.16,
+      "Hand": 28.66
+     },
+     "segments_within_3mm": 1,
+     "worst_gap_of_holding_segments_mm": 0.0
+    }
+   },
+   "sockets": {
+    "_R": {
+     "position_unity_cam": [
+      0.115,
+      -0.085,
+      0.3
+     ],
+     "forward_unity_cam": [
+      -0.2801,
+      0.3939,
+      0.8754
+     ],
+     "up_unity_cam": [
+      0.5841,
+      0.7936,
+      -0.1702
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.1775,
+      -0.3953,
+      0.3133
+     ],
+     "forward_unity_cam": [
+      0.7407,
+      0.2263,
+      0.6325
+     ],
+     "up_unity_cam": [
+      -0.6717,
+      0.2656,
+      0.6916
+     ]
+    }
+   },
+   "hand_bones": {
+    "_R": {
+     "position_unity_cam": [
+      0.1585,
+      -0.1938,
+      0.2617
+     ],
+     "forward_unity_cam": [
+      0.0834,
+      0.9823,
+      -0.1677
+     ],
+     "up_unity_cam": [
+      0.4148,
+      -0.1873,
+      -0.8904
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.22,
+      -0.34,
+      0.3
+     ],
+     "forward_unity_cam": [
+      0.3131,
+      -0.7346,
+      0.602
+     ],
+     "up_unity_cam": [
+      -0.6752,
+      0.2736,
+      0.685
+     ]
+    }
+   },
+   "mode": "rest",
+   "tool": "SM_Tool_LockPick_Set"
+  },
+  "Crowbar_RestProposed": {
+   "hands": {
+    "_R": {
+     "shoulder_to_wrist_m": 0.3755,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 96.9,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": 105.8,
+     "wrist_flexion_deg": -18.5,
+     "wrist_deviation_deg": -21.8,
+     "palm_backoff_mm": 1.0,
+     "palm_gap_mm": 0.05,
+     "roll_search_deg": -30,
+     "roll_table": [
+      [
+       -180,
+       5326.3,
+       125.0,
+       -19.4,
+       -67.8
+      ],
+      [
+       -170,
+       3609.4,
+       106.4,
+       -38.3,
+       -46.0
+      ],
+      [
+       -160,
+       5701.1,
+       77.9,
+       -64.7,
+       -26.4
+      ],
+      [
+       -150,
+       11735.9,
+       52.3,
+       -86.3,
+       -9.2
+      ],
+      [
+       -140,
+       16072.7,
+       35.7,
+       -97.1,
+       5.6
+      ],
+      [
+       -130,
+       17618.1,
+       25.0,
+       -100.6,
+       18.6
+      ],
+      [
+       -120,
+       17164.7,
+       17.1,
+       -99.6,
+       30.1
+      ],
+      [
+       -110,
+       15527.2,
+       10.3,
+       -95.9,
+       40.6
+      ],
+      [
+       -100,
+       13061.8,
+       4.0,
+       -89.9,
+       50.2
+      ],
+      [
+       -90,
+       10223.7,
+       -2.1,
+       -82.2,
+       59.4
+      ],
+      [
+       -80,
+       7361.4,
+       -8.0,
+       -73.2,
+       68.1
+      ],
+      [
+       -70,
+       4755.5,
+       -13.2,
+       -63.2,
+       76.4
+      ],
+      [
+       -60,
+       2658.2,
+       -17.2,
+       -52.6,
+       84.3
+      ],
+      [
+       -50,
+       1247.6,
+       -19.6,
+       -42.1,
+       91.8
+      ],
+      [
+       -40,
+       524.8,
+       -20.1,
+       -31.8,
+       99.0
+      ],
+      [
+       -30,
+       484.4,
+       -18.6,
+       -21.9,
+       105.6
+      ],
+      [
+       -20,
+       657.8,
+       -15.2,
+       -12.4,
+       111.8
+      ],
+      [
+       -10,
+       891.4,
+       -10.2,
+       -3.4,
+       117.6
+      ],
+      [
+       0,
+       1167.7,
+       -4.1,
+       5.1,
+       122.9
+      ],
+      [
+       10,
+       1484.1,
+       2.8,
+       13.0,
+       127.8
+      ],
+      [
+       20,
+       1821.1,
+       10.2,
+       20.1,
+       132.4
+      ],
+      [
+       30,
+       2181.6,
+       17.7,
+       26.5,
+       136.7
+      ],
+      [
+       40,
+       2695.7,
+       25.3,
+       32.0,
+       140.8
+      ],
+      [
+       50,
+       3361.7,
+       32.9,
+       36.7,
+       144.9
+      ],
+      [
+       60,
+       4094.1,
+       40.4,
+       40.4,
+       149.0
+      ],
+      [
+       70,
+       4843.2,
+       47.9,
+       43.1,
+       153.3
+      ],
+      [
+       80,
+       5566.7,
+       55.7,
+       44.6,
+       157.9
+      ],
+      [
+       90,
+       6327.8,
+       64.1,
+       44.6,
+       163.1
+      ],
+      [
+       100,
+       7253.4,
+       73.4,
+       42.9,
+       169.2
+      ],
+      [
+       110,
+       8482.8,
+       84.1,
+       38.8,
+       176.4
+      ],
+      [
+       120,
+       8619.8,
+       96.1,
+       32.4,
+       -174.6
+      ],
+      [
+       130,
+       7985.0,
+       108.7,
+       24.2,
+       -163.4
+      ],
+      [
+       140,
+       7650.8,
+       120.3,
+       15.4,
+       -149.5
+      ],
+      [
+       150,
+       7316.8,
+       129.1,
+       7.2,
+       -132.6
+      ],
+      [
+       160,
+       6913.7,
+       133.7,
+       -0.2,
+       -112.6
+      ],
+      [
+       170,
+       6497.4,
+       133.0,
+       -8.1,
+       -90.5
+      ]
+     ],
+     "fingers": {
+      "Index": {
+       "angles": [
+        85.3,
+        88.9,
+        48.0
+       ],
+       "touch_mm": [
+        -0.25,
+        4.74,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Crowbar_Bar",
+         -0.25
+        ],
+        [
+         "Crowbar_Bar",
+         4.74
+        ],
+        [
+         "Crowbar_Bar",
+         -0.25
+        ]
+       ]
+      },
+      "Middle": {
+       "angles": [
+        92.0,
+        85.3,
+        48.0
+       ],
+       "touch_mm": [
+        6.85,
+        6.5,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Crowbar_Bar",
+         6.85
+        ],
+        [
+         "Crowbar_Bar",
+         6.5
+        ],
+        [
+         "Crowbar_Bar",
+         -0.25
+        ]
+       ]
+      },
+      "Ring": {
+       "angles": [
+        92.0,
+        80.5,
+        48.0
+       ],
+       "touch_mm": [
+        11.01,
+        7.99,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Crowbar_Bar",
+         11.01
+        ],
+        [
+         "Crowbar_Bar",
+         7.99
+        ],
+        [
+         "Crowbar_Bar",
+         -0.25
+        ]
+       ]
+      },
+      "Pinky": {
+       "angles": [
+        92.0,
+        72.3,
+        45.7
+       ],
+       "touch_mm": [
+        10.55,
+        6.16,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Crowbar_Bar",
+         10.55
+        ],
+        [
+         "Crowbar_Bar",
+         6.16
+        ],
+        [
+         "Crowbar_Bar",
+         -0.25
+        ]
+       ]
+      },
+      "Thumb": {
+       "angles": [
+        50,
+        60,
+        70
+       ],
+       "touch_mm": [
+        1.69,
+        11.46,
+        9.53
+       ],
+       "state": "ok"
+      }
+     },
+     "holds": "crowbar at the balance point (Grip_L), fist, thumb toward the claw"
+    },
+    "_L": {
+     "shoulder_to_wrist_m": 0.3209,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 111.1,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": -99.1,
+     "wrist_flexion_deg": -63.3,
+     "wrist_deviation_deg": -34.9,
+     "holds": "nothing (lowered, out of frame)"
+    }
+   },
+   "camera": {
+    "eye_unity": [
+     4.5,
+     1.65,
+     2.6
+    ],
+    "forward_unity": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "pitch_deg": 0.0,
+    "fov_v_deg": 55.0,
+    "near_m": 0.02,
+    "shoulder_cam_R": [
+     0.19,
+     -0.23,
+     0.0
+    ]
+   },
+   "fit": {
+    "worst_penetration_mm": 4.07,
+    "vertices_inside_over_0p5mm": 3,
+    "_R": {
+     "segment_gap_mm": {
+      "Thumb_01": 1.69,
+      "Thumb_02": 11.46,
+      "Thumb_03": 9.53,
+      "Index_01": -0.25,
+      "Index_02": 4.74,
+      "Index_03": -0.25,
+      "Middle_01": 6.85,
+      "Middle_02": 6.5,
+      "Middle_03": -0.25,
+      "Ring_01": 11.01,
+      "Ring_02": 7.99,
+      "Ring_03": -0.25,
+      "Pinky_01": 10.55,
+      "Pinky_02": 6.16,
+      "Pinky_03": -0.25,
+      "Hand": -4.07
+     },
+     "segments_within_3mm": 7,
+     "worst_gap_of_holding_segments_mm": 1.69
+    }
+   },
+   "sockets": {
+    "_R": {
+     "position_unity_cam": [
+      0.2,
+      -0.15,
+      0.42
+     ],
+     "forward_unity_cam": [
+      0.0785,
+      -0.9419,
+      0.3265
+     ],
+     "up_unity_cam": [
+      0.9892,
+      0.0329,
+      -0.1428
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.1775,
+      -0.3953,
+      0.3133
+     ],
+     "forward_unity_cam": [
+      0.7407,
+      0.2263,
+      0.6325
+     ],
+     "up_unity_cam": [
+      -0.6717,
+      0.2656,
+      0.6916
+     ]
+    }
+   },
+   "hand_bones": {
+    "_R": {
+     "position_unity_cam": [
+      0.2222,
+      -0.1893,
+      0.3719
+     ],
+     "forward_unity_cam": [
+      0.0835,
+      0.6847,
+      0.724
+     ],
+     "up_unity_cam": [
+      0.9895,
+      0.0288,
+      -0.1413
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.22,
+      -0.34,
+      0.3
+     ],
+     "forward_unity_cam": [
+      0.3131,
+      -0.7346,
+      0.602
+     ],
+     "up_unity_cam": [
+      -0.6752,
+      0.2736,
+      0.685
+     ]
+    }
+   },
+   "mode": "rest",
+   "tool": "SM_Tool_Crowbar_A"
+  },
+  "Drill_RestProposed": {
+   "hands": {
+    "notes": "carry handle radius 10.0 mm at its centre",
+    "_R": {
+     "shoulder_to_wrist_m": 0.5013,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 55.0,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": 112.8,
+     "wrist_flexion_deg": 77.3,
+     "wrist_deviation_deg": 7.3,
+     "palm_backoff_mm": 28.5,
+     "palm_gap_mm": -0.18,
+     "roll_search_deg": -40,
+     "roll_table": [
+      [
+       -180,
+       25134.7,
+       -17.9,
+       -111.1,
+       143.3
+      ],
+      [
+       -170,
+       22362.4,
+       -11.7,
+       -106.8,
+       137.6
+      ],
+      [
+       -160,
+       19408.5,
+       -6.1,
+       -100.7,
+       133.4
+      ],
+      [
+       -150,
+       16322.5,
+       -0.4,
+       -93.4,
+       130.4
+      ],
+      [
+       -140,
+       13594.5,
+       5.8,
+       -85.2,
+       128.1
+      ],
+      [
+       -130,
+       10615.9,
+       12.4,
+       -76.3,
+       126.3
+      ],
+      [
+       -120,
+       8440.7,
+       19.7,
+       -66.8,
+       124.8
+      ],
+      [
+       -110,
+       6500.3,
+       27.5,
+       -56.9,
+       123.5
+      ],
+      [
+       -100,
+       4673.2,
+       35.5,
+       -46.8,
+       122.2
+      ],
+      [
+       -90,
+       3828.1,
+       43.7,
+       -36.6,
+       120.8
+      ],
+      [
+       -80,
+       2490.1,
+       51.5,
+       -26.8,
+       119.2
+      ],
+      [
+       -70,
+       1901.5,
+       58.8,
+       -17.3,
+       117.4
+      ],
+      [
+       -60,
+       1571.4,
+       65.2,
+       -8.3,
+       115.3
+      ],
+      [
+       -50,
+       1117.9,
+       70.5,
+       0.3,
+       112.8
+      ],
+      [
+       -40,
+       796.2,
+       74.5,
+       8.6,
+       109.8
+      ],
+      [
+       -30,
+       993.0,
+       77.0,
+       16.9,
+       106.2
+      ],
+      [
+       -20,
+       1094.6,
+       77.5,
+       25.7,
+       102.0
+      ],
+      [
+       -10,
+       924.4,
+       75.6,
+       35.7,
+       97.2
+      ],
+      [
+       0,
+       1909.9,
+       70.5,
+       47.6,
+       91.5
+      ],
+      [
+       10,
+       4338.8,
+       61.5,
+       62.2,
+       85.1
+      ],
+      [
+       20,
+       9011.9,
+       48.9,
+       79.3,
+       77.8
+      ],
+      [
+       30,
+       15671.9,
+       34.7,
+       96.9,
+       69.6
+      ],
+      [
+       40,
+       22973.9,
+       21.7,
+       112.2,
+       60.5
+      ],
+      [
+       50,
+       29459.1,
+       11.3,
+       123.8,
+       50.5
+      ],
+      [
+       60,
+       34477.7,
+       3.1,
+       131.8,
+       39.2
+      ],
+      [
+       70,
+       37910.7,
+       -4.0,
+       136.3,
+       26.3
+      ],
+      [
+       80,
+       38724.4,
+       -12.0,
+       136.6,
+       11.0
+      ],
+      [
+       90,
+       33697.6,
+       -26.7,
+       127.7,
+       -7.9
+      ],
+      [
+       100,
+       12202.4,
+       -78.6,
+       79.4,
+       -31.7
+      ],
+      [
+       110,
+       9919.2,
+       -139.8,
+       19.1,
+       -61.7
+      ],
+      [
+       120,
+       11529.5,
+       -151.9,
+       3.0,
+       -96.2
+      ],
+      [
+       130,
+       11580.4,
+       -148.1,
+       -7.5,
+       -130.5
+      ],
+      [
+       140,
+       10363.7,
+       -125.8,
+       -29.6,
+       -159.6
+      ],
+      [
+       150,
+       16019.3,
+       -75.0,
+       -76.7,
+       178.4
+      ],
+      [
+       160,
+       24454.3,
+       -40.5,
+       -105.2,
+       162.6
+      ],
+      [
+       170,
+       26574.0,
+       -26.0,
+       -112.1,
+       151.3
+      ]
+     ],
+     "fingers": {
+      "Index": {
+       "angles": [
+        46.9,
+        21.5,
+        80.0
+       ],
+       "touch_mm": [
+        2.74,
+        -0.25,
+        0.7
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Drill_Column",
+         2.74
+        ],
+        [
+         "Drill_Column",
+         -0.25
+        ],
+        [
+         "Drill_Column",
+         0.7
+        ]
+       ]
+      },
+      "Middle": {
+       "angles": [
+        54.1,
+        25.5,
+        80.0
+       ],
+       "touch_mm": [
+        0.36,
+        -0.25,
+        6.34
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Drill_Column",
+         0.36
+        ],
+        [
+         "Drill_Column",
+         -0.25
+        ],
+        [
+         "Drill_Column",
+         6.34
+        ]
+       ]
+      },
+      "Ring": {
+       "angles": [
+        50.7,
+        25.0,
+        80.0
+       ],
+       "touch_mm": [
+        1.23,
+        -0.25,
+        4.3
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Drill_Column",
+         1.23
+        ],
+        [
+         "Drill_Column",
+         -0.25
+        ],
+        [
+         "Drill_Column",
+         4.3
+        ]
+       ]
+      },
+      "Pinky": {
+       "angles": [
+        42.6,
+        23.0,
+        42.1
+       ],
+       "touch_mm": [
+        6.34,
+        -0.25,
+        -0.25
+       ],
+       "state": "ok",
+       "parts": [
+        [
+         "Drill_Column",
+         6.34
+        ],
+        [
+         "Drill_Column",
+         -0.25
+        ],
+        [
+         "Drill_Column",
+         -0.25
+        ]
+       ]
+      },
+      "Thumb": {
+       "angles": [
+        5.8,
+        5.0,
+        45.9
+       ],
+       "touch_mm": [
+        8.91,
+        -0.25,
+        -0.25
+       ],
+       "state": "ok"
+      }
+     },
+     "holds": "carry handle (Grip_L), hook grip from the side away from the capstan, the drill hanging"
+    },
+    "_L": {
+     "shoulder_to_wrist_m": 0.3209,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 111.1,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": -99.1,
+     "wrist_flexion_deg": -63.3,
+     "wrist_deviation_deg": -34.9,
+     "holds": "nothing (lowered, out of frame)"
+    }
+   },
+   "camera": {
+    "eye_unity": [
+     4.5,
+     1.65,
+     2.6
+    ],
+    "forward_unity": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "pitch_deg": 0.0,
+    "fov_v_deg": 55.0,
+    "near_m": 0.02,
+    "shoulder_cam_R": [
+     0.19,
+     -0.23,
+     0.0
+    ]
+   },
+   "fit": {
+    "worst_penetration_mm": 1.4,
+    "vertices_inside_over_0p5mm": 1,
+    "_R": {
+     "segment_gap_mm": {
+      "Thumb_01": 8.91,
+      "Thumb_02": -0.25,
+      "Thumb_03": -0.25,
+      "Index_01": 2.74,
+      "Index_02": -0.25,
+      "Index_03": 0.7,
+      "Middle_01": 0.36,
+      "Middle_02": -0.25,
+      "Middle_03": 6.34,
+      "Ring_01": 1.23,
+      "Ring_02": -0.25,
+      "Ring_03": 4.3,
+      "Pinky_01": 6.34,
+      "Pinky_02": -0.25,
+      "Pinky_03": -0.25,
+      "Hand": -0.18
+     },
+     "segments_within_3mm": 12,
+     "worst_gap_of_holding_segments_mm": 2.74
+    }
+   },
+   "sockets": {
+    "_R": {
+     "position_unity_cam": [
+      0.22,
+      -0.105,
+      0.44
+     ],
+     "forward_unity_cam": [
+      -0.2423,
+      -0.0485,
+      0.969
+     ],
+     "up_unity_cam": [
+      0.6749,
+      0.7091,
+      0.2042
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.1775,
+      -0.3953,
+      0.3133
+     ],
+     "forward_unity_cam": [
+      0.7407,
+      0.2263,
+      0.6325
+     ],
+     "up_unity_cam": [
+      -0.6717,
+      0.2656,
+      0.6916
+     ]
+    }
+   },
+   "hand_bones": {
+    "_R": {
+     "position_unity_cam": [
+      0.3226,
+      -0.1414,
+      0.4753
+     ],
+     "forward_unity_cam": [
+      -0.6515,
+      0.7027,
+      -0.286
+     ],
+     "up_unity_cam": [
+      0.6745,
+      0.709,
+      0.2058
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.22,
+      -0.34,
+      0.3
+     ],
+     "forward_unity_cam": [
+      0.3131,
+      -0.7346,
+      0.602
+     ],
+     "up_unity_cam": [
+      -0.6752,
+      0.2736,
+      0.685
+     ]
+    }
+   },
+   "mode": "rest",
+   "tool": "SM_Tool_Drill_Mag_A"
+  },
+  "Cutter_RestProposed": {
+   "hands": {
+    "notes": "rod radius 2.8 mm at the proposed Grip_Carry",
+    "_R": {
+     "shoulder_to_wrist_m": 0.2268,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 133.2,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": 33.5,
+     "wrist_flexion_deg": -6.3,
+     "wrist_deviation_deg": -44.0,
+     "fingers": {
+      "Index": {
+       "angles": [
+        55.6,
+        33.8,
+        20.6
+       ],
+       "touch_mm": [
+        9.9,
+        8.62,
+        -0.25
+       ],
+       "state": "ok"
+      },
+      "Middle": {
+       "angles": [
+        92.0,
+        80.2,
+        73.1
+       ],
+       "touch_mm": [
+        10.86,
+        12.16,
+        29.96
+       ],
+       "state": "ok"
+      },
+      "Thumb": {
+       "angles": [
+        20.0,
+        60.0,
+        75.0
+       ],
+       "touch_mm": [
+        27.62,
+        23.62,
+        26.17
+       ],
+       "state": "ok"
+      }
+     },
+     "holds": "rod behind the head (proposed Grip_Carry), rod pinch: thumb and two finger pads, cup forward"
+    },
+    "_L": {
+     "shoulder_to_wrist_m": 0.3209,
+     "reach_m": 0.565,
+     "reachable": true,
+     "elbow_flexion_deg": 111.1,
+     "hand_miss_mm": 0.0,
+     "forearm_roll_deg": -99.1,
+     "wrist_flexion_deg": -63.3,
+     "wrist_deviation_deg": -34.9,
+     "holds": "nothing (lowered, out of frame)"
+    }
+   },
+   "camera": {
+    "eye_unity": [
+     4.5,
+     1.65,
+     2.6
+    ],
+    "forward_unity": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "pitch_deg": 0.0,
+    "fov_v_deg": 55.0,
+    "near_m": 0.02,
+    "shoulder_cam_R": [
+     0.19,
+     -0.23,
+     0.0
+    ]
+   },
+   "rod_slice_vertices": 123,
+   "proposed_marker_Grip_Carry_unity_local": [
+    -0.0,
+    0.0328,
+    0.175
+   ],
+   "rod_section_mm": [
+    5.9,
+    5.5
+   ],
+   "fit": {
+    "worst_penetration_mm": 48.84,
+    "vertices_inside_over_0p5mm": 1,
+    "_R": {
+     "segment_gap_mm": {
+      "Thumb_01": 27.62,
+      "Thumb_02": 23.62,
+      "Thumb_03": 26.17,
+      "Index_01": 9.9,
+      "Index_02": 8.62,
+      "Index_03": -0.25,
+      "Middle_01": 10.86,
+      "Middle_02": 12.16,
+      "Middle_03": -48.84,
+      "Ring_01": 36.47,
+      "Ring_02": 30.54,
+      "Ring_03": 31.04,
+      "Pinky_01": 53.35,
+      "Pinky_02": 49.72,
+      "Pinky_03": 50.04,
+      "Hand": 24.12
+     },
+     "segments_within_3mm": 2,
+     "worst_gap_of_holding_segments_mm": 0.0
+    }
+   },
+   "sockets": {
+    "_R": {
+     "position_unity_cam": [
+      0.1502,
+      -0.1122,
+      0.2998
+     ],
+     "forward_unity_cam": [
+      -0.3034,
+      0.0948,
+      0.9481
+     ],
+     "up_unity_cam": [
+      0.7149,
+      0.6805,
+      0.1607
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.1775,
+      -0.3953,
+      0.3133
+     ],
+     "forward_unity_cam": [
+      0.7407,
+      0.2263,
+      0.6325
+     ],
+     "up_unity_cam": [
+      -0.6717,
+      0.2656,
+      0.6916
+     ]
+    }
+   },
+   "hand_bones": {
+    "_R": {
+     "position_unity_cam": [
+      0.1799,
+      -0.2057,
+      0.2252
+     ],
+     "forward_unity_cam": [
+      0.2521,
+      0.9435,
+      0.215
+     ],
+     "up_unity_cam": [
+      0.4695,
+      0.075,
+      -0.8798
+     ]
+    },
+    "_L": {
+     "position_unity_cam": [
+      -0.22,
+      -0.34,
+      0.3
+     ],
+     "forward_unity_cam": [
+      0.3131,
+      -0.7346,
+      0.602
+     ],
+     "up_unity_cam": [
+      -0.6752,
+      0.2736,
+      0.685
+     ]
+    }
+   },
+   "mode": "rest",
+   "tool": "SM_Tool_GlassCutter_A"
+  }
+ },
+ "frames": {
+  "Empty": {
+   "day": "fp_Empty_day.png",
+   "night": "fp_Empty_night.png"
+  },
+  "LockPick_Rest": {
+   "day": "fp_LockPick_Rest_day.png",
+   "day_nohands": "fp_LockPick_Rest_day_nohands.png",
+   "night": "fp_LockPick_Rest_night.png",
+   "night_nohands": "fp_LockPick_Rest_night_nohands.png"
+  },
+  "LockPick_Work": {
+   "day": "fp_LockPick_Work_day.png",
+   "day_nohands": "fp_LockPick_Work_day_nohands.png",
+   "night": "fp_LockPick_Work_night.png",
+   "night_nohands": "fp_LockPick_Work_night_nohands.png"
+  },
+  "Crowbar_Rest": {
+   "day": "fp_Crowbar_Rest_day.png",
+   "day_nohands": "fp_Crowbar_Rest_day_nohands.png",
+   "night": "fp_Crowbar_Rest_night.png",
+   "night_nohands": "fp_Crowbar_Rest_night_nohands.png"
+  },
+  "Crowbar_Work": {
+   "day": "fp_Crowbar_Work_day.png",
+   "day_nohands": "fp_Crowbar_Work_day_nohands.png",
+   "night": "fp_Crowbar_Work_night.png",
+   "night_nohands": "fp_Crowbar_Work_night_nohands.png"
+  },
+  "Drill_Rest": {
+   "day": "fp_Drill_Rest_day.png",
+   "day_nohands": "fp_Drill_Rest_day_nohands.png",
+   "night": "fp_Drill_Rest_night.png",
+   "night_nohands": "fp_Drill_Rest_night_nohands.png"
+  },
+  "Drill_Work": {
+   "day": "fp_Drill_Work_day.png",
+   "day_nohands": "fp_Drill_Work_day_nohands.png",
+   "night": "fp_Drill_Work_night.png",
+   "night_nohands": "fp_Drill_Work_night_nohands.png"
+  },
+  "Cutter_Rest": {
+   "day": "fp_Cutter_Rest_day.png",
+   "day_nohands": "fp_Cutter_Rest_day_nohands.png",
+   "night": "fp_Cutter_Rest_night.png",
+   "night_nohands": "fp_Cutter_Rest_night_nohands.png"
+  },
+  "Cutter_Work": {
+   "day": "fp_Cutter_Work_day.png",
+   "day_nohands": "fp_Cutter_Work_day_nohands.png",
+   "night": "fp_Cutter_Work_night.png",
+   "night_nohands": "fp_Cutter_Work_night_nohands.png"
+  },
+  "LockPick_RestProposed": {
+   "day": "fp_LockPick_RestProposed_day.png",
+   "day_nohands": "fp_LockPick_RestProposed_day_nohands.png",
+   "night": "fp_LockPick_RestProposed_night.png",
+   "night_nohands": "fp_LockPick_RestProposed_night_nohands.png"
+  },
+  "Crowbar_RestProposed": {
+   "day": "fp_Crowbar_RestProposed_day.png",
+   "day_nohands": "fp_Crowbar_RestProposed_day_nohands.png",
+   "night": "fp_Crowbar_RestProposed_night.png",
+   "night_nohands": "fp_Crowbar_RestProposed_night_nohands.png"
+  },
+  "Drill_RestProposed": {
+   "day": "fp_Drill_RestProposed_day.png",
+   "day_nohands": "fp_Drill_RestProposed_day_nohands.png",
+   "night": "fp_Drill_RestProposed_night.png",
+   "night_nohands": "fp_Drill_RestProposed_night_nohands.png"
+  },
+  "Cutter_RestProposed": {
+   "day": "fp_Cutter_RestProposed_day.png",
+   "day_nohands": "fp_Cutter_RestProposed_day_nohands.png",
+   "night": "fp_Cutter_RestProposed_night.png",
+   "night_nohands": "fp_Cutter_RestProposed_night_nohands.png"
+  }
+ },
+ "studio_views": {
+  "SK_Player_Arms_A_34.png": {
+   "camera": [
+    0.832,
+    1.438,
+    2.256
+   ],
+   "target": [
+    0.0,
+    0.25,
+    1.58
+   ],
+   "fov_v_deg": 28.0
+  },
+  "SK_Player_Arms_A_back_34.png": {
+   "camera": [
+    -0.62,
+    -0.989,
+    2.38
+   ],
+   "target": [
+    0.0,
+    0.25,
+    1.58
+   ],
+   "fov_v_deg": 28.0
+  },
+  "SK_Player_Arms_A_backs.png": {
+   "camera": [
+    0.019,
+    0.62,
+    2.721
+   ],
+   "target": [
+    0.0,
+    0.25,
+    1.58
+   ],
+   "fov_v_deg": 28.0
+  },
+  "SK_Player_Arms_A_palms.png": {
+   "camera": [
+    0.032,
+    0.88,
+    0.679
+   ],
+   "target": [
+    0.0,
+    0.25,
+    1.58
+   ],
+   "fov_v_deg": 28.0
+  },
+  "SK_Player_Arms_A_clay_34.png": {
+   "camera": [
+    0.832,
+    1.438,
+    2.256
+   ],
+   "target": [
+    0.0,
+    0.25,
+    1.58
+   ],
+   "fov_v_deg": 28.0
+  },
+  "SK_Player_Arms_A_wire_34.png": {
+   "camera": [
+    0.832,
+    1.438,
+    2.256
+   ],
+   "target": [
+    0.0,
+    0.25,
+    1.58
+   ],
+   "fov_v_deg": 28.0
+  },
+  "SK_Player_Arms_A_hand_close_34.png": {
+   "camera": [
+    0.488,
+    0.707,
+    1.795
+   ],
+   "target": [
+    0.19,
+    0.335,
+    1.52
+   ],
+   "fov_v_deg": 28.0
+  },
+  "SK_Player_Arms_A_hand_close_palm.png": {
+   "camera": [
+    0.282,
+    0.643,
+    1.137
+   ],
+   "target": [
+    0.19,
+    0.335,
+    1.52
+   ],
+   "fov_v_deg": 28.0
+  },
+  "SK_Player_Arms_A_hand_close_clay.png": {
+   "camera": [
+    0.488,
+    0.707,
+    1.795
+   ],
+   "target": [
+    0.19,
+    0.335,
+    1.52
+   ],
+   "fov_v_deg": 28.0
+  },
+  "SK_Player_Arms_A_hand_close_wire.png": {
+   "camera": [
+    0.488,
+    0.707,
+    1.795
+   ],
+   "target": [
+    0.19,
+    0.335,
+    1.52
+   ],
+   "fov_v_deg": 28.0
+  },
+  "deform_fist.png": {
+   "camera": [
+    0.497,
+    0.739,
+    1.864
+   ],
+   "target": [
+    0.19,
+    0.355,
+    1.52
+   ],
+   "fov_v_deg": 28.0
+  },
+  "deform_fist_clay.png": {
+   "camera": [
+    0.497,
+    0.739,
+    1.864
+   ],
+   "target": [
+    0.19,
+    0.355,
+    1.52
+   ],
+   "fov_v_deg": 28.0
+  },
+  "deform_flat.png": {
+   "camera": [
+    0.497,
+    0.739,
+    1.864
+   ],
+   "target": [
+    0.19,
+    0.355,
+    1.52
+   ],
+   "fov_v_deg": 28.0
+  },
+  "deform_flat_clay.png": {
+   "camera": [
+    0.497,
+    0.739,
+    1.864
+   ],
+   "target": [
+    0.19,
+    0.355,
+    1.52
+   ],
+   "fov_v_deg": 28.0
+  },
+  "deform_pinch.png": {
+   "camera": [
+    0.497,
+    0.739,
+    1.864
+   ],
+   "target": [
+    0.19,
+    0.355,
+    1.52
+   ],
+   "fov_v_deg": 28.0
+  },
+  "deform_pinch_clay.png": {
+   "camera": [
+    0.497,
+    0.739,
+    1.864
+   ],
+   "target": [
+    0.19,
+    0.355,
+    1.52
+   ],
+   "fov_v_deg": 28.0
+  },
+  "deform_wrist_flex60.png": {
+   "camera": [
+    0.609,
+    0.732,
+    1.725
+   ],
+   "target": [
+    0.19,
+    0.355,
+    1.52
+   ],
+   "fov_v_deg": 28.0
+  },
+  "deform_wrist_flex60_clay.png": {
+   "camera": [
+    0.609,
+    0.732,
+    1.725
+   ],
+   "target": [
+    0.19,
+    0.355,
+    1.52
+   ],
+   "fov_v_deg": 28.0
+  },
+  "deform_wrist_ext60.png": {
+   "camera": [
+    0.609,
+    0.732,
+    1.725
+   ],
+   "target": [
+    0.19,
+    0.355,
+    1.52
+   ],
+   "fov_v_deg": 28.0
+  },
+  "deform_wrist_ext60_clay.png": {
+   "camera": [
+    0.609,
+    0.732,
+    1.725
+   ],
+   "target": [
+    0.19,
+    0.355,
+    1.52
+   ],
+   "fov_v_deg": 28.0
+  }
+ },
+ "proposed_rest_transforms_unity_cam": {
+  "SM_Tool_LockPick_Set[0]": {
+   "at": [
+    0.115,
+    -0.085,
+    0.3
+   ],
+   "dir": [
+    -0.32,
+    0.45,
+    1.0
+   ],
+   "up": [
+    0.3,
+    1.0,
+    0.0
+   ]
+  },
+  "SM_Tool_LockPick_Set[1]": {
+   "at": [
+    0.104,
+    -0.097,
+    0.296
+   ],
+   "dir": [
+    -0.28,
+    0.41,
+    1.0
+   ],
+   "up": [
+    -1.0,
+    0.3,
+    0.0
+   ]
+  },
+  "SM_Tool_Crowbar_A[0]": {
+   "at": [
+    0.2,
+    -0.15,
+    0.42
+   ],
+   "dir": [
+    0.1,
+    -1.0,
+    0.35
+   ],
+   "up": [
+    -1.0,
+    0.0,
+    -0.2
+   ]
+  },
+  "SM_Tool_Drill_Mag_A[0]": {
+   "at": [
+    0.22,
+    -0.105,
+    0.44
+   ],
+   "dir": [
+    -0.25,
+    -0.05,
+    1.0
+   ],
+   "up": [
+    0.05,
+    1.0,
+    0.1
+   ]
+  },
+  "SM_Tool_GlassCutter_A[0]": {
+   "at": [
+    0.15,
+    -0.115,
+    0.3
+   ],
+   "dir": [
+    -0.32,
+    0.1,
+    1.0
+   ],
+   "up": [
+    0.05,
+    1.0,
+    0.0
+   ]
+  }
+ },
+ "game_rest_transforms_unity_cam": {
+  "SM_Tool_LockPick_Set[0]": {
+   "at": [
+    0.135,
+    -0.13,
+    0.3
+   ],
+   "dir": [
+    -0.3,
+    0.42,
+    1.0
+   ],
+   "up": [
+    0.3,
+    1.0,
+    0.0
+   ]
+  },
+  "SM_Tool_LockPick_Set[1]": {
+   "at": [
+    0.124,
+    -0.142,
+    0.296
+   ],
+   "dir": [
+    -0.26,
+    0.38,
+    1.0
+   ],
+   "up": [
+    -1.0,
+    0.3,
+    0.0
+   ]
+  },
+  "SM_Tool_Crowbar_A[0]": {
+   "at": [
+    0.26,
+    -0.39,
+    0.4
+   ],
+   "dir": [
+    0.1,
+    -1.0,
+    0.3
+   ],
+   "up": [
+    -1.0,
+    0.0,
+    -0.2
+   ]
+  },
+  "SM_Tool_Drill_Mag_A[0]": {
+   "at": [
+    0.26,
+    -0.2,
+    0.46
+   ],
+   "dir": [
+    -0.25,
+    -0.05,
+    1.0
+   ],
+   "up": [
+    0.05,
+    1.0,
+    0.1
+   ]
+  },
+  "SM_Tool_GlassCutter_A[0]": {
+   "at": [
+    0.185,
+    -0.15,
+    0.32
+   ],
+   "dir": [
+    -0.18,
+    0.12,
+    1.0
+   ],
+   "up": [
+    0.05,
+    1.0,
+    0.0
+   ]
+  }
+ }
+}
