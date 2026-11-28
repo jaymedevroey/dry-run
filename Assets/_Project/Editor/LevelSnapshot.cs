@@ -94,7 +94,7 @@ namespace DryRun.EditorTools
                 ("downlight", "Downlight_Diffuser", new Vector3(5f, 3f, 2f), new Vector3(0f, -1.1f, -0.9f), 40f, true, false),
                 ("security_downlight", "DownlightSec_Diffuser", new Vector3(5f, 3f, 3.4f), new Vector3(0f, -1.1f, -0.9f), 40f, false, true),
                 ("batten", "Batten_Diffuser", new Vector3(4.4f, 3f, 9f), new Vector3(0f, -1.2f, -0.7f), 50f, true, false),
-                ("island_strip", "LEDIsland_Diffuser", new Vector3(5f, 1.26f, 2.83f), new Vector3(0.25f, -0.3f, -0.95f), 60f, true, false),
+                ("island_strip", "LEDIsland_Diffuser", new Vector3(5f, 1.26f, 2.83f), new Vector3(0.3f, -0.45f, -0.35f), 60f, true, false),
                 ("panel_led", "AlarmPanel_LED_Power", new Vector3(9.7f, -1.2f, 12.1f), new Vector3(-0.45f, 0.05f, -0.12f), 35f, true, true),
                 ("exit_sign", "ExitSign_Legend", new Vector3(5f, 2.32f, 0.1f), new Vector3(0.3f, -0.55f, 1.3f), 40f, true, true),
             };

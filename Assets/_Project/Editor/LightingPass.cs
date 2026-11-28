@@ -1303,21 +1303,10 @@ namespace DryRun.EditorTools
                 case "green": return fit.green;
                 case "red": return fit.red;
                 case "orange": return fit.orange;
-                case "exit legend": return Glowing(Emissive("Exit Legend", Hex("#3DDC84"), ExitLegendStrength));
-                case "exit figure": return Glowing(Emissive("Exit Figure", Hex("#F4FFF8"), ExitFigureStrength));
+                case "exit legend": return Emissive("Exit Legend", Hex("#3DDC84"), ExitLegendStrength);
+                case "exit figure": return Emissive("Exit Figure", Hex("#F4FFF8"), ExitFigureStrength);
                 default: throw new ArgumentException("LightingPass: no fitting material " + role);
             }
-        }
-
-        // The URP Lit import step sets _EMISSION from the material's global illumination flag: EmissiveIsBlack (Emissive's
-        // default) switches the keyword off again the first time the editor reimports the file, and the legend and the figure
-        // stop emitting. The two batch 04 exit sign materials are not baked, so they take the realtime flag instead.
-        static Material Glowing(Material material)
-        {
-            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
-            material.EnableKeyword("_EMISSION");
-            EditorUtility.SetDirty(material);
-            return material;
         }
 
         static Material Emissive(string name, Color colour, float strength)
@@ -1333,18 +1322,25 @@ namespace DryRun.EditorTools
             material.SetColor("_BaseColor", colour);
             material.SetFloat("_Smoothness", 0.5f);
             material.SetFloat("_Metallic", 0f);
+            // The fittings switch at run time (mains, power cut, alarm, a dead camera), so their glow is never baked: the
+            // probes carry the tuned fills only (FillTable). URP derives _EMISSION from the global illumination flags
+            // whenever it validates a Lit material (on in the build and at every later editor start): on only with
+            // RealtimeEmissive or BakedEmissive. EmissiveIsBlack, the earlier choice for "not baked", cleared the keyword
+            // and every launch after the build rendered dark lenses (TDD 8e.13). RealtimeEmissive keeps the keyword and
+            // feeds nothing: Bake turns realtime GI off, and the probe bake reads only BakedEmissive.
             if (strength > 0f)
             {
                 material.EnableKeyword("_EMISSION");
                 material.SetColor("_EmissionColor", colour.linear * strength);
+                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             }
             else
             {
                 material.DisableKeyword("_EMISSION");
                 material.SetColor("_EmissionColor", Color.black);
+                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
             }
 
-            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
             EditorUtility.SetDirty(material);
             return material;
         }
