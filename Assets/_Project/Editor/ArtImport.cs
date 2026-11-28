@@ -23,6 +23,9 @@ namespace DryRun.EditorTools
     //                   and Mount_Point empties as transforms (metrics.json integration). The axis conversion is on the
     //                   root object, so Unity's Bake Axis Conversion is off and the root's rotation carries it. The
     //                   _LOD1 and _LOD2 files are single static meshes exported with the batch 01 settings.
+    //                   Batch 04 (security devices and light fittings, Art/Security/) is nested the same way, and so are
+    //                   its _LOD1 and _LOD2 files (export_lods_nested): a door, lid, switch or camera head keeps its pivot
+    //                   at a distance, so the LODs are moved with the parts.
     //   Vertex colours: imported as they are (the 'Wear' mask of batch 08: R chips, G polish, B dust, A 1 - worn through).
     //   Unique maps:    batch 08b (the loot bag) carries a tangent-space normal map per model on its second UV set (UV1
     //                   'BakeUV'), T_<name without SM_>_N.png beside the FBX. Unity computes tangents from UV0 only (the
@@ -36,13 +39,15 @@ namespace DryRun.EditorTools
     public sealed class ArtImport : AssetPostprocessor
     {
         public const string Folder = LevelKit.Root + "/Art/";
-        public const int Version = 6;
+        public const int Version = 7;
         public const int BakeTangentChannel = 3;
         public const string NestedFolder = Folder + "Tools/";
+        public const string SecurityFolder = Folder + "Security/";
 
-        // A batch 08 model file (not its LODs): imported with its hierarchy.
+        // A batch 08 model file (not its LODs) or any batch 04 file: imported with its hierarchy.
         public static bool Nested(string path) =>
-            path.StartsWith(NestedFolder, StringComparison.Ordinal) && !path.Contains("_LOD");
+            (path.StartsWith(NestedFolder, StringComparison.Ordinal) && !path.Contains("_LOD")) ||
+            path.StartsWith(SecurityFolder, StringComparison.Ordinal);
 
         public static bool Applies(string path) =>
             path.StartsWith(Folder, StringComparison.Ordinal) && path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase);

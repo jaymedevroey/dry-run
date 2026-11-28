@@ -164,6 +164,7 @@ namespace DryRun.EditorTools
             var report = new List<string> { "code " + NavMeshHolder.CodeHash(), "Model pass (ART_PIPELINE): placements" };
             foreach (Row row in Table) Place(level, row, problems, report);
             GearPass.Apply(level, problems, report);
+            SecurityArtPass.Apply(level, problems, report);
             problems.AddRange(MaterialLibrary.TakeProblems());
 
             report.Add("");

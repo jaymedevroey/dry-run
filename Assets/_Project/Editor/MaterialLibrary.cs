@@ -58,6 +58,20 @@ namespace DryRun.EditorTools
         {
             public int chip;
             public float weight = 1f, metallic, smoothness, polish = 0.28f, dust = 1f;
+            // Batch 04 wear ruling (Batch04_SecurityFittings.md round 2): dust as a tint toward DustTintColour at up to 15
+            // percent (1) instead of batch 08's full lay-down toward #7E786E (0), and hand polish darkening light paint.
+            public float dustTint, polishDarken;
+        }
+
+        public const int DustColour = 0x7E786E, DustTintColour = 0x8F897C;
+        public const float LightPaintPolishDarken = 0.10f;
+
+        // Batch 04: dust as a tint on every class, plus the polish darkening on the light paint classes.
+        static WearSpec Tinting(WearSpec w, bool lightPaint)
+        {
+            w.dustTint = 1f;
+            w.polishDarken = lightPaint ? LightPaintPolishDarken : 0f;
+            return w;
         }
 
         // paint and coat: chipped to bare steel or aluminium. metal: scratched a shade darker and rougher. The rest
@@ -182,7 +196,47 @@ namespace DryRun.EditorTools
             // ART_BIBLE 4 Emissive (the torch LED): off, and on while its torch is on (a guard's torch at night).
             ["Led"] = new Spec { surface = "Plastic", tint = 0xD6C98E, neutral = 0xE6E6E6, smoothness = 0.5f, normal = 0.1f, tile = 1f },
             ["Led_Lit"] = new Spec { surface = "Plastic", tint = 0xD6C98E, neutral = 0xE6E6E6, smoothness = 0.5f, normal = 0.1f, tile = 1f, emission = 4f },
+            // Batch 04 security devices and light fittings (metrics.json materials_added; review round 2 class rulings). The
+            // classes the batch adds read the Wear mask with the batch 04 dust tint; RAL 7035 and the aged ABS are the light
+            // paint classes whose hand polish also darkens.
+            ["Paint_Enclosure_Grey"] = Gear("Paint", 0xCBD0CC, 0.42f, 0.2f, 1f, Tinting(Bare(0x9A9DA1), true)),
+            ["Plastic_White_Aged"] = Gear("Plastic", 0xD8D2BE, 0.4f, 0.2f, 1f, Tinting(Scuffed(0xD8D2BE, 1.25f, 0.6f, 0.4f, 0.15f), true)),
+            ["Plastic_Red"] = Gear("Plastic", 0xB0383A, 0.5f, 0.2f, 1f, Tinting(Scuffed(0xB0383A, 1.6f, 0.7f, 0.5f, 0.2f), false)),
+            ["Sign_Yellow"] = Gear("Plastic", 0xE8A90E, 0.5f, 0.2f, 1f, Tinting(Scuffed(0xE8A90E, 1.3f, 0.6f, 0.5f, 0.2f), false)),
+            // The older paint round the exit sign, no wear (a 13 mm halo).
+            ["Paint_Wall_Old"] = Tinted("Paint", 0xBDB5A4, 0.25f, 1f),
+            // The off states of the switched emitters (the lit ones are LightingPass's fitting materials): the opal diffuser
+            // of every downlight, batten and LED profile, the standby LED lens, the bell box's amber strobe lens.
+            ["Diffuser_Off"] = Tinted("Plastic", 0xE6E4DC, 0.5f, 1f),
+            ["Led_Red_Off"] = Tinted("Plastic", 0x5A1F1C, 0.7f, 1f),
+            ["Strobe_Lens_Off"] = Tinted("Plastic", 0xC46A1C, 0.65f, 1f),
         };
+
+        // Batch 04 (Art/Security): every slot of a security device or light fitting. The batch's own classes and the
+        // shared plastics and steel on their worn variants; the emitters on their off material (SecurityArtPass puts
+        // the practicals' lit material on them); the rest through the material contract (Slots).
+        static readonly Dictionary<string, string> SecuritySlots = new Dictionary<string, string>
+        {
+            ["Paint_Enclosure_Grey"] = "Paint_Enclosure_Grey",
+            ["Plastic_White_Aged"] = "Plastic_White_Aged",
+            ["Plastic_Red"] = "Plastic_Red",
+            ["Sign_Yellow"] = "Sign_Yellow",
+            ["Paint_Wall_Old"] = "Paint_Wall_Old",
+            ["Stainless_Brushed"] = "Gear_Stainless_Brushed",
+            ["Plastic_Dark"] = "Gear_Plastic_Dark",
+            ["Plastic_White"] = "Gear_Plastic_White",
+            ["Emit_Diffuser"] = "Diffuser_Off",
+            ["Emit_Red"] = "Led_Red_Off",
+            ["Emit_Orange"] = "Strobe_Lens_Off",
+            ["Emit_ExitGreen"] = "Diffuser_Off",
+            ["Emit_ExitWhite"] = "Diffuser_Off",
+        };
+
+        public static Material SecuritySlot(string slot, List<string> problems = null)
+        {
+            if (slot == "Paper_Label") return Resolve("Paper", Color.white, problems);
+            return SecuritySlots.TryGetValue(slot, out string variant) ? Variant(variant) : Slot(slot, problems);
+        }
 
         // Blender material slots (docs/ART_PIPELINE.md 3): each slot name is an ART_BIBLE 4 surface class and resolves to
         // the one existing art material of that class, a builder key or a variant. Plastic_Dark has no class of its own
@@ -479,9 +533,11 @@ namespace DryRun.EditorTools
                 material.SetFloat("_WearChipMetallic", w.metallic);
                 material.SetFloat("_WearChipSmoothness", w.smoothness);
                 material.SetFloat("_WearPolish", w.polish);
-                material.SetColor("_WearDustColor", FromHex(0x7E786E));
+                material.SetColor("_WearDustColor", FromHex(w.dustTint > 0f ? DustTintColour : DustColour));
                 material.SetFloat("_WearDust", w.dust);
                 material.SetFloat("_WearScale", 420f);
+                material.SetFloat("_WearDustTint", w.dustTint);
+                material.SetFloat("_WearPolishDarken", w.polishDarken);
             }
 
             material.SetColor("_EmissionColor", spec.emission > 0f ? FromHex(0xFFF4E0).linear * spec.emission : Color.black);
