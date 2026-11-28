@@ -893,7 +893,9 @@ namespace DryRun.EditorTools
                 var errors = new List<string>();
                 Application.LogCallback capture = (message, stack, type) =>
                 {
-                    if (type == LogType.Exception || (type == LogType.Error && stack != null && stack.Contains("AdaptiveProbeVolumes")))
+                    // The swallowed exception arrives as an error whose text carries the APV frames; matching the stack
+                    // argument alone missed it in batch-mode builds.
+                    if (type == LogType.Exception || (type == LogType.Error && (message + stack).Contains("AdaptiveProbeVolumes")))
                         errors.Add(message.Split('\n')[0]);
                 };
                 bool completed;
