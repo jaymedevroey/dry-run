@@ -74,7 +74,7 @@ def circle_segments(d_mm, mult=4):
 def outline_faults(pts, closed=True, sagitta=SAGITTA_MM):
     """Vertices of a 2D or 3D polyline that sample a curve too coarsely: the vertex turns between 3 and CORNER_DEG
     degrees, a neighbour turns the same way (a run of bends is a curve; one bend is a soft corner), and the chord
-    sagitta L * theta / 8 (L the mean of its two segments) exceeds SAGITTA_MM. Returns [(index, sagitta_mm)]."""
+    sagitta L * theta / 8 (L the shorter of its two segments) exceeds `sagitta`. Returns [(index, sagitta_mm)]."""
     P = [Vector(tuple(p) + ((0.0,) if len(p) == 2 else ())) for p in pts]
     n = len(P)
     if n < 3:
@@ -93,7 +93,7 @@ def outline_faults(pts, closed=True, sagitta=SAGITTA_MM):
         if ref is None and cr.length > 1e-12:
             ref = cr.normalized()
         sgn[i] = (1 if ref is None or cr.dot(ref) >= 0 else -1) if cr.length > 1e-12 else 0
-        lens[i] = 0.5 * (u.length + v.length)
+        lens[i] = min(u.length, v.length)       # the shorter chord: a tangent point next to a long flat is no fault
     out = []
     for i in rng:
         if not 3.0 < turn[i] < CORNER_DEG:
@@ -109,7 +109,7 @@ def outline_faults(pts, closed=True, sagitta=SAGITTA_MM):
 
 def fair(pts, closed=True, passes=None, corner_deg=CORNER_DEG, sagitta=SAGITTA_HI_MM):
     """Chaikin corner cutting of the curved runs of an outline until outline_faults is empty (at most 6 passes):
-    every soft vertex is replaced by the two points a quarter of the way along its edges; vertices turning
+    every soft vertex is replaced by two points a quarter of its shorter edge away from it; vertices turning
     corner_deg or more (and the ends of an open outline) stay where they are. For outlines drawn as control points."""
     pts = [tuple(float(x) for x in p) for p in pts]
     dim = len(pts[0])
@@ -121,12 +121,19 @@ def fair(pts, closed=True, passes=None, corner_deg=CORNER_DEG, sagitta=SAGITTA_H
         out = []
         for i in range(n):
             a, b, c = V[i - 1], V[i], V[(i + 1) % n]
-            if (not closed and i in (0, n - 1)) or (b - a).length < 1e-9 or (c - b).length < 1e-9 \
-                    or math.degrees((b - a).angle(c - b)) >= corner_deg:
+            if (not closed and i in (0, n - 1)) or (b - a).length < 1e-9 or (c - b).length < 1e-9:
                 out.append(pts[i])
                 continue
-            out.append(tuple((0.25 * a + 0.75 * b)[:dim]))
-            out.append(tuple((0.75 * b + 0.25 * c)[:dim]))
+            turn = math.degrees((b - a).angle(c - b))
+            if turn >= corner_deg:
+                out.append(pts[i])
+                continue
+            if turn < 0.5:                  # a point on a straight run: drop it (no extra faces on a flat)
+                continue
+            # cut a quarter of the SHORTER edge on both sides: a soft vertex next to a long flat stays local
+            d = 0.25 * min((b - a).length, (c - b).length)
+            out.append(tuple((b + (a - b).normalized() * d)[:dim]))
+            out.append(tuple((b + (c - b).normalized() * d)[:dim]))
         pts = out
     return pts
 
@@ -191,6 +198,22 @@ class Construction:
 
     def n(self, hi, lo):
         return hi if self.lvl == HI else lo
+
+    @property
+    def sagitta(self):
+        return SAGITTA_HI_MM if self.lvl == HI else SAGITTA_MM
+
+    def seg(self, d_mm, mult=4):
+        """Segments for a full circle of diameter d at this level (size floor, sagitta rule)."""
+        n = max(circle_segments(d_mm, mult), arc_segments(d_mm / 2.0, 360.0, self.sagitta))
+        return int(math.ceil(n / mult) * mult)
+
+    def arcn(self, r_mm, sweep_deg=90.0, least=2):
+        """Segments for an arc of radius r and the given sweep at this level."""
+        return max(least, arc_segments(r_mm, sweep_deg, self.sagitta))
+
+    def fair(self, pts, closed=True):
+        return fair(pts, closed, sagitta=self.sagitta * 0.9)
 
     def cut(self):
         c = self._solid(f"{self.name}.cut{len(self.cutters)}")
@@ -423,7 +446,88 @@ def finish_machined(obj, width_mm=0.5, segments=3, angle=30.0, log=None):
     wn.weight = 100
     wn.keep_sharp = False
     _apply(obj, wn)
-    return {"method": "bevel", "width_mm": width_mm, "segments": segments, "faults": after}
+    traced = flat_normal_check(obj)          # the diamond shading of round 4, measured before the fix
+    flat = flatten_planar_normals(obj)
+    chk = flat_normal_check(obj)
+    if chk["max_dev_deg"] > FLAT_NORMAL_TOL_DEG:
+        raise FlatNormalError(f"{obj.name}: shading normals on a planar region deviate {chk['max_dev_deg']} deg "
+                              f"(limit {FLAT_NORMAL_TOL_DEG}): {chk}")
+    return {"method": "bevel", "width_mm": width_mm, "segments": segments, "faults": after,
+            "planar_regions": flat, "flat_normal_before_deg": traced["max_dev_deg"], "flat_normal_check": chk}
+
+
+# ------------------------------------------------------------------ flat-normal rule (METHOD 0.6)
+
+FLAT_NORMAL_TOL_DEG = 1.0
+
+
+class FlatNormalError(ValueError):
+    pass
+
+
+def planar_regions(obj, tol_deg=0.5, min_width_mm=1.0):
+    """Connected faces within tol_deg of their region's seed normal; kept when the region's width (2 area /
+    perimeter) is at least min_width_mm (a flat, not the strip of a round). Returns [(face indices, normal)]."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.faces.ensure_lookup_table()
+    tol = math.radians(tol_deg)
+    seen, out = set(), []
+    for f in bm.faces:
+        if f.index in seen or f.calc_area() <= 0:
+            continue
+        n0 = f.normal.copy()
+        grp, stack = [f], [f]
+        seen.add(f.index)
+        while stack:
+            g = stack.pop()
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h.index not in seen and h.normal.length > 0 and h.normal.angle(n0, 1.0) < tol:
+                        seen.add(h.index)
+                        grp.append(h)
+                        stack.append(h)
+        ids = {g.index for g in grp}
+        area = sum(g.calc_area() for g in grp) * 1e6
+        per = 0.0
+        for g in grp:
+            for e in g.edges:
+                if sum(1 for h in e.link_faces if h.index in ids) == 1:
+                    per += e.calc_length() * 1000.0
+        if per > 0 and 2 * area / per >= min_width_mm:
+            nrm = sum((g.normal * g.calc_area() for g in grp), n0 * 0.0).normalized()
+            out.append((sorted(ids), tuple(nrm)))
+    bm.free()
+    return out
+
+
+def flatten_planar_normals(obj, tol_deg=0.5, min_width_mm=1.0):
+    """Set the custom shading normal of every corner of a planar region to the region normal (after the weighted
+    normals of the bevel): a flat shades flat, whatever slivers a boolean left in it."""
+    me = obj.data
+    regions = planar_regions(obj, tol_deg, min_width_mm)
+    cn = [tuple(c.vector) for c in me.corner_normals]
+    for ids, nrm in regions:
+        for fi in ids:
+            for li in me.polygons[fi].loop_indices:
+                cn[li] = nrm
+    me.normals_split_custom_set(cn)
+    me.update()
+    return {"regions": len(regions), "faces": sum(len(r[0]) for r in regions)}
+
+
+def flat_normal_check(obj, tol_deg=0.5, min_width_mm=1.0):
+    """Largest angle between a corner's shading normal and its planar region's normal (degrees)."""
+    me = obj.data
+    worst, n = 0.0, 0
+    cn = me.corner_normals
+    for ids, nrm in planar_regions(obj, tol_deg, min_width_mm):
+        v = Vector(nrm)
+        for fi in ids:
+            for li in me.polygons[fi].loop_indices:
+                worst = max(worst, math.degrees(Vector(cn[li].vector).angle(v, 0.0)))
+                n += 1
+    return {"max_dev_deg": round(worst, 3), "corners_checked": n}
 
 
 def finish_moulded(obj, voxel_mm=0.2, iterations=5, factor=0.5):

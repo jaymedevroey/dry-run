@@ -103,10 +103,35 @@ def hide_room(scene):
             o.hide_render = True
 
 
+NIGHT_TORCH = "#FFCFA0"      # about 4000 K
+
+
+def night_mode(scene, on, eye, power=15.0):
+    """METHOD 0.1 dark-room aimed view: every room light, batten tube and the window off (the walls stay, unlit), one
+    small 4000 K torch-coloured light at the shooter's chest (0.32 m below the eye, 0.12 m ahead, aimed along the
+    sight line), so the rear face and sights read by a light the player carries, not by the room."""
+    coll = _coll(scene, ROOM)
+    for o in coll.objects:
+        if o.type == "LIGHT" or o.name.startswith("FPWindow") or o.name.startswith("FPBattenTube"):
+            o.hide_render = on
+    t = bpy.data.objects.get("FP Torch")
+    if on:
+        if t is None:
+            t = R.light(scene, coll, "FP Torch", "AREA", (0, 0, 0), power=power, colour=NIGHT_TORCH)
+            t.data.size = 0.04
+        t.location = eye + Vector((0.02, 0.12, -0.32))
+        R.look_at(t, eye + Vector((0.0, 0.6, -0.02)))
+        t.data.energy = power
+        t.hide_render = False
+    elif t is not None:
+        t.hide_render = True
+
+
 def first_person(scene, asm, path, log, eye, aim, fov, hide=(), hip=None, materials=None, exposure=0.0,
-                 extra=None):
+                 extra=None, night=False):
     """Camera at `eye` looking along +Y. The weapon is placed so its Aim_Eye point `aim` sits on the camera
-    (aimed), then moved by hip = (dx, dy, dz metres, yaw, pitch, roll degrees) for the hip view."""
+    (aimed), then moved by hip = (dx, dy, dz metres, yaw, pitch, roll degrees) for the hip view. night: the dark-room
+    variant (night_mode)."""
     base = Matrix.Translation(eye - aim)
     if hip:
         dx, dy, dz, yaw, pitch, roll = hip
@@ -121,10 +146,12 @@ def first_person(scene, asm, path, log, eye, aim, fov, hide=(), hip=None, materi
     for o in hide:
         o.hide_render = True
     review_room(scene, materials, eye)
+    night_mode(scene, night, eye)
     old = scene.view_settings.exposure
     scene.view_settings.exposure = exposure
     st = R.render(scene, path, log)
     scene.view_settings.exposure = old
+    night_mode(scene, False, eye)
     hide_room(scene)
     for o in hide:
         o.hide_render = False
@@ -135,6 +162,124 @@ def first_person(scene, asm, path, log, eye, aim, fov, hide=(), hip=None, materi
     if extra:
         out.update(extra)
     return out
+
+
+# ------------------------------------------------------------------ standard view checks (METHOD 0.10)
+
+class Checks:
+    """What the next render's checks look at: weapon() -> the objects that are the gun in this view, subject() -> the
+    objects the view is about (a close view's part; None: the whole gun), close: occlusion must be 90 % or more."""
+    weapon = None
+    subject = None
+    close = False
+    tmp = None
+    clip_limit_pct = 0.1
+    log = []
+
+
+def _mask(scene, objs, path, holdout=()):
+    """Alpha coverage of `objs` alone (everything else hidden), 1 sample, transparent film; objects in holdout are
+    visible but punch alpha to 0 where they are front-most."""
+    import numpy as np
+    keep = set(o.name for o in objs) | set(o.name for o in holdout)
+    saved = {o.name: o.hide_render for o in scene.objects}
+    hold = {o.name: o.is_holdout for o in holdout}
+    for o in scene.objects:
+        if o.type in ("MESH", "CURVE", "FONT") and o.name not in keep:
+            o.hide_render = True
+    for o in holdout:
+        o.is_holdout = True
+    cy = scene.cycles
+    st = (cy.samples, cy.use_denoising, scene.render.film_transparent, scene.render.image_settings.color_mode,
+          scene.render.filepath, cy.use_adaptive_sampling)
+    cy.samples, cy.use_denoising, cy.use_adaptive_sampling = 1, False, False
+    scene.render.film_transparent = True
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    (cy.samples, cy.use_denoising, scene.render.film_transparent, scene.render.image_settings.color_mode,
+     scene.render.filepath, cy.use_adaptive_sampling) = st
+    for o in scene.objects:
+        if o.name in saved:
+            o.hide_render = saved[o.name]
+    for o in holdout:
+        o.is_holdout = hold[o.name]
+    im = bpy.data.images.load(path, check_existing=False)
+    w, h = im.size
+    a = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4)[::-1, :, 3]
+    bpy.data.images.remove(im)
+    return a
+
+
+def _png(path):
+    import numpy as np
+    im = bpy.data.images.load(path, check_existing=False)
+    w, h = im.size
+    a = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4)[::-1, :, :3]
+    bpy.data.images.remove(im)
+    return a
+
+
+def subject_stats(scene, path):
+    """Exposure on the gun's own pixels and, for a close view, whether its subject is in frame and unblocked."""
+    import numpy as np
+    from bpy_extras.object_utils import world_to_camera_view
+    gun = [o for o in Checks.weapon() if not o.hide_render]
+    base = os.path.splitext(os.path.basename(path))[0]
+    os.makedirs(Checks.tmp, exist_ok=True)
+    m = _mask(scene, gun, os.path.join(Checks.tmp, base + "_mask.png")) > 0.5
+    img = _png(path)
+    clip = (img.max(-1) >= 250 / 255.0) & m
+    out = {"subject_px": int(m.sum()), "subject_clip_pct": round(float(clip.sum() / max(m.sum(), 1) * 100), 3),
+           "subject_luma_mean": round(float((img[m] @ np.array([0.2126, 0.7152, 0.0722])).mean() * 255), 1)
+           if m.any() else None}
+    sub = [o for o in (Checks.subject() if Checks.subject else []) if not o.hide_render]
+    if sub:
+        cam = scene.camera
+        corners = [o.matrix_world @ Vector(c) for o in sub for c in o.bound_box]
+        uv = [world_to_camera_view(scene, cam, c) for c in corners]
+        out["subject_bbox_in_frame"] = all(0 <= p.x <= 1 and 0 <= p.y <= 1 and p.z > 0 for p in uv)
+        s = _mask(scene, sub, os.path.join(Checks.tmp, base + "_subj.png")) > 0.5
+        others = [o for o in gun if o not in sub]
+        hmask = _mask(scene, others, os.path.join(Checks.tmp, base + "_hold.png"), holdout=sub)
+        vis = s & (hmask < 0.5)
+        out["occlusion_visible_pct"] = round(float(vis.sum() / max(s.sum(), 1) * 100), 1)
+        out["occlusion_pass"] = bool(out["subject_bbox_in_frame"] and (not Checks.close
+                                                                        or out["occlusion_visible_pct"] >= 90.0))
+    return out
+
+
+def install_checks(tmp, weapon_fn, log=None):
+    """Wrap render.render: every review render is followed by subject_stats; when the gun's pixels clip above the
+    limit the view is rendered again half a stop darker (at most twice) and the step is recorded."""
+    Checks.tmp, Checks.weapon = tmp, weapon_fn
+    if getattr(R.render, "_checked", False):
+        return
+    orig = R.render
+
+    def render(scene, path, log_=None, *a, **kw):
+        st = orig(scene, path, log_, *a, **kw)
+        if Checks.weapon is None or not path.endswith(".png"):
+            return st
+        stats = subject_stats(scene, path)
+        ev0, steps = scene.view_settings.exposure, 0
+        while stats["subject_clip_pct"] > Checks.clip_limit_pct and steps < 2:
+            steps += 1
+            scene.view_settings.exposure = ev0 - 0.5 * steps
+            st = orig(scene, path, log_, *a, **kw)
+            stats = subject_stats(scene, path)
+        scene.view_settings.exposure = ev0
+        stats["exposure_stops_down"] = 0.5 * steps
+        stats["clip_pass"] = stats["subject_clip_pct"] <= Checks.clip_limit_pct
+        if isinstance(st, dict):
+            st["checks"] = stats
+        Checks.log.append((os.path.basename(path), stats))
+        if log_:
+            log_(f"  checks {os.path.basename(path)}: {stats}")
+        Checks.subject, Checks.close = None, False
+        return st
+    render._checked = True
+    R.render = render
 
 
 def elevation_map(scene, cam, side, centre_y, centre_z, ortho):

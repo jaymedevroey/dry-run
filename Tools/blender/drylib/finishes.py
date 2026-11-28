@@ -18,10 +18,10 @@ The rule this module enforces (round 4 ruling, method change 2):
 
 FINISHES = {
     # name: albedo sRGB, metallic, smoothness (default, min, max), metal floor luma (sRGB 0..255), note
-    "nitride_black": dict(albedo="#3A3B3C", metallic=1, smooth=(0.42, 0.38, 0.46), floor=55,
+    "nitride_black": dict(albedo="#37383A", metallic=1, smooth=(0.42, 0.38, 0.46), floor=55,
                           note="salt-bath nitride / nDLC on a striker pistol's slide and barrel: near-black, neutral, "
                                "satin. Same finish on the barrel: bright only where it rubs (hood, lugs, crown ring)"),
-    "black_oxide": dict(albedo="#37393B", metallic=1, smooth=(0.46, 0.40, 0.52), floor=52,
+    "black_oxide": dict(albedo="#363739", metallic=1, smooth=(0.46, 0.40, 0.52), floor=52,
                         note="small steel parts: controls, pins, springs, screws, guide rod"),
     "blued": dict(albedo="#33373D", metallic=1, smooth=(0.55, 0.48, 0.65), floor=50,
                   note="hot-blued carbon steel (revolver frame and cylinder, shotgun receiver and barrel): blue-black, "
@@ -35,9 +35,10 @@ FINISHES = {
                                      note="hard-anodised receivers and rails: the dyed oxide is dielectric"),
     "aluminium_bare": dict(albedo="#B9BBBD", metallic=1, smooth=(0.50, 0.40, 0.60), floor=160,
                            note="machined aluminium where anodising is worn through"),
-    "polymer": dict(albedo="#2F2F2F", metallic=0, smooth=(0.28, 0.25, 0.32), floor=0,
-                    note="glass-filled nylon frames, triggers, magazines (matte; steel reads smoother than it)"),
-    "polymer_textured": dict(albedo="#303030", metallic=0, smooth=(0.22, 0.16, 0.26), floor=0,
+    "polymer": dict(albedo="#383838", metallic=0, smooth=(0.28, 0.25, 0.32), floor=0,
+                    note="glass-filled nylon frames, triggers, magazines (matte; steel reads smoother than it). Luma 56: "
+                         "a nitrided slide (55.9) is no lighter than its frame (review round 4 item 1)"),
+    "polymer_textured": dict(albedo="#383838", metallic=0, smooth=(0.22, 0.16, 0.26), floor=0,
                              note="moulded grip texture zone of a polymer frame"),
     "polymer_coloured": dict(albedo="#A0602E", metallic=0, smooth=(0.40, 0.34, 0.46), floor=0,
                              note="a coloured moulding (magazine follower); the albedo is the part's dye: name it"),
@@ -62,6 +63,40 @@ FINISHES = {
 
 class FinishError(ValueError):
     pass
+
+
+def walnut_albedo(pos_mm, axis=(0.0, 1.0, 0.0), seed=3, log_centre_mm=(-70.0, -160.0), ring_mm=1.7):
+    """Oiled walnut base colour per texel (sRGB 0..1, no light in it), from real-space position (n, 3) in mm.
+    Grain runs along `axis` (the stock or fore-end axis): growth rings are distances from a virtual log centre in the
+    plane across the axis (cut at an angle, so a flat face shows long cathedral and straight-grain bands), wobbled
+    slowly along the axis; late wood is darker; open pores are fine dark streaks stretched along the axis. Range
+    between the finish's dark #3E2718 and light #7A5236 (METHOD 0.8; proven on the 10 cm sample, samples_r5.py)."""
+    import numpy as np
+    from .wear import fbm3, noise3, hex_srgb
+    a = np.asarray(axis, dtype=np.float64)
+    a /= np.linalg.norm(a)
+    helper = np.array([0.0, 0.0, 1.0]) if abs(a[2]) < 0.9 else np.array([1.0, 0.0, 0.0])
+    u = np.cross(helper, a)
+    u /= np.linalg.norm(u)
+    v = np.cross(a, u)
+    p = np.asarray(pos_mm, dtype=np.float64)
+    s, pu, pv = p @ a, p @ u, p @ v
+    # rings: distance from the log centre, the log axis tilted 4 deg to the grain axis (bands run out on a face)
+    du = pu - log_centre_mm[0] + s * 0.07
+    dv = pv - log_centre_mm[1]
+    r = np.sqrt(du * du + dv * dv)
+    wob = fbm3(np.stack([pu * 0.2, s * 0.02, pv * 0.2], -1), 6.0, seed) - 0.5
+    ph = r / ring_mm + 2.2 * wob
+    f = ph - np.floor(ph)
+    late = np.clip((f - 0.62) / 0.3, 0, 1) ** 1.5             # late wood: the darker part of each ring
+    # pores: short dark streaks along the axis (anisotropic noise: 40 x longer along the grain)
+    pq = np.stack([pu / 0.18, s / 7.0, pv / 0.18], -1)
+    pore = np.clip((noise3(pq, 1.0, seed + 5) - 0.78) * 6.0, 0, 1)
+    # figure: slow light and dark patches (heartwood colour variation)
+    fig = fbm3(np.stack([pu, s * 0.25, pv], -1), 14.0, seed + 9)
+    dark, light = hex_srgb("#3E2718"), hex_srgb("#7A5236")
+    t = np.clip(0.62 + 0.45 * (fig - 0.5) - 0.55 * late - 0.35 * pore, 0, 1)
+    return dark[None, :] * (1 - t[:, None]) + light[None, :] * t[:, None]
 
 
 def _rgb(h):
@@ -89,7 +124,8 @@ def classes(spec):
             raise FinishError(f"{s['name']}: unknown finish {s['finish']!r} (drylib.finishes.FINISHES)")
         f = FINISHES[s["finish"]]
         c = dict(name=s["name"], finish=s["finish"], albedo=s.get("albedo", f["albedo"]), metallic=f["metallic"],
-                 smooth=s.get("smooth", f["smooth"][0]), desc=s.get("desc", f["note"]))
+                 smooth=s.get("smooth", f["smooth"][0]), desc=s.get("desc", f["note"]),
+                 grime=s.get("grime", True))
         if f["metallic"]:
             c["metal_floor_luma"] = f["floor"]
         out.append(c)

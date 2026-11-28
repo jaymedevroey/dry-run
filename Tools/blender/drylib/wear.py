@@ -131,7 +131,8 @@ def compose(cls_idx, part_idx, pos, ao, edge, used, classes, part_names, rules, 
     n_lo = fbm3(pos, 9.0, seed)
     n_hi = noise3(pos, 0.35, seed + 11)
     bc *= (0.97 + 0.06 * n_lo)[..., None]
-    smooth += (n_hi - 0.5) * 0.06 + (n_lo - 0.5) * 0.05
+    # metal: half the low-frequency smoothness wander (round 4's barrel read as a wrinkled surface at 0.1 m)
+    smooth += (n_hi - 0.5) * 0.06 + (n_lo - 0.5) * np.where(is_metal, 0.025, 0.05)
     # grime in cavities: patchy on polymer, a smooth film on metal (patchy grime on a crown reads as chips)
     cav_s = np.clip((0.82 - ao) / 0.5, 0, 1) ** 1.3
     cav = cav_s * np.where(is_metal, 1.0, 0.55 + 0.45 * fbm3(pos, 2.5, seed + 2))
