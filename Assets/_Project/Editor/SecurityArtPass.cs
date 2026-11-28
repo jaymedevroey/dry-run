@@ -210,6 +210,7 @@ namespace DryRun.EditorTools
                     var camera = piece.GetComponent<SecurityCamera>();
                     if (head == null || camera == null) { problems.Add($"Security art: {row.model}: {p.piece} has no Head or SecurityCamera"); break; }
                     // Each LOD's head under the game's Head, at the pose it has in the model at rest: the Head turns it.
+                    Renderer[] leds = Emitters(lods, names.led, problems, row.model);
                     Quaternion headRest = head.localRotation;
                     head.localRotation = Quaternion.identity;
                     foreach (GameObject lod in lods)
@@ -230,7 +231,8 @@ namespace DryRun.EditorTools
                     practical.onMaterial = LightingPass.FittingMaterial("red");
                     practical.offMaterial = MaterialLibrary.Variant("Led_Red_Off");
                     practical.lights = new Light[0];
-                    practical.emitters = Emitters(lods, names.led, problems, row.model);
+                    practical.emitters = leds;
+                    Off(practical);
                     lodRoot = piece;
                     notes.Add($"  head under {p.piece}/Head; status LED practical, {practical.emitters.Length} emitters");
                     break;
