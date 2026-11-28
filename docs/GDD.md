@@ -626,6 +626,27 @@ of a door that opens towards him, the one that makes the shorter walk, and lets 
 Recovery probe 3 (stockroom forced, out by the break-glass) now ends "got away empty, 0" (was hot, 4,000): the guard is
 making him out before he has the watch box. Cause not measured. The other four probes are as in the table above.
 
+Measured again with batch 06 in the level (29-11-2026, `feature/M6-b06-import`): the glazed front door (13.11, 13.13 #18),
+the grate before the basement pane (#19), the hatch upstand. Route A is not played clean: it fails, and the cause is the
+glazed door.
+
+| What | Before (batch 05) | Batch 06 | Cause |
+| --- | --- | --- | --- |
+| Route A (`PreparedRunTests`, three runs) | Clean, 55,000, drove off 4.37 s before the cash box is missed | Loud alarm "The guard saw you", take 0, at t = 46.0 to 46.8 s of the night | The guard's first rota point is (5.0, 1.4), 1.4 m inside the front door, facing it. Through the door's glass he makes out the bot at its timing slot (4.0, -2.75): the slot was the shadow of the pier between the west window and the door, and the door is no longer a shadow. Investigate at 46.0 s, chase at 46.5 s |
+| Dwell mutation (2 s) | Aborts in the stockroom, no alarm | Loud alarm at 36.1 s while he picks the front door at (5.03, -0.85): seen from (4.25, 7.10), 8 m, through the glass | The pick is made before the guard is timed |
+| Guided tutorial bot (route A) | Clean | Loud alarm, "The guard saw you" | The same street leg |
+| Blind runs, live | Best 1,500 (2.7 %) | Best 1,500 (2.7 %): smash and grab; front door crowbar or pick 0; back door runs 0 | Unchanged |
+| Blind runs, guard off duty | 19,000 at most | 19,000 at most; front door 3,000 | Unchanged |
+| Recovery probes 1 to 5 | Empty 0; Hot 1,500; Empty 0; Hot 8,000; Hot 4,000 | The same | Probe 1 now forces the lock at the lock stile (a crowbar at the glass smashes it, Z5) |
+| Guard's lap | 45.58 s, dwell 3.38 s (2 s mutation 39.58 s, 2.38 s) | 45.58 s, dwell 3.36 s by `DeterminismTests` (player in the alley); the 2 s mutation was not measured (the run fails earlier) | The round is unchanged; the dwell figure is the determinism test's own measure |
+| NavMesh | vertices 702, triangles 332, area 795.175 m2, hash 507DBC47C7B06C16 | The same | The upstand, the flush grate and the stair model add no walkable area to the agents' mesh |
+| A player standing at the level's street spawn (5, -3) | Not in the guard's view | Made out at 44.8 s (investigate 41.3 s) from his walk down the shop floor | The door's glass |
+
+Proposed, smallest change, not made: the bot, not the level. Route A keeps every rule; the bot times the guard from a
+place the glazed door leaves dark from all his stops (or from inside the stairwell), and picks the front door inside a
+measured absence from the shop floor (his stay there is 14.25 s of 45.58 s; the pick 14 s). The street spawn needs the
+same thought for the blind player (13.13 #15): either moved out of the door's view or left as a lesson.
+
 ## 14. Vertical slice (M6)
 
 Proposal for M6, designed in M6.01 (#69) and the design halves of M6.04, M6.08, M6.09, M6.10 and M6.12 (#72, #76, #77,

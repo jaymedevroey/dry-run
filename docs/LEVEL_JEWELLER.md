@@ -361,7 +361,8 @@ the maglocks, which sit on their door objects (magnet child `Maglock`), and the 
 | Z7 Safe | Safe Seismic Detector | Safe | 3 s drilling | Silent | Safe's south face (9.38, 0.56, 12.79) |
 | Z8 Pendant | Panic Pendant (`PanicButton`) | | Radio, always | Silent | On the night guard's chest |
 
-The well grate has no zone. Z5 and Z6 have one device per opening; the keypad lists 7 zone names.
+The well grate has no zone. Z5 and Z6 have one device per opening; the west window's acoustic glass-break detector also
+hears the glazed front door's pane (batch 06, `Sensor.alsoHears`); the keypad lists 7 zone names.
 
 | Item | Where | Data |
 | --- | --- | --- |
