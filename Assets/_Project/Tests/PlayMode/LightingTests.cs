@@ -296,6 +296,64 @@ namespace DryRun.Tests
                 Assert.AreEqual(phase != LevelPhase.Planning, PlayerCamera().enabled, phase + ": world camera");
             }
         }
+        // ---- Probe data (the bake chain, TDD 8e.12) ----
+
+        static Type CoreType(string name) => Type.GetType("UnityEngine.Rendering." + name + ", Unity.RenderPipelines.Core.Runtime");
+
+        static object ReferenceVolume()
+        {
+            PropertyInfo instance = CoreType("ProbeReferenceVolume")?.GetProperty("instance", BindingFlags.Static | BindingFlags.Public);
+            Assert.IsNotNull(instance, "ProbeReferenceVolume.instance not found");
+            return instance.GetValue(null);
+        }
+
+        static List<string> ScenarioDataProblems(UnityEngine.Object set, params string[] scenarios)
+        {
+            Type pass = Type.GetType("DryRun.EditorTools.LightingPass, DryRun.Editor");
+            MethodInfo check = pass?.GetMethod("ScenarioDataProblems", BindingFlags.Static | BindingFlags.Public);
+            Assert.IsNotNull(check, "LightingPass.ScenarioDataProblems not found");
+            return (List<string>)check.Invoke(null, new object[] { set, scenarios });
+        }
+
+        // The builder proves both scenarios before it reports success; this holds the generated level to the same check,
+        // as the player loads it, and makes the check catch the fault of 28-11-2026: a scenario entry left without files
+        // by a probe write the engine swallowed.
+        [UnityTest]
+        public IEnumerator Probe_Data_Of_Both_Scenarios_Is_On_Disk_And_Loads()
+        {
+            UnityEngine.Object set = null;
+            foreach (LevelPhase phase in new[] { LevelPhase.Night, LevelPhase.Day })
+            {
+                yield return Load(phase);
+                object volume = ReferenceVolume();
+                set = volume.GetType().GetProperty("currentBakingSet").GetValue(volume) as UnityEngine.Object;
+                Assert.IsNotNull(set, phase + ": no baking set loaded");
+                Assert.AreEqual(phase == LevelPhase.Day ? "Day" : "Night", PhaseLighting.LoadedScenario, phase + ": probe scenario loaded");
+                Assert.IsTrue((bool)volume.GetType().GetMethod("DataHasBeenLoaded").Invoke(volume, null), phase + ": no probe cells loaded");
+                List<string> problems = ScenarioDataProblems(set, "Night", "Day");
+                Assert.IsEmpty(problems, phase + ":\n" + string.Join("\n", problems));
+            }
+
+            // Control: the same set with its Night entry emptied, as the swallowed write leaves it.
+            UnityEngine.Object broken = UnityEngine.Object.Instantiate(set);
+            try
+            {
+                Type setType = CoreType("ProbeVolumeBakingSet");
+                var entries = setType.GetField("scenarios", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(broken) as IDictionary;
+                Type info = setType.GetNestedType("PerScenarioDataInfo", BindingFlags.NonPublic | BindingFlags.Public);
+                Assert.IsNotNull(entries, "ProbeVolumeBakingSet.scenarios not found");
+                Assert.IsNotNull(info, "ProbeVolumeBakingSet.PerScenarioDataInfo not found");
+                entries["Night"] = Activator.CreateInstance(info);
+                List<string> problems = ScenarioDataProblems(broken, "Night", "Day");
+                Assert.IsTrue(problems.Any(p => p.Contains("Night")), "The check missed the emptied Night entry:\n" + string.Join("\n", problems));
+                Assert.IsFalse(problems.Any(p => p.Contains("Day")), "The check blamed Day:\n" + string.Join("\n", problems));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(broken);
+            }
+        }
+
         // ---- Practicals ----
 
         static Practical Find(Practical.Kind kind) =>

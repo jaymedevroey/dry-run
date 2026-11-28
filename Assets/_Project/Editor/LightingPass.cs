@@ -726,6 +726,7 @@ namespace DryRun.EditorTools
         {
             var watch = Stopwatch.StartNew();
             var found = new List<string>();
+            BakeTrace.Begin();
             try
             {
                 Bake(scene, found);
@@ -733,6 +734,10 @@ namespace DryRun.EditorTools
             catch (Exception e)
             {
                 found.Add("Lighting bake failed: " + e);
+            }
+            finally
+            {
+                BakeTrace.End();
             }
 
             Debug.Log($"[DryRun] Lighting bake: {watch.Elapsed.TotalSeconds:F1} s, {found.Count} problems.");
@@ -800,7 +805,20 @@ namespace DryRun.EditorTools
                 if (other != PhaseLighting.NightScenario && other != PhaseLighting.DayScenario) set.RemoveScenario(other);
             EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssets();
+            // Chaining rule (TDD 8e.12). The probe system is started before the first bake and holds the set from then on:
+            // attached here, not through the one-shot schedule the reference volume keeps while no render pipeline exists.
+            if (!StartProbeSystem())
+            {
+                problems.Add("Lighting bake: the adaptive probe volume system did not start (no render pipeline); the probes cannot be baked");
+                return;
+            }
             ProbeReferenceVolume.instance.SetActiveBakingSet(set);
+            if (ProbeReferenceVolume.instance.currentBakingSet != set)
+            {
+                problems.Add("Lighting bake: the reference volume did not take the baking set");
+                return;
+            }
+            BakeTrace.Note("set attached", true);
             EditorSceneManager.SaveScene(scene);
 
             int count = phase.reflectionProbes.Length;
@@ -813,16 +831,7 @@ namespace DryRun.EditorTools
                 phase.ApplyLights(day);
                 SetEnabled(bakedNight, !day);
                 SetEnabled(bakedDay, day);
-                // The first scenario of a fresh set cannot be switched to before it has data. Every later switch must
-                // hold. Seen three times on 28-11-2026 with other work loading the machine: the set is no longer the
-                // reference volume's after the Night bake, the Day bake then runs, nothing reports a problem, and the
-                // probe data does not load at run time (12 red tests). Re-attaching the set here does not repair it
-                // (tried in cycle m16-bake-guard), so the build fails and is run again. The cause is in how the two
-                // bakes are chained: see tasks/HANDOFF.md.
-                if (!SetScenario(set, scenario) && day)
-                    problems.Add($"Lighting bake: the reference volume lost the baking set before the {scenario} bake; the probe data of this build does not load at run time. Rebuild the level");
-                if (!Lightmapping.Bake()) problems.Add($"Lighting bake: the {scenario} probe bake did not complete");
-                if (!set.HasBakedData(scenario)) problems.Add($"Lighting bake: the {scenario} scenario has no probe data after its bake");
+                if (!BakeProbes(set, scenario, problems)) break;
 
                 Texture[] textures = day ? dayTextures : nightTextures;
                 for (int i = 0; i < count; i++)
@@ -856,7 +865,188 @@ namespace DryRun.EditorTools
             AssetDatabase.SaveAssets();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
+            if (problems.Count == 0) VerifyLoad(set, problems);
         }
+
+        // One probe bake, proved by the data it wrote. AdaptiveProbeVolumes.FinalizeBake logs and swallows any exception
+        // of its write (ProbeGIBaking.cs 1194), and Lightmapping.Bake still returns true. Write keys the scenario by the
+        // reference volume's scenario (ProbeGIBaking.Serialization.cs 1141), null once the volume has dropped the set:
+        // the scenario is then left as an empty entry that HasBakedData counts. A reset of the probe system during the
+        // first bake of a fresh set (the render pipeline recreated, the scene's probe data re-registered: both reproduced
+        // with DRYRUN_BAKE_FAULT) drops the set for good, because the scene's per-scene data only names the set once
+        // the first write has run. So a bake counts when its scenario's files are on disk; a failed one is baked again
+        // with the set re-attached, and by then the per-scene data names the set, so a second reset recovers by itself.
+        const int BakeAttempts = 3;
+
+        static bool BakeProbes(ProbeVolumeBakingSet set, string scenario, List<string> problems)
+        {
+            for (int attempt = 1; attempt <= BakeAttempts; attempt++)
+            {
+                if (ProbeReferenceVolume.instance.currentBakingSet != set) ProbeReferenceVolume.instance.SetActiveBakingSet(set);
+                // The guard of the first fix (cycle m16): a switch that does not hold is a build problem, not a warning.
+                if (!SetScenario(set, scenario))
+                {
+                    problems.Add($"Lighting bake: the reference volume lost the baking set before the {scenario} bake; the probe data of this build does not load at run time. Rebuild the level");
+                    return false;
+                }
+
+                var errors = new List<string>();
+                Application.LogCallback capture = (message, stack, type) =>
+                {
+                    if (type == LogType.Exception || (type == LogType.Error && stack != null && stack.Contains("AdaptiveProbeVolumes")))
+                        errors.Add(message.Split('\n')[0]);
+                };
+                bool completed;
+                BakeTrace.Note($"{scenario} bake {attempt} start", true);
+                Application.logMessageReceived += capture;
+                try
+                {
+                    completed = Lightmapping.Bake();
+                }
+                finally
+                {
+                    Application.logMessageReceived -= capture;
+                }
+                BakeTrace.Note($"{scenario} bake {attempt} end", true);
+
+                List<string> missing = ScenarioDataProblems(set, scenario);
+                string fault = !completed ? "the bake did not complete"
+                    : errors.Count > 0 ? "the probe bake logged " + errors[0]
+                    : missing.Count > 0 ? missing[0]
+                    : ProbeReferenceVolume.instance.currentBakingSet != set ? "the reference volume dropped the baking set during the bake"
+                    : null;
+                if (fault == null)
+                {
+                    if (attempt > 1) Debug.LogWarning($"[DryRun] Lighting bake: the {scenario} probes baked on attempt {attempt}.");
+                    return true;
+                }
+
+                Debug.LogWarning($"[DryRun] Lighting bake: {scenario} probe bake attempt {attempt} failed: {fault}");
+                if (attempt == BakeAttempts)
+                    problems.Add($"Lighting bake: the {scenario} probe bake failed {BakeAttempts} times (last: {fault}); the probe data of this build does not load at run time");
+            }
+
+            return false;
+        }
+
+        // A batch-mode editor has no render pipeline until something renders, and the reference volume starts with it.
+        static bool StartProbeSystem()
+        {
+            if (!ProbeReferenceVolume.instance.isInitialized) RenderOnce();
+            return ProbeReferenceVolume.instance.isInitialized;
+        }
+
+        static void RenderOnce()
+        {
+            var go = new GameObject("Probe System Start") { hideFlags = HideFlags.HideAndDontSave };
+            var texture = new RenderTexture(16, 16, 24);
+            try
+            {
+                var camera = go.AddComponent<Camera>();
+                camera.enabled = false;
+                camera.targetTexture = texture;
+                camera.Render();
+                camera.targetTexture = null;
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+                texture.Release();
+                Object.DestroyImmediate(texture);
+            }
+        }
+
+        // The build proves its own result: both scenarios' files are on disk, and the set loads each scenario the way a
+        // phase load does (PhaseLighting: release the set, select the scenario, attach), resolving the cells of every
+        // scenario as the player does. Any error logged on the way is a build problem. Ends on Night, the saved state.
+        static void VerifyLoad(ProbeVolumeBakingSet set, List<string> problems)
+        {
+            foreach (string missing in ScenarioDataProblems(set, PhaseLighting.NightScenario, PhaseLighting.DayScenario))
+                problems.Add($"Lighting bake: {missing}; the probe data of this build does not load at run time");
+            if (problems.Count > 0) return;
+
+            ProbeReferenceVolume volume = ProbeReferenceVolume.instance;
+            MethodInfo select = SetActiveScenarioMethod();
+            foreach (string scenario in new[] { PhaseLighting.DayScenario, PhaseLighting.NightScenario })
+            {
+                var errors = new List<string>();
+                Application.LogCallback capture = (message, stack, type) =>
+                {
+                    if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) errors.Add(message.Split('\n')[0]);
+                };
+                Application.logMessageReceived += capture;
+                try
+                {
+                    volume.SetActiveBakingSet(null);
+                    select.Invoke(set, new object[] { scenario, false });
+                    volume.SetActiveBakingSet(set);
+                    volume.PerformPendingOperations();
+                }
+                finally
+                {
+                    Application.logMessageReceived -= capture;
+                }
+
+                int cells = Read(volume, "cells") is System.Collections.ICollection loaded ? loaded.Count : -1;
+                if (errors.Count > 0) problems.Add($"Lighting bake: loading the {scenario} probe data logged: {errors[0]}");
+                else if (volume.currentBakingSet != set || volume.lightingScenario != scenario)
+                    problems.Add($"Lighting bake: the {scenario} probe data did not load (reference volume on {volume.lightingScenario ?? "no set"})");
+                else if (cells == 0) problems.Add($"Lighting bake: loading the {scenario} probe data resolved no cells");
+                else Debug.Log($"[DryRun] Lighting bake: the {scenario} probe data loads ({(cells < 0 ? "cell count not readable" : cells + " cells")}).");
+            }
+        }
+
+        // The files the player reads for each named scenario, and the shared files, are on disk: the check behind the
+        // run-time error "One or more data file missing for baking set ..." (ProbeVolumeBakingSet.ResolvePerScenarioCellData).
+        // Public for LightingTests. Throws if the engine members it reads are gone, so a package update cannot turn it off.
+        public static List<string> ScenarioDataProblems(ProbeVolumeBakingSet set, params string[] scenarioNames)
+        {
+            var problems = new List<string>();
+            if (set == null)
+            {
+                problems.Add("no baking set");
+                return problems;
+            }
+
+            FieldInfo field = typeof(ProbeVolumeBakingSet).GetField("scenarios", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (!(field?.GetValue(set) is System.Collections.IDictionary scenarios))
+                throw new MissingMemberException("ProbeVolumeBakingSet.scenarios not found: the probe data check cannot run");
+            bool l2 = ProbeReferenceVolume.instance.shBands == ProbeVolumeSHBands.SphericalHarmonicsL2;
+            if (!OnDisk(Read(set, "cellSharedDataAsset")) || !OnDisk(Read(set, "cellBricksDataAsset")))
+                problems.Add($"{set.name}: the shared probe data files are missing");
+            foreach (string name in scenarioNames)
+            {
+                if (!scenarios.Contains(name))
+                    problems.Add($"{set.name}: the {name} scenario has no probe data");
+                else if (!OnDisk(Read(scenarios[name], "cellDataAsset")) || (l2 && !OnDisk(Read(scenarios[name], "cellOptionalDataAsset"))))
+                    problems.Add($"{set.name}: the {name} probe data files are missing");
+            }
+            return problems;
+        }
+
+        static bool OnDisk(object streamable)
+        {
+            if (streamable == null) return false;
+            MethodInfo exists = streamable.GetType().GetMethod("FileExists", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                null, Type.EmptyTypes, null);
+            if (exists == null) throw new MissingMemberException("ProbeVolumeStreamableAsset.FileExists not found: the probe data check cannot run");
+            return (bool)exists.Invoke(streamable, null);
+        }
+
+        static object Read(object target, string name)
+        {
+            if (target == null) return null;
+            const BindingFlags any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            FieldInfo field = target.GetType().GetField(name, any);
+            if (field != null) return field.GetValue(target);
+            PropertyInfo property = target.GetType().GetProperty(name, any);
+            if (property != null) return property.GetValue(target);
+            throw new MissingMemberException(target.GetType().Name + "." + name + " not found");
+        }
+
+        static MethodInfo SetActiveScenarioMethod() =>
+            typeof(ProbeVolumeBakingSet).GetMethod("SetActiveScenario", BindingFlags.Instance | BindingFlags.NonPublic, null, new[] { typeof(string), typeof(bool) }, null)
+            ?? throw new MissingMemberException("ProbeVolumeBakingSet.SetActiveScenario(string, bool) not found");
 
         static void FreezePlacement(ProbeVolumeBakingSet set, bool freeze)
         {
@@ -886,6 +1076,125 @@ namespace DryRun.EditorTools
             if (!switched)
                 Debug.LogWarning($"[DryRun] Lighting bake: the probes are on {ProbeReferenceVolume.instance.lightingScenario}, not {scenario}");
             return switched;
+        }
+
+        // Bake-chain trace and fault hook (feature/M6-bake-chain), off unless asked for. DRYRUN_BAKE_TRACE=1 logs the
+        // reference volume's hold on the baking set at every point the editor lets us look during the bakes.
+        // DRYRUN_BAKE_FAULT=pipeline|perscene forces, at the start of every probe bake (after the bake is set up, before it
+        // writes), one of the two resets that drop the set: the render pipeline recreated, or the scene's per-scene probe
+        // data re-registered. Either one reproduces the fault of 28-11-2026 on the old chain.
+        internal static class BakeTrace
+        {
+            static bool on;
+            static string last;
+            static readonly BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+
+            public static void Begin()
+            {
+                on = Environment.GetEnvironmentVariable("DRYRUN_BAKE_TRACE") == "1" ||
+                    !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DRYRUN_BAKE_FAULT"));
+                if (!on) return;
+                last = null;
+                RenderPipelineManager.activeRenderPipelineCreated += Created;
+                RenderPipelineManager.activeRenderPipelineDisposed += Disposed;
+                RenderPipelineManager.beginContextRendering += Rendering;
+                AssemblyReloadEvents.beforeAssemblyReload += Reload;
+                EditorSceneManager.sceneSaving += Saving;
+                Lightmapping.bakeStarted += Started;
+                Lightmapping.bakeCompleted += Completed;
+                Note("trace begin", true);
+            }
+
+            public static void End()
+            {
+                if (!on) return;
+                Note("trace end", true);
+                RenderPipelineManager.activeRenderPipelineCreated -= Created;
+                RenderPipelineManager.activeRenderPipelineDisposed -= Disposed;
+                RenderPipelineManager.beginContextRendering -= Rendering;
+                AssemblyReloadEvents.beforeAssemblyReload -= Reload;
+                EditorSceneManager.sceneSaving -= Saving;
+                Lightmapping.bakeStarted -= Started;
+                Lightmapping.bakeCompleted -= Completed;
+                on = false;
+            }
+
+            static void Created() => Note("pipeline created", true);
+            static void Disposed() => Note("pipeline disposed", true);
+            static void Rendering(ScriptableRenderContext context, List<Camera> cameras) => Note("render");
+            static void Reload() => Note("assembly reload", true);
+            static void Saving(UnityEngine.SceneManagement.Scene scene, string path) => Note("scene saving", true);
+            static void Started()
+            {
+                Note("lightmapping started", true);
+                Inject();
+            }
+
+            static void Inject()
+            {
+                string fault = Environment.GetEnvironmentVariable("DRYRUN_BAKE_FAULT");
+                if (string.IsNullOrEmpty(fault)) return;
+                if (fault == "pipeline")
+                {
+                    MethodInfo cleanup = typeof(RenderPipelineManager).GetMethod("CleanupRenderPipeline", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+                    if (cleanup == null) throw new MissingMemberException("RenderPipelineManager.CleanupRenderPipeline not found: the pipeline fault cannot be injected");
+                    Debug.LogWarning("[DryRun] BakeTrace inject: render pipeline cleaned up");
+                    cleanup.Invoke(null, null);
+                }
+                else if (fault == "perscene")
+                {
+                    foreach (ProbeVolumePerSceneData data in Object.FindObjectsByType<ProbeVolumePerSceneData>(FindObjectsInactive.Include))
+                    {
+                        Debug.LogWarning("[DryRun] BakeTrace inject: per-scene data disabled and enabled");
+                        data.enabled = false;
+                        data.enabled = true;
+                    }
+                }
+                Note("after inject", true);
+            }
+            static void Completed() => Note("lightmapping completed", true);
+            public static void Imported(string[] imported) => Note("import " + string.Join(",", imported));
+
+            public static void Note(string where, bool always = false)
+            {
+                if (!on) return;
+                string state = State();
+                if (!always && state == last) return;
+                last = state;
+                Debug.Log($"[DryRun] BakeTrace {where}: {state}");
+            }
+
+            static object Read(object target, string name)
+            {
+                if (target == null) return null;
+                Type type = target.GetType();
+                FieldInfo field = type.GetField(name, Any);
+                if (field != null) return field.GetValue(target);
+                PropertyInfo property = type.GetProperty(name, Any);
+                return property != null ? property.GetValue(target) : "<no " + name + ">";
+            }
+
+            static string Name(Object o) => o == null ? "null" : o.name + "#" + o.GetEntityId();
+
+            static string State()
+            {
+                ProbeReferenceVolume prv = ProbeReferenceVolume.instance;
+                object reference = Read(prv, "m_CurrentBakingSetReference");
+                var lazy = Read(prv, "m_LazyBakingSet") as Object;
+                var data = new List<string>();
+                if (Read(prv, "perSceneDataList") is System.Collections.IEnumerable list)
+                    foreach (object item in list)
+                        data.Add(item is ProbeVolumePerSceneData d ? (d == null ? "destroyed" : Name(d.bakingSet)) : "?");
+                return $"init={prv.isInitialized} prvInit={Read(prv, "m_ProbeReferenceVolumeInit")} set={Name(prv.currentBakingSet)} " +
+                    $"ref={Read(reference, "m_EntityId")} scenario={prv.lightingScenario ?? "null"} lazy={Name(lazy)} perScene=[{string.Join(",", data)}] " +
+                    $"pipeline={(RenderPipelineManager.currentPipeline == null ? "none" : RenderPipelineManager.currentPipeline.GetHashCode().ToString())}";
+            }
+        }
+
+        sealed class BakeTraceImports : AssetPostprocessor
+        {
+            static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom) =>
+                BakeTrace.Imported(imported);
         }
         // ---- Albedo measurement (before re-keying any light, lesson 7) ----
 
