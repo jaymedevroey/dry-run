@@ -16,6 +16,7 @@ namespace DryRun.UI
     //   planboard.png    the Planning phase (the plan board, or whatever it draws while it is a stub)
     //   loadout.png      the night loadout screen (night without a plan)
     //   hud.png          the night HUD at a locked door
+    //   held.png         the night HUD with the second loadout tool in the hands, facing away from the door
     //   pause.png        the pause screen over the night
     //   end.png          the end screen after an arrest
     public sealed class SmokeCapture : MonoBehaviour
@@ -79,6 +80,19 @@ namespace DryRun.UI
 
             yield return Frames(30);
             yield return Shot("hud.png");
+
+            // The tool in the hands, as the built player draws it: turned away from the door so nothing lowers it.
+            if (player != null)
+            {
+                player.SetLook(player.Yaw + 180f, 0f);
+                Inventory.Of(player).Equip(2);
+                yield return Frames(10);
+                yield return new WaitForSecondsRealtime(1f);   // the raise takes 0.28 s of game time, whatever the frame rate
+                yield return Shot("held.png");
+                Inventory.Of(player).Equip(0);
+                player.SetLook(player.Yaw + 180f, 0f);
+                yield return Frames(20);
+            }
 
             var pause = player != null ? player.GetComponent<PauseScreen>() : null;
             if (pause != null)
