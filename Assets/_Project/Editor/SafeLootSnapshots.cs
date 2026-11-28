@@ -11,12 +11,13 @@ using UnityEngine;
 
 namespace DryRun.EditorTools
 {
-    // Batch 05 in the level at night, into Builds/Snapshots/b05_*.jpg: the safe from where the player drills it with the
-    // drill seated at 0, 50 and 100 percent; the drilled face at 0.5 m with and without the drill; the open safe with its
-    // trays; each loot piece where it lies; the bag beside the open safe. The player has no torch in the game (the tool
-    // catalogue has none, GDD 12): "_torch" views carry the night guard's own torch light (its spot angle, range, colour
-    // and intensity) at the player's eye as the stand-in; "_level" views have the level's night lights only. Posed with
-    // the game's code (GearMounts, DrillRig, SafeDoor's open pose, GearPresenter.BagPlace) on the level's GearKit prefabs.
+    // Batch 05 in the level by night and by day, into Builds/Snapshots/b05_{night,day}_*.jpg: the shut safe; the safe from
+    // where the player drills it with the drill seated at 0, 50 and 100 percent; the drilled face at 0.5 m with and without
+    // the drill; the open safe with its trays; each loot piece where it lies; the bag beside the open safe. The player has
+    // no torch in the game (the tool catalogue has none, GDD 12): night "_torch" views carry the night guard's own torch
+    // light (its spot angle, range, colour and intensity) at the player's eye as the stand-in; "_level" views and every
+    // day view have the level's lights only. Posed with the game's code (GearMounts, DrillRig, SafeDoor's open pose,
+    // GearPresenter.BagPlace) on the level's GearKit prefabs.
     //   Unity -quit -executeMethod DryRun.EditorTools.SafeLootSnapshots.Capture
     public static class SafeLootSnapshots
     {
@@ -24,6 +25,7 @@ namespace DryRun.EditorTools
         const float Eye = 1.65f, CrouchEye = 1.0f;
         static MethodInfo shot;
         static Light guardTorch;
+        static bool night;
         static readonly List<string> report = new List<string>();
 
         public static void Capture()
@@ -32,31 +34,51 @@ namespace DryRun.EditorTools
             shot = typeof(LevelSnapshot).GetMethod("Shot", Private);
             if (apply == null || shot == null) throw new InvalidOperationException("LevelSnapshot.ApplyPhase or Shot not found");
             report.Clear();
-            EditorSceneManager.OpenScene(JewellerBuilder.ScenePath);
-            Transform level = GameObject.Find("Level").transform;
-            GearKit kit = level.GetComponentInChildren<GearKit>(true);
-            if (kit == null || !kit.Complete) throw new InvalidOperationException("No complete GearKit in the level: rebuild it");
-            apply.Invoke(null, new object[] { level, LevelPhase.Night });
-            shot.Invoke(null, new object[] { "warmup", new Vector3(5f, 40f, 5f), new Vector3(90f, 0f, 0f), 11f, 75f });
-            apply.Invoke(null, new object[] { level, LevelPhase.Night });
-            shot.Invoke(null, new object[] { "warmup", new Vector3(5f, 40f, 5f), new Vector3(90f, 0f, 0f), 11f, 75f });
-            foreach (Civilian person in UnityEngine.Object.FindObjectsByType<Civilian>(FindObjectsInactive.Exclude)) person.gameObject.SetActive(false);
-            Guard guard = level.GetComponentInChildren<Guard>(true);
-            guardTorch = guard != null && guard.eye != null ? guard.eye.GetComponent<Light>() : null;
-            if (guardTorch == null) throw new InvalidOperationException("No guard torch to copy");
-            report.Add($"torch stand-in: spot {guardTorch.spotAngle:0} deg, range {guardTorch.range:0.0} m, intensity {guardTorch.intensity:0.00}, colour {guardTorch.color}");
-            // The guard (and his torch) out of the strong room's views.
-            guard.gameObject.SetActive(false);
-            Physics.SyncTransforms();
+            foreach (LevelPhase phase in new[] { LevelPhase.Night, LevelPhase.Day })
+            {
+                night = phase == LevelPhase.Night;
+                EditorSceneManager.OpenScene(JewellerBuilder.ScenePath);
+                Transform level = GameObject.Find("Level").transform;
+                GearKit kit = level.GetComponentInChildren<GearKit>(true);
+                if (kit == null || !kit.Complete) throw new InvalidOperationException("No complete GearKit in the level: rebuild it");
+                apply.Invoke(null, new object[] { level, phase });
+                shot.Invoke(null, new object[] { "warmup", new Vector3(5f, 40f, 5f), new Vector3(90f, 0f, 0f), 11f, 75f });
+                apply.Invoke(null, new object[] { level, phase });
+                shot.Invoke(null, new object[] { "warmup", new Vector3(5f, 40f, 5f), new Vector3(90f, 0f, 0f), 11f, 75f });
+                foreach (Civilian person in UnityEngine.Object.FindObjectsByType<Civilian>(FindObjectsInactive.Exclude)) person.gameObject.SetActive(false);
+                Guard guard = level.GetComponentInChildren<Guard>(true);
+                if (night)
+                {
+                    guardTorch = guard != null && guard.eye != null ? guard.eye.GetComponent<Light>() : null;
+                    if (guardTorch == null) throw new InvalidOperationException("No guard torch to copy");
+                    report.Add($"torch stand-in: spot {guardTorch.spotAngle:0} deg, range {guardTorch.range:0.0} m, intensity {guardTorch.intensity:0.00}, colour {guardTorch.color}");
+                }
 
-            Safe safe = level.GetComponentInChildren<Safe>(true);
-            foreach (GameObject tray in safe.contents) tray.SetActive(false);
-            Drill(kit, safe);
-            Open(kit, safe);
-            Pieces(level);
+                // The guard (and his torch) out of the strong room's views.
+                if (guard != null) guard.gameObject.SetActive(false);
+                Physics.SyncTransforms();
+
+                Safe safe = level.GetComponentInChildren<Safe>(true);
+                foreach (GameObject tray in safe.contents) tray.SetActive(false);
+                Closed(safe);
+                Drill(kit, safe);
+                Open(kit, safe);
+                Pieces(level);
+            }
+
             System.IO.File.Delete("Builds/Snapshots/warmup.jpg");
             foreach (string line in report) Debug.Log("[DryRun] Safe and loot snapshots: " + line);
             Debug.Log("[DryRun] Safe and loot snapshots written to Builds/Snapshots");
+        }
+
+        // The shut safe as he finds it: from the strong room door, and from where he stands to work the dial.
+        static void Closed(Safe safe)
+        {
+            Mount mount = GearMounts.DrillPoint(safe, safe.transform.position + Vector3.left * 3f);
+            Vector3 stand = new Vector3(mount.Point.x, 0f, mount.Point.z) + mount.Normal * 0.9f;
+            Shoot("b05_night_safe_closed_player_torch", stand + Vector3.up * Eye, mount.Point - Vector3.up * 0.3f, 75f, true);
+            Shoot("b05_night_safe_closed_room_torch", new Vector3(7.6f, Eye, 12.2f), new Vector3(9.1f, 0.9f, 13.2f), 75f, true);
+            Shoot("b05_night_safe_closed_room_level", new Vector3(7.6f, Eye, 12.2f), new Vector3(9.1f, 0.9f, 13.2f), 75f, false);
         }
 
         static void Drill(GearKit kit, Safe safe)
@@ -114,7 +136,7 @@ namespace DryRun.EditorTools
             Bounds drawn = Union(door.doorPart.GetComponentsInChildren<MeshRenderer>());
             report.Add($"open door drawn {drawn.min:F3}..{drawn.max:F3} (metrics 8.309..8.996, 13.397..13.730)");
 
-            Vector3 stand = new Vector3(8.4f, 0f, 13.0f);   // PreparedPlayer.TrayStand
+            Vector3 stand = new Vector3(8.68f, 0f, 13.12f);   // PreparedPlayer.TrayStand
             Vector3 middle = safe.contents[1].GetComponent<Collider>().bounds.center;
             Shoot("b05_night_safe_open_trays_torch", stand + Vector3.up * Eye, middle, 75f, true);
             Shoot("b05_night_safe_open_trays_crouched_torch", stand + Vector3.up * CrouchEye, middle, 75f, true);
@@ -188,6 +210,12 @@ namespace DryRun.EditorTools
 
         static void Shoot(string name, Vector3 eye, Vector3 target, float fov, bool torch)
         {
+            if (!night)
+            {
+                torch = false;
+                name = name.Replace("b05_night_", "b05_day_").Replace("_torch", "_level");
+            }
+
             GameObject holder = null;
             if (torch)
             {
