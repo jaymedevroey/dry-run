@@ -252,12 +252,18 @@ def compose(maps, ids, count, pos, nrm, out_dir, name, log=print):
     leather = cls == D.LEATHER
     tip = np.clip(1 - f["from_tip"] / 14.0, 0, 1) * (f["dorsal"] < 0.35)
     palm = D.band(P[:, 1], 40.0, 34.0, 15.0) * D.band(P[:, 0], -2.0, 30.0, 10.0) * (f["dorsal"] < -0.5) * ~f["on_finger"]
-    rub = np.clip(tip + 0.7 * palm + 0.6 * edge * (f["dorsal"] > 0.2), 0, 1) * leather
+    kp = D.knuckle_pad(P, f) * (~sleeve)
+    rub = np.clip(tip + 0.7 * palm + 0.6 * edge * (f["dorsal"] > 0.2) * (1 - kp), 0, 1) * leather
     brk = smooth_noise = fbm(P, 2.5, 21)
     wear = np.clip(rub * (0.55 + 0.9 * (brk - 0.5)), 0, 1)
     worn = srgb_to_lin(hex_rgb("#5A5C5F"))
     alb = alb * (1 - 0.55 * wear)[:, None] + worn * (0.55 * wear)[:, None]
     sm = sm + 0.14 * wear
+    # round 2: the knuckle pad a step darker and less glossy than the palm leather (it read as pale tape): albedo
+    # #34363A, smoothness 0.28, no rub on its edge
+    padc = srgb_to_lin(hex_rgb("#34363A"))
+    alb = alb * (1 - kp)[:, None] + padc * (var * (1.0 - 0.35 * cav))[:, None] * kp[:, None]
+    sm = sm * (1 - kp) + 0.28 * kp
     # light dust on the canvas folds' crests and the knit
     dust = (cls == D.SHELL) * np.clip(edge * 1.5, 0, 1) * 0.25
     alb = alb * (1 - dust)[:, None] + srgb_to_lin(hex_rgb("#6A6A66")) * dust[:, None]
@@ -301,6 +307,14 @@ def compose(maps, ids, count, pos, nrm, out_dir, name, log=print):
     nb[~used] = (0, 0, 1)
     n = np.stack([nb[..., 0] + dn[..., 0], nb[..., 1] + dn[..., 1], nb[..., 2] * dn[..., 2]], -1)
     n /= np.linalg.norm(n, axis=2, keepdims=True)
+    # round 2: no texel normal below z 0.3 (saturated rainbow edges on the rib and seam islands)
+    low = n[..., 2] < 0.3
+    xy = np.linalg.norm(n[..., :2], axis=2)
+    k = np.sqrt(1 - 0.3 ** 2) / np.maximum(xy, 1e-9)
+    n[low, 0] *= k[low]
+    n[low, 1] *= k[low]
+    n[low, 2] = 0.3
+    rep_low = int(low.sum())
     # images
     bc = np.zeros((PX, PX, 3))
     bc[idx] = srgb
@@ -329,7 +343,8 @@ def compose(maps, ids, count, pos, nrm, out_dir, name, log=print):
                 int(round(v * 255)) for v in s), "luma_mean": round(luma8(s), 1),
                 "luma_min": round(float((255 * (srgb[m] @ np.array([0.2126, 0.7152, 0.0722]))).min()), 1),
                 "smoothness_mean": round(float(sm[m].mean()), 3), "metallic": 0.0}
-    log("  composed: " + ", ".join(f"{k} {v['share_pct']}%" for k, v in stats.items()))
+    stats["normal_texels_clamped_to_z_0p3"] = rep_low
+    log("  composed: " + ", ".join(f"{k} {v['share_pct']}%" for k, v in stats.items() if isinstance(v, dict)))
     return out, stats, nmap
 
 

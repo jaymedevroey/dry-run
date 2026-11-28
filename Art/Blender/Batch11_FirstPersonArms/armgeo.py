@@ -44,7 +44,9 @@ FDATA = {
     "Pinky":  dict(mcp=(27.0, 80.0, -3.5), yaw=10.0, L=(38.5, 24.5, 21.0), pip=11.1, dip=10.2),
 }
 # Thumb: CMC, MCP, IP, tip (hand frame mm) and the nail direction before it is made square to the bone.
-THUMB = dict(cmc=(-24.0, 20.0, -12.0), mcp=(-51.0, 54.0, -19.0), ip=(-65.0, 84.0, -22.0), tip=(-74.0, 110.0, -24.0),
+# Round 2: the chain sits palmar of the index metacarpal (MCP at z -30, was -19) so the pad can oppose the fingers; the
+# opposition itself is a roll of Thumb_01 (0 to 70 degrees) solved per grip.
+THUMB = dict(cmc=(-23.0, 21.0, -17.0), mcp=(-49.0, 54.0, -30.0), ip=(-63.0, 82.0, -33.0), tip=(-71.0, 107.0, -35.0),
              nail=(-0.80, 0.10, 0.58))
 
 
@@ -108,6 +110,9 @@ class Cage:
         for i in range(n):
             j = (i + 1) % n
             self.quad(r0[i], r0[j], r1[j], r1[i])
+
+    def face(self, *ids):
+        self.faces.append(tuple(ids))
 
     def cap(self, ring, centre):
         n = len(ring)
@@ -214,9 +219,10 @@ def build_right_glove_cage():
     hole = [ring_ids[1][P_IDX(1)], ring_ids[1][P_IDX(0)], ring_ids[1][S_I], ring_ids[2][S_I], ring_ids[3][S_I],
             ring_ids[3][P_IDX(0)], ring_ids[3][P_IDX(1)], ring_ids[2][P_IDX(1)]]
 
-    # ---- fingers: 6-vertex rings, the first one the port on the palm's front edge
-    comp6 = _comp(6)
-    angles6 = (120, 60, 0, -60, -120, 180)
+    # ---- fingers: the 6-vertex port on the palm's front edge, then 8-vertex rings (round 2: 6 carried only a tube).
+    # The port-to-ring band has two pentagons (top and bottom edges split in two), the rest quads.
+    comp8f = _comp(8)
+    angles8 = (135, 90, 45, 0, -45, -90, -135, 180)
     webs = {}
     for k, p in WEB.items():
         a, b = FINGERS[k - 1], FINGERS[k]
@@ -229,23 +235,41 @@ def build_right_glove_cage():
         port = [ring_ids[0][k0], ring_ids[0][k1], ring_ids[0][S_L] if k1 == 4 else webs[k1],
                 ring_ids[0][P_IDX(k1)], ring_ids[0][P_IDX(k0)], ring_ids[0][S_I] if k0 == 0 else webs[k0]]
         pip, dip = d["pip"], d["dip"]
-        mid = 0.5 * (pip + dip) * 0.95
-        stations = [  # (s from MCP, rx, rz, dz, weights)
-            (0.62 * L[0], pip * 1.01, pip * 0.84, 0.0, {name + "_01": 1.0}),
-            (L[0], pip, pip * 0.84, 0.9, {name + "_01": 0.5, name + "_02": 0.5}),
-            (L[0] + 0.5 * L[1], mid, mid * 0.79, 0.0, {name + "_02": 1.0}),
-            (L[0] + L[1], dip, dip * 0.82, 0.6, {name + "_02": 0.5, name + "_03": 0.5}),
-            (L[0] + L[1] + 0.45 * L[2], dip * 0.98, dip * 0.80, -0.8, {name + "_03": 1.0}),
-            (L[0] + L[1] + 0.86 * L[2], dip * 0.93, dip * 0.74, -0.7, {name + "_03": 1.0}),
+        shaft1 = pip - 0.9            # joints 1.5 to 2 mm wider than the shafts between them
+        shaft2 = 0.5 * (pip + dip) - 1.0
+        shaft3 = dip - 0.7
+        stations = [  # (s from MCP, half width, half depth, dz, dorsal bump mm, weights)
+            (0.10 * L[0], pip + 1.6, pip * 0.90, 1.0, 2.6, {"Hand": 0.35, name + "_01": 0.65}),   # metacarpal head
+            (0.55 * L[0], shaft1, shaft1 * 0.84, 0.0, 0.0, {name + "_01": 1.0}),
+            (L[0], pip + 0.4, pip * 0.84, 0.8, 2.4, {name + "_01": 0.5, name + "_02": 0.5}),
+            (L[0] + 0.5 * L[1], shaft2, shaft2 * 0.82, 0.0, 0.0, {name + "_02": 1.0}),
+            (L[0] + L[1], dip + 0.3, dip * 0.84, 0.5, 1.5, {name + "_02": 0.5, name + "_03": 0.5}),
+            (L[0] + L[1] + 0.45 * L[2], shaft3 + 0.4, shaft3 * 0.86, -0.6, 0.0, {name + "_03": 1.0}),
+            (L[0] + L[1] + 0.86 * L[2], dip * 0.93, dip * 0.76, -0.7, 0.0, {name + "_03": 1.0}),
         ]
-        prev = port
-        for s, rx, rz, dz, wt in stations:
+        prev = None
+        for si, (s, rx, rz, dz, bump, wt) in enumerate(stations):
             c = o + y * s + z * dz
             ring = []
-            for a in angles6:
+            for a in angles8:
                 ar = math.radians(a)
-                ring.append(g.v(c + x * (rx * comp6 * math.cos(ar)) + z * (rz * comp6 * math.sin(ar)), wt, "finger"))
-            g.band(prev, ring)
+                sn = math.sin(ar)
+                zz = rz * sn * (0.85 if sn < 0 else 1.0)           # palmar side flattened
+                if a == 90:
+                    zz += bump                                       # knuckle over the joint
+                elif a in (135, 45):
+                    zz += bump * 0.35
+                ring.append(g.v(c + x * (rx * comp8f * math.cos(ar)) + z * (zz * comp8f), wt, "finger"))
+            if prev is None:
+                A, B = port, ring
+                g.face(A[0], A[1], B[2], B[1], B[0])
+                g.face(A[1], A[2], B[3], B[2])
+                g.face(A[2], A[3], B[4], B[3])
+                g.face(A[3], A[4], B[6], B[5], B[4])
+                g.face(A[4], A[5], B[7], B[6])
+                g.face(A[5], A[0], B[0], B[7])
+            else:
+                g.band(prev, ring)
             prev = ring
         # a glove's fingertip is blunter than a finger's: the seam round the tip squares it off
         g.cap(prev, g.v(o + y * (sum(L) + 1.8) - z * 1.0, {name + "_03": 1.0}, "finger"))
@@ -305,11 +329,12 @@ def sleeve_rings():
     out = []
     X = V(1.0, 0.0, 0.0)
     Z = V(0.0, 0.0, 1.0)
+    # round 2: the shell tapers about 18 % from the elbow (rx 53) to the cuff (rx 43.5) instead of staying a hose
     for y, rx, rz, tag, dz in ((-48.0, 37.6, 30.6, "hem_in", 1.0), (-36.0, 38.8, 32.0, "hem", 1.0),
                                (-35.0, 40.0, 33.0, "rib", 1.0), (-62.0, 40.2, 33.0, "rib", 1.0),
-                               (-89.0, 40.4, 33.5, "rib", 1.0), (-91.5, 44.5, 38.5, "shell", 1.5),
-                               (-112.0, 45.5, 40.0, "shell", 1.5), (-150.0, 48.0, 42.5, "shell", 1.0),
-                               (-185.0, 50.0, 44.5, "shell", 0.0)):
+                               (-89.0, 40.4, 33.5, "rib", 1.0), (-91.5, 43.5, 37.5, "shell", 1.5),
+                               (-112.0, 44.0, 38.5, "shell", 1.5), (-150.0, 46.5, 41.0, "shell", 1.0),
+                               (-185.0, 49.5, 44.0, "shell", 0.0)):
         out.append((V(0.0, y, dz), X, Z, rx, rz, _fore_weights(y), tag))
     C = V(0.0, -FOREARM_MM + ELBOW_RC, ELBOW_RC)
     for k, (deg, rx, rz) in enumerate(((0.0, 52.0, 46.5), (30.0, 54.0, 49.5), (60.0, 56.0, 52.5), (90.0, 57.0, 54.5))):
@@ -320,8 +345,8 @@ def sleeve_rings():
         out.append((c, X, z_axis, rx, rz, w, "shell"))
     E = V(0.0, -FOREARM_MM, 0.0)
     # the upper arm to the shoulder: seen when the view looks down at a lock or a pane
-    for zz, rx, rz in ((105.0, 59.5, 57.0), (155.0, 61.0, 58.5), (205.0, 62.0, 60.0), (250.0, 61.0, 59.5),
-                       (285.0, 55.0, 55.0)):
+    # round 2: two rings fewer on the upper arm (no first-person frame shows it), paid into the fingers
+    for zz, rx, rz in ((130.0, 60.0, 57.5), (250.0, 61.0, 59.5), (285.0, 55.0, 55.0)):
         out.append((E + V(0.0, 0.0, zz), X, V(0.0, 1.0, 0.0), rx, rz, {"UpperArm": 1.0}, "shell"))
     return out
 

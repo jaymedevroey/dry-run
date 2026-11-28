@@ -192,14 +192,38 @@ REST = {  # HeldGearView.Model.Rest: (at, dir, up) in camera space at the view f
 }
 
 
-# Proposed rests (Batch11): the same holds raised so the hand that holds the tool is in the 55 degree view.
+# Proposed rests (Batch11), as ruled after review round 1: lock pick as proposed in round 1; crowbar leaned about 25
+# degrees away from the camera and 15 degrees outward (claw in the upper third right of centre, fist in frame); drill
+# the game's own rest (a heavy carry by the refitted handle); cutter carried by the knob and head (the knob goes to
+# `at`), 0.03 m left of the round 1 proposal.
 REST_PROPOSED = {
     ("SM_Tool_LockPick_Set", 0): ((0.115, -0.085, 0.3), (-0.32, 0.45, 1.0), (0.3, 1.0, 0.0)),
     ("SM_Tool_LockPick_Set", 1): ((0.104, -0.097, 0.296), (-0.28, 0.41, 1.0), (-1.0, 0.3, 0.0)),
-    ("SM_Tool_Crowbar_A", 0): ((0.2, -0.15, 0.42), (0.1, -1.0, 0.35), (-1.0, 0.0, -0.2)),
-    ("SM_Tool_Drill_Mag_A", 0): ((0.22, -0.105, 0.44), (-0.25, -0.05, 1.0), (0.05, 1.0, 0.1)),
-    ("SM_Tool_GlassCutter_A", 0): ((0.15, -0.115, 0.30), (-0.32, 0.10, 1.0), (0.05, 1.0, 0.0)),
+    ("SM_Tool_Crowbar_A", 0): ((0.2, -0.15, 0.42), (-0.27, -0.88, -0.42), (-1.0, 0.0, 0.6)),
+    ("SM_Tool_Drill_Mag_A", 0): ((0.26, -0.2, 0.46), (-0.25, -0.05, 1.0), (0.05, 1.0, 0.1)),
+    ("SM_Tool_GlassCutter_A", 0): ((0.12, -0.115, 0.30), (-0.32, 0.10, 1.0), (0.05, 1.0, 0.0)),
 }
+
+
+def crowbar_work_proposed(tool, its, cam, end_h=1.05, ang_deg=40.0):
+    """Proposed crowbar work placement (round 2 ruling): the chisel 12 mm into the latch gap as HeldGearView puts it,
+    the bar 40 degrees off the door plane with its end toward the hinge side (the jamb as the fulcrum; HeldGearView
+    lays it the other way, over the frame and the wall, where a player standing at the ruled stance cannot reach it),
+    the end (Grip_R) raised to `end_h` (waist height) so a standing player's fists reach it. Returns the camera-space
+    (R, t) of the bar."""
+    d = BACK_DOOR
+    up = np.array([0.0, 1.0, 0.0])
+    into = -d["normal"]
+    s = door_side()
+    a = math.radians(ang_deg)
+    dr_h = nrm(into * math.sin(a) + s * math.cos(a))
+    it = its[0]
+    L = float(np.linalg.norm(it.tip - tool.marker_u("Grip_R")))
+    tip_w = d["gap"] + into * 0.012
+    tilt = math.asin(max(-0.9, min(0.9, (end_h - tip_w[1]) / L)))
+    dr = nrm(dr_h * math.cos(tilt) - up * math.sin(tilt))
+    R, t = it.place(it.tip, cam.to_cam(tip_w), cam.dir_to_cam(dr), cam.dir_to_cam(up))
+    return [(R, t)]
 
 
 def rest_pose(tool, its, rest_override=None):

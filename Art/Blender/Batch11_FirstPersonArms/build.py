@@ -261,6 +261,9 @@ def stage_grips(out):
     mesh.data.materials.clear()
     mesh.data.materials.append(clay_mat("Clay", (0.30, 0.31, 0.33)))
     tools, mats = load_tools(coll("Tools"))
+    import actions as A
+    import review as RVW
+    A.OBSTACLES = RVW.load_b8().build_standins(coll("Stands"), mats)
     skin = GR.Skin(mesh, arm)
     w = bpy.data.worlds.new("W")
     w.use_nodes = True
@@ -273,12 +276,14 @@ def stage_grips(out):
     scene.collection.objects.link(sun)
     only = arg("--only")
     report = {}
+    gposes = {}
     for name, tool, mode in ACTIONS:
         if only and name not in only.split(","):
             continue
         t0 = time.time()
         ctx = solve_action(name, tool, mode, arm, skin, tools)
         AR.apply_pose(arm, ctx.rots, ctx.locs)
+        gposes[name] = (dict(ctx.rots), dict(ctx.locs))
         if tool:
             import review as RVW
             holding = [s for s in AR.SIDES if "nothing" not in ctx.report["hands"].get(s, {}).get("holds", "nothing")]
@@ -310,6 +315,10 @@ def stage_grips(out):
                     scene.render.resolution_x, scene.render.resolution_y = 800, 600
                     render(scene, os.path.join(out, f"orbit_{name}{side}_{vn}.png"))
                     scene.render.resolution_x, scene.render.resolution_y = 1920, 1080
+    jc = joint_check(gposes, report)
+    log("JOINT CHECK worst per action: " + json.dumps(jc["worst_per_action"]))
+    log("JOINT CHECK failures: " + json.dumps(jc["failures"]))
+    report["_joint_check"] = jc
     with open(os.path.join(out, "grips.json"), "w") as f:
         json.dump(report, f, indent=1, default=str)
 
@@ -521,6 +530,64 @@ def stage_review(out):
         export_and_metrics(arm, mesh, poses, table, frames, views, out, tools)
 
 
+def joint_check(poses, table):
+    """Round 2 build check: every joint of every action inside its range (fp.WRIST_LIMITS, FOREARM_LIMITS, ELBOW_MAX,
+    FINGER_LIMITS, THUMB_LIMITS). Rows (action, joint, angle, low, high, ok); the worst case per action."""
+    import fp as F
+    rows, worst = [], {}
+
+    def add(action, joint, angle, lo, hi):
+        ok = lo - 0.05 <= angle <= hi + 0.05
+        rows.append(dict(action=action, joint=joint, angle=round(angle, 1), low=lo, high=hi, ok=ok))
+        over = max(0.0, lo - angle, angle - hi)
+        frac = over if over > 0 else -min(angle - lo, hi - angle) / max(hi - lo, 1e-6)
+        if action not in worst or frac > worst[action]["margin_key"]:
+            worst[action] = dict(joint=joint, angle=round(angle, 1), low=lo, high=hi, over_deg=round(over, 1),
+                                 margin_key=frac)
+
+    FL, TL = F.FINGER_LIMITS, F.THUMB_LIMITS
+    for action, (rots, locs) in poses.items():
+        hands = table.get(action, {}).get("hands", {})
+        for side in AR.SIDES:
+            for n in G.FINGERS:
+                e1 = rots.get(f"{n}_01{side}", Quaternion()).to_euler("YXZ")
+                e2 = rots.get(f"{n}_02{side}", Quaternion()).to_euler("YXZ")
+                e3 = rots.get(f"{n}_03{side}", Quaternion()).to_euler("YXZ")
+                f1, f2, f3 = -math.degrees(e1.x), -math.degrees(e2.x), -math.degrees(e3.x)
+                add(action, f"{n}_01{side} flexion", f1, *FL["mcp"])
+                add(action, f"{n}_01{side} spread", math.degrees(e1.z), -FL["spread"], FL["spread"])
+                add(action, f"{n}_02{side} flexion", f2, *FL["pip"])
+                add(action, f"{n}_03{side} flexion", f3, *FL["dip"])
+                for k, e in ((2, e2), (3, e3)):
+                    add(action, f"{n}_0{k}{side} side bend", math.degrees(e.z), -0.5, 0.5)
+            t1 = rots.get(f"Thumb_01{side}", Quaternion()).to_euler("YXZ")
+            sx = 1.0 if side == "_R" else -1.0
+            add(action, f"Thumb_01{side} flexion", -math.degrees(t1.x), *TL["cmc_flex"])
+            add(action, f"Thumb_01{side} spread", sx * math.degrees(t1.z), *TL["cmc_spread"])
+            add(action, f"Thumb_01{side} opposition", sx * math.degrees(t1.y), *TL["cmc_roll"])
+            add(action, f"Thumb_02{side} flexion", -math.degrees(rots.get(f"Thumb_02{side}", Quaternion()).to_euler("YXZ").x), *TL["mcp"])
+            add(action, f"Thumb_03{side} flexion", -math.degrees(rots.get(f"Thumb_03{side}", Quaternion()).to_euler("YXZ").x), *TL["ip"])
+            rep = hands.get(side)
+            if isinstance(rep, dict) and "wrist_flexion_deg" in rep:
+                flex, ext, ulnar, radial = F.wrist_parts(rep, side)
+                pro, sup = F.forearm_parts(rep, side)
+                W = F.WRIST_LIMITS
+                add(action, f"Hand{side} wrist flexion", flex, 0.0, W["flexion"])
+                add(action, f"Hand{side} wrist extension", ext, 0.0, W["extension"])
+                add(action, f"Hand{side} wrist ulnar deviation", ulnar, 0.0, W["ulnar"])
+                add(action, f"Hand{side} wrist radial deviation", radial, 0.0, W["radial"])
+                add(action, f"LowerArm{side} pronation", pro, 0.0, F.FOREARM_LIMITS["pronation"])
+                add(action, f"LowerArm{side} supination", sup, 0.0, F.FOREARM_LIMITS["supination"])
+                add(action, f"LowerArm{side} elbow flexion", rep["elbow_flexion_deg"], 0.0, F.ELBOW_MAX)
+                add(action, f"UpperArm{side} elbow placement (cm up, inward, in the torso)",
+                    rep.get("elbow_placement_excess_cm", 0.0), 0.0, 0.0)
+                add(action, f"Hand{side} reach (mm short)", rep.get("hand_miss_mm", 0.0), 0.0, 1.0)
+    for w in worst.values():
+        w.pop("margin_key")
+    fails = [r for r in rows if not r["ok"]]
+    return dict(rows=rows, worst_per_action=worst, failures=fails, passed=not fails)
+
+
 def export_and_metrics(arm, mesh, poses, table, frames, views, out, tools):
     import review as RVW
     import heldtools as HT
@@ -559,11 +626,18 @@ def export_and_metrics(arm, mesh, poses, table, frames, views, out, tools):
         "game_rest_transforms_unity_cam": {f"{k[0]}[{k[1]}]": {"at": v[0], "dir": v[1], "up": v[2]}
                                            for k, v in HT.REST.items()},
     }
+    jc = joint_check(poses, table)
+    m["joint_check"] = jc
     with open(os.path.join(EXPORT, "metrics.json"), "w") as f:
         json.dump(m, f, indent=1, default=str)
     with open(os.path.join(out, "metrics.json"), "w") as f:
         json.dump(m, f, indent=1, default=str)
     log("metrics written")
+    log("JOINT CHECK worst per action: " + json.dumps(jc["worst_per_action"]))
+    if not jc["passed"]:
+        log("BUILD CHECK FAILED: " + json.dumps(jc["failures"][:20]))
+        sys.stdout.flush()
+        os._exit(3)
 
 
 def main():

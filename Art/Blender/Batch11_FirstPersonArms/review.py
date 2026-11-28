@@ -56,6 +56,8 @@ def build_set(scene, mats, log):
     for k, o in stands.items():
         o.hide_render = k not in keep
     log(f"set: building and {len(keep)} stand-ins")
+    import actions as A
+    A.OBSTACLES = {k: stands[k] for k in keep if k in stands}
     torch = bpy.data.lights.new("Player Torch", "SPOT")
     torch.energy = 0.0
     torch.color = (1.0, 0.93, 0.85)
@@ -176,6 +178,12 @@ def fit_numbers(ctx, arm, mesh, tools_used, hands_holding):
     d_all = surf.signed(co)
     out["worst_penetration_mm"] = round(float(max(0.0, -d_all.min())), 2)
     out["vertices_inside_over_0p5mm"] = int((d_all < -0.5).sum())
+    obs = getattr(ctx, "obstacles", [])
+    if obs:
+        d_set = GR.ToolSurface(obs, arm).signed(co)
+        out["set_worst_penetration_mm"] = round(float(max(0.0, -d_set.min())), 2)
+        out["set_vertices_inside_over_0p5mm"] = int((d_set < -0.5).sum())
+        out["set_objects"] = [o.name for o in obs]
     for side in hands_holding:
         segs = {}
         worst_gap = 0.0
