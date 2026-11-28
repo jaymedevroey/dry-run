@@ -562,7 +562,7 @@ guard by watching him through the shop window and each camera by its beam.
 | Office stop, his door shut | 5.5 s | Out of the stairwell 1.2 s after he went in | At the lift spot 2.3 s before he came out |
 | Card lift behind the walking guard | About 1 s while he is within reach (2.5 m) and walking away | Lifted 0.94 s after he came into sight, from 2.21 m | |
 | Corridor camera, six crossings | Sweep 9 s; every point south of z 12 m is in it 50 to 60% of the time | Expected meter 0.27 to 0.47, measured 0.32 to 0.49 | 0.51 to the alarm at worst |
-| Strong room camera over the safe | Safe opened from the corner under the bracket (9.5, 12.3; 0 to 5% of the sweep); the trays reach only from (8.38, 13.38), 5% | Crossings measured 0.46 to 0.49; at the tray stand 0.58 | 0.42 |
+| Strong room camera over the safe | Safe opened from the corner under the bracket (9.5, 12.3; 0 to 5% of the sweep). Since batch 05 the trays lie on the safe's middle shelf and are reached only through its opening, crouched at (8.68, 13.12), 0.9 m from the bracket and below the cone (was the tray stand, from (8.38, 13.38), 5%) | Crossings measured 0.42 to 0.47; at the trays 0.00 (was 0.58 at the tray stand) | 0.53 (was 0.42) |
 | Secure doors | Opened by the lifted card; the panel unset by the code, so Z6 never armed | No pick time | |
 | Cash box to the drive-off | He misses the cash box at his next office stop | Taken at 234.3 s, drove off at 258.5 s | 4.41 s |
 | Showroom camera, the window piece | Expected 0.42 | Measured 0.40 (0.44 at the doorway while reading it) | 0.56 |
@@ -591,6 +591,14 @@ route as follows; the guard and the cameras did not move it.
 | Time left for the window piece when he stands beside the doorway | 8.94 s | 6.33 s as first refitted | The sum of the above (2.0 s) and a cash box hop that set off 0.5 s later; the showroom camera has no gap that short at every phase, and the lap was picked without it |
 | Strong room door | 0.9 s to the first sight of its camera | 5.1 s as first refitted; 1.6 s re-planned | Pulled from the stockroom: the pull stand beside its latch is 5 cm off the walkable floor and he pushed at the wall for 4 s |
 | Day: out by the back door | 12.68 s | 13.70 s as first refitted; 13.06 s re-planned | Pulled from the corridor: he walked into its sweep and stepped back out, and the warning's clock ran to its last 2.5 s |
+
+Measured again with batch 05 in the level (28-11-2026, `feature/M6-b05-import`, `PreparedRunTests`): the safe at its real
+size (750 x 1600 x 630 mm), no tray stand, the trays on the safe's middle shelf, the open leaf a body. Outcome Clean, take
+55,000, no alarm of either kind, guard's meter 0.02 at most, cameras 0.51 at most (corridor 0.51, strong room 0.47,
+showroom 0.51). The strong room leg (camera, safe by code, trays, gold bar case) took 29.68 s, from 188.5 to 218.2 s; the
+stockroom wait for lap 0 3.14 s (2.27 s to spare); drove off at 256.5 s, 4.37 s before the cash box is missed. Guard's lap
+45.58 s, dwell 3.38 s (the 2 s dwell mutation: 39.58 s, 2.38 s, aborts as before), unchanged. NavMesh vertices 702,
+triangles 332, area 795.175 m2 (was 794.942), hash 507DBC47C7B06C16: the safe's box cut to the model and the stand gone.
 
 How route A is planned now (the bot, not the level, changed). He reads the showroom camera's phase through the shop
 window while he times the guard (the sweep is known from the day). In the stockroom he picks the lap in which all three

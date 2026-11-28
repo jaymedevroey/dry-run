@@ -42,6 +42,7 @@ namespace DryRun.EditorTools
             public WearSpec wear;             // not null: the wear shader, reading the model's Wear vertex colours (batch 08)
             public float emission;            // > 0: lit emitter at this HDR multiple of #FFF4E0 (a torch LED that is on)
             public string bagNormal;          // not null: a model's own normal map on UV1 (batch 08b), asset path
+            public float metallic;            // an untextured metal (batch 05 gold, sheet aluminium, temper colours); a textured class takes its metallic from its map
 
             public Spec WithBagNormal(string map)
             {
@@ -210,7 +211,23 @@ namespace DryRun.EditorTools
             ["Diffuser_Off"] = Tinted("Plastic", 0xE6E4DC, 0.5f, 1f),
             ["Led_Red_Off"] = Tinted("Plastic", 0x5A1F1C, 0.7f, 1f),
             ["Strobe_Lens_Off"] = Tinted("Plastic", 0xC46A1C, 0.65f, 1f),
+            // Batch 05, the safe and the loot (ART_PIPELINE 3, ART_BIBLE 3.2 and 4; metrics.json materials_added). The safe's
+            // two enamels are wear classes; the rest is plain Lit. The metals are untextured: a tinted class map cannot go
+            // brighter than its baked mean (Tint clamps at 1), which would grey the gold.
+            ["Paint_Safe_Worn"] = Gear("Paint", 0x5A5F66, 0.42f, 0.2f, 1f, Bare(0x9A9DA1)),
+            ["Paint_Safe_Interior"] = Gear("Paint", 0xA9ADA8, 0.40f, 0.2f, 1f, Bare(0x9A9DA1)),
+            ["Gold_Polished"] = Metal(0xEED39A, 0.90f),
+            ["Gold_Cast"] = Metal(0xF5CC78, 0.66f),
+            ["Aluminium_Sheet"] = Metal(0xB9BDC1, 0.48f),
+            ["Steel_Temper_Blue"] = Metal(0x97A0B2, 0.55f),
+            ["Steel_Temper_Straw"] = Metal(0xBBAE8E, 0.55f),
+            // Velvet is the cloth class at its own albedo (no sheen in URP Lit: Batch05 review round 1).
+            ["Fabric_Velvet"] = Tinted("Cloth", 0x3A4250, 0.12f, 1f),
+            ["Paper_Banknote"] = Tinted("Paper", 0xA9B09A, 0.14f, 1f),
+            ["Paper_Band"] = Tinted("Paper", 0xD6CDB2, 0.12f, 1f),
         };
+
+        static Spec Metal(int colour, float smoothness) => new Spec { tint = colour, metallic = 1f, smoothness = smoothness, normal = 0f, tile = 1f };
 
         // Batch 04 (Art/Security): every slot of a security device or light fitting. The batch's own classes and the
         // shared plastics and steel on their worn variants; the emitters on their off material (SecurityArtPass puts
@@ -275,6 +292,17 @@ namespace DryRun.EditorTools
             ["Card_Print_Green"] = ("KeyCard1", false),
             ["Card_Print_Red"] = ("KeyCard2", false),
             ["Emissive"] = ("Led", true),
+            // Batch 05, the safe and the loot.
+            ["Paint_Safe_Worn"] = ("Paint_Safe_Worn", true),
+            ["Paint_Safe_Interior"] = ("Paint_Safe_Interior", true),
+            ["Gold_Polished"] = ("Gold_Polished", true),
+            ["Gold_Cast"] = ("Gold_Cast", true),
+            ["Aluminium_Sheet"] = ("Aluminium_Sheet", true),
+            ["Steel_Temper_Blue"] = ("Steel_Temper_Blue", true),
+            ["Steel_Temper_Straw"] = ("Steel_Temper_Straw", true),
+            ["Fabric_Velvet"] = ("Fabric_Velvet", true),
+            ["Paper_Banknote"] = ("Paper_Banknote", true),
+            ["Paper_Band"] = ("Paper_Band", true),
         };
 
         // On a batch 08 model the shared slots take their worn variant (same class, plus the Wear mask), so the kit's
@@ -450,7 +478,7 @@ namespace DryRun.EditorTools
 
             material.shaderKeywords = new string[0];
             material.SetFloat("_WorkflowMode", 1f);
-            material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_Metallic", spec.metallic);
             material.SetFloat("_Smoothness", spec.smoothness);
             material.SetFloat("_SmoothnessTextureChannel", 0f);
             material.SetFloat("_SpecularHighlights", 1f);

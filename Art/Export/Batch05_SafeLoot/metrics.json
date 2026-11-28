@@ -1,0 +1,5650 @@
+{
+  "batch": "Batch05_SafeLoot",
+  "round": 3,
+  "units": "metres, Unity axes (x east, y up, z north)",
+  "models": {
+    "SM_Safe_A": {
+      "role": "Strong room safe: freestanding EN 1143-1 Grade III value safe of the late 1990s, single door on two external hinges, three-sided boltwork on a turning lever handle, welded hinge-side dead bolts, mechanical three-wheel combination lock with a hardplate and a glass relocker, two floor anchors, three shelves with felt; repainted once, decades of hands and key bunches round the dial and handle, chipped at the base, dust on top. GDD 8 / LEVEL_JEWELLER: tier 3, code or drill (45 s), Z7 seismic",
+      "kind": "hero",
+      "triangles": 8128,
+      "triangles_note": "all parts, hidden state parts included",
+      "triangles_visible_per_state": {
+        "closed": 7332,
+        "open": 7332,
+        "open_thrown": 7332,
+        "drilled": 7968,
+        "drilled_open": 7968
+      },
+      "budget": 8000,
+      "within_budget": false,
+      "size_unity": [
+        0.75,
+        1.6,
+        0.695
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.375,
+          0.0,
+          -0.38
+        ],
+        "max": [
+          0.375,
+          1.6,
+          0.315
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Paint_Safe_Worn",
+        "Paint_Safe_Interior",
+        "Plastic_Dark",
+        "Fabric_Felt",
+        "Stainless_Brushed",
+        "Galvanised",
+        "Plastic_White",
+        "Steel_Temper_Blue",
+        "Steel_Temper_Straw",
+        "Tool_Steel_Dark",
+        "Glass_Laminated"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "outside height x width x depth",
+          "ref_m": [
+            1.6,
+            0.75,
+            0.63
+          ],
+          "source": "MUELLER EN III-160 (100843.00), EN 1143-1 Grade III: 1600 x 750 x 630 mm outside (mueller-safe.de); no maker mark on the model",
+          "measured": [
+            1.6,
+            0.75,
+            0.63
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "inside height x width x depth",
+          "ref_m": [
+            1.43,
+            0.58,
+            0.38
+          ],
+          "source": "same: 1430 x 580 x 380 mm inside",
+          "measured": [
+            1.425,
+            0.58,
+            0.38
+          ],
+          "deviation_pct": [
+            -0.35,
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "handle projection off the door",
+          "ref_m": 0.065,
+          "source": "same: handle protruding 65 mm",
+          "measured": 0.065,
+          "deviation_pct": [
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "door thickness",
+          "ref_m": 0.12,
+          "source": "Wolfgang Guembel Tresorbau, Grade III GEW 3: three-walled door 120 mm",
+          "measured": 0.118,
+          "deviation_pct": [
+            -1.67
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "drill base on the door (batch 08 drill)",
+          "ref_m": [
+            0.195,
+            0.07
+          ],
+          "source": "Art/Export/Batch08_ToolsGear/metrics.json: magnet base 195 x 70 mm, Mount_Point 137.5 mm below the bit",
+          "measured": [
+            0.195,
+            0.07
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "parts": [
+        {
+          "name": "Safe_Body",
+          "parent": "SM_Safe_A",
+          "role": "body: double-walled steel shell, front frame with the stepped door rebate, bolt keeps, light interior, three shelves on pegs, felt, two anchor bolts, recessed plinth",
+          "triangles": 1846,
+          "slots": [
+            "Paint_Safe_Worn",
+            "Paint_Safe_Interior",
+            "Plastic_Dark",
+            "Fabric_Felt",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 8,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Safe_Door",
+          "parent": "SM_Safe_A",
+          "role": "",
+          "triangles": 1794,
+          "slots": [
+            "Paint_Safe_Worn",
+            "Paint_Safe_Interior",
+            "Stainless_Brushed",
+            "Galvanised",
+            "Plastic_Dark",
+            "Plastic_White"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            -0.343,
+            0.0,
+            -0.338
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              0,
+              -180
+            ],
+            "note": "hinge axis vertical, 23 mm in front of the face at the north (left) edge; 0 shut, negative opens (clockwise seen from above); free in the room to about -110 where the door meets the north wall; the open state is shown at -105",
+            "axis_unity": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "pivot_unity": [
+              -0.343,
+              0.0,
+              -0.338
+            ]
+          }
+        },
+        {
+          "name": "Safe_Door_Face",
+          "parent": "Safe_Door",
+          "role": "door front plate as built (the intact state)",
+          "triangles": 160,
+          "slots": [
+            "Paint_Safe_Worn",
+            "Paint_Safe_Interior"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            -0.343,
+            0.0,
+            -0.338
+          ]
+        },
+        {
+          "name": "Safe_Door_Face_Drilled",
+          "parent": "Safe_Door",
+          "role": "drilled state: the same plate with the 8.5 mm hole through 6 mm plate, 28 mm armour fill and the 6 mm hardplate, the relocker glass at the bottom; shown in place of Door_Face once the drill has worked (ArtPass.DrillScars)",
+          "triangles": 436,
+          "slots": [
+            "Paint_Safe_Interior",
+            "Paint_Safe_Worn",
+            "Stainless_Brushed",
+            "Steel_Temper_Blue",
+            "Steel_Temper_Straw",
+            "Tool_Steel_Dark",
+            "Glass_Laminated"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": true,
+          "pivot_unity": [
+            -0.343,
+            0.0,
+            -0.338
+          ]
+        },
+        {
+          "name": "Safe_Drill_Damage",
+          "parent": "Safe_Door",
+          "role": "drilled state: swarf curls at the hole, chips held by the magnetised door (the bare ring, temper tint and magnet-base scuffs are faces of Door_Face_Drilled)",
+          "triangles": 324,
+          "slots": [
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": true,
+          "pivot_unity": [
+            -0.343,
+            0.0,
+            -0.338
+          ]
+        },
+        {
+          "name": "Safe_Drill_Chips_Floor",
+          "parent": "SM_Safe_A",
+          "role": "drilled state: chips on the floor below",
+          "triangles": 36,
+          "slots": [
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": true,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Safe_Dial",
+          "parent": "Safe_Door",
+          "role": "",
+          "triangles": 2176,
+          "slots": [
+            "Plastic_Dark",
+            "Plastic_White"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            1.2,
+            -0.315
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              -360,
+              360
+            ],
+            "note": "combination dial, free both ways; 100 graduations, 3.6 degrees each",
+            "axis_unity": [
+              0.0,
+              0.0,
+              -1.0
+            ],
+            "pivot_unity": [
+              0.0,
+              1.2,
+              -0.315
+            ]
+          }
+        },
+        {
+          "name": "Safe_Handle",
+          "parent": "Safe_Door",
+          "role": "",
+          "triangles": 620,
+          "slots": [
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.2,
+            1.0,
+            -0.315
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              0,
+              90
+            ],
+            "note": "0 locked (lever to the lock side), 90 unlocked (lever down; clockwise seen from the front); 90 degrees withdraw the bolts 30 mm",
+            "axis_unity": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "pivot_unity": [
+              0.2,
+              1.0,
+              -0.315
+            ]
+          }
+        },
+        {
+          "name": "Safe_Bolts_Side",
+          "parent": "Safe_Door",
+          "role": "",
+          "triangles": 368,
+          "slots": [
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.287,
+            0.0,
+            -0.226
+          ],
+          "motion": {
+            "kind": "slide",
+            "travel_m": [
+              -0.03,
+              0.0
+            ],
+            "note": "four 28 mm round bolts on the lock edge; 0 thrown (as exported, locked), -0.030 withdrawn by the handle",
+            "axis_unity": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "pivot_unity": [
+              0.287,
+              0.0,
+              -0.226
+            ]
+          }
+        },
+        {
+          "name": "Safe_Bolts_Top",
+          "parent": "Safe_Door",
+          "role": "",
+          "triangles": 184,
+          "slots": [
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            1.514,
+            -0.226
+          ],
+          "motion": {
+            "kind": "slide",
+            "travel_m": [
+              -0.03,
+              0.0
+            ],
+            "note": "two bolts up into the head; 0 thrown, -0.030 withdrawn",
+            "axis_unity": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "pivot_unity": [
+              0.0,
+              1.514,
+              -0.226
+            ]
+          }
+        },
+        {
+          "name": "Safe_Bolts_Bottom",
+          "parent": "Safe_Door",
+          "role": "",
+          "triangles": 184,
+          "slots": [
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.151,
+            -0.226
+          ],
+          "motion": {
+            "kind": "slide",
+            "travel_m": [
+              -0.03,
+              0.0
+            ],
+            "note": "two bolts down into the sill; 0 thrown, -0.030 withdrawn",
+            "axis_unity": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.151,
+              -0.226
+            ]
+          }
+        }
+      ],
+      "empties": [
+        {
+          "name": "Mount_Point",
+          "parent": "Safe_Door",
+          "unity_local": [
+            0.09,
+            1.0925,
+            -0.315
+          ],
+          "note": "magnetic drill base centre on the door face: align SM_Tool_Drill_Mag_A's Mount_Point to this empty (same rotation: drill +y up the door, drill +z out of the face); the bit axis then meets the door at Drill_Scar. 195 x 70 mm of flat plate below the drill point, clear of the dial ring and the handle",
+          "axes_unity": {
+            "x": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "y": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "z": [
+              0.0,
+              0.0,
+              -1.0
+            ]
+          }
+        },
+        {
+          "name": "Drill_Scar",
+          "parent": "Safe_Door",
+          "unity_local": [
+            0.09,
+            1.23,
+            -0.315
+          ],
+          "note": "drill point and scar decal anchor on the door face, its +z the face normal: lock side, 95 mm from the dial centre (90 mm towards the bolts, 30 mm up); replaces ArtPass.DrillScars' face-centre point",
+          "axes_unity": {
+            "x": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "y": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "z": [
+              0.0,
+              0.0,
+              -1.0
+            ]
+          }
+        },
+        {
+          "name": "Dial_Point",
+          "parent": "Safe_Door",
+          "unity_local": [
+            0.0,
+            1.2,
+            -0.349
+          ],
+          "note": "front of the dial knob (code prompt)",
+          "axes_unity": {
+            "x": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "y": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "z": [
+              0.0,
+              1.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "name": "Handle_Point",
+          "parent": "Safe_Handle",
+          "unity_local": [
+            0.285,
+            1.0,
+            -0.38
+          ],
+          "note": "lever grip",
+          "axes_unity": {
+            "x": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "y": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "z": [
+              0.0,
+              1.0,
+              0.0
+            ]
+          }
+        }
+      ],
+      "states": [
+        "closed",
+        "open",
+        "open_thrown",
+        "drilled",
+        "drilled_open"
+      ],
+      "rest_state": "closed",
+      "fbx": "Art/Export/Batch05_SafeLoot/SM_Safe_A.fbx",
+      "open_edges": 8,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "placements": [
+        {
+          "instance": "Safe",
+          "unity_position": [
+            9.315,
+            0.0,
+            13.175
+          ],
+          "unity_yaw": 90.0,
+          "builder": "Ground/Props/Safe"
+        }
+      ],
+      "footprint": {
+        "builder": "Ground/Props/Safe",
+        "builder_min": [
+          9.0,
+          0.0,
+          12.8
+        ],
+        "builder_max": [
+          9.8,
+          1.6,
+          13.8
+        ],
+        "model_min_unity": [
+          8.935,
+          0.0,
+          12.8
+        ],
+        "model_max_unity": [
+          9.63,
+          1.6,
+          13.55
+        ],
+        "deviation_min_mm": [
+          -65.0,
+          0.0,
+          0.0
+        ],
+        "deviation_max_mm": [
+          -170.0,
+          0.0,
+          -250.0
+        ],
+        "match_1_5mm": false,
+        "proposed_box": {
+          "min": [
+            9.0,
+            0.0,
+            12.8
+          ],
+          "max": [
+            9.63,
+            1.6,
+            13.55
+          ]
+        }
+      },
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch05_SafeLoot/SM_Safe_A_LOD1.fbx",
+          "triangles": 3666,
+          "ratio_of_lod0": 0.5
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch05_SafeLoot/SM_Safe_A_LOD2.fbx",
+          "triangles": 1832,
+          "ratio_of_lod0": 0.25
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 16,
+        "meshes": 11,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      },
+      "door_swing": {
+        "hinge_axis_unity": [
+          8.977,
+          0.0,
+          13.518
+        ],
+        "axis": "vertical",
+        "travel_deg": [
+          0,
+          180
+        ],
+        "first_contact_north_wall_deg": 122,
+        "open_leaf_bounds_unity_at_open_state": [
+          [
+            8.309,
+            0.122,
+            13.397
+          ],
+          [
+            8.996,
+            1.543,
+            13.73
+          ]
+        ],
+        "open_state_deg": 105.0,
+        "note": "sampled every degree on every third vertex of the door and its parts; the real door opens 180 degrees, the room stops it at the north wall"
+      },
+      "drill_fit": {
+        "drill_point_model": [
+          0.09,
+          -0.315,
+          1.23
+        ],
+        "dial_centre_model": [
+          0.0,
+          -0.315,
+          1.2
+        ],
+        "drill_point_from_dial_mm": 94.9,
+        "base_on_door_x_z_model": [
+          0.055,
+          0.125,
+          0.995,
+          1.19
+        ],
+        "clear_of_dial_ring_mm": 5.0,
+        "clear_of_handle_rose_mm": 40.0,
+        "door_plate_edges_model": [
+          -0.315,
+          0.315,
+          0.123,
+          1.542
+        ],
+        "fits": true
+      },
+      "empties_world_unity": {
+        "Mount_Point": [
+          9.0,
+          1.0925,
+          13.085
+        ],
+        "Drill_Scar": [
+          9.0,
+          1.23,
+          13.085
+        ],
+        "Dial_Point": [
+          8.966,
+          1.2,
+          13.175
+        ],
+        "Handle_Point": [
+          8.935,
+          1.0,
+          12.89
+        ]
+      },
+      "drill_scar_world_unity": [
+        9.0,
+        1.23,
+        13.085
+      ]
+    },
+    "SM_Loot_Tray_Rings_A": {
+      "role": "Jewellery display tray (rings): walnut-veneer shell 270 x 160 x 38 mm, velvet insert, the pieces modelled one by one; one of the three trays in the safe (12,000 each, an eighth of a bag)",
+      "kind": "hero",
+      "triangles": 7992,
+      "triangles_note": "all parts, hidden state parts included",
+      "triangles_visible_per_state": {
+        "rest": 7992
+      },
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.27,
+        0.0478,
+        0.16
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.135,
+          0.0,
+          -0.08
+        ],
+        "max": [
+          0.135,
+          0.0478,
+          0.08
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Wood_Veneer",
+        "Fabric_Velvet",
+        "Gold_Polished",
+        "Glass_Laminated",
+        "Stainless_Brushed"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "builder box (Unity x, y, z)",
+          "ref_m": [
+            0.27,
+            0.12,
+            0.16
+          ],
+          "source": "round 2 tray box in the safe (review ruling; JewellerBuilder to follow): Unity min (9.15, 0.843, 13.265), max (9.42, 0.963, 13.425); the tray takes its 270 x 160 mm plan; the 120 mm box height is a pick-up volume (a display tray is 30 to 50 mm deep): see integration",
+          "check": "max",
+          "measured": [
+            0.27,
+            0.0478,
+            0.16
+          ],
+          "deviation_pct": [
+            0.0,
+            -60.17,
+            0.0
+          ],
+          "requirement_met": true
+        },
+        {
+          "what": "tray plan 270 x 160 mm",
+          "ref_m": [
+            0.27,
+            0.16
+          ],
+          "source": "builder box plan; real display trays run 240 to 350 x 150 to 240 mm (estimate, no source fetched)",
+          "measured": [
+            0.27,
+            0.16
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "parts": [
+        {
+          "name": "TrayRings_Tray",
+          "parent": "SM_Loot_Tray_Rings_A",
+          "role": "shell, six velvet ring rolls, 30 rings seated in the five slits",
+          "triangles": 7992,
+          "slots": [
+            "Wood_Veneer",
+            "Fabric_Velvet",
+            "Gold_Polished",
+            "Glass_Laminated",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "empties": [],
+      "states": [
+        "rest"
+      ],
+      "rest_state": "rest",
+      "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_Tray_Rings_A.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [
+        "30 rings seated in the slits (band bottom 14.0 mm under the roll tops; the rolls close on the band 6 mm under their tops), bands 20 segments round with a flat 4-sided section: plain bands, solitaires on four claws, three-stone channel rings, signets; yellow gold and white gold (Stainless_Brushed stands for white gold and platinum)"
+      ],
+      "placements": [
+        {
+          "instance": "jewellery tray (rings)",
+          "unity_position": [
+            9.285,
+            0.843,
+            13.345
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Loot/jewellery tray"
+        }
+      ],
+      "footprint": {
+        "builder": "Loot/jewellery tray",
+        "builder_min": [
+          9.15,
+          0.843,
+          13.265
+        ],
+        "builder_max": [
+          9.42,
+          0.963,
+          13.425
+        ],
+        "model_min_unity": [
+          9.15,
+          0.843,
+          13.265
+        ],
+        "model_max_unity": [
+          9.42,
+          0.8908,
+          13.425
+        ],
+        "deviation_min_mm": [
+          -0.0,
+          -0.0,
+          0.0
+        ],
+        "deviation_max_mm": [
+          0.0,
+          -72.2,
+          0.0
+        ],
+        "match_1_5mm": false
+      },
+      "lods": "one LOD (under 0.3 m: ART_BIBLE 7, culled below 1 %)",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 2,
+        "meshes": 1,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Loot_Tray_Chains_A": {
+      "role": "Jewellery display tray (chains and pendants): walnut-veneer shell 270 x 160 x 38 mm, velvet insert, the pieces modelled one by one; one of the three trays in the safe (12,000 each, an eighth of a bag)",
+      "kind": "hero",
+      "triangles": 7660,
+      "triangles_note": "all parts, hidden state parts included",
+      "triangles_visible_per_state": {
+        "rest": 7660
+      },
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.27,
+        0.038,
+        0.16
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.135,
+          0.0,
+          -0.08
+        ],
+        "max": [
+          0.135,
+          0.038,
+          0.08
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Wood_Veneer",
+        "Fabric_Velvet",
+        "Gold_Polished",
+        "Glass_Laminated",
+        "Stainless_Brushed"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "builder box (Unity x, y, z)",
+          "ref_m": [
+            0.27,
+            0.12,
+            0.16
+          ],
+          "source": "round 2 tray box in the safe (review ruling; JewellerBuilder to follow): Unity min (9.15, 0.843, 13.095), max (9.42, 0.963, 13.255); the tray takes its 270 x 160 mm plan; the 120 mm box height is a pick-up volume (a display tray is 30 to 50 mm deep): see integration",
+          "check": "max",
+          "measured": [
+            0.27,
+            0.038,
+            0.16
+          ],
+          "deviation_pct": [
+            0.0,
+            -68.33,
+            0.0
+          ],
+          "requirement_met": true
+        },
+        {
+          "what": "tray plan 270 x 160 mm",
+          "ref_m": [
+            0.27,
+            0.16
+          ],
+          "source": "builder box plan; real display trays run 240 to 350 x 150 to 240 mm (estimate, no source fetched)",
+          "measured": [
+            0.27,
+            0.16
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "parts": [
+        {
+          "name": "TrayChains_Tray",
+          "parent": "SM_Loot_Tray_Chains_A",
+          "role": "shell, velvet pad in four channels, four chains laid in a soft U with pendants",
+          "triangles": 7660,
+          "slots": [
+            "Wood_Veneer",
+            "Fabric_Velvet",
+            "Gold_Polished",
+            "Glass_Laminated",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "empties": [],
+      "states": [
+        "rest"
+      ],
+      "rest_state": "rest",
+      "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_Tray_Chains_A.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [
+        "four chains, each in its own velvet channel, laid in a soft U with slack (laid lengths [261, 276, 261, 270] mm), a rope chain: hexagonal section turned 30 degrees every 2.2 mm (the strands twist and catch the light; no normal map in this pipeline), lobster clasp and jump ring at the ends; pendants on bails at the bottom of the U: two discs, a solitaire in a bezel, a bar"
+      ],
+      "placements": [
+        {
+          "instance": "jewellery tray (chains)",
+          "unity_position": [
+            9.285,
+            0.843,
+            13.175
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Loot/jewellery tray"
+        }
+      ],
+      "footprint": {
+        "builder": "Loot/jewellery tray",
+        "builder_min": [
+          9.15,
+          0.843,
+          13.095
+        ],
+        "builder_max": [
+          9.42,
+          0.963,
+          13.255
+        ],
+        "model_min_unity": [
+          9.15,
+          0.843,
+          13.095
+        ],
+        "model_max_unity": [
+          9.42,
+          0.881,
+          13.255
+        ],
+        "deviation_min_mm": [
+          -0.0,
+          -0.0,
+          0.0
+        ],
+        "deviation_max_mm": [
+          0.0,
+          -82.0,
+          0.0
+        ],
+        "match_1_5mm": false
+      },
+      "lods": "one LOD (under 0.3 m: ART_BIBLE 7, culled below 1 %)",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 2,
+        "meshes": 1,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Loot_Tray_Earrings_A": {
+      "role": "Jewellery display tray (earrings): walnut-veneer shell 270 x 160 x 38 mm, velvet insert, the pieces modelled one by one; one of the three trays in the safe (12,000 each, an eighth of a bag)",
+      "kind": "hero",
+      "triangles": 7288,
+      "triangles_note": "all parts, hidden state parts included",
+      "triangles_visible_per_state": {
+        "rest": 7288
+      },
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.27,
+        0.043,
+        0.16
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.135,
+          0.0,
+          -0.08
+        ],
+        "max": [
+          0.135,
+          0.043,
+          0.08
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Wood_Veneer",
+        "Fabric_Velvet",
+        "Stainless_Brushed",
+        "Glass_Laminated",
+        "Gold_Polished"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "builder box (Unity x, y, z)",
+          "ref_m": [
+            0.27,
+            0.12,
+            0.16
+          ],
+          "source": "round 2 tray box in the safe (review ruling; JewellerBuilder to follow): Unity min (9.15, 0.843, 12.925), max (9.42, 0.963, 13.085); the tray takes its 270 x 160 mm plan; the 120 mm box height is a pick-up volume (a display tray is 30 to 50 mm deep): see integration",
+          "check": "max",
+          "measured": [
+            0.27,
+            0.043,
+            0.16
+          ],
+          "deviation_pct": [
+            0.0,
+            -64.17,
+            0.0
+          ],
+          "requirement_met": true
+        },
+        {
+          "what": "tray plan 270 x 160 mm",
+          "ref_m": [
+            0.27,
+            0.16
+          ],
+          "source": "builder box plan; real display trays run 240 to 350 x 150 to 240 mm (estimate, no source fetched)",
+          "measured": [
+            0.27,
+            0.16
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "parts": [
+        {
+          "name": "TrayEarrings_Tray",
+          "parent": "SM_Loot_Tray_Earrings_A",
+          "role": "shell, four rows of slit cushions (pairs of velvet rolls), 5 x 4 cells, 20 pairs",
+          "triangles": 7288,
+          "slots": [
+            "Wood_Veneer",
+            "Fabric_Velvet",
+            "Stainless_Brushed",
+            "Glass_Laminated",
+            "Gold_Polished"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "empties": [],
+      "states": [
+        "rest"
+      ],
+      "rest_state": "rest",
+      "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_Tray_Earrings_A.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [
+        "20 pairs in a 5 x 4 grid of slit cushions, one pair per cell: studs (round brilliants, 12 facets and a table, on four claws), hoops standing in the slit side by side, 24 segments round, 2.0 mm clear between them, ball studs with a pear drop lying on the front roll"
+      ],
+      "placements": [
+        {
+          "instance": "jewellery tray (earrings)",
+          "unity_position": [
+            9.285,
+            0.843,
+            13.005
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Loot/jewellery tray"
+        }
+      ],
+      "footprint": {
+        "builder": "Loot/jewellery tray",
+        "builder_min": [
+          9.15,
+          0.843,
+          12.925
+        ],
+        "builder_max": [
+          9.42,
+          0.963,
+          13.085
+        ],
+        "model_min_unity": [
+          9.15,
+          0.843,
+          12.925
+        ],
+        "model_max_unity": [
+          9.42,
+          0.886,
+          13.085
+        ],
+        "deviation_min_mm": [
+          -0.0,
+          -0.0,
+          0.0
+        ],
+        "deviation_max_mm": [
+          0.0,
+          -77.0,
+          0.0
+        ],
+        "match_1_5mm": false
+      },
+      "lods": "one LOD (under 0.3 m: ART_BIBLE 7, culled below 1 %)",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 2,
+        "meshes": 1,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Loot_Watch_Display_A": {
+      "role": "Display watch, the hero piece of the east window: a 40 mm two-tone automatic, steel case and bracelet with a polished gold bezel and centre links, silver dial with applied gold batons, date at 3, sapphire crystal; worn on the window's velvet cuff (SM_Prop_WatchStand_A). Generic dial, no maker. 1,500, an eighth of a bag",
+      "kind": "hero",
+      "triangles": 6368,
+      "triangles_note": "all parts, hidden state parts included",
+      "triangles_visible_per_state": {
+        "rest": 6368
+      },
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.0421,
+        0.0655,
+        0.0838
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.0197,
+          0.0098,
+          -0.0493
+        ],
+        "max": [
+          0.0224,
+          0.0753,
+          0.0345
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Stainless_Brushed",
+        "Gold_Polished",
+        "Plastic_White",
+        "Plastic_Dark",
+        "Glass_Laminated"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "builder box (Unity x, y, z)",
+          "ref_m": [
+            0.3,
+            0.08,
+            0.2
+          ],
+          "source": "SecurityPass display watch: Unity (7.65, 0.9, 0.4) to (7.95, 0.98, 0.6), east window bed",
+          "check": "max",
+          "measured": [
+            0.0421,
+            0.0655,
+            0.0838
+          ],
+          "deviation_pct": [
+            -85.97,
+            -18.12,
+            -58.1
+          ],
+          "requirement_met": true
+        },
+        {
+          "what": "case diameter",
+          "ref_m": 0.04,
+          "source": "a classic 40 mm men's automatic (common size; estimate)",
+          "measured": 0.0394,
+          "deviation_pct": [
+            -1.5
+          ],
+          "within_3pct": true
+        }
+      ],
+      "parts": [
+        {
+          "name": "Watch_Watch",
+          "parent": "SM_Loot_Watch_Display_A",
+          "role": "head and bracelet as worn on the cuff",
+          "triangles": 6368,
+          "slots": [
+            "Stainless_Brushed",
+            "Gold_Polished",
+            "Plastic_White",
+            "Plastic_Dark",
+            "Glass_Laminated"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "empties": [
+        {
+          "name": "Grip_R",
+          "parent": "SM_Loot_Watch_Display_A",
+          "unity_local": [
+            0.0,
+            0.057,
+            -0.0352
+          ],
+          "note": "the watch head, where a hand takes it",
+          "axes_unity": {
+            "x": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "y": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "z": [
+              0.0,
+              1.0,
+              0.0
+            ]
+          }
+        }
+      ],
+      "states": [
+        "rest"
+      ],
+      "rest_state": "rest",
+      "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_Watch_Display_A.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "placements": [
+        {
+          "instance": "display watch",
+          "unity_position": [
+            7.800000000000001,
+            0.9,
+            0.5
+          ],
+          "unity_yaw": 0.0,
+          "builder": "Loot/display watch"
+        }
+      ],
+      "footprint": {
+        "builder": "Loot/display watch",
+        "builder_min": [
+          7.65,
+          0.9,
+          0.4
+        ],
+        "builder_max": [
+          7.95,
+          0.98,
+          0.6
+        ],
+        "model_min_unity": [
+          7.7803,
+          0.9098,
+          0.4507
+        ],
+        "model_max_unity": [
+          7.8224,
+          0.9753,
+          0.5345
+        ],
+        "deviation_min_mm": [
+          130.3,
+          9.8,
+          50.7
+        ],
+        "deviation_max_mm": [
+          -127.6,
+          -4.7,
+          -65.5
+        ],
+        "match_1_5mm": false
+      },
+      "lods": "one LOD (under 0.3 m: ART_BIBLE 7, culled below 1 %)",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 3,
+        "meshes": 1,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Prop_WatchStand_A": {
+      "role": "Window watch stand: a velvet-covered oval cuff on a clear acrylic block; render only, it stays in the window when the watch is taken (the display watch's taken state)",
+      "kind": "hero",
+      "triangles": 804,
+      "triangles_note": "all parts, hidden state parts included",
+      "triangles_visible_per_state": {
+        "rest": 804
+      },
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.1,
+        0.064,
+        0.062
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.05,
+          0.0,
+          -0.031
+        ],
+        "max": [
+          0.05,
+          0.064,
+          0.031
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Glass_Laminated",
+        "Fabric_Velvet"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "cuff oval and width",
+          "ref_m": [
+            0.062,
+            0.05,
+            0.06
+          ],
+          "source": "estimate: a C-cuff for a men's bracelet (inside circumference about 180 mm)",
+          "measured": [
+            0.062,
+            0.05,
+            0.06
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "parts": [
+        {
+          "name": "WatchStand_Stand",
+          "parent": "SM_Prop_WatchStand_A",
+          "role": "acrylic block 100 x 60 x 6 mm, stem, velvet oval cuff",
+          "triangles": 804,
+          "slots": [
+            "Glass_Laminated",
+            "Fabric_Velvet"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "empties": [],
+      "states": [
+        "rest"
+      ],
+      "rest_state": "rest",
+      "fbx": "Art/Export/Batch05_SafeLoot/SM_Prop_WatchStand_A.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "placements": [
+        {
+          "instance": "window watch stand",
+          "unity_position": [
+            7.800000000000001,
+            0.9,
+            0.5
+          ],
+          "unity_yaw": 0.0,
+          "builder": null
+        }
+      ],
+      "lods": "one LOD (under 0.3 m: ART_BIBLE 7, culled below 1 %)",
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 2,
+        "meshes": 1,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Loot_WatchBox_A": {
+      "role": "Watch box: a walnut-veneer collector's case for eight watches, glass lid on two hinges, lock escutcheon, velvet tray with eight pillows, each with a watch (steel, gold and two-tone, generic dials); 4,000, an eighth of a bag; two of them on the stockroom shelf",
+      "kind": "hero",
+      "triangles": 7168,
+      "triangles_note": "all parts, hidden state parts included",
+      "triangles_visible_per_state": {
+        "closed": 7168,
+        "open": 7168
+      },
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.4,
+        0.15,
+        0.3058
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.2,
+          0.0,
+          -0.1514
+        ],
+        "max": [
+          0.2,
+          0.15,
+          0.1544
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Wood_Veneer",
+        "Fabric_Velvet",
+        "Stainless_Brushed",
+        "Plastic_Dark",
+        "Plastic_White",
+        "Gold_Polished",
+        "Glass_Laminated"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "builder box (Unity x, y, z), core",
+          "ref_m": [
+            0.3,
+            0.15,
+            0.4
+          ],
+          "source": "JewellerBuilder.BuildHeist watch box: Unity 0.3 x 0.15 x 0.4 m (stockroom shelf); hinges and escutcheon stand off it (footprint)",
+          "measured": [
+            0.3,
+            0.15,
+            0.4
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "parts": [
+        {
+          "name": "WatchBox_Base",
+          "parent": "SM_Loot_WatchBox_A",
+          "role": "case, velvet tray, pillows and watches",
+          "triangles": 6720,
+          "slots": [
+            "Wood_Veneer",
+            "Fabric_Velvet",
+            "Stainless_Brushed",
+            "Plastic_Dark",
+            "Plastic_White",
+            "Gold_Polished"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "WatchBox_Lid",
+          "parent": "WatchBox_Base",
+          "role": "",
+          "triangles": 448,
+          "slots": [
+            "Wood_Veneer",
+            "Glass_Laminated",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.105,
+            0.15
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              0,
+              105
+            ],
+            "note": "0 shut, 105 open (hinged at the back)",
+            "axis_unity": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.105,
+              0.15
+            ]
+          }
+        }
+      ],
+      "empties": [],
+      "states": [
+        "closed",
+        "open"
+      ],
+      "rest_state": "closed",
+      "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_WatchBox_A.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [],
+      "placements": [
+        {
+          "instance": "watch box",
+          "unity_position": [
+            7.1,
+            0.9,
+            10.2
+          ],
+          "unity_yaw": 270.0,
+          "builder": "Loot/watch box"
+        },
+        {
+          "instance": "watch box #2",
+          "unity_position": [
+            7.1,
+            0.9,
+            10.8
+          ],
+          "unity_yaw": 270.0,
+          "builder": "Loot/watch box"
+        }
+      ],
+      "footprint": {
+        "builder": "Loot/watch box",
+        "builder_min": [
+          6.95,
+          0.9,
+          10.0
+        ],
+        "builder_max": [
+          7.25,
+          1.05,
+          10.4
+        ],
+        "model_min_unity": [
+          6.9456,
+          0.9,
+          10.0
+        ],
+        "model_max_unity": [
+          7.2514,
+          1.05,
+          10.4
+        ],
+        "deviation_min_mm": [
+          -4.4,
+          -0.0,
+          0.0
+        ],
+        "deviation_max_mm": [
+          1.4,
+          -0.0,
+          -0.0
+        ],
+        "match_1_5mm": false
+      },
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_WatchBox_A_LOD1.fbx",
+          "triangles": 3584,
+          "ratio_of_lod0": 0.5
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_WatchBox_A_LOD2.fbx",
+          "triangles": 1792,
+          "ratio_of_lod0": 0.25
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 3,
+        "meshes": 2,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Loot_GoldCase_A": {
+      "role": "Gold bar case: an aluminium sheet case with a black foam insert cut for 16 cast bars, of which 4 hold cast 999.9 bars (100 g: 1 x 50 g, 2 x 20 g, 1 x 10 g, the shop's working stock; round 2 value ruling) and twelve stand empty; weight and fineness stamped, no refiner mark; two latches, a carry handle; 8,000 in the game's money, an eighth of a bag",
+      "kind": "hero",
+      "triangles": 5843,
+      "triangles_note": "all parts, hidden state parts included",
+      "triangles_visible_per_state": {
+        "closed": 5843,
+        "open": 5843
+      },
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.452,
+        0.1,
+        0.331
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.226,
+          0.0,
+          -0.18
+        ],
+        "max": [
+          0.226,
+          0.1,
+          0.151
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Aluminium_Sheet",
+        "Plastic_Dark",
+        "Rubber_Grip",
+        "Gold_Cast",
+        "Stainless_Brushed"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "builder box (Unity x, y, z), core",
+          "ref_m": [
+            0.3,
+            0.1,
+            0.45
+          ],
+          "source": "JewellerBuilder.BuildHeist gold bar case: Unity 0.3 x 0.1 x 0.45 m (strong room shelf); latches and handle stand off it (footprint)",
+          "measured": [
+            0.3,
+            0.1,
+            0.45
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "500 g pocket length x width",
+          "ref_m": [
+            0.085,
+            0.04
+          ],
+          "source": "Valcambi cast bars: 500 g 40 x 85 mm",
+          "measured": [
+            0.085,
+            0.04
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "50 g bar length x width",
+          "ref_m": [
+            0.03,
+            0.02
+          ],
+          "source": "Valcambi cast bars: 50 g 20 x 30 mm",
+          "measured": [
+            0.03,
+            0.02
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "parts": [
+        {
+          "name": "GoldCase_Base",
+          "parent": "SM_Loot_GoldCase_A",
+          "role": "lower shell, frame and corners, latches, handle, foam insert, four bars",
+          "triangles": 5299,
+          "slots": [
+            "Aluminium_Sheet",
+            "Plastic_Dark",
+            "Rubber_Grip",
+            "Gold_Cast",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 6,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "GoldCase_Lid",
+          "parent": "GoldCase_Base",
+          "role": "",
+          "triangles": 544,
+          "slots": [
+            "Aluminium_Sheet",
+            "Rubber_Grip",
+            "Plastic_Dark",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.07,
+            0.15
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              0,
+              100
+            ],
+            "note": "0 shut, 100 open",
+            "axis_unity": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.07,
+              0.15
+            ]
+          }
+        }
+      ],
+      "empties": [],
+      "states": [
+        "closed",
+        "open"
+      ],
+      "rest_state": "closed",
+      "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_GoldCase_A.fbx",
+      "open_edges": 6,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [
+        "bar thicknesses from the mass at 19.32 g/cm3 with a 4 degree draft: 50 g 4.43 mm, 20 g 3.3 mm, 20 g 3.3 mm, 10 g 2.54 mm; 20 g and 10 g bar plans (23 x 14, 19 x 11 mm) are estimates, no source fetched; figures stamped 0.3 mm deep by boolean, in Gold_Cast"
+      ],
+      "placements": [
+        {
+          "instance": "gold bar case",
+          "unity_position": [
+            7.1,
+            0.9,
+            12.525
+          ],
+          "unity_yaw": 270.0,
+          "builder": "Loot/gold bar case"
+        }
+      ],
+      "footprint": {
+        "builder": "Loot/gold bar case",
+        "builder_min": [
+          6.95,
+          0.9,
+          12.3
+        ],
+        "builder_max": [
+          7.25,
+          1.0,
+          12.75
+        ],
+        "model_min_unity": [
+          6.949,
+          0.9,
+          12.299
+        ],
+        "model_max_unity": [
+          7.28,
+          1.0,
+          12.751
+        ],
+        "deviation_min_mm": [
+          -1.0,
+          -0.0,
+          -1.0
+        ],
+        "deviation_max_mm": [
+          30.0,
+          0.0,
+          1.0
+        ],
+        "match_1_5mm": false
+      },
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_GoldCase_A_LOD1.fbx",
+          "triangles": 2921,
+          "ratio_of_lod0": 0.5
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_GoldCase_A_LOD2.fbx",
+          "triangles": 1459,
+          "ratio_of_lod0": 0.25
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 3,
+        "meshes": 2,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    },
+    "SM_Loot_CashBox_A": {
+      "role": "Cash box: the office's painted steel cash box, its handle folded flat into a recess in the lid, a piano hinge at the back and a cylinder lock; a lift-out coin tray and under it the float in one pile under a rubber band (20 x 50, 20 x 20, 10 x 10 = 1,500 in generic notes, no bank straps); 1,500 in the game's money, an eighth of a bag",
+      "kind": "hero",
+      "triangles": 7354,
+      "triangles_note": "all parts, hidden state parts included",
+      "triangles_visible_per_state": {
+        "closed": 7354,
+        "open": 7354,
+        "open_tray_out": 7354
+      },
+      "budget": 8000,
+      "within_budget": true,
+      "size_unity": [
+        0.3,
+        0.15,
+        0.3095
+      ],
+      "bounds_unity": {
+        "min": [
+          -0.15,
+          0.0,
+          -0.1545
+        ],
+        "max": [
+          0.15,
+          0.15,
+          0.155
+        ]
+      },
+      "texel_density_px_per_m": 1024,
+      "material_slots": [
+        "Paint_Safe_Worn",
+        "Stainless_Brushed",
+        "Plastic_Dark",
+        "Paper_Banknote",
+        "Paper_Band",
+        "Paint_Safe_Interior",
+        "Rubber_Grip",
+        "Gold_Polished"
+      ],
+      "unknown_slots": [],
+      "reference": [
+        {
+          "what": "builder box (Unity x, y, z), core",
+          "ref_m": [
+            0.3,
+            0.15,
+            0.3
+          ],
+          "source": "JewellerBuilder.BuildHeist cash box: Unity 0.3 x 0.15 x 0.3 m (office desk); lock, feet and the piano hinge stand off it (footprint)",
+          "measured": [
+            0.3,
+            0.15,
+            0.3
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        },
+        {
+          "what": "banknote 140 x 77 mm",
+          "ref_m": [
+            0.14,
+            0.077
+          ],
+          "source": "euro 50 size (the game's euro implies it; review round 1): a generic note, no real design",
+          "measured": [
+            0.14,
+            0.077
+          ],
+          "deviation_pct": [
+            0.0,
+            0.0
+          ],
+          "within_3pct": true
+        }
+      ],
+      "parts": [
+        {
+          "name": "CashBox_Base",
+          "parent": "SM_Loot_CashBox_A",
+          "role": "steel body, lock, the lower half of the piano hinge, the pile of notes",
+          "triangles": 4534,
+          "slots": [
+            "Paint_Safe_Worn",
+            "Stainless_Brushed",
+            "Plastic_Dark",
+            "Paper_Banknote",
+            "Paper_Band",
+            "Paint_Safe_Interior",
+            "Rubber_Grip"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "CashBox_Coin_Tray",
+          "parent": "CashBox_Base",
+          "role": "",
+          "triangles": 1976,
+          "slots": [
+            "Plastic_Dark",
+            "Gold_Polished",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.065,
+            0.0
+          ],
+          "motion": {
+            "kind": "slide",
+            "travel_m": [
+              0.0,
+              0.08
+            ],
+            "note": "lifts out: 0 seated, up 80 mm",
+            "axis_unity": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.065,
+              0.0
+            ]
+          }
+        },
+        {
+          "name": "CashBox_Lid",
+          "parent": "CashBox_Base",
+          "role": "",
+          "triangles": 844,
+          "slots": [
+            "Paint_Safe_Worn",
+            "Stainless_Brushed"
+          ],
+          "open_edges": 0,
+          "faces_under_0_01_mm2": 0,
+          "zero_area_faces": 0,
+          "hidden_at_rest": false,
+          "pivot_unity": [
+            0.0,
+            0.11,
+            0.1525
+          ],
+          "motion": {
+            "kind": "rotate",
+            "travel_deg": [
+              0,
+              100
+            ],
+            "note": "0 shut, 100 open (piano hinge)",
+            "axis_unity": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "pivot_unity": [
+              0.0,
+              0.11,
+              0.1525
+            ]
+          }
+        }
+      ],
+      "empties": [],
+      "states": [
+        "closed",
+        "open",
+        "open_tray_out"
+      ],
+      "rest_state": "closed",
+      "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_CashBox_A.fbx",
+      "open_edges": 0,
+      "faces_under_0_01_mm2": 0,
+      "zero_area_faces": 0,
+      "notes": [
+        "notes 140 x 77 mm, 50 sheets in one pile 5.6 mm high: 20 x 50, 20 x 20, 10 x 10 = 1,500; one rubber band, no bank straps; print generic (border, oval panel, waves, value panel) in Paper_Band and Paint_Safe_Interior on Paper_Banknote, figures raised 0.1 mm in Paint_Safe_Worn at 16 segments a curve"
+      ],
+      "placements": [
+        {
+          "instance": "cash box",
+          "unity_position": [
+            0.8,
+            0.75,
+            10.8
+          ],
+          "unity_yaw": 270.0,
+          "builder": "Loot/cash box"
+        }
+      ],
+      "footprint": {
+        "builder": "Loot/cash box",
+        "builder_min": [
+          0.65,
+          0.75,
+          10.65
+        ],
+        "builder_max": [
+          0.95,
+          0.9,
+          10.95
+        ],
+        "model_min_unity": [
+          0.645,
+          0.75,
+          10.65
+        ],
+        "model_max_unity": [
+          0.9545,
+          0.9,
+          10.95
+        ],
+        "deviation_min_mm": [
+          -5.0,
+          0.0,
+          0.0
+        ],
+        "deviation_max_mm": [
+          4.5,
+          0.0,
+          -0.0
+        ],
+        "match_1_5mm": false
+      },
+      "lods": [
+        {
+          "lod": 1,
+          "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_CashBox_A_LOD1.fbx",
+          "triangles": 3676,
+          "ratio_of_lod0": 0.5
+        },
+        {
+          "lod": 2,
+          "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_CashBox_A_LOD2.fbx",
+          "triangles": 1838,
+          "ratio_of_lod0": 0.25
+        }
+      ],
+      "fbx_round_trip": {
+        "mode": "nested",
+        "objects": 4,
+        "meshes": 3,
+        "mesh_bounds_max_dev_mm": 0.0,
+        "empties_max_dev_mm": 0.0,
+        "part_pivots_max_dev_mm": 0.0,
+        "part_rotation_max_dev_deg": 0.0,
+        "hierarchy_kept": true,
+        "wear_vertex_colours": true,
+        "missing": [],
+        "ok": true
+      }
+    }
+  },
+  "views": {
+    "SM_Loot_Tray_Rings_A": {
+      "elevation": {
+        "file": "SM_Loot_Tray_Rings_A_elev.png",
+        "scale_bar": "100 mm (10 mm steps)",
+        "ortho_scale_m": 0.254,
+        "stats": {
+          "mean_log_luminance": 0.1758,
+          "mean_luminance": 0.3238,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.2
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Loot_Tray_Rings_A_34.png",
+        "framing": {
+          "x": [
+            0.22,
+            0.79
+          ],
+          "y": [
+            0.199,
+            0.702
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3726,
+          "mean_luminance": 0.4516,
+          "clipped": 0.0006,
+          "crushed": 0.0,
+          "seconds": 3.2
+        }
+      },
+      "clay": {
+        "file": "SM_Loot_Tray_Rings_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.22,
+            0.79
+          ],
+          "y": [
+            0.199,
+            0.702
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.649,
+          "mean_luminance": 0.6641,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.4
+        }
+      },
+      "wire": {
+        "file": "SM_Loot_Tray_Rings_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.22,
+            0.79
+          ],
+          "y": [
+            0.199,
+            0.702
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6926,
+          "mean_luminance": 0.7105,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.0
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Loot_Tray_Rings_A_close.png",
+        "framing": {
+          "x": [
+            0.483,
+            0.517
+          ],
+          "y": [
+            0.4,
+            0.427
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.1264,
+          "mean_luminance": 0.2529,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.7
+        }
+      },
+      "detail_tray": {
+        "file": "SM_Loot_Tray_Rings_A_detail_tray.png",
+        "state": "rest",
+        "point": [
+          0.0,
+          0.0,
+          0.03
+        ],
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.1154,
+          "mean_luminance": 0.1921,
+          "clipped": 0.0072,
+          "crushed": 0.0042,
+          "seconds": 3.1
+        }
+      }
+    },
+    "SM_Loot_Tray_Chains_A": {
+      "elevation": {
+        "file": "SM_Loot_Tray_Chains_A_elev.png",
+        "scale_bar": "100 mm (10 mm steps)",
+        "ortho_scale_m": 0.254,
+        "stats": {
+          "mean_log_luminance": 0.169,
+          "mean_luminance": 0.3154,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.5
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Loot_Tray_Chains_A_34.png",
+        "framing": {
+          "x": [
+            0.219,
+            0.791
+          ],
+          "y": [
+            0.214,
+            0.69
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3724,
+          "mean_luminance": 0.452,
+          "clipped": 0.0005,
+          "crushed": 0.0,
+          "seconds": 3.1
+        }
+      },
+      "clay": {
+        "file": "SM_Loot_Tray_Chains_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.219,
+            0.791
+          ],
+          "y": [
+            0.214,
+            0.69
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6489,
+          "mean_luminance": 0.6652,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.0
+        }
+      },
+      "wire": {
+        "file": "SM_Loot_Tray_Chains_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.219,
+            0.791
+          ],
+          "y": [
+            0.214,
+            0.69
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6988,
+          "mean_luminance": 0.7139,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.4
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Loot_Tray_Chains_A_close.png",
+        "framing": {
+          "x": [
+            0.483,
+            0.517
+          ],
+          "y": [
+            0.4,
+            0.426
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.1263,
+          "mean_luminance": 0.253,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.0
+        }
+      },
+      "detail_tray": {
+        "file": "SM_Loot_Tray_Chains_A_detail_tray.png",
+        "state": "rest",
+        "point": [
+          0.0,
+          0.0,
+          0.03
+        ],
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.1375,
+          "mean_luminance": 0.2031,
+          "clipped": 0.0073,
+          "crushed": 0.0008,
+          "seconds": 2.9
+        }
+      }
+    },
+    "SM_Loot_Tray_Earrings_A": {
+      "elevation": {
+        "file": "SM_Loot_Tray_Earrings_A_elev.png",
+        "scale_bar": "100 mm (10 mm steps)",
+        "ortho_scale_m": 0.254,
+        "stats": {
+          "mean_log_luminance": 0.1725,
+          "mean_luminance": 0.3195,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 1.4
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Loot_Tray_Earrings_A_34.png",
+        "framing": {
+          "x": [
+            0.22,
+            0.791
+          ],
+          "y": [
+            0.206,
+            0.696
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3733,
+          "mean_luminance": 0.4508,
+          "clipped": 0.0003,
+          "crushed": 0.0,
+          "seconds": 2.8
+        }
+      },
+      "clay": {
+        "file": "SM_Loot_Tray_Earrings_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.22,
+            0.791
+          ],
+          "y": [
+            0.206,
+            0.696
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6507,
+          "mean_luminance": 0.6653,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.6
+        }
+      },
+      "wire": {
+        "file": "SM_Loot_Tray_Earrings_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.22,
+            0.791
+          ],
+          "y": [
+            0.206,
+            0.696
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6943,
+          "mean_luminance": 0.7108,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.0
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Loot_Tray_Earrings_A_close.png",
+        "framing": {
+          "x": [
+            0.483,
+            0.517
+          ],
+          "y": [
+            0.4,
+            0.427
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.1264,
+          "mean_luminance": 0.2529,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.9
+        }
+      },
+      "detail_tray": {
+        "file": "SM_Loot_Tray_Earrings_A_detail_tray.png",
+        "state": "rest",
+        "point": [
+          0.0,
+          0.0,
+          0.03
+        ],
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.1198,
+          "mean_luminance": 0.1871,
+          "clipped": 0.0016,
+          "crushed": 0.0023,
+          "seconds": 4.8
+        }
+      }
+    },
+    "SM_Loot_Watch_Display_A": {
+      "elevation": {
+        "file": "SM_Loot_Watch_Display_A_elev.png",
+        "scale_bar": "50 mm (5 mm steps)",
+        "ortho_scale_m": 0.077,
+        "stats": {
+          "mean_log_luminance": 0.3882,
+          "mean_luminance": 0.4995,
+          "clipped": 0.0001,
+          "crushed": 0.003,
+          "seconds": 5.0
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Loot_Watch_Display_A_34.png",
+        "framing": {
+          "x": [
+            0.259,
+            0.699
+          ],
+          "y": [
+            0.01,
+            0.873
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4785,
+          "mean_luminance": 0.5,
+          "clipped": 0.0009,
+          "crushed": 0.0,
+          "seconds": 5.2
+        }
+      },
+      "clay": {
+        "file": "SM_Loot_Watch_Display_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.259,
+            0.699
+          ],
+          "y": [
+            0.01,
+            0.873
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6512,
+          "mean_luminance": 0.6659,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.5
+        }
+      },
+      "wire": {
+        "file": "SM_Loot_Watch_Display_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.259,
+            0.699
+          ],
+          "y": [
+            0.01,
+            0.873
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6908,
+          "mean_luminance": 0.71,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.9
+        }
+      },
+      "detail_face": {
+        "file": "SM_Loot_Watch_Display_A_detail_face.png",
+        "state": "rest",
+        "point": "Grip_R",
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.486,
+          "mean_luminance": 0.4986,
+          "clipped": 0.0004,
+          "crushed": 0.0,
+          "seconds": 5.4
+        }
+      },
+      "detail_face_close": {
+        "file": "SM_Loot_Watch_Display_A_detail_face_close.png",
+        "state": "rest",
+        "point": "Grip_R",
+        "distance_m": 0.13,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4055,
+          "mean_luminance": 0.4612,
+          "clipped": 0.0018,
+          "crushed": 0.0002,
+          "seconds": 4.8
+        }
+      }
+    },
+    "SM_Prop_WatchStand_A": {
+      "elevation": {
+        "file": "SM_Prop_WatchStand_A_elev.png",
+        "scale_bar": "50 mm (5 mm steps)",
+        "ortho_scale_m": 0.102,
+        "stats": {
+          "mean_log_luminance": 0.2392,
+          "mean_luminance": 0.4025,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 4.2
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Prop_WatchStand_A_34.png",
+        "framing": {
+          "x": [
+            0.241,
+            0.765
+          ],
+          "y": [
+            0.058,
+            0.83
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3406,
+          "mean_luminance": 0.4329,
+          "clipped": 0.0,
+          "crushed": 0.0032,
+          "seconds": 5.3
+        }
+      },
+      "clay": {
+        "file": "SM_Prop_WatchStand_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.241,
+            0.765
+          ],
+          "y": [
+            0.058,
+            0.83
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6,
+          "mean_luminance": 0.6391,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.3
+        }
+      },
+      "wire": {
+        "file": "SM_Prop_WatchStand_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.241,
+            0.765
+          ],
+          "y": [
+            0.058,
+            0.83
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.643,
+          "mean_luminance": 0.688,
+          "clipped": 0.0,
+          "crushed": 0.0004,
+          "seconds": 3.1
+        }
+      }
+    },
+    "SM_Loot_WatchBox_A": {
+      "elevation": {
+        "file": "SM_Loot_WatchBox_A_elev.png",
+        "scale_bar": "100 mm (10 mm steps)",
+        "ortho_scale_m": 0.345,
+        "stats": {
+          "mean_log_luminance": 0.151,
+          "mean_luminance": 0.2847,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.8
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Loot_WatchBox_A_34.png",
+        "framing": {
+          "x": [
+            0.217,
+            0.778
+          ],
+          "y": [
+            0.121,
+            0.759
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.2799,
+          "mean_luminance": 0.3855,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 5.1
+        }
+      },
+      "three_quarter_open": {
+        "file": "SM_Loot_WatchBox_A_open_34.png",
+        "framing": {
+          "x": [
+            0.266,
+            0.734
+          ],
+          "y": [
+            0.013,
+            0.862
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3408,
+          "mean_luminance": 0.4293,
+          "clipped": 0.0,
+          "crushed": 0.0012,
+          "seconds": 4.4
+        }
+      },
+      "clay": {
+        "file": "SM_Loot_WatchBox_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.217,
+            0.778
+          ],
+          "y": [
+            0.121,
+            0.759
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6024,
+          "mean_luminance": 0.6253,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.3
+        }
+      },
+      "wire": {
+        "file": "SM_Loot_WatchBox_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.217,
+            0.778
+          ],
+          "y": [
+            0.121,
+            0.759
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6696,
+          "mean_luminance": 0.6859,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.7
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Loot_WatchBox_A_close.png",
+        "framing": {
+          "x": [
+            0.475,
+            0.525
+          ],
+          "y": [
+            0.4,
+            0.461
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.1222,
+          "mean_luminance": 0.247,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.4
+        }
+      },
+      "detail_open": {
+        "file": "SM_Loot_WatchBox_A_detail_open.png",
+        "state": "open",
+        "point": [
+          0.05,
+          0.0,
+          0.07
+        ],
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.047,
+          "mean_luminance": 0.1051,
+          "clipped": 0.0027,
+          "crushed": 0.0283,
+          "seconds": 5.0
+        }
+      }
+    },
+    "SM_Loot_GoldCase_A": {
+      "elevation": {
+        "file": "SM_Loot_GoldCase_A_elev.png",
+        "scale_bar": "100 mm (10 mm steps)",
+        "ortho_scale_m": 0.382,
+        "stats": {
+          "mean_log_luminance": 0.2036,
+          "mean_luminance": 0.3366,
+          "clipped": 0.0,
+          "crushed": 0.0001,
+          "seconds": 1.6
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Loot_GoldCase_A_34.png",
+        "framing": {
+          "x": [
+            0.216,
+            0.784
+          ],
+          "y": [
+            0.175,
+            0.716
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.4638,
+          "mean_luminance": 0.4993,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.6
+        }
+      },
+      "three_quarter_open": {
+        "file": "SM_Loot_GoldCase_A_open_34.png",
+        "framing": {
+          "x": [
+            0.259,
+            0.748
+          ],
+          "y": [
+            0.029,
+            0.845
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.2699,
+          "mean_luminance": 0.3929,
+          "clipped": 0.0,
+          "crushed": 0.0005,
+          "seconds": 2.5
+        }
+      },
+      "clay": {
+        "file": "SM_Loot_GoldCase_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.216,
+            0.784
+          ],
+          "y": [
+            0.175,
+            0.716
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.635,
+          "mean_luminance": 0.6544,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.3
+        }
+      },
+      "wire": {
+        "file": "SM_Loot_GoldCase_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.216,
+            0.784
+          ],
+          "y": [
+            0.175,
+            0.716
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6899,
+          "mean_luminance": 0.708,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.6
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Loot_GoldCase_A_close.png",
+        "framing": {
+          "x": [
+            0.472,
+            0.528
+          ],
+          "y": [
+            0.4,
+            0.454
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.1217,
+          "mean_luminance": 0.2484,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.2
+        }
+      },
+      "detail_open": {
+        "file": "SM_Loot_GoldCase_A_detail_open.png",
+        "state": "open",
+        "point": [
+          0.0,
+          0.0,
+          0.065
+        ],
+        "distance_m": 0.32,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.0393,
+          "mean_luminance": 0.0456,
+          "clipped": 0.0,
+          "crushed": 0.0054,
+          "seconds": 3.1
+        }
+      },
+      "detail_bars": {
+        "file": "SM_Loot_GoldCase_A_detail_bars.png",
+        "state": "open",
+        "point": [
+          0.105,
+          0.079,
+          0.06
+        ],
+        "distance_m": 0.2,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.0355,
+          "mean_luminance": 0.0489,
+          "clipped": 0.0,
+          "crushed": 0.0059,
+          "seconds": 3.2
+        }
+      }
+    },
+    "SM_Loot_CashBox_A": {
+      "elevation": {
+        "file": "SM_Loot_CashBox_A_elev.png",
+        "scale_bar": "100 mm (10 mm steps)",
+        "ortho_scale_m": 0.275,
+        "stats": {
+          "mean_log_luminance": 0.1921,
+          "mean_luminance": 0.3075,
+          "clipped": 0.0,
+          "crushed": 0.0006,
+          "seconds": 2.2
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Loot_CashBox_A_34.png",
+        "framing": {
+          "x": [
+            0.219,
+            0.762
+          ],
+          "y": [
+            0.092,
+            0.779
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.35,
+          "mean_luminance": 0.4177,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.5
+        }
+      },
+      "three_quarter_open": {
+        "file": "SM_Loot_CashBox_A_open_34.png",
+        "framing": {
+          "x": [
+            0.284,
+            0.71
+          ],
+          "y": [
+            -0.006,
+            0.888
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.2924,
+          "mean_luminance": 0.3955,
+          "clipped": 0.0,
+          "crushed": 0.0013,
+          "seconds": 2.4
+        }
+      },
+      "three_quarter_open_tray_out": {
+        "file": "SM_Loot_CashBox_A_open_tray_out_34.png",
+        "framing": {
+          "x": [
+            0.261,
+            0.709
+          ],
+          "y": [
+            0.055,
+            0.825
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.3377,
+          "mean_luminance": 0.42,
+          "clipped": 0.0,
+          "crushed": 0.0007,
+          "seconds": 2.2
+        }
+      },
+      "clay": {
+        "file": "SM_Loot_CashBox_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.219,
+            0.762
+          ],
+          "y": [
+            0.092,
+            0.779
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.6009,
+          "mean_luminance": 0.6241,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.0
+        }
+      },
+      "wire": {
+        "file": "SM_Loot_CashBox_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.219,
+            0.762
+          ],
+          "y": [
+            0.092,
+            0.779
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.669,
+          "mean_luminance": 0.685,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.5
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Loot_CashBox_A_close.png",
+        "framing": {
+          "x": [
+            0.481,
+            0.519
+          ],
+          "y": [
+            0.4,
+            0.461
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.1237,
+          "mean_luminance": 0.2485,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.3
+        }
+      },
+      "detail_open": {
+        "file": "SM_Loot_CashBox_A_detail_open.png",
+        "state": "open_tray_out",
+        "point": [
+          0.0,
+          -0.01,
+          0.03
+        ],
+        "distance_m": 0.34,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.0925,
+          "mean_luminance": 0.1537,
+          "clipped": 0.0,
+          "crushed": 0.0051,
+          "seconds": 3.5
+        }
+      },
+      "detail_notes": {
+        "file": "SM_Loot_CashBox_A_detail_notes.png",
+        "state": "open_tray_out",
+        "point": [
+          -0.045,
+          0.02,
+          0.008
+        ],
+        "distance_m": 0.22,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.2015,
+          "mean_luminance": 0.2819,
+          "clipped": 0.0,
+          "crushed": 0.0003,
+          "seconds": 3.4
+        }
+      },
+      "detail_lid": {
+        "file": "SM_Loot_CashBox_A_detail_lid.png",
+        "state": "closed",
+        "point": [
+          0.0,
+          -0.03,
+          0.15
+        ],
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4146,
+          "mean_luminance": 0.4297,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.0
+        }
+      }
+    },
+    "SM_Safe_A": {
+      "elevation": {
+        "file": "SM_Safe_A_elev.png",
+        "scale_bar": "1 m (0.1 m steps)",
+        "ortho_scale_m": 1.888,
+        "stats": {
+          "mean_log_luminance": 0.1243,
+          "mean_luminance": 0.1537,
+          "clipped": 0.0,
+          "crushed": 0.0008,
+          "seconds": 2.4
+        }
+      },
+      "three_quarter": {
+        "file": "SM_Safe_A_34.png",
+        "framing": {
+          "x": [
+            0.337,
+            0.662
+          ],
+          "y": [
+            -0.012,
+            0.975
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.1792,
+          "mean_luminance": 0.2262,
+          "clipped": 0.0,
+          "crushed": 0.0003,
+          "seconds": 2.2
+        }
+      },
+      "three_quarter_open": {
+        "file": "SM_Safe_A_open_34.png",
+        "framing": {
+          "x": [
+            0.296,
+            0.69
+          ],
+          "y": [
+            0.125,
+            0.919
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.1558,
+          "mean_luminance": 0.2265,
+          "clipped": 0.0,
+          "crushed": 0.0149,
+          "seconds": 2.6
+        }
+      },
+      "three_quarter_open_thrown": {
+        "file": "SM_Safe_A_open_thrown_34.png",
+        "framing": {
+          "x": [
+            0.299,
+            0.693
+          ],
+          "y": [
+            0.127,
+            0.916
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.1554,
+          "mean_luminance": 0.2258,
+          "clipped": 0.0,
+          "crushed": 0.0145,
+          "seconds": 2.7
+        }
+      },
+      "three_quarter_drilled": {
+        "file": "SM_Safe_A_drilled_34.png",
+        "framing": {
+          "x": [
+            0.337,
+            0.662
+          ],
+          "y": [
+            -0.012,
+            0.975
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.1793,
+          "mean_luminance": 0.2263,
+          "clipped": 0.0,
+          "crushed": 0.0003,
+          "seconds": 3.2
+        }
+      },
+      "three_quarter_drilled_open": {
+        "file": "SM_Safe_A_drilled_open_34.png",
+        "framing": {
+          "x": [
+            0.296,
+            0.69
+          ],
+          "y": [
+            0.125,
+            0.919
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.1558,
+          "mean_luminance": 0.2265,
+          "clipped": 0.0,
+          "crushed": 0.0149,
+          "seconds": 3.3
+        }
+      },
+      "clay": {
+        "file": "SM_Safe_A_clay_34.png",
+        "framing": {
+          "x": [
+            0.337,
+            0.662
+          ],
+          "y": [
+            -0.012,
+            0.975
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.3956,
+          "mean_luminance": 0.4267,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.0
+        }
+      },
+      "wire": {
+        "file": "SM_Safe_A_wire_34.png",
+        "framing": {
+          "x": [
+            0.337,
+            0.662
+          ],
+          "y": [
+            -0.012,
+            0.975
+          ],
+          "inside": false
+        },
+        "stats": {
+          "mean_log_luminance": 0.4725,
+          "mean_luminance": 0.5033,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.0
+        }
+      },
+      "player_2_5m": {
+        "file": "SM_Safe_A_close.png",
+        "framing": {
+          "x": [
+            0.443,
+            0.557
+          ],
+          "y": [
+            0.333,
+            0.71
+          ],
+          "inside": true
+        },
+        "stats": {
+          "mean_log_luminance": 0.0768,
+          "mean_luminance": 0.1628,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 2.0
+        }
+      },
+      "detail_dial": {
+        "file": "SM_Safe_A_detail_dial.png",
+        "state": "closed",
+        "point": "Dial_Point",
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.0957,
+          "mean_luminance": 0.1175,
+          "clipped": 0.0,
+          "crushed": 0.0107,
+          "seconds": 3.5
+        }
+      },
+      "detail_handle": {
+        "file": "SM_Safe_A_detail_handle.png",
+        "state": "closed",
+        "point": "Handle_Point",
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.089,
+          "mean_luminance": 0.1261,
+          "clipped": 0.0,
+          "crushed": 0.0064,
+          "seconds": 2.4
+        }
+      },
+      "detail_bolts": {
+        "file": "SM_Safe_A_detail_bolts.png",
+        "state": "open_thrown",
+        "point": [
+          0.302,
+          -0.226,
+          1.32
+        ],
+        "distance_m": 0.36,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.1061,
+          "mean_luminance": 0.1805,
+          "clipped": 0.0,
+          "crushed": 0.0018,
+          "seconds": 3.0
+        }
+      },
+      "detail_bolt_edge": {
+        "file": "SM_Safe_A_detail_bolt_edge.png",
+        "state": "open_thrown",
+        "point": [
+          0.287,
+          -0.226,
+          0.83
+        ],
+        "distance_m": 1.75,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.1069,
+          "mean_luminance": 0.1738,
+          "clipped": 0.0,
+          "crushed": 0.0036,
+          "seconds": 3.9
+        }
+      },
+      "detail_drilled": {
+        "file": "SM_Safe_A_detail_drilled.png",
+        "state": "drilled",
+        "point": [
+          0.09,
+          -0.315,
+          1.23
+        ],
+        "distance_m": 0.3,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.0675,
+          "mean_luminance": 0.0791,
+          "clipped": 0.0,
+          "crushed": 0.0061,
+          "seconds": 2.9
+        }
+      },
+      "detail_interior": {
+        "file": "SM_Safe_A_detail_interior.png",
+        "state": "open",
+        "point": [
+          0.0,
+          0.0,
+          0.85
+        ],
+        "distance_m": 1.35,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.0433,
+          "mean_luminance": 0.1529,
+          "clipped": 0.0,
+          "crushed": 0.0354,
+          "seconds": 3.3
+        }
+      },
+      "detail_dust": {
+        "file": "SM_Safe_A_detail_dust.png",
+        "state": "closed",
+        "point": [
+          0.1,
+          0.12,
+          1.6
+        ],
+        "distance_m": 0.55,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.4107,
+          "mean_luminance": 0.4153,
+          "clipped": 0.0,
+          "crushed": 0.0,
+          "seconds": 3.5
+        }
+      },
+      "detail_base": {
+        "file": "SM_Safe_A_detail_base.png",
+        "state": "closed",
+        "point": [
+          0.3,
+          -0.315,
+          0.05
+        ],
+        "distance_m": 0.4,
+        "fov_v_deg": 28.0,
+        "stats": {
+          "mean_log_luminance": 0.1306,
+          "mean_luminance": 0.1924,
+          "clipped": 0.0,
+          "crushed": 0.0078,
+          "seconds": 3.4
+        }
+      }
+    }
+  },
+  "decisions": [
+    "Safe class: a freestanding EN 1143-1 Grade III value safe, single door, of the late 1990s (rating plate 1997). A small independent high-street jeweller is insured overnight on a Grade III or IV safe; Grade III is the lower and the more common for a shop of this size, and EN 1143-1 lets a Grade III safe have one lock, which is what the game has (the code or the drill: one mechanical three-wheel combination lock). Age: decades of use show on the paint.",
+    "Size: the real size of a current Grade III safe of 1.6 m (MUELLER EN III-160: 1600 x 750 x 630 mm), not the builder's 0.8 x 1.6 x 1.0 m box, which matches no single-door safe of this height found (they run 600 to 850 mm wide, 560 to 725 mm deep). The model stands in the box: door face on the box's front (x 9.0) so the drill scar and the interact point keep their face, south side on the box's south face (z 12.8) where SecurityPass hangs the seismic detector. Level ticket: cut the Safe box to x 9.0 to 9.63, z 12.8 to 13.55.",
+    "Door: hinged on the north (left) edge so it opens towards the north wall and the opening faces the room and the doorway; the real door opens 180 degrees, the wall stops it near 110 (door_swing in this model's metrics).",
+    "Drill point: lock side, 95 mm from the dial centre (90 mm towards the bolts, 30 mm up), where a safe engineer drills a combination lock to reach the wheel pack past the hardplate; the batch 08 drill's 195 x 70 mm magnet base fits below it on flat plate, clear of the dial ring and the handle rose (drill_fit). The hole is the 8 mm bit's: 8.5 mm through 6 mm plate, 28 mm armour fill and 6 mm hardplate to the relocker glass.",
+    "Drilled state: two hidden parts that the game swaps in (Door_Face_Drilled for Door_Face, Drill_Damage on the door) and one on the floor (Drill_Chips_Floor); the scar decal anchor is the Drill_Scar empty.",
+    "Round 2 (review ruling): no tray stand. The three trays spend the night in the safe, side by side on its middle shelf (3 x 160 = 480 of the 580 mm inside, 270 of the 362 mm shelf depth, felt top at Unity y 0.843), their front edges 30 mm behind the rebate. SM_Safe_TrayStand_A is deleted from the batch.",
+    "Round 2 (review ruling, GDD values): the gold bar case holds four cast bars, 1 x 50 g, 2 x 20 g and 1 x 10 g (100 g, the GDD's 8,000), its other 12 cavities empty; the cash box holds 20 x 50 and 20 x 20 under one rubber band and a few 10s loose (1,500 with the coins), no bank straps.",
+    "Round 2: the hand wear is in the door face itself; the round 1 wear skins are gone.",
+    "Round 3 (last rework, SM_Safe_A only; review R1 to R4): dial knob satin black (Plastic_Dark) with 22 regular rounded flutes on a 48 mm skirt and a smaller 34 mm domed cap; drilled face: an irregular bare ring round the bore with blue and straw temper colours on its inner half (Steel_Temper_Blue, Steel_Temper_Straw), two short scuffs and a nick from the magnet base's edges instead of the 195 x 70 mm outline; seven short scratches through the enamel to the first, light grey coat (Paint_Safe_Interior: the safe was repainted once) instead of the dark arcs; bolt keeps and bolts 16-sided. The polished wear zone round dial and rose is dropped and recorded as debt (it needs a baked mask on the door face's metre UVs). Dimensions, pivots, states, empties, hinge axis and shelf heights unchanged. The other eight models were not re-exported (their entries here are round 2's)."
+  ],
+  "integration": [
+    "SM_Safe_A replaces the renderer of Ground/Props/Safe: pivot (plan centre of the model's own footprint, on the floor) at Unity (9.315, 0, 13.175), yaw 90 (the front, model -z in Unity, faces west into the room). Nested FBX: root, Body, Door (hinge pivot) with Door_Face, Door_Face_Drilled, Drill_Damage, Dial, Handle, Bolts_Side, Bolts_Top, Bolts_Bottom; Drill_Chips_Floor under the root; empties Mount_Point, Drill_Scar, Dial_Point (door), Handle_Point (handle). The Safe box keeps its collider and the Lock and Safe components.",
+    "Safe states for the Unity package: closed (as exported); open = Handle 90, bolts -0.030, Door -90 to -105 (the north wall stops the door near 110); drilled = Door_Face off, Door_Face_Drilled, Drill_Damage and Drill_Chips_Floor on (ArtPass.DrillScars' DamageMarks can switch these GameObjects instead of the 0.36 m decal quad).",
+    "ArtPass.DrillScars puts the scar at the face centre, 1.25 m (Unity 8.997, 1.25, 13.3): move it to the model's Drill_Scar empty (world position under SM_Safe_A drill_scar_world_unity) or read the empty after import. The batch 08 import doc's drill runtime aligns SM_Tool_Drill_Mag_A's Mount_Point to the safe's Mount_Point (same rotation; the drill's root then sits on the drill point).",
+    "Trays (round 2): inside the safe on its middle shelf, yaw 0 (the 270 mm side runs into the safe), base at Unity y 0.843; centres x 9.285 and z 13.345 (rings, north), 13.175 (chains), 13.005 (earrings); each tray's plan x 9.15 to 9.42, z centre +- 0.08. The Loot boxes move there (see tray_positions); they stay Safe.contents, hidden until it opens. The 'Safe Tray Stand' box and its renderer go.",
+    "Wear: the Wear vertex colour mask (R chips, G hand polish, B dust, A 1 - worn through) on every part, read by DryRun/Wear Lit as batch 8. On batch 05 models the shared slots take worn variants as on batch 8 (Stainless_Brushed to M_Gear_Stainless_Brushed, Plastic_Dark, Plastic_White); Paint_Safe_Worn and Paint_Safe_Interior are wear classes; Wood_Veneer, Fabric_Felt, Galvanised and the new gold, velvet and paper classes are plain Lit (new stock, or no mask needed)."
+  ],
+  "level_tickets": [
+    "Safe box (JewellerBuilder.BuildProps 'Safe'): 0.8 x 1.6 x 1.0 m to 0.63 x 1.6 x 0.75 m, x 9.0 to 9.63, z 12.8 to 13.55, so the collider is the safe (now 0.17 m of invisible collider behind it and 0.25 m north of it, against the walls, where no player stands).",
+    "Decided (review round 1): no tray stand. Delete JewellerBuilder's 'Safe Tray Stand' box; move the three tray Loot boxes into the safe on its middle shelf (tray_positions in this file), still Safe.contents. The open leaf at 105 degrees lies at SM_Safe_A door_swing.open_leaf_bounds_unity_at_open_state: PreparedPlayer.TrayStand (8.38, 13.38) is inside the agent's 0.35 m of it; move it south to about (8.4, 13.0), re-measure the strong room camera meter there (GDD 13.14), the GuidedBot and PreparedPlayer tray stops, and give the open leaf a thin box collider or confirm nothing walks through it.",
+    "Tray Loot boxes stay 120 mm high as pick-up volumes; the GDD 14.4 corner brackets must frame the render bounds (38 to 55 mm trays) or the boxes are cut to 0.06 m.",
+    "Drill scar point (ArtPass.DrillScars): from the face centre at 1.25 m to the model's Drill_Scar empty."
+  ],
+  "materials_added": {
+    "Paint_Safe_Worn": {
+      "albedo": "#5A5F66",
+      "metallic": 0.0,
+      "smoothness": 0.42,
+      "luma_srgb": 94.4,
+      "albedo_rule_40_235": true,
+      "unity": "M_Paint_Safe_Worn (new: the safe's and the stand's enamel at the light end of the painted steel range of ART_BIBLE 3.2, so the safe is no black slab in its 0.03 room; a wear class: the vertex-colour mask chips it to bare steel, polishes it where hands go, dusts the top; Steel_Painted_Worn's baked door mask does not fit a 1.6 m free-standing body)"
+    },
+    "Paint_Safe_Interior": {
+      "albedo": "#A9ADA8",
+      "metallic": 0.0,
+      "smoothness": 0.4,
+      "luma_srgb": 171.8,
+      "albedo_rule_40_235": true,
+      "unity": "M_Paint_Safe_Interior (new: light grey interior enamel as safes are finished inside, so the open safe reads by torch light; wear class)"
+    },
+    "Gold_Polished": {
+      "albedo": "#EED39A",
+      "metallic": 1.0,
+      "smoothness": 0.9,
+      "luma_srgb": 212.6,
+      "albedo_rule_40_235": true,
+      "unity": "M_Gold_Polished (new: 18 carat yellow gold, polished: rings, chains, earrings, watch bezel and links; paler and less saturated than fine gold, round 2 review value)"
+    },
+    "Gold_Cast": {
+      "albedo": "#F5CC78",
+      "metallic": 1.0,
+      "smoothness": 0.66,
+      "luma_srgb": 206.7,
+      "albedo_rule_40_235": true,
+      "unity": "M_Gold_Cast (new: 999.9 fine gold as cast, frosted: the investment bars; deeper yellow than 18 carat and rougher, so bars and jewellery read apart; round 2 review value)"
+    },
+    "Fabric_Velvet": {
+      "albedo": "#3A4250",
+      "metallic": 0.0,
+      "smoothness": 0.12,
+      "luma_srgb": 65.3,
+      "albedo_rule_40_235": true,
+      "unity": "M_Fabric_Cloth (variant: jeweller's velvet, tray inserts and watch pillows, dark blue-grey; the review renders a grazing sheen, URP Lit has none, so in Unity it is the cloth material at this albedo)"
+    },
+    "Paper_Banknote": {
+      "albedo": "#A9B09A",
+      "metallic": 0.0,
+      "smoothness": 0.14,
+      "luma_srgb": 172.9,
+      "albedo_rule_40_235": true,
+      "unity": "M_Paper_Banknote (new: ART_BIBLE 4 Paper class, banknote stock; generic currency, no real design; the print is Plastic_Dark ink)"
+    },
+    "Aluminium_Sheet": {
+      "albedo": "#B9BDC1",
+      "metallic": 1.0,
+      "smoothness": 0.48,
+      "luma_srgb": 188.4,
+      "albedo_rule_40_235": true,
+      "unity": "M_Aluminium_Sheet (new: smooth rolled aluminium sheet, the gold case's shell and frame; Aluminium_Cast's speckle reads as hammertone on sheet, Stainless_Brushed's grain as speckle on its sides)"
+    },
+    "Paper_Band": {
+      "albedo": "#D6CDB2",
+      "metallic": 0.0,
+      "smoothness": 0.12,
+      "luma_srgb": 205.0,
+      "albedo_rule_40_235": true,
+      "unity": "M_Paper_Band (new: ART_BIBLE 4 Paper class, the kraft-white paper strap round a bundle of notes; lighter than the notes so a bundle reads as one)"
+    },
+    "Steel_Temper_Blue": {
+      "albedo": "#97A0B2",
+      "metallic": 1.0,
+      "smoothness": 0.55,
+      "luma_srgb": 159.4,
+      "albedo_rule_40_235": true,
+      "unity": "M_Steel_Temper_Blue (new: Stainless tint #97A0B2, plain Lit: the blue temper colour of drilled steel, the drilled safe face only)"
+    },
+    "Steel_Temper_Straw": {
+      "albedo": "#BBAE8E",
+      "metallic": 1.0,
+      "smoothness": 0.55,
+      "luma_srgb": 174.5,
+      "albedo_rule_40_235": true,
+      "unity": "M_Steel_Temper_Straw (new: Stainless tint #BBAE8E, plain Lit: the straw temper colour of drilled steel, the drilled safe face only)"
+    }
+  },
+  "exposure_fixed": {
+    "day": 1.42,
+    "night": 3.42
+  },
+  "take_volumes": {
+    "pieces": [
+      {
+        "piece": "jewellery tray (rings)",
+        "builder_box_m": [
+          0.27,
+          0.12,
+          0.16
+        ],
+        "builder_box_l": 5.18
+      },
+      {
+        "piece": "jewellery tray (chains)",
+        "builder_box_m": [
+          0.27,
+          0.12,
+          0.16
+        ],
+        "builder_box_l": 5.18
+      },
+      {
+        "piece": "jewellery tray (earrings)",
+        "builder_box_m": [
+          0.27,
+          0.12,
+          0.16
+        ],
+        "builder_box_l": 5.18
+      },
+      {
+        "piece": "gold bar case",
+        "builder_box_m": [
+          0.3,
+          0.1,
+          0.45
+        ],
+        "builder_box_l": 13.5
+      },
+      {
+        "piece": "watch box",
+        "builder_box_m": [
+          0.3,
+          0.15,
+          0.4
+        ],
+        "builder_box_l": 18.0
+      },
+      {
+        "piece": "watch box #2",
+        "builder_box_m": [
+          0.3,
+          0.15,
+          0.4
+        ],
+        "builder_box_l": 18.0
+      },
+      {
+        "piece": "cash box",
+        "builder_box_m": [
+          0.3,
+          0.15,
+          0.3
+        ],
+        "builder_box_l": 13.5
+      },
+      {
+        "piece": "display watch",
+        "builder_box_m": [
+          0.3,
+          0.08,
+          0.2
+        ],
+        "builder_box_l": 4.8
+      }
+    ],
+    "builder_boxes_seven_pieces_l": 78.54,
+    "builder_boxes_eight_pieces_l": 83.34,
+    "bag_reference_list_l": 79.5,
+    "bag_volume_l": 90.7,
+    "finding": "The bag's list (Batch08 bag.py: 3 trays, gold bar case, 2 watch boxes, cash box = 79.5 L) does not match the code's boxes: those seven come to 78.54 L, and the eighth piece the GDD counts (the display watch, SecurityPass) is missing from the list; all eight are 83.34 L. The models follow the code. Both figures are under the bag's 90.7 L."
+  },
+  "bag_list_for_batch08b_l": 83.34,
+  "tray_positions": {
+    "tray_rings": {
+      "unity_min": [
+        9.15,
+        0.843,
+        13.265
+      ],
+      "unity_max": [
+        9.42,
+        0.963,
+        13.425
+      ],
+      "yaw": 0.0,
+      "note": "Loot box (pick-up volume, 120 mm); the tray model's base at y 0.843, 270 mm along x"
+    },
+    "tray_chains": {
+      "unity_min": [
+        9.15,
+        0.843,
+        13.095
+      ],
+      "unity_max": [
+        9.42,
+        0.963,
+        13.255
+      ],
+      "yaw": 0.0,
+      "note": "Loot box (pick-up volume, 120 mm); the tray model's base at y 0.843, 270 mm along x"
+    },
+    "tray_earrings": {
+      "unity_min": [
+        9.15,
+        0.843,
+        12.925
+      ],
+      "unity_max": [
+        9.42,
+        0.963,
+        13.085
+      ],
+      "yaw": 0.0,
+      "note": "Loot box (pick-up volume, 120 mm); the tray model's base at y 0.843, 270 mm along x"
+    }
+  },
+  "sets": {
+    "set_strongroom_first_night": {
+      "file": "set_strongroom_first_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.35,
+        1.65,
+        11.62
+      ],
+      "target_unity": [
+        9.25,
+        0.85,
+        13.25
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch": true,
+      "note": "from the strong room door, eye 1.65 m, 75 degrees: the safe shut, the shelf with the gold bar case on the left; night: the room fill and the player's torch (the torch is a design question, GDD 12)",
+      "stats": {
+        "mean_log_luminance": 0.033,
+        "mean_luminance": 0.0464,
+        "clipped": 0.0,
+        "crushed": 0.011,
+        "seconds": 4.2
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "review_fill_factor": 0.66,
+      "fills_scaled": [
+        "Fill Strong Room"
+      ],
+      "round": 2
+    },
+    "set_strongroom_first_day": {
+      "file": "set_strongroom_first_day.png",
+      "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.35,
+        1.65,
+        11.62
+      ],
+      "target_unity": [
+        9.25,
+        0.85,
+        13.25
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch": false,
+      "note": "from the strong room door, eye 1.65 m, 75 degrees: the safe shut, the shelf with the gold bar case on the left; night: the room fill and the player's torch (the torch is a design question, GDD 12)",
+      "stats": {
+        "mean_log_luminance": 0.0385,
+        "mean_luminance": 0.0592,
+        "clipped": 0.0,
+        "crushed": 0.0085,
+        "seconds": 5.5
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_drill_on_safe_night": {
+      "file": "set_drill_on_safe_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.4,
+        1.42,
+        12.72
+      ],
+      "target_unity": [
+        9.0,
+        1.15,
+        13.22
+      ],
+      "fov_v_deg": 50.0,
+      "player_torch": true,
+      "note": "SM_Tool_Drill_Mag_A (Art/Export/Batch08_ToolsGear, imported as Unity reads it) with its Mount_Point on the safe's Mount_Point, resting on the door only: magnet base below the drill point, the carriage fed 50 mm so the bit tip is at the bottom of the 40 mm hole; a 25 mm ratchet strap through the base's eye round the safe; 50 degree close-up lens",
+      "stats": {
+        "mean_log_luminance": 0.0229,
+        "mean_luminance": 0.0458,
+        "clipped": 0.0,
+        "crushed": 0.0481,
+        "seconds": 4.8
+      },
+      "band": "close-up, not a 5.1 stand point",
+      "in_band": null,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_drill_on_safe_day": {
+      "file": "set_drill_on_safe_day.png",
+      "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.4,
+        1.42,
+        12.72
+      ],
+      "target_unity": [
+        9.0,
+        1.15,
+        13.22
+      ],
+      "fov_v_deg": 50.0,
+      "player_torch": false,
+      "note": "SM_Tool_Drill_Mag_A (Art/Export/Batch08_ToolsGear, imported as Unity reads it) with its Mount_Point on the safe's Mount_Point, resting on the door only: magnet base below the drill point, the carriage fed 50 mm so the bit tip is at the bottom of the 40 mm hole; a 25 mm ratchet strap through the base's eye round the safe; 50 degree close-up lens",
+      "stats": {
+        "mean_log_luminance": 0.0124,
+        "mean_luminance": 0.0237,
+        "clipped": 0.0,
+        "crushed": 0.0756,
+        "seconds": 5.3
+      },
+      "band": "close-up, not a 5.1 stand point",
+      "in_band": null,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_drill_bit_entry_night": {
+      "file": "set_drill_bit_entry_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.93,
+        1.28,
+        13.24
+      ],
+      "target_unity": [
+        9.0,
+        1.23,
+        13.085
+      ],
+      "fov_v_deg": 40.0,
+      "player_torch": true,
+      "note": "from the dial side, 70 mm off the door, over the dial: the bit between the chuck and the plate entering the drill point, swarf at the hole (from the south the motor hid it)",
+      "stats": {
+        "mean_log_luminance": 0.034,
+        "mean_luminance": 0.1315,
+        "clipped": 0.0001,
+        "crushed": 0.0719,
+        "seconds": 3.8
+      },
+      "band": "close-up, not a 5.1 stand point",
+      "in_band": null,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_drill_strap_night": {
+      "file": "set_drill_strap_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.25,
+        1.3,
+        12.4
+      ],
+      "target_unity": [
+        8.98,
+        0.92,
+        13.05
+      ],
+      "fov_v_deg": 60.0,
+      "player_torch": true,
+      "note": "the batch 08 ratchet strap through the magnet base's eye and round the safe at 0.90 m, from the south-west, 60 degree lens",
+      "stats": {
+        "mean_log_luminance": 0.0294,
+        "mean_luminance": 0.0447,
+        "clipped": 0.0,
+        "crushed": 0.0105,
+        "seconds": 4.6
+      },
+      "band": "close-up, not a 5.1 stand point",
+      "in_band": null,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_drill_strap_day": {
+      "file": "set_drill_strap_day.png",
+      "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.25,
+        1.3,
+        12.4
+      ],
+      "target_unity": [
+        8.98,
+        0.92,
+        13.05
+      ],
+      "fov_v_deg": 60.0,
+      "player_torch": false,
+      "note": "the batch 08 ratchet strap through the magnet base's eye and round the safe at 0.90 m, from the south-west, 60 degree lens",
+      "stats": {
+        "mean_log_luminance": 0.0174,
+        "mean_luminance": 0.0313,
+        "clipped": 0.0,
+        "crushed": 0.043,
+        "seconds": 5.2
+      },
+      "band": "close-up, not a 5.1 stand point",
+      "in_band": null,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_gold_case_shelf_night": {
+      "file": "set_gold_case_shelf_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.3,
+        1.65,
+        12.3
+      ],
+      "target_unity": [
+        7.1,
+        0.95,
+        12.52
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch": true,
+      "note": "game view: from inside the strong room door, eye 1.65 m, 75 degrees, 1.4 m from the gold bar case on the shelf's 0.9 m board (grey shelf unit: batch 3)",
+      "stats": {
+        "mean_log_luminance": 0.023,
+        "mean_luminance": 0.0359,
+        "clipped": 0.0,
+        "crushed": 0.03,
+        "seconds": 4.1
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_gold_case_shelf_day": {
+      "file": "set_gold_case_shelf_day.png",
+      "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.3,
+        1.65,
+        12.3
+      ],
+      "target_unity": [
+        7.1,
+        0.95,
+        12.52
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch": false,
+      "note": "game view: from inside the strong room door, eye 1.65 m, 75 degrees, 1.4 m from the gold bar case on the shelf's 0.9 m board (grey shelf unit: batch 3)",
+      "stats": {
+        "mean_log_luminance": 0.0476,
+        "mean_luminance": 0.0713,
+        "clipped": 0.0,
+        "crushed": 0.0051,
+        "seconds": 4.3
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "review_fill_factor": 2.23,
+      "fills_scaled": [
+        "Fill Strong Room"
+      ],
+      "round": 2
+    },
+    "set_gold_case_close_night": {
+      "file": "set_gold_case_close_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.05,
+        1.55,
+        12.1
+      ],
+      "target_unity": [
+        7.1,
+        0.95,
+        12.52
+      ],
+      "fov_v_deg": 60.0,
+      "player_torch": true,
+      "note": "close-up, no stand point: the case on its shelf",
+      "stats": {
+        "mean_log_luminance": 0.0174,
+        "mean_luminance": 0.0284,
+        "clipped": 0.0,
+        "crushed": 0.0209,
+        "seconds": 4.0
+      },
+      "band": "close-up, not a 5.1 stand point",
+      "in_band": null,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_gold_case_close_day": {
+      "file": "set_gold_case_close_day.png",
+      "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.05,
+        1.55,
+        12.1
+      ],
+      "target_unity": [
+        7.1,
+        0.95,
+        12.52
+      ],
+      "fov_v_deg": 60.0,
+      "player_torch": false,
+      "note": "close-up, no stand point: the case on its shelf",
+      "stats": {
+        "mean_log_luminance": 0.01,
+        "mean_luminance": 0.0136,
+        "clipped": 0.0,
+        "crushed": 0.0864,
+        "seconds": 5.1
+      },
+      "band": "close-up, not a 5.1 stand point",
+      "in_band": null,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_watch_boxes_shelf_night": {
+      "file": "set_watch_boxes_shelf_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.3,
+        1.65,
+        10.45
+      ],
+      "target_unity": [
+        7.1,
+        0.97,
+        10.5
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch": true,
+      "note": "game view: in the stockroom, eye 1.65 m, 75 degrees, 1.4 m from the two watch boxes on the shelf's 0.9 m board (grey shelf unit: batch 3)",
+      "stats": {
+        "mean_log_luminance": 0.0312,
+        "mean_luminance": 0.0489,
+        "clipped": 0.0,
+        "crushed": 0.022,
+        "seconds": 3.5
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_watch_boxes_shelf_day": {
+      "file": "set_watch_boxes_shelf_day.png",
+      "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.3,
+        1.65,
+        10.45
+      ],
+      "target_unity": [
+        7.1,
+        0.97,
+        10.5
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch": false,
+      "note": "game view: in the stockroom, eye 1.65 m, 75 degrees, 1.4 m from the two watch boxes on the shelf's 0.9 m board (grey shelf unit: batch 3)",
+      "stats": {
+        "mean_log_luminance": 0.0229,
+        "mean_luminance": 0.0378,
+        "clipped": 0.0,
+        "crushed": 0.046,
+        "seconds": 4.1
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_watch_boxes_close_night": {
+      "file": "set_watch_boxes_close_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.25,
+        1.55,
+        10.05
+      ],
+      "target_unity": [
+        7.1,
+        0.97,
+        10.5
+      ],
+      "fov_v_deg": 60.0,
+      "player_torch": true,
+      "note": "close-up, no stand point",
+      "stats": {
+        "mean_log_luminance": 0.0229,
+        "mean_luminance": 0.036,
+        "clipped": 0.0,
+        "crushed": 0.0292,
+        "seconds": 4.3
+      },
+      "band": "close-up, not a 5.1 stand point",
+      "in_band": null,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_watch_boxes_close_day": {
+      "file": "set_watch_boxes_close_day.png",
+      "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.25,
+        1.55,
+        10.05
+      ],
+      "target_unity": [
+        7.1,
+        0.97,
+        10.5
+      ],
+      "fov_v_deg": 60.0,
+      "player_torch": false,
+      "note": "close-up, no stand point",
+      "stats": {
+        "mean_log_luminance": 0.0146,
+        "mean_luminance": 0.0246,
+        "clipped": 0.0,
+        "crushed": 0.0758,
+        "seconds": 4.6
+      },
+      "band": "close-up, not a 5.1 stand point",
+      "in_band": null,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_cash_box_desk_night": {
+      "file": "set_cash_box_desk_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        2.05,
+        1.65,
+        10.55
+      ],
+      "target_unity": [
+        0.8,
+        0.82,
+        10.8
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch": true,
+      "note": "game view: in the office, eye 1.65 m, 75 degrees, 1.5 m from the cash box on the desk (grey block: the desk is a later batch)",
+      "stats": {
+        "mean_log_luminance": 0.0461,
+        "mean_luminance": 0.063,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 4.1
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_cash_box_desk_day": {
+      "file": "set_cash_box_desk_day.png",
+      "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        2.05,
+        1.65,
+        10.55
+      ],
+      "target_unity": [
+        0.8,
+        0.82,
+        10.8
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch": false,
+      "note": "game view: in the office, eye 1.65 m, 75 degrees, 1.5 m from the cash box on the desk (grey block: the desk is a later batch)",
+      "stats": {
+        "mean_log_luminance": 0.1708,
+        "mean_luminance": 0.2062,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 4.2
+      },
+      "band": [
+        0.12,
+        0.2
+      ],
+      "in_band": true,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_cash_box_close_night": {
+      "file": "set_cash_box_close_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        2.15,
+        1.5,
+        10.35
+      ],
+      "target_unity": [
+        0.8,
+        0.8,
+        10.8
+      ],
+      "fov_v_deg": 60.0,
+      "player_torch": true,
+      "note": "close-up, no stand point",
+      "stats": {
+        "mean_log_luminance": 0.0415,
+        "mean_luminance": 0.0581,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 3.5
+      },
+      "band": "close-up, not a 5.1 stand point",
+      "in_band": null,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_cash_box_close_day": {
+      "file": "set_cash_box_close_day.png",
+      "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        2.15,
+        1.5,
+        10.35
+      ],
+      "target_unity": [
+        0.8,
+        0.8,
+        10.8
+      ],
+      "fov_v_deg": 60.0,
+      "player_torch": false,
+      "note": "close-up, no stand point",
+      "stats": {
+        "mean_log_luminance": 0.1479,
+        "mean_luminance": 0.1868,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 5.4
+      },
+      "band": "close-up, not a 5.1 stand point",
+      "in_band": null,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_display_watch_window_night": {
+      "file": "set_display_watch_window_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        7.8,
+        1.65,
+        -1.8
+      ],
+      "target_unity": [
+        7.8,
+        0.93,
+        0.5
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch": true,
+      "note": "game view: from the pavement, eye 1.65 m, 75 degrees, 2.3 m from the display watch on its cuff in the east window bed (bed, partition and housing as SecurityPass builds them); grille up; street lamps and the player's torch through the glass by night",
+      "stats": {
+        "mean_log_luminance": 0.0509,
+        "mean_luminance": 0.2653,
+        "clipped": 0.1021,
+        "crushed": 0.1341,
+        "seconds": 3.0
+      },
+      "band": [
+        0.05,
+        0.09
+      ],
+      "in_band": true,
+      "review_fill_factor": 2.22,
+      "fills_scaled": [
+        "Street Lamp"
+      ],
+      "round": 2
+    },
+    "set_display_watch_window_day": {
+      "file": "set_display_watch_window_day.png",
+      "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        7.8,
+        1.65,
+        -1.8
+      ],
+      "target_unity": [
+        7.8,
+        0.93,
+        0.5
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch": false,
+      "note": "game view: from the pavement, eye 1.65 m, 75 degrees, 2.3 m from the display watch on its cuff in the east window bed (bed, partition and housing as SecurityPass builds them); grille up; street lamps and the player's torch through the glass by night",
+      "stats": {
+        "mean_log_luminance": 0.254,
+        "mean_luminance": 0.3226,
+        "clipped": 0.0046,
+        "crushed": 0.0,
+        "seconds": 3.1
+      },
+      "band": [
+        0.2,
+        0.28
+      ],
+      "in_band": true,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_display_watch_close_night": {
+      "file": "set_display_watch_close_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        7.72,
+        1.45,
+        -0.55
+      ],
+      "target_unity": [
+        7.8,
+        0.93,
+        0.5
+      ],
+      "fov_v_deg": 30.0,
+      "player_torch": true,
+      "note": "close-up, no stand point: 0.55 m off the glass, 30 degree lens",
+      "stats": {
+        "mean_log_luminance": 0.0118,
+        "mean_luminance": 0.079,
+        "clipped": 0.0,
+        "crushed": 0.3205,
+        "seconds": 4.8
+      },
+      "band": "close-up, not a 5.1 stand point",
+      "in_band": null,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_display_watch_close_day": {
+      "file": "set_display_watch_close_day.png",
+      "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        7.72,
+        1.45,
+        -0.55
+      ],
+      "target_unity": [
+        7.8,
+        0.93,
+        0.5
+      ],
+      "fov_v_deg": 30.0,
+      "player_torch": false,
+      "note": "close-up, no stand point: 0.55 m off the glass, 30 degree lens",
+      "stats": {
+        "mean_log_luminance": 0.2661,
+        "mean_luminance": 0.2982,
+        "clipped": 0.0,
+        "crushed": 0.0,
+        "seconds": 4.4
+      },
+      "band": "close-up, not a 5.1 stand point",
+      "in_band": null,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 2
+    },
+    "set_safe_front_night": {
+      "file": "set_safe_front_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.1,
+        1.65,
+        13.12
+      ],
+      "target_unity": [
+        9.0,
+        1.02,
+        13.17
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch": true,
+      "note": "game view: the player at the safe, 0.9 m off the door face, eye 1.65 m, 75 degrees, door shut: dial, handle and the plate below the dial where the drill's magnet base seats (Mount_Point)",
+      "stats": {
+        "mean_log_luminance": 0.0369,
+        "mean_luminance": 0.0524,
+        "clipped": 0.0,
+        "crushed": 0.0103,
+        "seconds": 2.8
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 3
+    },
+    "set_safe_front_day": {
+      "file": "set_safe_front_day.png",
+      "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.1,
+        1.65,
+        13.12
+      ],
+      "target_unity": [
+        9.0,
+        1.02,
+        13.17
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch": false,
+      "note": "game view: the player at the safe, 0.9 m off the door face, eye 1.65 m, 75 degrees, door shut: dial, handle and the plate below the dial where the drill's magnet base seats (Mount_Point)",
+      "stats": {
+        "mean_log_luminance": 0.0282,
+        "mean_luminance": 0.043,
+        "clipped": 0.0,
+        "crushed": 0.0167,
+        "seconds": 3.1
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 3
+    },
+    "set_safe_open_night": {
+      "file": "set_safe_open_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.4,
+        1.65,
+        13.0
+      ],
+      "target_unity": [
+        9.2,
+        0.95,
+        13.2
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch": true,
+      "note": "the door open at 105 degrees, bolts withdrawn, the three trays side by side on the middle shelf; from the proposed tray stand point (Unity 8.4, 13.0; PreparedPlayer.TrayStand moves there), eye 1.65 m",
+      "stats": {
+        "mean_log_luminance": 0.0246,
+        "mean_luminance": 0.0448,
+        "clipped": 0.0,
+        "crushed": 0.087,
+        "seconds": 2.7
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 3
+    },
+    "set_safe_open_day": {
+      "file": "set_safe_open_day.png",
+      "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.4,
+        1.65,
+        13.0
+      ],
+      "target_unity": [
+        9.2,
+        0.95,
+        13.2
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch": false,
+      "note": "the door open at 105 degrees, bolts withdrawn, the three trays side by side on the middle shelf; from the proposed tray stand point (Unity 8.4, 13.0; PreparedPlayer.TrayStand moves there), eye 1.65 m",
+      "stats": {
+        "mean_log_luminance": 0.0176,
+        "mean_luminance": 0.0363,
+        "clipped": 0.0,
+        "crushed": 0.1375,
+        "seconds": 3.2
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": false,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 3
+    },
+    "set_trays_in_safe_night": {
+      "file": "set_trays_in_safe_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.62,
+        1.3,
+        13.02
+      ],
+      "target_unity": [
+        9.22,
+        0.88,
+        13.18
+      ],
+      "fov_v_deg": 50.0,
+      "player_torch": true,
+      "note": "close-up into the open safe under the torch (night; by day the cavity is near black, 0.002): rings, chains and earrings trays on the middle shelf, 50 degree lens",
+      "stats": {
+        "mean_log_luminance": 0.0068,
+        "mean_luminance": 0.0236,
+        "clipped": 0.0,
+        "crushed": 0.2716,
+        "seconds": 2.5
+      },
+      "band": "close-up, not a 5.1 stand point",
+      "in_band": null,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 3
+    },
+    "set_safe_front_drill_night": {
+      "file": "set_safe_front_drill_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.1,
+        1.65,
+        13.12
+      ],
+      "target_unity": [
+        9.0,
+        1.02,
+        13.17
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch": true,
+      "note": "game view: the same stand point as set_safe_front with the batch 08 drill seated on Mount_Point and strapped round the safe, eye 1.65 m, 75 degrees",
+      "stats": {
+        "mean_log_luminance": 0.0354,
+        "mean_luminance": 0.0514,
+        "clipped": 0.0,
+        "crushed": 0.0144,
+        "seconds": 2.6
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 3
+    },
+    "set_safe_front_drill_day": {
+      "file": "set_safe_front_drill_day.png",
+      "key": "day (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 1.42,
+      "camera_unity": [
+        8.1,
+        1.65,
+        13.12
+      ],
+      "target_unity": [
+        9.0,
+        1.02,
+        13.17
+      ],
+      "fov_v_deg": 75.0,
+      "player_torch": false,
+      "note": "game view: the same stand point as set_safe_front with the batch 08 drill seated on Mount_Point and strapped round the safe, eye 1.65 m, 75 degrees",
+      "stats": {
+        "mean_log_luminance": 0.0267,
+        "mean_luminance": 0.042,
+        "clipped": 0.0,
+        "crushed": 0.0351,
+        "seconds": 3.1
+      },
+      "band": [
+        0.02,
+        0.05
+      ],
+      "in_band": true,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 3
+    },
+    "set_drilled_open_door_night": {
+      "file": "set_drilled_open_door_night.png",
+      "key": "night (ART_BIBLE 5.2 / 5.3, L1 review keys)",
+      "exposure_stops": 3.42,
+      "camera_unity": [
+        8.389,
+        1.35,
+        13.671
+      ],
+      "target_unity": [
+        8.614,
+        1.23,
+        13.282
+      ],
+      "fov_v_deg": 50.0,
+      "player_torch": true,
+      "note": "the drilled door swung open to 60 degrees (at 105 its outer face is 0.2 to 0.5 m from the north wall), the face at 0.5 m under the torch: bore, bare ring, swarf, footprint",
+      "stats": {
+        "mean_log_luminance": 0.0149,
+        "mean_luminance": 0.0821,
+        "clipped": 0.0,
+        "crushed": 0.093,
+        "seconds": 2.2
+      },
+      "band": "close-up, not a 5.1 stand point",
+      "in_band": null,
+      "review_fill_factor": 1.0,
+      "fills_scaled": [],
+      "round": 3
+    }
+  },
+  "light_setup": {
+    "rule": "one setup for every set view: L1 review keys (drylib.level_l1.build_keys, build_keys_boh) as built, each key's lights switched by L1.apply_key; no per-view fill scaling (review_fill_factor 1.0 everywhere); fixed exposure day +1.42, night +3.42 stops",
+    "player_torch": {
+      "type": "SPOT 40 deg, blend 0.9, radius 0.01",
+      "colour": "#FFF4E0",
+      "energy_w": 4.0,
+      "note": "the same torch in every night view, held about 0.05 to 0.2 m beside the eye"
+    },
+    "lights": [
+      {
+        "name": "Alley Flood",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "SPOT",
+        "energy_w": 256.0,
+        "colour": [
+          0.624,
+          0.7454,
+          1.0
+        ]
+      },
+      {
+        "name": "Batten Light Corridor North",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "AREA",
+        "energy_w": 15.75,
+        "colour": [
+          0.9047,
+          0.9301,
+          1.0
+        ]
+      },
+      {
+        "name": "Batten Light Corridor South",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "AREA",
+        "energy_w": 15.75,
+        "colour": [
+          0.9047,
+          0.9301,
+          1.0
+        ]
+      },
+      {
+        "name": "Batten Light Office",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "AREA",
+        "energy_w": 11.25,
+        "colour": [
+          0.9047,
+          0.9301,
+          1.0
+        ]
+      },
+      {
+        "name": "Batten Light Staff Room",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "AREA",
+        "energy_w": 17.1,
+        "colour": [
+          0.9047,
+          0.9301,
+          1.0
+        ]
+      },
+      {
+        "name": "Batten Light Stairwell",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "AREA",
+        "energy_w": 23.4,
+        "colour": [
+          0.9047,
+          0.9301,
+          1.0
+        ]
+      },
+      {
+        "name": "Batten Light Workshop",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "AREA",
+        "energy_w": 25.2,
+        "colour": [
+          0.9047,
+          0.9301,
+          1.0
+        ]
+      },
+      {
+        "name": "Consultation Batten Light",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "AREA",
+        "energy_w": 15.0,
+        "colour": [
+          0.9047,
+          0.9301,
+          1.0
+        ]
+      },
+      {
+        "name": "Day Spot 0",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "SPOT",
+        "energy_w": 2304.0,
+        "colour": [
+          1.0,
+          0.8796,
+          0.7157
+        ]
+      },
+      {
+        "name": "Day Spot 1",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "SPOT",
+        "energy_w": 2304.0,
+        "colour": [
+          1.0,
+          0.8796,
+          0.7157
+        ]
+      },
+      {
+        "name": "Day Spot 2",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "SPOT",
+        "energy_w": 537.6,
+        "colour": [
+          1.0,
+          0.8796,
+          0.7157
+        ]
+      },
+      {
+        "name": "Day Spot 3",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "SPOT",
+        "energy_w": 537.6,
+        "colour": [
+          1.0,
+          0.8796,
+          0.7157
+        ]
+      },
+      {
+        "name": "Day Spot 4",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "SPOT",
+        "energy_w": 537.6,
+        "colour": [
+          1.0,
+          0.8796,
+          0.7157
+        ]
+      },
+      {
+        "name": "Day Spot 5",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "SPOT",
+        "energy_w": 537.6,
+        "colour": [
+          1.0,
+          0.8796,
+          0.7157
+        ]
+      },
+      {
+        "name": "Display Light East",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "POINT",
+        "energy_w": 128.0,
+        "colour": [
+          1.0,
+          0.9216,
+          0.807
+        ]
+      },
+      {
+        "name": "Display Light Island",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "POINT",
+        "energy_w": 96.0,
+        "colour": [
+          1.0,
+          0.9216,
+          0.807
+        ]
+      },
+      {
+        "name": "Display Light Tower",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "POINT",
+        "energy_w": 32.0,
+        "colour": [
+          1.0,
+          0.9216,
+          0.807
+        ]
+      },
+      {
+        "name": "Display Light West",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "POINT",
+        "energy_w": 128.0,
+        "colour": [
+          1.0,
+          0.9216,
+          0.807
+        ]
+      },
+      {
+        "name": "Exit Sign Light",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 2.4,
+        "colour": [
+          0.0467,
+          0.7157,
+          0.2307
+        ]
+      },
+      {
+        "name": "Exit Sign Light Back",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 0.16,
+        "colour": [
+          0.0467,
+          0.7157,
+          0.2307
+        ]
+      },
+      {
+        "name": "Exit Sign Light Stair",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 0.16,
+        "colour": [
+          0.0467,
+          0.7157,
+          0.2307
+        ]
+      },
+      {
+        "name": "Fill Alley",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 72.0,
+        "colour": [
+          0.2747,
+          0.3663,
+          0.624
+        ]
+      },
+      {
+        "name": "Fill Alley.001",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 72.0,
+        "colour": [
+          0.2747,
+          0.3663,
+          0.624
+        ]
+      },
+      {
+        "name": "Fill Alley.002",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 72.0,
+        "colour": [
+          0.2747,
+          0.3663,
+          0.624
+        ]
+      },
+      {
+        "name": "Fill Basement Stairs",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 0.4415,
+        "colour": [
+          0.2747,
+          0.3663,
+          0.624
+        ]
+      },
+      {
+        "name": "Fill Basement Stairs.001",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "POINT",
+        "energy_w": 0.819,
+        "colour": [
+          0.9047,
+          0.9301,
+          1.0
+        ]
+      },
+      {
+        "name": "Fill Consultation",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 8.0,
+        "colour": [
+          0.2747,
+          0.3663,
+          0.624
+        ]
+      },
+      {
+        "name": "Fill Corridor",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 11.0376,
+        "colour": [
+          0.2747,
+          0.3663,
+          0.624
+        ]
+      },
+      {
+        "name": "Fill Office",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 4.2924,
+        "colour": [
+          0.2747,
+          0.3663,
+          0.624
+        ]
+      },
+      {
+        "name": "Fill Showroom",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 64.0,
+        "colour": [
+          0.2747,
+          0.3663,
+          0.624
+        ]
+      },
+      {
+        "name": "Fill Staff Room",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 4.9056,
+        "colour": [
+          0.2747,
+          0.3663,
+          0.624
+        ]
+      },
+      {
+        "name": "Fill Stairwell",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 4.415,
+        "colour": [
+          0.2747,
+          0.3663,
+          0.624
+        ]
+      },
+      {
+        "name": "Fill Stockroom",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 6.167,
+        "colour": [
+          0.2747,
+          0.3663,
+          0.624
+        ]
+      },
+      {
+        "name": "Fill Stockroom.001",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "POINT",
+        "energy_w": 7.92,
+        "colour": [
+          0.9047,
+          0.9301,
+          1.0
+        ]
+      },
+      {
+        "name": "Fill Storage",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 23.9148,
+        "colour": [
+          0.2747,
+          0.3663,
+          0.624
+        ]
+      },
+      {
+        "name": "Fill Storage.001",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "POINT",
+        "energy_w": 38.025,
+        "colour": [
+          0.9047,
+          0.9301,
+          1.0
+        ]
+      },
+      {
+        "name": "Fill Strong Room",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 5.7816,
+        "colour": [
+          0.2747,
+          0.3663,
+          0.624
+        ]
+      },
+      {
+        "name": "Fill Strong Room.001",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "POINT",
+        "energy_w": 8.25,
+        "colour": [
+          0.9047,
+          0.9301,
+          1.0
+        ]
+      },
+      {
+        "name": "Fill Utility",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 14.7431,
+        "colour": [
+          0.2747,
+          0.3663,
+          0.624
+        ]
+      },
+      {
+        "name": "Fill Utility.001",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "POINT",
+        "energy_w": 8.91,
+        "colour": [
+          0.9047,
+          0.9301,
+          1.0
+        ]
+      },
+      {
+        "name": "Fill Workshop",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "POINT",
+        "energy_w": 11.6654,
+        "colour": [
+          0.2747,
+          0.3663,
+          0.624
+        ]
+      },
+      {
+        "name": "Moon Fill",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "SUN",
+        "energy_w": 0.032,
+        "colour": [
+          0.1559,
+          0.2384,
+          0.4793
+        ]
+      },
+      {
+        "name": "Player Torch",
+        "collections": [
+          "Torch"
+        ],
+        "type": "SPOT",
+        "energy_w": 4.0,
+        "colour": [
+          1.0,
+          0.9047,
+          0.7454
+        ]
+      },
+      {
+        "name": "Security Downlight",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "SPOT",
+        "energy_w": 19.2,
+        "colour": [
+          1.0,
+          0.7913,
+          0.5395
+        ]
+      },
+      {
+        "name": "Street Lamp 0",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "SPOT",
+        "energy_w": 2720.0,
+        "colour": [
+          1.0,
+          0.5583,
+          0.2542
+        ]
+      },
+      {
+        "name": "Street Lamp 1",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "SPOT",
+        "energy_w": 2720.0,
+        "colour": [
+          1.0,
+          0.5583,
+          0.2542
+        ]
+      },
+      {
+        "name": "Street Lamp 2",
+        "collections": [
+          "Key_Night"
+        ],
+        "type": "SPOT",
+        "energy_w": 2720.0,
+        "colour": [
+          1.0,
+          0.5583,
+          0.2542
+        ]
+      },
+      {
+        "name": "Studio Fill",
+        "collections": [
+          "Studio"
+        ],
+        "type": "AREA",
+        "energy_w": 200.0,
+        "colour": [
+          0.8228,
+          0.8714,
+          1.0
+        ]
+      },
+      {
+        "name": "Studio Key",
+        "collections": [
+          "Studio"
+        ],
+        "type": "AREA",
+        "energy_w": 600.0,
+        "colour": [
+          1.0,
+          0.9047,
+          0.807
+        ]
+      },
+      {
+        "name": "Studio Rim",
+        "collections": [
+          "Studio"
+        ],
+        "type": "AREA",
+        "energy_w": 350.0,
+        "colour": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Sun Overcast",
+        "collections": [
+          "Key_Day"
+        ],
+        "type": "SUN",
+        "energy_w": 2.04,
+        "colour": [
+          0.8963,
+          0.8469,
+          0.7605
+        ]
+      }
+    ]
+  },
+  "views_round": {
+    "SM_Loot_Tray_Rings_A": 2,
+    "SM_Loot_Tray_Chains_A": 2,
+    "SM_Loot_Tray_Earrings_A": 2,
+    "SM_Loot_Watch_Display_A": 2,
+    "SM_Prop_WatchStand_A": 2,
+    "SM_Loot_WatchBox_A": 2,
+    "SM_Loot_GoldCase_A": 2,
+    "SM_Loot_CashBox_A": 2,
+    "SM_Safe_A": 3
+  },
+  "contact_sheet": {
+    "file": "contact_sheet.png",
+    "stats": {
+      "mean_log_luminance": 0.277,
+      "mean_luminance": 0.2902,
+      "clipped": 0.0,
+      "crushed": 0.0001,
+      "seconds": 3.1
+    },
+    "ortho_scale_m": 2.21,
+    "note": "every model in its rest state at one scale (orthographic, 30 degrees down), labels in mm Unity x y z"
+  },
+  "take_layout": {
+    "file": "take_beside_bag.png",
+    "stats": {
+      "mean_log_luminance": 0.2625,
+      "mean_luminance": 0.2904,
+      "clipped": 0.0,
+      "crushed": 0.0,
+      "seconds": 3.0
+    },
+    "volumes": {
+      "pieces": [
+        {
+          "piece": "jewellery tray (rings)",
+          "builder_box_m": [
+            0.27,
+            0.12,
+            0.16
+          ],
+          "builder_box_l": 5.18
+        },
+        {
+          "piece": "jewellery tray (chains)",
+          "builder_box_m": [
+            0.27,
+            0.12,
+            0.16
+          ],
+          "builder_box_l": 5.18
+        },
+        {
+          "piece": "jewellery tray (earrings)",
+          "builder_box_m": [
+            0.27,
+            0.12,
+            0.16
+          ],
+          "builder_box_l": 5.18
+        },
+        {
+          "piece": "gold bar case",
+          "builder_box_m": [
+            0.3,
+            0.1,
+            0.45
+          ],
+          "builder_box_l": 13.5
+        },
+        {
+          "piece": "watch box",
+          "builder_box_m": [
+            0.3,
+            0.15,
+            0.4
+          ],
+          "builder_box_l": 18.0
+        },
+        {
+          "piece": "watch box #2",
+          "builder_box_m": [
+            0.3,
+            0.15,
+            0.4
+          ],
+          "builder_box_l": 18.0
+        },
+        {
+          "piece": "cash box",
+          "builder_box_m": [
+            0.3,
+            0.15,
+            0.3
+          ],
+          "builder_box_l": 13.5
+        },
+        {
+          "piece": "display watch",
+          "builder_box_m": [
+            0.3,
+            0.08,
+            0.2
+          ],
+          "builder_box_l": 4.8
+        }
+      ],
+      "builder_boxes_seven_pieces_l": 78.54,
+      "builder_boxes_eight_pieces_l": 83.34,
+      "bag_reference_list_l": 79.5,
+      "bag_volume_l": 90.7,
+      "finding": "The bag's list (Batch08 bag.py: 3 trays, gold bar case, 2 watch boxes, cash box = 79.5 L) does not match the code's boxes: those seven come to 78.54 L, and the eighth piece the GDD counts (the display watch, SecurityPass) is missing from the list; all eight are 83.34 L. The models follow the code. Both figures are under the bag's 90.7 L."
+    }
+  },
+  "round3_scope": "Round 3 (last rework) rebuilt, re-exported and re-rendered SM_Safe_A only (review R1 to R4). The other eight models were not re-exported: their models entries are round 2's as committed. views_round and each set's round say which review folder (round2/ or round3/) holds the image. Round 3 set views share one light setup (light_setup: no per-view fill scaling, one 10 W torch)."
+}

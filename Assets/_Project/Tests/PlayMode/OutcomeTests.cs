@@ -16,6 +16,9 @@ namespace DryRun.Tests
         const string Hatch = "Level/Traversals/Roof Hatch";
         const string HatchLadder = "Level/Traversals/Roof Hatch/Hatch Ladder";
         static readonly Vector3 StrongRoomCone = new Vector3(8.3f, 0.02f, 12.4f);
+        // In front of the open safe in the strong room camera's cone: since batch 05 the trays lie on the safe's middle shelf,
+        // reached through its door only (from StrongRoomCone its side wall is in the way).
+        static readonly Vector3 SafeFront = new Vector3(8.3f, 0.02f, 12.95f);
         static readonly Vector3 VanStand = new Vector3(11.2f, 0.02f, -4.5f);
 
         Bot bot;
@@ -78,7 +81,7 @@ namespace DryRun.Tests
             yield return Night();
             GameObject.Find("Level/Security").SetActive(false);
             TestWorld.UnlockAll();
-            yield return Place(StrongRoomCone, 90f);
+            yield return Place(SafeFront, 90f);
             yield return bot.Interact(Tray());
             Assert.Greater(heist.Loot, 0);
             Assert.Less(heist.Loot, heist.lootTotal, "Control: a partial take");
@@ -103,7 +106,7 @@ namespace DryRun.Tests
             yield return Night(heat: 1);
             GameObject.Find("Level/Security").SetActive(false);
             TestWorld.UnlockAll();
-            yield return Place(StrongRoomCone, 90f);
+            yield return Place(SafeFront, 90f);
             yield return bot.Interact(Tray());
             Assert.Greater(heist.Loot, 0, "Control: he carries a take when caught");
 
@@ -178,7 +181,7 @@ namespace DryRun.Tests
 
             GameObject.Find("Level/Security/Guard").SetActive(false);
             TestWorld.UnlockAll();
-            yield return Place(StrongRoomCone, 90f);
+            yield return Place(SafeFront, 90f);
             yield return bot.Interact(Tray());
             yield return Until(() => heist.Current == HeistState.Phase.Alarm, 12f, "the strong room camera's alarm");
             yield return Place(VanStand, 0f);

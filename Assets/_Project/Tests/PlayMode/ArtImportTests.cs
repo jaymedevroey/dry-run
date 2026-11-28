@@ -45,8 +45,10 @@ namespace DryRun.Tests
         const int ReplacingBoxes = 42;
 
         // The NavMesh of feature/M6-slice at 89b1a41, before any model was imported. The models add no collider, so the
-        // bake must not move. A ticket that changes the layout on purpose updates this value in the same commit.
-        const string NavMeshAt89b1a41 = "vertices 702, triangles 332, area 794.942 m2, hash 262B3B646C47B891";
+        // bake must not move. A ticket that changes the layout on purpose updates this value in the same commit: batch 05
+        // (feature/M6-b05-import) cut the safe's box to the model's footprint (0.8 x 1.0 m to 0.63 x 0.75 m) and removed the
+        // tray stand; was "vertices 702, triangles 332, area 794.942 m2, hash 262B3B646C47B891".
+        const string NavMeshAt89b1a41 = "vertices 702, triangles 332, area 795.175 m2, hash 507DBC47C7B06C16";
 
         sealed class Row
         {

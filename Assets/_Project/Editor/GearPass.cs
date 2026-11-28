@@ -4,6 +4,9 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using DryRun.Art;
+using DryRun.Gear;
+using DryRun.Heist;
 using static DryRun.EditorTools.LevelKit;
 
 namespace DryRun.EditorTools
@@ -19,6 +22,10 @@ namespace DryRun.EditorTools
     {
         public const string MetricsPath = "Art/Export/Batch08_ToolsGear/metrics.json";
         public const string Folder = LevelKit.Root + "/Art/Tools";
+        // Batch 05, the safe and the loot: nested like batch 08 (ArtImport), placed by the same rows.
+        public const string SafeLootMetricsPath = "Art/Export/Batch05_SafeLoot/metrics.json";
+        public const string SafeLootFolder = LevelKit.Root + "/Art/SafeLoot";
+        static readonly string[] Folders = { Folder, SafeLootFolder };
 
         // ART_BIBLE 7: LOD0 above 25 % screen height, LOD1 above 10 %, LOD2 down to the cull at 1.5 %; a model under 0.3 m
         // has one LOD, culled below 1 %.
@@ -35,6 +42,7 @@ namespace DryRun.EditorTools
             public Vector3 at;
             public Vector3 euler;
             public bool lit;           // the model's torch is on (its Emissive slot glows)
+            public int index;          // the piece is the index-th child of that name (the level's loot shares names)
         }
 
         public static readonly Row[] Table =
@@ -53,6 +61,34 @@ namespace DryRun.EditorTools
             // ahead of the light. Lit: the guard's torch is always on at night.
             new Row { model = "SM_Gear_Torch_A", piece = "Security/Guard/Eye", parent = "Security/Guard/Eye", replaces = new[] { "Torch" },
                 local = true, at = V(0f, 0f, 0.026f), euler = V(0f, 0f, 0f), lit = true },
+
+            // Batch 05 (docs/art-review/Batch05_SafeLoot.md round 2, eight approved; the safe in its round 3 export), at the
+            // placements of its metrics.json. The safe's front (model -z) faces west into the strong room; its door, handle,
+            // bolts and drilled state are wired to SafeDoor and DamageMarks (WireSafe).
+            new Row { model = "SM_Safe_A", piece = "Ground/Props/Safe", parent = "Ground/Props/Safe", replaces = new[] { "" },
+                at = V(9.315f, 0f, 13.175f), euler = V(0f, 90f, 0f) },
+            // The trays on the safe's middle shelf (felt top 0.843), under their Loot boxes, so they go when taken.
+            new Row { model = "SM_Loot_Tray_Earrings_A", piece = "Loot/jewellery tray", parent = "Loot/jewellery tray", replaces = new[] { "" },
+                at = V(9.285f, 0.843f, 13.005f), index = 0 },
+            new Row { model = "SM_Loot_Tray_Chains_A", piece = "Loot/jewellery tray", parent = "Loot/jewellery tray", replaces = new[] { "" },
+                at = V(9.285f, 0.843f, 13.175f), index = 1 },
+            new Row { model = "SM_Loot_Tray_Rings_A", piece = "Loot/jewellery tray", parent = "Loot/jewellery tray", replaces = new[] { "" },
+                at = V(9.285f, 0.843f, 13.345f), index = 2 },
+            // The stockroom shelf's two watch boxes and the strong room shelf's gold bar case (board top 0.9), lids to the room.
+            new Row { model = "SM_Loot_WatchBox_A", piece = "Loot/watch box", parent = "Loot/watch box", replaces = new[] { "" },
+                at = V(7.1f, 0.9f, 10.2f), euler = V(0f, 270f, 0f), index = 0 },
+            new Row { model = "SM_Loot_WatchBox_A", piece = "Loot/watch box", parent = "Loot/watch box", replaces = new[] { "" },
+                at = V(7.1f, 0.9f, 10.8f), euler = V(0f, 270f, 0f), index = 1 },
+            new Row { model = "SM_Loot_GoldCase_A", piece = "Loot/gold bar case", parent = "Loot/gold bar case", replaces = new[] { "" },
+                at = V(7.1f, 0.9f, 12.525f), euler = V(0f, 270f, 0f) },
+            // The office's cash box on the desk (top 0.75).
+            new Row { model = "SM_Loot_CashBox_A", piece = "Loot/cash box", parent = "Loot/cash box", replaces = new[] { "" },
+                at = V(0.8f, 0.75f, 10.8f), euler = V(0f, 270f, 0f) },
+            // The window piece on its velvet cuff in the east shop window's bed (top 0.9); the cuff stays when it is taken.
+            new Row { model = "SM_Loot_Watch_Display_A", piece = "Loot/display watch", parent = "Loot/display watch", replaces = new[] { "" },
+                at = V(7.8f, 0.9f, 0.5f) },
+            new Row { model = "SM_Prop_WatchStand_A", piece = null, parent = "Ground/Props/Window East", replaces = new string[0],
+                at = V(7.8f, 0.9f, 0.5f) },
         };
 
         public static void Apply(Transform level, List<string> problems, List<string> report)
@@ -128,11 +164,25 @@ namespace DryRun.EditorTools
             if (!kit.Complete) problems.Add("Gear kit: a model is missing; the presenter will show nothing");
         }
 
+        // The index-th child named like the path's last segment under the path's parent (level.Find takes the first).
+        static Transform FindNth(Transform level, string path, int index)
+        {
+            if (index == 0) return level.Find(path);
+            int cut = path.LastIndexOf('/');
+            Transform group = cut < 0 ? level : level.Find(path.Substring(0, cut));
+            string name = path.Substring(cut + 1);
+            if (group == null) return null;
+            int seen = 0;
+            foreach (Transform child in group)
+                if (child.name == name && seen++ == index) return child;
+            return null;
+        }
+
         static void Place(Transform level, Row row, List<string> problems, List<string> report)
         {
-            Transform piece = level.Find(row.piece);
-            Transform parent = level.Find(row.parent);
-            if (piece == null || parent == null) { problems.Add($"Gear pass: {row.model}: no {(piece == null ? row.piece : row.parent)}"); return; }
+            Transform piece = row.piece != null ? FindNth(level, row.piece, row.index) : null;
+            Transform parent = row.parent == row.piece ? piece : level.Find(row.parent);
+            if ((row.piece != null && piece == null) || parent == null) { problems.Add($"Gear pass: {row.model}: no {(piece == null ? row.piece : row.parent)}"); return; }
             var replaced = new List<GameObject>();
             foreach (string path in row.replaces)
             {
@@ -141,9 +191,10 @@ namespace DryRun.EditorTools
                 replaced.Add(t.gameObject);
             }
 
-            if (replaced.Count == 0) return;
-            GameObject like = replaced[0];
-            ShadowCastingMode shadows = like.GetComponent<MeshRenderer>().shadowCastingMode;
+            // A render-only row (no builder piece: the watch cuff) is a static prop of its group.
+            if (replaced.Count == 0 && row.replaces.Length > 0) return;
+            GameObject like = replaced.Count > 0 ? replaced[0] : parent.gameObject;
+            ShadowCastingMode shadows = replaced.Count > 0 ? like.GetComponent<MeshRenderer>().shadowCastingMode : ShadowCastingMode.On;
             Vector3 at = row.local ? parent.TransformPoint(row.at) : row.at;
             Quaternion rotation = row.local ? parent.rotation * Quaternion.Euler(row.euler) : Quaternion.Euler(row.euler);
             GameObject model = Instantiate(row.model, parent, at, rotation, row.lit, problems);
@@ -161,10 +212,101 @@ namespace DryRun.EditorTools
                 Object.DestroyImmediate(box.GetComponent<MeshFilter>());
             }
 
+            if (row.model == DryRun.Gear.GearMounts.SafeModel) WireSafe(piece, model, problems, report);
             LODGroup lods = model.GetComponent<LODGroup>();
             report.Add(string.Format(CultureInfo.InvariantCulture, "{0} at {1} rot {2} under {3}: replaces {4} renderers; {5} renderers, {6} LODs; shadows {7}, layer {8}, static {9}{10}",
                 row.model, model.transform.position.ToString("F4"), model.transform.rotation.eulerAngles.ToString("F1"), row.parent, replaced.Count,
                 model.GetComponentsInChildren<MeshRenderer>(true).Length, lods != null ? lods.lodCount : 0, shadows, like.layer, like.isStatic, row.lit ? "; lit" : ""));
+        }
+
+        // Batch 05's safe: its states (metrics.json integration). Open: SafeDoor turns Safe_Door on its hinge to the open
+        // angle, the handle a quarter turn down, the bolts 30 mm in. Drilled: ArtPass's decal quad gives way to the model's
+        // own drilled parts (Door_Face_Drilled for Door_Face, Drill_Damage, Drill_Chips_Floor), switched by DamageMarks;
+        // the drill point is the Drill_Scar empty (GearMounts.DrillPoint). The moving parts are not static, and the hidden
+        // parts join LOD0 so they are culled with it.
+        static void WireSafe(Transform piece, GameObject model, List<string> problems, List<string> report)
+        {
+            SafeDoor door = piece.GetComponent<SafeDoor>();
+            DamageMarks damage = piece.GetComponent<DamageMarks>();
+            Transform root = model.transform;
+            Transform Part(string name)
+            {
+                Transform t = GearPart.Find(root, name);
+                if (t == null) problems.Add($"Gear pass: {model.name} has no {name}");
+                return t;
+            }
+
+            Transform leaf = Part("Safe_Door"), handle = Part("Safe_Handle"), grip = Part("Handle_Point");
+            Transform face = Part("Safe_Door_Face");
+            Transform[] drilled = { Part("Safe_Door_Face_Drilled"), Part("Safe_Drill_Damage"), Part("Safe_Drill_Chips_Floor") };
+            foreach (string empty in new[] { GearMounts.SafeDrillScar, GearMounts.SafeMountPoint, "Dial_Point" }) Part(empty);
+            if (door == null || damage == null || leaf == null || handle == null || grip == null || face == null)
+            {
+                problems.Add("Gear pass: the safe is missing SafeDoor, DamageMarks or a part");
+                return;
+            }
+
+            foreach (Transform t in leaf.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
+            door.doorPart = leaf;
+            door.doorOpen = Quaternion.Inverse(leaf.parent.rotation) * Quaternion.AngleAxis(door.openAngle, Vector3.up) * leaf.rotation;
+
+            // The handle turns a quarter about the model's z (axis_unity 0, 0, 1), the way that brings the lever down.
+            Vector3 axis = root.TransformDirection(Vector3.forward);
+            Quaternion best = handle.rotation;
+            float lowest = float.MaxValue;
+            foreach (float sign in new[] { 1f, -1f })
+            {
+                Quaternion q = Quaternion.AngleAxis(sign * 90f, axis) * handle.rotation;
+                float y = (handle.position + q * Quaternion.Inverse(handle.rotation) * (grip.position - handle.position)).y;
+                if (y < lowest) { lowest = y; best = q; }
+            }
+
+            door.handlePart = handle;
+            door.handleOpen = Quaternion.Inverse(handle.parent.rotation) * best;
+
+            var bolts = new List<Transform>();
+            var drawn = new List<Vector3>();
+            foreach ((string name, Vector3 along) in new[] { ("Safe_Bolts_Side", Vector3.right), ("Safe_Bolts_Top", Vector3.up), ("Safe_Bolts_Bottom", Vector3.down) })
+            {
+                Transform b = Part(name);
+                if (b == null) continue;
+                bolts.Add(b);
+                drawn.Add(b.localPosition + b.parent.InverseTransformVector(root.TransformDirection(along) * -0.03f));
+            }
+
+            door.bolts = bolts.ToArray();
+            door.boltsOpen = drawn.ToArray();
+            door.lods = model.GetComponent<LODGroup>();
+            door.damage = damage;
+
+            if (damage.marks != null)
+                foreach (GameObject decal in damage.marks)
+                    if (decal != null) Object.DestroyImmediate(decal);
+            var marks = new List<GameObject>();
+            var extra = new List<Renderer>();
+            foreach (Transform t in drilled)
+            {
+                if (t == null) continue;
+                foreach (MeshRenderer r in t.GetComponentsInChildren<MeshRenderer>(true)) { r.enabled = true; extra.Add(r); }
+                t.gameObject.isStatic = false;
+                t.gameObject.SetActive(false);
+                marks.Add(t.gameObject);
+            }
+
+            damage.marks = marks.ToArray();
+            damage.intact = new[] { face.gameObject };
+            if (door.lods != null && extra.Count > 0)
+            {
+                LOD[] levels = door.lods.GetLODs();
+                var first = new List<Renderer>(levels[0].renderers);
+                first.AddRange(extra);
+                levels[0].renderers = first.ToArray();
+                door.lods.SetLODs(levels);
+            }
+
+            Transform scar = GearPart.Find(root, GearMounts.SafeDrillScar);
+            report.Add(string.Format(CultureInfo.InvariantCulture, "  safe states: door on its hinge to {0} deg, handle open {1}, {2} bolt sets, {3} drilled parts, drill point {4}",
+                door.openAngle, best.eulerAngles.ToString("F0"), bolts.Count, marks.Count, scar != null ? scar.position.ToString("F4") : "none"));
         }
 
         // A copy of a model under parent at a world pose: its hierarchy with every slot on its art material (the worn
@@ -222,7 +364,7 @@ namespace DryRun.EditorTools
 
         static GameObject Asset(string name)
         {
-            foreach (string guid in AssetDatabase.FindAssets(name + " t:Model", new[] { Folder }))
+            foreach (string guid in AssetDatabase.FindAssets(name + " t:Model", Folders))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 if (Path.GetFileNameWithoutExtension(path) == name) return AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -296,8 +438,13 @@ namespace DryRun.EditorTools
                 get
                 {
                     if (models != null) return models;
-                    var root = (Dictionary<string, object>)DoorRefit.Json.Parse(File.ReadAllText(MetricsPath));
-                    models = (Dictionary<string, object>)root["models"];
+                    models = new Dictionary<string, object>();
+                    foreach (string path in new[] { MetricsPath, SafeLootMetricsPath })
+                    {
+                        var root = (Dictionary<string, object>)DoorRefit.Json.Parse(File.ReadAllText(path));
+                        foreach (var pair in (Dictionary<string, object>)root["models"]) models[pair.Key] = pair.Value;
+                    }
+
                     return models;
                 }
             }

@@ -73,6 +73,15 @@ palette is what the image reads as after lighting and grading, not albedo.
 | Asphalt | `#3A3A3C` to `#4A4A4C` | |
 | Paving slab | `#8E8B85` to `#A19D96` | 600 x 600 |
 | Fabric, consultation cloth | `#2E3A4A` | Dark navy felt |
+| Safe enamel, outside | `#5A5F66` | Light end of painted steel so the safe is no black slab in its dark room (batch 5) |
+| Safe enamel, inside | `#A9ADA8` | Light grey, as safes are finished inside; also the first coat that key scratches on the door show (batch 5) |
+| Velvet, jeweller's trays and pillows | `#3A4250` | Dark blue-grey (batch 5) |
+| Paper, banknote stock | `#A9B09A` | Generic note stock, print in low contrast (batch 5) |
+| Paper, note band | `#D6CDB2` | Lighter than the notes (batch 5) |
+| Gold, 18 carat polished (metal) | `#EED39A` | Specular colour; paler than fine gold (batch 5) |
+| Gold, 999.9 cast (metal) | `#F5CC78` | Specular colour; deeper yellow than the jewellery (batch 5) |
+| Aluminium sheet (metal) | `#B9BDC1` | Smooth rolled sheet, the gold case (batch 5) |
+| Steel temper colours (metal) | blue `#97A0B2`, straw `#BBAE8E` | Low saturation, the inner half of the bare ring round a drilled hole (batch 5 round 3) |
 
 Albedo luminance stays between sRGB 40 and 235 for every non-metal (no pure black or white albedo).
 
@@ -103,6 +112,15 @@ density in section 7. "In repo" is the procedural build of section 9; "Outside" 
 | Fabric | 0 | 0.05 to 0.15 | 0.4 | no | Felt | Fine noise | Fabric set |
 | Paper (rota, checklist, notes) | 0 | 0.1 | 0 | no | Printed lines | Generated text texture (rota rows, code line) | Same |
 | Emissive (signs, LEDs) | 0 | 0.5 | 0 | no | Emission HDR 2 to 6 | URP Lit emission | Same |
+| Painted steel, safe (worn) | 0 | 0.42 | 0.2 | no | `#5A5F66`; chips to bare steel on arrises and at the base, dust on top, key scratches through to the light first coat; no polish zone until a baked door mask exists (debt) | `M_Paint_Safe_Worn`, `DryRun/Wear Lit` (vertex mask) | n/a (Blender pipeline) |
+| Safe interior enamel | 0 | 0.40 | 0.2 | no | `#A9ADA8`, so the open safe reads by torch light | `M_Paint_Safe_Interior`, `DryRun/Wear Lit` | n/a |
+| Gold, polished (18 carat) | 1 | 0.90 | 0 | no | `#EED39A`: rings, chains, earrings, watch bezels | `M_Gold_Polished` | n/a |
+| Gold, cast (999.9) | 1 | 0.66 | 0 | no | `#F5CC78`, frosted: investment bars and their stamped figures | `M_Gold_Cast` | n/a |
+| Velvet | 0 | 0.12 | 0.1 | no | `#3A4250`; pile bump no higher than 0.1 mm; URP Lit has no sheen, so in Unity it is the cloth material at this albedo | `M_Fabric_Cloth` (variant) | n/a |
+| Paper, banknote | 0 | 0.14 | 0 | no | `#A9B09A`, generic print in `Plastic_Dark` ink | `M_Paper_Banknote` | n/a |
+| Paper, band | 0 | 0.12 | 0 | no | `#D6CDB2` | `M_Paper_Band` | n/a |
+| Aluminium, sheet | 1 | 0.48 | 0 | no | `#B9BDC1`, smooth rolled sheet (cast speckle reads as hammertone on sheet) | `M_Aluminium_Sheet` | n/a |
+| Steel, temper colours | 1 | 0.55 | 0 | no | Blue `#97A0B2` next to a drilled bore, straw `#BBAE8E` outside it, low saturation | `M_Steel_Temper_Blue`, `M_Steel_Temper_Straw` (Stainless tints, plain Lit) | n/a |
 
 Rules: one material per surface class per zone (front of house, back of house, secure, exterior). Variation comes from
 world-scaled UVs and the texture itself; no per-object material property blocks (they break SRP batching).

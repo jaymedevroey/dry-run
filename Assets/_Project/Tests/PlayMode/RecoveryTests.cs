@@ -25,7 +25,7 @@ namespace DryRun.Tests
         static readonly Vector3 BackDoorInside = new Vector3(4.4f, 0f, 13.2f);
         static readonly Vector3 BackDoorOutside = new Vector3(4.4f, 0f, 15.2f);
         static readonly Vector3 StockStand = new Vector3(8.4f, 0f, 10.5f);
-        static readonly Vector3 SafeStand = new Vector3(8.3f, 0f, 13.3f);
+        static readonly Vector3 SafeStand = new Vector3(8.4f, 0f, 13.0f);   // in front of the safe, clear of its open leaf
 
         Bot bot;
         Inventory inventory;

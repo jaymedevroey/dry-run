@@ -35,6 +35,18 @@ namespace DryRun.Gear
         // the face that looks toward from, at 1.25 m above its base, as the art pass would put it.
         public static Mount DrillPoint(Safe safe, Vector3 from)
         {
+            // Batch 05: the safe model's Drill_Scar empty on the door face, where the bit's axis meets the door. The
+            // drill's root goes there, so its own Mount_Point (0.1375 m below the spindle) lands on the safe's Mount_Point.
+            Transform hole = Find(safe.transform, SafeDrillScar);
+            if (hole != null)
+            {
+                Transform model = safe.transform.Find(SafeModel);
+                Vector3 off = hole.position - Body(safe.gameObject).center;
+                Vector3 face = model != null ? model.TransformDirection(Vector3.back)
+                    : Mathf.Abs(off.x) > Mathf.Abs(off.z) ? new Vector3(Mathf.Sign(off.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(off.z));
+                return new Mount(hole.position, face);
+            }
+
             DamageMarks damage = safe.GetComponent<DamageMarks>();
             if (damage != null && damage.marks != null && damage.marks.Length > 0 && damage.marks[0] != null)
             {
@@ -71,6 +83,20 @@ namespace DryRun.Gear
             }
 
             return best > float.NegativeInfinity;
+        }
+
+        public const string SafeModel = "SM_Safe_A", SafeDrillScar = "Drill_Scar", SafeMountPoint = "Mount_Point";
+
+        public static Transform Find(Transform root, string name)
+        {
+            if (root.name == name) return root;
+            foreach (Transform child in root)
+            {
+                Transform found = Find(child, name);
+                if (found != null) return found;
+            }
+
+            return null;
         }
 
         static Bounds Body(GameObject go)

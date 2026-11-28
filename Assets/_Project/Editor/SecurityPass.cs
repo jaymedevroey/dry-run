@@ -121,7 +121,9 @@ namespace DryRun.EditorTools
 
                 if (d.name == "East")
                 {
-                    GameObject watch = Box("display watch", level.Find("Loot"), V(7.65f, BedTop, 0.4f), V(7.95f, BedTop + 0.08f, 0.6f), gold, true, false);
+                    // The pick-up box is the watch on its cuff (batch 05: SM_Loot_Watch_Display_A on SM_Prop_WatchStand_A at
+                    // (7.8, 0.9, 0.5)), 100 x 75 x 90 mm; it was a 300 x 80 x 200 mm block.
+                    GameObject watch = Box("display watch", level.Find("Loot"), V(7.75f, BedTop, 0.45f), V(7.85f, BedTop + 0.075f, 0.54f), gold, true, false);
                     var loot = watch.AddComponent<Loot>();
                     loot.label = "display watch";
                     loot.load = JewellerBuilder.PieceLoad;
