@@ -1,0 +1,187 @@
+"""First-person grip actions of SK_Player_Arms_A on the batch 08 tools, in the game's held view (Batch11).
+
+Every action is solved in the rig's space (root = the camera: Blender +X right, +Y forward, +Z up = Unity camera x, z, y):
+the tools are put where HeldGearView (rest, work) or GearRigs (drill and cutter on their mounts) put them, the hand is
+placed on the handle (grips.place_hand from a hand-frame channel or from the pad of a shaped finger), the arm is solved
+from the body-fixed shoulder (Cam.shoulder: 1.42 m, 0.19 m to the side, yaw only), the holding fingers are closed onto
+the surface (grips.Fitter.curl) and the socket is posed onto the tool marker it holds.
+"""
+
+import math
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Quaternion, Vector
+
+import armgeo as G
+import armrig as AR
+import grips as GR
+import heldtools as HT
+import poses as PO
+
+POLE = {"_R": Vector((0.75, -0.25, -1.0)).normalized(), "_L": Vector((-0.75, -0.25, -1.0)).normalized()}
+HAND_Z = (0.0, 0.0, 1.0)
+CH_POWER = dict(g=(-5.0, 60.0, -18.0), d=(-1.0, 0.32, 0.0))   # handle across the palm, hypothenar to index base
+CH_HOOK = dict(g=(-6.0, 103.0, -11.0), d=(-1.0, 0.05, 0.0))   # handle across the proximal phalanges
+
+
+def V3(a):
+    return Vector((float(a[0]), float(a[1]), float(a[2])))
+
+
+class Ctx:
+    """One solved frame: camera, armature pose, tools, report."""
+
+    def __init__(self, arm, skin, cam):
+        self.arm, self.skin, self.cam = arm, skin, cam
+        self.rest = skin.rest
+        self.rots, self.locs = {}, {}
+        self.report = {"hands": {}}
+        self.surf = None
+
+    def shoulder(self, side):
+        s = self.cam.shoulder(1.0 if side == "_R" else -1.0)
+        return HT.u2b_vec(s)
+
+    def pose(self):
+        return AR.fk(self.arm, self.rots, self.locs, self.rest)
+
+    def solve(self, side, hand_world):
+        rep = AR.solve_arm(self.arm, side, hand_world, self.shoulder(side), POLE[side], self.rots, self.locs, self.rest)
+        return rep
+
+
+def rig_world(cam):
+    return cam.blender()
+
+
+def tool_world_to_rig(ctx, mw):
+    return rig_world(ctx.cam).inverted() @ mw
+
+
+def rest_point(ctx, side, g_mm):
+    return AR.hand_to_bind(g_mm, side)
+
+
+def finger_pad(ctx, side, name, frac=0.55):
+    """The palmar pad of a finger's distal segment in the current (shape) pose with the hand at rest, armature space,
+    and the segment's direction."""
+    pose = ctx.pose()
+    b = f"{name}_03{side}" if name != "Thumb" else f"Thumb_03{side}"
+    m = pose[b]
+    head = m.translation
+    y = (m.to_3x3() @ Vector((0, 1, 0))).normalized()
+    z = (m.to_3x3() @ Vector((0, 0, 1))).normalized()
+    L = ctx.arm.data.bones[b].length
+    idx = ctx.skin.verts_of([b])
+    pts = ctx.skin.deform(pose, idx)
+    c = head + y * (L * frac)
+    # the pad: vertices of the segment on the palmar side near the middle of its length
+    rel = pts - np.array(c)
+    along = rel @ np.array(y)
+    dn = rel @ np.array(z)
+    sel = np.abs(along) < L * 0.25
+    if sel.sum() == 0:
+        sel = np.ones(len(pts), bool)
+    k = np.argmin(np.where(sel, dn, 1e9))
+    return Vector(pts[k]), y, z
+
+
+def hand_rest_with_shape(ctx, side):
+    """Hand bone at its rest (no rotation) for measuring shape points; restores afterwards."""
+    keep = {k: ctx.rots.get(k) for k in ("Hand" + side, "LowerArm" + side, "UpperArm" + side)}
+    for k in keep:
+        ctx.rots[k] = Quaternion()
+    clav = ctx.locs.get("Clavicle" + side)
+    ctx.locs["Clavicle" + side] = Vector()
+    return keep, clav
+
+
+def restore(ctx, keep, clav):
+    for k, v in keep.items():
+        if v is None:
+            ctx.rots.pop(k, None)
+        else:
+            ctx.rots[k] = v
+    ctx.locs["Clavicle" + ctx_side(keep)] = clav if clav is not None else Vector()
+
+
+def ctx_side(keep):
+    return "_R" if any(k.endswith("_R") for k in keep) else "_L"
+
+
+def place(ctx, side, rest_pt, rest_dir, rest_up, tgt_pt, tgt_dir, tgt_up):
+    """Hand pose matrix (armature space) taking rest_pt/rest_dir/rest_up (hand at rest) to the target."""
+    A = GR.frame3(rest_dir, rest_up)
+    B = GR.frame3(tgt_dir, tgt_up)
+    R = (B @ A.transposed()).to_4x4()
+    S = Matrix.Translation(tgt_pt) @ R @ Matrix.Translation(-rest_pt)
+    return S @ ctx.rest["Hand" + side], S
+
+
+def hold_channel(ctx, side, ch, radius_mm, tgt_pt, tgt_dir, dorsal_hint, slide_mm=0.0):
+    """Power or hook grip: the channel line on the handle axis, then the hand backed off until the palm clears."""
+    g = list(ch["g"])
+    g[2] -= radius_mm
+    g[1] += slide_mm
+    rp = AR.hand_to_bind(tuple(g), side)
+    rd = GR.hand_dir(ch["d"], side)
+    rz = GR.hand_dir(HAND_Z, side)
+    H, S = place(ctx, side, rp, rd, rz, tgt_pt, tgt_dir, dorsal_hint)
+    dors = (S.to_3x3() @ rz).normalized()
+    PO.apply_shape(ctx.rots, side, "flat")
+    palm_idx = ctx.skin.verts_of([f"Hand{side}", f"Thumb_01{side}"] + [f"{n}_01{side}" for n in G.FINGERS])
+    fit = GR.Fitter(ctx.arm, ctx.skin, ctx.surf, side)
+    off = 0.0
+    for _ in range(80):
+        Hn = Matrix.Translation(dors * off / 1000.0) @ H
+        ctx.solve(side, Hn)
+        d = fit.depth(ctx.rots, ctx.locs, palm_idx).min()
+        if d >= -GR.TOUCH_MM:
+            break
+        off += 0.5
+    rep = ctx.solve(side, Matrix.Translation(dors * off / 1000.0) @ H)
+    rep["palm_backoff_mm"] = off
+    rep["palm_gap_mm"] = round(float(fit.depth(ctx.rots, ctx.locs, palm_idx).min()), 2)
+    return rep, fit
+
+
+def close_fingers(ctx, side, fit, names, start_frac=0.0, shape="relaxed", maxes=None, thumb=None):
+    res = {}
+    for n in names:
+        st = tuple(a * start_frac for a in PO.SHAPES[shape]["f"][n])
+        ang, d, st_ = fit.curl(ctx.rots, ctx.locs, n, start=st, maxes=maxes,
+                               spread=AR.mirror_spread(side, PO.SHAPES[shape]["s"].get(n, 0.0)))
+        res[n] = dict(angles=[round(a, 1) for a in ang], touch_mm=[round(x, 2) for x in d], state=st_,
+                      parts=getattr(fit, "last_touch", None))
+    if thumb:
+        ang, d, st_ = fit.curl(ctx.rots, ctx.locs, "Thumb", start=thumb.get("start", (0, 0, 0)), thumb=True,
+                               maxes=thumb.get("maxes"), spread=AR.mirror_spread(side, thumb.get("spread", 0.0)),
+                               rates=thumb.get("rates", (0.6, 1.0, 1.0)))
+        res["Thumb"] = dict(angles=[round(a, 1) for a in ang], touch_mm=[round(x, 2) for x in d], state=st_)
+    return res
+
+
+def socket(ctx, side, pt, along, back):
+    """Pose Grip<side>_Socket: at pt, bone Y along the handle toward the working end, Z up the back of the hand."""
+    name = f"Grip{side}_Socket"
+    pose = ctx.pose()
+    y = along.normalized()
+    z = (back - y * back.dot(y)).normalized()
+    m = Matrix((y.cross(z), y, z)).transposed().to_4x4()
+    m.translation = pt
+    ctx.rots[name] = AR.local_from_world(ctx.arm, name, m, pose, ctx.rest).to_quaternion()
+    ctx.locs[name] = AR.local_from_world(ctx.arm, name, m, pose, ctx.rest).translation
+    return m
+
+
+def lower_hand(ctx, side, at, shape="relaxed"):
+    """An empty hand lowered toward the bottom edge: relaxed fingers, palm in and down."""
+    PO.apply_shape(ctx.rots, side, shape)
+    sx = 1.0 if side == "_R" else -1.0
+    tgt = Vector(at)
+    d = Vector((-0.25 * sx, 0.55, -0.8)).normalized()    # fingers forward and down
+    up = Vector((0.6 * sx, 0.2, 0.6)).normalized()       # back of the hand out and up
+    H, S = place(ctx, side, AR.hand_to_bind((0, 0, 0), side), GR.hand_dir((0, 1, 0), side), GR.hand_dir(HAND_Z, side),
+                 tgt, d, up)
+    return ctx.solve(side, H)
