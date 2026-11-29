@@ -15,7 +15,7 @@
                      "thumb": [2, -12, 2, 2, 2]},
           "spread": {"Index": 1, "Middle": 0, "Ring": -1, "Pinky": -3},
           "inscribed_radius_mm": [20.24, 20.06, 19.53, 19.00, 18.55, 17.07, 15.64, 14.36, 13.08, 11.91, 10.83], "diameter_mm": [39, 19.5], "contact": ["Index", "Middle", "Ring", "Pinky"]},
- "pen": {"fingers": {"Index": [56, 50, 20], "Middle": [66, 80, 42], "Ring": [62, 74, 36], "Pinky": [66, 78, 40]},
+ "pen": {"fingers": {"Index": [56, 50, 20], "Middle": [74, 86, 46], "Ring": [62, 74, 36], "Pinky": [66, 78, 40]},
          "spread": {"Index": 0, "Middle": -2, "Ring": -4, "Pinky": -7},
          "thumb": [11, -15, 14, 2, 31], "contact": ["Index", "Middle", "Thumb"]},
  "cup": {"open": {"fingers": {"Index": [18, 26, 16], "Middle": [20, 28, 18], "Ring": [22, 30, 18], "Pinky": [24, 30, 18]},
