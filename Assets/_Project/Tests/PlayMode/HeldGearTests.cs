@@ -283,11 +283,12 @@ namespace DryRun.Tests
 
             Transform bar = view.Part(ToolId.Crowbar, 0);
             float p0 = interactor.HoldProgress;
-            Vector3 axis0 = bar.forward;
+            Vector3 axis0 = view.RenderedRotation(bar.rotation) * Vector3.forward;   // as the (stance) view renders it
             yield return bot.Wait(1.5f);
             float p1 = interactor.HoldProgress;
             Assert.Greater(p1, p0 + 0.2f, "Control: progress");
-            float levered = Mathf.Abs(Vector3.SignedAngle(Vector3.ProjectOnPlane(axis0, Vector3.up), Vector3.ProjectOnPlane(bar.forward, Vector3.up), Vector3.up));
+            Vector3 axis1 = view.RenderedRotation(bar.rotation) * Vector3.forward;
+            float levered = Mathf.Abs(Vector3.SignedAngle(Vector3.ProjectOnPlane(axis0, Vector3.up), Vector3.ProjectOnPlane(axis1, Vector3.up), Vector3.up));
             Assert.AreEqual((p1 - p0) * 20f, levered, 2f, "The bar levers with the progress");
 
             bot.Input.frame.interactHeld = false;
@@ -319,7 +320,8 @@ namespace DryRun.Tests
             int heldBit = 1 << HeldGearView.Layer;
             Assert.AreEqual(0, world.cullingMask & heldBit, "The world camera draws the held layer");
             Assert.AreEqual(heldBit, view.ViewCamera.cullingMask, "The view camera draws only the held layer");
-            Assert.AreEqual(4, view.Rig.childCount, "Control: all four tools were built");
+            Assert.AreEqual(4, view.Rig.Cast<Transform>().Count(t => t.name.StartsWith("Held ") && System.Enum.TryParse(t.name.Substring(5), out ToolId _)),
+                "Control: all four tools were built");
             foreach (Transform t in view.Rig.GetComponentsInChildren<Transform>(true))
                 Assert.AreEqual(HeldGearView.Layer, t.gameObject.layer, $"{t.name} is not on the held layer");
             Assert.IsEmpty(view.Rig.GetComponentsInChildren<Collider>(true).Select(c => c.name), "A held part has a collider: sight and reach would see it");
