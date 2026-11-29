@@ -194,3 +194,215 @@ Debt to record, not a round:
 | The 48.8 mm cutter rest reading | The finger is hidden in the frame; the measure must be fixed (change 15) |
 | Motion: bob, sway, the transitions rest to work | Static poses only |
 | The arms with a firearm | Out of scope until the pistol is approved |
+
+## Round 2 (29-11-2026)
+
+Reviewer: a separate agent, neither the builder nor the round 1 reviewer, against `docs/ART_BIBLE.md`,
+`docs/ART_PIPELINE.md` section 4, the round 1 list above, the animation contract
+(`docs/briefs/M6-player-arms-anim.md` on `origin/feature/M6-player-arms`) and Jayme's verdict on round 1 ("fingers
+and arms bend and fold at impossible angles in some pictures"). Material: `Builds/art-review/Batch11_FirstPersonArms/round2/`
+at `3b2928f` (every `outside_*`, every `fp_*` day and night frame, every `crop_*`, `r1_r2_*`, `compare_*`, the studio
+and `deform_*` sets, `contact_sheet`), judged from the pictures first; then `METHOD.md` "Round 2" and
+`Art/Export/Batch11_FirstPersonArms/metrics.json` (`joint_check`, `joint_limits`, `poses.*.hands`). Arm share, glove
+mean and bounding boxes below are my own measures (each frame against its `_nohands` twin, pixels changed by more than
+12, sRGB luma; script in `round2/_review/`, not in git). Pixel positions are in the 1920 x 1080 frame. Body
+coordinates are the build's: x to the side, y forward, z up, metres from the eye; the shoulder is at z -0.23.
+
+**Batch verdict: rework. Round 3 is the last rework round the pipeline allows.**
+
+Round 2 did what the numbers asked: every joint is inside its range on all nine clips, the thumb has an opposition
+bone, the knuckle pad and the FBX names are fixed, the crowbar works standing. It did not do what the owner asked.
+Looked at as a person, seven of the nine poses are still something nobody does, and the reasons are no longer wrist
+angles:
+
+- **The arms are raised to the face.** In every tool rest the hand is above the shoulder: the contract's grip points
+  sit 0.085 (lock pick), 0.115 (cutter), 0.15 (crowbar) and 0.20 m (drill) under the eye, and the shoulder is 0.23 m
+  under it. To reach them the upper arm is lifted forward about 50 degrees (elbows 0.20 to 0.25 m forward and only
+  16 to 20 cm under the shoulder): `outside_LockPick_Rest`, `outside_Cutter_Rest`, `outside_Drill_Rest`. A person
+  carries a pick or a cutter at the belly with the elbow at the side; nobody carries a 12 kg drill at chest height
+  with a lifted elbow. In the lock pick work both elbows are at shoulder height (elbow z -0.237 and -0.248 against
+  the shoulder's -0.23; `elbow_high_cm` 14.3 and 13.2), the arms winged out round the lock (`outside_LockPick_Work`).
+  The joint check has no shoulder limit, so all of this passes.
+- **Free fingers are left straight.** A digit that touches nothing keeps the solver's angle, often near zero: the left
+  thumb in `LockPick_Work` sticks straight out (`crop_LockPick_Work_day_L`), the left middle and ring in `Cutter_Work`
+  stand straight up beside the cup like a hand sign (`crop_Cutter_Work_day_L`). A relaxed finger is never straight;
+  this is what the owner calls fingers at impossible angles.
+- **Passing is not natural.** Several holds sit at the end of two ranges at once: `Crowbar_Rest` wrist flexion 69.1
+  of 70 with 20.3 ulnar; `Cutter_Rest` flexion 48.8 with ulnar 27.0 of 30; pronation 79.9 of 80 (`LockPick_Work`
+  right), 78.3 and 77.7 (`Cutter_Work`), 75.1 (`LockPick_Rest`). A hand held for 14 s at the end of pronation and
+  flexion looks strained even when each number is legal.
+
+The method is now the limit more than the effort; see "The scripted method" below.
+### Verdicts per item
+
+| Item | Verdict | Main reason (image) |
+| --- | --- | --- |
+| `SK_Player_Arms_A`, the model | rework | Knuckle pad fixed (one padded strip, reads as part of the glove). Still: fingers are tubes of near-constant width with the same three or four evenly spaced crease rings at every joint, straight or bent, so they read as rubber hose (`SK_Player_Arms_A_hand_close_34` x 900 to 1360 y 520 to 940, `_hand_close_palm` fingertips); in `_hand_close_clay` the joints and metacarpal heads added in round 2 hardly show; in the fist the thumb points down below the fingers instead of wrapping the middle phalanges (`deform_fist` x 940 to 1010 y 690 to 750); the pinch does not bring the thumb pad to the index pad (`deform_pinch_clay`, right hand) |
+| `Empty_Rest` | **approve** | Both arms hang beside the torso, elbows 52.5 degrees, wrists 16.7 flexion, fingers loosely curled, out of the frame (`outside_Empty_Rest`). Natural |
+| `LockPick_Rest` | rework | Hand above the shoulder at the chin (`outside_LockPick_Rest`), pronation 75.1 with extension 45.9. In frame it is the back of a closed fist with the pick as a wire out of its side; nothing says pen grip or pick set (`fp_LockPick_Rest_day` x 1190 to 1860 y 690 to 1080, `crop_LockPick_Rest_day_R`). Cut by the bottom edge, 57 px from the right |
+| `LockPick_Work` | rework (weakest) | Both elbows at shoulder height (`outside_LockPick_Work`). Left: thumb straight out in the air, middle raised, only the index on the tension tool (`crop_LockPick_Work_day_L`). Right: a fist with the knuckles to the camera and the pick hidden in it, pronation 79.9 of 80: it reads as a fist pressed on the lock, not as picking (`crop_LockPick_Work_day_R`). One vertex 9.8 mm inside the door stand-in |
+| `Crowbar_Rest` | rework, small | The grip reads: fingers and thumb round the bar (`crop_Crowbar_Rest_day_R`). But the wrist is at 69.1 of 70 flexion with 20.3 ulnar, the hand is above shoulder height, the fist is cut by the bottom edge (bbox y 809 to 1080) and the palm is 3.1 mm inside the bar (target 1). Claw at 34 % from the top: inside the contract's band |
+| `Crowbar_Work` | **approve the pose**; the frame is a stance ruling | The most natural pose of the set: two fists wrapped round the bar at the hip, elbows low and bent about 100 degrees, the pull a person makes (`outside_Crowbar_Work`, `crop_Crowbar_Work_day_L`). The frame does not read: 5.4 % arms, only the left fist and the bite at the bottom edge (y 780 to 1080), the rest wall and door (`fp_Crowbar_Work_day`). At eye 1.65 m, 0.5 m off the face, the latch at 1.0 m is 52 degrees under the horizon; pitch -30 in the 75 degree work view puts it on the bottom edge. That is the contract's pitch, not the arms |
+| `Drill_Rest` | rework | A 12 kg drill held at chest height by a hand over the carry bar, the upper arm lifted forward about 50 degrees and the elbow out (`outside_Drill_Rest`). The hanging left hand touches the drill's side (`outside_Drill_Rest` left, x 520 to 580 y 640 to 790). In frame: a fist in the corner and no drill (1.7 %, `fp_Drill_Rest_day`, `crop_Drill_Rest_day_R`). Built against the contract's `dir` (quarter turn) |
+| `Drill_Work` | rework | Both hands under the frame (0.5 % day, 0.3 % night); the left hand is a dim outline on the motor (`crop_Drill_Work_day_L`), the right is not in frame; the camera looks along the motor so the bit and its entry are hidden (`fp_Drill_Work_day`). Right palm 13.4 mm inside the capstan (`poses.Drill_Work.hands._R.palm_gap_mm`). Nothing in the frame says drilling |
+| `Cutter_Rest` | rework | Hand at the chin, wrist 48.8 flexion with 27.0 ulnar, upper arm lifted forward (`outside_Cutter_Rest`). In frame the fist round the knob and the cup read as a held tool (`fp_Cutter_Rest_day`), cut by the bottom edge |
+| `Cutter_Work` | rework (regression) | Round 1's best frame got worse: the left middle and ring stand straight up beside the cup, the index rings with the thumb, and the hands now cover the cup, so cup and boss no longer read (`fp_Cutter_Work_day`, `r1_r2_Cutter_Work`, `crop_Cutter_Work_day_L`). The right fist on the knob is right |
+
+### 1. Anatomy and proportion
+
+| Part | What I see | Ruling |
+| --- | --- | --- |
+| Shoulder and upper arm | No shoulder limit in the solve or in `joint_check`; the only rule (`elbow_placement`) lets the elbow rise to shoulder height. Rests have the upper arm at about 50 degrees of flexion, `LockPick_Work` about 90 on both sides | Rework (changes 1, 2) |
+| Elbow | Flexion 85 to 127 in the holds; reads well where the upper arm hangs (`outside_Crowbar_Work`, `outside_Cutter_Work`) | Pass |
+| Wrist | Every value inside the contract, but two-axis end of range in `Crowbar_Rest` (69.1 flexion, 20.3 ulnar) and `Cutter_Rest` (48.8, 27.0), and pronation at 94 to 100 % of range in five hands | Rework (change 3) |
+| Fingers that hold | Close to contact (`fit` 0.25 mm on most) | Pass |
+| Fingers that do not hold | Left at the solver's angles, sometimes straight: `LockPick_Work` left thumb and middle, `Cutter_Work` left middle and ring | Rework (change 4) |
+| Thumb | The roll bone works for the knob and bar grips. Fist: the thumb hangs below the fist (`deform_fist`). Pinch: a claw, pads apart (`deform_pinch_clay`). Pen grip: the thumb is on the pick but the hand closes round it as a fist (`crop_LockPick_Rest_day_R`) | Rework (changes 5, 6, 14) |
+| Finger form | 8-vertex rings, but at game view the fingers still read as tubes; the joint creases are the same rings on every segment, also on a straight finger | Rework (change 9) |
+| Sleeve | Taper and gathering at the elbow read in the first-person frames (`fp_LockPick_Work_day` forearms). The studio close view still shows near-even arcs on the forearm (`SK_Player_Arms_A_hand_close_34` x 300 to 700 y 100 to 250) | Pass at game view; debt D5 |
+
+### 2. Grips
+
+| Tool, pose | Hold | Contact where force goes? | The grip a person uses? | Ruling |
+| --- | --- | --- | --- | --- |
+| LockPick rest | Fist round the pick | Thumb -0.25 mm; index 4.2, middle 18 to 21 mm off (METHOD) | No: a pick is carried in a light pen or pinch grip, the tools visible | Fail |
+| LockPick work, right | Fist round the pick, knuckles to the lock | Thumb 0.92 mm; pick hidden | No: picking is a pen grip, wrist low, the pick along the index | Fail |
+| LockPick work, left | Index on the tension tool | Yes (-0.07 mm) | The index yes; the thumb straight out and the elbow at shoulder height no | Fail |
+| Crowbar rest | Fist at the balance point | Yes; palm 3.1 mm inside | Yes | Hold passes; wrist rework |
+| Crowbar work, both | Two fists, bar across the palms | Yes (fingers -0.25 mm; palms 0.7 and 2.2 mm inside) | Yes | Pass |
+| Drill rest | Hand over the carry bar | Fingers round the bar (palm -0.08 mm) | Hook grip yes; height and lifted arm no | Fail |
+| Drill work, right | Fist on capstan knob 0 | Index 2.4, middle 13.7 mm off; palm 13.4 mm inside | Yes in kind; cannot be seen | Fail (contact) |
+| Drill work, left | Palm on the motor end | 0.5 mm | Steadying the drill: yes | Pass, not visible |
+| Cutter rest | Loose fist round head and knob | 0.25 mm | Yes for a carry | Hold passes; wrist and height rework |
+| Cutter work, right | Fist on the knob | Yes | Yes | Pass |
+| Cutter work, left | Palm 10.5 mm off the boss, index to thumb, middle and ring straight up | No | No | Fail |
+### 3. First-person framing
+
+| Pose | Arms and tool share, day / night | Bbox (day) | Says what the player does? | Notes |
+| --- | ---: | --- | --- | --- |
+| LockPick rest | 6.7 / 5.4 % | x 1188 to 1863, y 689 to 1080 | Barely: a fist with a wire | 57 px from the right edge, cut by the bottom |
+| Crowbar rest | 2.9 / 1.7 % | x 1325 to 1687, y 809 to 1080 | Yes: a crowbar held up | Fist cut by the bottom edge |
+| Drill rest | 1.7 / 1.4 % | x 1371 to 1784, y 878 to 1080 | No: a fist in the corner, no drill | |
+| Cutter rest | 3.4 / 2.2 % | x 1206 to 1617, y 829 to 1080 | Yes: cup and fist | Cut by the bottom edge |
+| LockPick work | 29.8 / 20.0 % | lower half | Hands at the lock yes; picking no | Both forearms come in level from the sides: the lifted elbows |
+| Crowbar work | 5.4 / 2.5 % | x 477 to 1463, y 812 to 1080 | Weakly: the bite at the bottom edge | Contract pitch (ruling 6) |
+| Drill work | 0.5 / 0.3 % | x 620 to 897, y 772 to 1080 | No | Contract stance (ruling 6) |
+| Cutter work | 15.1 / 13.6 % | x 278 to 1558, y 354 to 1080 | Hands at the pane yes; the cup is hidden | The left hand's sign reads first |
+
+Every rest hand is cut by the bottom edge. That is how a first-person view shows a held tool and is acceptable; what
+is not acceptable is the forearm rising to the face to get the hand into the frame.
+
+### 4. Materials and light
+
+| Point | Measured or seen | Ruling |
+| --- | --- | --- |
+| Knuckle pad | `#34363A`, smoothness 0.28, one strip with soft grooves; no bright border in any frame (`crop_LockPick_Work_day_R`) | Pass (round 1 change 7) |
+| Normal map | No rainbow edges on cuffs or seams in any frame; not re-measured in the map | Pass by eye |
+| Joint creases | The same crease rings at every finger joint and pad, whatever the flexion (`hand_close_34`, `hand_close_palm`) | Rework (change 9) |
+| Rest frames, glove | Mean sRGB 31 to 40 by day (held fill 1.5), 45 to 60 at night (fill 1.0); p10 18 to 30 by day. Form and stitching read in the day crops | Night pass; day see ruling 6 |
+| Work frames, glove | Mean 18 (drill, day) to 134 (cutter, day). In `fp_Cutter_Work_*` and `fp_LockPick_Work_*` the black leather glove renders as pale grey latex and the navy sleeve as light grey, while the same glove in the rest frames is near black (`contact_sheet` rows 1 to 3 against row 5). Cause: each work frame is exposed to its place's band with the hands hidden (up to +5 stops in the light well), so the hands are seen under a different exposure from every rest frame and from the game's per-phase exposure | Rework of the review rig (change 12); these frames cannot judge the glove's value |
+| Night | No crushed hands (round 1 change 18 met); `fp_LockPick_Work_nofill_night` shows the fill is needed | Pass |
+| Bible | Albedo, metallic and smoothness inside 3.2 and 4 (round 1); no colour added; pillar 3 holds (the glove adds no saturated colour) | Pass |
+
+### 5. Technical (against the contract)
+
+| Point | Measured | Ruling |
+| --- | --- | --- |
+| Triangles | 9,120 of 12,000 | Pass |
+| Skeleton | 45 bones, 38 deforming, `Thumb_Roll_<S>` inserted, the 43 names unchanged, 4 influences | Pass |
+| Takes and names | Nine takes named by the action (`fbx_round_trip.take_names_in_file`); mesh `SK_Player_Arms_A_Mesh`; `*_RestProposed` and `Rest` dropped | Pass (round 1 change 21) |
+| Joint limits | `joint_limits` published, tighter than the contract in places; `joint_check.passed` true | Pass as a contract item; no shoulder limit (change 1) |
+| Rest transforms | `rest_transform_unity_cam` on the four rests; drill `dir` (1.0, -0.05, 0.25) against the contract's (-0.25, -0.05, 1.0) | Open ruling (6) |
+| Stances | `stance` and `target_unity_cam` on the four work clips; crowbar work adds `work_transform` (bar 40 degrees off the door, end 1.05 m) | Pass; the crowbar `work_transform` is right |
+| Penetration | Drill work right palm 13.4 mm inside; lock pick work one vertex 9.8 mm in the door stand-in; crowbar rest palm 3.1 mm | Rework (change 7) |
+| Events | None; the contract's events belong to the progress clips not built yet | Not due |
+
+### 6. Open rulings (recommendations; the integrator rules)
+
+| Ruling | Recommendation | Why, and the check |
+| --- | --- | --- |
+| Drill rest | **Low carry at the side, out of the frame, with the contract's `dir` back:** right arm hanging straight (elbow 0 to 15 degrees), hook grip with four fingers round the carry bar, the bar fore and aft along the walking line (that is the contract's `dir`), the drill beside the right thigh, the left arm free. The frame shows no drill at rest; `Drill_Equip` lifts it into the lower right and lowers it again; the HUD names the held tool. Reject any carry at chest height | A 12 kg drill is carried like a suitcase. The contract's `dir` failed only because the grip point was at chest height; at the side the bar along the forearm is the natural hold. Check: `outside_Drill_Rest` with the arm straight, shoulder flexion under 15 degrees, wrist within half of each range |
+| Lock pick rest | **Do not move it up.** Bring it lower and further out: `at` about (0.10, -0.14, 0.36); accept the cut at the bottom edge (the forearm has to leave the frame there) and keep 80 px only from the right edge; turn the hand so the palm faces left and up (pronation 30 to 45, not 75) with the pick in a pen grip along the index and the tension tool beside it, both readable | 0.03 m up clears the edge but lifts the hand further above the shoulder, the root fault. Check: upper arm under 40 degrees forward in `outside_LockPick_Rest`; pick and tension tool each visible over 60 px; 80 px from the right edge |
+| Drill work | **Change the stance:** side 0.35 m to the capstan side (not 0.20), distance 0.55 m, pitch -30, yaw on the bit's entry, so the drill is seen side on: bit, entry and swarf in the centre, the right fist on the capstan knob in the right third, the left palm on the motor in the left half | At side 0.20 and pitch -20 the camera looks along the motor and both hands fall under the frame (0.5 %). Check: arms 5 % or more, the bit entry inside the central 60 % of the frame, the right fist whole |
+| Day held fill | **Do not take 1.5 on faith.** Void round 1's day target (glove 60 to 90): with a `#3C3D40` glove, a fill that lifts it there flattens the hand and lights the tool with it. New target: day rest glove mean 30 to 45, p10 15 or more, knuckles and finger gaps legible in the `crop_*`. The builder renders the four rests at 0.2, 0.5, 1.0 and 1.5; take the lowest value that meets it. From the two measured points (0.2: 22 to 24; 1.5: 31 to 40) I expect about 1.0 | A black glove in a bright room is a dark shape; that is correct and reads. Lost form (p10 under 15) is what must not happen |
+| Crowbar work stance (related, not asked) | Pitch -45 to -50; everything else as the contract | Puts the bite and both fists in the lower centre instead of on the bottom edge. Check: both fists whole, the bite above the left fist and above y 600 |
+| Start Batch11b | Per pose, section 7 | |
+
+### 7. Readiness for Batch11b (animation)
+
+| Pose | Animate now? | Condition |
+| --- | --- | --- |
+| `Empty_Rest` | **Yes** | `Empty_Idle`, `Empty_Door`, `Empty_Button`, `Empty_Loot` may start from it |
+| `Crowbar_Work` | **Yes, the pose** | `Crowbar_Work_Progress` may start; the pitch ruling moves the camera, not the arms (the shoulder is fixed to the body). Keep both palms within 1 mm of the bar through the swing. `_RestToWork` waits for `Crowbar_Rest` |
+| `Crowbar_Rest` | No | Changes 2 and 3; then `Crowbar_Equip`, `_Unequip`, `_Rest_Idle`, `_RestToWork` |
+| `LockPick_Rest`, `LockPick_Work` | No | Changes 1, 2, 4, 6 |
+| `Drill_Rest`, `Drill_Work` | No | Rulings in 6; changes 7, 10, 11 |
+| `Cutter_Rest` | No | Changes 2, 3 |
+| `Cutter_Work` | No | Changes 4, 8 |
+### The scripted method
+
+The solver finds a pose that is legal joint by joint and closes the digits that should touch. It knows nothing of the
+whole body (no shoulder, no comfort, no rest shape for a free digit), and each round tunes pose by pose. Two things
+fix that inside this pipeline, in Python:
+
+1. **The constraints it lacks:** shoulder flexion and abduction limits for holds (rest 40, work 60, never above 70
+   in a hold of the contract's 6 to 45 s); a comfort band (no joint above 75 % of its range, no two wrist axes above
+   50 % at once); free digits in a relaxed cascade (MCP 25, 30, 35, 40 degrees index to pinky, PIP 35 to 50, DIP 15
+   to 25, the thumb resting against the side of the index), never straight.
+2. **A hand-shape library instead of solving every digit per pose:** five shapes authored once as angle tables and
+   judged as pictures on their own (power fist, hook, pen, palm press with curled fingers, relaxed); each hold picks
+   a shape, and the solver only places the wrist and closes the touching digits the last few degrees. This is how
+   hand poses are made in production (a grip library on the rig); here it is data in `poses.py`.
+
+If round 3 still fails on the poses, stop solving them: key the nine poses by eye in Blender's pose mode against
+the tool and a torso proxy, write the bone rotations out as data (tables in `poses.py`, replayed by the build as
+now) and let the build only check the limits and the contact. The pipeline's "every model from a script" still holds,
+because the script replays the keyed values. The owner's criterion is a judgement of the eye; the eye has to set the
+pose.
+
+### Change list for round 3 (most important first)
+
+| # | Change | Where | Check that it is fixed |
+| --- | --- | --- | --- |
+| 1 | Shoulder limits and a comfort band in the solve and in `joint_check`: shoulder flexion 40 in a rest, 60 in a work pose, never 70; abduction 45 in a hold; elbow 15 cm or more under the shoulder; no joint above 75 % of its range; no two wrist axes above 50 % together; pronation 60 or less unless the grip needs more | `fp.py`, `actions.wrist_cost`, `build.joint_check`, `metrics.json` `joint_limits` | Shoulder rows in `joint_check`; `outside_*` of every pose: no elbow near shoulder height |
+| 2 | Rest heights: every tool rest lower and further out, the forearm entering from the bottom right, the hand allowed to be cut by the bottom edge, the tool's working end and the grip visible. Grip no higher than 0.14 m under the eye and 0.36 m or more ahead (lock pick, cutter; ruling 6); crowbar `at` y about -0.20 with the claw still in the contract's band; drill at the side (ruling 6). Integrator to amend the contract's rest table | `heldtools`, contract section 3 | `outside_*_Rest`: upper arm under 40 degrees forward; `fp_*_Rest_*`: tool readable, hand 80 px from the right edge |
+| 3 | Wrists off the end stops: `Crowbar_Rest` flexion under 45 and ulnar under 15 (lean the bar less or move the elbow); `Cutter_Rest` ulnar under 15; pronation under 60 in `LockPick_*` and `Cutter_Work` where the grip allows | Pose solve | `joint_check` worst per action; `outside_*` |
+| 4 | Free digits relaxed: every digit not in contact takes the relaxed cascade. The left thumb in `LockPick_Work` rests on the door or the rose; the left middle, ring and pinky in `Cutter_Work` curl over the cup's skirt; the left middle in `LockPick_Work` curls | Hand-shape library | `crop_LockPick_Work_*_L`, `crop_Cutter_Work_*_L`: no straight digit in the air |
+| 5 | Fist thumb over the index and middle middle phalanges, not pointing down | `deform_fist`, every fist grip | `deform_fist`: the thumb tip on the middle finger's middle phalanx |
+| 6 | Lock pick pen grip, rest and work: pick between the thumb pad and the side of the index's last joint, resting on the middle finger, handle end in the web; the hand turned so the pick shows along the index; at the lock the right wrist low and the elbow down; the tension tool visible at rest | Grip solve with the pen shape | `crop_LockPick_*_R`: the pick visible along at least half its handle; `fit` thumb, index, middle 1 mm or less |
+| 7 | Penetration to 1 mm or less: drill work right palm (13.4 mm), lock pick work door stand-in (9.8 mm), crowbar rest palm (3.1 mm) | Fit | `fit` worst penetration per action, stand-ins included |
+| 8 | Cutter work: the left palm on the boss, fingers curled over the skirt, thumb on the glass (contract); the right fist on the knob; the cup and the cut circle readable beside or between the hands | Pose; stance yaw if needed | `fp_Cutter_Work_day`: cup and circle visible, no raised finger |
+| 9 | Finger form: creases only on the dorsal side of a bent joint and only when bent (drive them by joint angle or bake bent and straight states), fingers taper toward the tip, joints wider than the shafts at game view, metacarpal heads under the pad | `armgeo.py`, normal bake | `SK_Player_Arms_A_hand_close_34` and `_clay`: no crease rings on straight fingers, knuckles read |
+| 10 | Drill rest as ruling 6 (side carry, the contract's `dir`) | Pose, `heldtools` | `outside_Drill_Rest`: arm straight; `fp_Drill_Rest_*`: no drill or the handle at the very bottom |
+| 11 | Drill work and crowbar work stances as ruling 6, if the integrator rules so | Stance table | `fp_Drill_Work_*`: arms 5 % or more, the bit entry visible; `fp_Crowbar_Work_*`: both fists whole |
+| 12 | One exposure for the arms across the set: render the work frames at the phase's exposure (the showroom-calibrated day, night +2) as the game does, and light the stand-in rooms to their band instead of moving the camera's exposure; or render the work frames in Unity. Report glove mean and p10 in every `fp_*` | `review`, `build.work_exposure` | Glove mean in the work frames within the rest frames' range for the same phase |
+| 13 | Day held fill sweep 0.2, 0.5, 1.0, 1.5 on the four rests: glove mean and p10 per value | `review.FILL_URP` | Table in METHOD; the integrator picks (ruling 6) |
+| 14 | Pinch: thumb pad on the index pad, gap 2 mm or less (round 1 change 1, not measured in round 2) | `deform_pinch` | Gap in `metrics.json` and the picture |
+
+### Debt to record, not a round
+
+| # | Debt | Why it can wait |
+| --- | --- | --- |
+| D1 to D4 | As round 1 | Unchanged |
+| D5 | Near-even arcs on the forearm in the studio close view | Not visible in any first-person frame |
+| D6 | The held fill casts no shadows, so the fingers put no contact shadow on the tools | Unity's SSAO gives part of it; judge in Unity |
+
+### Five pictures
+
+| Picture | What it shows |
+| --- | --- |
+| `C:\Users\jayme\source\repos\dry-run-wt\art-arms\Builds\art-review\Batch11_FirstPersonArms\round2\outside_LockPick_Work.jpg` | Weakest pose: both elbows at shoulder height, the left thumb straight out, a fist on the lock instead of a pen grip |
+| `C:\Users\jayme\source\repos\dry-run-wt\art-arms\Builds\art-review\Batch11_FirstPersonArms\round2\fp_Cutter_Work_day.jpg` | Regression: two fingers raised straight over the cup, the cup hidden, the black glove rendered as pale latex by the per-place exposure |
+| `C:\Users\jayme\source\repos\dry-run-wt\art-arms\Builds\art-review\Batch11_FirstPersonArms\round2\outside_Drill_Rest.jpg` | A 12 kg drill held at chest height with the arm lifted: the drill rest ruling |
+| `C:\Users\jayme\source\repos\dry-run-wt\art-arms\Builds\art-review\Batch11_FirstPersonArms\round2\outside_Crowbar_Work.jpg` | The pose that is right: two fists on the bar at the hip, elbows low; the standard for the rest |
+| `C:\Users\jayme\source\repos\dry-run-wt\art-arms\Builds\art-review\Batch11_FirstPersonArms\round2\SK_Player_Arms_A_hand_close_34.jpg` | The model: the knuckle pad now reads as part of the glove; the fingers are still tubes with crease rings |
+
+### Could not judge
+
+| Item | Why |
+| --- | --- |
+| The glove's real value in the work places | The work frames are exposed per place, not per phase (4, change 12) |
+| The work poses against the game's level and the contract's 10 mm gap | Stand-ins only; Unity measures the gap |
+| Motion, idles, regrips | Static clips only |
+| `T_Player_Arms_A_N` texel by texel | Not re-measured; judged in the frames only |
+| The arms in Unity (import, 4-bone skinning, the held-view light) | Not imported |
