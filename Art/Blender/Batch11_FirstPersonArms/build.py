@@ -296,7 +296,7 @@ def stage_grips(out):
                     f"{s} contacts {f_[s]['segments_within_3mm']}" for s in holding) + "; stand: " +
                 str(ctx.report.get("stand", "level")))
         import heldtools as HT
-        fov = HT.VIEW_FOV if mode == "rest" else HT.WORLD_FOV
+        fov = HT.VIEW_FOV        # round 3c: rest and work at 55
         camera(scene, "Cam", ctx.cam.blender() @ CAM_LOCAL, fov, 0.02)
         render(scene, os.path.join(out, f"fp_{name}.png"))
         if arg("--orbit"):
@@ -527,7 +527,7 @@ def stage_review(out):
         table[name] = entry
         log(name, f"solved in {time.time() - t0:.1f} s; fit {json.dumps(fit)[:400]}")
         # 2x crops: the bounding box of each holding hand in the frame (1920 x 1080 pixels, top left origin)
-        fov = HT.VIEW_FOV if mode == "rest" else HT.WORLD_FOV
+        fov = HT.VIEW_FOV        # round 3c: rest and work at 55
         crops = {}
         for s_ in holding:
             idx = skin.verts_of([f"Hand{s_}"] + [f"{n}_0{k}{s_}" for n in list(G.FINGERS) + ["Thumb"] for k in (1, 2, 3)])
@@ -617,7 +617,7 @@ def work_exposure(scene, st, ctx, name, key, out, mesh, cam_obj, frames, log):
     hid = mesh.hide_render
     mesh.hide_render = True
     cam_obj.matrix_world = ctx.cam.blender() @ Matrix.Rotation(math.radians(90), 4, "X")
-    cam_obj.data.angle_y = math.radians(HT.WORLD_FOV)
+    cam_obj.data.angle_y = math.radians(HT.VIEW_FOV)
     rx, ry = scene.render.resolution_x, scene.render.resolution_y
     scene.render.resolution_x, scene.render.resolution_y = 480, 270
     tmp = os.path.join(out, "_tmp", f"calib_{name}_{key}.png")
@@ -723,7 +723,13 @@ def joint_check(poses, table):
                         add(action, f"UpperArm{side} B upper arm above the bottom fifth (px, 6 cm sleeve)",
                             rep["upper_arm_in_frame_px"], -1e6, 0.0)
                     if "stance" in table.get(action, {}):
-                        add(action, f"LowerArm{side} B elbow above the bottom fifth of the work frame", 1.0 if rep.get("elbow_above_bottom_fifth") else 0.0, 0.0, 0.0)
+                        # round 3c (ruling W, W4): at work nothing of the elbow, the upper arm or its open end in frame
+                        add(action, f"LowerArm{side} W elbow in frame", 1.0 if rep.get("elbow_in_frame") else 0.0, 0.0, 0.0)
+                        if rep.get("upper_arm_inside_px") is not None:
+                            add(action, f"UpperArm{side} W upper arm in frame (px inside the edge, 6 cm sleeve)",
+                                rep["upper_arm_inside_px"], -1e6, 0.0)
+                        if "beyond_work_surface_mm" in rep:
+                            add(action, f"Hand{side} W beyond the work surface's plane mm", rep["beyond_work_surface_mm"], 0.0, 1.0)
                     if rep.get("elbow_in_frame"):
                         add(action, f"LowerArm{side} V3 elbow in frame", rep["elbow_flexion_deg"], 30.0, 130.0)
                     for dg, gap in rep.get("contact_gap_mm", {}).items():
@@ -731,7 +737,8 @@ def joint_check(poses, table):
                 add(action, f"Hand{side} reach (mm short)", rep.get("hand_miss_mm", 0.0), 0.0, 1.0)
     for action, entry in table.items():
         fit = entry.get("fit") or entry.get("report_fit") or {}
-        for k in ("worst_penetration_mm", "set_worst_penetration_mm"):
+        # round 3c: the work poses' stand-ins are a backdrop; their row is the work surface's plane (per hand) instead
+        for k in (("worst_penetration_mm",) if "stance" in entry else ("worst_penetration_mm", "set_worst_penetration_mm")):
             if k in fit:
                 add(action, f"V3 {k}", float(fit[k]), 0.0, 1.0)
     for w in worst.values():

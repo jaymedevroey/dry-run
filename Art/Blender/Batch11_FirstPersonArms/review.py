@@ -205,8 +205,9 @@ def fp_frame(scene, st, ctx, mode, key, name, out, arm, mesh, tools, hands, log,
     M = ctx.cam.blender()
     path = os.path.join(out, f"{name}_{key}{'' if hands else '_nohands'}.png")
     if mode == "work":
+        # round 3c (ruling W): work frames at the held view's 55 degrees, one pass, the stand-in on the target's ray
         cam_obj.matrix_world = M @ Matrix.Rotation(math.radians(90), 4, "X")
-        cam_obj.data.angle_y = math.radians(HT.WORLD_FOV)
+        cam_obj.data.angle_y = math.radians(HT.VIEW_FOV)
         render_to(scene, path, log)
         return path
     tmp_w = os.path.join(out, "_tmp", f"{name}_{key}_world.png")
