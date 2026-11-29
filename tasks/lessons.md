@@ -43,7 +43,8 @@ Rules learned from corrections. Read these at the start of every session.
     on the integration branch.
 14. **The README is the status board (25-11-2026).** Jayme asked to keep the repo README current every
     time. Rule: regenerate and push it on `main` at every state change, including when work starts,
-    not only when a milestone ends.
+    not only when a milestone ends. Since 29-11-2026 the tables live in `docs/ROADMAP.md` and the README is the short
+    public page; the same command writes both and both are pushed.
 15. **A scene-borne screen is part of every test's start state (25-11-2026).** The loadout screen froze
     the player before the tests swapped their input in: 30 of 78 failed on the integration branch
     while every package was green. Rule: anything that gates input at scene start gets a test of its

@@ -28,13 +28,24 @@ docs and task files. No Dutch anywhere, even though conversations with Jayme are
 ## Layout
 
 - `Assets/_Project/Scripts/` runtime code, assembly `DryRun`
-  - `Core/` shared interfaces (`IInteractable`)
-  - `Player/` `FirstPersonController`, `Interactor`, `InputFrame` (input abstraction), `PlayerFactory`
-  - `Level/` `Door`, `TraversalLink` + `TraversalEnd`, `RoomVolume`, `NavMeshHolder`
-  - `UI/` `Hud` (placeholder IMGUI overlay)
-- `Assets/_Project/Editor/` editor tools: `JewellerBuilder` (level data + generator), `LevelKit`, `LevelSnapshot`
+  - `Core/` `IInteractable`, `IHoldInteractable`, `Session` (phase, plan, intel, heat: what survives a scene load)
+  - `Player/` `FirstPersonController`, `Interactor`, `InputFrame` (input abstraction), `Inventory`, `Observer`
+    (scouting), `PlayerFactory`
+  - `Level/` `Door`, `TraversalLink` + `TraversalEnd`, `RoomVolume`, `RoomGraph`, `EntryPoint`, `GetawaySpot`,
+    `PolicePost`, `PhaseGroup` + `PhaseLighting` (day and night), `NavMeshHolder`
+  - `Heist/` the mission systems: `HeistState` (phase, alarm, alert ladder, outcome), `Escalation` (every tuning
+    constant: `EscalationRules`), `Guard`, `Civilian`, `SecurityCamera`, `Sight`, `Noise`, `AlarmPanel` + `Sensor` +
+    `Keypad`, `Lock`, `Maglock`, `Shutter`, `Safe`, `Loot`, `Tools`, `HidingSpot`, `PoliceResponse` + `PoliceOfficer`,
+    `Recon`, `Intel` + `IntelSubject` + `IntelPlacement`, `Plan`, `EscapeAudit`
+  - `UI/` placeholder IMGUI: `Hud`, `LoadoutScreen`, `PlanBoard` (+ `PlanBoardModel`, `BoardDraw`)
+- `Assets/_Project/Editor/` editor tools, run by `JewellerBuilder.Build` in this order: `JewellerBuilder` (level data
+  + generator, on `LevelKit`), `SecurityPass` (alarm, sensors, displays), `EscapePass` (hiding spots, police posts),
+  `IntelPass` (intel subjects), then the audits `EncounterAudit` (guard route, coverage, cover, escape) and
+  `RouteSolver` (ways to every loot target). Also `LevelSnapshot`, `PlayLauncher`, `BuildScript`
 - `Assets/_Project/Tests/PlayMode/` tests, including `Bot`, which plays through real input
-- `tasks/todo.md` plan, progress and reviews. `tasks/lessons.md` rules learned from corrections.
+- `docs/` `GDD.md` design, `TDD.md` technology, `LEVEL_JEWELLER.md` L1, `ROADMAP.md` generated plan and status board
+- `tasks/HANDOFF.md` live state for a cold start. `tasks/todo.md` plan, progress and reviews. `tasks/lessons.md`
+  rules learned from corrections.
 
 ## Working agreement
 
@@ -46,15 +57,18 @@ structure (tables, figures, tickets), not more prose.
 
 ## Plan
 
-The plan block in `README.md` is the production plan: milestones M0 to M11, each a set of feature
-tickets with acceptance criteria and an exit criterion. It is generated: edit `Tools/roadmap/plan.py`,
-run `python Tools/roadmap/build.py`. Design lives in `docs/GDD.md`, technology in `docs/TDD.md`.
+`docs/ROADMAP.md` is the production plan: the milestones, each a set of feature tickets with acceptance criteria
+and an exit criterion. It is generated, and so is the status block at the top of `README.md` (status figure, latest
+build, current milestone, pillars): edit `Tools/roadmap/plan.py`, run `python Tools/roadmap/build.py`. Never edit
+either by hand. Design lives in `docs/GDD.md`, technology in `docs/TDD.md`.
 
 - Work ticket by ticket on `feature/<id>-<slug>` branches, merged by pull request.
 - A milestone closes on a tagged gate build signed off by Jayme, not on merged code.
 - Jayme steers by id (`build M1`, `M2.03: ...`, `gate M1: ...`).
-- The README on `main` is the live status board. Regenerate and push it at every state change: a milestone
-  starting, a work package merging, a gate build, a gate result, a plan change. Never leave it stale.
+- `README.md` and `docs/ROADMAP.md` on `main` are the live status board: the README is the short public page, the
+  roadmap holds the tables. Regenerate and push both at every state change: a milestone starting, a work package
+  merging, a gate build, a gate result, a plan change. Never leave them stale. Keep the README short: the hand-written
+  parts are the pitch, the state-of-the-build line, build and run, documents and licence.
 
 ## Rules
 

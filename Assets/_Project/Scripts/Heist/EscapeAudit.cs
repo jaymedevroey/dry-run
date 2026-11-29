@@ -272,10 +272,11 @@ namespace DryRun.Heist
             report?.Add("  grilles close the shop windows, which are no exit (the sill is too high): they remove no exit");
             if (exits.Count < MinExits) problems.Add($"Escape: the level has {exits.Count} exits, needs at least {MinExits}");
 
+            List<Result> reach = Reach(level);
             foreach (State state in new[] { State.NoLockdown, State.LockdownPowered, State.LockdownUnpowered })
             {
                 report?.Add($"  {Name(state)}:");
-                foreach (Result r in Reach(level))
+                foreach (Result r in reach)
                 {
                     if (r.state != state) continue;
                     report?.Add($"    {r.room}: {r.exits.Count} ({string.Join(", ", r.exits)})");
