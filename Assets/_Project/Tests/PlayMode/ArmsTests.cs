@@ -153,7 +153,24 @@ namespace DryRun.Tests
                 if (tool == ToolId.LockPick) AssertInSocket(tool, 1, "work");
                 for (int i = 0; view.Part(tool, i) != null; i++)
                     Debug.Log($"[DryRun] Arms tests: {tool} part {i}: grip at the export's work transform to the work clip's socket {view.WorkTransformGap(tool, i) * 1000f:0} mm; the transform alone draws the working end at {view.WorkTransformEndPixel(tool, i)} (target {view.ArmsData.For(tool).workPixel})");
-                if (tool != ToolId.LockPick && tool != ToolId.Crowbar) { bot.Input.frame.interactHeld = false; yield return Reload(); continue; }
+                if (tool != ToolId.LockPick && tool != ToolId.Crowbar)
+                {
+                    // W4: the held drill's carriage and capstan, the held cutter's arm, follow the hold's progress.
+                    yield return bot.Wait(0.5f);
+                    float progress = interactor.HoldProgress;
+                    Assert.Greater(progress, 0f, $"Control: {tool}'s hold progresses");
+                    if (tool == ToolId.Drill)
+                    {
+                        Assert.AreEqual(progress * DrillRig.Stroke, view.HeldDrill.Carriage.Slid, 2e-3f, "The held drill's carriage is fed by the progress");
+                        Assert.Greater(view.HeldDrill.Capstan.Turned, 1f, "The held drill's capstan turns with the progress");
+                    }
+                    else Assert.AreEqual(Mathf.Min(progress * 360f, 360f - progress * 360f), view.HeldCutter.Arm.Turned, 2f, "The held cutter's arm sweeps with the progress");
+                    Debug.Log($"[DryRun] Arms tests: {tool} held rig at progress {progress:0.000}: {(tool == ToolId.Drill ? $"carriage {view.HeldDrill.Carriage.Slid * 1000f:0.0} mm, capstan {view.HeldDrill.Capstan.Turned:0.0} deg" : $"arm {view.HeldCutter.Arm.Turned:0.0} deg")}; world rig hidden from the player's camera {view.WorldRigHidden}");
+                    Assert.IsTrue(view.WorldRigHidden, $"{tool}: the world rig is not drawn for the player while the held tool works");
+                    bot.Input.frame.interactHeld = false;
+                    yield return Reload();
+                    continue;
+                }
 
                 // The interim rake and lever (no _Work_Loop / _Work_Progress clip yet) move the hand, and the tool goes with it.
                 Vector3 before = view.Socket(true).position;
