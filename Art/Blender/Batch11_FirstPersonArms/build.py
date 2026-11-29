@@ -240,12 +240,11 @@ def solve_action(name, tool, mode, arm, skin, tools, rest_override=None):
         t.show(False)
     if tool is None:
         return A.empty(arm, skin)
+    import pose3 as P3
     t = tools[tool]
-    fn = {"SM_Tool_LockPick_Set": A.lockpick, "SM_Tool_Crowbar_A": A.crowbar, "SM_Tool_Drill_Mag_A": A.drill,
-          "SM_Tool_GlassCutter_A": A.cutter}[tool]
-    if mode == "rest":
-        rest_override = HT.REST_PROPOSED       # the ruled rest transforms (contract 3)
-    return fn(arm, skin, t, t.items, mode, rest_override)
+    kind = name.split("_")[0]
+    # round 3 (rulings v2): the viewmodel poses of pose3; the round 2 solvers in actions.py are kept for reference
+    return (P3.rest if mode == "rest" else P3.work)(kind, arm, skin, t, t.items)
 
 
 def stage_grips(out):
@@ -524,8 +523,7 @@ def stage_review(out):
         entry["mode"] = mode
         entry["tool"] = tool
         if mode == "rest" and tool:
-            entry["rest_transform_unity_cam"] = {f"{k[0]}[{k[1]}]": {"at": v[0], "dir": v[1], "up": v[2]}
-                                                 for k, v in HT.REST_PROPOSED.items() if k[0] == tool}
+            entry["rest_transform_unity_cam"] = ctx.report.get("rest_transform_unity_cam")
         table[name] = entry
         log(name, f"solved in {time.time() - t0:.1f} s; fit {json.dumps(fit)[:400]}")
         # 2x crops: the bounding box of each holding hand in the frame (1920 x 1080 pixels, top left origin)
@@ -707,9 +705,26 @@ def joint_check(poses, table):
                 add(action, f"LowerArm{side} pronation", pro, 0.0, F.FOREARM_LIMITS["pronation"])
                 add(action, f"LowerArm{side} supination", sup, 0.0, F.FOREARM_LIMITS["supination"])
                 add(action, f"LowerArm{side} elbow flexion", rep["elbow_flexion_deg"], 0.0, F.ELBOW_MAX)
-                add(action, f"UpperArm{side} elbow placement (cm up, inward, in the torso)",
-                    rep.get("elbow_placement_excess_cm", 0.0), 0.0, 0.0)
+                if not str(rep.get("holds", "nothing")).startswith("nothing"):
+                    # round 3, rulings v2 (V3): what the player sees of a holding hand
+                    add(action, f"Hand{side} V3 wrist extension (flexion negative)", ext - flex, -10.0, 35.0)
+                    add(action, f"Hand{side} V3 wrist ulnar", ulnar, 0.0, 20.0)
+                    add(action, f"Hand{side} V3 wrist radial", radial, 0.0, 10.0)
+                    add(action, f"LowerArm{side} V3 pronation", pro, 0.0, 50.0)
+                    add(action, f"LowerArm{side} V3 supination", sup, 0.0, 50.0)
+                    fe = rep.get("forearm_entry", {})
+                    add(action, f"LowerArm{side} V3 forearm entry ({fe.get('edge')} at {fe.get('px')}, {fe.get('py')})",
+                        1.0 if fe.get("ok") else 0.0, 1.0, 1.0)
+                    if rep.get("elbow_in_frame"):
+                        add(action, f"LowerArm{side} V3 elbow in frame", rep["elbow_flexion_deg"], 30.0, 130.0)
+                    for dg, gap in rep.get("contact_gap_mm", {}).items():
+                        add(action, f"{dg}{side} V3 contact gap mm", gap, -1.0, CONTACT_MM)
                 add(action, f"Hand{side} reach (mm short)", rep.get("hand_miss_mm", 0.0), 0.0, 1.0)
+    for action, entry in table.items():
+        fit = entry.get("fit") or entry.get("report_fit") or {}
+        for k in ("worst_penetration_mm", "set_worst_penetration_mm"):
+            if k in fit:
+                add(action, f"V3 {k}", float(fit[k]), 0.0, 1.0)
     for w in worst.values():
         w.pop("margin_key")
     # the game's current rest transforms (*_Rest) are rendered for comparison only; the rests that ship are the
@@ -721,6 +736,7 @@ def joint_check(poses, table):
 
 
 COMPARE_ONLY = set()
+CONTACT_MM = 3.0          # a contact digit's middle or end segment within this of the tool (V3: "in contact")
 
 
 def export_and_metrics(arm, mesh, poses, table, frames, views, out, tools):
@@ -789,14 +805,16 @@ def main():
     stage = arg("--stage", "rigtest")
     rnd = int(arg("--round", 1))
     out = arg("--out", os.path.join(REPO, "Builds", "art-review", BATCH, f"round{rnd}"))
-    if stage in ("rigtest", "grips", "bake"):
+    if stage in ("rigtest", "grips", "bake", "shapes", "pose3"):
         out = os.path.join(REPO, "Builds", "arms-scratch", stage)
     os.makedirs(out, exist_ok=True)
     LOGF = os.path.join(out, f"{stage}.log")
     open(LOGF, "w").close()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     t0 = time.time()
-    {"rigtest": stage_rigtest, "grips": stage_grips, "bake": stage_bake, "review": stage_review}[stage](out)
+    {"rigtest": stage_rigtest, "grips": stage_grips, "bake": stage_bake, "review": stage_review,
+     "shapes": lambda o: __import__("shapes").stage_shapes(o, sys.modules[__name__]),
+     "pose3": lambda o: __import__("pose3").stage_pose3(o, sys.modules[__name__])}[stage](out)
     log(f"done {stage} in {time.time() - t0:.0f} s")
 
 

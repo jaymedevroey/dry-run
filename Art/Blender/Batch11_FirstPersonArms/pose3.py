@@ -1,0 +1,485 @@
+"""Round 3 (integrator rulings v2 of 29-11-2026): the arms as a camera-space viewmodel.
+
+The hand is posed for the frame: the tool is placed where the composition wants it (rest) or where the world has it
+(work), the hand takes a library shape (handlib, hand_shapes.json) and goes onto the tool by the shape's grip frame,
+and the forearm follows from the hand by the wrist and forearm angles alone: for every turn of the hand about the
+handle and every wrist and twist inside V3, the forearm's line is projected into the frame and the pose whose forearm
+enters from the bottom edge or the bottom corner of its own side, with the wrist nearest the functional position
+(20 extension, 5 ulnar), wins. Elbow and shoulder anchor are where that forearm puts them (V1). No finger is solved:
+the shape is the shape, and the hand is backed off the tool until it is at most 0.5 mm inside."""
+
+import math
+
+import bpy
+import numpy as np
+from mathutils import Euler, Matrix, Quaternion, Vector
+
+import actions as A
+import armrig as AR
+import fp as F
+import grips as GR
+import handlib as HL
+import heldtools as HT
+
+V3 = dict(ext=35.0, flex=10.0, ulnar=20.0, radial=10.0, twist=50.0, elbow=(30.0, 130.0), pen_mm=1.0)
+ELBOW_DEG = 100.0
+GRID = dict(pron=range(-50, 51, 10), ext=range(-10, 36, 5), uln=range(-10, 21, 5), roll=range(0, 360, 10))
+
+
+def lengths(ctx, side):
+    return ctx.arm.data.bones["UpperArm" + side].length, ctx.arm.data.bones["LowerArm" + side].length
+
+
+def local_q(side, pron, ext, uln):
+    sx = 1.0 if side == "_R" else -1.0
+    tw = Quaternion(Vector((0, 1, 0)), math.radians(sx * (90.0 - pron)))
+    dv = -uln if side == "_R" else uln
+    sw = Euler((math.radians(ext), 0.0, math.radians(dv)), "XYZ").to_quaternion()
+    return sw @ tw
+
+
+def rel(ctx, side):
+    return ctx.rest["LowerArm" + side].to_3x3().inverted() @ ctx.rest["Hand" + side].to_3x3()
+
+
+def screen(p, fov):
+    ty = math.tan(math.radians(fov) / 2)
+    return ((p.x / (p.y * ty * 16 / 9)) + 1) * 960, (1 - p.z / (p.y * ty)) * 540
+
+
+def entry(side, W, df, fov):
+    """Where the forearm (wrist back toward the elbow and on) leaves the frame: (px, py, edge, crosses_centre_px)."""
+    sx = 1.0 if side == "_R" else -1.0
+    last = None
+    cross = 0.0
+    for k in range(1, 121):
+        p = W - df * (k * 0.006)
+        if p.y < 0.03:
+            return (last[0], last[1], "near", cross) if last else (960, 1080, "near", cross)
+        x, y = screen(p, fov)
+        if x < 0 or x > 1920 or y < 0 or y > 1080:
+            if y > 1080:
+                edge = "bottom"
+            elif y < 0:
+                edge = "top"
+            elif (x > 1920) == (sx > 0):
+                edge = "own" if y > 540 else "own_high"
+            else:
+                edge = "other"
+            return x, y, edge, cross
+        cross = max(cross, (960 - x) * sx)
+        last = (x, y)
+    return last[0], last[1], "inside", cross
+
+
+def entry_ok(e):
+    return e[2] in ("bottom", "own") and e[3] <= 0
+
+
+def entry_cost(e, side):
+    x, y, edge, cross = e
+    sx = 1.0 if side == "_R" else -1.0
+    c = 0.0
+    if edge in ("top", "other", "own_high", "inside"):
+        c += 1000.0
+    if edge == "near":
+        c += 300.0
+    if cross > 0:
+        c += 400.0 + cross
+    corner = (1920.0 if sx > 0 else 0.0, 1080.0)
+    return c + 0.04 * math.hypot(min(max(x, -400), 2320) - corner[0], min(max(y, 0), 1500) - corner[1])
+
+
+def hand_matrix(ctx, side, frame_b, target):
+    c, a, u = frame_b
+    pt, at, ut = target
+    R = (GR.frame3(at, ut) @ GR.frame3(a, u).transposed()).to_4x4()
+    return Matrix.Translation(pt) @ R @ Matrix.Translation(-c) @ ctx.rest["Hand" + side]
+
+
+def bind_frame(ctx, side, shape, dia):
+    rots = {}
+    HL.apply(rots, side, shape, dia)
+    if shape in ("power", "hook"):
+        c, a, u, m = HL.bar_frame_bind(ctx.skin, ctx.arm, rots, side, shape, dia)
+    elif shape in ("pen", "press"):
+        c, a, u, m = HL.pad_frame_bind(ctx.skin, ctx.arm, rots, side, shape)
+        if shape == "press":
+            a, u = u, a
+    else:
+        c, a, u = HL.palm_frame_bind(ctx.skin, ctx.arm, rots, side)
+        m = 0.0
+    return (c, a, u), m
+
+
+def pose_arm(ctx, side, H, pron, ext, uln, elbow=ELBOW_DEG):
+    Lu, Lf = lengths(ctx, side)
+    Fm = H.to_3x3() @ local_q(side, pron, ext, uln).to_matrix().inverted() @ rel(ctx, side).inverted()
+    hinge, df = Fm.col[0].normalized(), Fm.col[1].normalized()
+    n = hinge.cross(df)
+    e = math.radians(elbow)
+    du = (df * math.cos(e) - n * math.sin(e)).normalized()
+    W = H.translation.copy()
+    E = W - df * Lf
+    S = E - du * Lu
+    rep = AR.solve_arm(ctx.arm, side, H, S, (E - S), ctx.rots, ctx.locs, ctx.rest)
+    pro, sup = F.forearm_parts(rep, side)
+    rep["forearm_pronation_deg"], rep["forearm_supination_deg"] = round(pro, 1), round(sup, 1)
+    rep["shoulder_anchor_cam"] = [round(v, 3) for v in S]
+    rep["elbow_cam"] = [round(v, 3) for v in E]
+    rep["wrist_authored"] = dict(pronation=pron, extension=ext, ulnar=uln, elbow=elbow)
+    return rep
+
+def upper_cost(side, W, df, hinge, fov):
+    """Best elbow flexion for a forearm: the upper arm (elbow to shoulder anchor, a 6 cm thick sleeve) out of the frame,
+    the anchor behind, below and to the side of the eye. Returns (cost, elbow_deg)."""
+    sx = 1.0 if side == "_R" else -1.0
+    n = hinge.cross(df)
+    ty = math.tan(math.radians(fov) / 2)
+    best = None
+    for el in (40.0, 60.0, 80.0, 100.0, 120.0):
+        e = math.radians(el)
+        du = (df * math.cos(e) - n * math.sin(e)).normalized()
+        E = W - df * 0.265
+        c = 0.0
+        for k in range(0, 11):
+            p = E - du * (0.03 * k)
+            if p.y > 0.02:
+                m = 0.07 / (p.y * ty) * 540.0
+                x, y = screen(p, fov)
+                if -m < x < 1920 + m and -m < y < 1080 + m:
+                    c += 80.0
+        S = E - du * 0.30
+        c += 2000.0 * (max(0.0, S.z + 0.12) + max(0.0, S.y - 0.05) + max(0.0, 0.05 - S.x * sx))
+        c += 0.1 * abs(el - 80.0)
+        if best is None or c < best[0]:
+            best = (c, el)
+    return best
+
+def search(ctx, side, shape, dia, pt, axis, ref, fov, rolls=GRID["roll"], flip=False, prefer_pron=None):
+    """The hand onto (pt, axis, ref) over its free turn about the axis, every wrist and twist of the grid; scored on
+    the forearm's entry, the wrist's distance from 20 extension and 5 ulnar, then (best 80) the upper arm out of frame."""
+    fb, meas = bind_frame(ctx, side, shape, dia)
+    rl = rel(ctx, side).inverted()
+    qs = []
+    for pr in GRID["pron"]:
+        for ex in GRID["ext"]:
+            if ex < -V3["flex"]:
+                continue
+            for ul in GRID["uln"]:
+                if ul > V3["ulnar"] or -ul > V3["radial"]:
+                    continue
+                qs.append((pr, ex, ul, local_q(side, pr, ex, ul).to_matrix().inverted() @ rl))
+    cands = []
+    for sg in ((1.0, -1.0) if flip else (1.0,)):
+        ax = (axis * sg).normalized()
+        for r in rolls:
+            rf = Matrix.Rotation(math.radians(r), 3, ax) @ ref
+            H = hand_matrix(ctx, side, fb, (pt, ax, rf))
+            Hr, W = H.to_3x3(), H.translation
+            for pr, ex, ul, Qi in qs:
+                Fm = Hr @ Qi
+                df = Fm.col[1].normalized()
+                e = entry(side, W, df, fov)
+                c = entry_cost(e, side) + 0.6 * abs(ex - 20) + 0.6 * abs(ul - 5)
+                c += 0.3 * abs(pr - prefer_pron) if prefer_pron is not None else 0.12 * abs(pr)
+                cands.append((c, H, pr, ex, ul, r, sg, e, Fm.col[0].normalized(), df))
+    cands.sort(key=lambda t: t[0])
+    best = None
+    for c, H, pr, ex, ul, r, sg, e, hinge, df in cands[:500]:
+        cu, el = upper_cost(side, H.translation, df, hinge, fov)
+        if best is None or c + cu < best[0]:
+            best = (c + cu, H, pr, ex, ul, r, sg, e, el)
+    c, H, pr, ex, ul, r, sg, e, el = best
+    HL.apply(ctx.rots, side, shape, dia)
+    rep = pose_arm(ctx, side, H, pr, ex, ul, el)
+    rep["shape"] = dict(name=shape, diameter_mm=dia, closing=HL.angles(shape, dia)["closing"], grip_measure=round(meas, 2))
+    rep["hand_turn_about_handle_deg"] = r
+    rep["axis_sign"] = sg
+    rep["score"] = round(c, 1)
+    ctx.grip_target = getattr(ctx, "grip_target", {})
+    ctx.grip_target[side] = (H, pr, ex, ul, fov, el, (axis * sg).normalized())
+    return rep
+
+
+def finish(ctx, side, shape, along=None, limit_mm=14.0):
+    """The hand off the tool until no hand vertex is more than 0.5 mm inside: the least move over ten directions (eight
+    square to the handle, two along it; `along` first if given); then the forearm entry, the contact digits' gaps."""
+    H, pr, ex, ul, fov, el, ax = ctx.grip_target[side]
+    fit = GR.Fitter(ctx.arm, ctx.skin, ctx.surf, side)
+    idx = ctx.skin.verts_of([f"Hand{side}"] + [f"{n}_0{k}{side}" for n in HL.FINGERS4 + ("Thumb",) for k in (1, 2, 3)])
+
+    def depth_at(v):
+        pose_arm(ctx, side, Matrix.Translation(v) @ H, pr, ex, ul, el)
+        return float(fit.depth(ctx.rots, ctx.locs, idx).min())
+    d0 = depth_at(Vector())
+    best = (0.0, Vector(), d0)
+    if d0 < -0.5:
+        p0 = any_perp(ax)
+        dirs = ([along.normalized()] if along is not None else []) + \
+            [Matrix.Rotation(math.radians(a), 3, ax) @ p0 for a in range(0, 360, 45)] + [ax, -ax]
+        best = None
+        for dv in dirs:
+            off = 0.5
+            while off <= limit_mm:
+                v = dv * off / 1000.0
+                d = depth_at(v)
+                if d >= -0.5:
+                    if best is None or off < best[0] or best[2] < -0.5:
+                        best = (off, v, d)
+                    break
+                if best is None or (best[2] < -0.5 and d > best[2]):
+                    best = (off, v, d)
+                off += 0.5 if off < 4 else 1.0
+    off, v, d = best
+    rep = pose_arm(ctx, side, Matrix.Translation(v) @ H, pr, ex, ul, el)
+    rep["backed_off_mm"] = round(off, 1)
+    rep["deepest_hand_vertex_mm"] = round(d, 2)
+    pose = ctx.pose()
+    W = pose["Hand" + side].translation
+    df = (pose["LowerArm" + side].to_3x3() @ Vector((0, 1, 0))).normalized()
+    e = entry(side, W, df, fov)
+    rep["forearm_entry"] = dict(px=round(e[0]), py=round(e[1]), edge=e[2], crosses_centre_px=round(e[3]), ok=entry_ok(e))
+    E = pose["LowerArm" + side].translation
+    rep["elbow_in_frame"] = bool(E.y > 0.03 and 0 <= screen(E, fov)[0] <= 1920 and 0 <= screen(E, fov)[1] <= 1080)
+    out = {}
+    for n in HL.angles(shape)["contact"]:
+        segs = [f"{n}_02{side}", f"{n}_03{side}"]
+        out[n] = round(float(fit.depth(ctx.rots, ctx.locs, ctx.skin.verts_of(segs)).min()), 2)
+    rep["contact_gap_mm"] = out
+    return rep
+
+def local_frame(tool, it, which):
+    """(object, point, axis, ref) of a tool's handle in the object's own Blender coordinates."""
+    if which == "pick":
+        return it.obj, HT.u2b_vec(it.grip), HT.u2b_vec(it.tip - it.grip), HT.u2b_vec(it.frame[:, 1])
+    if which == "tension":
+        bend = np.array([it.grip[0], it.grip[1], it.tip[2]])
+        return it.obj, HT.u2b_vec(it.grip), HT.u2b_vec(bend - it.grip), HT.u2b_vec(it.tip - bend)
+    rw = tool.rest_world
+    if which == "crowbar":
+        g, end, use, claw = (rw[k].translation for k in ("Grip_L", "Grip_R", "Use_Point", "Use_Point_Claw"))
+        return tool.root, g, (end - use), (claw - end)
+    if which == "drill":
+        return tool.root, rw["Grip_L"].translation, Vector((0, 1, 0)), Vector((0, 0, 1))
+    hc = HT.u2b_vec(tool.marker_u("Grip_R") - np.array([0.0, 0.024, 0.0]))
+    return tool.root, hc, Vector((0, 0, 1)), Vector((-hc.x, -hc.y, 0.0))
+
+
+def place_tool(ctx, obj, p, a, r, pt, at, rt):
+    M = ctx.arm.matrix_world
+    HL.attach(obj, p, a, r, M @ pt, M.to_3x3() @ at, M.to_3x3() @ rt)
+    bpy.context.view_layer.update()
+
+
+def unity_rest(ctx, tool, its):
+    """Each item as HeldGearView.Place(Grip, at, dir, up, rest: true) places it, Unity camera space."""
+    Mi = ctx.arm.matrix_world.inverted()
+    out = {}
+    for i, it in enumerate(its):
+        Mb = Mi @ it.obj.matrix_world
+        Ru = HT.P @ np.array(Mb.to_3x3()) @ HT.P
+        L = Ru @ it.rest_frame
+        at = HT.b2u_vec(Mb @ HT.u2b_vec(it.grip))
+        out[f"{tool.name}[{i}]"] = {"at": [round(float(v), 4) for v in at], "dir": [round(float(v), 4) for v in L[:, 2]],
+                                    "up": [round(float(v), 4) for v in L[:, 1]]}
+    return out
+
+
+def cam_pt(px, py, depth, fov=HT.VIEW_FOV):
+    ty = math.tan(math.radians(fov) / 2)
+    return Vector(((px / 960 - 1) * ty * 16 / 9 * depth, depth, -(py / 540 - 1) * ty * depth))
+
+
+# Rest composition (V5): the grip point by pixel and depth, the handle's axis and reference (camera space)
+REST3 = {
+    "LockPick": dict(px=1500, py=905, depth=0.36, axis=(-0.42, 0.55, 0.72), ref=(0.3, 0.2, 0.0), shape="pen", dia=4.0),
+    "Crowbar": dict(px=1520, py=930, depth=0.42, axis=(-0.10, 0.30, 0.95), ref=(1.0, 0.0, 0.0), shape="power", dia=None),
+    "Drill": dict(px=1560, py=955, depth=0.46, axis=(-0.95, 0.30, 0.08), ref=(0.0, 0.0, 1.0), shape="hook", dia=30.0),
+    "Cutter": dict(px=1500, py=935, depth=0.38, axis=(0.12, 0.10, 0.98), ref=(-0.45, 0.88, -0.10), shape="power", dia=None),
+}
+HOLDS = {"LockPick": "pick and tension tool together, pen grip", "Crowbar": "crowbar at the balance point, power grip, claw up",
+         "Drill": "carry bar, hook grip, the drill hanging", "Cutter": "cutter head under the knob, power grip, cup forward"}
+
+
+def rest(kind, arm, skin, tool, its):
+    spec = REST3[kind]
+    cam = A.level_cam()
+    ctx = A.start(arm, skin, cam, [tool])
+    for k in getattr(tool, "hidden_parts", []):
+        tool.objs[k].hide_render = True
+    if "Cutter_Disc" in tool.objs:
+        tool.objs["Cutter_Disc"].hide_render = True
+    which = {"LockPick": "pick", "Crowbar": "crowbar", "Drill": "drill", "Cutter": "cutter"}[kind]
+    obj, p, a, r = local_frame(tool, its[0], which)
+    pt = cam_pt(spec["px"], spec["py"], spec["depth"])
+    at, rt = Vector(spec["axis"]).normalized(), Vector(spec["ref"])
+    place_tool(ctx, obj, p, a, r, pt, at, rt)
+    if kind == "LockPick":
+        o2, p2, a2, r2 = local_frame(tool, its[1], "tension")
+        down = (Vector((0, 0, -1)) - at * (-at.z)).normalized()
+        place_tool(ctx, o2, p2, a2, r2, pt + down * 0.004 - at * 0.012, at, down)
+    A.surface(ctx, [its[0].obj, its[1].obj] if kind == "LockPick" else tool.meshes())
+    dia = spec["dia"] if spec["dia"] is not None else round(2.0 * A.radius_at(ctx.surf, pt), 1)
+    ctx.report["camera"] = A.cam_report(cam, HT.VIEW_FOV)
+    search(ctx, "_R", spec["shape"], dia, pt, at, rt, HT.VIEW_FOV)
+    rep = finish(ctx, "_R", spec["shape"])
+    rep["holds"] = HOLDS[kind]
+    ctx.report["hands"]["_R"] = rep
+    ctx.socket_items = {"_R": its[0], "_L": its[0]}
+    F.socket(ctx, "_R", pt, at, ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
+    ctx.report["hands"]["_L"] = F.lower_hand(ctx, "_L", A.LOWERED_L)
+    ctx.report["hands"]["_L"]["holds"] = "nothing (lowered, out of frame)"
+    ctx.report["rest_transform_unity_cam"] = unity_rest(ctx, tool, its)
+    ctx.report["composition"] = dict(grip_px=[spec["px"], spec["py"]], depth_m=spec["depth"])
+    return ctx
+
+# ---------------------------------------------------------------------------------------------------- work
+
+STANCE3 = {"LockPick": dict(eye=1.20, dist=0.40, aim_up=-0.06),
+           "Crowbar": dict(pitch=45.0),
+           "Drill": dict(out=0.55, side=0.35, pitch=30.0),
+           "Cutter": dict(dist=0.40, eye=1.08, pitch=38.0)}
+
+
+def to_arm(ctx, p):
+    return ctx.arm.matrix_world.inverted() @ p
+
+
+def dir_arm(ctx, d):
+    return (ctx.arm.matrix_world.inverted().to_3x3() @ d).normalized()
+
+
+def any_perp(a):
+    t = Vector((0, 0, 1)) if abs(a.z) < 0.9 else Vector((1, 0, 0))
+    return (t - a * t.dot(a)).normalized()
+
+
+def work(kind, arm, skin, tool, its):
+    fov = HT.WORLD_FOV
+    S = STANCE3[kind]
+    if kind == "LockPick":
+        d = HT.BACK_DOOR
+        aim = d["keyway"] + np.array([0.0, S["aim_up"], 0.0])
+        cam = HT.Cam.stand_look((d["keyway"][0], d["keyway"][2] + S["dist"]), S["eye"], aim)
+        cam.feet_y = S["eye"] - HT.EYE
+        ctx = A.start(arm, skin, cam, [tool])
+        for k in getattr(tool, "hidden_parts", []):
+            tool.objs[k].hide_render = True
+        HT.set_items(its, HT.work_pose(tool, its, cam), cam.blender())
+        A.surface(ctx, [it.obj for it in its], ("STAND_BackDoor",))
+        ctx.report["stance"] = A.stance(cam, d["keyway"], d["normal"], "kneeling", S["eye"], S["dist"], 0.0, "none", None)
+        p_it, w_it = its
+        g = to_arm(ctx, A.marker_world(p_it, p_it.grip))
+        ax = (to_arm(ctx, A.marker_world(p_it, p_it.tip)) - g).normalized()
+        search(ctx, "_R", "pen", 4.0, g, ax, any_perp(ax), fov)
+        rr = finish(ctx, "_R", "pen")
+        rr["holds"] = "pick (Grip_R_HookShort), pen grip"
+        wg = to_arm(ctx, A.marker_world(w_it, w_it.grip))
+        bend = to_arm(ctx, A.marker_world(w_it, np.array([w_it.grip[0], w_it.grip[1], w_it.tip[2]])))
+        leg = (bend - wg).normalized()
+        into = dir_arm(ctx, HT.u2b_vec(-d["normal"]))
+        push = (into.cross(leg)).normalized()
+        pt = wg + (bend - wg) * 0.35
+        search(ctx, "_L", "press", None, pt, push, leg, fov, flip=True)
+        sg = ctx.grip_target["_L"]
+        rl = finish(ctx, "_L", "press", along=-push * (1 if True else -1))
+        rl["holds"] = "tension tool (Grip_L_BOK), index pad on the long leg, light pressure"
+        ctx.socket_items = {"_R": p_it, "_L": w_it}
+        F.socket(ctx, "_R", g, ax, ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
+        F.socket(ctx, "_L", wg, leg, ctx.pose()["Hand_L"].to_3x3() @ Vector((0, 0, 1)))
+        ctx.report["hands"]["_R"], ctx.report["hands"]["_L"] = rr, rl
+    elif kind == "Crowbar":
+        A.CROWBAR_STAND["pitch"] = S["pitch"]
+        cam = A.crowbar_cam()
+        ctx = A.start(arm, skin, cam, [tool])
+        HT.set_items(its, HT.crowbar_work_proposed(tool, its, cam, end_h=1.05, ang_deg=40.0), cam.blender())
+        A.surface(ctx, tool.meshes(), ("STAND_BackDoor",))
+        it = its[0]
+        tip = to_arm(ctx, A.marker_world(it, it.tip))
+        gl = to_arm(ctx, A.marker_world(it, tool.marker_u("Grip_L")))
+        gr = to_arm(ctx, A.marker_world(it, tool.marker_u("Grip_R")))
+        bar = (tip - gr).normalized()
+        dia = round(2.0 * A.radius_at(ctx.surf, gl), 1)
+        end_side = "_R" if gr.x > gl.x else "_L"
+        mid_side = "_L" if end_side == "_R" else "_R"
+        ctx.socket_items = {"_R": it, "_L": it}
+        for side, pt, mk in ((end_side, gr, "Grip_R"), (mid_side, gl, "Grip_L")):
+            search(ctx, side, "power", dia, pt, bar, any_perp(bar), fov, flip=True)
+            rep = finish(ctx, side, "power")
+            rep["holds"] = f"crowbar {'end' if mk == 'Grip_R' else 'shank'} ({mk}), power grip, thumb wrapped"
+            ctx.report["hands"][side] = rep
+            F.socket(ctx, side, pt, bar, ctx.pose()["Hand" + side].to_3x3() @ Vector((0, 0, 1)))
+        ctx.report["work_transform"] = "bar 40 degrees off the door plane, end at 1.05 m (heldtools.crowbar_work_proposed)"
+        ctx.report["stance"] = A.stance(cam, HT.BACK_DOOR["gap"], HT.BACK_DOOR["normal"], "standing", HT.EYE,
+                                        A.CROWBAR_STAND["out"], A.CROWBAR_STAND["hinge"], "hinge", -S["pitch"])
+    elif kind == "Drill":
+        p, n = HT.SAFE_POINT
+        HT.drill_rig(tool, p, n, 0.0)
+        xo = HT.b2u_vec(tool.root.matrix_world.to_3x3() @ HT.u2b_vec([1, 0, 0]))
+        xo = xo / np.linalg.norm(xo)
+        eye = p + n * S["out"] + xo * S["side"]
+        eye = np.array([eye[0], HT.EYE, eye[2]])
+        cam = A.look_pitched(eye, p, S["pitch"])
+        ctx = A.start(arm, skin, cam, [tool])
+        A.surface(ctx, tool.meshes(), ("STAND_Safe",))
+        ctx.report["stance"] = A.stance(cam, p, n, "standing", HT.EYE, S["out"], S["side"], "capstan", -S["pitch"])
+        root = tool.root.matrix_world
+        kc, spoke, caxis, nsp = A.capstan_knob(ctx, tool)
+        k = to_arm(ctx, kc)
+        dia = round(2.0 * A.radius_at(ctx.surf, k), 1)
+        search(ctx, "_R", "power", dia, k, dir_arm(ctx, spoke), dir_arm(ctx, caxis), fov, flip=True)
+        rr = finish(ctx, "_R", "power")
+        rr["holds"] = "capstan knob, palm on it, fingers wrapped (power grip)"
+        xb = (root.to_3x3() @ HT.u2b_vec([1, 0, 0])).normalized()
+        zb = (root.to_3x3() @ HT.u2b_vec([0, 0, 1])).normalized()
+        steady = to_arm(ctx, root @ HT.u2b_vec([-0.056, 0.335, -0.095]))
+        search(ctx, "_L", "flat", None, steady, dir_arm(ctx, -xb), dir_arm(ctx, zb), fov)
+        rl = finish(ctx, "_L", "flat", along=dir_arm(ctx, xb))
+        rl["holds"] = "drill column, palm resting on its outer face"
+        ctx.socket_items = {"_R": its[0], "_L": its[0]}
+        gl = to_arm(ctx, root @ HT.u2b_vec(tool.marker_u("Grip_L")))
+        F.socket(ctx, "_R", k, dir_arm(ctx, spoke), ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
+        F.socket(ctx, "_L", gl, dir_arm(ctx, zb), ctx.pose()["Hand_L"].to_3x3() @ Vector((0, 0, 1)))
+        ctx.report["hands"]["_R"], ctx.report["hands"]["_L"] = rr, rl
+    else:
+        p, n, rad = HT.PANE_POINT
+        stand = p + n * S["dist"]
+        well_floor = -1.40
+        eye = np.array([stand[0], well_floor + S["eye"], stand[2]])
+        cam = A.look_pitched(eye, p, S["pitch"])
+        cam.feet_y = well_floor + S["eye"] - HT.EYE
+        ctx = A.start(arm, skin, cam, [tool])
+        prog = 0.25
+        for pr in (0.25, 0.75):
+            tool.reset()
+            HT.cutter_rig(tool, p, n, rad, pr)
+            if to_arm(ctx, tool.objs["Cutter_Head"].matrix_world.translation).x > 0:
+                prog = pr
+                break
+        tool.reset()
+        HT.cutter_rig(tool, p, n, rad, prog)
+        tool.objs["Cutter_Disc"].hide_render = True
+        bpy.context.view_layer.update()
+        A.surface(ctx, [o for o in tool.meshes() if not o.name.startswith("Cutter_Disc")], ("STAND_Pane", "STAND_LightWell"))
+        ctx.report["stance"] = A.stance(cam, p, n, "kneeling", S["eye"], S["dist"], 0.0, "none", -S["pitch"])
+        ctx.report["sweep_progress"] = prog
+        root = tool.root.matrix_world
+        ydir = (root.to_3x3() @ HT.u2b_vec([0, 1, 0])).normalized()
+        head = tool.objs["Cutter_Head"]
+        knob = head.matrix_world @ (tool.rest_world["Cutter_Head"].inverted() @ HT.u2b_vec(tool.marker_u("Grip_R")))
+        boss = root @ HT.u2b_vec(tool.marker_u("Grip_L"))
+        up_pane = (Vector((0, 0, 1)) - ydir * ydir.z).normalized()
+        into = dir_arm(ctx, -ydir)
+        search(ctx, "_L", "cup", 52.0, to_arm(ctx, boss), into, dir_arm(ctx, up_pane), fov)
+        rl = finish(ctx, "_L", "cup", along=-into)
+        rl["holds"] = "suction cup knob, palm pressing, fingers relaxed round it"
+        search(ctx, "_R", "press", None, to_arm(ctx, knob), into, dir_arm(ctx, up_pane), fov)
+        rr = finish(ctx, "_R", "press", along=-into)
+        rr["holds"] = "cutter head: index on the knob pressing, guiding the head round"
+        ctx.socket_items = {"_R": its[0], "_L": its[0]}
+        F.socket(ctx, "_R", to_arm(ctx, knob), -into, ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
+        F.socket(ctx, "_L", to_arm(ctx, boss), -into, ctx.pose()["Hand_L"].to_3x3() @ Vector((0, 0, 1)))
+        ctx.report["hands"]["_R"], ctx.report["hands"]["_L"] = rr, rl
+    ctx.report["camera"] = A.cam_report(cam, fov)
+    return ctx
