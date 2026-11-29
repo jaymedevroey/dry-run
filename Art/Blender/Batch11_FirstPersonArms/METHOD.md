@@ -347,3 +347,34 @@ segment's middle, width and thickness at mid-segment):
 Palm grip channel (x -15 to 15, y 30 to 75 mm): within +0.8 mm; the cushions at x -30 and 30 rise 1.1 to 2.4 mm.
 Over 1 mm: thickness of the fingertip segments (-1.0 to -1.2, the flat nail side, not a contact face) and of Thumb 3
 (-1.2, nail side); Thumb 1 at its middle +2.2 (the ball of the thumb; its pad extent over the segment +0.40).
+
+
+## Round 3c
+
+Ruling W: every frame, rest and work, is drawn at the held view's 55 degrees; a work pose is built like a rest (tool in
+camera space, library shapes on it, forearms from the bottom). `WORK3` px/py/depth is the point where the tool meets the
+work surface (the game's work point: keyway mouth on the lock's face, latch gap at the door's face, bit entry point on
+the safe door, centre of the cut on the pane), not a tool tip; `work_target.point` says so. `stance_hint.reference`
+gives the assumed side (crowbar/lock pick: `hinge_left`/`hinge_right` facing the door; drill: capstan side as seen).
+
+Integrator rulings 3c as built:
+- New library shape `knob` (thumb, index, middle round a ball; ring and little curled beside), grip frame
+  `handlib.knob_frame_bind` (least-squares ball centre a radius in from the three pads, axis out to the palm).
+- Drill_Work: seen from the capstan's side (drill +X), yaw -75, bit at (1420, 400) 0.55 m. Right hand: `knob` on the
+  ball knob of spoke 2 (the spoke pointing down and out of the carriage; -120 degrees about drill +X from +Y toward +Z
+  at progress 0), approach tilts searched. Left hand: hook on the carry bar (Grip_L).
+- Cutter_Work: the cup holds itself; left `knob` (30 mm) on the cup's knob from below; right pen on the head at about
+  3 o'clock (head_deg 0), index on top.
+- LockPick_Work: left as round 3c's first pass (ruling 3 dropped: lock picking becomes interactive).
+- Rests: grips searched over candidate diameters and slides along the handle (drill hook 30/33/36 mm, cutter power
+  34..18 mm), the cleanest by penetration then contact gaps.
+
+Export (29-11-2026, owner's time window): one `--stage review --round 3 --export-despite-joint-check` run on the
+merged model at the head named in the progress file; failing rows are exported and listed in
+`metrics.json` `joint_check.failures` (Drill_Work right knob grip and left hook, rest contact gaps; see that list).
+
+For the animation batch (moving parts, progress 0): the right hand follows the capstan (`Drill_Feed_Handles`, turns
+430 degrees about drill +X over 0..1) through `Grip_R_Socket` on spoke 2's knob; the left stays on the carry bar
+(root, fixed). Cutter: the right hand follows `Cutter_Head` (the arm sweeps round the cup, `sweep_progress` 0 at
+3 o'clock); the left stays on the cup knob (root). Crowbar: both hands follow the bar (root) at `grips_from_chisel_m`.
+The work clips' sockets are written from the same placed tool as `work_transform_unity_cam`.
