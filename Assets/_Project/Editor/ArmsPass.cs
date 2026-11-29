@@ -18,9 +18,10 @@ namespace DryRun.EditorTools
     //          fit goes on the prefab's Base, and a residual over 2 mm is a build problem (a broken export).
     //   Rest:  where each tool rests is the art's output (integrator's ruling of 29-11-2026: round 3 authors the body
     //          first and the tool follows the hand): poses.<Tool>_Rest.rest_transform_unity_cam, read at import.
-    //   Work:  the work clip places the tool (the socket at the grip, +Z dir, +Y up); poses.<Tool>_Work.stance is the
-    //          camera the clip was solved from. Until the export carries a value, ArmsStandIn.json (integrator's data,
-    //          only below its round) stands in for it.
+    //   Work:  ruling W (29-11-2026): a camera-space pose at 55 deg like a rest. poses.<Tool>_Work.work_transform_unity_cam
+    //          places each item, work_target is the pixel and depth of its working end, stance_hint where the view starts
+    //          (StanceView turns it until the world's work point is on that pixel), fov_deg the held view's. Where the
+    //          export has no value, ArmsStandIn.json (integrator's data) fills it in, path by path, reported.
     //   Framing: poses.<Tool>_Rest.out_of_frame_when_level (a low carry out of the view when looking level).
     //   Limits: every joint_check row against its own bounds and against any joint_limits entry that names its joint, and
     //          the wrists of poses.*.hands against joint_limits.wrist: reported for round 1, build problems from round 2
@@ -185,79 +186,78 @@ namespace DryRun.EditorTools
             t.items = items.ToArray();
             var rest = Dict(poses, t.restAction);
             t.restOutOfFrame = rest != null && rest.TryGetValue("out_of_frame_when_level", out object oof) && oof is bool b && b;
-            var workSockets = Dict(Dict(poses, t.workAction), "sockets");
-            ArmsItemRest Socket(string side)
+            // Work (ruling W): the items at the transform the work clip was solved at, in the rest's order; the working end's
+            // pixel and depth; where the view starts.
+            var work = Dict(poses, t.workAction);
+            var workItems = new List<ArmsItemRest>();
+            if (work != null && work.TryGetValue("work_transform_unity_cam", out object wt) && wt is List<object> parts)
+                foreach (object o in parts)
+                {
+                    if (!(o is Dictionary<string, object> d)) continue;
+                    workItems.Add(new ArmsItemRest
+                    {
+                        at = V(d["at"]), dir = V(d["dir"]).normalized, up = V(d["up"]).normalized,
+                        anchor = d.TryGetValue("anchor", out object a) ? a as string : null,
+                    });
+                }
+
+            if (workItems.Count != items.Count) problems.Add($"Arms pass: poses.{t.workAction}.work_transform_unity_cam has {workItems.Count} parts, the rest {items.Count}");
+            t.workItems = workItems.ToArray();
+            var target = Dict(work, "work_target");
+            if (target == null || !(target.TryGetValue("screen_px", out object px) && px is List<object> pl && pl.Count == 2))
+                problems.Add($"Arms pass: no work_target.screen_px in poses.{t.workAction}");
+            else
             {
-                var d = Dict(workSockets, side);
-                return d == null ? default : new ArmsItemRest { at = V(d["position_unity_cam"]), dir = V(d["forward_unity_cam"]).normalized, up = V(d["up_unity_cam"]).normalized };
+                t.workPixel = new Vector2((float)(double)pl[0], (float)(double)pl[1]);
+                t.workDepth = Num(target, "depth_m", 0f);
+                t.workWhat = target.TryGetValue("what", out object w) ? w as string : null;
             }
 
-            t.workR = Socket("_R");
-            t.workL = Socket("_L");
-            if (t.workR.dir == Vector3.zero) problems.Add($"Arms pass: no sockets in poses.{t.workAction}");
-            var stance = Dict(Dict(poses, t.workAction), "stance");
-            if (stance == null) { problems.Add($"Arms pass: no stance for {t.workAction}"); return t; }
-            t.stance = Stance(id, stance, report);
+            t.workFov = work != null ? Num(work, "fov_deg", 55f) : 55f;
+            if (Mathf.Abs(t.workFov - HeldGearView.ViewFov) > 0.01f)
+                problems.Add(string.Format(CultureInfo.InvariantCulture, "Arms pass: poses.{0}.fov_deg {1} is not the held view's {2} (ruling W)", t.workAction, t.workFov, HeldGearView.ViewFov));
+            var hint = Dict(work, "stance_hint");
+            if (hint == null) { problems.Add($"Arms pass: no stance_hint for {t.workAction}"); return t; }
+            t.stance = new ArmsStance { eyeHeight = Num(hint, "eye_height_m", 1.65f), distance = Num(hint, "distance_m", 0.5f), side = Num(hint, "side_m", 0f), pitch = Num(hint, "pitch_deg", 0f) };
+            if (t.stance.eyeHeight < 0.5f) problems.Add(string.Format(CultureInfo.InvariantCulture, "Arms pass: {0} stance_hint.eye_height_m {1} is not a height over the player's floor", t.workAction, t.stance.eyeHeight));
 
             report.Add(string.Format(CultureInfo.InvariantCulture,
-                "{0}: rest {1} at {2} (out of frame when level: {3}), work {4}; idle {5}, equip {6}, loop {7}, progress {8}; stance eye {9:F3} off {10:F2} side {11:F2} {12} pitch {13}",
-                prefix, t.restAction, t.items[0].at.ToString("F3"), t.restOutOfFrame, t.workAction,
+                "{0}: rest {1} at {2} (out of frame when level: {3}), work {4} at {5}; idle {6}, equip {7}, loop {8}, progress {9}; target px {10} depth {11:F2} ({12}); stance hint eye {13:F3} off {14:F3} side {15:F3} pitch {16:F1}",
+                prefix, t.restAction, t.items[0].at.ToString("F3"), t.restOutOfFrame, t.workAction, t.workItems.Length > 0 ? t.workItems[0].at.ToString("F3") : "none",
                 t.restIdle != null, t.equip != null, t.workLoop != null, t.workProgress != null,
-                t.stance.eyeHeight, t.stance.distance, t.stance.side, t.stance.sideRef, t.stance.aim ? "aim" : t.stance.pitch.ToString("F0", CultureInfo.InvariantCulture)));
+                t.workPixel.ToString("F0"), t.workDepth, t.workWhat, t.stance.eyeHeight, t.stance.distance, t.stance.side, t.stance.pitch));
             return t;
         }
 
         static float Num(Dictionary<string, object> d, string key, float def) => d.TryGetValue(key, out object v) && v is double x ? (float)x : def;
 
-        // A stance as metrics.json gives it. eye_height_m is over the floor the player stands on; a value under 0.5 m cannot
-        // be that (round 2 wrote the eye's absolute height, -0.45 m in the light well, over the 0.95 it was solved at), so it
-        // is reported and the stance eye over its own floor is taken from eye_unity and the floor under it in the export's
-        // scene, eye_floor_m when given, else the posture's eye (crouched 0.95, standing 1.65). pitch_deg null: aimed at the
-        // target.
-        static ArmsStance Stance(ToolId id, Dictionary<string, object> d, List<string> report)
-        {
-            var s = new ArmsStance();
-            s.crouched = d.TryGetValue("posture", out object p) && p is string posture && posture == "crouched";
-            s.eyeHeight = Num(d, "eye_height_m", s.crouched ? 0.95f : 1.65f);
-            if (s.eyeHeight < 0.5f)
-            {
-                float fixedEye = d.ContainsKey("eye_floor_m") && d.TryGetValue("eye_unity", out object e) && e is List<object> ? V(e).y - Num(d, "eye_floor_m", 0f) : (s.crouched ? 0.95f : 1.65f);
-                report.Add(string.Format(CultureInfo.InvariantCulture, "{0} stance: eye_height_m {1:0.###} is not a height over the floor; {2:0.###} is used (round 3: write the eye over the player's floor)", id, s.eyeHeight, fixedEye));
-                s.eyeHeight = fixedEye;
-            }
-
-            s.distance = Num(d, "distance_m", 0f);
-            s.side = Num(d, "side_m", 0f);
-            string side = d.TryGetValue("side_ref", out object sr) ? sr as string : null;
-            s.sideRef = side == "hinge" ? SideRef.Hinge : side == "capstan" ? SideRef.Capstan : SideRef.None;
-            s.aim = !(d.TryGetValue("pitch_deg", out object pd) && pd is double);
-            s.pitch = s.aim ? 0f : Num(d, "pitch_deg", 0f);
-            return s;
-        }
-
-        // The integrator's stand-in values (ArmsStandIn.json) merged into the export's poses while its round is below the
-        // file's: each value replaces the export's at the same path. Reported value by value.
+        // The integrator's stand-in values (ArmsStandIn.json): each value of its "fill" goes into the export's poses only
+        // where the export has none at that path, whatever its round, so the export always wins. Reported value by value.
         static void StandIn(int round, Dictionary<string, object> poses, List<string> report)
         {
             if (!File.Exists(StandInPath)) return;
             var file = (Dictionary<string, object>)DoorRefit.Json.Parse(File.ReadAllText(StandInPath));
-            int below = file.TryGetValue("applies_below_round", out object r) && r is double d ? (int)d : 0;
-            if (round >= below) { report.Add($"stand-in {StandInPath}: not applied (export round {round}, file applies below {below}); remove it"); return; }
-            void Merge(Dictionary<string, object> into, Dictionary<string, object> from, string path)
+            int filled = 0, kept = 0;
+            void Fill(Dictionary<string, object> into, Dictionary<string, object> from, string path)
             {
                 foreach (KeyValuePair<string, object> kv in from)
                 {
-                    if (kv.Value is Dictionary<string, object> sub && into.TryGetValue(kv.Key, out object o) && o is Dictionary<string, object> target) { Merge(target, sub, path + "." + kv.Key); continue; }
                     into.TryGetValue(kv.Key, out object was);
+                    if (kv.Value is Dictionary<string, object> sub && was is Dictionary<string, object> target) { Fill(target, sub, path + "." + kv.Key); continue; }
+                    if (was != null) { kept++; report.Add($"stand-in {path}.{kv.Key}: the export's value is used (round {round})"); continue; }
                     into[kv.Key] = kv.Value;
-                    report.Add(string.Format(CultureInfo.InvariantCulture, "stand-in {0}.{1}: {2} (export {3})", path, kv.Key, Show(kv.Value), Show(was)));
+                    filled++;
+                    report.Add(string.Format(CultureInfo.InvariantCulture, "stand-in {0}.{1}: {2} (the export has none)", path, kv.Key, Show(kv.Value)));
                 }
             }
 
-            if (Dict(file, "poses") is Dictionary<string, object> standIn) Merge(poses, standIn, "poses");
+            if (Dict(Dict(file, "fill"), "poses") is Dictionary<string, object> standIn) Fill(poses, standIn, "poses");
+            report.Add($"stand-in {StandInPath}: {filled} values filled in, {kept} carried by the export" + (filled == 0 ? "; remove the file" : ""));
         }
 
-        static string Show(object o) => o is double x ? x.ToString("0.###", CultureInfo.InvariantCulture) : o == null ? "none" : o.ToString();
+        static string Show(object o) => o is double x ? x.ToString("0.###", CultureInfo.InvariantCulture) : o == null ? "none"
+            : o is List<object> l ? "[" + string.Join(", ", l.Select(Show)) + "]"
+            : o is Dictionary<string, object> d ? "{" + string.Join(", ", d.Select(kv => kv.Key + ": " + Show(kv.Value))) + "}" : o.ToString();
 
         // The joint-limit guard (TDD 8e.14.5). Whatever limits the export publishes are used, not a fixed list:
         //   1. every row of joint_check (action, joint, angle, low, high) inside its own bounds;

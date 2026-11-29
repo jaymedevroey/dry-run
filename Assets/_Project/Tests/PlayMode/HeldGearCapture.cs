@@ -306,7 +306,7 @@ namespace DryRun.Tests
             if (stance != null && stance.HasStance)
                 Debug.Log(Inv($"[DryRun] Held gear capture {name}: target {stance.Target:F3}, stance eye {stance.StanceEye:F3}, view {stance.ViewPosition:F3}, clamped {stance.Clamped}, blocked {stance.Blocked}, real eye {bot.Player.EyePosition:F3}"));
             string arms = MeasureArms(cam, picture) + (view.Probe != null ? $" | probe {(view.ProbeRendered ? "rendered" : "none")}" : "");
-            log.AppendLine(System.FormattableString.Invariant($"{name} | {Measure(cam)} | {arms}") + System.FormattableString.Invariant($" | {view.InHands?.ToString() ?? "none"} | {view.Raised:0.00} | {view.Work:0.00} | {(interactor.IsHolding ? interactor.HoldProgress : 0f):0.000} | {(stance != null ? stance.Weight : 0f):0.00} | {view.WorkCorrectionMetres:0.000}, {view.WorkCorrectionDegrees:0.0} | {gear.DrillShown}, {gear.CutterShown}"));
+            log.AppendLine(System.FormattableString.Invariant($"{name} | {Measure(cam)} | {arms}") + System.FormattableString.Invariant($" | {view.InHands?.ToString() ?? "none"} | {view.Raised:0.00} | {view.Work:0.00} | {(interactor.IsHolding ? interactor.HoldProgress : 0f):0.000} | {(stance != null ? stance.Weight : 0f):0.00} | {(view.WorkMeasured ? (view.HeldEndPixel - view.WorkTargetPixel).magnitude : -1f):0.0} px, {(view.WorkMeasured ? (view.WorldPointPixel - view.WorkTargetPixel).magnitude : -1f):0.0} px | {gear.DrillShown}, {gear.CutterShown}"));
         }
 
         static Vector3[] Corners(Bounds b)

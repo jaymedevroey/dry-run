@@ -5,27 +5,24 @@ using UnityEngine;
 
 namespace DryRun.Gear
 {
-    // Which way a stance's side offset is measured along the face (TDD 8e.14.4).
-    public enum SideRef { None, Hinge, Capstan }
-
-    // Where the view goes for a hold, relative to the target (TDD 8e.14.4): eye height over the player's floor, distance
-    // off the face along its normal, side offset along the face, pitch (or aimed at the target).
+    // Where the view starts for a hold (TDD 8e.14.6, poses.<Tool>_Work.stance_hint): eye height over the player's floor,
+    // distance off the face along its normal, side offset along the face (positive: the eye right of the work point seen
+    // facing the surface), pitch (negative looks down). StanceView then turns the view until the world's work point is on
+    // the work target's pixel.
     [Serializable]
     public struct ArmsStance
     {
-        public bool crouched;
         public float eyeHeight, distance, side;
-        public SideRef sideRef;
-        public bool aim;       // true: pitched to look at the target; false: pitch below
         public float pitch;    // degrees, negative looks down
     }
 
-    // A held item's rest transform in camera space at the held view's field of view (HeldGearView Place: anchor at, axes
-    // dir and up).
+    // A held item's transform in camera space at the held view's field of view (HeldGearView Place: the grip marker at
+    // at, axes dir and up). anchor: a stand-in may name another marker of the part to put at at instead (ArmsStandIn.json).
     [Serializable]
     public struct ArmsItemRest
     {
         public Vector3 at, dir, up;
+        public string anchor;
     }
 
     // One tool's clips and data, from SK_Player_Arms_A and its metrics.json (Editor/ArmsPass). Only rest and work are
@@ -45,9 +42,15 @@ namespace DryRun.Gear
         // The rest is a low carry out of the view when looking level (poses.<Tool>_Rest.out_of_frame_when_level): the
         // framing rule checks it is out of the frame instead of in it.
         public bool restOutOfFrame;
-        // The work clip's sockets as metrics.json gives them (camera space of the work stance: at = origin, the grip;
-        // dir and up = the tool's axes): where the clip puts the tool.
-        public ArmsItemRest workR, workL;
+        // Ruling W (29-11-2026): the work pose is a camera-space pose at the held view's field of view, like a rest.
+        // poses.<Tool>_Work.work_transform_unity_cam: each held item at work, in the rest's order and form.
+        public ArmsItemRest[] workItems = new ArmsItemRest[0];
+        // poses.<Tool>_Work.work_target: the pixel (1920 x 1080, y down) the tool's working end is drawn on and its depth;
+        // the stance camera turns the world camera until the world's work point is on the same pixel.
+        public Vector2 workPixel;
+        public float workDepth;
+        public string workWhat;
+        public float workFov = 55f;
     }
 
     // On the arms prefab (Generated/Gear/SK_Player_Arms_A.prefab): the model, its frame and the per-tool data. The prefab
@@ -79,7 +82,7 @@ namespace DryRun.Gear
                 foreach (ToolId id in (ToolId[])Enum.GetValues(typeof(ToolId)))
                 {
                     ArmsTool t = For(id);
-                    if (t == null || t.rest == null || t.work == null || t.items.Length == 0) return false;
+                    if (t == null || t.rest == null || t.work == null || t.items.Length == 0 || t.workItems.Length == 0) return false;
                 }
 
                 return true;

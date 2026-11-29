@@ -146,19 +146,16 @@ namespace DryRun.Tests
                 inventory.SetLoadout(new[] { tool });
                 yield return Stand(tool);
                 AssertInSocket(tool, 0, "rest");
-                if (tool != ToolId.LockPick && tool != ToolId.Crowbar) continue;
                 yield return Hold(tool);
                 Assert.AreEqual(1f, view.Work, 1e-4f, $"Control: {tool} at work");
+                Assert.AreEqual(tool, view.InHands, $"{tool}: at work the tool is in the hands (ruling W)");
                 AssertInSocket(tool, 0, "work");
-                if (tool == ToolId.LockPick)
-                {
-                    // The tension tool keeps the game's pose in the keyway, placed with the pick; the clip's left hand is
-                    // that far from it (0 once the export's left socket is on the tension tool's grip).
-                    Assert.IsFalse(view.InSocketAt(tool, 1), "Control: the tension tool is placed with the pick");
-                    Debug.Log($"[DryRun] Arms tests: tension tool grip to the left socket at work {view.WorkGap(tool, 1) * 1000f:0} mm");
-                }
+                if (tool == ToolId.LockPick) AssertInSocket(tool, 1, "work");
+                for (int i = 0; view.Part(tool, i) != null; i++)
+                    Debug.Log($"[DryRun] Arms tests: {tool} part {i}: grip at the export's work transform to the work clip's socket {view.WorkTransformGap(tool, i) * 1000f:0} mm");
+                if (tool != ToolId.LockPick && tool != ToolId.Crowbar) { bot.Input.frame.interactHeld = false; yield return Reload(); continue; }
 
-                // The socket moves (the rake, the lever) and the tool goes with it.
+                // The interim rake and lever (no _Work_Loop / _Work_Progress clip yet) move the hand, and the tool goes with it.
                 Vector3 before = view.Socket(true).position;
                 yield return bot.Wait(0.5f);
                 Assert.Greater(Vector3.Distance(before, view.Socket(true).position), 1e-4f, $"Control: {tool}'s hand moves while it works");
@@ -227,10 +224,10 @@ namespace DryRun.Tests
                 Assert.Less(Vector3.Distance(bot.Player.cameraPivot.position, eye), 0.02f, $"{tool}: the camera pivot is left moved outside the render");
                 if (stance.Blocked)
                 {
-                    // Stopped by geometry on the way (the closed well grate): clear of it, aimed at the target.
+                    // Stopped by geometry on the way (the closed well grate): clear of it, turned so the work point is on
+                    // the work target's pixel from there.
                     Assert.IsFalse(Physics.CheckSphere(seen.position, 0.04f, ~((1 << PlayerFactory.PlayerLayer) | (1 << HeldGearView.Layer)), QueryTriggerInteraction.Ignore),
                         $"{tool}: the view stopped inside geometry");
-                    Assert.Less(Vector3.Angle(seen.rotation * Vector3.forward, stance.Target - seen.position), 2f, $"{tool}: the stopped view does not look at the target");
                     Debug.Log($"[DryRun] Arms tests: {tool} stance blocked at {seen.position} (stance {stance.StanceEye})");
                 }
                 else
@@ -241,8 +238,13 @@ namespace DryRun.Tests
                     Assert.AreEqual(s.eyeHeight, seen.position.y - Floor(seen.position, stance.Target.y), 0.02f, $"{tool}: eye height over the floor");
                     Vector3 flat = Vector3.ProjectOnPlane(seen.position - stance.Target, Vector3.up);
                     Assert.AreEqual(Mathf.Sqrt(s.distance * s.distance + s.side * s.side), flat.magnitude, 0.02f, $"{tool}: distance from the target in plan");
-                    if (!s.aim) Assert.AreEqual(-s.pitch, Pitch(seen.rotation), 1f, $"{tool}: pitch");
                 }
+
+                // Ruling W: the world camera puts the world's work point on the work target's pixel.
+                Vector2 px = StanceView.Pixel(seen.rotation, seen.position, stance.Target, Mathf.Tan(world.fieldOfView * 0.5f * Mathf.Deg2Rad), 16f / 9f);
+                Vector2 want = view.ArmsData.For(tool).workPixel;
+                Debug.Log($"[DryRun] Arms tests: {tool} stance aim: work point at {px} px, target {want}, {(px - want).magnitude:0.0} px off (solve {stance.AimErrorPx:0.00} px), pitch {Pitch(seen.rotation):0.0} deg");
+                Assert.Less((px - want).magnitude, PixelMatch, $"{tool}: the world's work point is {(px - want).magnitude:0} px from the work target");
 
                 bot.Input.frame.interactHeld = false;
                 yield return bot.Wait(StanceView.OutSeconds + 0.15f);
@@ -393,11 +395,15 @@ namespace DryRun.Tests
                 string nearest = null;
                 foreach ((string name, Vector2 px) in points)
                     if (Margin(px) < margin) { margin = Margin(px); nearest = name; }
+                Assert.AreEqual(HeldGearView.ViewFov, view.ViewCamera.fieldOfView, 0.01f, $"{tool}: the work frame is drawn at the held view's field of view (ruling W)");
                 string entryR = ForearmEntry(true), entryL = ForearmEntry(false);
-                Debug.Log($"[DryRun] Arms tests: {tool} work: nearest edge {margin:0} px ({nearest}); forearms enter R {entryR}, L {entryL}; correction {view.WorkCorrectionMetres:0.000} m, {view.WorkCorrectionDegrees:0.0} deg");
+                string upperR = UpperArmSeen(true), upperL = UpperArmSeen(false);
+                Debug.Log($"[DryRun] Arms tests: {tool} work: nearest edge {margin:0} px ({nearest}); forearms enter R {entryR}, L {entryL}; upper arms R {upperR ?? "out"}, L {upperL ?? "out"}");
                 if (margin < EdgeMargin) failures.Add($"{tool}: {nearest} is {margin:0} px from the edge (at least {EdgeMargin:0})");
                 if (!entryR.StartsWith("ok")) failures.Add($"{tool}: the right forearm {entryR}");
                 if (!entryL.StartsWith("ok")) failures.Add($"{tool}: the left forearm {entryL}");
+                if (upperR != null) failures.Add($"{tool}: right {upperR}");
+                if (upperL != null) failures.Add($"{tool}: left {upperL}");
                 bot.Input.frame.interactHeld = false;
                 yield return Reload();
             }
@@ -405,8 +411,25 @@ namespace DryRun.Tests
             Assert.IsEmpty(failures, "Work framing: " + string.Join("; ", failures));
         }
 
+        // The upper arm, its shoulder end (where the mesh is open) and the clavicle must be out of the frame at work: what is
+        // in it, or null.
+        string UpperArmSeen(bool right)
+        {
+            string s = right ? "_R" : "_L";
+            foreach (string bone in new[] { "UpperArm" + s, "Clavicle" + s })
+            {
+                Transform t = ArmsRig.Find(view.Arms, bone);
+                if (t == null) continue;
+                if (world.transform.InverseTransformPoint(t.position).z <= 0.02f) continue;
+                Vector2 px = Screen1080(t.position);
+                if (Margin(px) >= 0f) return $"{bone} is in the frame at ({px.x:0}, {px.y:0})";
+            }
+
+            return null;
+        }
+
         // Where a forearm (wrist to elbow) crosses the frame's border, going from the wrist toward the elbow: "ok ..." on the
-        // bottom edge or in its own side's lowest quarter, else what it does.
+        // bottom edge in its own half (right: x 960 or more) or in its own side's lowest quarter, else what it does.
         string ForearmEntry(bool right)
         {
             Transform hand = ArmsRig.Find(view.Arms, right ? ArmsRig.RightHand : ArmsRig.LeftHand);
@@ -423,7 +446,7 @@ namespace DryRun.Tests
             if (d.y > 0f) t = Mathf.Min(t, (1080f - a.y) / d.y);
             if (d.y < 0f) t = Mathf.Min(t, -a.y / d.y);
             Vector2 at = a + d * t;
-            bool bottom = at.y >= 1079f;
+            bool bottom = at.y >= 1079f && (right ? at.x >= 960f : at.x <= 960f);
             bool corner = at.y >= 1080f * 0.75f && (right ? at.x >= 1919f : at.x <= 1f);
             return (bottom || corner ? "ok at " : "enters from ") + $"({at.x:0}, {at.y:0})";
         }
@@ -432,16 +455,49 @@ namespace DryRun.Tests
         // bit, cutter head).
         List<(string, Vector2)> WorkingEnds(ToolId tool)
         {
-            var points = new List<(string, Vector2)>();
-            if (tool == ToolId.LockPick || tool == ToolId.Crowbar) points.Add(($"{tool} working end", Rendered1080(view.WorkingEnd(tool, 0))));
-            else
+            // Ruling W: every tool works in the hands; the drill's and the cutter's working end is their Use_Point.
+            return new List<(string, Vector2)> { ($"{tool} working end", Rendered1080(view.WorkingEnd(tool, 0))) };
+        }
+
+        // ---- Ruling W: the picture and the world agree ----
+
+        public const float PixelMatch = 12f;
+
+        // During a hold the held tool's working end (held camera, 55 deg) and the world's work point (world camera as the
+        // view renders it) are both on the work target's pixel, within 12 px, at progress 0 and later in the hold.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator The_Working_End_And_The_Work_Point_Meet_On_The_Target()
+        {
+            var failures = new List<string>();
+            foreach (ToolId tool in Tools)
             {
-                GameObject root = tool == ToolId.Drill ? gear.Drill.Root : gear.Cutter.Root;
-                Transform use = GearPart.Find(root.transform, "Use_Point");
-                if (use != null) points.Add(($"{tool} Use_Point", Rendered1080(use.position)));
+                inventory.SetLoadout(new[] { tool });
+                yield return Stand(tool);
+                yield return Hold(tool);
+                yield return bot.Wait(0.2f);
+                Assert.IsTrue(view.WorkMeasured, $"Control: {tool} at work, measured");
+                Vector2 want = view.WorkTargetPixel;
+                Assert.AreEqual(view.ArmsData.For(tool).workPixel, want, $"Control: {tool}'s target is the export's");
+                // The test's own projection of the world point agrees with the view's.
+                Vector2 mine = RenderedWorld1080(stance.Target);
+                Assert.Less((mine - view.WorldPointPixel).magnitude, 1f, $"Control: {tool} world point projection");
+                float held = (view.HeldEndPixel - want).magnitude, worldPx = (view.WorldPointPixel - want).magnitude;
+                Debug.Log($"[DryRun] Arms tests: {tool} screen match: held end {view.HeldEndPixel} ({held:0.0} px), world point {view.WorldPointPixel} ({worldPx:0.0} px), target {want}, progress {interactor.HoldProgress:0.00}");
+                if (held > PixelMatch) failures.Add($"{tool}: the held working end is {held:0} px from the target");
+                if (worldPx > PixelMatch) failures.Add($"{tool}: the world's work point is {worldPx:0} px from the target");
+                bot.Input.frame.interactHeld = false;
+                yield return Reload();
             }
 
-            return points;
+            Assert.IsEmpty(failures, "Screen-space match: " + string.Join("; ", failures));
+        }
+
+        // A world point on the 1920 x 1080 frame the world camera renders (the stance's view when it is moved), at its own
+        // field of view.
+        Vector2 RenderedWorld1080(Vector3 point)
+        {
+            Pose v = stance != null && stance.Weight > 0f ? new Pose(stance.ViewPosition, stance.ViewRotation) : new Pose(world.transform.position, world.transform.rotation);
+            return StanceView.Pixel(v.rotation, v.position, point, Mathf.Tan(world.fieldOfView * 0.5f * Mathf.Deg2Rad), 16f / 9f);
         }
 
         // A world point on the 1920 x 1080 frame the view renders (the stance's view when it is moved).
