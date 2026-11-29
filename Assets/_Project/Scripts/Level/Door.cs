@@ -163,7 +163,7 @@ namespace DryRun.Level
                 return;
             }
 
-            angle = Mathf.MoveTowards(angle, target, openAngle / duration * Time.deltaTime);
+            angle = Mathf.MoveTowards(angle, target, Mathf.Abs(openAngle) / duration * Time.deltaTime);
             pivot.localRotation = Quaternion.AngleAxis(angle, axis);
             if (IsOpen) StepAside();
         }
@@ -178,13 +178,15 @@ namespace DryRun.Level
             int count = Physics.OverlapBoxNonAlloc(leaf.transform.position, halfExtents + new Vector3(0.4f, 0f, 0.4f), overlaps, leaf.transform.rotation,
                 ~0, QueryTriggerInteraction.Ignore);
             float reach = LeafReach;
-            var tip = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), -Mathf.Sin(angle * Mathf.Deg2Rad)) * reach;
+            // M6-L1: a leaf may lie along -x from its hinge (and open to -openAngle); every Jeweller leaf lies along +x.
+            float hand = closedLocalPosition.x < 0f ? -1f : 1f;
+            var tip = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), -Mathf.Sin(angle * Mathf.Deg2Rad)) * (reach * hand);
             for (int i = 0; i < count; i++)
             {
                 if (!(overlaps[i] is CharacterController body) || !body.enabled || body.GetComponent<FirstPersonController>() == null) continue;
                 Vector3 p = transform.InverseTransformPoint(body.transform.position);
                 float clear = body.radius + halfExtents.z + 0.01f;
-                if (p.z > clear || p.x < -clear) continue;
+                if (p.z > clear || p.x * hand < -clear) continue;
                 float back = 0f;
                 while (back < 1.2f && Distance(new Vector2(p.x, p.z - back), tip) < clear) back += 0.01f;
                 if (back <= 0f) continue;

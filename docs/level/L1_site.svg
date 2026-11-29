@@ -171,8 +171,8 @@
 <polygon points="709.9,956.0 707.8,956.0 707.8,957.4 709.9,957.4" fill="#8d6e4a" stroke="#1c2530" stroke-width="0.7"/>
 <polygon points="738.6,949.0 756.1,949.0 756.1,935.0 738.6,935.0" fill="#8d6e4a" stroke="#1c2530" stroke-width="0.7"/>
 <polygon points="756.1,949.0 773.6,949.0 773.6,935.0 756.1,935.0" fill="#8d6e4a" stroke="#1c2530" stroke-width="0.7"/>
-<polygon points="788.6,939.2 799.8,939.2 799.8,886.0 788.6,886.0" fill="#8d6e4a" stroke="#1c2530" stroke-width="0.7"/>
-<polygon points="770.4,886.0 801.2,886.0 801.2,872.0 770.4,872.0" fill="#8d6e4a" stroke="#1c2530" stroke-width="0.7"/>
+<polygon points="788.6,942.0 799.8,942.0 799.8,888.8 788.6,888.8" fill="#8d6e4a" stroke="#1c2530" stroke-width="0.7"/>
+<polygon points="749.4,888.8 801.2,888.8 801.2,872.0 749.4,872.0" fill="#8d6e4a" stroke="#1c2530" stroke-width="0.7"/>
 <polygon points="787.2,944.0 801.2,944.0 801.2,942.8 787.2,942.8" fill="#8d6e4a" stroke="#1c2530" stroke-width="0.7"/>
 <polygon points="786.8,943.4 787.6,943.4 787.6,909.8 786.8,909.8" fill="#8d6e4a" stroke="#1c2530" stroke-width="0.7"/>
 <polygon points="769.0,919.6 783.0,919.6 783.0,897.2 769.0,897.2" fill="#8d6e4a" stroke="#1c2530" stroke-width="0.7"/>
@@ -414,7 +414,7 @@
 <text x="1060.0" y="1093.0" font-size="10" fill="#1c2530" text-anchor="start">P07  Bus shelter (-10.2, -7.5)</text>
 <text x="1060.0" y="1108.0" font-size="10" fill="#1c2530" text-anchor="start">P37  Wheelie bin, green (8.9, 1.0)</text>
 <text x="1060.0" y="1123.0" font-size="10" fill="#1c2530" text-anchor="start">P38  Wheelie bin, grey (10.2, 1.0)</text>
-<text x="1060.0" y="1138.0" font-size="10" fill="#1c2530" text-anchor="start">P39  Fire escape stair (12.3, 3.1)</text>
+<text x="1060.0" y="1138.0" font-size="10" fill="#1c2530" text-anchor="start">P39  Fire escape stair (12.3, 2.9)</text>
 <text x="1060.0" y="1153.0" font-size="10" fill="#1c2530" text-anchor="start">P41  Stair gate (12.3, 0.9)</text>
 <text x="1060.0" y="1168.0" font-size="10" fill="#1c2530" text-anchor="start">P44  Excavator (0.5, 33.5)</text>
 <text x="1060.0" y="1183.0" font-size="10" fill="#1c2530" text-anchor="start">P76  Garden walls of the far-bank terrace (-9.0, -29.7)</text>

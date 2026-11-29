@@ -15,12 +15,15 @@ namespace DryRun.Level
 
         readonly LockHold hold = new LockHold();
 
-        public string Prompt(FirstPersonController by) => Blocks(by) ? link.Lock.LockedLabel : prompt;
+        public string Prompt(FirstPersonController by) => Blocks(by) ? Barrier(by).LockedLabel : prompt;
 
         public void Interact(FirstPersonController by)
         {
             if (Blocks(by)) return;
-            if (link.IsLocked) link.Lock.Unlock(false, LockOpener.Hand);
+            Lock barrier = Barrier(by);
+            if (barrier != null && barrier.IsLocked) barrier.Unlock(false, LockOpener.Hand);
+            // M6-L1: a second barrier behind the first (TraversalLink.barriers) still holds the way.
+            if (link.IsLocked) return;
 
             bool fromStart = side == Side.Start ||
                 (side == Side.ByNormal && Vector3.Dot(by.transform.position - transform.position, startSideNormal) > 0f);
@@ -29,18 +32,25 @@ namespace DryRun.Level
 
         public bool CanHold(FirstPersonController by, out float seconds, out string holdPrompt)
         {
-            if (Blocks(by)) return LockHold.CanHold(link.Lock, by, out seconds, out holdPrompt);
+            if (Blocks(by)) return LockHold.CanHold(Barrier(by), by, out seconds, out holdPrompt);
             seconds = 0f;
             holdPrompt = null;
             return false;
         }
 
         // A locked link stops the player, except from the inside of a one-sided lock.
-        bool Blocks(FirstPersonController by) => link.IsLocked && !link.Lock.OpensFromInside(by.transform.position);
+        bool Blocks(FirstPersonController by)
+        {
+            Lock barrier = Barrier(by);
+            return barrier != null && barrier.IsLocked && !barrier.OpensFromInside(by.transform.position);
+        }
+
+        // The lock in the player's way: the link's own one, or of several barriers the first from his side.
+        Lock Barrier(FirstPersonController by) => link.BarrierFacing(by.transform.position);
 
         public void HoldTick(FirstPersonController by, float progress) =>
-            hold.Tick(link.Lock, transform.position, by, progress, Time.deltaTime);
+            hold.Tick(Barrier(by), transform.position, by, progress, Time.deltaTime);
 
-        public void HoldComplete(FirstPersonController by) => hold.Complete(link.Lock, transform.position, by);
+        public void HoldComplete(FirstPersonController by) => hold.Complete(Barrier(by), transform.position, by);
     }
 }

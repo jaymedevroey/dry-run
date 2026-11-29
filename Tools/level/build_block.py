@@ -405,9 +405,9 @@ prop("Meter box", "service box", [7.95, 1.15, -0.06], [0.2, 0.3, 0.12], 180, "pa
 prop("Junction box", "service box", [6.2, 0.55, -0.05], [0.15, 0.25, 0.1], 180, "pale plastic box", "", "see", "street face of the side passage, low, west")
 prop("Wheelie bin, green", "bin 1100 l", [8.95, 0, 1.0], [1.25, 1.35, 1.0], 0, "green plastic body and lid, four castors, label", "lid shut, wet", "reach", "yard mouth")
 prop("Wheelie bin, grey", "bin 1100 l", [10.2, 0, 1.0], [1.25, 1.35, 1.0], 0, "dark grey body, green lid, four castors, label", "lid shut, wet", "reach", "yard mouth")
-prop("Fire escape stair", "stair", [12.3, 0, 3.1], [0.8, FFL1, 3.8], 0, "black painted steel, open grating treads, two flat-bar handrails", "wet, rusting", "enter",
-     "east side of the yard, against the cottages; foot at the street, head at the landing", run=[[12.3, 1.2, 0.0], [12.3, 5.0, FFL1]], treads=17)
-prop("Fire escape landing", "landing", [11.7, FFL1, 5.5], [2.2, 1.1, 1.0], 0, "black painted steel grating deck, bar balustrade 1.1 m", "wet", "enter",
+prop("Fire escape stair", "stair", [12.3, 0, 2.9], [0.8, FFL1, 3.8], 0, "black painted steel, open grating treads, two flat-bar handrails", "wet, rusting", "enter",
+     "east side of the yard, against the cottages; foot at the street, head at the landing", run=[[12.3, 1.0, 0.0], [12.3, 4.8, FFL1]], treads=17)
+prop("Fire escape landing", "landing", [10.95, FFL1, 5.4], [3.7, 1.1, 1.2], 0, "black painted steel grating deck, bar balustrade 1.1 m", "wet", "enter",
      "first floor, in front of the fire exit")
 prop("Stair gate", "gate", [12.3, 0, 0.9], [1.0, 2.45, 0.08], 0, "black steel bars with spear heads, one hinged leaf between two posts",
      "shut, padlocked", "enter", "foot of the fire escape, 0.9 m back from the street line", note="the image shows the gate beside an open yard mouth: it secures the stair, not the yard")
@@ -623,7 +623,7 @@ GROUND = {"id": "ground", "y": FFL0, "clear": CLEAR, "rooms": [
          "Reader A both faces; STAFF ONLY on the showroom face"),
     door("Side Door", [6.6, 0.0], [7.7, 0.0], "Street", "Corridor", "Security", "Security", "Exit", 2, 0, "Corridor", "west", "Corridor", FFL0,
          "Z2 contact under the head, corridor side; keypad on the east wall beside it; alarm label outside", True),
-    door("Hall Door", [6.6, 6.0], [7.7, 6.0], "Corridor", "Hall", "Steel", "Steel", "Push", 0, 0, None, "west", "Hall", FFL0, "fire-door sign both faces"),
+    door("Hall Door", [6.6, 6.0], [7.7, 6.0], "Corridor", "Hall", "Steel", "Steel", "Push", 0, 0, None, "west", "Corridor", FFL0, "fire-door sign both faces"),
     door("Strong Room Door", [6.0, 6.5], [6.0, 7.6], "Hall", "Strong Room", "Security", "Security", "Secure", 2, 2, None, "south", "Hall", FFL0,
          "Reader B both faces; SECURE AREA sign; maglock, Z6 contact, break-glass on the strong room side"),
     door("Stair Door", [8.4, 6.2], [8.4, 7.3], "Hall", "Stairwell", "Steel", "Steel", "Push", 0, 0, None, "south", "Stairwell", FFL0, "fire-door sign both faces"),
@@ -680,11 +680,11 @@ TRAVERSALS = [
      "note": "two barriers: the grille's padlock (pick 6 s or crowbar 2 s) and the pane behind it (glazing). The pane's handle is inside; the padlock is outside"},
     {"name": "Stair Gate", "kind": "gate", "from": "Street", "to": "Fire Escape", "start": [12.3, 0.0, 0.3], "end": [12.3, 0.0, 1.05],
      "lock": {"tier": 1, "keyLevel": 0, "by_hand_from": "Fire Escape", "what": "padlock on the street side, panic latch on the stair side"}},
-    {"name": "Fire Escape", "kind": "stair (walkable ramp, 40 degrees)", "from": "Fire Escape", "to": "Fire Escape", "start": [12.3, 0.0, 1.2], "end": [12.3, FFL1, 5.0],
+    {"name": "Fire Escape", "kind": "stair (walkable ramp, 40 degrees)", "from": "Fire Escape", "to": "Fire Escape", "start": [12.3, 0.0, 1.0], "end": [12.3, FFL1, 4.8],
      "lock": None, "note": "free once inside the gate; open steel treads: stride noise as metal"},
-    {"name": "Stair Window", "kind": "window link", "from": "Fire Escape", "to": "Stairwell", "start": [10.75, FFL1, 5.5], "end": [9.75, FFL1, 6.6],
+    {"name": "Stair Window", "kind": "window link", "from": "Fire Escape", "to": "Stairwell", "start": [9.75, FFL1, 5.4], "end": [9.75, FFL1, 6.6],
      "lock": None, "glazing": {"cutter_s": 8, "crowbar_s": 1.5, "by_hand_from": "Stairwell"},
-     "note": "sash window 0.4 m from the west end of the landing; latched by hand from inside; not checked at closing"},
+     "note": "sash window over the west end of the landing (the landing runs on to x 9.1 for it); latched by hand from inside; not checked at closing"},
     {"name": "Shop Window (smash)", "kind": "reach only", "from": "Street", "to": "Showroom", "start": [2.9, 0.0, -0.6], "end": [2.9, 1.0, 0.5],
      "lock": None, "note": "crowbar smashes the laminated pane: reach to the display bed, never a way in (GDD 13.3)"}]
 
@@ -829,8 +829,8 @@ FIT = [
 CHECK = [
     ("Roof apex (hips meet)", [1175, 400], [1.6, 7.8, 2.6]), ("Ridge east end at the chimney", [1480, 392], [6.0, 7.8, 2.6]),
     ("Side passage roof, front east corner", [1672, 690], [8.3, 3.6, 0]), ("Fire exit sill, centre", [1631, 600], [11.7, FFL1, 6.0]),
-    ("Rear range wall top, east", [1690, 440], [12.4, EAVES, 6.0]), ("Fire escape, head of the stair", [1762, 603], [12.3, FFL1, 5.0]),
-    ("Fire escape, foot of the stair", [1832, 892], [12.3, 0, 1.2]), ("Stair gate, west post top", [1822, 752], [11.8, 2.45, 0.9]),
+    ("Rear range wall top, east", [1690, 440], [12.4, EAVES, 6.0]), ("Fire escape, head of the stair", [1762, 603], [12.3, FFL1, 4.8]),
+    ("Fire escape, foot of the stair", [1832, 892], [12.3, 0, 1.0]), ("Stair gate, west post top", [1822, 752], [11.8, 2.45, 0.9]),
     ("Side door head, centre", [1615, 803], [7.15, DOOR_H, 0]), ("Front door leaf top, centre", [1145, 833], [-0.48, DOOR_H, 0.82]),
     ("Shutter bottom lath, west", [1250, 858], [0.85, 2.15, 0]), ("First-floor window sill, south west", [1300, 705], [1.72, 4.2, 0]),
     ("Van, rear near corner on the road", [1993, 990], [9.5, -KERB, -5.64]), ("Van, front near corner on the road", [2232, 935], [14.5, -KERB, -5.64]),

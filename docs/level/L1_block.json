@@ -471,7 +471,7 @@
     "world": [
      12.3,
      3.2,
-     5.0
+     4.8
     ]
    },
    {
@@ -483,7 +483,7 @@
     "world": [
      12.3,
      0,
-     1.2
+     1.0
     ]
    },
    {
@@ -5282,7 +5282,7 @@
    "pos": [
     12.3,
     0,
-    3.1
+    2.9
    ],
    "size": [
     0.8,
@@ -5297,12 +5297,12 @@
    "run": [
     [
      12.3,
-     1.2,
+     1.0,
      0.0
     ],
     [
      12.3,
-     5.0,
+     4.8,
      3.2
     ]
    ],
@@ -5316,14 +5316,14 @@
    "name": "Fire escape landing",
    "kind": "landing",
    "pos": [
-    11.7,
+    10.95,
     3.2,
-    5.5
+    5.4
    ],
    "size": [
-    2.2,
+    3.7,
     1.1,
-    1.0
+    1.2
    ],
    "yaw": 0,
    "material": "black painted steel grating deck, bar balustrade 1.1 m",
@@ -7453,7 +7453,7 @@
        "by_hand_from": null
       },
       "hinge_at": "west",
-      "opens_into": "Hall",
+      "opens_into": "Corridor",
       "devices": "fire-door sign both faces",
       "exterior": false,
       "model_note": ""
@@ -7956,12 +7956,12 @@
     "start": [
      12.3,
      0.0,
-     1.2
+     1.0
     ],
     "end": [
      12.3,
      3.2,
-     5.0
+     4.8
     ],
     "lock": null,
     "note": "free once inside the gate; open steel treads: stride noise as metal"
@@ -7972,9 +7972,9 @@
     "from": "Fire Escape",
     "to": "Stairwell",
     "start": [
-     10.75,
+     9.75,
      3.2,
-     5.5
+     5.4
     ],
     "end": [
      9.75,
@@ -7987,7 +7987,7 @@
      "crowbar_s": 1.5,
      "by_hand_from": "Stairwell"
     },
-    "note": "sash window 0.4 m from the west end of the landing; latched by hand from inside; not checked at closing"
+    "note": "sash window over the west end of the landing (the landing runs on to x 9.1 for it); latched by hand from inside; not checked at closing"
    },
    {
     "name": "Shop Window (smash)",

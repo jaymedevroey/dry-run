@@ -14,8 +14,30 @@ namespace DryRun.Level
         public Door[] opens;
         public float openDelay = 0.35f;
 
-        public Lock Lock => linkLock != null ? linkLock : (linkLock = GetComponent<Lock>());
-        public bool IsLocked => Lock != null && Lock.IsLocked;
+        // M6-L1: more than one barrier on the way, in order from the start end (the basement window: the padlocked
+        // grille, then the pane). Empty: the link's own Lock is its one barrier.
+        public Lock[] barriers = new Lock[0];
+
+        public Lock Lock => barriers.Length > 0 ? FirstLocked(true) : linkLock != null ? linkLock : (linkLock = GetComponent<Lock>());
+        public bool IsLocked => barriers.Length > 0 ? FirstLocked(true).IsLocked : Lock != null && Lock.IsLocked;
+
+        // The barrier a player meets first from where he stands: the nearest end's first locked one.
+        public Lock BarrierFacing(Vector3 from)
+        {
+            if (barriers.Length == 0) return Lock;
+            return FirstLocked((from - StartPoint).sqrMagnitude <= (from - EndPoint).sqrMagnitude);
+        }
+
+        Lock FirstLocked(bool fromStart)
+        {
+            for (int i = 0; i < barriers.Length; i++)
+            {
+                Lock barrier = barriers[fromStart ? i : barriers.Length - 1 - i];
+                if (barrier != null && barrier.IsLocked) return barrier;
+            }
+
+            return barriers[fromStart ? 0 : barriers.Length - 1];
+        }
 
         Lock linkLock;
 

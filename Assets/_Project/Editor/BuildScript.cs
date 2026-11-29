@@ -14,7 +14,8 @@ namespace DryRun.EditorTools
         {
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { JewellerBuilder.ScenePath },
+                // M6-L1: the grey-box goes in second when it has been built, so "-level L1" can start it; the Jeweller stays first.
+                scenes = System.IO.File.Exists(L1Builder.ScenePath) ? new[] { JewellerBuilder.ScenePath, L1Builder.ScenePath } : new[] { JewellerBuilder.ScenePath },
                 locationPathName = PlayerPath,
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None,
