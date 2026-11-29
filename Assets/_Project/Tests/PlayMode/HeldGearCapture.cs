@@ -119,6 +119,122 @@ namespace DryRun.Tests
             Time.captureFramerate = 0;
         }
 
+        // Control for the glove's value: at each day rest, where the right hand is, a sphere with the arms' own material
+        // (M_Player_Arms_A) and one with a flat dark Lit grey (sRGB 56, the glove's texture mean; smoothness 0.14), each once
+        // as the level draws its objects (default layer and rendering layer, shadows received) and once as the held view
+        // draws the arms (held layer, rendering layer LitLayer only, no shadows), at fill 0 and 0.2. Writes
+        // Builds/Snapshots/held/glove-control.txt (sRGB luma mean, p10, p99 of the sphere's pixels).
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator Glove_Control()
+        {
+            folder = Path.GetFullPath("Builds/Snapshots/held");
+            Directory.CreateDirectory(folder);
+            Time.captureFramerate = 50;
+            HeldGearView.Off = false;
+            GearPresenter.Off = false;
+            var report = new StringBuilder("rest | sphere | drawn as | fill | sRGB mean, p10, p99 (px)\n");
+            foreach (LevelPhase phase in new[] { LevelPhase.Day, LevelPhase.Night })
+            {
+                yield return Load(phase);
+                Door back = GameObject.Find("Level/Doors/Back Door").GetComponent<Door>();
+                HeldGearView.DoorPoints(back, back.Lock.outsidePoint + Vector3.up * 1.6f, out Vector3 keyway, out Vector3 _, out Vector3 normal);
+                Safe safe = Object.FindAnyObjectByType<Safe>();
+                Mount scar = GearMounts.DrillPoint(safe, safe.transform.position + Vector3.left * 3f);
+                Collider handle = GameObject.Find(GrateHandle).GetComponent<Collider>();
+                Material arms = null, grey = null;
+                foreach (ToolId tool in Tools)
+                {
+                    inventory.SetLoadout(new[] { tool });
+                    if (tool == ToolId.Drill) { Stand(scar.Point + scar.Normal * 1.0f, -scar.Normal); bot.LookAt(scar.Point + Vector3.up * 0.2f); }
+                    else if (tool == ToolId.GlassCutter) { bot.Player.Teleport(WellStand, 180f); bot.LookAt(handle.bounds.center + Vector3.up * 0.3f); }
+                    else { Stand(keyway + normal * 0.85f, -normal); bot.LookAt(keyway + Vector3.up * 0.25f); }
+                    for (int i = 0; i < 40; i++) yield return null;
+                    if (arms == null)
+                    {
+                        arms = view.ArmsRenderers[0].sharedMaterial;
+                        grey = new Material(arms.shader) { name = "Control Grey" };
+                        grey.SetColor("_BaseColor", new Color(0.22f, 0.22f, 0.22f, 1f));   // sRGB 56
+                        grey.SetFloat("_Smoothness", 0.14f);
+                        grey.SetFloat("_Metallic", 0f);
+                    }
+
+                    Camera cam = bot.Player.cameraPivot.GetComponent<Camera>();
+                    Transform hand = ArmsRig.Find(view.Arms, ArmsRig.RightHand);
+                    // The hand's place, seen through the world camera's own projection at the same direction from the eye.
+                    Vector3 local = cam.transform.InverseTransformPoint(hand.position);
+                    Vector3 at = cam.transform.TransformPoint(local.normalized * 0.45f);
+                    report.Append(Inv($"{phase}-{tool} | arms glove now | held | {view.Fill.intensity:0.0} | {MeasureArms(cam, Render(cam))}\n"));
+                    Transform shown = view.Rig.Find("Held " + tool);
+                    view.Arms.gameObject.SetActive(false);
+                    if (shown != null) shown.gameObject.SetActive(false);
+                    foreach ((string name, Material material) in new[] { ("arms material", arms), ("flat grey 56", grey) })
+                        foreach (bool held in new[] { false, true })
+                            foreach (float fill in new[] { 0f, 0.2f })
+                            {
+                                var sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                                Object.Destroy(sphere.GetComponent<Collider>());
+                                sphere.transform.position = at;
+                                sphere.transform.localScale = Vector3.one * 0.09f;
+                                var r = sphere.GetComponent<MeshRenderer>();
+                                r.sharedMaterial = material;
+                                if (held)
+                                {
+                                    sphere.layer = HeldGearView.Layer;
+                                    r.renderingLayerMask = HeldGearView.LitMask;
+                                    r.receiveShadows = false;
+                                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                                }
+
+                                view.Fill.enabled = true;
+                                view.Fill.intensity = fill;
+                                yield return null;
+                                Color32[] picture = Render(cam);
+                                report.Append(Inv($"{phase}-{tool} | {name} | {(held ? "held" : "level")} | {fill:0.0} | {MeasureObject(cam, picture, sphere)}\n"));
+                                Object.Destroy(sphere);
+                                yield return null;
+                            }
+
+                    view.Arms.gameObject.SetActive(true);
+                    if (shown != null) shown.gameObject.SetActive(true);
+                    view.Fill.intensity = phase == LevelPhase.Day ? HeldGearView.FillDay : HeldGearView.FillNight;
+                }
+
+                Object.Destroy(grey);
+            }
+
+            File.WriteAllText(Path.Combine(folder, "glove-control.txt"), report.ToString());
+            Debug.Log("[DryRun] Glove control:\n" + report);
+            Time.captureFramerate = 0;
+        }
+
+        // An object's pixels in a picture: the stack over a flat background with and without it.
+        static string MeasureObject(Camera cam, Color32[] picture, GameObject o)
+        {
+            int mask = cam.cullingMask;
+            CameraClearFlags flags = cam.clearFlags;
+            Color background = cam.backgroundColor;
+            cam.cullingMask = 1 << o.layer;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(1f, 0f, 1f);
+            Color32[] with = Render(cam);
+            o.SetActive(false);
+            Color32[] without = Render(cam);
+            o.SetActive(true);
+            cam.cullingMask = mask;
+            cam.clearFlags = flags;
+            cam.backgroundColor = background;
+            var luma = new System.Collections.Generic.List<float>();
+            for (int i = 0; i < with.Length; i++)
+            {
+                Color32 a = with[i], b = without[i];
+                if (Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 12) continue;
+                Color32 c = picture[i];
+                luma.Add(0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b);
+            }
+
+            return Tone(luma);
+        }
+
         static string Inv(System.FormattableString f) => System.FormattableString.Invariant(f);
 
         IEnumerator Load(LevelPhase phase)

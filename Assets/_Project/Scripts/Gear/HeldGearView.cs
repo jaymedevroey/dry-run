@@ -82,8 +82,9 @@ namespace DryRun.Gear
         float clock, breath, landing, fall;
         bool wasGrounded = true;
 
-        // Day 1.5: at 0.2 the day glove rendered black (Batch11 round 2 METHOD; provisional until the review decides).
-        public const float FillNight = 0.6f, FillDay = 1.5f, FillRange = 1.5f, FillAngle = 80f;
+        // Day 0.5: the lowest of 0, 0.2 and 0.5 at which the drill rest's fist (the darkest day rest) keeps its form; the
+        // other day rests are lit by the level itself (HeldGearCapture.Glove_Control, TDD 8e.14.7).
+        public const float FillNight = 0.6f, FillDay = 0.5f, FillRange = 1.5f, FillAngle = 80f;
         public static readonly Vector3 FillAt = new Vector3(0f, 0.25f, -0.2f);
         public static readonly Color FillColour = new Color(1f, 0.807f, 0.651f);   // 4000 K
 

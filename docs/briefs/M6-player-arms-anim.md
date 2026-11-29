@@ -118,6 +118,6 @@ driver. Names: `PickSet` (lock pick work, 1.0), `BarBite` (0.05) and `LeafGives`
 
 Match the game's held-view fill (TDD 8e.14.7; final values in `Builds/Snapshots/held/held-light.txt` of the
 `m6-ui` worktree): a spot 0.25 m above and 0.20 m behind the eye aimed 35 deg down, 4000 K, no shadows, night 0.6,
-day 1.5 (URP units, provisional), lighting only the arms and the held tool. The glove's value is judged on the game's
+day 0.5 (URP units), lighting only the arms and the held tool. The glove's value is judged on the game's
 captures (`Builds/Snapshots/held`), not on the review renders: day glove mean sRGB 30 to 45, 10th percentile 15 or more.
-Round 2 in the game is 71 to 99 by day at the lock pick, crowbar and cutter rests whatever the fill (TDD 8e.14.7).
+Round 2 in the game is 71 to 99 by day at the lock pick, crowbar and cutter rests whatever the fill: the level's own light lifts an sRGB 56 albedo that far (TDD 8e.14.7).

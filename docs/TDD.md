@@ -720,7 +720,7 @@ comfort band (passes) and on the export with the crowbar's rest wrist bent to 79
 
 A spot light on the view rig, 0.25 m above and 0.20 m behind the eye, aimed at the rest hold (forward and 35 deg
 down), colour 4000 K, range 1.5 m, angle 80 deg, no shadows, rendering layer `HeldGearView.LitLayer` only (no world
-renderer receives it). Intensity (URP): night 0.6, day 1.5 (provisional). Day target (ruling of 29-11-2026, replaces
+renderer receives it). Intensity (URP): night 0.6, day 0.5. Day target (ruling of 29-11-2026, replaces
 round 1's 60 to 90, judged on the game's captures, no exposure correction per place): glove mean sRGB 30 to 45, 10th
 percentile 15 or more, form legible. Measured on round 2 (`HeldGearCapture`, glove = the arms' pixels inside the hands'
 joint boxes; mean, p10):
@@ -734,8 +734,28 @@ joint boxes; mean, p10):
 
 Only the drill rest (the hand low in the corner, shaded by the drill) depends much on the fill, and meets the target at
 1.5 only; the other three are over 45 with the fill off, lit by the day level itself, so no fill value meets the target
-for all four. 1.5 stays in until the integrator decides (the glove's albedo or the day exposure, not the fill, sets
-those three). A realtime reflection probe on the rig (box
+for all four.
+
+Which side sets the glove's value (`HeldGearCapture.Glove_Control`, 29-11-2026): the export's albedo is dark as
+specified (`armtex.py` leather `#3B3C3F`, stretch `#2B2E33`; `T_Player_Arms_A_BC.png` non-black texels sRGB luma mean 56,
+median 60) and Unity imports and wires it as the pipeline defines (BC sRGB, high-quality compression; `_BaseColor`
+white; `_MS` linear with R metallic 0 and A smoothness, mean 0.14, on `_MetallicGlossMap` with `_Smoothness` 1 as the
+multiplier; `_N` a normal map, `_AO` linear on `_OcclusionMap`; URP Lit). No import or wiring fault. The control puts a
+sphere with the arms' material, and one with a flat Lit grey of sRGB 56, at the right hand's direction 0.45 m from the eye,
+drawn once as the level draws its objects and once as the held view draws the arms, by day (sRGB mean):
+
+| Day rest | Arms material, level | Arms material, held | Grey 56, level | Grey 56, held |
+| --- | --- | --- | --- | --- |
+| Lock pick (back door) | 46 | 38 | 68 | 42 |
+| Crowbar (back door) | 74 | 71 | 90 | 78 |
+| Drill (strong room) | 8 | 9 | 9 | 9 |
+| Cutter (alley by the well) | 125 | 114 | 129 | 113 |
+
+The level's own light lifts a sRGB 56 albedo to 68 to 129 at the outdoor rests by day, and the held view lights it no
+brighter than the level does (the held fill adds 0 to 3 at 0.2). The glove reads pale because of the light and exposure
+of those places, or because sRGB 56 is not dark enough for the art bible's dark work glove under that light: the albedo
+choice or the day exposure, not the import. Day fill 0.5: the lowest of 0, 0.2 and 0.5 at which the drill rest's fist,
+the one rest where the fill matters, keeps its fingers legible (at 0 it is a black silhouette, at 0.2 barely read). A realtime reflection probe on the rig (box
 3 x 3 x 3 m, resolution 64, culls the held layer, refreshed on the player's room change and every 2 m of movement,
 time-sliced) gives the held layer a reflection of where the player is. Values for the Blender renders:
 `Builds/Snapshots/held/held-light.txt` (written by the capture).
