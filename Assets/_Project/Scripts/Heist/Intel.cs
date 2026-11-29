@@ -17,7 +17,7 @@ namespace DryRun.Heist
         public string room;
         public Vector3 position;
         public string facts;       // one line, e.g. "tier 2, card level 2"; null when there is nothing to say
-        public Vector3[] path;     // Room: bounds min and max. Camera: the two ends of its sweep. Guard: his route. Else null.
+        public Vector3[] path;     // Room: bounds min and max. Camera: the two ends of its sweep. Guard: his route. Door or Entry on a traversal link: its start and end. Else null.
 
         public bool SameAs(IntelRecord other)
         {

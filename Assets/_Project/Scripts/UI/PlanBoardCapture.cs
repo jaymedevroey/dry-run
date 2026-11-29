@@ -55,10 +55,10 @@ namespace DryRun.UI
 
             board.HoverLocked = true;
             PlanBoardModel model = board.Model;
-            foreach (BoardStorey storey in new[] { BoardStorey.Basement, BoardStorey.Ground, BoardStorey.Roof })
+            foreach (BoardStorey storey in model.Storeys.Storeys)
             {
                 model.Tab = storey;
-                yield return Shot("planboard_" + storey.ToString().ToLowerInvariant() + ".png");
+                yield return Shot(SheetFile(storey));
             }
 
             model.Tab = BoardStorey.Ground;
@@ -90,6 +90,9 @@ namespace DryRun.UI
             Application.Quit();
         }
 
+        // planboard_<storey>.png: planboard_basement.png, planboard_ground.png, planboard_first.png, planboard_basement_2.png.
+        public static string SheetFile(BoardStorey storey) => "planboard_" + storey.Name.ToLowerInvariant().Replace(' ', '_') + ".png";
+
         static string FirstOfKind(Intel intel, IntelKind kind)
         {
             foreach (IntelRecord record in intel.OfKind(kind)) return record.id;
@@ -100,6 +103,7 @@ namespace DryRun.UI
 
         static int Seed(Intel intel)
         {
+            storeys = StoreyLayout.FromLevel() ?? StoreyLayout.Default;
             var have = new HashSet<IntelKind>();
             foreach (IntelSubject subject in FindObjectsByType<IntelSubject>(FindObjectsInactive.Include))
             {
@@ -195,7 +199,7 @@ namespace DryRun.UI
         {
             if (Skip(label) || Skip(subject.name)) return;
             // A camera hangs under the ceiling, where the room volume check would already find the roof.
-            Vector3 feet = kind == IntelKind.Camera ? new Vector3(at.x, PlanBoardModel.FloorHeight(PlanBoardModel.StoreyOf(at.y)), at.z) : at;
+            Vector3 feet = kind == IntelKind.Camera ? new Vector3(at.x, FloorUnder(at), at.z) : at;
             intel.Learn(new IntelRecord { id = PathOf(subject), kind = kind, label = label, position = at, room = RoomAt(feet), facts = facts, path = path });
         }
 
@@ -223,7 +227,9 @@ namespace DryRun.UI
             return renderer != null ? renderer.bounds.center : thing.transform.position;
         }
 
-        static float FloorUnder(Vector3 p) => PlanBoardModel.FloorHeight(PlanBoardModel.StoreyOf(p.y));
+        static StoreyLayout storeys = StoreyLayout.Default;
+
+        static float FloorUnder(Vector3 p) => storeys.FloorOf(storeys.Of(p.y));
 
         static string PathOf(Transform t)
         {

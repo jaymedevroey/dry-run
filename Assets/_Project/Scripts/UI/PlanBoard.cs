@@ -30,7 +30,8 @@ namespace DryRun.UI
 
         Label zoomLabel, selTitle, selKind, selFacts, selNone, loadoutHeader, routeHeader, cost, left, ready;
         Button useEntry, useGetaway, drawButton, undoButton, clearButton, startButton;
-        VisualElement entryList, getawayList, problems, budget, budgetFill;
+        VisualElement entryList, getawayList, problems, budget, budgetFill, tabRow;
+        StoreyLayout builtStoreys;
         readonly Dictionary<BoardStorey, Button> tabs = new Dictionary<BoardStorey, Button>();
         readonly Dictionary<BoardStorey, Label> tabCounts = new Dictionary<BoardStorey, Label>();
         readonly Dictionary<string, Button> choices = new Dictionary<string, Button>();
@@ -50,10 +51,13 @@ namespace DryRun.UI
             Open();
         }
 
-        // Opens the board on the current Session.Intel, with the draft (or the last stored plan) for editing.
-        public void Open()
+        // Opens the board on the current Session.Intel, with the draft (or the last stored plan) for editing. The sheets
+        // are the storeys of the loaded level (StoreyLayout.FromLevel); with no room volume loaded, the default layout.
+        public void Open() => Open(StoreyLayout.FromLevel());
+
+        public void Open(StoreyLayout storeys)
         {
-            Model = new PlanBoardModel(Session.Intel);
+            Model = new PlanBoardModel(Session.Intel, storeys);
             IsOpen = true;
             enabled = true;
             if (controller != null) controller.Frozen = true;
@@ -100,15 +104,7 @@ namespace DryRun.UI
             VisualElement left = Ui.Box("plan-left", "plan-left", body);
 
             VisualElement toolbar = Ui.Box("plan-toolbar", "plan-toolbar", left);
-            VisualElement tabRow = Ui.Box("plan-tabs", "plan-tabs", toolbar);
-            foreach (BoardStorey storey in new[] { BoardStorey.Basement, BoardStorey.Ground, BoardStorey.Roof })
-            {
-                BoardStorey s = storey;
-                Button tab = Ui.Btn("plan-tab-" + s, "", "dr-tab", () => { Model.Tab = s; Model.HoveredId = null; }, tabRow);
-                Ui.Text("plan-tab__name", s.ToString(), null, tab);
-                tabCounts[s] = Ui.Text("dr-mono-s plan-tab__count", "", null, tab);
-                tabs[s] = tab;
-            }
+            tabRow = Ui.Box("plan-tabs", "plan-tabs", toolbar);
 
             VisualElement view = Ui.Box("plan-view", "plan-view", toolbar);
             Ui.Btn("plan-zoom-out", "\u2212", "dr-btn dr-btn--ghost plan-view__button", () => Model.ZoomAt(Model.BoardRect.center, 0.8f), view);
@@ -121,6 +117,25 @@ namespace DryRun.UI
             BuildLegend(Ui.Box("plan-legend", "plan-legend", left));
 
             BuildPanel(Ui.Box("dr-panel plan-panel", "plan-panel", body));
+        }
+
+        // One tab per sheet, bottom up (the M3 order: Basement, Ground, Roof), named plan-tab-<storey name>. Rebuilt
+        // when the board opens on a building with other storeys.
+        void BuildTabs()
+        {
+            if (builtStoreys == Model.Storeys) return;
+            builtStoreys = Model.Storeys;
+            tabRow.Clear();
+            tabs.Clear();
+            tabCounts.Clear();
+            foreach (BoardStorey storey in Model.Storeys.Storeys)
+            {
+                BoardStorey s = storey;
+                Button tab = Ui.Btn("plan-tab-" + s.Name, "", "dr-tab", () => { Model.Tab = s; Model.HoveredId = null; }, tabRow);
+                Ui.Text("plan-tab__name", s.Name, null, tab);
+                tabCounts[s] = Ui.Text("dr-mono-s plan-tab__count", "", null, tab);
+                tabs[s] = tab;
+            }
         }
 
         void BuildLegend(VisualElement legend)
@@ -252,13 +267,14 @@ namespace DryRun.UI
             else Model.ChooseGetaway(id);
             Model.SelectedId = id;
             IntelRecord record = Model.Intel.Get(id);
-            if (record != null) Model.Tab = PlanBoardModel.StoreyOf(record);
+            if (record != null) Model.Tab = Model.SheetOf(record);
         }
         // ---- per frame: the panel shows the model; nothing is rebuilt unless the records changed ----
 
         void Present()
         {
             if (Root == null || Model == null) return;
+            BuildTabs();
             if (builtCount != Model.Intel.Count)
             {
                 if (builtCount >= 0) Model.Refresh();
@@ -271,7 +287,7 @@ namespace DryRun.UI
                 int count = Model.On(pair.Key).Count;
                 Ui.Set(tabCounts[pair.Key], count > 0 ? count.ToString() : "nothing seen");
                 pair.Value.EnableInClassList("is-selected", Model.Tab == pair.Key);
-                Ui.Enable(pair.Value, count > 0 || Model.Tab == pair.Key);
+                Ui.Enable(pair.Value, count > 0 || Model.Tab == pair.Key || Model.LinksOn(pair.Key).Count > 0);
             }
 
             Ui.Set(zoomLabel, Mathf.RoundToInt(Model.Zoom * 100f) + "%");
