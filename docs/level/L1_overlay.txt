@@ -53,6 +53,6 @@ check Terrace house 5 eaves, north end               image ( 115, 310) layout ( 
 check Cottage eaves at the viaduct                   image (2250, 598) layout ( 2220.3,  585.5) offset   -29.7   -12.5 =   32.2 px
 check Arch crown                                     image (2420, 700) layout ( 2432.3,  694.4) offset   +12.3    -5.6 =   13.5 px
 check Viaduct parapet at the cottages                image (2262, 590) layout ( 2296.1,  579.6) offset   +34.1   -10.4 =   35.6 px
-check Excavator cab roof                             image ( 170, 480) layout (  148.4,  511.5) offset   -21.6   +31.5 =   38.2 px
+check Excavator cab roof                             image ( 170, 480) layout (   96.0,  516.6) offset   -74.0   +36.6 =   82.5 px
 check Church spire tip                               image (1493,   0) layout ( -339.3,-1019.1) offset -1832.3 -1019.1 = 2096.6 px
-check rms 372.1 px over 32 points
+check rms 372.3 px over 32 points

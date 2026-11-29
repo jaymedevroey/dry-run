@@ -68,6 +68,8 @@ def building(name, footprint, storeys, eaves, ridge, roof, material, access, whe
 
 
 def opening(bid, name, kind, a, b, sill, head, material, state, access, **kw):
+    owner = [e for e in items["buildings"] if e["id"] == bid][0]
+    kw.setdefault("where", "%s, %s" % (owner["name"].split(" (")[0], "first floor or above" if sill >= 2.4 else "street level"))
     return add("openings", name, building=bid, kind=kind, a=r2(a), b=r2(b), sill=sill, head=head,
                width=round(math.hypot(b[0] - a[0], b[1] - a[1]), 2), material=material, state=state, access=access,
                **kw)
@@ -207,7 +209,7 @@ B_R = building("Jeweller, rear range", [[3.6, 6.0], [YARD_E, 6.0], [YARD_E, 9.4]
                [8.4, 10.4], [8.4, 9.4], [3.6, 9.4]], 2, EAVES, EAVES,
                {"shape": "flat", "material": "felt, stone coping flush with the wall head", "top": EAVES},
                "rendered masonry, buff", "enter", "across the back of the yard and behind the corner block",
-               state="first-floor window lit, lamp over the fire exit", inferred=True,
+               state="first-floor window lit, lamp over the fire exit", inferred=True, px=[1625, 470],
                note="seen in the image: only the south wall east of x 8.5 (fire exit, stair window, wall lamp). Everything "
                "else of this range is hidden behind the corner block's roof and is inferred")
 B_L = building("Lock-up shop (brick, dormer)", [J3, [-1.3, 6.0], [1.0, 6.0], [1.0, 2.2]], 2, 5.8, 7.2,
@@ -215,20 +217,20 @@ B_L = building("Lock-up shop (brick, dormer)", [J3, [-1.3, 6.0], [1.0, 6.0], [1.
                 "material": SLATE, "dormers": [{"pos": [-0.4, 3.9], "width": 1.1, "height": 1.2, "cheeks": "slate-hung"}],
                 "chimneys": [{"pos": [0.3, 5.8], "size": [1.6, 1.3, 0.6], "pots": 4, "top": 8.4}]},
                "red-brown brick, stone window heads and sills; dark painted timber shopfront", "see",
-               "Canal Side, between the jeweller's door face and the cafe", state="shop window lit warm",
+               "Canal Side, between the jeweller's door face and the cafe", state="shop window lit warm", px=[960, 505],
                note="depth 2.3 m: a facade shell in front of the jeweller's showroom, not enterable")
 CAFE_A, CAFE_B = [-1.3, 6.0], row(14.4)
 B_C = building("Cafe", [CAFE_A, CAFE_B, [3.9, 13.9], [3.3, 6.0]], 2, 5.4, 6.8,
                {"shape": "gabled, ridge parallel to the street", "ridge": [[0.9, 6.0], [1.8, 14.1]], "material": SLATE,
                 "rooflights": 1, "chimneys": [{"pos": [1.2, 8.6], "size": [1.5, 1.3, 0.6], "pots": 4, "top": 8.2}]},
                "white painted brick above; dark grey painted timber shopfront with a continuous fascia", "see",
-               "Canal Side, next to the lock-up shop", state="open, interior lit warm, tables laid")
+               "Canal Side, next to the lock-up shop", state="open, interior lit warm, tables laid", px=[760, 455])
 R3_B = row(22.5)
-B_T1 = building("Terrace house 1 (brick shop, lit doorway)", [CAFE_B, R3_B, [5.0, 22.0], [3.9, 13.9]], 2, 5.2, 6.5,
+B_T1 = building("Terrace house 1 (brick shop, lit doorway)", [CAFE_B, R3_B, [5.08, 22.0], [3.9, 13.9]], 2, 5.2, 6.5,
                 {"shape": "gabled, ridge parallel to the street", "ridge": [[1.8, 14.1], [2.8, 22.2]], "material": SLATE,
                  "rooflights": 1, "chimneys": [{"pos": [2.3, 18.2], "size": [1.4, 1.2, 0.6], "pots": 4, "top": 7.8}]},
                 "red-brown brick, stone dressings; dark shopfront; stone door surround", "see",
-                "Canal Side; the roadworks barrier stands in front of it", state="wall lamp over the door lit")
+                "Canal Side; the roadworks barrier stands in front of it", state="wall lamp over the door lit", px=[555, 400])
 far = [(28.75, 5.0, "Terrace house 2 (brick, dark shopfront)", "red-brown brick, dark timber shopfront", 3, 6),
        (33.55, 4.8, "Terrace house 3 (pale stone)", "pale ashlar or render, weathered", 2, 4),
        (38.75, 4.6, "Terrace house 4 (pale render)", "pale render, stained", 2, 0),
@@ -236,6 +238,7 @@ far = [(28.75, 5.0, "Terrace house 2 (brick, dark shopfront)", "red-brown brick,
        (47.6, 4.2, "Terrace house 6 (pale render)", "pale render", 2, 0),
        (52.0, 4.1, "Terrace house 7 (brick, end of view)", "red-brown brick", 2, 4)]
 FAR_IDS = []
+FAR_PX = [[400, 335], [305, 300], [220, 285], [148, 270], [88, 262], [30, 255]]
 z_prev = 22.5
 for z_end, eav, nm, mat, nwin, pots in far:
     a, b = row(z_prev), row(z_end)
@@ -244,7 +247,7 @@ for z_end, eav, nm, mat, nwin, pots in far:
                               "chimneys": ([{"pos": r2(lerp(a, b, 0.95)) and [round(b[0] + 2.2, 2), round(b[1] - 0.4, 2)],
                                              "size": [1.3, 1.1, 0.6], "pots": pots, "top": eav + 2.4}] if pots else [])},
                              mat, "see", "Canal Side, north of the roadworks barriers",
-                             state="dark, no lit windows", note="behind the roadworks: set dressing. Eaves heights fall "
+                             state="dark, no lit windows", px=FAR_PX[len(FAR_IDS)], note="behind the roadworks: set dressing. Eaves heights fall "
                              "with distance as drawn in the image (forced perspective)"), a, b, nwin, eav))
     z_prev = z_end
 B_COT = building("Railway cottages (pair)", [[YARD_E, COT_Z], via(COT_Z), via(4.4), [YARD_E, 4.4]], 2, 4.2, 5.6,
@@ -257,13 +260,13 @@ B_EY = building("Brick block behind the cottages", [[YARD_E, 4.4], via(4.4), via
                 {"shape": "gabled, ridge east-west", "ridge": [[YARD_E, 8.0], via(8.0)], "material": SLATE,
                  "chimneys": [{"pos": [13.4, 6.4], "size": [0.9, 1.6, 0.9], "pots": 4, "top": 10.0}]},
                 "red-brown brick, soot-stained; five windows in the wall facing the yard", "see",
-                "east side of the yard, behind the cottages", state="dark")
+                "east side of the yard, behind the cottages", state="dark", px=[1800, 425])
 B_VIA = building("Railway viaduct and embankment", [via(-30.0), [via(-30.0)[0] + 9.0, -30.0], [via(60.0)[0] + 9.0, 60.0],
                  via(60.0)], 1, 4.6, 6.0,
                  {"shape": "embankment crest with two tracks", "material": "ballast, ivy and scrub on the west slope",
                   "parapet_top": 5.6, "track_y": 6.0},
                  "red-brown brick abutments and spandrels, sandstone voussoirs, string course and coping; ivy", "see",
-                 "east end of Quay Road, running north-south", state="two tunnel lights lit; no train")
+                 "east end of Quay Road, running north-south", state="two tunnel lights lit; no train", px=[2480, 640])
 B_FG = building("Canal-side building (foreground roofs)", [[FG_X, FG_Z], via(FG_Z), via(-23.0), [FG_X, -23.0]],
                 2, 6.0, 8.5, {"shape": "two gabled ranges", "material": SLATE,
                               "chimneys": [{"pos": [10.2, -18.5], "size": [1.2, 1.4, 0.9], "pots": 3, "top": 9.6},
@@ -271,7 +274,7 @@ B_FG = building("Canal-side building (foreground roofs)", [[FG_X, FG_Z], via(FG_
                                            {"pos": [10.8, -14.2], "size": [0.6, 0.7, 0.6], "pots": 0, "top": 7.4}]},
                 "red-brown brick; only the roofs, three chimney stacks and the top of a wall are in the image", "see",
                 "south side of Quay Road at its east end, rising from the canal",
-                state="dark", note="walls below the eaves are inferred: a blank brick wall to the street")
+                state="dark", px=[2500, 1330], note="walls below the eaves are inferred: a blank brick wall to the street")
 
 # --------------------------------------------------------------------------------------------------------------
 # 3. Openings
@@ -407,12 +410,12 @@ prop("Stair cage panel", "fence", [11.8, 0, 2.1], [0.06, 2.45, 2.4], 0, "black s
 prop("Yard clutter under the stair", "clutter", [11.0, 0, 3.4], [1.0, 0.9, 1.6], 0, "an old bicycle frame, a pallet, sacks", "wet", "reach", "yard, under the fire escape")
 # roadworks
 RW = "Canal Side, north of the barrier line"
-prop("Excavator", "excavator", [0.4, -0.15, 33.5], [2.5, 2.75, 6.5], 100, "yellow tracked excavator, about 8 t, boom and bucket lowered to the ground, black cab glass", "parked, muddy", "see", RW)
-prop("Trench", "trench", [-1.0, -0.15, 26.3], [1.6, -1.8, 10.5], 4, "open trench with timber sheet shoring and walings; a pipe in the bottom", "open, water in the bottom", "see", RW)
-prop("Spoil and broken asphalt", "spoil", [-3.4, -0.15, 27.0], [2.2, 0.6, 9.0], 8, "mud, sub-base, kerb stones laid aside", "wet", "see", RW)
-prop("Pallet of pavers 1", "pallet", [1.2, -0.15, 26.4], [1.2, 1.0, 1.0], 10, "grey block pavers, shrink-wrapped, on a timber pallet", "wet", "see", RW + ", by the pavement fence")
-prop("Pallet of pavers 2", "pallet", [-5.2, -0.15, 23.3], [1.2, 1.1, 1.0], 10, "grey block pavers, shrink-wrapped, on a timber pallet", "wet", "see", RW + ", behind the corner of the barriers")
-prop("Timber road plate", "plank", [0.2, -0.1, 30.2], [0.8, 0.08, 1.4], 100, "orange-brown timber board", "muddy", "see", RW + ", under the excavator bucket")
+prop("Excavator", "excavator", [-0.6, -0.15, 33.5], [2.5, 2.75, 6.5], 190, "yellow tracked excavator, about 8 t, boom and bucket lowered to the ground, black cab glass", "parked, muddy", "see", RW)
+prop("Trench", "trench", [-2.6, -0.15, 26.3], [1.6, -1.8, 10.5], 6, "open trench with timber sheet shoring and walings; a pipe in the bottom", "open, water in the bottom", "see", RW)
+prop("Spoil and broken asphalt", "spoil", [-4.8, -0.15, 27.0], [2.2, 0.6, 9.0], 8, "mud, sub-base, kerb stones laid aside", "wet", "see", RW)
+prop("Pallet of pavers 1", "pallet", [-0.5, -0.15, 26.4], [1.2, 1.0, 1.0], 10, "grey block pavers, shrink-wrapped, on a timber pallet", "wet", "see", RW + ", by the pavement fence")
+prop("Pallet of pavers 2", "pallet", [-6.6, -0.15, 21.4], [1.2, 1.1, 1.0], 10, "grey block pavers, shrink-wrapped, on a timber pallet", "wet", "see", RW + ", behind the corner of the barriers")
+prop("Timber road plate", "plank", [-1.0, -0.1, 29.6], [0.8, 0.08, 1.4], 10, "orange-brown timber board", "muddy", "see", RW + ", under the excavator bucket")
 # quay railing posts (generated)
 n_w = int(round((RW_Z - RAIL_S) / QUAY["railing_post_spacing"]))
 for i in range(n_w + 1):
@@ -441,24 +444,24 @@ SAL = add("vehicles", "Small saloon", kind="car", pos=[-8.1, -KERB, 10.9], size=
           material="dark grey small saloon", state="parked, wet, nose north", access="reach", where="Canal Side bay north, by the quay")
 
 # boundaries (ids referenced by the boundary polygon)
-X_RW = add("boundaries", "Roadworks", kind="roadworks", material="red and white water-filled barriers 1.0 m, steel mesh fence panels 2.0 m on rubber feet, orange mesh on the pavement panel",
+X_RW = add("boundaries", "Roadworks", kind="roadworks", px=[250, 760], material="red and white water-filled barriers 1.0 m, steel mesh fence panels 2.0 m on rubber feet, orange mesh on the pavement panel",
            state="closed, wet", access="see", where="across Canal Side at z 17.5, returning north along the quay",
            elements={"water_barriers_across": 6, "water_barriers_along_quay": 6, "mesh_panels_across": 3, "mesh_panels_pavement": 2,
                      "mesh_panels_along_terrace": 6}, collider="box wall 2.0 m on the barrier line and across the pavement")
-X_CW = add("boundaries", "Canal, west arm", kind="canal", material="quay wall, granite coping, cast-iron railing 1.1 m", state="wet",
+X_CW = add("boundaries", "Canal, west arm", kind="canal", px=[330, 1330], material="quay wall, granite coping, cast-iron railing 1.1 m", state="wet",
            access="see", where="west side of Canal Side", collider="box wall 1.1 m on the railing line; the water is never reached")
-X_CS = add("boundaries", "Canal, south arm", kind="canal", material="quay wall, granite coping, cast-iron railing 1.1 m", state="wet",
+X_CS = add("boundaries", "Canal, south arm", kind="canal", px=[1560, 1490], material="quay wall, granite coping, cast-iron railing 1.1 m", state="wet",
            access="see", where="south side of Quay Road", collider="box wall 1.1 m on the railing line")
-X_BOOM = add("boundaries", "Underpass barrier", kind="barrier", material="red and white boom on two grey posts, pedestrian guard-rail panels under it",
+X_BOOM = add("boundaries", "Underpass barrier", kind="barrier", px=[2420, 940], material="red and white boom on two grey posts, pedestrian guard-rail panels under it",
              state="down, locked", access="see", where="mouth of the underpass", collider="box wall 2.0 m across the arch, 0.2 m in front of the portal",
              elements={"posts": 2, "boom_length": 7.0, "boom_y": 0.95, "guard_rail_panels": 3})
-X_EMB = add("boundaries", "Railway embankment", kind="embankment", material="brick and stone retaining wall, ivy; ballast, two tracks, lineside fence",
+X_EMB = add("boundaries", "Railway embankment", kind="embankment", px=[2380, 560], material="brick and stone retaining wall, ivy; ballast, two tracks, lineside fence",
             state="wet", access="see", where="east end, north and south of the arch", collider="the viaduct wall itself")
-X_ROW = add("boundaries", "Unbroken terrace, Canal Side", kind="terrace", material="shop fronts and house fronts without a gap", state="doors shut",
+X_ROW = add("boundaries", "Unbroken terrace, Canal Side", kind="terrace", px=[610, 640], material="shop fronts and house fronts without a gap", state="doors shut",
             access="see", where="east side of Canal Side from the jeweller to the roadworks", collider="the facades")
-X_COT = add("boundaries", "Cottages and brick block", kind="terrace", material="cottage fronts, the brick block's yard wall", state="doors shut, boarded",
+X_COT = add("boundaries", "Cottages and brick block", kind="terrace", px=[2060, 790], material="cottage fronts, the brick block's yard wall", state="doors shut, boarded",
             access="see", where="north side of Quay Road east of the yard, and the east side of the yard", collider="the facades")
-X_FG = add("boundaries", "Canal-side building", kind="wall", material="blank brick wall to the street", state="", access="see",
+X_FG = add("boundaries", "Canal-side building", kind="wall", px=[2470, 1180], material="blank brick wall to the street", state="", access="see",
            where="south side of Quay Road east of the bays", collider="the wall", inferred=True,
            note="the image shows only its roofs; the wall under them closes the south-east corner")
 X_BACK = add("boundaries", "Backs of the block", kind="wall", material="the jeweller's own rear walls; garden walls and hedges beyond", state="",
@@ -478,8 +481,9 @@ BD = [("Church with spire", [70.0, 0, 235.0], [14.0, 46.0, 30.0], "grey stone, t
       ("Railway on the embankment", [VIA_X + 4.5, 6.0, 80.0], [9.0, 0.3, 280.0], "two tracks on ballast, post-and-wire lineside fence, three overhead-line masts with catenary", "wet, empty"),
       ("Wooded horizon", [0.0, 0, 400.0], [900.0, 25.0, 40.0], "blue-grey tree line in haze", ""),
       ("Sky", [0.0, 0, 0.0], [0.0, 0.0, 0.0], "full overcast, layered grey cloud, a paler band low in the east", "late afternoon, soft light without shadows")]
+BD_PX = {'Church with spire': [1500, 130], 'Large oak, autumn': [400, 170], 'Bare tree behind the row': [985, 200], 'Tree at the far left': [90, 120], 'Autumn tree by the church road': [1590, 260], 'Trees along the railway': [2560, 250], 'Garden hedges behind the block': [1100, 362], 'Brick outbuilding in the gardens': [1190, 285], 'Terraced streets beyond (rooftops)': [1400, 300], 'Railway on the embankment': [2300, 335], 'Wooded horizon': [760, 128], 'Sky': [2000, 60]}
 for nm, pos, size, mat, st in BD:
-    add("backdrop", nm, pos=pos, size=size, material=mat, state=st, access="see", where="beyond the boundary",
+    add("backdrop", nm, pos=pos, size=size, material=mat, state=st, access="see", where="beyond the boundary", px=BD_PX[nm],
         note="position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)")
 add("backdrop", "Opposite canal banks", pos=[-30.0, 0, -30.0], size=[60.0, 9.0, 60.0], material="brick warehouses and houses, slate roofs, as the block itself",
     state="dark", access="see", where="west and south of the canal, behind the image's camera", inferred=True,
@@ -525,7 +529,8 @@ GROUND = {"id": "ground", "y": FFL0, "clear": CLEAR, "rooms": [
     door("Stair Door", [8.4, 6.2], [8.4, 7.3], "Hall", "Stairwell", "Steel", "Steel", "Push", 0, 0, None, "south", "Stairwell", FFL0, "fire-door sign both faces"),
     door("Stockroom Door", [10.8, 6.2], [10.8, 7.3], "Stairwell", "Stockroom", "Security", "Security", "Secure", 2, 2, None, "south", "Stairwell", FFL0,
          "Reader B both faces; SECURE AREA sign; maglock, Z6 contact, break-glass on the stockroom side")],
-    "windows": [{"name": "Shop window", "opening": O_SHOP, "note": "closed-back display behind it (SM_Case_Window_East, 3.2 m, x 1.3 to 4.5); 0.45 m of clear glass either side"}],
+    "windows": [{"name": "Shop window", "opening": O_SHOP, "display": {"x0": 1.3, "x1": 4.5, "bed_y": 0.9, "depth": 0.8},
+                 "note": "closed-back display behind it (SM_Case_Window_East, 3.2 m, x 1.3 to 4.5); 0.45 m of clear glass either side"}],
     "stairs": [{"name": "Stair up, first flight", "from": [10.2, FFL0, 7.3], "to": [10.2, 1.6, 9.2], "width": 1.0},
                {"name": "Half landing", "rect": [8.5, 9.2, 10.7, 10.3], "y": 1.6},
                {"name": "Stair up, second flight", "from": [9.0, 1.6, 9.2], "to": [9.0, FFL1, 7.3], "width": 1.0}]}
@@ -667,8 +672,8 @@ ENTRIES = [
     {"name": "Side Door", "on": "Side Door", "from": "Street", "into": "Corridor", "spawn": [7.15, 0, -1.3], "yaw": 0, "faces": "the side door, 1.2 m"},
     {"name": "Fire Escape", "on": "Stair Gate", "from": "Street", "into": "Staff Room (fire exit) or Stairwell (stair window)", "spawn": [11.4, 0, -0.9], "yaw": 25,
      "faces": "the stair gate past the bins, 2 m"},
-    {"name": "Basement Window", "on": "Basement Window", "from": "Street", "into": "Utility", "spawn": [5.6, 0, -1.2], "yaw": 300,
-     "faces": "the grille from the east, under the wall between the window and the side passage"}]
+    {"name": "Basement Window", "on": "Basement Window", "from": "Street", "into": "Utility", "spawn": [3.7, 0, -1.2], "yaw": 0,
+     "faces": "the grille, 1.2 m, in front of the closed back of the window display"}]
 SCOUTING = [
     {"name": "Bus shelter", "pos": [-9.7, 0, -5.2], "sees": ["Front Door", "Shop window", "Display watch (too far to read)", "Getaway: Side Street", "Showroom camera through the door glass at 10.8 m"]},
     {"name": "Cafe terrace, south table", "pos": [-2.5, 0, 7.9], "sees": ["Front Door", "Day guard through the door glass", "Getaway: Side Street", "Staff door (door glass, when the guard is off the line)"]},
@@ -682,7 +687,7 @@ GETAWAY = [
     {"name": "Side Street", "cost": 800, "van_centre": [-8.4, 5.6], "yaw": 0, "bay": "Canal Side bay south", "why": "the empty bay on Canal Side: 8 m from the front door, round the corner from Quay Road and out of the yard post's view"},
     {"name": "Yard Mouth", "cost": 1500, "van_centre": [10.3, -2.2], "yaw": 90, "bay": None, "why": "on the pavement crossover in front of the bins: 2 m from the stair gate, 3 m from the side door; 1.2 m walkway left to the yard"}]
 STARTS = {"day": {"pos": [-9.7, 0, -4.0], "yaw": 55, "where": "at the bus shelter on the quay: he arrives by bus, the whole front is in view"},
-          "night": {"pos": [10.6, 0, -2.6], "yaw": 290, "where": "on the pavement beside the van at the loading bay, north-west of its bonnet line: behind the side passage's blank street wall from every room"}}
+          "night": {"pos": [13.9, 0, -2.9], "yaw": 285, "where": "on the pavement in front of the cottages, at the nose of the van in the loading bay: east of the yard, with the side passage and the yard between it and every room"}}
 
 # playable boundary: closed polygon, anticlockwise seen from above, every segment with its barrier
 B = [([RAIL_W, RAIL_S], X_CW, "railing 1.1 m on the quay edge, canal beyond", 1.1),
@@ -738,7 +743,7 @@ CHECK = [
     ("Cafe eaves at terrace house 1", [645, 492], [CAFE_B[0], 5.4, CAFE_B[1]]), ("Terrace house 2 eaves, north end", [345, 385], [row(28.75)[0], 5.0, 28.75]),
     ("Terrace house 5 eaves, north end", [115, 310], [row(43.2)[0], 4.4, 43.2]), ("Cottage eaves at the viaduct", [2250, 598], [via(COT_Z)[0], 4.2, COT_Z]),
     ("Arch crown", [2420, 700], [VIA_X, 3.5, (ARCH_Z0 + ARCH_Z1) / 2]), ("Viaduct parapet at the cottages", [2262, 590], [via(ARCH_Z1)[0], 4.6, ARCH_Z1]),
-    ("Excavator cab roof", [170, 480], [0.4, 2.6, 33.5]), ("Church spire tip", [1493, 0], [70.0, 46.0, 235.0])]
+    ("Excavator cab roof", [170, 480], [-0.6, 2.6, 33.5]), ("Church spire tip", [1493, 0], [70.0, 46.0, 235.0])]
 
 SCALE = {"references": [
     {"what": "Quay railing posts", "assumed": "1.1 m to the top rail", "px": "68 to 90 px tall (14 posts measured)", "gives": "0.91 to 1.05 m through the fitted camera"},
@@ -780,6 +785,13 @@ doc = {
     "vehicles": items["vehicles"], "boundaries": items["boundaries"], "backdrop": items["backdrop"],
     "jeweller": {"parts": [B_J, B_P, B_R], "floors": [BASEMENT, GROUND, FIRST, ROOF], "traversals": TRAVERSALS, "security": SECURITY,
                  "loot": LOOT, "guard": GUARD, "day": DAY, "hiding": HIDING, "police": POLICE,
+                 "links": [{"from": "Stairwell", "to": "Basement Stairs", "by": "stair down"}, {"from": "Street", "to": "Yard", "by": "open yard mouth, past the bins"}],
+                 "glazed_doors": ["Front Door"],
+                 "day_open_doors": ["Front Door", "Staff Door", "Hall Door", "Stair Door", "Upper Stair Door", "Upper Hall Door", "Office Door", "Workshop Door",
+                                    "Staff Room Door", "Stockroom Door", "Basement Stair Door", "Cellar Door", "Utility Door"],
+                 "open_points": [
+                     {"asset": "Camera Strong Room, Safe, Safe Seismic Detector, Strong Room Door Contact", "why": "nobody opens the strong room by day: seen only from inside the secure room, in practice night-only knowledge (as in the old level)"},
+                     {"asset": "Key card L2", "why": "on the night guard, who is not in the building by day; the rota names it"}],
                  "zones": {"public": ["Street", "Yard", "Showroom"],
                            "staff": ["Corridor", "Hall", "Stairwell", "Upper Landing", "Upper Hall", "Office", "Workshop", "Staff Room",
                                      "Basement Stairs", "Storage", "Cellar Passage", "Utility", "Fire Escape"],
