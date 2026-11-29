@@ -130,7 +130,7 @@ ROW_Y = [None, 66.0, 44.0, 22.0, 0.0, -20.0, -45.0, -68.0, -88.0]
 WRIST_RINGS = {4: (35.0, 22.0, 0.0), 5: (35.0, 23.0, 0.5), 6: (35.5, 24.5, 1.0), 7: (35.5, 25.5, 1.0), 8: (35.0, 25.5, 1.0)}
 # round 3: the boundary vertices between the knuckles lower (Dz 14.5, 15.5, 14 were level with the knuckle tops): the
 # metacarpal heads stand as four bumps on an arch, the middle one highest
-ROW0 = dict(Dx=[-43.0, -20.0, -0.5, 18.5, 36.0], Dy=[83.0, 86.0, 86.0, 82.0, 74.0], Dz=[10.5, 12.0, 13.0, 11.5, 9.5],
+ROW0 = dict(Dx=[-43.0, -20.0, -0.5, 18.5, 36.0], Dy=[83.0, 86.0, 86.0, 82.0, 74.0], Dz=[10.5, 13.0, 14.0, 12.5, 9.5],
             Px=[-41.0, -20.0, -0.5, 18.0, 35.0], Py=[93.0, 99.0, 98.0, 93.0, 84.0], Pz=[-14.0, -15.5, -15.5, -15.0, -13.0],
             Sl=(40.5, 70.0, -3.0), Si=(-47.5, 78.0, -2.0))
 ROW0_DZ_BACK = [11.0, 14.5, 15.5, 14.0, 10.5]     # round 2's heights: rows 1 to 3 keep the back of the hand where it was
@@ -200,7 +200,7 @@ def finger_stations(name):
         dict(sd=0.04 * L[0], sp=0.30 * L[0], rx=pip + 1.7, zd=pip * 0.92 + 4.0, zp=pip * 0.56, dz=1.0, sq=1.0,
              wd={"Hand": 0.70, f1: 0.30}, wp={"Hand": 0.25, f1: 0.75}),
         # proximal phalanx pad
-        dict(sd=0.56 * L[0], sp=0.62 * L[0], rx=s1 + 0.15, zd=s1 * 0.72, zp=s1 * 0.74, dz=-0.2, sq=1.08,
+        dict(sd=0.56 * L[0], sp=0.62 * L[0], rx=s1 + 0.15, zd=s1 * 0.74, zp=s1 * 0.80, dz=-0.2, sq=1.12,
              wd={f1: 1.0}, wp={f1: 1.0}),
         # PIP: knuckle on the back, the double crease on the palm side
         dict(sd=J1 + 0.5, sp=J1 - 0.5, rx=pip + 0.6, zd=pip * 0.78 + 4.2, zp=pip * 0.46, dz=0.6, sq=0.96,

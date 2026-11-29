@@ -181,3 +181,52 @@ holds; fingers and arms bend at impossible angles in some pictures) and the anim
 | 21 | done | Takes named by the action (round trip); mesh data `SK_Player_Arms_A_Mesh` |
 
 Done 11, partly 9, not done 1 (9).
+
+## Round 3, model
+
+Built against the round 2 review (SK_Player_Arms_A: "fingers are tubes with the same crease ring at every joint")
+and the integrator's glove-value ruling. Files: rmgeo.py, rmdetail.py, rmtex.py only; skeleton, vertex
+groups, texture names and sizes and the material name unchanged. Review set:
+Builds/art-review/Batch11_FirstPersonArms/round3_model/ (
+2_r3_<view>.jpg side by side, contact_sheet.jpg,
+efore/, fter/, measure_round2/3.json), rendered by a scratch harness (Builds/arms-model-scratch/judge.py,
+not in git) with the eye-side views and a functional-position test (wrist 20 extension, MCP 45, PIP 35, DIP 15,
+thumb opposed 45).
+
+- Finger rings (rmgeo.finger_stations): the base ring leans (dorsal over the knuckle, palmar at the web), the
+  metacarpal head stands 4 mm proud and stays with the hand in a fist (dorsal weights Hand 0.7); pad rings in each
+  segment's middle, joint rings with a knuckle on the back and a recess on the palm side (the flexion creases),
+  squarer dorsal corners, a narrower and flatter fingertip. Same ring count: 9,120 triangles (glove 3,072 and
+  sleeve 1,488 per arm), budget 12,000.
+- Thumb rings with separate pad and nail depths: full ball at the base, crease and knuckle at MCP and IP, last
+  segment wider than deep with a flat nail side.
+- Knuckle row: the vertices between the knuckles lower (row 0 only, rows 1 to 3 keep round 2's back of the hand);
+  the knuckles form an arch, the middle one highest. Hypothenar 6 mm (was 4.5).
+- Forms (rmdetail.forms, applied by rmgeo.apply_forms to the subdivided low and high alike): knuckle volume at
+  MCP 2.2, PIP 1.5, DIP 0.9 mm; palm-side creases at the web 1.1, PIP 0.6, DIP 0.45 mm; thenar 2.0 and hypothenar
+  1.6 mm cushions. The low carries them in silhouette and shading, the bake sees only the finer detail.
+- Creases in the high (rmdetail.creases), each joint its own instead of identical rings: a deep fold at the web
+  with a second fine line, two fine lines at the PIP, one at the DIP, all on the palm side and dying out before the
+  side welts; on the back, short concentric ovals over the PIP (3) and DIP (2), none on straight shafts; thumb fold at
+  the MCP, line at the IP. PIP knuckle pad 0.6 mm (was 1.3).
+- Glove value (integrator's ruling, rmtex.py): leather #2B2C2E (luma 44), stretch #28292C (41), rubber
+  #2A2B2D, knuckle pad #292A2D, wear #404245, thread #3A3C3F; smoothness leather 0.40, stretch 0.12, pad 0.30,
+  matte thread (-0.10). The ruling asked stretch at sRGB 32 to 36; ART_BIBLE 3.2 sets luma 40 as the floor for every
+  non-metal, so the bible wins (41). BC glove area: mean #2A2B2D, luma 42.7, p5 40.0, p95 49.2
+  (ake.json classes.glove_area; round 2: leather 61.0, stretch 45.7).
+- Bake: inward texels 0, unusable 0.76 %.
+
+Contact (ray from the bone line to the low surface, mm, round 2 to round 3; pad = largest palmar extent over the
+segment's middle, width and thickness at mid-segment):
+
+| Segment | Pad | Width | Thickness |
+| --- | --- | --- | --- |
+| Index 1 / 2 / 3 | -0.30 / -0.21 / +0.40 | +0.18 / +0.42 / -0.50 | -0.98 / -0.62 / -1.16 |
+| Middle 1 / 2 / 3 | -0.29 / -0.19 / +0.40 | -0.60 / +0.44 / -0.50 | -0.91 / -0.62 / -1.14 |
+| Ring 1 / 2 / 3 | -0.27 / -0.20 / +0.38 | -0.40 / +0.41 / -0.47 | -0.89 / -0.55 / -1.08 |
+| Pinky 1 / 2 / 3 | -0.23 / -0.11 / +0.38 | +0.45 / +0.38 / -0.42 | -0.84 / -0.42 / -0.99 |
+| Thumb 1 / 2 / 3 | +0.40 / -0.44 / -0.66 | n/a / +0.14 / +0.74 | +2.23 / -0.16 / -1.20 |
+
+Palm grip channel (x -15 to 15, y 30 to 75 mm): within +0.8 mm; the cushions at x -30 and 30 rise 1.1 to 2.4 mm.
+Over 1 mm: thickness of the fingertip segments (-1.0 to -1.2, the flat nail side, not a contact face) and of Thumb 3
+(-1.2, nail side); Thumb 1 at its middle +2.2 (the ball of the thumb; its pad extent over the segment +0.40).
