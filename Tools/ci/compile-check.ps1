@@ -34,5 +34,5 @@ function Compile($name, $folder, $extra) {
 $urp = @("$Assemblies\Unity.RenderPipelines.Universal.Runtime.dll", "$Assemblies\Unity.RenderPipelines.Core.Runtime.dll")   # DryRun.asmdef references both since M6.04
 Compile 'DryRun' 'Scripts' (@("$Assemblies\Unity.InputSystem.dll") + $urp)
 Compile 'DryRun.Editor' 'Editor' @("$out\DryRun.dll", "$Assemblies\Unity.RenderPipelines.Universal.Runtime.dll", "$Assemblies\Unity.RenderPipelines.Core.Runtime.dll")
-Compile 'DryRun.Tests.PlayMode' 'Tests' (@("$out\DryRun.dll", "$Assemblies\UnityEngine.TestRunner.dll", "$Assemblies\UnityEditor.TestRunner.dll", $nunit) + $urp)
+Compile 'DryRun.Tests.PlayMode' 'Tests' (@("$out\DryRun.dll", "$out\DryRun.Editor.dll", "$Assemblies\UnityEngine.TestRunner.dll", "$Assemblies\UnityEditor.TestRunner.dll", $nunit) + $urp)
 exit $failed
