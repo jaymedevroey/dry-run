@@ -543,12 +543,13 @@ def stage_review(out):
             cam_obj.data.angle_y = math.radians(HT.WORLD_FOV)
             rx, ry = scene.render.resolution_x, scene.render.resolution_y
             scene.render.resolution_x, scene.render.resolution_y = 480, 270
-            for it_ in range(3):
+            # session 2: gain 1.0 (round 2's 1.4 overshot from 0.317 to 0.148 and stopped there, 0.4 stop dark)
+            for it_ in range(5):
                 RVW.render_to(scene, tmp, log)
                 m_ = RVW.mean_log_lum(tmp)
-                step = max(-2.0, min(2.0, math.log2(0.20 / max(m_, 1e-4)) * 1.4))
+                step = max(-2.0, min(2.0, math.log2(0.20 / max(m_, 1e-4))))
                 log(f"  exposure {RVW.EXPOSURE['day']:.2f}: mean log luminance {m_:.3f}")
-                if abs(m_ - 0.20) < 0.015:
+                if abs(m_ - 0.20) < 0.015 or it_ == 4:
                     break
                 RVW.EXPOSURE["day"] += step
                 scene.view_settings.exposure = RVW.EXPOSURE["day"]

@@ -200,8 +200,12 @@ REST_PROPOSED = {
     ("SM_Tool_LockPick_Set", 0): ((0.115, -0.085, 0.3), (-0.32, 0.45, 1.0), (0.3, 1.0, 0.0)),
     ("SM_Tool_LockPick_Set", 1): ((0.104, -0.097, 0.296), (-0.28, 0.41, 1.0), (-1.0, 0.3, 0.0)),
     ("SM_Tool_Crowbar_A", 0): ((0.2, -0.15, 0.42), (-0.27, -0.88, -0.42), (-1.0, 0.0, 0.6)),
-    # drill: the game's rest, as the animation contract (3) rules it
-    ("SM_Tool_Drill_Mag_A", 0): ((0.26, -0.2, 0.46), (-0.25, -0.05, 1.0), (0.05, 1.0, 0.1)),
+    # drill: the contract's `at` and `up` (3), the drill turned a quarter round about its up so the carry bar runs
+    # across the hand. DISAGREES with the contract's `dir` (-0.25, -0.05, 1.0), reported: with the bar running forward
+    # along the forearm, no hold with four fingers under the bar keeps the wrist inside its limits from the body-fixed
+    # shoulder (three attempts, session 2: palm turned under the bar 45.6 mm inside the top plate; palm over the bar,
+    # wrist 71.7 flexion and 36.4 ulnar; free turn scored on depth, the fingers on the column instead of the bar)
+    ("SM_Tool_Drill_Mag_A", 0): ((0.26, -0.2, 0.46), (1.0, -0.05, 0.25), (0.05, 1.0, 0.1)),
     ("SM_Tool_GlassCutter_A", 0): ((0.12, -0.115, 0.30), (-0.32, 0.10, 1.0), (0.05, 1.0, 0.0)),
 }
 

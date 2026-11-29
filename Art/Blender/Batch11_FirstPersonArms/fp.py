@@ -143,6 +143,12 @@ class Ctx:
         rep["wrist_over_limit_deg"] = round(wrist_excess(rep, side), 1)
         rep["elbow_placement_excess_cm"] = round(elbow_excess(self, side), 1)
         rep["elbow_placement"] = dict(self.elbow_parts)
+        # session 2, naturalness (soft, scored by actions.wrist_cost, not a limit): an elbow held out wide (more than
+        # 10 cm outside the shoulder) or high (less than 15 cm under it) is a raised 'chicken wing' a person does not
+        # keep while working at chest height
+        e, s = self.elbow_parts["elbow_body_m"], self.elbow_parts["shoulder_body_m"]
+        rep["elbow_wide_cm"] = round(100.0 * max(0.0, abs(e[0]) - abs(s[0]) - 0.10), 1)
+        rep["elbow_high_cm"] = round(100.0 * max(0.0, e[2] - (s[2] - 0.15)), 1)
         pro, sup = forearm_parts(rep, side)
         rep["forearm_pronation_deg"], rep["forearm_supination_deg"] = round(pro, 1), round(sup, 1)
         return rep

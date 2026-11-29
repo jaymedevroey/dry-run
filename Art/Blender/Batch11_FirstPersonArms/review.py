@@ -82,14 +82,24 @@ def set_key(scene, st, key):
 # degrees down, 4000 K, no shadows, lighting only the arms and the held tool (light linking). URP units night 0.35, day
 # 0.15; Blender watts at the same 0.35 : 0.15 ratio, set so the glove reads at sRGB 45 to 70 at night (measured in
 # poses.json frame_stats).
-FILL_W = {"night": 7.0, "day": 3.0}
-FILL_RGB = (1.0, 0.82, 0.64)          # 4000 K
+# Session 2: the game's final values (m6-ui Builds/Snapshots/held/held-light.txt, which the contract names as final):
+# URP intensity night 1.0, day 0.2, spot angle 80, range 1.5 m, colour 1.000, 0.807, 0.651. URP has no 1/pi in its
+# Lambert and lights a surface with I / d^2 from a spot of intensity I, as a directional light of intensity I lights it
+# with I; Cycles lights it with P / (4 pi d^2) from a spot of P watts and with S from a sun of strength S. The set's sun
+# is the anchor: URP 1.2 (ART_BIBLE 6.1) is Blender 1.2 x DAY_SKY 1.7 = 2.04 W/m2, so one URP unit is 1.7 W/m2 and a
+# URP spot of intensity I is 4 pi x 1.7 x I watts here. FILL_URP is what the review renders with; where it is not the
+# game's value, the report says what Unity must change.
+URP_TO_W_M2 = 1.7
+FILL_URP_GAME = {"night": 1.0, "day": 0.2}
+FILL_URP = dict(FILL_URP_GAME)
+FILL_W = {k: 4.0 * math.pi * URP_TO_W_M2 * v for k, v in FILL_URP.items()}
+FILL_RGB = (1.0, 0.807, 0.651)        # 4000 K, held-light.txt
 
 
 def build_fill(scene, held_objs):
     light = bpy.data.lights.new("Held Fill", "SPOT")
     light.color = FILL_RGB
-    light.spot_size = math.radians(70)
+    light.spot_size = math.radians(80)
     light.spot_blend = 0.6
     light.shadow_soft_size = 0.05
     light.use_shadow = False
@@ -215,50 +225,123 @@ def fp_frame(scene, st, ctx, mode, key, name, out, arm, mesh, tools, hands, log,
     return path
 
 
-def outside_view(scene, st, ctx, name, out, log, cam_obj, mesh=None, bg=(0.54, 0.565, 0.60)):
-    """Round 2: per action, both arms from shoulder to fingertips seen from outside the first-person camera, three-
-    quarter from the front right and above, on a plain background (the building hidden from the camera, still
-    lighting); day key, no fill."""
-    set_objs = [o for o in st["coll"].all_objects]
-    set_key(scene, st, "day")
+def body_proxy(st):
+    """A plain torso, neck and head (light clay) for the outside views, in the body frame (origin at the eye, x right,
+    y forward, z up): head 0.16 x 0.20 x 0.23 m behind the eye, torso the box the elbow check uses (0.32 m wide,
+    0.22 m behind to 0.02 m in front of the eye, from just under the shoulders 0.52 m down)."""
+    import bmesh
+    if st.get("proxy") is not None:
+        return st["proxy"]
+    mat = bpy.data.materials.new("Proxy_Clay")
+    mat.use_nodes = True
+    b = mat.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (0.42, 0.40, 0.36, 1)
+    b.inputs["Roughness"].default_value = 0.7
+    objs = []
+    for nm, kind, loc, scl in (("Proxy_Head", "sphere", (0.0, -0.085, 0.01), (0.08, 0.10, 0.115)),
+                               ("Proxy_Neck", "cyl", (0.0, -0.08, -0.14), (0.055, 0.055, 0.07)),
+                               ("Proxy_Torso", "cube", (0.0, -0.10, -0.47), (0.16, 0.12, 0.26))):
+        me = bpy.data.meshes.new(nm)
+        bm = bmesh.new()
+        if kind == "sphere":
+            bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=16, radius=1.0)
+        elif kind == "cyl":
+            bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=1.0, radius2=1.0, depth=2.0)
+        else:
+            bmesh.ops.create_cube(bm, size=2.0)
+            bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.12, segments=3, affect="EDGES")
+        bmesh.ops.scale(bm, vec=scl, verts=bm.verts)
+        bmesh.ops.translate(bm, vec=loc, verts=bm.verts)
+        bm.to_mesh(me)
+        bm.free()
+        for p in me.polygons:
+            p.use_smooth = True
+        me.materials.append(mat)
+        o = bpy.data.objects.new(nm, me)
+        bpy.context.scene.collection.objects.link(o)
+        o.hide_render = True
+        objs.append(o)
+    st["proxy"] = objs
+    return objs
+
+
+def body_matrix(ctx):
+    """Body frame to world: the camera's heading without its pitch (as fp.elbow_excess measures the elbow)."""
+    pitch = math.asin(max(-1.0, min(1.0, float(ctx.cam.R[1, 2]))))
+    return ctx.arm.matrix_world @ Matrix.Rotation(pitch, 4, "X").inverted()
+
+
+def outside_view(scene, st, ctx, name, out, log, cam_obj, mesh=None, bg=None):
+    """Per action, both arms from shoulder to fingertips with the held tool, seen from outside the first-person camera:
+    two three-quarter views from the front and above (right side, left side), side by side, with a plain torso and head
+    so the shoulder and elbow read. Session 2: the building, its keys, the torch and the held fill are taken out of the
+    render (round 2 hid the building from the camera only, so its walls shadowed the arms into black silhouettes) and
+    the arms are lit by a studio key, fill and rim over a grey world."""
+    from drylib import render as R
+    keep = dict(coll=st["coll"].hide_render, day=st["day"].hide_render, night=st["night"].hide_render,
+                torch=st["torch"].data.energy, fill=st["fill"].data.energy if st.get("fill") else 0.0,
+                exposure=scene.view_settings.exposure, rx=scene.render.resolution_x, ry=scene.render.resolution_y)
+    st["coll"].hide_render = st["day"].hide_render = st["night"].hide_render = True
+    st["torch"].data.energy = 0.0
     if st.get("fill") is not None:
         st["fill"].data.energy = 0.0
-    M = ctx.cam.blender()
+    R.world(scene, "#8A9099", 0.8)
+    scene.view_settings.exposure = 0.0
     if mesh is not None:
         mesh.hide_render = False
-    # frame the deformed arms: their bounding sphere, seen from the front right and above in the rig's frame
+    proxy = body_proxy(st)
+    Mb = body_matrix(ctx)
+    for o in proxy:
+        o.matrix_world = Mb
+        o.hide_render = False
     dg = bpy.context.evaluated_depsgraph_get()
     me = mesh.evaluated_get(dg).to_mesh()
-    pts = [mesh.matrix_world @ v.co for v in me.vertices]
+    Mbi = Mb.inverted()
+    pts = [Mbi @ (mesh.matrix_world @ v.co) for v in me.vertices]
     mesh.evaluated_get(dg).to_mesh_clear()
+    pts += [Vector((0, -0.085, 0.13)), Vector((0.16, 0.0, -0.25)), Vector((-0.16, 0.0, -0.25))]
     lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
     hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
     tgt = (lo + hi) / 2
     rad = (hi - lo).length / 2
-    d = (M.to_3x3() @ Vector((0.75, 0.6, 0.35))).normalized()
-    loc = tgt + d * (rad / math.tan(math.radians(20.0)) * 1.05)
-    cam_obj.matrix_world = Matrix.Translation(loc) @ (tgt - loc).to_track_quat("-Z", "Y").to_matrix().to_4x4()
-    cam_obj.data.angle_y = math.radians(40.0)
-    sun = bpy.data.objects.new("OutsideSun", bpy.data.lights.new("OutsideSun", "SUN"))
-    sun.data.energy = 3.0
-    sun.matrix_world = Matrix.Translation(loc) @ (tgt - loc + Vector((0, 0, -0.6))).to_track_quat("-Z", "Y").to_matrix().to_4x4()
-    scene.collection.objects.link(sun)
-    set_visible(set_objs, False)
-    scene.render.film_transparent = True
-    tmp = os.path.join(out, "_tmp", f"outside_{name}.png")
-    render_to(scene, tmp, log)
-    bpy.data.objects.remove(sun, do_unlink=True)
-    scene.render.film_transparent = False
-    set_visible(set_objs, True)
-    a = load_rgba(tmp)
-    o = a.copy()
-    al = a[..., 3:4]
-    o[..., :3] = a[..., :3] * al + np.array(bg)[None, None, :] * (1 - al)
+    lights = []
+    for nm, d, e in (("OutKey", (0.6, 0.9, 0.8), 3.2), ("OutFill", (-0.9, 0.5, 0.2), 1.1), ("OutRim", (0.2, -1.0, 0.6), 2.0)):
+        sun = bpy.data.objects.new(nm, bpy.data.lights.new(nm, "SUN"))
+        sun.data.energy = e
+        sun.data.angle = math.radians(8)
+        dw = (Mb.to_3x3() @ Vector(d)).normalized()
+        sun.matrix_world = (-dw).to_track_quat("-Z", "Y").to_matrix().to_4x4()
+        scene.collection.objects.link(sun)
+        lights.append(sun)
+    halves = []
+    scene.render.resolution_x, scene.render.resolution_y = 960, 1080
+    for k, d in (("right", (0.85, 0.95, 0.5)), ("left", (-0.85, 0.95, 0.5))):
+        dv = Vector(d).normalized()
+        loc_b = tgt + dv * (rad / math.tan(math.radians(19.0)) * 1.05)
+        loc = Mb @ loc_b
+        tw = Mb @ tgt
+        cam_obj.matrix_world = Matrix.Translation(loc) @ (tw - loc).to_track_quat("-Z", "Y").to_matrix().to_4x4()
+        cam_obj.data.angle_y = math.radians(40.0)
+        tmp = os.path.join(out, "_tmp", f"outside_{name}_{k}.png")
+        os.makedirs(os.path.dirname(tmp), exist_ok=True)
+        render_to(scene, tmp, log)
+        halves.append(load_rgba(tmp))
+    for o in lights:
+        bpy.data.objects.remove(o, do_unlink=True)
+    for o in proxy:
+        o.hide_render = True
+    scene.render.resolution_x, scene.render.resolution_y = keep["rx"], keep["ry"]
+    st["coll"].hide_render, st["day"].hide_render, st["night"].hide_render = keep["coll"], keep["day"], keep["night"]
+    st["torch"].data.energy = keep["torch"]
+    if st.get("fill") is not None:
+        st["fill"].data.energy = keep["fill"]
+    scene.view_settings.exposure = keep["exposure"]
+    o = np.concatenate(halves, axis=1)
     o[..., 3] = 1
+    o[:, 958:962, :3] = 0.25
     path = os.path.join(out, f"outside_{name}.png")
     save_rgba(o, path)
     return path
-
 
 # ---------------------------------------------------------------------------------------------------- fit numbers
 

@@ -105,18 +105,40 @@ def pen_grip(ctx, side, item, other_items=(), dorsal_hint=None):
     t_w = marker_world(item, item.tip)
     g = to_arm(ctx, g_w)
     d = (to_arm(ctx, t_w) - g).normalized()
-    # round 2: the hand turns about the pick's axis for a natural wrist and forearm inside the joint limits
+    # round 2: the hand turns about the pick's axis for a natural wrist and forearm inside the joint limits. Session 2:
+    # the pick may also lie at a slightly different angle in the hand (a pen is not held at one fixed angle: up to 20
+    # degrees in the palm plane, 10 across it, about the pads); the smallest change that keeps every joint inside its
+    # range wins (LockPick_Rest needed 83 degrees of pronation at the one fixed angle)
     h0 = (dorsal_hint - d * dorsal_hint.dot(d)).normalized()
-    dorsal_hint, turned, rows = search_roll(ctx, side, d, h0, lambda h: F.place(ctx, side, c, pen_dir, up_rest, g, d, h)[0],
-                                            span=180, step=10, pref=0.1)
+    side_ax = up_rest.cross(pen_dir).normalized()
+    best_pen = None
+    for yaw, pitch in ((0, 0), (10, 0), (-10, 0), (0, 10), (0, -10), (10, 10), (-10, 10), (10, -10), (-10, -10),
+                       (20, 0), (-20, 0), (20, 10), (-20, 10), (20, -10), (-20, -10)):
+        pd = (Matrix.Rotation(math.radians(yaw), 3, up_rest) @ Matrix.Rotation(math.radians(pitch), 3, side_ax)
+              @ pen_dir).normalized()
+        hint, turned, rows = search_roll(ctx, side, d, h0, lambda h: F.place(ctx, side, c, pd, up_rest, g, d, h)[0],
+                                         span=180, step=10, pref=0.1)
+        rep = ctx.solve(side, F.place(ctx, side, c, pd, up_rest, g, d, hint)[0])
+        over = rep["wrist_over_limit_deg"] + rep["elbow_placement_excess_cm"]
+        cost = wrist_cost(rep) + 2.0 * (abs(yaw) + abs(pitch))
+        if best_pen is None or (over, cost) < best_pen[0]:
+            best_pen = ((over, cost), pd, hint, turned, yaw, pitch)
+        if over == 0.0:
+            break
+    _, pen_dir, dorsal_hint, turned, yaw, pitch = best_pen
     H, S = F.place(ctx, side, c, pen_dir, up_rest, g, d, dorsal_hint)
     rep = ctx.solve(side, H)
     rep["roll_search_deg"] = turned
+    rep["pen_angle_in_hand_deg"] = {"palm_plane": yaw, "across": pitch}
     fit = GR.Fitter(ctx.arm, ctx.skin, ctx.surf, side)
     fingers = {}
     for n, frac in (("Index", 0.55), ("Middle", 0.7)):
         st = tuple(a * frac for a in PO.SHAPES["pen"]["f"][n])
-        ang, dd, s_ = fit.curl(ctx.rots, ctx.locs, n, start=st, spread=AR.mirror_spread(side, PO.SHAPES["pen"]["s"][n]))
+        # session 2: closing no further than 1.3 times the pen shape: a finger that misses the handle stays in the pen
+        # shape instead of closing into a fist (round 2's lock pick rest ended as a fist round the pick)
+        mx = tuple(min(lim, 1.3 * a) for a, lim in zip(PO.SHAPES["pen"]["f"][n], (90.0, 105.0, 80.0)))
+        ang, dd, s_ = fit.curl(ctx.rots, ctx.locs, n, start=st, maxes=mx,
+                               spread=AR.mirror_spread(side, PO.SHAPES["pen"]["s"][n]))
         fingers[n] = dict(angles=[round(a, 1) for a in ang], touch_mm=[round(x, 2) for x in dd], state=s_)
     # round 2: the thumb pad onto the handle opposite the index pad, solved over its opposition roll (fp.thumb_contact)
     fingers["Thumb"] = F.thumb_contact(ctx, side, fit, start=(0.0, 0.0, 0.0), spreads=(-15.0, 0.0, 15.0),
@@ -254,6 +276,9 @@ def wrist_cost(rep):
     f, d, r = abs(rep["wrist_flexion_deg"]), abs(rep["wrist_deviation_deg"]), abs(rep["forearm_roll_deg"])
     c = (max(0.0, f - WRIST["flex"]) ** 2 + 3.0 * max(0.0, d - WRIST["dev"]) ** 2 + max(0.0, r - WRIST["roll"]) ** 2
          + 0.05 * f + 0.2 * d + 0.01 * r)
+    # session 2: plus 0.3 per degree the elbow is swung off its natural line (down, a little out and back): Jayme's
+    # round 1 verdict was arms bent at impossible angles, and a swung elbow is how the solver bought a straight wrist
+    c += 0.3 * abs(rep.get("elbow_swing_deg", 0.0)) + 2.0 * (rep.get("elbow_wide_cm", 0.0) + rep.get("elbow_high_cm", 0.0))
     return (c + (0.0 if rep["reachable"] else 1e5) + 1e4 * rep.get("wrist_over_limit_deg", 0.0)
             + 1e5 * rep.get("elbow_placement_excess_cm", 0.0))
 
@@ -351,23 +376,63 @@ def crowbar(arm, skin, tool, its, mode, rest_override=None):
         claw = to_arm(ctx, marker_world(it, tool.marker_u("Use_Point_Claw")))
         ctx.report["claw_screen_px"] = screen_px(claw, HT.VIEW_FOV)
     else:
-        end_side = "_R" if gr.x > 0 else "_L"
-        mid_side = "_L" if end_side == "_R" else "_R"
-        up = Vector((0, 0, 1))
-        for side, pt, mk in ((end_side, gr, "Grip_R"), (mid_side, gl, "Grip_L")):
-            sx = 1.0 if side == "_R" else -1.0
-            # round 2: the end hand's thumb toward the claw, so the claw's gooseneck leaves the fist on the thumb side
-            # instead of running back into the wrist (3.6 mm into the sleeve)
-            ax = -bar if mk == "Grip_R" else bar
-            ctx.report["hands"][side] = fist_on(ctx, side, pt, ax, (up * 0.8 + Vector((0.3 * sx, -0.3, 0))).normalized(), r)
-            ctx.report["hands"][side]["holds"] = (f"crowbar {'end' if mk == 'Grip_R' else 'mid shank'} ({mk}), fist, thumb "
-                                                  f"toward the {'claw' if mk == 'Grip_R' else 'chisel'}")
-            F.socket(ctx, side, pt, bar, ctx.pose()["Hand" + side].to_3x3() @ Vector((0, 0, 1)))
-        ctx.report["sockets"] = {f"Grip{end_side}_Socket": "Grip_R", f"Grip{mid_side}_Socket": "Grip_L"}
+        # session 2: the bar's angle off the door plane and its end height are the builder's (the contract fixes the
+        # stance and the end at 1.0 to 1.1 m): the first of these placements whose two fists keep every joint in range,
+        # reach their grips and keep the elbows off the body's centre line wins (30 degrees and 1.05 m first)
+        tried = []
+        for ang, end_h in ((30.0, 1.05), (40.0, 1.05), (30.0, 1.0), (40.0, 1.0), (50.0, 1.05), (50.0, 1.0),
+                           (20.0, 1.05), (20.0, 1.0), (40.0, 1.1), (30.0, 1.1)):
+            ctx.rots, ctx.locs = {}, {}
+            ctx.report["hands"] = {}
+            HT.set_items(its, HT.crowbar_work_proposed(tool, its, cam, end_h=end_h, ang_deg=ang), cam.blender())
+            bpy.context.view_layer.update()
+            surface(ctx, tool.meshes(), ("STAND_BackDoor",))
+            tip = to_arm(ctx, marker_world(it, it.tip))
+            gl = to_arm(ctx, marker_world(it, tool.marker_u("Grip_L")))
+            gr = to_arm(ctx, marker_world(it, tool.marker_u("Grip_R")))
+            bar = (tip - gr).normalized()
+            r = radius_at(ctx.surf, gl)
+            bad = crowbar_work_hands(ctx, it, gl, gr, bar, r)
+            tried.append({"bar_angle_off_door_deg": ang, "end_height_m": end_h, "over": round(bad, 2)})
+            if bad == 0.0:
+                break
+        ctx.report["work_transform"] = (f"proposed: heldtools.crowbar_work_proposed, bar {ang:.0f} degrees off the door "
+                                        f"plane, end at {end_h} m")
+        ctx.report["work_transform_search"] = tried
         ctx.report["stance"] = stance(cam, HT.BACK_DOOR["gap"], HT.BACK_DOOR["normal"], "standing", HT.EYE,
                                       CROWBAR_STAND["out"], CROWBAR_STAND["hinge"], "hinge", -CROWBAR_STAND["pitch"])
     return ctx
 
+
+def crowbar_work_hands(ctx, it, gl, gr, bar, r):
+    """Both fists on the bar at work; returns the degrees and cm still over a limit plus the mm short of a grip."""
+    end_side = "_R" if gr.x > 0 else "_L"
+    mid_side = "_L" if end_side == "_R" else "_R"
+    up = Vector((0, 0, 1))
+    bad = 0.0
+    for side, pt, mk in ((end_side, gr, "Grip_R"), (mid_side, gl, "Grip_L")):
+        sx = 1.0 if side == "_R" else -1.0
+        # both thumb directions tried per hand (over- and underhand); kept: every joint in range, then the least wrist
+        # strain plus 0.3 per degree the elbow is swung off its natural line (round 2's fixed choice put both hands
+        # underhand, the left forearm at 84.9 of 85 degrees supination, its elbow across the body and the right
+        # elbow 0.28 m forward at chest height)
+        best = None
+        for thumb_to, ax in (("claw", -bar), ("chisel", bar)):
+            keep_r, keep_l = dict(ctx.rots), dict(ctx.locs)
+            rp = fist_on(ctx, side, pt, ax, (up * 0.8 + Vector((0.3 * sx, -0.3, 0))).normalized(), r)
+            over = rp["wrist_over_limit_deg"] + rp["elbow_placement_excess_cm"] + max(0.0, rp.get("hand_miss_mm", 0.0) - 1.0)
+            c = (over, wrist_cost(rp) + 0.3 * abs(rp.get("elbow_swing_deg", 0)))
+            if best is None or c < best[0]:
+                best = (c, rp, dict(ctx.rots), dict(ctx.locs), thumb_to)
+            ctx.rots, ctx.locs = keep_r, keep_l
+        c, rp, ctx.rots, ctx.locs, thumb_to = best
+        bad += c[0]
+        ctx.report["hands"][side] = rp
+        ctx.report["hands"][side]["holds"] = (f"crowbar {'end' if mk == 'Grip_R' else 'mid shank'} ({mk}), fist, thumb "
+                                              f"toward the {thumb_to}")
+        F.socket(ctx, side, pt, bar, ctx.pose()["Hand" + side].to_3x3() @ Vector((0, 0, 1)))
+    ctx.report["sockets"] = {f"Grip{end_side}_Socket": "Grip_R", f"Grip{mid_side}_Socket": "Grip_L"}
+    return bad
 
 CROWBAR_STAND = dict(out=0.50, hinge=0.30, pitch=30.0)
 
@@ -456,6 +521,9 @@ def capstan_knob(ctx, tool, which=None):
     return kc, spoke, caxis, len(groups)
 
 
+DRILL_REST_SPAN = 180
+
+
 def drill(arm, skin, tool, its, mode, rest_override=None):
     it = its[0]
     if mode == "rest":
@@ -493,14 +561,22 @@ def drill(arm, skin, tool, its, mode, rest_override=None):
         # a gloved hand: 110 mm inside, 35 mm clearance)
         # round 2: a suitcase carry: the palm over the refitted 30 mm bar, four fingers round it, the forearm level
         # behind (the drill turned so its bar runs across the hand, REST_PROPOSED)
+        # session 2: the palm stays over the bar (the hand's turn about the bar within 60 degrees of palm down; at 180
+        # the search turned the palm up under the bar and the palm ended 45.6 mm inside the top plate), and the depth
+        # of the hand in the drill is scored with the wrist (100 per mm), as on the drill's capstan
+        hand_v = ctx.skin.verts_of(["Hand_R"] + [f"{n}_0{k}_R" for n in FINGERS4 + ("Thumb",) for k in (1, 2, 3)])
         best = None
         for ch in (F.CH_HOOK, F.CH_POWER):
-            keep_r, keep_l = dict(ctx.rots), dict(ctx.locs)
-            rp = fist_on(ctx, "_R", gl, -axa, dir_to_arm(ctx, upd), r, ch=ch, thumb=True, span=180, pref=0.1)
-            c = wrist_cost(rp)
-            if best is None or c < best[0]:
-                best = (c, rp, dict(ctx.rots), dict(ctx.locs), "hook" if ch is F.CH_HOOK else "power")
-            ctx.rots, ctx.locs = keep_r, keep_l
+            for ax_sign in (-1.0, 1.0):
+                keep_r, keep_l = dict(ctx.rots), dict(ctx.locs)
+                rp = fist_on(ctx, "_R", gl, axa * ax_sign, dir_to_arm(ctx, upd), r, ch=ch, thumb=True, span=DRILL_REST_SPAN, pref=0.1)
+                fit = GR.Fitter(ctx.arm, ctx.skin, ctx.surf, "_R")
+                depth = max(0.0, -float(fit.depth(ctx.rots, ctx.locs, hand_v).min()))
+                rp["hand_depth_in_tool_mm"] = round(depth, 2)
+                c = (rp["wrist_over_limit_deg"] + rp["elbow_placement_excess_cm"] + max(0.0, depth - 3.0), 100.0 * depth + wrist_cost(rp))
+                if best is None or c < best[0]:
+                    best = (c, rp, dict(ctx.rots), dict(ctx.locs), "hook" if ch is F.CH_HOOK else "power")
+                ctx.rots, ctx.locs = keep_r, keep_l
         c, rp, ctx.rots, ctx.locs, kind = best
         rp["grip_kind"] = kind
         ctx.report["hands"]["_R"] = rp
@@ -551,9 +627,24 @@ def palm_press(ctx, side, pt, normal, fingers_dir, names=FINGERS4, maxes=None, s
     rp = AR.hand_to_bind((-6.0, 55.0, -19.0), side)
     hy, hz = GR.hand_dir((0, 1, 0), side), GR.hand_dir((0, 0, 1), side)
     fd0 = (fingers_dir - normal * fingers_dir.dot(normal)).normalized()
-    fingers_dir, turned, rows = search_roll(ctx, side, normal.normalized(), fd0,
-                                            lambda fd: F.place(ctx, side, rp, hy, hz, pt, fd, normal)[0],
-                                            span=span, pref=pref)
+    # session 2: a palm flat on a pane or a knob faced straight at it needs about 90 degrees of pronation (the
+    # Cutter_Work hands stood at 94 and 90 against the 80 limit). A hand cups a knob or a boss with the palm turned a
+    # little about the fingers' line, thumb side off the surface; the least turn (10 degree steps to 40) that keeps
+    # every joint in range wins, and the fingers still close onto the surface
+    n0 = normal.normalized()
+    best_t = None
+    for tilt in (0, 10, -10, 20, -20, 30, -30, 40, -40):
+        def frame(fd, tilt=tilt):
+            return Matrix.Rotation(math.radians(tilt), 3, fd) @ n0
+        fd_t, turned, rows = search_roll(ctx, side, n0, fd0,
+                                         lambda fd: F.place(ctx, side, rp, hy, hz, pt, fd, frame(fd))[0],
+                                         span=span, pref=pref)
+        rep = ctx.solve(side, F.place(ctx, side, rp, hy, hz, pt, fd_t, frame(fd_t))[0])
+        over = rep["wrist_over_limit_deg"] + rep["elbow_placement_excess_cm"]
+        key = (over, wrist_cost(rep) + 0.5 * abs(tilt))
+        if best_t is None or key < best_t[0]:
+            best_t = (key, fd_t, frame(fd_t), turned, tilt)
+    _, fingers_dir, normal, turned, tilt = best_t
     H, S = F.place(ctx, side, rp, hy, hz, pt, fingers_dir, normal)
     fit = GR.Fitter(ctx.arm, ctx.skin, ctx.surf, side)
     palm = ctx.skin.verts_of([f"Hand{side}"])
@@ -565,6 +656,7 @@ def palm_press(ctx, side, pt, normal, fingers_dir, names=FINGERS4, maxes=None, s
         off += 0.5
     rep["palm_backoff_mm"] = off
     rep["roll_search_deg"] = turned
+    rep["palm_tilt_deg"] = tilt
     rep["fingers"] = F.close_fingers(ctx, side, fit, names, start_frac=0.2, maxes=maxes,
                                      thumb=dict(start=(10, 10, 10), maxes=(45, 50, 60)))
     return rep
