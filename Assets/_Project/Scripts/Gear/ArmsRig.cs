@@ -45,6 +45,9 @@ namespace DryRun.Gear
         // The rest is a low carry out of the view when looking level (poses.<Tool>_Rest.out_of_frame_when_level): the
         // framing rule checks it is out of the frame instead of in it.
         public bool restOutOfFrame;
+        // The work clip's sockets as metrics.json gives them (camera space of the work stance: at = origin, the grip;
+        // dir and up = the tool's axes): where the clip puts the tool.
+        public ArmsItemRest workR, workL;
     }
 
     // On the arms prefab (Generated/Gear/SK_Player_Arms_A.prefab): the model, its frame and the per-tool data. The prefab

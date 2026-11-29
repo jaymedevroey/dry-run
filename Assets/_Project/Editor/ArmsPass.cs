@@ -185,6 +185,16 @@ namespace DryRun.EditorTools
             t.items = items.ToArray();
             var rest = Dict(poses, t.restAction);
             t.restOutOfFrame = rest != null && rest.TryGetValue("out_of_frame_when_level", out object oof) && oof is bool b && b;
+            var workSockets = Dict(Dict(poses, t.workAction), "sockets");
+            ArmsItemRest Socket(string side)
+            {
+                var d = Dict(workSockets, side);
+                return d == null ? default : new ArmsItemRest { at = V(d["position_unity_cam"]), dir = V(d["forward_unity_cam"]).normalized, up = V(d["up_unity_cam"]).normalized };
+            }
+
+            t.workR = Socket("_R");
+            t.workL = Socket("_L");
+            if (t.workR.dir == Vector3.zero) problems.Add($"Arms pass: no sockets in poses.{t.workAction}");
             var stance = Dict(Dict(poses, t.workAction), "stance");
             if (stance == null) { problems.Add($"Arms pass: no stance for {t.workAction}"); return t; }
             t.stance = Stance(id, stance, report);

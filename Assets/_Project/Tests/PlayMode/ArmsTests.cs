@@ -320,14 +320,26 @@ namespace DryRun.Tests
 
         // ---- Framing ----
 
-        // Framing of every rest at 1920 x 1080 looking level (TDD 8e.14.4, integrator's ruling of 29-11-2026): the holding
-        // hand's fingers and thumb and the tool's working ends fully in the frame, 40 px or more from every edge (the wrist
-        // and forearm enter from the bottom or bottom right and may be cut); the centre of the screen free: nothing of the
-        // hand or the tool over the crosshair and the interaction prompt (the HUD's centre, x 700 to 1220, y 500 to 665 px,
-        // the prompt box of HeldGearCapture and the crosshair above it). A rest the data marks out_of_frame_when_level (a
-        // low carry) must instead be wholly out of the frame. Every tool is checked; the failures are listed together.
+        // Framing (TDD 8e.14.4, integrator's ruling of 29-11-2026), at 1920 x 1080 and at the field of view the held view
+        // draws with (55 deg at rest; at work it is the world camera's, the tool meets the world there).
+        //   Rest, looking level: the tool's identifying part (below) 40 px or more inside every edge; the gripping hand
+        //   readable as a hand holding it (its knuckles and the thumb's middle joint in the frame); wrist and forearm may be
+        //   cut by the bottom or right edge; the centre of the screen clear (nothing of the hand or the tool over the
+        //   crosshair and the interaction prompt: x 700 to 1220, y 500 to 665 px). A rest the data marks
+        //   out_of_frame_when_level must instead be wholly out of the frame (none is, round 3 ruling).
+        //   Work, at the stance: fingers, thumb and the working end 40 px or more inside every edge; each forearm enters
+        //   from the bottom edge or its own bottom corner (the lowest quarter of its own side's edge).
         public const float EdgeMargin = 40f;
         public static readonly Rect Centre = Rect.MinMaxRect(700f, 500f, 1220f, 665f);
+
+        // The part a player recognises the tool by, as a marker of the held model: the pick's hook, the crowbar's claw, the
+        // drill's carry handle (the top of the drill), the cutter's cup.
+        static readonly Dictionary<ToolId, string> Identifying = new Dictionary<ToolId, string>
+        {
+            [ToolId.LockPick] = "Use_Point_HookShort", [ToolId.Crowbar] = "Use_Point_Claw", [ToolId.Drill] = "Grip_L", [ToolId.GlassCutter] = "Use_Point",
+        };
+
+        static float Margin(Vector2 px) => Mathf.Min(Mathf.Min(px.x, 1920f - px.x), Mathf.Min(px.y, 1080f - px.y));
 
         [UnityTest, Timeout(120000)]
         public IEnumerator Rest_Framing_Holds_The_Rulings()
@@ -339,34 +351,111 @@ namespace DryRun.Tests
                 bot.Player.SetLook(bot.Player.Yaw, 0f);
                 yield return bot.Wait(0.6f);
                 Assert.AreEqual(tool, view.InHands, $"Control: {tool} in the hands");
+                Assert.AreEqual(HeldGearView.ViewFov, view.ViewCamera.fieldOfView, 0.01f, "Control: the rest is drawn at the held view's field of view");
                 bool outOfFrame = view.ArmsData.For(tool).restOutOfFrame;
-                List<(string name, Vector2 px)> fingers = Fingers(true), ends = Ends(tool), parts = Parts(tool);
-                float margin = float.MaxValue;
-                string nearest = null;
-                foreach ((string name, Vector2 px) in fingers.Concat(ends))
-                {
-                    float m = Mathf.Min(Mathf.Min(px.x, 1920f - px.x), Mathf.Min(px.y, 1080f - px.y));
-                    if (m < margin) { margin = m; nearest = name; }
-                }
-
-                var inCentre = fingers.Concat(parts).Concat(ends).Where(p => Centre.Contains(p.px)).Select(p => p.name).ToList();
-                Debug.Log($"[DryRun] Arms tests: {tool} rest framing: nearest edge {margin:0} px ({nearest}), in the centre: {(inCentre.Count > 0 ? string.Join(", ", inCentre) : "nothing")}, out of frame when level: {outOfFrame}");
+                Transform marker = GearPart.Find(view.Rig.Find("Held " + tool), Identifying[tool]);
+                Assert.IsNotNull(marker, $"Control: {tool}'s {Identifying[tool]}");
+                Vector2 id = Screen1080(marker.position);
+                List<(string name, Vector2 px)> hand = Fingers(true), parts = Parts(tool), ends = Ends(tool);
+                var knuckles = hand.Where(h => h.name.EndsWith("_01_R") && !h.name.StartsWith("Thumb") || h.name == "Thumb_02_R").ToList();
+                var outside = knuckles.Where(k => Margin(k.px) < 0f).Select(k => k.name).ToList();
+                var inCentre = hand.Concat(parts).Concat(ends).Where(p => Centre.Contains(p.px)).Select(p => p.name).ToList();
+                Debug.Log($"[DryRun] Arms tests: {tool} rest: {Identifying[tool]} at {id} ({Margin(id):0} px from the edge), knuckles out of the frame: {(outside.Count > 0 ? string.Join(", ", outside) : "none")}, in the centre: {(inCentre.Count > 0 ? string.Join(", ", inCentre) : "nothing")}, out of frame when level: {outOfFrame}");
                 if (outOfFrame)
                 {
-                    var seen = fingers.Concat(parts).Concat(ends).Where(p => p.px.x >= 0f && p.px.x <= 1920f && p.px.y >= 0f && p.px.y <= 1080f).Select(p => p.name).ToList();
+                    var seen = hand.Concat(parts).Concat(ends).Where(p => Margin(p.px) >= 0f).Select(p => p.name).ToList();
                     if (seen.Count > 0) failures.Add($"{tool}: marked out of frame when level, but {string.Join(", ", seen)} is in the frame");
                     continue;
                 }
 
-                if (margin < EdgeMargin) failures.Add($"{tool}: {nearest} is {margin:0} px from the edge (at least {EdgeMargin:0})");
+                if (Margin(id) < EdgeMargin) failures.Add($"{tool}: its {Identifying[tool]} is {Margin(id):0} px from the edge (at least {EdgeMargin:0})");
+                if (outside.Count > 0) failures.Add($"{tool}: the gripping hand's {string.Join(", ", outside)} out of the frame");
                 if (inCentre.Count > 0) failures.Add($"{tool}: {string.Join(", ", inCentre)} in the centre of the frame");
             }
 
             Assert.IsEmpty(failures, "Rest framing: " + string.Join("; ", failures));
         }
 
-        // The holding hand's finger and thumb joints and their tips (the last joint carried on by 0.8 of its phalanx), in px.
-        List<(string, Vector2)> Fingers(bool right)
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Work_Framing_Holds_The_Rulings()
+        {
+            var failures = new List<string>();
+            foreach (ToolId tool in Tools)
+            {
+                inventory.SetLoadout(new[] { tool });
+                yield return Stand(tool);
+                yield return Hold(tool);
+                yield return bot.Wait(0.2f);
+                Assert.AreEqual(1f, view.Work, 1e-3f, $"Control: {tool} at work");
+                var points = Fingers(true).Concat(Fingers(false)).ToList();
+                points.AddRange(WorkingEnds(tool));
+                float margin = float.MaxValue;
+                string nearest = null;
+                foreach ((string name, Vector2 px) in points)
+                    if (Margin(px) < margin) { margin = Margin(px); nearest = name; }
+                string entryR = ForearmEntry(true), entryL = ForearmEntry(false);
+                Debug.Log($"[DryRun] Arms tests: {tool} work: nearest edge {margin:0} px ({nearest}); forearms enter R {entryR}, L {entryL}; correction {view.WorkCorrectionMetres:0.000} m, {view.WorkCorrectionDegrees:0.0} deg");
+                if (margin < EdgeMargin) failures.Add($"{tool}: {nearest} is {margin:0} px from the edge (at least {EdgeMargin:0})");
+                if (!entryR.StartsWith("ok")) failures.Add($"{tool}: the right forearm {entryR}");
+                if (!entryL.StartsWith("ok")) failures.Add($"{tool}: the left forearm {entryL}");
+                bot.Input.frame.interactHeld = false;
+                yield return Reload();
+            }
+
+            Assert.IsEmpty(failures, "Work framing: " + string.Join("; ", failures));
+        }
+
+        // Where a forearm (wrist to elbow) crosses the frame's border, going from the wrist toward the elbow: "ok ..." on the
+        // bottom edge or in its own side's lowest quarter, else what it does.
+        string ForearmEntry(bool right)
+        {
+            Transform hand = ArmsRig.Find(view.Arms, right ? ArmsRig.RightHand : ArmsRig.LeftHand);
+            Transform elbow = ArmsRig.Find(view.Arms, right ? "LowerArm_R" : "LowerArm_L");
+            Vector3 w = world.transform.InverseTransformPoint(hand.position), e = world.transform.InverseTransformPoint(elbow.position);
+            if (e.z < 0.03f) e = w + (e - w) * Mathf.Clamp01((w.z - 0.03f) / Mathf.Max(1e-4f, w.z - e.z));   // cut at the near plane
+            Vector2 a = Screen1080(world.transform.TransformPoint(w)), b = Screen1080(world.transform.TransformPoint(e));
+            if (Margin(a) < 0f) return $"has its wrist out of the frame at {a}";
+            if (Margin(b) >= 0f) return $"does not enter from an edge: the elbow is in the frame at {b}";
+            float t = 1f;
+            Vector2 d = b - a;
+            if (d.x > 0f) t = Mathf.Min(t, (1920f - a.x) / d.x);
+            if (d.x < 0f) t = Mathf.Min(t, -a.x / d.x);
+            if (d.y > 0f) t = Mathf.Min(t, (1080f - a.y) / d.y);
+            if (d.y < 0f) t = Mathf.Min(t, -a.y / d.y);
+            Vector2 at = a + d * t;
+            bool bottom = at.y >= 1079f;
+            bool corner = at.y >= 1080f * 0.75f && (right ? at.x >= 1919f : at.x <= 1f);
+            return (bottom || corner ? "ok at " : "enters from ") + $"({at.x:0}, {at.y:0})";
+        }
+
+        // The working end at work as the view renders it: the held part's (pick, crowbar), or the world rig's use point (drill
+        // bit, cutter head).
+        List<(string, Vector2)> WorkingEnds(ToolId tool)
+        {
+            var points = new List<(string, Vector2)>();
+            if (tool == ToolId.LockPick || tool == ToolId.Crowbar) points.Add(($"{tool} working end", Rendered1080(view.WorkingEnd(tool, 0))));
+            else
+            {
+                GameObject root = tool == ToolId.Drill ? gear.Drill.Root : gear.Cutter.Root;
+                Transform use = GearPart.Find(root.transform, "Use_Point");
+                if (use != null) points.Add(($"{tool} Use_Point", Rendered1080(use.position)));
+            }
+
+            return points;
+        }
+
+        // A world point on the 1920 x 1080 frame the view renders (the stance's view when it is moved).
+        Vector2 Rendered1080(Vector3 point)
+        {
+            Pose v = stance != null && stance.Weight > 0f ? new Pose(stance.ViewPosition, stance.ViewRotation) : new Pose(world.transform.position, world.transform.rotation);
+            Vector3 c = Quaternion.Inverse(v.rotation) * (point - v.position);
+            float half = Mathf.Tan(view.ViewCamera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float x = c.x / c.z / (half * 16f / 9f), y = c.y / c.z / half;
+            return new Vector2((x * 0.5f + 0.5f) * 1920f, (0.5f - y * 0.5f) * 1080f);
+        }
+
+        // The hand's finger and thumb joints and their tips (the last joint carried on by 0.8 of its phalanx), in px.
+        List<(string name, Vector2 px)> Fingers(bool right)
         {
             Transform hand = ArmsRig.Find(view.Arms, right ? ArmsRig.RightHand : ArmsRig.LeftHand);
             var points = new List<(string, Vector2)>();
@@ -374,7 +463,7 @@ namespace DryRun.Tests
             {
                 if (t == hand || t.name.Contains("Socket") || t.name.Contains("Roll")) continue;
                 points.Add((t.name, Screen1080(t.position)));
-                if (t.childCount == 0 && t.name.EndsWith("_03" + (right ? "_R" : "_L")) && t.parent != null)
+                if (t.name.EndsWith("_03" + (right ? "_R" : "_L")) && t.parent != null)
                     points.Add((t.name + " tip", Screen1080(t.position + (t.position - t.parent.position) * 0.8f)));
             }
 
@@ -382,7 +471,7 @@ namespace DryRun.Tests
         }
 
         // The held parts' working ends and use points.
-        List<(string, Vector2)> Ends(ToolId tool)
+        List<(string name, Vector2 px)> Ends(ToolId tool)
         {
             var points = new List<(string, Vector2)>();
             for (int i = 0; view.Part(tool, i) != null; i++) points.Add(($"{tool} part {i} working end", Screen1080(view.WorkingEnd(tool, i))));
@@ -393,7 +482,7 @@ namespace DryRun.Tests
         }
 
         // Every drawn part of the held tool (its pivot and its mesh's bounds centre).
-        List<(string, Vector2)> Parts(ToolId tool)
+        List<(string name, Vector2 px)> Parts(ToolId tool)
         {
             var points = new List<(string, Vector2)>();
             Transform held = view.Rig.Find("Held " + tool);

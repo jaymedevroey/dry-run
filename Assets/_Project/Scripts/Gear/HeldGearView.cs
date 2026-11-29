@@ -662,6 +662,8 @@ namespace DryRun.Gear
             armsRoot.gameObject.SetActive(true);
             anim.Sample(data.rest, 0f);
             Pose(socketR, out Vector3 restR, out Quaternion restRR);
+            anim.Sample(data.work, 0f);
+            Pose(socketR, out Vector3 workR, out Quaternion workRR);
             armsRoot.gameObject.SetActive(active);
 
             for (int i = 0; i < model.Items.Length; i++)
@@ -682,8 +684,9 @@ namespace DryRun.Gear
                 b.RestPosition = Quaternion.Inverse(restRR) * (inArmsPos - restR);
                 if (b.RestOnSocket) b.RestPosition = -(b.RestRotation * Vector3.Scale(item.Grip, item.Scale));
 
-                // Work: the work clip places the part (TDD 8e.14.4: the socket's origin is the part's grip, +Z its dir, +Y its
-                // up), so the part sits in its work socket at identity: the pick and the crowbar (by its end) in the right
+                // Work: the work clip places the part (TDD 8e.14.4: the socket's origin is the part's grip, its axes the part's
+                // dir and up as metrics.json gives them; the bone's own axes are Blender's, so the part's pose in the socket
+                // is taken from those, not assumed): the pick and the crowbar (by its end) in the right
                 // hand. The tension tool keeps the game's own pose in the keyway whatever the clip's left hand does (round
                 // 2's left socket is not on its grip; the gap: WorkGap). The drill and the cutter are in the world rig at
                 // work.
@@ -692,7 +695,8 @@ namespace DryRun.Gear
                 if (worldRig || b.WorkWithFirst) b.WorkRotation = b.RestRotation;
                 else
                 {
-                    b.WorkRotation = Quaternion.Inverse(item.Frame);
+                    item.Place(b.WorkGrip, data.workR.at, data.workR.dir, data.workR.up, out Vector3 _, out Quaternion workRot);
+                    b.WorkRotation = Quaternion.Inverse(workRR) * workRot;
                     b.WorkPosition = -(b.WorkRotation * Vector3.Scale(b.WorkGrip, item.Scale));
                 }
 

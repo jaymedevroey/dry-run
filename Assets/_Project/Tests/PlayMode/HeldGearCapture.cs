@@ -46,7 +46,7 @@ namespace DryRun.Tests
             Time.captureFramerate = 50;
             HeldGearView.Off = false;
             GearPresenter.Off = false;
-            log.AppendLine("image | tool covered % | box x0,y0-x1,y1 (px, top-left) | crosshair | prompt | slots | nearest m | tool sRGB mean, p10, p99 | arms covered % | arms sRGB mean, p10, p99 | probe | tool in hands | raised | work | progress | stance weight | correction m, deg | world drill, cutter");
+            log.AppendLine("image | tool covered % | box x0,y0-x1,y1 (px, top-left) | crosshair | prompt | slots | nearest m | tool sRGB mean, p10, p99 | arms covered % | arms sRGB mean, p10, p99 | glove (arms inside the hands' boxes) sRGB mean, p10, p99 | probe | tool in hands | raised | work | progress | stance weight | correction m, deg | world drill, cutter");
 
             foreach (LevelPhase phase in new[] { LevelPhase.Night, LevelPhase.Day })
             {
@@ -237,21 +237,50 @@ namespace DryRun.Tests
             cam.cullingMask = mask;
             cam.clearFlags = flags;
             cam.backgroundColor = background;
+            // The glove: the arms' pixels inside the box of each hand's joints (30 px round it), the sleeve left out.
+            var hands = new System.Collections.Generic.List<RectInt>();
+            foreach (string bone in new[] { ArmsRig.RightHand, ArmsRig.LeftHand })
+            {
+                Transform hand = ArmsRig.Find(arms, bone);
+                if (hand == null) continue;
+                float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+                foreach (Transform t in hand.GetComponentsInChildren<Transform>(true))
+                {
+                    Vector3 v = view.ViewCamera.WorldToViewportPoint(t.position);
+                    if (v.z <= 0f) continue;
+                    float x = v.x * Width, y = (1f - v.y) * Height;
+                    x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); y0 = Mathf.Min(y0, y); y1 = Mathf.Max(y1, y);
+                }
+
+                if (x1 >= x0) hands.Add(new RectInt(Mathf.FloorToInt(x0 - 30f), Mathf.FloorToInt(y0 - 30f), Mathf.CeilToInt(x1 - x0 + 60f), Mathf.CeilToInt(y1 - y0 + 60f)));
+            }
+
             var luma = new System.Collections.Generic.List<float>();
+            var glove = new System.Collections.Generic.List<float>();
             for (int i = 0; i < with.Length; i++)
             {
                 Color32 a = with[i], b = without[i];
                 if (Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 12) continue;
                 Color32 c = picture[i];
-                luma.Add(0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b);
+                float l = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+                luma.Add(l);
+                var px = new Vector2Int(i % Width, Height - 1 - i / Width);
+                foreach (RectInt h in hands)
+                    if (h.Contains(px)) { glove.Add(l); break; }
             }
 
-            if (luma.Count == 0) return "0.00 | -";
+            if (luma.Count == 0) return "0.00 | - | glove -";
+            return System.FormattableString.Invariant($"{100f * luma.Count / (Width * Height):0.00} | {Tone(luma)} | glove {Tone(glove)}");
+        }
+
+        // Mean, 10th and 99th percentile of sRGB luma values, and their count.
+        static string Tone(System.Collections.Generic.List<float> luma)
+        {
+            if (luma.Count == 0) return "-";
             luma.Sort();
             float mean = 0f;
             foreach (float l in luma) mean += l;
-            mean /= luma.Count;
-            return System.FormattableString.Invariant($"{100f * luma.Count / (Width * Height):0.00} | {mean:0}, {luma[luma.Count / 10]:0}, {luma[luma.Count * 99 / 100]:0}");
+            return System.FormattableString.Invariant($"{mean / luma.Count:0}, {luma[luma.Count / 10]:0}, {luma[luma.Count * 99 / 100]:0} ({luma.Count} px)");
         }
 
         // The held tool's pixels: the stack rendered over a flat background with and without the tool drawn.
