@@ -106,6 +106,15 @@ namespace DryRun.Tests
                 yield return Use(ToolId.Drill, $"{p}-safe", () => { Stand(scar.Point + scar.Normal * 1.0f, -scar.Normal); bot.LookAt(scar.Point); });
                 yield return Use(ToolId.GlassCutter, $"{p}-window", () => { bot.Player.Teleport(WellStand, 180f); bot.LookAt(handle.bounds.center); },
                     () => { if (gear.CutterShown) bot.LookAt(Vector3.Lerp(handle.ClosestPoint(gear.CutMount.Point), handle.bounds.center, 0.15f)); });
+                // The same with the well grate lifted (ruling W: the stance camera is no longer stopped by it).
+                yield return Load(phase);
+                Door grate = GameObject.Find(GrateHandle).GetComponentInParent<Door>();
+                if (grate != null) grate.Open(WellStand + Vector3.up * 1.6f);
+                for (int i = 0; i < 60; i++) yield return null;
+                handle = GameObject.Find(GrateHandle).GetComponent<Collider>();
+                Transform pane = GameObject.Find("Level/Traversals/Basement Window").transform;
+                yield return Use(ToolId.GlassCutter, $"{p}-window-open", () => { bot.Player.Teleport(WellStand, 180f); bot.LookAt(gear.CutterShown ? gear.CutMount.Point : pane.position); },
+                    () => { if (gear.CutterShown) bot.LookAt(gear.CutMount.Point); });
             }
 
             File.WriteAllText(Path.Combine(folder, "held-capture.txt"), log.ToString());
