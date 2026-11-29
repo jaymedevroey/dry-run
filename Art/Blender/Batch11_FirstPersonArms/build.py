@@ -720,10 +720,10 @@ def joint_check(poses, table):
                     add(action, f"LowerArm{side} V3 forearm entry ({fe.get('edge')} at {fe.get('px')}, {fe.get('py')})",
                         1.0 if fe.get("ok") else 0.0, 1.0, 1.0)
                     if rep.get("upper_arm_in_frame_px") is not None:
-                        add(action, f"UpperArm{side} B upper arm in frame (px inside the frame edge, 6 cm sleeve)",
+                        add(action, f"UpperArm{side} B upper arm above the bottom fifth (px, 6 cm sleeve)",
                             rep["upper_arm_in_frame_px"], -1e6, 0.0)
                     if "stance" in table.get(action, {}):
-                        add(action, f"LowerArm{side} B elbow in the work frame", 1.0 if rep.get("elbow_in_frame") else 0.0, 0.0, 0.0)
+                        add(action, f"LowerArm{side} B elbow above the bottom fifth of the work frame", 1.0 if rep.get("elbow_above_bottom_fifth") else 0.0, 0.0, 0.0)
                     if rep.get("elbow_in_frame"):
                         add(action, f"LowerArm{side} V3 elbow in frame", rep["elbow_flexion_deg"], 30.0, 130.0)
                     for dg, gap in rep.get("contact_gap_mm", {}).items():

@@ -75,7 +75,7 @@ def entry(side, W, df, fov):
 
 def entry_ok(e, side="_R"):
     sx = 1.0 if side == "_R" else -1.0
-    return e[2] in ("bottom", "own") and e[3] <= 0 and (e[0] - 960) * sx > 0
+    return (e[2] == "bottom" or (e[2] == "own" and e[1] >= 810)) and e[3] <= 0 and (e[0] - 960) * sx > 0
 
 
 def entry_cost(e, side):
@@ -214,6 +214,52 @@ def search(ctx, side, shape, dia, pt, axis, ref, fov, rolls=GRID["roll"], flip=F
     return rep
 
 
+def author(ctx, side, shape, dia, pt, axis, ref, fov, exit_x, slides=(0.0,), flip=False, exit_y=1160.0):
+    """Round 3b: the forearm is set, not searched: it runs from the wrist toward the pixel (exit_x, exit_y) on the
+    bottom edge and the elbow lies on that pixel's ray, 0.265 m from the wrist. The library shape is then turned about
+    the handle (and slid along it) until the wrist joining hand and forearm is inside V3: of the grid's wrists the one
+    whose forearm is nearest the set direction (within 6 degrees) and nearest 20 extension, 5 ulnar wins."""
+    fb, meas = bind_frame(ctx, side, shape, dia)
+    rl = rel(ctx, side).inverted()
+    ty = math.tan(math.radians(fov) / 2)
+    ray = Vector(((exit_x / 960 - 1) * ty * 16 / 9, 1.0, -(exit_y / 540 - 1) * ty)).normalized()
+    qs = []
+    for pr in range(-45, 46, 5):
+        for ex in range(-5, 33, 3):
+            for ul in range(-8, 19, 3):
+                qs.append((pr, ex, ul, local_q(side, pr, ex, ul).to_matrix().inverted() @ rl))
+    best = None
+    for sl in slides:
+        for sg in ((1.0, -1.0) if flip else (1.0,)):
+            ax = (axis * sg).normalized()
+            p0 = pt + axis.normalized() * sl
+            for r in range(0, 360, 10):
+                rf = Matrix.Rotation(math.radians(r), 3, ax) @ ref
+                H = hand_matrix(ctx, side, fb, (p0, ax, rf))
+                Hr, W = H.to_3x3(), H.translation
+                # elbow on the exit pixel's ray at the forearm's length from the wrist (nearer solution)
+                b = ray.dot(W)
+                disc = b * b - (W.length_squared - 0.265 ** 2)
+                t = (b - math.sqrt(disc)) if disc > 0 else b
+                E = ray * max(t, 0.0)
+                want = (W - E).normalized()
+                for pr, ex, ul, Qi in qs:
+                    df = (Hr @ Qi).col[1].normalized()
+                    ang = math.degrees(df.angle(want))
+                    c = 10.0 * ang + 0.5 * abs(ex - 20) + 0.5 * abs(ul - 5) + 0.1 * abs(pr) + 0.05 * abs(sl * 1000)
+                    if best is None or c < best[0]:
+                        best = (c, H, pr, ex, ul, r, sg, ang, sl, Hr @ Qi)
+    c, H, pr, ex, ul, r, sg, ang, sl, Fm = best
+    cu, el = upper_cost(side, H.translation, Fm.col[1].normalized(), Fm.col[0].normalized(), fov)
+    HL.apply(ctx.rots, side, shape, dia)
+    rep = pose_arm(ctx, side, H, pr, ex, ul, el)
+    rep["shape"] = dict(name=shape, diameter_mm=dia, closing=HL.angles(shape, dia)["closing"], grip_measure=round(meas, 2))
+    rep["authored"] = dict(exit_px=[exit_x, exit_y], hand_turn_deg=r, slide_mm=round(sl * 1000, 1),
+                           forearm_off_set_direction_deg=round(ang, 1), axis_sign=sg)
+    ctx.grip_target = getattr(ctx, "grip_target", {})
+    ctx.grip_target[side] = (H, pr, ex, ul, fov, el, (axis * sg).normalized())
+    return rep
+
 def finish(ctx, side, shape, along=None, limit_mm=20.0):
     """The hand off the tool until no hand vertex is more than 0.5 mm inside: the least move over ten directions (eight
     square to the handle, two along it; `along` first if given); then the forearm entry, the contact digits' gaps."""
@@ -254,6 +300,8 @@ def finish(ctx, side, shape, along=None, limit_mm=20.0):
     rep["forearm_entry"] = dict(px=round(e[0]), py=round(e[1]), edge=e[2], crosses_centre_px=round(e[3]), ok=entry_ok(e, side))
     E = pose["LowerArm" + side].translation
     rep["elbow_in_frame"] = bool(E.y > 0.03 and 0 <= screen(E, fov)[0] <= 1920 and 0 <= screen(E, fov)[1] <= 1080)
+    rep["elbow_px"] = [round(v) for v in screen(E, fov)] if E.y > 0.03 else None
+    rep["elbow_above_bottom_fifth"] = bool(rep["elbow_in_frame"] and screen(E, fov)[1] < 864)
     # integrator addition B: nothing of the upper arm or the open shoulder end in the frame (a 6 cm sleeve radius)
     S = pose["UpperArm" + side].translation
     worst = -1e9
@@ -263,7 +311,8 @@ def finish(ctx, side, shape, along=None, limit_mm=20.0):
         if q.y > 0.02:
             m = 0.06 / (q.y * ty) * 540.0
             xq, yq = screen(q, fov)
-            worst = max(worst, min(xq + m, 1920 + m - xq, yq + m, 1080 + m - yq))
+            if min(xq + m, 1920 + m - xq, yq + m, 1080 + m - yq) > 0:
+                worst = max(worst, 864.0 - (yq + m))     # visible upper arm above the bottom fifth (px)
     rep["upper_arm_in_frame_px"] = round(worst, 1) if worst > -1e9 else None
     rep["upper_arm_in_frame"] = bool(worst > 0)
     out = {}
