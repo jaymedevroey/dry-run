@@ -444,12 +444,16 @@ def rest(kind, arm, skin, tool, its):
 WORK3 = {
     "LockPick": dict(px=960, py=600, depth=0.42, yaw=-10.0, pitch=18.0, out=(0.25, -0.18), tension_tilt=35.0, press_at=0.95),
     "Crowbar": dict(px=830, py=560, depth=0.55, yaw=40.0, pitch=20.0, bar=(20.0, 15.0), hands=(0.10, 0.25), bar_extra_mm={"_R": 8.0, "_L": 13.0}),
-    "Drill": dict(px=820, py=545, depth=0.55, yaw=70.0, pitch=30.0, housing=(0.12, 0.16, 0.20), face_up=0.3),
+    # round 3c: seen from the capstan's side (drill +X) behind-left of the chuck; the right hand on the knob of the
+    # spoke pointing down and out of the carriage (spoke 2, -120 degrees at progress 0), the left on the carry bar
+    "Drill": dict(px=1420, py=400, depth=0.55, yaw=-75.0, yaw_sign=1.0, pitch=32.0, spoke=2, knob_extra_mm=6.0,
+                  knob_tilts=(15.0, 30.0, 45.0, 60.0, 75.0), knob_az_step=30, left="hook", left_flip=False,
+                  housing=(0.12, 0.16, 0.20), face_up=0.3),
     "Cutter": dict(px=840, py=640, depth=0.52, yaw=-20.0, pitch=25.0, head_deg=0.0, cup_dia=110.0),
 }
 FLOOR = {"LockPick": 0.0, "Crowbar": 0.0, "Drill": 0.0, "Cutter": -1.40}
-WHAT = {"LockPick": "pick tip / keyway", "Crowbar": "chisel bite / latch gap",
-        "Drill": "bit tip / drill point on the safe door", "Cutter": "suction cup centre / pane point"}
+WHAT = {"LockPick": "keyway mouth on the lock's face", "Crowbar": "latch gap at the door's face",
+        "Drill": "bit entry point on the safe door's face", "Cutter": "centre of the cut on the pane's surface"}
 NOTE = {"LockPick": "Back door, facing the keyway.", "Crowbar": "Back door, at the latch edge.",
         "Drill": "Strong room, at the safe door's lock side; the drill on its magnet base.",
         "Cutter": "In the light well: the grate must be lifted (the eye is below it)."}
@@ -519,6 +523,7 @@ def work_report(ctx, kind, cam, P_u, n_u, spec, tool, its):
             r["beyond_work_surface_mm"] = beyond_plane(ctx, s, Pa, na)
     f = cam.R[:, 2]
     ctx.report["work_target"] = {"screen_px": [spec["px"], spec["py"]], "depth_m": spec["depth"], "what": WHAT[kind],
+                                 "point": "where the tool meets the work surface (the game's work point), on the surface plane",
                                  "eye_distance_m": round(float(Pa.length), 3),
                                  "point_unity_cam": [round(float(v), 4) for v in HT.b2u_vec(Pa)],
                                  "surface_normal_unity_cam": [round(float(v), 4) for v in HT.b2u_vec(na)]}
@@ -533,6 +538,20 @@ def work_report(ctx, kind, cam, P_u, n_u, spec, tool, its):
                                  "distance_m": round(float(rel @ nh), 3), "side_m": round(float(rel @ rt), 3),
                                  "note": NOTE[kind] + (" Kneel or crouch: the eye is under 1.3 m." if eh < 1.3 else ""),
                                  "floor_world_y_m": FLOOR[kind], "eye_unity_world": [round(float(v), 4) for v in cam.eye]}
+    # integrator (round 3c): the side the stance assumes. side_m > 0: the eye right of the work point facing the surface
+    if kind in ("Crowbar", "LockPick"):
+        leaf = np.asarray(HT.BACK_DOOR["keyway"], float) - np.asarray(HT.BACK_DOOR["gap"], float)
+        ctx.report["stance_hint"]["reference"] = "hinge_right" if float(leaf @ rt) > 0 else "hinge_left"
+    elif kind == "Drill" and "capstan" in ctx.report:
+        cp = ctx.report["capstan"]
+        hub = to_arm(ctx, tool.objs["Drill_Feed_Handles"].matrix_world.translation)
+        ca = dir_arm(ctx, (tool.root.matrix_world.to_3x3() @ HT.u2b_vec([1, 0, 0])).normalized())
+        hx = A.screen_px(hub, HT.VIEW_FOV)[0]
+        cx = A.screen_px(Pa, HT.VIEW_FOV)[0]
+        ctx.report["stance_hint"]["reference"] = ("capstan_facing_eye" if ca.y < 0 else "capstan_far_side") + \
+            ("_left_of_bit" if hx < cx else "_right_of_bit")
+    else:
+        ctx.report["stance_hint"]["reference"] = "pane_facing_eye"
     # one {at, dir, up} per tool part, the order and form of the rest's rest_transform_unity_cam (HeldGearView.Place)
     ctx.report["work_transform_unity_cam"] = [dict(part=k, **v) for k, v in unity_rest(ctx, tool, its).items()]
     if kind in ("Drill", "Cutter"):
@@ -697,7 +716,7 @@ def _work(kind, arm, skin, tool, its, fov, spec):
         br = None
         for sc0, w_, c_, rad_, sp_, vis_ in ([b for b in balls if b[1] == spec["spoke"]] if "spoke" in spec else balls[:spec.get("spokes_tried", 2)]):
             k_, sp = to_arm(ctx, c_), dir_arm(ctx, sp_)
-            dia = round(2000.0 * rad_, 1)
+            dia = round(2000.0 * rad_ + spec.get("knob_extra_mm", 0.0), 1)
             # the ball is round: the hand may come onto it off the spoke's line (tilt), the spoke leaving between the
             # fingertips; the tilts are tried and the cleanest grip wins
             ca_a = dir_arm(ctx, caxis)
@@ -738,10 +757,10 @@ def _work(kind, arm, skin, tool, its, fov, spec):
         bar = (root.to_3x3() @ Vector((0, 1, 0))).normalized()
         gl = to_arm(ctx, bodyc)
         left = spec.get("left", "hook")
-        if left == "hook":
+        if left in ("hook", "power"):
             # the left hand hooked over the carry bar (the rest's grip, Grip_L)
-            rl = grip_best(ctx, "_L", "hook", 30.0, gl, dir_arm(ctx, bar), upa, fov, (0.0, 0.02, -0.02, 0.04, -0.04), flip=True)
-            rl["holds"] = "carry bar (Grip_L), hook grip steadying the drill"
+            rl = grip_best(ctx, "_L", left, spec.get("bar_dia", 30.0), gl, dir_arm(ctx, bar), upa, fov, (0.0, 0.02, -0.02, 0.04, -0.04), flip=spec.get("left_flip", True))
+            rl["holds"] = f"carry bar (Grip_L), {left} grip steadying the drill"
             hl = gl
         else:
             best_l = None
@@ -758,7 +777,7 @@ def _work(kind, arm, skin, tool, its, fov, spec):
             rl["holds"] = f"motor housing top, relaxed hand resting, fingers over its edge ({best_l[2]:.2f} m behind the bit)"
         ctx.socket_items = {"_R": its[0], "_L": its[0]}
         F.socket(ctx, "_R", k, spv, ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
-        F.socket(ctx, "_L", hl, body if left != "hook" else dir_arm(ctx, bar), ctx.pose()["Hand_L"].to_3x3() @ Vector((0, 0, 1)))
+        F.socket(ctx, "_L", hl, body if left not in ("hook", "power") else dir_arm(ctx, bar), ctx.pose()["Hand_L"].to_3x3() @ Vector((0, 0, 1)))
         ctx.report["hands"]["_R"], ctx.report["hands"]["_L"] = rr, rl
         ctx.report["grip_px"] = {"_R": A.screen_px(k, fov), "_L": A.screen_px(hl, fov)}
         spec = dict(spec, yaw=spec["yaw"] * sg)
