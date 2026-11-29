@@ -57,6 +57,7 @@ def build_set(scene, mats, log):
         o.hide_render = k not in keep
     log(f"set: building and {len(keep)} stand-ins")
     import actions as A
+    HT.move_keyway(stands)
     A.OBSTACLES = {k: stands[k] for k in keep if k in stands}
     torch = bpy.data.lights.new("Player Torch", "SPOT")
     torch.energy = 0.0
@@ -72,6 +73,58 @@ def build_set(scene, mats, log):
 def set_key(scene, st, key):
     st["L1"].apply_key(scene, key, st["day"], st["night"])
     scene.view_settings.exposure = EXPOSURE[key]
+    f = st.get("fill")
+    if f is not None:
+        f.data.energy = FILL_W.get(key, 0.0) if st.get("fill_on", True) else 0.0
+
+
+# Round 2: the game's held-view fill (animation contract 6): a spot 0.25 m above and 0.20 m behind the eye, aimed 35
+# degrees down, 4000 K, no shadows, lighting only the arms and the held tool (light linking). URP units night 0.35, day
+# 0.15; Blender watts at the same 0.35 : 0.15 ratio, set so the glove reads at sRGB 45 to 70 at night (measured in
+# poses.json frame_stats).
+FILL_W = {"night": 7.0, "day": 3.0}
+FILL_RGB = (1.0, 0.82, 0.64)          # 4000 K
+
+
+def build_fill(scene, held_objs):
+    light = bpy.data.lights.new("Held Fill", "SPOT")
+    light.color = FILL_RGB
+    light.spot_size = math.radians(70)
+    light.spot_blend = 0.6
+    light.shadow_soft_size = 0.05
+    light.use_shadow = False
+    ob = bpy.data.objects.new("Held Fill", light)
+    scene.collection.objects.link(ob)
+    rc = bpy.data.collections.new("HeldLit")
+    for o in held_objs:
+        rc.objects.link(o)
+    ob.light_linking.receiver_collection = rc
+    return ob
+
+
+def place_fill(fill, cam):
+    """Rig space: 0.25 m up, 0.20 m back from the eye, looking forward pitched 35 degrees down."""
+    M = cam.blender()
+    aim = Matrix.Rotation(math.radians(90 - 35), 4, "X")          # a Blender light points along its -Z
+    fill.matrix_world = M @ Matrix.Translation((0.0, -0.20, 0.25)) @ aim
+
+
+def mean_log_lum(png):
+    a = load_rgba(png)[..., :3]
+    lin = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+    L = 0.2126 * lin[..., 0] + 0.7152 * lin[..., 1] + 0.0722 * lin[..., 2]
+    return float(np.exp(np.mean(np.log(L + 1e-4))))
+
+
+def region_mean_srgb(png, mask_png=None, box=None):
+    a = load_rgba(png)
+    h = a.shape[0]
+    if box is not None:
+        x0, y0, x1, y1 = [int(v) for v in box]
+        a = a[h - y1:h - y0, x0:x1]
+    rgb = a[..., :3]
+    lum = 255 * (0.2126 * rgb[..., 0] + 0.7152 * rgb[..., 1] + 0.0722 * rgb[..., 2])
+    return round(float(lum.mean()), 1), round(float(np.percentile(lum, 10)), 1)
 
 
 def set_torch(st, cam, power):
@@ -162,6 +215,51 @@ def fp_frame(scene, st, ctx, mode, key, name, out, arm, mesh, tools, hands, log,
     return path
 
 
+def outside_view(scene, st, ctx, name, out, log, cam_obj, mesh=None, bg=(0.54, 0.565, 0.60)):
+    """Round 2: per action, both arms from shoulder to fingertips seen from outside the first-person camera, three-
+    quarter from the front right and above, on a plain background (the building hidden from the camera, still
+    lighting); day key, no fill."""
+    set_objs = [o for o in st["coll"].all_objects]
+    set_key(scene, st, "day")
+    if st.get("fill") is not None:
+        st["fill"].data.energy = 0.0
+    M = ctx.cam.blender()
+    if mesh is not None:
+        mesh.hide_render = False
+    # frame the deformed arms: their bounding sphere, seen from the front right and above in the rig's frame
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = mesh.evaluated_get(dg).to_mesh()
+    pts = [mesh.matrix_world @ v.co for v in me.vertices]
+    mesh.evaluated_get(dg).to_mesh_clear()
+    lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    tgt = (lo + hi) / 2
+    rad = (hi - lo).length / 2
+    d = (M.to_3x3() @ Vector((0.75, 0.6, 0.35))).normalized()
+    loc = tgt + d * (rad / math.tan(math.radians(20.0)) * 1.05)
+    cam_obj.matrix_world = Matrix.Translation(loc) @ (tgt - loc).to_track_quat("-Z", "Y").to_matrix().to_4x4()
+    cam_obj.data.angle_y = math.radians(40.0)
+    sun = bpy.data.objects.new("OutsideSun", bpy.data.lights.new("OutsideSun", "SUN"))
+    sun.data.energy = 3.0
+    sun.matrix_world = Matrix.Translation(loc) @ (tgt - loc + Vector((0, 0, -0.6))).to_track_quat("-Z", "Y").to_matrix().to_4x4()
+    scene.collection.objects.link(sun)
+    set_visible(set_objs, False)
+    scene.render.film_transparent = True
+    tmp = os.path.join(out, "_tmp", f"outside_{name}.png")
+    render_to(scene, tmp, log)
+    bpy.data.objects.remove(sun, do_unlink=True)
+    scene.render.film_transparent = False
+    set_visible(set_objs, True)
+    a = load_rgba(tmp)
+    o = a.copy()
+    al = a[..., 3:4]
+    o[..., :3] = a[..., :3] * al + np.array(bg)[None, None, :] * (1 - al)
+    o[..., 3] = 1
+    path = os.path.join(out, f"outside_{name}.png")
+    save_rgba(o, path)
+    return path
+
+
 # ---------------------------------------------------------------------------------------------------- fit numbers
 
 def fit_numbers(ctx, arm, mesh, tools_used, hands_holding):
@@ -219,6 +317,15 @@ def bake_actions(arm, poses):
         acts.append(act)
     arm.animation_data.action = None
     AR.apply_pose(arm, {}, {})
+    # round 2 (contract 1: take names without the armature prefix): one NLA track per action, its strip named after
+    # it; the FBX exporter names an NLA strip's take after the strip
+    for tr in list(arm.animation_data.nla_tracks):
+        arm.animation_data.nla_tracks.remove(tr)
+    for act in acts:
+        tr = arm.animation_data.nla_tracks.new()
+        tr.name = act.name
+        stp = tr.strips.new(act.name, 1, act)
+        stp.name = act.name
     return acts
 
 
@@ -231,11 +338,18 @@ def export_fbx(arm, mesh, path):
                              bake_space_transform=False, use_mesh_modifiers=False, mesh_smooth_type="FACE",
                              use_tspace=True, use_triangles=True, add_leaf_bones=False, primary_bone_axis="Y",
                              secondary_bone_axis="X", use_armature_deform_only=False, armature_nodetype="NULL",
-                             bake_anim=True, bake_anim_use_all_bones=True, bake_anim_use_nla_strips=False,
-                             bake_anim_use_all_actions=True, bake_anim_force_startend_keying=True,
+                             bake_anim=True, bake_anim_use_all_bones=True, bake_anim_use_nla_strips=True,
+                             bake_anim_use_all_actions=False, bake_anim_force_startend_keying=True,
                              bake_anim_step=1.0, bake_anim_simplify_factor=0.0, path_mode="STRIP",
                              embed_textures=False, use_metadata=False)
     return path
+
+
+def fbx_take_names(path):
+    """Take (AnimStack) names as stored in the binary FBX."""
+    import re
+    data = open(path, "rb").read()
+    return sorted(set(m.decode("ascii", "replace") for m in re.findall(rb"([A-Za-z0-9_|.]+)\x00\x01AnimStack", data)))
 
 
 def round_trip(path, log):
@@ -248,7 +362,7 @@ def round_trip(path, log):
     new_a = [a for a in bpy.data.actions if a not in before_a]
     arm = next((o for o in new_o if o.type == "ARMATURE"), None)
     me = next((o for o in new_o if o.type == "MESH"), None)
-    rep = {"armature": arm is not None, "bones": len(arm.data.bones) if arm else 0,
+    rep = {"take_names_in_file": fbx_take_names(path), "armature": arm is not None, "bones": len(arm.data.bones) if arm else 0,
            "mesh_triangles": sum(len(p.vertices) - 2 for p in me.data.polygons) if me else 0,
            "vertex_groups": len(me.vertex_groups) if me else 0, "actions": sorted(a.name for a in new_a)}
     for o in new_o:

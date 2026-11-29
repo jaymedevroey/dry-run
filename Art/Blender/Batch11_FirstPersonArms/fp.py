@@ -28,12 +28,16 @@ HAND_Z = (0.0, 0.0, 1.0)
 # (20 here: a gloved working hand), PIP 0 to 100, DIP 0 to 90; thumb CMC flexion 15, extension 20, abduction 70, MCP
 # 0 to 50, IP 0 to 80. Set a little inside those (integrator ruling of 29-11: wrist 60 to 70 each way, 20 radial, 30
 # ulnar; elbow 0 to 145; MCP spread 15 to 20 and hardly any when flexed).
+# Animation contract (M6-player-arms-anim 4, 29-11-2026) against these: where the contract is tighter it wins
+# (pronation 80, PIP 105, DIP 80, thumb roll 60, thumb MCP 55); where the published ranges above are tighter they are
+# kept (wrist flexion 70 against 75, ulnar 30 against 35, radial 20 against 25; MCP spread 15 against 20; thumb CMC
+# abduction 45 against 60).
 WRIST_LIMITS = dict(flexion=70.0, extension=65.0, ulnar=30.0, radial=20.0)
-FOREARM_LIMITS = dict(pronation=90.0, supination=90.0)     # from neutral (thumb up); the bind pose is palm down
+FOREARM_LIMITS = dict(pronation=80.0, supination=85.0)     # from neutral (thumb up); the bind pose is palm down
 ELBOW_MAX = 145.0
-FINGER_LIMITS = {"mcp": (-20.0, 90.0), "pip": (0.0, 110.0), "dip": (0.0, 85.0), "spread": 15.0}
-THUMB_LIMITS = {"cmc_flex": (-15.0, 50.0), "cmc_spread": (-20.0, 45.0), "cmc_roll": (-5.0, 70.0), "mcp": (-5.0, 60.0),
-                "ip": (-5.0, 80.0)}
+FINGER_LIMITS = {"mcp": (-20.0, 90.0), "pip": (0.0, 105.0), "dip": (0.0, 80.0), "spread": 15.0}
+THUMB_LIMITS = {"cmc_flex": (-15.0, 50.0), "cmc_spread": (-20.0, 45.0), "cmc_roll": (0.0, 60.0), "mcp": (0.0, 55.0),
+                "ip": (0.0, 80.0)}
 
 
 def wrist_parts(rep, side):
@@ -122,10 +126,12 @@ class Ctx:
         axis = (hand_world.translation - sh)
         axis = axis.normalized() if axis.length > 1e-6 else Vector((0, 1, 0))
         best = None
-        for turn in (0, -15, 15, -30, 30, -45, 45, -60, 60, -80, 80, -100, 100):
+        for turn in (0, -15, 15, -30, 30, -45, 45, -60, 60, -80, 80, -100, 100, -120, 120, -140, 140):
             pole = Matrix.Rotation(math.radians(turn), 3, axis) @ POLE[side]
             rep = AR.solve_arm(self.arm, side, hand_world, sh, pole, self.rots, self.locs, self.rest)
-            ex = wrist_excess(rep, side) + elbow_excess(self, side)
+            # a raised elbow reads as wrong at once in the frame; a few degrees past the forearm's twist limit does not:
+            # 10 per cm of elbow against 1 per degree of joint (round 2 naturalness pass, Cutter_Work)
+            ex = wrist_excess(rep, side) + 10.0 * elbow_excess(self, side)
             if best is None or ex < best[0] - 1e-6:
                 best = (ex, turn)
             if ex == 0.0:
@@ -281,8 +287,9 @@ def clear_thumb(ctx, side, fit):
     """A thumb that is inside the tool even when open: the CMC turned over a grid (flexion -30..50, spread -50..40)
     and the first pose out of the tool nearest the hand's line kept (the thumb then lies along the tool's side)."""
     segs = [ctx.skin.verts_of([f"Thumb_0{k + 1}{side}"]) for k in range(3)]
+    ctx.rots["Thumb_Roll" + side] = Quaternion()
     best = None
-    for fl in range(-10, 51, 10):
+    for fl in range(-10, 51, 10):          # CMC flexion inside THUMB_LIMITS
         for sp in range(-20, 41, 10):
             for ip in (0.0, 20.0):
                 ctx.rots["Thumb_01" + side] = AR.finger_rot(fl, AR.mirror_spread(side, sp))
@@ -305,9 +312,16 @@ def socket(ctx, side, pt, along, back):
     """Pose Grip<side>_Socket: at pt, bone Y along the handle toward the working end, Z up the back of the hand."""
     name = f"Grip{side}_Socket"
     pose = ctx.pose()
-    y = along.normalized()
-    z = (back - y * back.dot(y)).normalized()
-    m = Matrix((y.cross(z), y, z)).transposed().to_4x4()
+    item = getattr(ctx, "socket_items", {}).get(side)
+    if item is not None:
+        # round 2 (contract 1): the socket carries the tool's frame: Unity +Z along the hold's `dir`, +Y its `up`
+        # (bone Y = dir, bone Z = up in Blender), origin on the marker the hand holds
+        Rb = item.obj.matrix_world.to_3x3() @ HT.u2b(item.frame, np.zeros(3)).to_3x3()
+        m = (ctx.arm.matrix_world.inverted().to_3x3() @ Rb).to_4x4()
+    else:
+        y = along.normalized()
+        z = (back - y * back.dot(y)).normalized()
+        m = Matrix((y.cross(z), y, z)).transposed().to_4x4()
     m.translation = pt
     ctx.rots[name] = AR.local_from_world(ctx.arm, name, m, pose, ctx.rest).to_quaternion()
     ctx.locs[name] = AR.local_from_world(ctx.arm, name, m, pose, ctx.rest).translation

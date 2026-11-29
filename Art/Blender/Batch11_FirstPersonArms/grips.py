@@ -19,8 +19,8 @@ import armgeo as G
 import armrig as AR
 
 TOUCH_MM = 0.25          # a segment deeper than this is inside the tool
-FINGER_MAX = {"mcp": 90.0, "pip": 110.0, "dip": 85.0}       # fp.FINGER_LIMITS (round 2)
-THUMB_MAX = (50.0, 60.0, 80.0)                                 # fp.THUMB_LIMITS: CMC flexion, MCP, IP
+FINGER_MAX = {"mcp": 90.0, "pip": 105.0, "dip": 80.0}       # fp.FINGER_LIMITS (round 2, contract)
+THUMB_MAX = (50.0, 55.0, 80.0)                                 # fp.THUMB_LIMITS: CMC flexion, MCP, IP
 
 
 class Skin:
@@ -190,7 +190,7 @@ class Fitter:
         setr(ang)
         d0 = worst(ang)
         opened = 0
-        lows = (-5.0, -5.0, -5.0) if thumb else (-20.0, 0.0, 0.0)     # no bending backwards (round 2)
+        lows = (-10.0, 0.0, 0.0) if thumb else (-20.0, 0.0, 0.0)     # no bending backwards (round 2)
         while min(d0) < -TOUCH_MM and opened < 20:      # open the finger until it is out of the tool
             ang = [max(lo, a * 0.8 - 1.0) for a, lo in zip(ang, lows)]
             opened += 1

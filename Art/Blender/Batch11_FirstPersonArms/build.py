@@ -209,14 +209,12 @@ def stage_rigtest(out):
 
 
 TOOLS = ("SM_Tool_LockPick_Set", "SM_Tool_Crowbar_A", "SM_Tool_Drill_Mag_A", "SM_Tool_GlassCutter_A")
-ACTIONS = [  # (action, tool, mode)
-    ("Empty", None, "rest"),
+ACTIONS = [  # (action, tool, mode): the static clips of the animation contract (M6-player-arms-anim 2)
+    ("Empty_Rest", None, "rest"),
     ("LockPick_Rest", "SM_Tool_LockPick_Set", "rest"), ("LockPick_Work", "SM_Tool_LockPick_Set", "work"),
     ("Crowbar_Rest", "SM_Tool_Crowbar_A", "rest"), ("Crowbar_Work", "SM_Tool_Crowbar_A", "work"),
     ("Drill_Rest", "SM_Tool_Drill_Mag_A", "rest"), ("Drill_Work", "SM_Tool_Drill_Mag_A", "work"),
     ("Cutter_Rest", "SM_Tool_GlassCutter_A", "rest"), ("Cutter_Work", "SM_Tool_GlassCutter_A", "work"),
-    ("LockPick_RestProposed", "SM_Tool_LockPick_Set", "rest"), ("Crowbar_RestProposed", "SM_Tool_Crowbar_A", "rest"),
-    ("Drill_RestProposed", "SM_Tool_Drill_Mag_A", "rest"), ("Cutter_RestProposed", "SM_Tool_GlassCutter_A", "rest"),
 ]
 
 
@@ -245,8 +243,8 @@ def solve_action(name, tool, mode, arm, skin, tools, rest_override=None):
     t = tools[tool]
     fn = {"SM_Tool_LockPick_Set": A.lockpick, "SM_Tool_Crowbar_A": A.crowbar, "SM_Tool_Drill_Mag_A": A.drill,
           "SM_Tool_GlassCutter_A": A.cutter}[tool]
-    if name.endswith("Proposed"):
-        rest_override = HT.REST_PROPOSED
+    if mode == "rest":
+        rest_override = HT.REST_PROPOSED       # the ruled rest transforms (contract 3)
     return fn(arm, skin, t, t.items, mode, rest_override)
 
 
@@ -264,6 +262,8 @@ def stage_grips(out):
     import actions as A
     import review as RVW
     A.OBSTACLES = RVW.load_b8().build_standins(coll("Stands"), mats)
+    import heldtools as HT
+    HT.move_keyway(A.OBSTACLES)
     skin = GR.Skin(mesh, arm)
     w = bpy.data.worlds.new("W")
     w.use_nodes = True
@@ -492,11 +492,14 @@ def stage_review(out):
     st = RVW.build_set(scene, mats, log)
     cam_obj = camera(scene, "FPCam", Matrix(), HT.WORLD_FOV, 0.02)
     A.REST_STAND = RVW.SHOWROOM_STAND
+    held = [mesh] + [o for t in tools.values() for o in t.objs.values() if o.type == "MESH"]
+    st["fill"] = RVW.build_fill(scene, held)
     only = arg("--only")
     keys = arg("--keys", "day,night").split(",")
-    poses = {"Rest": ({}, {})}
+    poses = {}
     table = {}
     frames = {}
+    calibrated = False
     for name, tool, mode in ACTIONS:
         t0 = time.time()
         ctx = solve_action(name, tool, mode, arm, skin, tools)
@@ -511,23 +514,89 @@ def stage_review(out):
         entry["hand_bones"] = {s: bone_report(arm, pose, f"Hand{s}") for s in AR.SIDES}
         entry["mode"] = mode
         entry["tool"] = tool
+        if mode == "rest" and tool:
+            entry["rest_transform_unity_cam"] = {f"{k[0]}[{k[1]}]": {"at": v[0], "dir": v[1], "up": v[2]}
+                                                 for k, v in HT.REST_PROPOSED.items() if k[0] == tool}
         table[name] = entry
         log(name, f"solved in {time.time() - t0:.1f} s; fit {json.dumps(fit)[:400]}")
-        frames[name] = {}
+        # 2x crops: the bounding box of each holding hand in the frame (1920 x 1080 pixels, top left origin)
+        fov = HT.VIEW_FOV if mode == "rest" else HT.WORLD_FOV
+        crops = {}
+        for s_ in holding:
+            idx = skin.verts_of([f"Hand{s_}"] + [f"{n}_0{k}{s_}" for n in list(G.FINGERS) + ["Thumb"] for k in (1, 2, 3)])
+            P = skin.deform(pose, idx)
+            px = [A.screen_px(Vector(p_), fov) for p_ in P if p_[1] > 0.05]
+            if px:
+                xs, ys = [q[0] for q in px], [q[1] for q in px]
+                crops[s_] = [round(max(0, min(xs) - 30)), round(max(0, min(ys) - 30)), round(min(1920, max(xs) + 30)),
+                             round(min(1080, max(ys) + 30))]
+        frames[name] = {"crops": crops}
         if only and name not in only.split(","):
             continue
+        if not calibrated and "day" in keys:
+            # day exposure at the 5.1 showroom band centre (0.20 mean log luminance) on the empty rest view
+            RVW.set_key(scene, st, "day")
+            RVW.set_torch(st, ctx.cam, 0.0)
+            tmp = os.path.join(out, "_tmp", "calib.png")
+            os.makedirs(os.path.dirname(tmp), exist_ok=True)
+            cam_obj.matrix_world = ctx.cam.blender() @ Matrix.Rotation(math.radians(90), 4, "X")
+            cam_obj.data.angle_y = math.radians(HT.WORLD_FOV)
+            rx, ry = scene.render.resolution_x, scene.render.resolution_y
+            scene.render.resolution_x, scene.render.resolution_y = 480, 270
+            for it_ in range(3):
+                RVW.render_to(scene, tmp, log)
+                m_ = RVW.mean_log_lum(tmp)
+                step = max(-2.0, min(2.0, math.log2(0.20 / max(m_, 1e-4)) * 1.4))
+                log(f"  exposure {RVW.EXPOSURE['day']:.2f}: mean log luminance {m_:.3f}")
+                if abs(m_ - 0.20) < 0.015:
+                    break
+                RVW.EXPOSURE["day"] += step
+                scene.view_settings.exposure = RVW.EXPOSURE["day"]
+            RVW.EXPOSURE["night"] = RVW.EXPOSURE["day"] + 2.0
+            scene.render.resolution_x, scene.render.resolution_y = rx, ry
+            calibrated = True
+            frames["_exposure"] = dict(RVW.EXPOSURE, showroom_mean_log_luminance=round(m_, 3))
         for key in keys:
             RVW.set_key(scene, st, key)
-            RVW.set_torch(st, ctx.cam, RVW.TORCH_W if key == "night" else 0.0)
+            RVW.set_torch(st, ctx.cam, 0.0)
+            RVW.place_fill(st["fill"], ctx.cam)
             for hands in ((True, False) if tool else (True,)):
                 p = RVW.fp_frame(scene, st, ctx, mode, key, f"fp_{name}", out, arm, mesh, tools, hands, log, cam_obj)
                 frames[name][f"{key}{'' if hands else '_nohands'}"] = os.path.basename(p)
+                if hands:
+                    frames[name][f"{key}_hand_stats"] = {s_: RVW.region_mean_srgb(p, box=b_) for s_, b_ in crops.items()}
+            if key == "night" and name == "LockPick_Work":
+                st["fill_on"] = False
+                RVW.set_key(scene, st, key)
+                p = RVW.fp_frame(scene, st, ctx, mode, key, f"fp_{name}_nofill", out, arm, mesh, tools, True, log, cam_obj)
+                frames[name]["night_nofill"] = os.path.basename(p)
+                frames[name]["night_nofill_hand_stats"] = {s_: RVW.region_mean_srgb(p, box=b_) for s_, b_ in crops.items()}
+                st["fill_on"] = True
+        # outside view: both arms, shoulder to fingertips, three-quarter from the front right, plain background
+        p = RVW.outside_view(scene, st, ctx, name, out, log, cam_obj, mesh)
+        frames[name]["outside"] = os.path.basename(p)
         mesh.hide_render = False
     views = {} if arg("--no-studio") else studio_set(scene, out, arm, mesh, mats, st, tools, arm_mat)
     with open(os.path.join(out, "poses.json"), "w") as f:
         json.dump({"table": table, "frames": frames, "studio": views}, f, indent=1, default=str)
     if not arg("--no-export"):
         export_and_metrics(arm, mesh, poses, table, frames, views, out, tools)
+
+
+def joint_limits():
+    """The ranges the solver and the joint check use, degrees (contract 4 key joint_limits)."""
+    import fp as F
+    return {"wrist": dict(F.WRIST_LIMITS), "forearm_from_neutral": dict(F.FOREARM_LIMITS),
+            "elbow_flexion": [0.0, F.ELBOW_MAX],
+            "finger_mcp_flexion": [-F.FINGER_LIMITS["mcp"][0] * -1, F.FINGER_LIMITS["mcp"][1]],
+            "finger_mcp_spread": F.FINGER_LIMITS["spread"], "finger_pip": list(F.FINGER_LIMITS["pip"]),
+            "finger_dip": list(F.FINGER_LIMITS["dip"]), "thumb_cmc_flexion": list(F.THUMB_LIMITS["cmc_flex"]),
+            "thumb_cmc_abduction": list(F.THUMB_LIMITS["cmc_spread"]), "thumb_roll": list(F.THUMB_LIMITS["cmc_roll"]),
+            "thumb_mcp": list(F.THUMB_LIMITS["mcp"]), "thumb_ip": list(F.THUMB_LIMITS["ip"]),
+            "elbow_placement": "not above both shoulder and wrist by more than 3 cm, not within 8 cm of the body's centre "
+                               "line, not inside the torso box",
+            "source": "fp.py: AAOS 1965 / Norkin and White 2009 normal ranges, the integrator's ruling of 29-11 and the "
+                      "animation contract 4 (the tighter of each)"}
 
 
 def joint_check(poses, table):
@@ -564,7 +633,9 @@ def joint_check(poses, table):
             sx = 1.0 if side == "_R" else -1.0
             add(action, f"Thumb_01{side} flexion", -math.degrees(t1.x), *TL["cmc_flex"])
             add(action, f"Thumb_01{side} spread", sx * math.degrees(t1.z), *TL["cmc_spread"])
-            add(action, f"Thumb_01{side} opposition", sx * math.degrees(t1.y), *TL["cmc_roll"])
+            tr = rots.get(f"Thumb_Roll{side}", Quaternion()).to_euler("YXZ")
+            add(action, f"Thumb_Roll{side} opposition", sx * math.degrees(tr.y), *TL["cmc_roll"])
+            add(action, f"Thumb_01{side} own roll", math.degrees(t1.y), -0.5, 0.5)
             add(action, f"Thumb_02{side} flexion", -math.degrees(rots.get(f"Thumb_02{side}", Quaternion()).to_euler("YXZ").x), *TL["mcp"])
             add(action, f"Thumb_03{side} flexion", -math.degrees(rots.get(f"Thumb_03{side}", Quaternion()).to_euler("YXZ").x), *TL["ip"])
             rep = hands.get(side)
@@ -584,8 +655,15 @@ def joint_check(poses, table):
                 add(action, f"Hand{side} reach (mm short)", rep.get("hand_miss_mm", 0.0), 0.0, 1.0)
     for w in worst.values():
         w.pop("margin_key")
-    fails = [r for r in rows if not r["ok"]]
-    return dict(rows=rows, worst_per_action=worst, failures=fails, passed=not fails)
+    # the game's current rest transforms (*_Rest) are rendered for comparison only; the rests that ship are the
+    # *_RestProposed actions (integrator ruling of 29-11), so only their rows can fail the build
+    fails = [r for r in rows if not r["ok"] and r["action"] not in COMPARE_ONLY]
+    compare_fails = [r for r in rows if not r["ok"] and r["action"] in COMPARE_ONLY]
+    return dict(rows=rows, worst_per_action=worst, failures=fails, comparison_only_failures=compare_fails,
+                comparison_only_actions=sorted(COMPARE_ONLY), passed=not fails)
+
+
+COMPARE_ONLY = set()
 
 
 def export_and_metrics(arm, mesh, poses, table, frames, views, out, tools):
@@ -593,6 +671,11 @@ def export_and_metrics(arm, mesh, poses, table, frames, views, out, tools):
     import heldtools as HT
     acts = RVW.bake_actions(arm, poses)
     fbx = os.path.join(EXPORT, NAME + ".fbx")
+    md = NAME + "_Mesh"                    # contract 1: mesh data without a .001 suffix
+    other = bpy.data.meshes.get(md)
+    if other is not None and other is not mesh.data:
+        other.name = md + "_unused"
+    mesh.data.name = md
     for t in tools.values():
         t.show(False)
     RVW.export_fbx(arm, mesh, fbx)
@@ -605,6 +688,8 @@ def export_and_metrics(arm, mesh, poses, table, frames, views, out, tools):
         "batch": BATCH, "round": int(arg("--round", 1)), "model": NAME,
         "units": "metres; positions and directions in Unity camera space (x right, y up, z forward) unless named",
         "triangles": tris, "budget_triangles": 12000, "within_budget": tris <= 12000,
+        "bones_added_round2": ["Thumb_Roll_R", "Thumb_Roll_L"], "bones_renamed_round2": [],
+        "joint_limits": joint_limits(),
         "triangles_per_part": {"glove_per_arm": G.tri_count(bpy.data.objects["Glove_R_low"]),
                                "sleeve_per_arm": G.tri_count(bpy.data.objects["Sleeve_R_low"])},
         "bones": len(bones), "bone_names": bones,
@@ -637,7 +722,9 @@ def export_and_metrics(arm, mesh, poses, table, frames, views, out, tools):
     if not jc["passed"]:
         log("BUILD CHECK FAILED: " + json.dumps(jc["failures"][:20]))
         sys.stdout.flush()
-        os._exit(3)
+        if not arg("--export-despite-joint-check"):
+            os._exit(3)
+        log("exported despite the failed joint check (--export-despite-joint-check): see metrics.json joint_check")
 
 
 def main():

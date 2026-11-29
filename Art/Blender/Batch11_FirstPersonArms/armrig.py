@@ -44,11 +44,16 @@ def bone_specs():
             out.append((f"{name}_0{k + 1}", hand_to_bind(J[k]), hand_to_bind(J[k + 1]),
                         "Hand" if k == 0 else f"{name}_0{k}", True, up, k > 0))
     T = G.thumb_joints()
+    # round 2 (animation contract M6-player-arms-anim 1): the opposition roll is its own joint, Thumb_Roll, between Hand
+    # and Thumb_01, on the CMC with Thumb_01's axes (15 mm long, no weights: it only carries Thumb_01 round its axis)
+    ax0 = G._norm(T[1] - T[0])
+    out.append(("Thumb_Roll", hand_to_bind(T[0]), hand_to_bind(T[0] + ax0 * 15.0), "Hand", False,
+                Vector(tuple(G.thumb_nail(ax0))), False))
     for k in range(3):
         ax = G._norm(T[k + 1] - T[k])
         nail = Vector(tuple(G.thumb_nail(ax)))
-        out.append((f"Thumb_0{k + 1}", hand_to_bind(T[k]), hand_to_bind(T[k + 1]), "Hand" if k == 0 else f"Thumb_0{k}",
-                    True, nail, k > 0))
+        out.append((f"Thumb_0{k + 1}", hand_to_bind(T[k]), hand_to_bind(T[k + 1]),
+                    "Thumb_Roll" if k == 0 else f"Thumb_0{k}", True, nail, k > 0))
     return out
 
 
@@ -240,7 +245,10 @@ def finger_rot(flex_deg, spread_deg=0.0, roll_deg=0.0):
 
 
 def set_finger(rots, side, name, flex, spread=0.0, roll=0.0):
-    """flex: (mcp, pip, dip) degrees; spread at the MCP."""
+    """flex: (mcp, pip, dip) degrees; spread at the MCP. The thumb's roll goes to its own joint, Thumb_Roll."""
+    if name == "Thumb":
+        rots[f"Thumb_Roll{side}"] = Quaternion(Vector((0, 1, 0)), math.radians(roll))
+        roll = 0.0
     rots[f"{name}_01{side}"] = finger_rot(flex[0], spread, roll)
     rots[f"{name}_02{side}"] = finger_rot(flex[1])
     rots[f"{name}_03{side}"] = finger_rot(flex[2])
