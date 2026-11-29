@@ -497,7 +497,7 @@ def cone(v, c, col):
 
 
 def security(L):
-    cv = Canvas(1600, 1290)
+    cv = Canvas(1600, 1360)
     J, S = L["jeweller"], L["jeweller"]["security"]
     cv.text((20, 28), "L1 security: cameras, guard, alarm, entrances, scouting", size=20, bold=True)
     cv.text((20, 46), "Generated from docs/level/L1_block.json. Camera cones are drawn unclipped (fov 55, range 9 m, dashed: the two ends of the sweep); walls stop them in the game.", size=11, fill="#5a6068")
