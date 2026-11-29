@@ -720,7 +720,7 @@
       "within_budget": true,
       "size_unity": [
         0.136,
-        0.4545,
+        0.473,
         0.2938
       ],
       "bounds_unity": {
@@ -731,7 +731,7 @@
         ],
         "max": [
           0.0665,
-          0.4545,
+          0.473,
           0.043
         ]
       },
@@ -801,7 +801,7 @@
           "measured": [
             0.136,
             0.2938,
-            0.4545
+            0.473
           ]
         }
       ],
@@ -1084,10 +1084,10 @@
           "parent": "SM_Tool_Drill_Mag_A",
           "unity_local": [
             0.0,
-            0.444,
+            0.458,
             -0.111
           ],
-          "note": "left hand on the carry handle"
+          "note": "left hand on the carry handle (Batch11 refit: 120 mm inside, 30 mm sleeve)"
         },
         {
           "name": "Use_Point",
@@ -1151,7 +1151,15 @@
         "missing": [],
         "ok": true
       },
-      "fbx_hierarchy": "nested"
+      "fbx_hierarchy": "nested",
+      "batch11_refit": {
+        "date": "29-11-2026",
+        "by": "Batch11_FirstPersonArms round 2 (integrator ruling on the arms review round 1)",
+        "change": "carry handle only: 120 mm between the posts' inner faces (was 54 mm between the corner radii), 30 mm rubber grip sleeve on the 21 mm tube, 35 mm clear over the top plate (was 25 mm), posts on two cast feet with two M5 cap screws each; Grip_L moved from (0, 0.444, -0.111) to (0, 0.458, -0.111) Unity local",
+        "source": "CCOHS, Hand Tool Ergonomics - Tool Design (ccohs.ca/oshanswers/ergonomics/handtools/tooldesign.html): handles not less than 100 mm, about 120 mm recommended, gloves need longer handles; 30 to 50 mm diameter for a power grip",
+        "triangles_before": 7924,
+        "triangles_after": 7924
+      }
     },
     "SM_Tool_Drill_Bits_A": {
       "role": "Drill bit case: carbide-tipped twist drills 6, 10 and 13 mm (the 8 mm is in the drill's chuck), each size etched on its shank; moulded case with hinge barrels, a snap catch, clip cradles and a moulded size at each",

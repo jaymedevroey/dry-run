@@ -192,14 +192,43 @@ REST = {  # HeldGearView.Model.Rest: (at, dir, up) in camera space at the view f
 }
 
 
-# Proposed rests (Batch11): the same holds raised so the hand that holds the tool is in the 55 degree view.
+# Proposed rests (Batch11), as ruled after review round 1: lock pick as proposed in round 1; crowbar leaned about 25
+# degrees away from the camera and 15 degrees outward (claw in the upper third right of centre, fist in frame); drill
+# the game's own rest (a heavy carry by the refitted handle); cutter carried by the knob and head (the knob goes to
+# `at`), 0.03 m left of the round 1 proposal.
 REST_PROPOSED = {
     ("SM_Tool_LockPick_Set", 0): ((0.115, -0.085, 0.3), (-0.32, 0.45, 1.0), (0.3, 1.0, 0.0)),
     ("SM_Tool_LockPick_Set", 1): ((0.104, -0.097, 0.296), (-0.28, 0.41, 1.0), (-1.0, 0.3, 0.0)),
-    ("SM_Tool_Crowbar_A", 0): ((0.2, -0.15, 0.42), (0.1, -1.0, 0.35), (-1.0, 0.0, -0.2)),
-    ("SM_Tool_Drill_Mag_A", 0): ((0.22, -0.105, 0.44), (-0.25, -0.05, 1.0), (0.05, 1.0, 0.1)),
-    ("SM_Tool_GlassCutter_A", 0): ((0.15, -0.115, 0.30), (-0.32, 0.10, 1.0), (0.05, 1.0, 0.0)),
+    ("SM_Tool_Crowbar_A", 0): ((0.2, -0.15, 0.42), (-0.27, -0.88, -0.42), (-1.0, 0.0, 0.6)),
+    # drill: the contract's `at` and `up` (3), the drill turned a quarter round about its up so the carry bar runs
+    # across the hand. DISAGREES with the contract's `dir` (-0.25, -0.05, 1.0), reported: with the bar running forward
+    # along the forearm, no hold with four fingers under the bar keeps the wrist inside its limits from the body-fixed
+    # shoulder (three attempts, session 2: palm turned under the bar 45.6 mm inside the top plate; palm over the bar,
+    # wrist 71.7 flexion and 36.4 ulnar; free turn scored on depth, the fingers on the column instead of the bar)
+    ("SM_Tool_Drill_Mag_A", 0): ((0.26, -0.2, 0.46), (1.0, -0.05, 0.25), (0.05, 1.0, 0.1)),
+    ("SM_Tool_GlassCutter_A", 0): ((0.12, -0.115, 0.30), (-0.32, 0.10, 1.0), (0.05, 1.0, 0.0)),
 }
+
+
+def crowbar_work_proposed(tool, its, cam, end_h=1.05, ang_deg=30.0):
+    """Proposed crowbar work placement (round 2 ruling): the chisel 12 mm into the latch gap as HeldGearView puts it,
+    the bar 30 degrees off the door plane (HeldGearView's angle at progress 0) with its end toward the hinge side (the jamb as the fulcrum; HeldGearView
+    lays it the other way, over the frame and the wall, where a player standing at the ruled stance cannot reach it),
+    the end (Grip_R) raised to `end_h` (waist height) so a standing player's fists reach it. Returns the camera-space
+    (R, t) of the bar."""
+    d = BACK_DOOR
+    up = np.array([0.0, 1.0, 0.0])
+    into = -d["normal"]
+    s = door_side()
+    a = math.radians(ang_deg)
+    dr_h = nrm(into * math.sin(a) + s * math.cos(a))
+    it = its[0]
+    L = float(np.linalg.norm(it.tip - tool.marker_u("Grip_R")))
+    tip_w = d["gap"] + into * 0.012
+    tilt = math.asin(max(-0.9, min(0.9, (end_h - tip_w[1]) / L)))
+    dr = nrm(dr_h * math.cos(tilt) - up * math.sin(tilt))
+    R, t = it.place(it.tip, cam.to_cam(tip_w), cam.dir_to_cam(dr), cam.dir_to_cam(up))
+    return [(R, t)]
 
 
 def rest_pose(tool, its, rest_override=None):
@@ -250,6 +279,31 @@ class Cam:
 # euro cylinder is at 0.928 m (the game's HeldGearView.KeywayHeight is 0.98; the stand-in is used as built).
 BACK_DOOR = dict(keyway=np.array([4.85, 0.928, 14.025]), gap=np.array([4.934, 0.948, 14.0 + 0.025 * 0.4]),
                  normal=np.array([0.0, 0.0, 1.0]))
+# round 2: the animation contract's targets (M6-player-arms-anim 3): the keyway at 0.98 m, 60 mm in from the leaf's
+# free edge (x 4.93), the latch gap worked at 1.0 m. The stand-in's cylinder is moved to it (move_keyway).
+KEYWAY_STANDIN = BACK_DOOR["keyway"].copy()
+BACK_DOOR["keyway"] = np.array([4.87, 0.98, 14.025])
+BACK_DOOR["gap"] = np.array([4.934, 1.0, 14.0 + 0.025 * 0.4])
+
+
+def move_keyway(stands):
+    """Move the back door stand-in's euro cylinder and keyway from batch 08's 0.928 m to the contract's keyway."""
+    d = BACK_DOOR["keyway"] - KEYWAY_STANDIN
+    db = Vector((d[0], d[2], d[1]))
+    c = u2b_vec(KEYWAY_STANDIN)
+    door = stands.get("STAND_BackDoor")
+    if door is not None:
+        me = door.data
+        M, Mi = door.matrix_world, door.matrix_world.inverted()
+        for v in me.vertices:
+            w = M @ v.co
+            if (Vector((w.x, 0, w.z)) - Vector((c.x, 0, c.z))).length < 0.032 and w.y > c.y - 0.001:
+                v.co = Mi @ (w + db)
+        me.update()
+    k = stands.get("STAND_Keyway")
+    if k is not None:
+        k.matrix_world = Matrix.Translation(db) @ k.matrix_world
+    bpy.context.view_layer.update()
 SAFE_POINT = (np.array([8.990, 1.32, 13.17]), np.array([-1.0, 0.0, 0.0]))     # Batch08 drill point, the lock side
 PANE_POINT = (np.array([8.56, -0.69, 14.072 + 0.002]), np.array([0.0, 0.0, 1.0]), 0.0898)
 

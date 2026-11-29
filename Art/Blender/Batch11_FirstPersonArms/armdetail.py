@@ -132,7 +132,8 @@ def knuckle_pad(P, f):
     """A padded strip over the four knuckles: 20 mm tall, following the knuckle line, rounded ends."""
     x, y, z = P[:, 0], P[:, 1], P[:, 2]
     yc = np.interp(x, [-44, -29, -9.5, 9.5, 27, 40], [80, 82, 86, 83, 76, 70])
-    m = band(y, yc, 9.0, 1.5) * band(x, -3.0, 38.0, 2.5) * smooth(0.25, 0.45, f["dorsal"]) * (z > 2)
+    # round 2: one padded strip with rounded edges (soft falloff 4 mm, was 1.5 mm: read as tape)
+    m = band(y, yc, 7.5, 4.0) * band(x, -3.0, 36.0, 5.0) * smooth(0.25, 0.45, f["dorsal"]) * (z > 2)
     return m * (~f["thumb"])
 
 
@@ -152,12 +153,12 @@ def displacement(P, N, is_sleeve):
     x, y, z = P[:, 0], P[:, 1], P[:, 2]
     d = np.zeros(len(P))
     g = ~is_sleeve
-    # knuckle pad: 2.6 mm foam under leather, quilted between the knuckles, stitched outline sunk 0.6 mm
+    # knuckle pad: 2.2 mm foam under leather, one strip with soft segment grooves between the knuckles (round 2: no
+    # sunk hard outline)
     kp = knuckle_pad(P, f)
-    d += 2.6 * kp * g
+    d += 2.2 * kp * g
     for qx in (-20.0, -0.5, 18.5):
-        d -= 1.1 * kp * band(x, qx, 0.6, 1.2) * g
-    d -= 0.6 * (kp > 0.08) * (kp < 0.5) * g
+        d -= 0.7 * kp * band(x, qx, 0.8, 2.2) * g
     # knuckle pads on the back of each finger over the PIP joint, 1.3 mm
     d += 1.3 * (1 - smooth(5.5, 8.0, f["pip_d"])) * (f["dorsal"] > 0.45) * f["on_finger"] * g
     # side welts where palm meets back on fingers and hand sides (fourchette seams): a 1.6 mm wide, 0.9 mm bead
@@ -193,14 +194,20 @@ def displacement(P, N, is_sleeve):
     s = is_sleeve
     # rib cuff gathers
     d += 0.5 * np.sin(ang * 14.0 + 0.7) * band(y, -62.0, 22.0, 6.0) * s
-    # compression folds above the cuff: rings that wander round the arm, deepest on the top and the sides
+    # round 2 (no row of parallel rings): bunching just above the rib cuff, broken round the arm, and three diagonal
+    # twist folds along the forearm, 3 mm or less on the outer forearm
     rng = np.random.default_rng(3)
-    ph = rng.uniform(0, 2 * math.pi, 6)
-    fold = np.zeros(len(P))
-    for k in range(6):
-        fold += np.sin((y + 92.0) / 19.0 * math.pi + 1.6 * np.sin(ang + ph[k]) + ph[k]) / 6.0
-    env = smooth(-90.0, -100.0, y) * (1 - smooth(-150.0, -185.0, y))
-    d += 3.2 * fold * 6.0 / 3.0 * env * s * (0.65 + 0.35 * np.cos(ang - math.pi / 2))
+    ph = rng.uniform(0, 2 * math.pi, 4)
+    bunch = np.zeros(len(P))
+    for k, y0 in enumerate((-97.0, -106.0, -116.0)):
+        yk = y0 + 3.0 * np.sin(ang * 2 + ph[k])
+        bunch += np.exp(-((y - yk) / 2.6) ** 2) * (0.6 + 0.4 * np.sin(ang * 3 + ph[k + 1]))
+    d += 2.4 * bunch * s * smooth(-90.0, -94.0, y)
+    for k, (y0, pitch, sgn) in enumerate(((-140.0, 22.0, 1.0), (-170.0, 26.0, -1.0), (-205.0, 24.0, 1.0))):
+        u = y - y0 - sgn * pitch * (ang / math.pi)
+        arc = band(ang, sgn * 0.6, 1.5, 0.6)             # each fold runs part way round, not a full ring
+        d += 2.6 * np.exp(-(u / 4.5) ** 2) * arc * s * (1 - smooth(-225.0, -240.0, y))
+    d -= 0.8 * band(y, -128.0, 30.0, 10.0) * s * (np.cos(ang - math.pi / 2) > 0.5)       # canvas sags between folds
     # the crook of the elbow: folds across the inside of the bend
     E = np.array([0.0, -G.FOREARM_MM, 0.0])
     rel = P - E

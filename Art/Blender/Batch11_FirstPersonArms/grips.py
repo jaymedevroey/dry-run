@@ -19,8 +19,8 @@ import armgeo as G
 import armrig as AR
 
 TOUCH_MM = 0.25          # a segment deeper than this is inside the tool
-FINGER_MAX = {"mcp": 92.0, "pip": 105.0, "dip": 80.0}
-THUMB_MAX = (55.0, 60.0, 75.0)
+FINGER_MAX = {"mcp": 90.0, "pip": 105.0, "dip": 80.0}       # fp.FINGER_LIMITS (round 2, contract)
+THUMB_MAX = (50.0, 55.0, 80.0)                                 # fp.THUMB_LIMITS: CMC flexion, MCP, IP
 
 
 class Skin:
@@ -95,14 +95,36 @@ class ToolSurface:
                 best, name = s, self.owner[idx]
         return name, round(best * 1000, 2)
 
+    RAYS = (Vector((0.577, 0.577, 0.577)), Vector((-0.267, 0.802, -0.535)), Vector((0.802, -0.535, 0.267)))
+
+    def inside_parity(self, p):
+        """Inside by ray parity: hits along three fixed rays, inside when at least two are odd (closed tool solids)."""
+        odd = 0
+        for r in self.RAYS:
+            n, o = 0, Vector(p)
+            for _ in range(64):
+                loc, nor, idx, dist = self.bvh.ray_cast(o, r, 2.0)
+                if loc is None:
+                    break
+                n += 1
+                o = loc + r * 1e-5
+            odd += n % 2
+        return odd >= 2
+
     def signed(self, pts):
+        """Signed distance (mm, negative inside). Near a face the face normal decides; deeper than 2 mm the nearest-face
+        normal can point the wrong way on thin parts (a 48.8 mm 'inside' reading on the cutter's 5.5 mm rod, round 1),
+        so an inside reading there is confirmed by ray parity."""
         out = np.full(len(pts), 1e3)
         for i, p in enumerate(pts):
             loc, nor, idx, dist = self.bvh.find_nearest(Vector(p), 0.08)
             if loc is None:
                 continue
             s = (Vector(p) - loc).dot(nor)
-            out[i] = dist if s >= 0 else -dist
+            inside = s < 0
+            if inside and dist > 0.002:
+                inside = self.inside_parity(p)
+            out[i] = -dist if inside else dist
         return out * 1000.0          # mm
 
 
@@ -168,8 +190,9 @@ class Fitter:
         setr(ang)
         d0 = worst(ang)
         opened = 0
+        lows = (-10.0, 0.0, 0.0) if thumb else (-20.0, 0.0, 0.0)     # no bending backwards (round 2)
         while min(d0) < -TOUCH_MM and opened < 20:      # open the finger until it is out of the tool
-            ang = [a * 0.8 - 1.0 for a in ang]
+            ang = [max(lo, a * 0.8 - 1.0) for a, lo in zip(ang, lows)]
             opened += 1
             d0 = worst(ang)
         if min(d0) < -TOUCH_MM:
@@ -182,6 +205,8 @@ class Fitter:
                 t[j] = min(maxes[j], ang[j] + step)
                 for jj in range(j + 1, 3):
                     t[jj] = min(maxes[jj] * 0.6, ang[jj] + step * 0.35)
+                if not thumb:                      # the fingertip joint follows the middle joint (round 2)
+                    t[2] = min(t[2], t[1] * 0.85 + 8.0)
                 return t
             step = 0.0
             while ang[j] + step < maxes[j]:

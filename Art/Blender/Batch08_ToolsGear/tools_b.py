@@ -132,15 +132,26 @@ def drill():
     col.box((-0.036, -0.1765, 0.198), (0.036, -0.1715, 0.330), PD)                         # battery rail plate
     for x in (-0.030, 0.030):
         col.box((x - 0.003, -0.1790, 0.198), (x + 0.003, -0.1760, 0.330), AC)
-    # carry handle (round 3): a round bar, 8 segments to each 90 degree bend, smooth shaded
+    # carry handle (Batch11 refit, 29-11-2026, integrator ruling on the arms review round 1): sized for a gloved
+    # hand. 111 mm between the posts' inner faces (CCOHS, Hand Tool Ergonomics - Tool Design: handles not less than
+    # 100 mm, about 120 mm recommended, longer with gloves), a 30 mm rubber-gripped bar (same source: 30 to 50 mm for
+    # a power grip), 35 mm clear between the bar and the top plate; the posts stand on two cast feet past the plate's
+    # ends, each held by two M5 button-head screws. Was a 21 mm bar, 54 mm between the corner radii over a 25 mm gap.
     rb = 0.014
-    handle_path = [(0, -0.070, 0.404)]
-    for cy, a0 in ((-0.084, 0.0), (-0.138, 90.0)):
-        for i in range(9):
-            a = math.radians(a0 + 90.0 * i / 8)
-            handle_path.append((0, cy + rb * math.cos(a), 0.430 + rb * math.sin(a)))
-    handle_path.append((0, -0.152, 0.404))
-    S.sweep(col, handle_path, S.circle(0.0105, 10), PD, up=(1, 0, 0), slot_fn=lambda i, k: RG if 1 <= i <= 17 else PD)     # grip over both bends
+    ya, yb, zc = -0.0405, -0.1815, 0.458
+    handle_path = [(0, ya, 0.404)]
+    for cy, a0 in ((ya - rb, 0.0), (yb + rb, 90.0)):
+        for i in range(6):
+            a = math.radians(a0 + 90.0 * i / 5)
+            handle_path.append((0, cy + rb * math.cos(a), zc - rb + rb * math.sin(a)))
+    handle_path.append((0, yb, 0.404))
+    S.sweep(col, handle_path, S.circle(0.015, 10), PD, up=(1, 0, 0), slot_fn=lambda i, k: RG if 1 <= i <= 12 else PD)
+    for y in (ya, yb):                               # cast feet past the plate's ends, two cap screws each
+        col.box((-0.016, y - 0.014, 0.400), (0.016, y + 0.014, 0.410), PD)
+        for x in (-0.011, 0.011):
+            # M5 button-head screw (ISO 7380: head 9.5 mm, 2.75 mm high), 6 segments for the triangle budget
+            S.lathe(col, [(0.0, 0.0), (0.00475, 0.0), (0.00475, 0.0012), (0.0, 0.00275)], TSD, segs=6,
+                    at=S.frame((x, y + (0.010 if y > -0.111 else -0.010), 0.410), (1, 0, 0), (0, 1, 0)))
     # round 3: the housing is two shells: the split line up both sides, four screw bosses on the control side
     for x0, x1, spans in ((-0.0463, -0.0460, ((0.062, 0.297), (0.375, 0.398))), (0.0460, 0.0463, ((0.062, 0.278), (0.322, 0.398)))):
         for z0, z1 in spans:
@@ -289,7 +300,7 @@ def drill():
         key.box((0.0040, -0.0008, -0.064), (0.0056, 0.0008, -0.059), TS)
         key.pop()
     t.empty("Grip_R", tuple(Vector((0.046, -0.111, 0.300)) + grip), note="right hand on the lowest feed knob")
-    t.empty("Grip_L", (0, -0.111, 0.444), note="left hand on the carry handle")
+    t.empty("Grip_L", (0, -0.111, 0.458), note="left hand on the carry handle (Batch11 refit: 120 mm inside, 30 mm sleeve)")
     t.empty("Use_Point", (0, 0, 0.1275 - DIN338[0.008][0]), parent=chuck, note="bit tip at rest; moves with the carriage")
     t.empty("Mount_Point", (0, -0.1375, 0.0), note="magnet face centre on the safe door: the face is the base's z = 0 "
             "plane, normal Unity -y (Blender -z), the feed axis")
