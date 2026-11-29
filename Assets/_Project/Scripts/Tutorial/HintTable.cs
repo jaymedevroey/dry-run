@@ -439,6 +439,31 @@ namespace DryRun.Tutorial
         static bool WingOpen(WorldView v) => Lifted(v) || v.Unlocked(StockroomDoor);
         static bool WayInReady(WorldView v) => v.Store.Route == HintRoute.C ? FuseBox(v) != null : KnowsCode(v);
 
+        // M6-start-capture. The planned entry by its own name: a short day knows only the front door, and the board then
+        // starts the night there. The line used to say "Pick the back door" whatever the plan, and that its opening
+        // starts the keypad's count, which holds for the back door's entry delay only; an entry with a contact read on
+        // it alarms the moment it opens. Either way it is picked now and left shut until N1: opened at once it showed
+        // the player to whoever was on the other side.
+        static string EntryName(WorldView v)
+        {
+            string id = Entry(v);
+            if (id == BackDoor) return "back door";
+            IntelRecord record = v.Record(id);
+            return record != null && !string.IsNullOrEmpty(record.label) ? record.label.ToLowerInvariant() : "door";
+        }
+
+        static string EntryLine(WorldView v)
+        {
+            string name = EntryName(v);
+            if (Entry(v) == BackDoor)
+                return "In position. Pick the back door, then leave it shut. The second it opens, the keypad starts counting.";
+            IntelRecord record = v.Record(Entry(v));
+            bool contact = record != null && record.facts != null && record.facts.Contains("contact");
+            return contact
+                ? $"In position. Pick the {name}, then leave it shut. It has a contact on it: the second it opens, the alarm goes."
+                : $"In position. Pick the {name}, then leave it shut till you know his lap.";
+        }
+
         static IEnumerable<HintRule> Night()
         {
             const LevelPhase night = LevelPhase.Night;
@@ -448,7 +473,7 @@ namespace DryRun.Tutorial
                 When = v => Stealth(v) && v.Outside && v.Locked(Entry(v)) == true,
                 Done = v => v.Unlocked(Entry(v)),
                 Requires = v => new[] { Entry(v) },
-                Line = _ => "In position. Pick the back door. The second it opens, the keypad starts counting.",
+                Line = EntryLine,
                 Action = v => new GuidanceAction(GuidanceVerb.Hold, Entry(v), null, ToolId.LockPick),
             };
             yield return new HintRule
@@ -476,7 +501,7 @@ namespace DryRun.Tutorial
                 When = v => Stealth(v) && v.Outside && v.Store.WatchSeconds >= 100f && v.Unlocked(Entry(v)) && WayInReady(v),
                 Done = Inside,
                 Requires = v => Ids(v.Record(Entry(v)), v.Record(StaffDoor)),
-                Line = _ => "You've got his lap. In by the back when he's through the staff door to the shop floor. Code at the keypad, then under the corridor camera's bracket, then off his round before he's back up.",
+                Line = v => $"You've got his lap. In by the {EntryName(v)} when he's through the staff door to the shop floor. Code at the keypad, then under the corridor camera's bracket, then off his round before he's back up.",
                 Action = v => new GuidanceAction(GuidanceVerb.Go, Entry(v)),
             };
             yield return new HintRule

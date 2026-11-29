@@ -1,3 +1,4 @@
+using DryRun.Level;
 using UnityEngine;
 
 namespace DryRun.Heist
@@ -59,7 +60,11 @@ namespace DryRun.Heist
             head.rotation = Quaternion.Euler(pitch, yaw, 0f);
 
             bool visible = Sight.CanSee(head.position, head.forward, fov, range, heist.Player, out float distance);
-            Meter = Sight.Advance(Meter, visible, distance, range, heist.Player.IsCrouching);
+            // By day a customer in a public zone is seen by nothing (GDD 12): nothing builds up there, as for staff
+            // (Civilian.Perceive). Otherwise a player who browsed in its view carried a full meter through the staff
+            // door and was reported the frame his feet crossed it, without the time to detect (M6-start-capture).
+            bool counts = visible && (Session.Phase == LevelPhase.Night || Recon.ZoneOf(heist.Player.transform.position) != ZoneAccess.Public);
+            Meter = Sight.Advance(Meter, counts, distance, range, heist.Player.IsCrouching);
             beam.color = visible ? Seeing : Idle;
             if (Meter < 1f) return;
 
