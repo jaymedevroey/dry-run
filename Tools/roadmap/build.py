@@ -1,4 +1,5 @@
-"""Generates docs/roadmap/*.svg, the plan block in README.md and ticket payloads from plan.py.
+"""Generates docs/roadmap/*.svg, docs/ROADMAP.md (the full plan and status board), the status block in README.md
+and ticket payloads from plan.py.
 Run from the repo root:  python Tools/roadmap/build.py
 """
 import html
@@ -14,6 +15,7 @@ from plan import (DEFINITION_OF_DONE, DEPENDENCIES, DISCIPLINES, FACTS, LATEST_B
 
 REPO = "https://github.com/jaymedevroey/dry-run"
 OUT = "docs/roadmap"
+ROADMAP = "docs/ROADMAP.md"
 BG, PANEL, LINE = "#0d1117", "#161b22", "#30363d"
 TEXT, MUTED, DIM = "#e6edf3", "#9aa4b0", "#6e7681"
 AMBER, GREEN, BLUE = "#e3a008", "#3fb950", "#58a6ff"
@@ -67,7 +69,7 @@ def tag(x, y, mid):
 
 
 def tile(m):
-    """One clickable roadmap card. Twelve of these form the roadmap grid in the README."""
+    """One clickable roadmap card. These form the roadmap grid in docs/ROADMAP.md."""
     W, H = 300, 172
     color, label = STATUS[m["status"]]
     dark = m["status"] != "planned"
@@ -187,15 +189,16 @@ def query(q):
     return f"{REPO}/issues?q=" + q.replace(" ", "+").replace(":", "%3A").replace('"', "%22")
 
 
+# docs/ROADMAP.md: the whole plan. Links are relative to docs/.
 def markdown():
-    out = ["![Status](docs/roadmap/status.svg)", "",
+    out = ["![Status](roadmap/status.svg)", "",
            "**[Roadmap](#roadmap)** · **[Milestones](#milestones)** · **[Tickets](#tickets)** · "
-           "**[Reference](#reference)** · **[GDD](docs/GDD.md)** · **[TDD](docs/TDD.md)**", "",
+           "**[Reference](#reference)** · **[GDD](GDD.md)** · **[TDD](TDD.md)** · **[README](../README.md)**", "",
            "## Roadmap", "", "Click a milestone.", ""]
     out[2:2] = [f"**Latest build:** [{LATEST_BUILD[0]}]({REPO}/releases/tag/{LATEST_BUILD[0]}) {LATEST_BUILD[1]} \u00B7 "
                 f"[all releases]({REPO}/releases)", ""]
     for r in range(0, len(MILESTONES), 4):
-        row = "".join(f'<a href="#{m["id"].lower()}"><img src="docs/roadmap/tile-{m["id"]}.svg" width="25%" alt="{m["id"]} {m["name"]}"></a>'
+        row = "".join(f'<a href="#{m["id"].lower()}"><img src="roadmap/tile-{m["id"]}.svg" width="25%" alt="{m["id"]} {m["name"]}"></a>'
                       for m in MILESTONES[r:r + 4])
         out.append(f"<p>{row}</p>" if r == 0 else f"<p>{row}</p>")
     out += ["", "Steer by id: `build M1`, `M2.03: <change>`, `gate M1: <findings>`. A milestone closes on a signed-off gate build.",
@@ -227,8 +230,8 @@ def markdown():
     out += ["", "| " + " | ".join(k for k, _ in FACTS) + " |", "|" + " --- |" * len(FACTS),
             "| " + " | ".join(v for _, v in FACTS) + " |", "", "</details>", "",
             "<details>", "<summary><b>Effort by discipline</b></summary>", "",
-            "![Effort by discipline](docs/roadmap/effort.svg)", "", "</details>", "",
-            "<details>", "<summary><b>Core loop</b></summary>", "", "![Core loop](docs/roadmap/loop.svg)", "", "</details>", "",
+            "![Effort by discipline](roadmap/effort.svg)", "", "</details>", "",
+            "<details>", "<summary><b>Core loop</b></summary>", "", "![Core loop](roadmap/loop.svg)", "", "</details>", "",
             "<details>", "<summary><b>Systems and dependencies</b></summary>", "",
             "| " + " | ".join(name.title() for name, _ in SYSTEMS) + " |", "|" + " --- |" * len(SYSTEMS)]
     for i in range(max(len(items) for _, items in SYSTEMS)):
@@ -242,6 +245,20 @@ def markdown():
     out += [f"| {a} | {l} | {i} | {c} |" for a, l, i, c in RISKS]
     out += ["", "</details>", ""]
     return "\n".join(out)
+
+
+# The status block of README.md: what the project is at right now, and the way to the full plan.
+def summary():
+    now = next((m for m in MILESTONES if m["status"] == "wip"), None) or next(m for m in MILESTONES if not built(m))
+    out = ["![Status](docs/roadmap/status.svg)", "",
+           f"**Latest build:** [{LATEST_BUILD[0]}]({REPO}/releases/tag/{LATEST_BUILD[0]}) {LATEST_BUILD[1]} \u00B7 "
+           f"[all releases]({REPO}/releases)  ",
+           f"**Now:** [{now['id']} {now['name']}]({ROADMAP}#{now['id'].lower()}) \u00B7 {STATUS[now['status']][1]}", "",
+           f"**[Roadmap and status board]({ROADMAP})** \u00B7 **[Tickets]({REPO}/issues)** \u00B7 **[GDD](docs/GDD.md)** \u00B7 "
+           "**[TDD](docs/TDD.md)**", "",
+           "| Pillar | Rule |", "| --- | --- |"]
+    out += [f"| **{a}** | {c} |" for a, c in PILLARS]
+    return "\n".join(out) + "\n"
 
 
 def slug(title):
@@ -284,12 +301,15 @@ def main():
     head, rest = readme.split(start, 1)
     tail = rest.split(end, 1)[1]
     with open("README.md", "w", encoding="utf-8", newline="\n") as f:
-        f.write(head + start + "\n" + markdown() + end + tail)
+        f.write(head + start + "\n" + summary() + end + tail)
+    with open(ROADMAP, "w", encoding="utf-8", newline="\n") as f:
+        f.write("# Dry Run roadmap\n\nGenerated from `Tools/roadmap/plan.py` by `python Tools/roadmap/build.py`. "
+                "Do not edit by hand.\n\n" + markdown())
     os.makedirs("Builds/roadmap-issues", exist_ok=True)
     with open("Builds/roadmap-issues/tickets.json", "w", encoding="utf-8") as f:
         json.dump(tickets(), f, indent=1)
     total = sum(days(m) for m in MILESTONES if not built(m))
-    print(f"wrote {len(figures)} figures, README plan, {len(tickets())} tickets; {fmt(total)} d remaining")
+    print(f"wrote {len(figures)} figures, {ROADMAP}, README status, {len(tickets())} tickets; {fmt(total)} d remaining")
 
 
 if __name__ == "__main__":

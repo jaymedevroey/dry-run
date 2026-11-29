@@ -30,7 +30,7 @@ namespace DryRun.Heist
 
         // Seen from afar it gives its position; its lock facts only from the read range. Subjects without a lock, and
         // closeOnly subjects (seen and read at the same distance), are known in full the first time.
-        public bool HasCloseFacts => !closeOnly && LockFacts(GetComponent<Lock>()) != null &&
+        public bool HasCloseFacts => !closeOnly && GetComponent<Lock>() != null &&
             (kind == IntelKind.Door || kind == IntelKind.Entry || kind == IntelKind.Safe);
 
         void OnEnable() => active.Add(this);

@@ -28,7 +28,7 @@
 
 ## What comes next
 
-The production plan lives in `README.md` (milestones M1 to M11). Step 1 here is milestone M0.
+The production plan lives in `docs/ROADMAP.md` (milestones M1 to M11). Step 1 here is milestone M0.
 
 ## Review 1 (25-11-2026): step 1
 
