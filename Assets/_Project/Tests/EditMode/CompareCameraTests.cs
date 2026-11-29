@@ -95,12 +95,11 @@ namespace DryRun.Tests
                 FixturePoint p = fixture.points[i];
                 Vector2 rendered = Centroid(pixels, pose.width, pose.height, p.px[0], p.px[1], 60);
                 Assert.IsFalse(float.IsNaN(rendered.x), $"{p.name}: no cube found near the expected pixel ({p.px[0]:F1}, {p.px[1]:F1})");
-                Vector3 screen = camera.WorldToScreenPoint(cubes[i].transform.position);
-                Vector2 projected = new Vector2(screen.x, pose.height - screen.y);
+                Vector2 projected = MatrixProject(camera, cubes[i].transform.position, pose.width, pose.height);
                 float renderError = Vector2.Distance(rendered, new Vector2(p.px[0], p.px[1]));
                 float matrixError = Vector2.Distance(projected, new Vector2(p.px[0], p.px[1]));
                 worst = Mathf.Max(worst, renderError, matrixError);
-                report.AppendLine($"{p.name}: python ({p.px[0]:F2}, {p.px[1]:F2}) rendered ({rendered.x:F2}, {rendered.y:F2}) err {renderError:F2} px, WorldToScreenPoint err {matrixError:F2} px");
+                report.AppendLine($"{p.name}: python ({p.px[0]:F2}, {p.px[1]:F2}) rendered ({rendered.x:F2}, {rendered.y:F2}) err {renderError:F2} px, matrix err {matrixError:F2} px");
             }
 
             Debug.Log("[DryRun] CompareCamera self-check\n" + report);
@@ -109,6 +108,13 @@ namespace DryRun.Tests
             UnityEngine.Object.DestroyImmediate(material);
             UnityEngine.Object.DestroyImmediate(image);
             Assert.LessOrEqual(worst, TolerancePx, "worst error " + worst.ToString("F2") + " px\n" + report);
+        }
+
+        // The camera's own matrices (Camera.WorldToScreenPoint would use the editor's window size, not the target's).
+        static Vector2 MatrixProject(Camera camera, Vector3 world, int width, int height)
+        {
+            Vector4 clip = camera.projectionMatrix * camera.worldToCameraMatrix * new Vector4(world.x, world.y, world.z, 1f);
+            return new Vector2((clip.x / clip.w * 0.5f + 0.5f) * width, (1f - (clip.y / clip.w * 0.5f + 0.5f)) * height);
         }
 
         // Luminance-weighted centroid in image pixels (origin top left, continuous) of the bright blob around (x, y).

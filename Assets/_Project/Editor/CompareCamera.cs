@@ -12,7 +12,7 @@ namespace DryRun.EditorTools
     // can be laid beside the image (Tools/level/compare.py).
     //
     //   Unity.exe -quit -batchmode -executeMethod DryRun.EditorTools.CompareCamera.Capture
-    //             [-compareScene <asset path>] [-compareOut <folder>] [-compareShowFarBank] [-comparePhase day|night|none]
+    //             [-compareScene <asset path>] [-compareOut <folder>] [-compareShowFarBank] [-comparePhase day|night|none] [-compareSkybox]
     //
     // Camera convention, derived from Tools/level/l1cam.py and the camera block of docs/level/L1_block.json (the only
     // place the numbers live; nothing is typed again here):
@@ -131,6 +131,8 @@ namespace DryRun.EditorTools
             if (!File.Exists(Path.Combine(RepoRoot, scenePath)))
                 throw new FileNotFoundException("Scene not found: " + scenePath);
 
+            // A shader that is still compiling in the background renders as the magenta error shader.
+            ShaderUtil.allowAsyncCompilation = false;
             Pose pose = LoadPose(Path.Combine(RepoRoot, BlockPath));
             Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
             Directory.CreateDirectory(outFolder);
@@ -145,7 +147,7 @@ namespace DryRun.EditorTools
             var holder = new GameObject("CompareCamera");
             Camera camera = holder.AddComponent<Camera>();
             Apply(camera, pose);
-            if (RenderSettings.skybox != null)
+            if (Flag("-compareSkybox") && RenderSettings.skybox != null)
                 camera.clearFlags = CameraClearFlags.Skybox;
             else
             {
