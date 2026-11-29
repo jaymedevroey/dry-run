@@ -1,0 +1,162 @@
+{
+  "note": "Made by Tools/level/make_compare_fixture.py with l1cam.project; do not edit by hand.",
+  "camera": {
+    "pos": [
+      -45.749,
+      19.562,
+      -67.387
+    ],
+    "yaw_deg": 35.583,
+    "pitch_deg": 11.141,
+    "focal_px": 6218.7,
+    "cx": 1344.0,
+    "cy": 760.0,
+    "width": 2688,
+    "height": 1520
+  },
+  "points": [
+    {
+      "name": "Jeweller arris, pavement",
+      "world": [
+        0,
+        0,
+        0
+      ],
+      "px": [
+        1194.994,
+        1017.173
+      ],
+      "depth": 83.67
+    },
+    {
+      "name": "Jeweller south-east corner, cornice top",
+      "world": [
+        6.0,
+        6.4,
+        0
+      ],
+      "px": [
+        1552.222,
+        506.944
+      ],
+      "depth": 85.859
+    },
+    {
+      "name": "Railing corner post, top",
+      "world": [
+        -11.0,
+        1.1,
+        -15.4
+      ],
+      "px": [
+        1153.301,
+        1338.627
+      ],
+      "depth": 64.889
+    },
+    {
+      "name": "Cottage corner at the yard, pavement",
+      "world": [
+        12.8,
+        0,
+        -0.6
+      ],
+      "px": [
+        1945.552,
+        905.354
+      ],
+      "depth": 90.499
+    },
+    {
+      "name": "Cafe / terrace house 1, pavement",
+      "world": [
+        -0.34,
+        0,
+        14.4
+      ],
+      "px": [
+        645.921,
+        840.905
+      ],
+      "depth": 94.966
+    },
+    {
+      "name": "Basement grille, east foot",
+      "world": [
+        4.5,
+        0.05,
+        0
+      ],
+      "px": [
+        1463.349,
+        969.514
+      ],
+      "depth": 86.229
+    },
+    {
+      "name": "back-projected frame centre",
+      "world": [
+        2.7789,
+        3.138,
+        0.4385
+      ],
+      "px": [
+        1344.0,
+        760.0
+      ],
+      "depth": 85.0
+    },
+    {
+      "name": "back-projected top left",
+      "world": [
+        -8.5217,
+        10.648,
+        10.3424
+      ],
+      "px": [
+        250.0,
+        200.0
+      ],
+      "depth": 85.0
+    },
+    {
+      "name": "back-projected top right",
+      "world": [
+        15.934,
+        10.648,
+        -7.1552
+      ],
+      "px": [
+        2450.0,
+        200.0
+      ],
+      "depth": 85.0
+    },
+    {
+      "name": "back-projected bottom left",
+      "world": [
+        -10.289,
+        -4.7745,
+        7.8723
+      ],
+      "px": [
+        250.0,
+        1350.0
+      ],
+      "depth": 85.0
+    },
+    {
+      "name": "back-projected bottom right",
+      "world": [
+        14.1667,
+        -4.7745,
+        -9.6253
+      ],
+      "px": [
+        2450.0,
+        1350.0
+      ],
+      "depth": 85.0
+    }
+  ]
+}

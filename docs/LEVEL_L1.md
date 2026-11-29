@@ -131,6 +131,44 @@ the bottom edge). They are therefore on a layer of their own, `FarBank`, which t
 `overlay.py` leaves them out as well. The one exception is the terrace B16, whose roofs the concept image does show in
 its bottom right corner.
 
+### 2.6 Comparison tooling
+
+Every build step is judged by the game's picture from the camera of 2.3 laid beside the concept image. The camera
+numbers are read from the `camera` block of `docs/level/L1_block.json` at run time; nothing is typed again in code.
+Convention (`Assets/_Project/Editor/CompareCamera.cs`, from `Tools/level/l1cam.py`): Unity's left-handed axes (x east,
+y up, z north); yaw 0 looks along +z, 90 along +x; positive pitch looks down, `Quaternion.Euler(pitch, yaw, 0)`;
+vertical field of view `2 atan(height / 2 / focal_px)` = 13.94 degrees; principal point at the image centre.
+
+```powershell
+# 1. The game's picture (batch mode, no play mode; through Tools\ci\unity.ps1 as everything else)
+Unity "-quit -executeMethod DryRun.EditorTools.CompareCamera.Capture -compareScene Assets/_Project/Scenes/L1.unity -compareOut Builds\Compare -logFile $wt\compare.log"
+#    optional: -compareShowFarBank   -comparePhase day|night|none (default night)   -compareSkybox
+# 2. The comparison (Pillow only)
+python Tools\level\compare.py Builds\Compare\game.png --points
+# 3. The asset phase: a blind before/after pair for the judge
+python Tools\level\blind_pair.py before.png after.png --out Builds\Compare\blind
+python Tools\level\blind_pair.py --reveal Builds\Compare\blind
+```
+
+| Output (in `Builds\Compare`) | For |
+| --- | --- |
+| `game.png`, `camera.json` | The render at 2688 x 1520 and the pose, scene, phase and far-bank state it was made with |
+| `side_by_side.jpg` | Image left, game right, same size: the first look |
+| `blend_50.jpg` | Both at 50 per cent: volumes that do not coincide show double |
+| `difference.jpg` | Edges of the image in cyan over the game's edges in orange, white where they agree: a misplaced volume shows as an orange stroke with a cyan stroke beside it |
+| `flicker.gif` | Image and game, one second each: shifts of a few pixels show as movement |
+| `points.txt`, rings on the pictures (`--points`) | The named fit and check points of `docs/level/L1_overlay.txt`, numbered; lime fit, magenta check |
+| `blind\X.jpg`, `Y.jpg`, `key.json` | Before and after in random order, same size, metadata stripped. The judge gets X and Y only; `--reveal` prints the key |
+
+Far-bank rule: every far-bank object (the corner warehouse, the far-bank trees and the canal ends of section 2.5) sits
+under the one root `Level/Backdrop/FarBank`. `Capture` switches that root off unless `-compareShowFarBank` is given,
+because the concept image was drawn without it. A scene without the root still renders and logs a warning; `camera.json`
+then says `far_bank: missing`. The terrace B16, which the concept image does show, stays outside the root.
+
+The camera maths has a self-check that needs no level: `CompareCameraTests` (EditMode) renders cubes at the points of
+`Tools/level/compare_fixture.json`, made by `Tools/level/make_compare_fixture.py` from `l1cam.py`, and requires the
+pixels to agree within 2 px.
+
 ## 3. The block
 
 Axes: x east, y up, z north; origin at pavement level on the arris between the jeweller's canted door face and its
