@@ -386,10 +386,13 @@ def cam_pt(px, py, depth, fov=HT.VIEW_FOV):
 
 # Rest composition (V5): the grip point by pixel and depth, the handle's axis and reference (camera space)
 REST3 = {
-    "LockPick": dict(px=1470, py=880, depth=0.31, axis=(-0.42, 0.55, 0.72), ref=(0.3, 0.2, 0.0), shape="pen", dia=4.0),
+    "LockPick": dict(px=1470, py=880, depth=0.31, axis=(-0.42, 0.55, 0.72), ref=(0.3, 0.2, 0.0), shape="pen", dia=4.0,
+                     slides=(0.0, 0.004, -0.004, 0.008)),
     "Crowbar": dict(px=1520, py=930, depth=0.42, axis=(-0.10, 0.30, 0.95), ref=(1.0, 0.0, 0.0), shape="power", dia=None),
-    "Drill": dict(px=1560, py=955, depth=0.46, axis=(-0.95, 0.30, 0.08), ref=(0.0, 0.0, 1.0), shape="hook", dia=30.0),
-    "Cutter": dict(px=1500, py=935, depth=0.38, axis=(0.12, 0.10, 0.98), ref=(-0.45, 0.88, -0.10), shape="power", dia=None),
+    "Drill": dict(px=1560, py=955, depth=0.46, axis=(-0.95, 0.30, 0.08), ref=(0.0, 0.0, 1.0), shape="hook", dia=30.0, dias=(30.0, 33.0, 36.0),
+                  slides=(0.0, 0.01, -0.01, 0.02, -0.02, 0.03, -0.03)),
+    "Cutter": dict(px=1500, py=935, depth=0.38, axis=(0.12, 0.10, 0.98), ref=(-0.45, 0.88, -0.10), shape="power", dia=30.0,
+                   dias=(34.0, 30.0, 26.0, 22.0, 18.0), slides=(0.0, 0.008, -0.008)),
 }
 HOLDS = {"LockPick": "pick and tension tool together, pen grip", "Crowbar": "crowbar at the balance point, power grip, claw up",
          "Drill": "carry bar, hook grip, the drill hanging", "Cutter": "cutter head under the knob, power grip, cup forward"}
@@ -417,12 +420,18 @@ def rest(kind, arm, skin, tool, its):
     dia = spec["dia"] if spec["dia"] is not None else round(2.0 * A.radius_at(ctx.surf, pt) + 3.0, 1)
     ctx.report["camera"] = A.cam_report(cam, HT.VIEW_FOV)
     best = None
-    for shape in ((spec["shape"], "power") if kind == "Drill" else (spec["shape"],)):
-        sd = dia if shape == spec["shape"] else round(2.0 * A.radius_at(ctx.surf, pt) + 4.0, 1)
-        search(ctx, "_R", shape, sd, pt, at, rt, HT.VIEW_FOV)
-        rep = finish(ctx, "_R", shape)
-        if best is None or rep["deepest_hand_vertex_mm"] > best[0]:
-            best = (rep["deepest_hand_vertex_mm"], shape, sd, dict(ctx.rots), dict(ctx.locs), rep, dict(ctx.grip_target))
+    # round 3c (integrator ruling 4): the drill's hook slid along the carry bar, the cutter's power grip closed in
+    # steps on its non-round head, each slid along the handle; the cleanest grip wins (penetration, then contact gaps)
+    cands = [(spec["shape"], dia)]
+    if "dias" in spec:
+        cands = [(spec["shape"], d_) for d_ in spec["dias"]]
+    for shape, sd in cands:
+        rep = grip_best(ctx, "_R", shape, sd, pt, at, rt, HT.VIEW_FOV, spec.get("slides", (0.0,)))
+        gaps = list(rep["contact_gap_mm"].values())
+        sc = 10.0 * max(0.0, -rep["deepest_hand_vertex_mm"] - 0.5) + sum(max(0.0, g - 4.0) for g in gaps) + \
+            sum(10.0 * max(0.0, -g - 0.9) for g in gaps) + 200.0 * max(0.0, -rep["deepest_hand_vertex_mm"] - 0.95)
+        if best is None or sc < best[0]:
+            best = (sc, shape, sd, dict(ctx.rots), dict(ctx.locs), rep, dict(ctx.grip_target))
     _, shape, sd, ctx.rots, ctx.locs, rep, ctx.grip_target = best
     rep["holds"] = HOLDS[kind]
     ctx.report["hands"]["_R"] = rep
