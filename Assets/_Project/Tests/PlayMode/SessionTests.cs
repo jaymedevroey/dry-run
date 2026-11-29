@@ -208,8 +208,18 @@ namespace DryRun.Tests
         {
             yield return StartDay(ZoneAccess.Public);
             SecurityCamera camera = GameObject.Find("Level/Security/Camera Strong Room").GetComponent<SecurityCamera>();
-            yield return WaitUntil(() => camera.Meter >= 1f, 20f, "control: the camera making the player out");
-            yield return Wait(1f);
+            // GDD 12: in a public zone he is seen by nothing, so the camera builds no meter on him (M6-start-capture).
+            // Control: it had him in view for longer than its time to detect at any range (2.5 s).
+            float inView = 0f, highest = 0f;
+            for (float t = 0f; t < 20f && inView < 3f; t += Time.deltaTime)
+            {
+                if (Sight.CanSee(camera.head.position, camera.head.forward, camera.fov, camera.range, Player(), out _)) inView += Time.deltaTime;
+                highest = Mathf.Max(highest, camera.Meter);
+                yield return null;
+            }
+
+            Assert.GreaterOrEqual(inView, 3f, "Control: the camera had the player in view");
+            Assert.AreEqual(0f, highest, "The camera built a meter on a player in a public zone");
 
             Assert.AreEqual(Recon.State.Visiting, Recon.Instance.Current, "Being seen in a public zone is nothing");
             Assert.AreEqual(HeistState.Phase.Stealth, HeistState.Instance.Current);

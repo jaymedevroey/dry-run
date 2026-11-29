@@ -1,5 +1,13 @@
 # M6-start-capture: findings
 
+STATUS: WORK IN PROGRESS, parked 29-11-2026 on the integrator's request (focus on the new level). No PR yet.
+Last full PlayMode run in the worktree (after a level rebuild, NavMesh hash 507DBC47C7B06C16 unchanged): 480 total,
+477 passed, 1 failed, 2 skipped. The failure, `SecurityArtTests.Wear_Ruling_Opts_In_Only_The_Batch_04_Classes`
+("No art material M_Fabric_Ballistic"), fails the same with the base scripts (13e79e7) checked out: an art-material
+state of this worktree, not these changes. Guard lap in that run (DeterminismTests): 45.58 s, dwell 3.36 s, unchanged.
+To pick up: rerun the full suite once Unity time is free, open the PR into `feature/M6-slice`, put F2's wording to
+Jayme for sign-off, and hand sections 5 and 6 to the L1 builder.
+
 Work package `docs/briefs/M6-start-capture.md`. Complaint (Jayme, 29-11-2026): "you get captured straight away".
 Base `feature/M6-slice` at 13e79e7, the jeweller level as built (`Jeweller.unity`, not rebuilt by this package).
 

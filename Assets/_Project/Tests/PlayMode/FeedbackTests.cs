@@ -550,14 +550,20 @@ namespace DryRun.Tests
             player.Teleport(ShowroomSpot, 60f);
             yield return null;
             Assert.AreEqual(ZoneAccess.Public, Recon.ZoneOf(player.transform.position), "Control: the showroom is public");
-            bool built = false;
+            // GDD 12: in a public zone nobody counts him, the showroom camera included (M6-start-capture: it used to build
+            // a meter there that only this layer kept off the screen). Control: the camera had him in view.
+            SecurityCamera showroomCamera = SecurityCam("Camera Showroom");
+            float inView = 0f;
             yield return During(9f, () =>
             {
-                foreach (IWatcher watcher in heist.Watchers) built |= watcher.Meter > DetectionFeedback.MinMeter;
+                if (Sight.CanSee(showroomCamera.head.position, showroomCamera.head.forward, showroomCamera.fov, showroomCamera.range, player, out _))
+                    inView += Time.deltaTime;
+                foreach (IWatcher watcher in heist.Watchers)
+                    Assert.LessOrEqual(watcher.Meter, 0f, $"{((Component)watcher).name} built a meter in a public zone by day");
                 Assert.AreEqual(0, detection.Indicators.Count, "An indicator in a public zone by day");
                 Assert.AreEqual(0, ShownChevrons().Count, "A chevron on screen in a public zone by day");
             });
-            Assert.IsTrue(built, "Control: no watcher built a meter in the showroom, so the public rule was not tested");
+            Assert.Greater(inView, 2.5f, "Control: the showroom camera never had him in view, so the public rule was not tested");
             Assert.IsFalse(recon.Over);
 
             SecurityCamera corridorCamera = SecurityCam("Camera Corridor");
