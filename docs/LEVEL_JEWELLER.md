@@ -409,3 +409,5 @@ lockdown unpowered). Shop windows are no exit, so grilles remove none.
 Mantrap entry. A body pose that fits under 0.72 m furniture (the knee-hole and the table cloth spots). Day people stand at their first stop until the civilians package walks them;
 day lighting is applied by the session package (snapshots apply it themselves). Locks are in (see above) but a door only honours its lock once the locks package is integrated. Everything is grey boxes colour-coded by function:
 blue floor = public, tan = staff, red = secure, dark = basement, orange = doors, yellow = climbable.
+
+Surroundings: the building has nothing around it yet. Concept reference for the block (street, canal, roadworks, railway, backdrop) and the points to settle against this document: `docs/reference/tutorial-surroundings/`.
