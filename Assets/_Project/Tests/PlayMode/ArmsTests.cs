@@ -152,7 +152,7 @@ namespace DryRun.Tests
                 AssertInSocket(tool, 0, "work");
                 if (tool == ToolId.LockPick) AssertInSocket(tool, 1, "work");
                 for (int i = 0; view.Part(tool, i) != null; i++)
-                    Debug.Log($"[DryRun] Arms tests: {tool} part {i}: grip at the export's work transform to the work clip's socket {view.WorkTransformGap(tool, i) * 1000f:0} mm");
+                    Debug.Log($"[DryRun] Arms tests: {tool} part {i}: grip at the export's work transform to the work clip's socket {view.WorkTransformGap(tool, i) * 1000f:0} mm; the transform alone draws the working end at {view.WorkTransformEndPixel(tool, i)} (target {view.ArmsData.For(tool).workPixel})");
                 if (tool != ToolId.LockPick && tool != ToolId.Crowbar) { bot.Input.frame.interactHeld = false; yield return Reload(); continue; }
 
                 // The interim rake and lever (no _Work_Loop / _Work_Progress clip yet) move the hand, and the tool goes with it.

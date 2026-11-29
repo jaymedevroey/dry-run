@@ -131,6 +131,12 @@ namespace DryRun.Gear
         // the clip and the transform were solved together.
         public float WorkTransformGap(ToolId id, int index) =>
             models.TryGetValue(id, out Model m) && m.Binds != null && index < m.Binds.Length ? m.Binds[index].WorkSocketGap : 0f;
+        // Where the export's work transform alone draws the part's working end (held camera, 1920 x 1080 px): on the work
+        // target when the transform and the target agree, whatever the clip does.
+        public Vector2 WorkTransformEndPixel(ToolId id, int index) =>
+            models.TryGetValue(id, out Model m) && m.Binds != null && index < m.Binds.Length
+                ? StanceView.Pixel(Quaternion.identity, Vector3.zero, m.Binds[index].WorkEnd, Mathf.Tan(ViewFov * 0.5f * Mathf.Deg2Rad), StanceView.ScreenWidth / StanceView.ScreenHeight)
+                : Vector2.zero;
         public bool InSocketAt(ToolId id, int index) =>
             models.TryGetValue(id, out Model m) && m.Binds != null && index < m.Binds.Length && (work >= 0.5f ? m.Binds[index].WorkOnSocket : m.Binds[index].RestOnSocket);
         public Transform Part(ToolId id, int index) => models.TryGetValue(id, out Model m) && index < m.Items.Length ? m.Items[index].T : null;

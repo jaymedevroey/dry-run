@@ -55,17 +55,15 @@ Framing, the rule that binds (judged in the game at 1920 x 1080, `ArmsTests`):
 | Frame | Rule |
 | --- | --- |
 | Rest (55 deg, looking level) | The tool's identifying part (pick's hook, crowbar's claw, drill's carry handle, cutter's cup) 40 px or more inside every edge; the gripping hand readable as a hand holding it (knuckles and thumb in frame); wrist and forearm may be cut by the bottom or right edge; the centre of the screen clear (x 700 to 1220, y 500 to 665 px) |
-| Work (75 deg, at your stance) | Fingers, thumb and the tool's working end 40 px or more inside every edge; each forearm enters from the bottom edge or its own bottom corner (no elbow, upper arm or shoulder in the frame) |
+| Work (55 deg, ruling W) | Fingers, thumb and the tool's working end 40 px or more inside every edge; each forearm crosses the bottom edge in its own half or its own bottom corner (no elbow, upper arm, clavicle or open mesh end in the frame) |
 | Drill rest | In the frame: hook grip on the carry bar, the fist and the top of the drill rising from the bottom right. `poses.<Tool>_Rest.out_of_frame_when_level: true` exists for a low carry out of view; default off, no tool uses it |
 
 Sockets: the socket's axes must be the tool's (`forward_unity_cam` = `dir`, `up_unity_cam` = `up`) and its origin the
 grip marker of the part that hand holds, in every clip, both hands (round 2's left socket in `LockPick_Work` is 55 mm
 from the tension tool's grip where the tool sits in the keyway). `eye_height_m` is over the player's floor, never the
-absolute height (round 2's `stance()` writes the key twice; the cutter's came out -0.45). A work clip is right when Unity
-moves its working end less than 10 mm onto the game's target at your published stance.
+absolute height (round 2's `stance()` writes the key twice; the cutter's came out -0.45). A work clip is right when its sockets are where its `work_transform_unity_cam` puts the grips (Unity reports the gap, `WorkTransformGap`).
 
-Integrator's stand-in stances until your export carries them: `Drill_Work` 0.35 m to the capstan side, 0.55 m off,
-pitch -30 (the drill seen side on); `Crowbar_Work` pitch -45. Solve round 3 at these.
+Ruling W (29-11-2026): a work pose is a camera-space pose at 55 deg, built like a rest; the game turns its world camera so the world's work point is drawn on your `work_target.screen_px` (TDD 8e.14.6).
 
 Round 2's rest (Unity camera space at the 55 deg view; `at` is the grip marker, the socket's origin), for reference:
 
@@ -80,19 +78,19 @@ Round 2's rest (Unity camera space at the 55 deg view; `at` is the grip marker, 
 Write the transform each rest clip was solved at as `poses.<Tool>_Rest.rest_transform_unity_cam` (keyed like round 1's
 `proposed_rest_transforms_unity_cam`: `"SM_Tool_LockPick_Set[0]": { "at", "dir", "up" }`).
 
-Work stances: solve each work clip from this camera and write it as `poses.<Tool>_Work.stance`, with the target in the
-stance's camera space as `target_unity_cam: { "point", "normal" }`:
+Work poses (ruling W): solve each work clip in camera space at 55 deg and publish, per `<Tool>_Work`:
 
-| Work | `posture` | `eye_height_m` | `distance_m` | `side_m`, `side_ref` | `pitch_deg` | Target |
-| --- | --- | ---: | ---: | --- | ---: | --- |
-| Lock pick | crouched | 0.975 | 0.40 | 0, `none` | null (aim at the keyway) | Keyway: 0.98 m, 60 mm in from the leaf's free edge |
-| Crowbar | standing | 1.65 | 0.50 | 0.30, `hinge` | -30 | Latch gap at 1.0 m; the bar's end at 1.0 to 1.1 m, both fists on it, chisel and the leaf edge visible above the left fist |
-| Drill | standing | 1.65 | 0.60 | 0.20, `capstan` | -20 | Drill point on the safe door; bit and entry readable along the drill's side |
-| Cutter | crouched | 0.95 | 0.40 | 0, `none` | -30 | Cut centre on the basement pane, cup and circle in the centre third |
+| Field | Form |
+| --- | --- |
+| `work_transform_unity_cam` | `[ { part, at, dir, up } ]`, one per held part, the rest's order and form (`at` the grip marker) |
+| `work_target` | `{ screen_px: [x, y] (1920 x 1080, y down), depth_m, what, eye_distance_m, point_unity_cam, surface_normal_unity_cam }`: where the working end is drawn |
+| `fov_deg` | 55 (anything else fails the build) |
+| `stance_hint` | `{ eye_height_m over the player's floor, pitch_deg (negative down), distance_m off the face, side_m (positive: the eye right of the work point seen facing the surface), note }` |
 
-Eye height is over the floor the player stands on; distance is off the face along its normal; yaw faces the target.
-Unity measures the gap between your work clip's working end and the game's target at the reached stance: it must be
-10 mm or less from round 2 on.
+Unity starts the view at the hint and corrects yaw and pitch until the world camera (75 deg) draws the world's work point
+(keyway, latch gap, the drill point on the safe, the cut centre on the pane) on `screen_px`; the held working end and the
+world's point must both be within 12 px of it. The held drill's capstan, carriage and chuck and the cutter's arm are posed
+by `DrillRig` / `CutterRig` from the hold's progress in the hands: solve the knob hands to those parts at the work transform.
 
 ## 4. Joint limits
 
