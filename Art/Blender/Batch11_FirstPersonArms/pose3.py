@@ -1,4 +1,4 @@
-﻿"""Round 3 (integrator rulings v2 of 29-11-2026): the arms as a camera-space viewmodel.
+"""Round 3 (integrator rulings v2 of 29-11-2026): the arms as a camera-space viewmodel.
 
 The hand is posed for the frame: the tool is placed where the composition wants it (rest) or by its screen target
 (work, round 3c), the hand takes a library shape (handlib, hand_shapes.json) and goes onto the tool by the shape's grip frame,
@@ -115,6 +115,8 @@ def bind_frame(ctx, side, shape, dia):
         c, a, u, m = HL.pad_frame_bind(ctx.skin, ctx.arm, rots, side, shape)
         if shape == "press":
             a, u = u, a
+    elif shape == "knob":
+        c, a, u, m = HL.knob_frame_bind(ctx.skin, ctx.arm, rots, side, dia)
     else:
         c, a, u = HL.palm_frame_bind(ctx.skin, ctx.arm, rots, side)
         m = 0.0
@@ -538,6 +540,48 @@ def work_report(ctx, kind, cam, P_u, n_u, spec, tool, its):
     ctx.report["camera"] = A.cam_report(cam, HT.VIEW_FOV)
 
 
+def spokes(ctx, tool):
+    """Round 3c: the capstan's spokes scored (toward the eye, away from the drill's body, the knob seen from the eye),
+    best first: (score, index, ball centre, radius, spoke direction, visible) in world coordinates."""
+    root = tool.root.matrix_world
+    _, _, caxis, nsp = A.capstan_knob(ctx, tool, 0)
+    hub = tool.objs["Drill_Feed_Handles"].matrix_world.translation
+    bodyc = root @ HT.u2b_vec(tool.marker_u("Grip_L"))
+    out = []
+    for w_ in range(nsp):
+        kc_, sp_, ca_, _ = A.capstan_knob(ctx, tool, w_)
+        c_, r_ = knob_ball(tool, kc_, sp_)
+        ka, spa = to_arm(ctx, c_), dir_arm(ctx, sp_)
+        ob = (hub - bodyc) - ca_ * (hub - bodyc).dot(ca_)
+        hit = ctx.surf.bvh.ray_cast(Vector((0, 0, 0)), ka.normalized())
+        vis = hit[0] is None or hit[3] > ka.length - r_ - 0.004
+        out.append((spa.dot(-ka.normalized()) + sp_.dot(ob.normalized()) + (3.0 if vis else 0.0), w_, c_, r_, sp_, bool(vis)))
+    out.sort(key=lambda t: -t[0])
+    return out
+
+
+def knob_ball(tool, kc, sp):
+    """Round 3c: the ball knob at a spoke's end (world): its centre on the spoke's line and its radius, the widest
+    section of the capstan mesh within 40 mm of the knob's outer cap, in 1 mm slices along the spoke."""
+    cap = tool.objs["Drill_Feed_Handles"]
+    M = cap.matrix_world
+    P = np.array([tuple(M @ v.co) for v in cap.data.vertices])
+    rel = P - np.array(tuple(kc))
+    s_ = np.array(tuple(sp))
+    t = rel @ s_
+    d = np.linalg.norm(rel - np.outer(t, s_), axis=1)
+    sel = (t > -0.04) & (t < 0.01) & (d < 0.03)
+    t, d = t[sel], d[sel]
+    bins = {}
+    for ti, di in zip(t, d):
+        k = int(round(ti * 1000.0))
+        bins[k] = max(bins.get(k, 0.0), di)
+    R = max(bins.values())
+    ks = [k for k, v in bins.items() if v > R - 0.0004]
+    tc = sum(ks) / len(ks) / 1000.0
+    return kc + sp * tc, float(R)
+
+
 def work(kind, arm, skin, tool, its):
     """Round 3c (ruling W): the work pose in camera space at 55 degrees, the working end on WORK3's screen target."""
     MODE["work"] = True
@@ -628,57 +672,93 @@ def _work(kind, arm, skin, tool, its, fov, spec):
         P, n = HT.SAFE_POINT
         HT.drill_rig(tool, P, n, 0.0)
         best = None
-        for sg in (1.0, -1.0):
+        for sg in ((1.0, -1.0) if "yaw_sign" not in spec else (spec["yaw_sign"],)):
             cam = work_cam(P, n, spec, sg)
             ctx = A.start(arm, skin, cam, [tool])
-            kx = A.screen_px(to_arm(ctx, A.capstan_knob(ctx, tool)[0]), fov)[0]
-            if best is None or kx > best[0]:
-                best = (kx, sg, cam)
+            A.surface(ctx, tool.meshes(), ("STAND_Safe",))
+            bl_ = spokes(ctx, tool)
+            # the camera side from which a spoke's knob is seen, pointing toward the eye
+            if best is None or bl_[0][0] > best[0]:
+                best = (bl_[0][0], sg, cam)
         _, sg, cam = best
         ctx = A.start(arm, skin, cam, [tool])
         A.surface(ctx, tool.meshes(), ("STAND_Safe",))
         ctx.work_plane = (wpt(ctx, P), wdir(ctx, n))
         root = tool.root.matrix_world
-        kc, spoke, caxis, nsp = A.capstan_knob(ctx, tool)
-        # the fist round the spoke at its knob; every spoke of the capstan is tried (the one clear of the body wins)
+        # round 3c (integrator ruling 1): the right hand takes the ball knob at the end of the spoke that points most
+        # toward the camera and away from the drill's body, in the library shape `knob`
+        _, _, caxis, nsp = A.capstan_knob(ctx, tool, 0)
+        bodyc = root @ HT.u2b_vec(tool.marker_u("Grip_L"))
+        balls = spokes(ctx, tool)
+        ctx.report["spokes_scored"] = [dict(spoke=b[1], score=round(b[0], 2), visible=b[5]) for b in balls]
+        hub_ = tool.objs["Drill_Feed_Handles"].matrix_world.translation
+        ctx.report["drill_geom"] = {k: [round(v, 3) for v in to_arm(ctx, p_)] + [round(v) for v in A.screen_px(to_arm(ctx, p_), fov)] for k, p_ in (("hub", hub_), ("carry", bodyc), ("root", root.translation), ("bit", wpt(ctx, P))) + tuple((f"knob{b[1]}", b[2]) for b in balls)}
+        ctx.report["drill_geom"]["caxis"] = [round(v, 3) for v in dir_arm(ctx, caxis)]
         br = None
-        for wh, shp in [(w_, s_) for w_ in range(nsp) for s_ in ("power", "hook")]:
-            kc_, spoke_, caxis_, _ = A.capstan_knob(ctx, tool, wh)
-            k_ = to_arm(ctx, kc_)
-            sp = dir_arm(ctx, spoke_)
-            ks = k_ - sp * spec.get("spoke_in", 0.03)
-            dia = round(2.0 * max(A.radius_at(ctx.surf, k_ - sp * (s_ / 200.0)) for s_ in range(0, 11)) + 3.0, 1)
-            r_ = grip_best(ctx, "_R", shp, dia, ks, sp, dir_arm(ctx, caxis_), fov, (0.02, 0.0, -0.015, -0.03), flip=True)
+        for sc0, w_, c_, rad_, sp_, vis_ in ([b for b in balls if b[1] == spec["spoke"]] if "spoke" in spec else balls[:spec.get("spokes_tried", 2)]):
+            k_, sp = to_arm(ctx, c_), dir_arm(ctx, sp_)
+            dia = round(2000.0 * rad_, 1)
+            # the ball is round: the hand may come onto it off the spoke's line (tilt), the spoke leaving between the
+            # fingertips; the tilts are tried and the cleanest grip wins
+            ca_a = dir_arm(ctx, caxis)
+            axes = [(0, 0, sp)]
+            for tl in spec.get("knob_tilts", (30.0, 55.0)):
+                for az in range(0, 360, 45):
+                    v = Matrix.Rotation(math.radians(az), 3, sp) @ ca_a
+                    axes.append((tl, az, (sp * math.cos(math.radians(tl)) + v * math.sin(math.radians(tl))).normalized()))
+            bt = None
+            for tl, az, ax_ in axes:
+                q_ = grip_best(ctx, "_R", "knob", dia, k_, ax_, any_perp(ax_), fov, (0.0,))
+                g_ = list(q_["contact_gap_mm"].values())
+                s2 = 10.0 * max(0.0, -q_["deepest_hand_vertex_mm"] - 0.5) + sum(max(0.0, g - 4.0) for g in g_) + \
+                    sum(10.0 * max(0.0, -g - 0.9) for g in g_) + (0.0 if q_["forearm_entry"]["ok"] else 50.0) + \
+                    (50.0 if q_["elbow_in_frame"] else 0.0)
+                if bt is None or s2 < bt[0]:
+                    bt = (s2, dict(ctx.rots), dict(ctx.locs), q_, dict(ctx.grip_target), tl, az)
+            _, ctx.rots, ctx.locs, r_, ctx.grip_target, tl, az = bt
+            r_["knob_approach_tilt_deg"], r_["knob_approach_azimuth_deg"] = tl, az
             gaps = list(r_["contact_gap_mm"].values())
             sc_ = 10.0 * max(0.0, -r_["deepest_hand_vertex_mm"] - 0.5) + sum(max(0.0, g - 4.0) for g in gaps) + \
-                (20.0 if shp != "power" else 0.0) + 0.05 * max(0.0, (r_["wrist_px"] or [0, 2000])[1] - 950.0)
+                sum(10.0 * max(0.0, -g - 0.9) for g in gaps) - 5.0 * sc0
             if br is None or sc_ < br[0]:
-                br = (sc_, dict(ctx.rots), dict(ctx.locs), r_, dict(ctx.grip_target), wh, k_, sp)
-        _, ctx.rots, ctx.locs, rr, ctx.grip_target, wh, k, spv = br
-        spoke = ctx.arm.matrix_world.to_3x3() @ spv
+                br = (sc_, dict(ctx.rots), dict(ctx.locs), r_, dict(ctx.grip_target), w_, k_, sp, sp_, dia)
+        _, ctx.rots, ctx.locs, rr, ctx.grip_target, wh, k, spv, spw, kdia = br
+        upr = (root.to_3x3() @ HT.u2b_vec([0, 1, 0])).normalized()
+        fwr = (root.to_3x3() @ HT.u2b_vec([0, 0, 1])).normalized()
+        ang = math.degrees(math.atan2(spw.dot(fwr), spw.dot(upr)))
         rr["spoke"] = wh
-        rr["holds"] = "capstan spoke at its knob, power grip"
-        zb = (root.to_3x3() @ HT.u2b_vec([0, 0, 1])).normalized()
-        gl = to_arm(ctx, root @ HT.u2b_vec(tool.marker_u("Grip_L")))
-        # the left hand flat on the motor housing's top, behind the chuck
+        rr["knob_diameter_mm"] = kdia
+        rr["holds"] = f"capstan ball knob (spoke {wh}), knob grip"
+        ctx.report["capstan"] = {"spoke": wh, "spokes": nsp, "progress": 0.0, "knob_diameter_mm": kdia,
+                                 "spoke_angle_deg": round(ang, 1),
+                                 "note": "the held spoke's angle about the capstan axis (drill +X) from the drill's +Y "
+                                         "toward its +Z, at progress 0; the capstan turns 430 degrees over 0..1"}
         upa = dir_arm(ctx, up_w)
         body = wdir(ctx, n)
-        best_l = None
-        for s_ in spec.get("housing", (0.16, 0.20, 0.24)):
-            a_ = wpt(ctx, np.asarray(P) + np.asarray(n) * s_)
-            # the palm on the housing's face toward the eye (spec face_up: how much of the top it takes)
-            dv = (-a_ - body * (-a_).dot(body)).normalized()
-            dv = (dv + upa * spec.get("face_up", 0.5)).normalized()
-            q = a_ + dv * 0.12
-            hit, nor, _, _ = ctx.surf.bvh.ray_cast(q, -dv)
-            if hit is not None and (best_l is None or (hit - q).length < best_l[0]):
-                best_l = ((hit - q).length, hit, s_, dv)
-        hl = best_l[1]
-        rl = grip_best(ctx, "_L", "flat", None, hl, -best_l[3], body, fov, (0.0,))
-        rl["holds"] = f"motor housing top, flat hand steadying the drill ({best_l[2]:.2f} m behind the bit)"
+        bar = (root.to_3x3() @ Vector((0, 1, 0))).normalized()
+        gl = to_arm(ctx, bodyc)
+        left = spec.get("left", "hook")
+        if left == "hook":
+            # the left hand hooked over the carry bar (the rest's grip, Grip_L)
+            rl = grip_best(ctx, "_L", "hook", 30.0, gl, dir_arm(ctx, bar), upa, fov, (0.0, 0.02, -0.02, 0.04, -0.04), flip=True)
+            rl["holds"] = "carry bar (Grip_L), hook grip steadying the drill"
+            hl = gl
+        else:
+            best_l = None
+            for s_ in spec.get("housing", (0.16, 0.20, 0.24)):
+                a_ = wpt(ctx, np.asarray(P) + np.asarray(n) * s_)
+                dv = (-a_ - body * (-a_).dot(body)).normalized()
+                dv = (dv + upa * spec.get("face_up", 0.5)).normalized()
+                q = a_ + dv * 0.12
+                hit, nor, _, _ = ctx.surf.bvh.ray_cast(q, -dv)
+                if hit is not None and (best_l is None or (hit - q).length < best_l[0]):
+                    best_l = ((hit - q).length, hit, s_, dv)
+            hl = best_l[1]
+            rl = grip_best(ctx, "_L", "relaxed", None, hl, -best_l[3], body, fov, (0.0, 0.02, -0.02))
+            rl["holds"] = f"motor housing top, relaxed hand resting, fingers over its edge ({best_l[2]:.2f} m behind the bit)"
         ctx.socket_items = {"_R": its[0], "_L": its[0]}
-        F.socket(ctx, "_R", k, dir_arm(ctx, spoke), ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
-        F.socket(ctx, "_L", hl, body, ctx.pose()["Hand_L"].to_3x3() @ Vector((0, 0, 1)))
+        F.socket(ctx, "_R", k, spv, ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
+        F.socket(ctx, "_L", hl, body if left != "hook" else dir_arm(ctx, bar), ctx.pose()["Hand_L"].to_3x3() @ Vector((0, 0, 1)))
         ctx.report["hands"]["_R"], ctx.report["hands"]["_L"] = rr, rl
         ctx.report["grip_px"] = {"_R": A.screen_px(k, fov), "_L": A.screen_px(hl, fov)}
         spec = dict(spec, yaw=spec["yaw"] * sg)

@@ -178,6 +178,42 @@ def pad_frame_bind(skin, arm, rots, side, name):
     return c, ax, GR.hand_dir((0, 0, 1), side), (ip - tp).length * 1000.0
 
 
+def _pad(skin, arm, pose, side, n, frac):
+    b = f"{n}_03{side}"
+    m = pose[b]
+    y = (m.to_3x3() @ Vector((0, 1, 0))).normalized()
+    z = (m.to_3x3() @ Vector((0, 0, 1))).normalized()
+    L = arm.data.bones[b].length
+    c = m.translation + y * (L * frac)
+    idx = skin.verts_of([b])
+    pts = skin.deform(pose, idx)
+    rel = pts - np.array(c)
+    sel = np.abs(rel @ np.array(y)) < L * 0.25
+    k = np.argmin(np.where(sel, rel @ np.array(z), 1e9))
+    return Vector(pts[k]), y, z
+
+
+def knob_frame_bind(skin, arm, rots, side, diameter_mm):
+    """Knob (round 3c): a ball held by the thumb, index and middle pads. The ball's centre is the point a radius in
+    from each pad (the pad's own inward normal), averaged; the axis runs from that centre out to the palm (a spoke or a
+    stem leaves the ball on the fingertips' side, opposite the axis). Returns (centre, axis, up) and the pads' spread
+    from the ball's surface (mm, mean absolute)."""
+    pose = AR.fk(arm, _hand_only(rots, side), {}, skin.rest)
+    r = (diameter_mm or 30.0) / 2000.0
+    pads = [_pad(skin, arm, pose, side, n, 0.55) for n in ("Index", "Middle", "Thumb")]
+    c = sum((p - z * r for p, y, z in pads), Vector()) / 3.0
+    for _ in range(20):
+        # least squares: the centre a radius from all three pads
+        g = sum((((c - p).length - r) * (c - p).normalized() for p, y, z in pads), Vector())
+        c = c - g * 0.5
+    palm = Vector(AR.hand_to_bind((-6.0, 58.0, 0.0), side))
+    a = (palm - c).normalized()
+    u = GR.hand_dir((0, 1, 0), side)
+    u = (u - a * u.dot(a)).normalized()
+    err = sum(abs((p - c).length - r) for p, y, z in pads) / 3.0
+    return c, a, u, err * 1000.0
+
+
 def palm_frame_bind(skin, arm, rots, side):
     """Cup and flat: the palm's surface point under the middle metacarpal, the palm normal (out of the palm) and the
     fingers' direction."""
@@ -194,6 +230,8 @@ def grip_frame(ctx, side, name, diameter_mm=None):
         c, a, u, m = bar_frame_bind(ctx.skin, ctx.arm, ctx.rots, side, name, diameter_mm)
     elif name in ("pen", "press"):
         c, a, u, m = pad_frame_bind(ctx.skin, ctx.arm, ctx.rots, side, name)
+    elif name == "knob":
+        c, a, u, m = knob_frame_bind(ctx.skin, ctx.arm, ctx.rots, side, diameter_mm)
     else:
         c, a, u = palm_frame_bind(ctx.skin, ctx.arm, ctx.rots, side)
         m = 0.0

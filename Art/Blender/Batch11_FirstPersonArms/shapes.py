@@ -17,7 +17,8 @@ import handlib as HL
 SHEET = [("relaxed", None, "relaxed (every free finger)"), ("power", 25.0, "power grip, 25 mm bar (crowbar)"),
          ("power", 30.0, "power grip, 30 mm (cutter head)"), ("hook", 30.0, "hook grip, 30 mm carry bar (drill)"),
          ("pen", 4.0, "pen grip (lock pick)"), ("cup", 52.0, "cup / palm press, 52 mm knob (cutter, suction cup)"),
-         ("flat", None, "flat support"), ("press", None, "index press (tension tool)")]
+         ("flat", None, "flat support"), ("press", None, "index press (tension tool)"),
+         ("knob", 30.0, "knob, 30 mm ball (capstan spoke knob, suction cup knob)")]
 
 
 def proxy(name, kind, frame, size_mm, mat):
@@ -29,6 +30,8 @@ def proxy(name, kind, frame, size_mm, mat):
                               depth=0.16)
     elif kind == "rod":
         bmesh.ops.create_cone(bm, cap_ends=True, segments=12, radius1=0.0015, radius2=0.0015, depth=0.12)
+    elif kind == "ball":
+        bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=size_mm / 2000.0)
     elif kind == "knob":
         bmesh.ops.create_cone(bm, cap_ends=True, segments=40, radius1=size_mm / 2000.0, radius2=size_mm / 2000.0,
                               depth=0.03)
@@ -109,13 +112,15 @@ def stage_shapes(out, B):
             B.log(f"THUMB {name} {dia}: {th} {info}")
             AR.apply_pose(arm, ctx.rots, ctx.locs)
         fr = HL.grip_frame(ctx, "_R", name, dia)
-        kind = {"power": "bar", "hook": "bar", "pen": "rod", "cup": "knob", "flat": "plate", "press": "plate"}.get(name)
+        kind = {"power": "bar", "hook": "bar", "pen": "rod", "cup": "knob", "flat": "plate", "press": "plate", "knob": "ball"}.get(name)
         px = proxy(f"P{i}", kind, fr, dia or 0.0, pmat) if kind else None
         meas = ""
         if name in ("power", "hook"):
             meas = f"inscribed radius {fr[3]:.1f} mm against the bar's {dia / 2:.1f}"
         elif name == "pen":
             meas = f"pad gap {fr[3]:.1f} mm"
+        elif name == "knob":
+            meas = f"pads {fr[3]:.1f} mm off the ball (mean)"
         B.log(f"SHAPE {name} {dia}: closing {a['closing']}, {meas}, angles {a}")
         rows.append(dict(i=i, name=name, dia=dia, label=label, meas=meas, angles=a))
         c = arm.matrix_world @ AR.hand_to_bind((-8.0, 75.0, -15.0), "_R")
@@ -179,6 +184,13 @@ def thumb_target(ctx, side, name, table):
         a, ax, az = seg("Index_01", 0.8 if name != "hook" else 0.55)
         r = GR.hand_dir((-1, 0, 0), side)
         return a + r * (0.0125 if name != "hook" else 0.017) - Vector((0, 0, 0.004)), -r
+    if name == "knob":
+        # round 3c: the thumb pad across a 30 mm ball from the index and middle pads
+        pi_ = [HL._pad(ctx.skin, ctx.arm, pose, side, n, 0.55) for n in ("Index", "Middle")]
+        c = sum((p - z * 0.015 for p, y, z in pi_), Vector()) / 2.0
+        m = sum((p for p, y, z in pi_), Vector()) / 2.0
+        t = c + (c - m).normalized() * 0.015
+        return t, (c - t).normalized()
     if name == "cup":
         pt = HL.palm_frame_bind(ctx.skin, ctx.arm, ctx.rots, side)[0]
         r = GR.hand_dir((-1, 0.3, 0), side).normalized()
