@@ -722,7 +722,7 @@ def joint_check(poses, table):
                     if rep.get("upper_arm_in_frame_px") is not None:
                         add(action, f"UpperArm{side} B upper arm above the bottom fifth (px, 6 cm sleeve)",
                             rep["upper_arm_in_frame_px"], -1e6, 0.0)
-                    if "stance" in table.get(action, {}):
+                    if "work_target" in table.get(action, {}):
                         # round 3c (ruling W, W4): at work nothing of the elbow, the upper arm or its open end in frame
                         add(action, f"LowerArm{side} W elbow in frame", 1.0 if rep.get("elbow_in_frame") else 0.0, 0.0, 0.0)
                         if rep.get("upper_arm_inside_px") is not None:
@@ -738,7 +738,7 @@ def joint_check(poses, table):
     for action, entry in table.items():
         fit = entry.get("fit") or entry.get("report_fit") or {}
         # round 3c: the work poses' stand-ins are a backdrop; their row is the work surface's plane (per hand) instead
-        for k in (("worst_penetration_mm",) if "stance" in entry else ("worst_penetration_mm", "set_worst_penetration_mm")):
+        for k in (("worst_penetration_mm",) if "work_target" in entry else ("worst_penetration_mm", "set_worst_penetration_mm")):
             if k in fit:
                 add(action, f"V3 {k}", float(fit[k]), 0.0, 1.0)
     for w in worst.values():
@@ -791,7 +791,7 @@ def export_and_metrics(arm, mesh, poses, table, frames, views, out, tools):
         "fbx": os.path.relpath(fbx, REPO).replace("\\", "/"),
         "fbx_round_trip": rt,
         "actions": sorted(poses.keys()),
-        "camera": {"rest_fov_v_deg": HT.VIEW_FOV, "work_fov_v_deg": HT.WORLD_FOV, "near_m": 0.02,
+        "camera": {"rest_fov_v_deg": HT.VIEW_FOV, "work_fov_v_deg": HT.VIEW_FOV, "near_m": 0.02,
                    "stand_eye_m": HT.EYE, "crouch_eye_m": HT.CROUCH_EYE,
                    "shoulder": "body-fixed, 0.23 m under the eye and 0.19 m to the side (HeldGearView: 1.42 m, 0.19 m)"},
         "poses": table, "frames": frames, "studio_views": views,
