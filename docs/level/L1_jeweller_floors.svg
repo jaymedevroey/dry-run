@@ -1,0 +1,404 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Arial, Helvetica, sans-serif">
+<rect width="100%" height="100%" fill="#f4f1e8"/>
+<text x="20.0" y="28.0" font-size="20" fill="#1c2530" text-anchor="start" font-weight="bold">L1 jeweller: floor plans</text>
+<text x="20.0" y="46.0" font-size="11" fill="#5a6068" text-anchor="start">Generated from docs/level/L1_block.json. Walls 0.2 m on the room centre lines; room sizes are clear sizes; doors are 1.1 x 2.1 m kit openings. Interiors are inferred (the image shows none).</text>
+<text x="20.0" y="72.0" font-size="14" fill="#1c2530" text-anchor="start" font-weight="bold">Basement, floor -2.6 m</text>
+<polygon points="119.0,383.6 43.1,383.6 86.0,456.2 284.0,456.2 284.0,258.2 119.0,258.2" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="4,3"/>
+<polygon points="284.0,456.2 359.9,456.2 359.9,258.2 284.0,258.2" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="4,3"/>
+<polygon points="442.4,113.0 363.2,113.0 363.2,146.0 204.8,146.0 204.8,258.2 508.4,258.2 508.4,146.0 442.4,146.0" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="4,3"/>
+<polygon points="363.2,258.2 442.4,258.2 442.4,113.0 363.2,113.0" fill="#f0e2c4" stroke="#1c2530" stroke-width="5.0"/>
+<polygon points="284.0,258.2 363.2,258.2 363.2,146.0 284.0,146.0" fill="#f0e2c4" stroke="#1c2530" stroke-width="5.0"/>
+<polygon points="284.0,456.2 359.9,456.2 359.9,258.2 284.0,258.2" fill="#f0e2c4" stroke="#1c2530" stroke-width="5.0"/>
+<polygon points="165.2,456.2 284.0,456.2 284.0,337.4 165.2,337.4" fill="#f0e2c4" stroke="#1c2530" stroke-width="5.0"/>
+<polygon points="366.5,215.3 399.5,215.3 399.5,164.2 366.5,164.2" fill="#e9e4d6" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="366.5,208.9 399.5,208.9" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="366.5,202.5 399.5,202.5" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="366.5,196.1 399.5,196.1" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="366.5,189.7 399.5,189.7" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="366.5,183.3 399.5,183.3" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="366.5,176.9 399.5,176.9" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="366.5,170.5 399.5,170.5" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="383.0,215.3 383.0,164.2" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="383.0" cy="164.2" r="2.5" fill="#1c2530" stroke="#1c2530" stroke-width="1.0"/>
+<polygon points="366.5,164.2 439.1,164.2 439.1,116.3 366.5,116.3" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,3"/>
+<polygon points="406.1,164.2 439.1,164.2 439.1,215.3 406.1,215.3" fill="#e9e4d6" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="406.1,170.5 439.1,170.5" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="406.1,176.9 439.1,176.9" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="406.1,183.3 439.1,183.3" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="406.1,189.7 439.1,189.7" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="406.1,196.1 439.1,196.1" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="406.1,202.5 439.1,202.5" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="406.1,208.9 439.1,208.9" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="422.6,164.2 422.6,215.3" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="422.6" cy="215.3" r="2.5" fill="#1c2530" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="181.7,456.2 234.5,456.2" fill="none" stroke="#3aa0c8" stroke-width="5.0"/>
+<text x="208.1" y="470.2" font-size="9" fill="#1b6f91" text-anchor="middle" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">O04</text>
+<polyline points="363.2,251.6 363.2,215.3" fill="none" stroke="#f4f1e8" stroke-width="7.0"/>
+<polyline points="363.2,215.3 356.1,216.0" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="356.1,216.0 349.3,218.1" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="349.3,218.1 343.0,221.4" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="343.0,221.4 337.5,225.9" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="337.5,225.9 333.0,231.4" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="333.0,231.4 329.7,237.7" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="329.7,237.7 327.6,244.5" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="327.6,244.5 326.9,251.6" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="363.2,251.6 326.9,251.6" fill="none" stroke="#8a8f96" stroke-width="2.5"/>
+<text x="363.2" y="236.5" font-size="9" fill="#8a8f96" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Basement Stair Door</text>
+<polyline points="303.8,258.2 340.1,258.2" fill="none" stroke="#f4f1e8" stroke-width="7.0"/>
+<polyline points="340.1,258.2 339.4,265.3" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="339.4,265.3 337.3,272.1" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="337.3,272.1 334.0,278.4" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="334.0,278.4 329.5,283.9" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="329.5,283.9 324.0,288.4" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="324.0,288.4 317.7,291.7" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="317.7,291.7 310.9,293.8" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="310.9,293.8 303.8,294.5" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="303.8,258.2 303.8,294.5" fill="none" stroke="#8a8f96" stroke-width="2.5"/>
+<text x="321.9" y="252.2" font-size="9" fill="#8a8f96" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Cellar Door</text>
+<polyline points="284.0,416.6 284.0,380.3" fill="none" stroke="#f4f1e8" stroke-width="7.0"/>
+<polyline points="284.0,380.3 291.1,381.0" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="291.1,381.0 297.9,383.1" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="297.9,383.1 304.2,386.4" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="304.2,386.4 309.7,390.9" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="309.7,390.9 314.2,396.4" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="314.2,396.4 317.5,402.7" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="317.5,402.7 319.6,409.5" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="319.6,409.5 320.3,416.6" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="284.0,416.6 320.3,416.6" fill="none" stroke="#8a8f96" stroke-width="2.5"/>
+<text x="284.0" y="401.4" font-size="9" fill="#8a8f96" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Utility Door</text>
+<text x="402.8" y="183.6" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold">Basement Stairs</text>
+<text x="402.8" y="196.6" font-size="9" fill="#5a6068" text-anchor="middle">2.2 x 4.2 clear</text>
+<text x="323.6" y="200.1" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold">Storage</text>
+<text x="323.6" y="213.1" font-size="9" fill="#5a6068" text-anchor="middle">2.2 x 3.2 clear</text>
+<text x="321.9" y="355.2" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold">Cellar Passage</text>
+<text x="321.9" y="368.2" font-size="9" fill="#5a6068" text-anchor="middle">2.1 x 5.8 clear</text>
+<text x="224.6" y="394.8" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold">Utility</text>
+<text x="224.6" y="407.8" font-size="9" fill="#5a6068" text-anchor="middle">3.4 x 3.4 clear</text>
+<circle cx="279.1" cy="383.6" r="3.0" fill="#a8741a" stroke="#1c2530" stroke-width="1.0"/>
+<text x="274.1" y="378.6" font-size="8" fill="#1c2530" text-anchor="end" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">fuse box</text>
+<circle cx="279.1" cy="360.5" r="3.0" fill="#a8741a" stroke="#1c2530" stroke-width="1.0"/>
+<text x="274.1" y="355.5" font-size="8" fill="#1c2530" text-anchor="end" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">alarm panel</text>
+<circle cx="323.6" cy="192.2" r="3.0" fill="#2e7d32" stroke="#1c2530" stroke-width="1.0"/>
+<polygon points="20.0,80.0 531.5,80.0 531.5,528.8 20.0,528.8" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="30.0,516.8 195.0,516.8" fill="none" stroke="#1c2530" stroke-width="3.0"/>
+<polyline points="30.0,512.8 30.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="63.0,512.8 63.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="96.0,512.8 96.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="129.0,512.8 129.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="162.0,512.8 162.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="195.0,512.8 195.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<text x="201.0" y="520.8" font-size="10" fill="#1c2530" text-anchor="start">5 m  (1 m = 33 px)</text>
+<text x="544.0" y="72.0" font-size="14" fill="#1c2530" text-anchor="start" font-weight="bold">Ground floor, 0.0 m</text>
+<polygon points="643.0,383.6 567.1,383.6 610.0,456.2 808.0,456.2 808.0,258.2 643.0,258.2" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="4,3"/>
+<polygon points="808.0,456.2 883.9,456.2 883.9,258.2 808.0,258.2" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="4,3"/>
+<polygon points="966.4,113.0 887.2,113.0 887.2,146.0 728.8,146.0 728.8,258.2 1032.4,258.2 1032.4,146.0 966.4,146.0" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="4,3"/>
+<polygon points="643.0,383.6 567.1,383.6 610.0,456.2 808.0,456.2 808.0,258.2 643.0,258.2" fill="#dbe7f3" stroke="#1c2530" stroke-width="5.0"/>
+<polygon points="808.0,456.2 883.9,456.2 883.9,258.2 808.0,258.2" fill="#f0e2c4" stroke="#1c2530" stroke-width="5.0"/>
+<polygon points="808.0,258.2 887.2,258.2 887.2,146.0 808.0,146.0" fill="#f0e2c4" stroke="#1c2530" stroke-width="5.0"/>
+<polygon points="728.8,258.2 808.0,258.2 808.0,146.0 728.8,146.0" fill="#f1c9c2" stroke="#1c2530" stroke-width="5.0"/>
+<polygon points="887.2,258.2 966.4,258.2 966.4,113.0 887.2,113.0" fill="#f0e2c4" stroke="#1c2530" stroke-width="5.0"/>
+<polygon points="966.4,258.2 1032.4,258.2 1032.4,146.0 966.4,146.0" fill="#f1c9c2" stroke="#1c2530" stroke-width="5.0"/>
+<polygon points="930.1,215.3 963.1,215.3 963.1,152.6 930.1,152.6" fill="#e9e4d6" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="930.1,207.5 963.1,207.5" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="930.1,199.6 963.1,199.6" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="930.1,191.8 963.1,191.8" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="930.1,184.0 963.1,184.0" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="930.1,176.1 963.1,176.1" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="930.1,168.3 963.1,168.3" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="930.1,160.4 963.1,160.4" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="946.6,215.3 946.6,152.6" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="946.6" cy="152.6" r="2.5" fill="#1c2530" stroke="#1c2530" stroke-width="1.0"/>
+<polygon points="890.5,152.6 963.1,152.6 963.1,116.3 890.5,116.3" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,3"/>
+<polygon points="890.5,152.6 923.5,152.6 923.5,215.3 890.5,215.3" fill="#e9e4d6" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="890.5,160.4 923.5,160.4" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="890.5,168.3 923.5,168.3" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="890.5,176.1 923.5,176.1" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="890.5,184.0 923.5,184.0" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="890.5,191.8 923.5,191.8" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="890.5,199.6 923.5,199.6" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="890.5,207.5 923.5,207.5" fill="none" stroke="#8a8f96" stroke-width="0.8"/>
+<polyline points="907.0,152.6 907.0,215.3" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="907.0" cy="215.3" r="2.5" fill="#1c2530" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="603.4,445.0 584.9,413.6" fill="none" stroke="#3aa0c8" stroke-width="5.0"/>
+<text x="578.2" y="432.3" font-size="9" fill="#1b6f91" text-anchor="middle" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">O02</text>
+<polyline points="638.0,456.2 773.4,456.2" fill="none" stroke="#3aa0c8" stroke-width="5.0"/>
+<text x="705.7" y="470.2" font-size="9" fill="#1b6f91" text-anchor="middle" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">O03</text>
+<polyline points="603.4,445.0 584.9,413.6" fill="none" stroke="#f4f1e8" stroke-width="7.0"/>
+<polyline points="584.9,413.6 591.4,410.6" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="591.4,410.6 598.3,408.9" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="598.3,408.9 605.5,408.6" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="605.5,408.6 612.5,409.7" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="612.5,409.7 619.2,412.2" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="619.2,412.2 625.3,415.9" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="625.3,415.9 630.5,420.7" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="630.5,420.7 634.8,426.5" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="603.4,445.0 634.8,426.5" fill="none" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="564.2" y="451.3" font-size="9" fill="#1f5fa8" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Front Door</text>
+<polyline points="808.0,344.0 808.0,307.7" fill="none" stroke="#f4f1e8" stroke-width="7.0"/>
+<polyline points="808.0,307.7 800.9,308.4" fill="none" stroke="#a8741a" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="800.9,308.4 794.1,310.5" fill="none" stroke="#a8741a" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="794.1,310.5 787.8,313.8" fill="none" stroke="#a8741a" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="787.8,313.8 782.3,318.3" fill="none" stroke="#a8741a" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="782.3,318.3 777.8,323.8" fill="none" stroke="#a8741a" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="777.8,323.8 774.5,330.1" fill="none" stroke="#a8741a" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="774.5,330.1 772.4,336.9" fill="none" stroke="#a8741a" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="772.4,336.9 771.7,344.0" fill="none" stroke="#a8741a" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="808.0,344.0 771.7,344.0" fill="none" stroke="#a8741a" stroke-width="2.5"/>
+<text x="774.0" y="328.9" font-size="9" fill="#a8741a" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Staff Door</text>
+<polyline points="827.8,456.2 864.1,456.2" fill="none" stroke="#f4f1e8" stroke-width="7.0"/>
+<polyline points="864.1,456.2 863.4,449.1" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="863.4,449.1 861.3,442.3" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="861.3,442.3 858.0,436.0" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="858.0,436.0 853.5,430.5" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="853.5,430.5 848.0,426.0" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="848.0,426.0 841.7,422.7" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="841.7,422.7 834.9,420.6" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="834.9,420.6 827.8,419.9" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="827.8,456.2 827.8,419.9" fill="none" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="846.0" y="480.2" font-size="9" fill="#1f5fa8" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Side Door</text>
+<polyline points="827.8,258.2 864.1,258.2" fill="none" stroke="#f4f1e8" stroke-width="7.0"/>
+<polyline points="864.1,258.2 863.4,251.1" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="863.4,251.1 861.3,244.3" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="861.3,244.3 858.0,238.0" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="858.0,238.0 853.5,232.5" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="853.5,232.5 848.0,228.0" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="848.0,228.0 841.7,224.7" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="841.7,224.7 834.9,222.6" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="834.9,222.6 827.8,221.9" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="827.8,258.2 827.8,221.9" fill="none" stroke="#8a8f96" stroke-width="2.5"/>
+<text x="846.0" y="252.2" font-size="9" fill="#8a8f96" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Hall Door</text>
+<polyline points="808.0,241.7 808.0,205.4" fill="none" stroke="#f4f1e8" stroke-width="7.0"/>
+<polyline points="808.0,205.4 815.1,206.1" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="815.1,206.1 821.9,208.2" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="821.9,208.2 828.2,211.5" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="828.2,211.5 833.7,216.0" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="833.7,216.0 838.2,221.5" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="838.2,221.5 841.5,227.8" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="841.5,227.8 843.6,234.6" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="843.6,234.6 844.3,241.7" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="808.0,241.7 844.3,241.7" fill="none" stroke="#b3261e" stroke-width="2.5"/>
+<text x="808.0" y="226.6" font-size="9" fill="#b3261e" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Strong Room Door</text>
+<polyline points="887.2,251.6 887.2,215.3" fill="none" stroke="#f4f1e8" stroke-width="7.0"/>
+<polyline points="887.2,215.3 894.3,216.0" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="894.3,216.0 901.1,218.1" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="901.1,218.1 907.4,221.4" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="907.4,221.4 912.9,225.9" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="912.9,225.9 917.4,231.4" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="917.4,231.4 920.7,237.7" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="920.7,237.7 922.8,244.5" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="922.8,244.5 923.5,251.6" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="887.2,251.6 923.5,251.6" fill="none" stroke="#8a8f96" stroke-width="2.5"/>
+<text x="887.2" y="236.5" font-size="9" fill="#8a8f96" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Stair Door</text>
+<polyline points="966.4,251.6 966.4,215.3" fill="none" stroke="#f4f1e8" stroke-width="7.0"/>
+<polyline points="966.4,215.3 959.3,216.0" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="959.3,216.0 952.5,218.1" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="952.5,218.1 946.2,221.4" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="946.2,221.4 940.7,225.9" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="940.7,225.9 936.2,231.4" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="936.2,231.4 932.9,237.7" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="932.9,237.7 930.8,244.5" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="930.8,244.5 930.1,251.6" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="966.4,251.6 930.1,251.6" fill="none" stroke="#b3261e" stroke-width="2.5"/>
+<text x="966.4" y="236.5" font-size="9" fill="#b3261e" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Stockroom Door</text>
+<text x="725.5" y="355.2" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold">Showroom</text>
+<text x="725.5" y="368.2" font-size="9" fill="#5a6068" text-anchor="middle">4.8 x 5.8 clear</text>
+<text x="846.0" y="355.2" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold">Corridor</text>
+<text x="846.0" y="368.2" font-size="9" fill="#5a6068" text-anchor="middle">2.1 x 5.8 clear</text>
+<text x="847.6" y="200.1" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold">Hall</text>
+<text x="847.6" y="213.1" font-size="9" fill="#5a6068" text-anchor="middle">2.2 x 3.2 clear</text>
+<text x="768.4" y="200.1" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold">Strong Room</text>
+<text x="768.4" y="213.1" font-size="9" fill="#5a6068" text-anchor="middle">2.2 x 3.2 clear</text>
+<text x="926.8" y="183.6" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold">Stairwell</text>
+<text x="926.8" y="196.6" font-size="9" fill="#5a6068" text-anchor="middle">2.2 x 4.2 clear</text>
+<text x="999.4" y="200.1" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold">Stockroom</text>
+<text x="999.4" y="213.1" font-size="9" fill="#5a6068" text-anchor="middle">1.8 x 3.2 clear</text>
+<circle cx="725.5" cy="264.8" r="4.0" fill="#b3261e" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="846.0" cy="264.8" r="4.0" fill="#b3261e" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="738.7" cy="155.9" r="4.0" fill="#b3261e" stroke="#1c2530" stroke-width="1.0"/>
+<polygon points="732.9,171.2 757.7,171.2 757.7,150.5 732.9,150.5" fill="#4a4f57" stroke="#1c2530" stroke-width="1.0"/>
+<polygon points="652.9,452.9 758.5,452.9 758.5,426.5 652.9,426.5" fill="#c8b48a" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="879.0" cy="431.4" r="3.0" fill="#a8741a" stroke="#1c2530" stroke-width="1.0"/>
+<text x="874.0" y="426.4" font-size="8" fill="#1c2530" text-anchor="end" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">keypad</text>
+<circle cx="745.3" cy="160.9" r="3.0" fill="#a8741a" stroke="#1c2530" stroke-width="1.0"/>
+<text x="740.3" y="155.9" font-size="8" fill="#1c2530" text-anchor="end" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">safe</text>
+<circle cx="745.3" cy="160.9" r="3.0" fill="#d4a017" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="794.8" cy="159.2" r="3.0" fill="#d4a017" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="1022.5" cy="172.4" r="3.0" fill="#d4a017" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="722.2" cy="439.7" r="3.0" fill="#d4a017" stroke="#1c2530" stroke-width="1.0"/>
+<polygon points="884.7,439.7 926.0,439.7 926.0,406.7 884.7,406.7" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polygon points="926.0,439.7 967.2,439.7 967.2,406.7 926.0,406.7" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polygon points="1002.7,416.6 1029.1,416.6 1029.1,291.2 1002.7,291.2" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polygon points="959.8,291.2 1032.4,291.2 1032.4,258.2 959.8,258.2" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polygon points="999.4,427.8 1032.4,427.8 1032.4,425.2 999.4,425.2" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polygon points="998.4,426.5 1000.4,426.5 1000.4,347.3 998.4,347.3" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="610.0,489.2 808.0,489.2" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="610.0,497.4 610.0,480.9" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="808.0,497.4 808.0,480.9" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<text x="709.0" y="486.2" font-size="10" fill="#5a6068" text-anchor="middle" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">6.0</text>
+<polyline points="808.0,489.2 883.9,489.2" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="808.0,497.4 808.0,480.9" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="883.9,497.4 883.9,480.9" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<text x="846.0" y="486.2" font-size="10" fill="#5a6068" text-anchor="middle" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">2.3</text>
+<polyline points="728.8,89.9 1032.4,89.9" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="728.8,98.2 728.8,81.7" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="1032.4,98.2 1032.4,81.7" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<text x="880.6" y="86.9" font-size="10" fill="#5a6068" text-anchor="middle" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">9.2</text>
+<polyline points="1052.2,258.2 1052.2,146.0" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="1055.5,258.2 1044.0,258.2" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="1055.5,146.0 1044.0,146.0" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<text x="1056.2" y="206.1" font-size="10" fill="#5a6068" text-anchor="start" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">3.4</text>
+<polyline points="550.6,456.2 550.6,258.2" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="558.9,456.2 544.0,456.2" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="558.9,258.2 544.0,258.2" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<text x="554.6" y="361.2" font-size="10" fill="#5a6068" text-anchor="start" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">6.0</text>
+<text x="953.2" y="357.2" font-size="10" fill="#5a6068" text-anchor="middle">yard (open)</text>
+<text x="603.4" y="317.6" font-size="9" fill="#5a6068" text-anchor="middle">B04</text>
+<polygon points="544.0,80.0 1055.5,80.0 1055.5,528.8 544.0,528.8" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="554.0,516.8 719.0,516.8" fill="none" stroke="#1c2530" stroke-width="3.0"/>
+<polyline points="554.0,512.8 554.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="587.0,512.8 587.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="620.0,512.8 620.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="653.0,512.8 653.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="686.0,512.8 686.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="719.0,512.8 719.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<text x="725.0" y="520.8" font-size="10" fill="#1c2530" text-anchor="start">5 m  (1 m = 33 px)</text>
+<text x="1068.0" y="72.0" font-size="14" fill="#1c2530" text-anchor="start" font-weight="bold">First floor, +3.2 m</text>
+<polygon points="1167.0,383.6 1091.1,383.6 1134.0,456.2 1332.0,456.2 1332.0,258.2 1167.0,258.2" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="4,3"/>
+<polygon points="1490.4,113.0 1411.2,113.0 1411.2,146.0 1252.8,146.0 1252.8,258.2 1556.4,258.2 1556.4,146.0 1490.4,146.0" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="4,3"/>
+<polygon points="1167.0,383.6 1091.1,383.6 1134.0,456.2 1252.8,456.2 1252.8,258.2 1167.0,258.2" fill="#f0e2c4" stroke="#1c2530" stroke-width="5.0"/>
+<polygon points="1252.8,456.2 1332.0,456.2 1332.0,317.6 1252.8,317.6" fill="#f0e2c4" stroke="#1c2530" stroke-width="5.0"/>
+<polygon points="1252.8,317.6 1332.0,317.6 1332.0,146.0 1252.8,146.0" fill="#f0e2c4" stroke="#1c2530" stroke-width="5.0"/>
+<polygon points="1332.0,258.2 1411.2,258.2 1411.2,146.0 1332.0,146.0" fill="#f0e2c4" stroke="#1c2530" stroke-width="5.0"/>
+<polygon points="1411.2,258.2 1490.4,258.2 1490.4,113.0 1411.2,113.0" fill="#f0e2c4" stroke="#1c2530" stroke-width="5.0"/>
+<polygon points="1490.4,258.2 1556.4,258.2 1556.4,146.0 1490.4,146.0" fill="#f0e2c4" stroke="#1c2530" stroke-width="5.0"/>
+<polyline points="1123.1,437.7 1107.3,410.7" fill="none" stroke="#3aa0c8" stroke-width="5.0"/>
+<text x="1099.2" y="427.2" font-size="9" fill="#1b6f91" text-anchor="middle" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">O05</text>
+<polyline points="1175.2,456.2 1206.6,456.2" fill="none" stroke="#3aa0c8" stroke-width="5.0"/>
+<text x="1190.9" y="470.2" font-size="9" fill="#1b6f91" text-anchor="middle" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">O06</text>
+<polyline points="1257.8,456.2 1289.1,456.2" fill="none" stroke="#3aa0c8" stroke-width="5.0"/>
+<text x="1273.4" y="470.2" font-size="9" fill="#1b6f91" text-anchor="middle" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">O07</text>
+<polyline points="1440.9,258.2 1470.6,258.2" fill="none" stroke="#3aa0c8" stroke-width="5.0"/>
+<text x="1455.8" y="272.2" font-size="9" fill="#1b6f91" text-anchor="middle" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">O10</text>
+<polyline points="1252.8,307.7 1252.8,271.4" fill="none" stroke="#f4f1e8" stroke-width="7.0"/>
+<polyline points="1252.8,271.4 1259.9,272.1" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1259.9,272.1 1266.7,274.2" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1266.7,274.2 1273.0,277.5" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1273.0,277.5 1278.5,282.0" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1278.5,282.0 1283.0,287.5" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1283.0,287.5 1286.3,293.8" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1286.3,293.8 1288.4,300.6" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1288.4,300.6 1289.1,307.7" fill="none" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1252.8,307.7 1289.1,307.7" fill="none" stroke="#b3261e" stroke-width="2.5"/>
+<text x="1252.8" y="292.6" font-size="9" fill="#b3261e" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Office Door</text>
+<polyline points="1272.6,317.6 1308.9,317.6" fill="none" stroke="#f4f1e8" stroke-width="7.0"/>
+<polyline points="1308.9,317.6 1308.2,324.7" fill="none" stroke="#a8741a" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1308.2,324.7 1306.1,331.5" fill="none" stroke="#a8741a" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1306.1,331.5 1302.8,337.8" fill="none" stroke="#a8741a" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1302.8,337.8 1298.3,343.3" fill="none" stroke="#a8741a" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1298.3,343.3 1292.8,347.8" fill="none" stroke="#a8741a" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1292.8,347.8 1286.5,351.1" fill="none" stroke="#a8741a" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1286.5,351.1 1279.7,353.2" fill="none" stroke="#a8741a" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1279.7,353.2 1272.6,353.9" fill="none" stroke="#a8741a" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1272.6,317.6 1272.6,353.9" fill="none" stroke="#a8741a" stroke-width="2.5"/>
+<text x="1290.8" y="311.6" font-size="9" fill="#a8741a" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Workshop Door</text>
+<polyline points="1332.0,241.7 1332.0,205.4" fill="none" stroke="#f4f1e8" stroke-width="7.0"/>
+<polyline points="1332.0,205.4 1324.9,206.1" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1324.9,206.1 1318.1,208.2" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1318.1,208.2 1311.8,211.5" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1311.8,211.5 1306.3,216.0" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1306.3,216.0 1301.8,221.5" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1301.8,221.5 1298.5,227.8" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1298.5,227.8 1296.4,234.6" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1296.4,234.6 1295.7,241.7" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1332.0,241.7 1295.7,241.7" fill="none" stroke="#8a8f96" stroke-width="2.5"/>
+<text x="1332.0" y="226.6" font-size="9" fill="#8a8f96" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Upper Hall Door</text>
+<polyline points="1411.2,251.6 1411.2,215.3" fill="none" stroke="#f4f1e8" stroke-width="7.0"/>
+<polyline points="1411.2,215.3 1418.3,216.0" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1418.3,216.0 1425.1,218.1" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1425.1,218.1 1431.4,221.4" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1431.4,221.4 1436.9,225.9" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1436.9,225.9 1441.4,231.4" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1441.4,231.4 1444.7,237.7" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1444.7,237.7 1446.8,244.5" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1446.8,244.5 1447.5,251.6" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1411.2,251.6 1447.5,251.6" fill="none" stroke="#8a8f96" stroke-width="2.5"/>
+<text x="1411.2" y="236.5" font-size="9" fill="#8a8f96" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Upper Stair Door</text>
+<polyline points="1490.4,251.6 1490.4,215.3" fill="none" stroke="#f4f1e8" stroke-width="7.0"/>
+<polyline points="1490.4,215.3 1497.5,216.0" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1497.5,216.0 1504.3,218.1" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1504.3,218.1 1510.6,221.4" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1510.6,221.4 1516.1,225.9" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1516.1,225.9 1520.6,231.4" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1520.6,231.4 1523.9,237.7" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1523.9,237.7 1526.0,244.5" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1526.0,244.5 1526.7,251.6" fill="none" stroke="#8a8f96" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1490.4,251.6 1526.7,251.6" fill="none" stroke="#8a8f96" stroke-width="2.5"/>
+<text x="1490.4" y="236.5" font-size="9" fill="#8a8f96" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Staff Room Door</text>
+<polyline points="1502.0,258.2 1538.2,258.2" fill="none" stroke="#f4f1e8" stroke-width="7.0"/>
+<polyline points="1538.2,258.2 1537.6,265.3" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1537.6,265.3 1535.5,272.1" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1535.5,272.1 1532.1,278.4" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1532.1,278.4 1527.6,283.9" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1527.6,283.9 1522.1,288.4" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1522.1,288.4 1515.8,291.7" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1515.8,291.7 1509.0,293.8" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1509.0,293.8 1502.0,294.5" fill="none" stroke="#1f5fa8" stroke-width="1.0" stroke-dasharray="3,2"/>
+<polyline points="1502.0,258.2 1502.0,294.5" fill="none" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="1550.1" y="280.2" font-size="9" fill="#1f5fa8" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Fire Exit</text>
+<text x="1209.9" y="355.2" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold">Office</text>
+<text x="1209.9" y="368.2" font-size="9" fill="#5a6068" text-anchor="middle">2.4 x 5.8 clear</text>
+<text x="1292.4" y="384.9" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold">Workshop</text>
+<text x="1292.4" y="397.9" font-size="9" fill="#5a6068" text-anchor="middle">2.2 x 4.0 clear</text>
+<text x="1292.4" y="229.8" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold">Upper Hall</text>
+<text x="1292.4" y="242.8" font-size="9" fill="#5a6068" text-anchor="middle">2.2 x 5.0 clear</text>
+<text x="1371.6" y="200.1" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold">Upper Landing</text>
+<text x="1371.6" y="213.1" font-size="9" fill="#5a6068" text-anchor="middle">2.2 x 3.2 clear</text>
+<text x="1450.8" y="183.6" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold">Stairwell</text>
+<text x="1450.8" y="196.6" font-size="9" fill="#5a6068" text-anchor="middle">2.2 x 4.2 clear</text>
+<text x="1523.4" y="200.1" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold">Staff Room</text>
+<text x="1523.4" y="213.1" font-size="9" fill="#5a6068" text-anchor="middle">1.8 x 3.2 clear</text>
+<circle cx="1551.5" cy="182.3" r="3.0" fill="#a8741a" stroke="#1c2530" stroke-width="1.0"/>
+<text x="1546.5" y="177.3" font-size="8" fill="#1c2530" text-anchor="end" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">checklist, rota</text>
+<circle cx="1546.5" cy="238.4" r="3.0" fill="#a8741a" stroke="#1c2530" stroke-width="1.0"/>
+<text x="1541.5" y="233.4" font-size="8" fill="#1c2530" text-anchor="end" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Key card L1</text>
+<circle cx="1183.5" cy="403.4" r="3.0" fill="#a8741a" stroke="#1c2530" stroke-width="1.0"/>
+<text x="1178.5" y="398.4" font-size="8" fill="#1c2530" text-anchor="end" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Safe code note</text>
+<circle cx="1183.5" cy="413.3" r="3.0" fill="#d4a017" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="1209.9" cy="403.4" r="3.0" fill="#2e7d32" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="1526.7" cy="169.1" r="3.0" fill="#2e7d32" stroke="#1c2530" stroke-width="1.0"/>
+<polygon points="1526.7,416.6 1553.1,416.6 1553.1,291.2 1526.7,291.2" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polygon points="1483.8,291.2 1556.4,291.2 1556.4,258.2 1483.8,258.2" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<text x="1520.1" y="304.4" font-size="9" fill="#5a6068" text-anchor="middle">fire escape</text>
+<text x="1370.0" y="357.2" font-size="9" fill="#5a6068" text-anchor="middle">side passage roof, 3.6 m</text>
+<polygon points="1068.0,80.0 1579.5,80.0 1579.5,528.8 1068.0,528.8" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
+<polyline points="1078.0,516.8 1243.0,516.8" fill="none" stroke="#1c2530" stroke-width="3.0"/>
+<polyline points="1078.0,512.8 1078.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="1111.0,512.8 1111.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="1144.0,512.8 1144.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="1177.0,512.8 1177.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="1210.0,512.8 1210.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="1243.0,512.8 1243.0,520.8" fill="none" stroke="#1c2530" stroke-width="1.0"/>
+<text x="1249.0" y="520.8" font-size="10" fill="#1c2530" text-anchor="start">5 m  (1 m = 33 px)</text>
+<polygon points="1557.5,96.0 1549.5,126.0 1557.5,119.0 1565.5,126.0" fill="#1c2530" stroke="#1c2530" stroke-width="1.0"/>
+<text x="1557.5" y="140.0" font-size="10" fill="#1c2530" text-anchor="middle">N (+z)</text>
+<text x="20.0" y="562.8" font-size="14" fill="#1c2530" text-anchor="start" font-weight="bold">Doors</text>
+<text x="20.0" y="578.8" font-size="10" fill="#5a6068" text-anchor="start">name, joins, leaf / frame / ironmongery, lock (tier, card level), opens by hand from, devices</text>
+<text x="20.0" y="596.8" font-size="10" fill="#1c2530" text-anchor="start">Basement Stair Door: Basement Stairs &gt; Storage | Steel / Steel / Push | tier 0, card 0 | by hand from: - | opens into Storage | fire-door sign both faces</text>
+<text x="20.0" y="610.8" font-size="10" fill="#1c2530" text-anchor="start">Cellar Door: Storage &gt; Cellar Passage | Steel / Steel / Push | tier 0, card 0 | by hand from: - | opens into Cellar Passage | </text>
+<text x="20.0" y="624.8" font-size="10" fill="#1c2530" text-anchor="start">Utility Door: Cellar Passage &gt; Utility | Steel / Steel / Push | tier 0, card 0 | by hand from: - | opens into Cellar Passage | fire-door sign both faces</text>
+<text x="20.0" y="638.8" font-size="10" fill="#1c2530" text-anchor="start">Front Door: Street &gt; Showroom | Front pair (new, glazed) / Front_A / Front | tier 2, card 0 | by hand from: Showroom | opens into Showroom | Z1 contact on the head</text>
+<text x="20.0" y="652.8" font-size="10" fill="#1c2530" text-anchor="start">Staff Door: Showroom &gt; Corridor | Veneer / Timber / Card | tier 1, card 1 | by hand from: - | opens into Showroom | Reader A both faces; STAFF ONLY on the showroom face</text>
+<text x="20.0" y="666.8" font-size="10" fill="#1c2530" text-anchor="start">Side Door: Street &gt; Corridor | Security / Security / Exit | tier 2, card 0 | by hand from: Corridor | opens into Corridor | Z2 contact under the head, corridor side; keypad on the east wall beside it; alarm label outside</text>
+<text x="20.0" y="680.8" font-size="10" fill="#1c2530" text-anchor="start">Hall Door: Corridor &gt; Hall | Steel / Steel / Push | tier 0, card 0 | by hand from: - | opens into Hall | fire-door sign both faces</text>
+<text x="20.0" y="694.8" font-size="10" fill="#1c2530" text-anchor="start">Strong Room Door: Hall &gt; Strong Room | Security / Security / Secure | tier 2, card 2 | by hand from: - | opens into Hall | Reader B both faces; SECURE AREA sign; maglock, Z6 contact, break-glass on the strong room side</text>
+<text x="20.0" y="708.8" font-size="10" fill="#1c2530" text-anchor="start">Stair Door: Hall &gt; Stairwell | Steel / Steel / Push | tier 0, card 0 | by hand from: - | opens into Stairwell | fire-door sign both faces</text>
+<text x="20.0" y="722.8" font-size="10" fill="#1c2530" text-anchor="start">Stockroom Door: Stairwell &gt; Stockroom | Security / Security / Secure | tier 2, card 2 | by hand from: - | opens into Stairwell | Reader B both faces; SECURE AREA sign; maglock, Z6 contact, break-glass on the stockroom side</text>
+<text x="20.0" y="736.8" font-size="10" fill="#1c2530" text-anchor="start">Office Door: Upper Hall &gt; Office | Veneer / Timber / Card | tier 1, card 2 | by hand from: - | opens into Upper Hall | Reader B both faces; PRIVATE on the hall face</text>
+<text x="20.0" y="750.8" font-size="10" fill="#1c2530" text-anchor="start">Workshop Door: Upper Hall &gt; Workshop | Steel / Steel / Card | tier 1, card 1 | by hand from: - | opens into Workshop | Reader A both faces; WORKSHOP on the hall face</text>
+<text x="20.0" y="764.8" font-size="10" fill="#1c2530" text-anchor="start">Upper Hall Door: Upper Landing &gt; Upper Hall | Steel / Steel / Push | tier 0, card 0 | by hand from: - | opens into Upper Hall | fire-door sign</text>
+<text x="20.0" y="778.8" font-size="10" fill="#1c2530" text-anchor="start">Upper Stair Door: Upper Landing &gt; Stairwell | Steel / Steel / Push | tier 0, card 0 | by hand from: - | opens into Stairwell | fire-door sign both faces</text>
+<text x="20.0" y="792.8" font-size="10" fill="#1c2530" text-anchor="start">Staff Room Door: Stairwell &gt; Staff Room | Steel / Steel / Push | tier 0, card 0 | by hand from: - | opens into Staff Room | push plate on the stair face, pull bar in the staff room</text>
+<text x="20.0" y="806.8" font-size="10" fill="#1c2530" text-anchor="start">Fire Exit: Fire Escape &gt; Staff Room | Security / Security / Exit | tier 2, card 0 | by hand from: Staff Room | opens into Fire Escape | Z3 contact under the head, staff room side; push bar inside; relatches when it shuts</text>
+<text x="20.0" y="834.8" font-size="10" fill="#1c2530" text-anchor="start">Colours: blue public, tan staff, red secure. Door colour: grey no lock, blue mechanical, ochre card level 1, red card level 2. Dots: ochre fittings, yellow loot, green hiding spots, red cameras.</text>
+<text x="20.0" y="849.8" font-size="10" fill="#5a6068" text-anchor="start">No roof access. The slate hip is not walkable; the image shows no hatch, ladder or rooflight on the jeweller. The flat roofs (side passage 3.6 m, rear range 6.4 m) are not reached from the fire escape: its landing serves the fire exit and the stair window only.</text>
+</svg>
