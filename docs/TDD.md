@@ -518,6 +518,43 @@ reproduce the logged signature exactly when forced (`DRYRUN_BAKE_FAULT=pipeline|
 trace). Which reset happened on 28-11 under machine load was not identified; the chain no longer depends on it: a
 second attempt runs with the per-scene data already naming the set, and a reset then recovers inside the bake.
 
+### 8e.13 Plan board: one sheet per storey (M6-planboard-floors)
+
+The board draws one sheet per storey of the level. `UI/StoreyLayout.cs` holds the storeys bottom up, each with its
+floor height; `PlanBoardModel` takes one (`new PlanBoardModel(intel, layout)`), and `PlanMap` and `PlanBoard` read
+every storey decision from the model. No storey height is written in the model or the map.
+
+| Rule | Value | Where |
+| --- | --- | --- |
+| Source in the game | `StoreyLayout.FromLevel()`: `RoomVolume.All` of the open scenes, read when the board opens (`PlanBoard.Open`) | `StoreyLayout.FromRooms` |
+| Grouping | Rooms sorted by `bounds.min.y`; a new storey starts where a room starts `MinStoreyHeight` (1.8 m) or more above the first room of the storey under it (a light well or a step stays on its storey) | `FromRooms` |
+| Floor height | The `anchor.y` most rooms of the storey share (to the centimetre; a tie goes to the lower) | `FromRooms` |
+| Names | Counted from the storey whose floor is nearest 0 m: `Basement`, `Basement 2`, `Ground`, `First`, `Second`, `Third`, ..., `Floor 6`; a top storey whose rooms are all named `Roof*` is `Roof` | `BoardStorey.Name` |
+| Order | Bottom up, as the M3 tabs (Basement, Ground, Roof) | tabs, captures |
+| Point to sheet | The highest storey whose floor is at most `BelowFloor` (0.15 m) above the point; a ceiling camera belongs to the storey under it | `StoreyLayout.Of(float)` |
+| Room to sheet | Its `bounds.min.y + 0.1 m` as a point | `StoreyLayout.Of(IntelRecord)` |
+| No level (records only) | `StoreyLayout.Default`: the M3 jeweller (Basement -2.6, Ground 0, Roof 3.2). The static `PlanBoardModel.StoreyOf` and `FloorHeight` (M3 API) answer for this layout only | `PlanBoardModel` |
+
+Links between sheets: a record whose path leaves its sheet (a traversal link's Door or Entry record, whose path is the
+link's start and end since `IntelSubject.Describe` fills it; a guard leg up the stairs) and every leg of the drawn route
+that changes storey give a `LinkEnd` on both sheets (`PlanBoardModel.LinksOn`). The map draws each end with an arrow
+(up the board for a storey above) and a tag `<what>: up to <sheet>` named `plan-link:<LinkEnd.Key>`; a record drawn on
+another sheet gets a faded marker `plan-link-marker:<id>` at its end, which selects it. A Door record that is a link is
+drawn as its marker and a dashed line to its ends, not as a door in a wall.
+
+Screen: one tab per storey, `plan-tab-<Name>`, rebuilt when the board opens on another layout; a tab is enabled when
+its sheet holds a record or a link end. `PlanBoardModel.StepTab(+1/-1)` moves one sheet up or down. There is no board
+key: a key would need an `InputFrame` field (rule 3), which is not the board's.
+
+What a level does to get its storeys on the board: nothing beyond what it has, room volumes with an anchor on their
+floor, one storey's rooms starting within 1.8 m of each other. A walkable stair that is geometry only has no intel
+record and shows only as its rooms; it shows as a link once it carries an `IntelSubject` on a `TraversalLink` (or the
+guard's route goes up it).
+
+Tests: `PlanBoardFloorsTests` (three and four storeys on a hand-built world, the old jeweller split as before).
+Capture: `-testFilter DryRun.Tests.PlanBoardFloorsCapture` draws the Screen layer into a render texture and writes
+`Builds/PlanBoard/planboard_<sheet>.png`; the player capture (`DryRun.exe -planboard`) writes one frame per sheet.
+
 ## 9. Tooling
 
 Unity Profiler, Frame Debugger, Memory Profiler, Rendering Debugger, Test Runner, GameCI, `gh`, Git LFS, `Tools/roadmap` (plan generator), `Builds/compile-check.ps1` (Roslyn compile without editor licence).
