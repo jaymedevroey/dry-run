@@ -19,8 +19,14 @@ import armgeo as G
 from drylib import bake as BK
 
 PX = 2048
-ALBEDO = {D.LEATHER: "#3B3C3F", D.STRETCH: "#2B2E33", D.RUBBER: "#303134", D.SHELL: "#3A4048", D.RIB: "#2C2F35"}
-SMOOTH = {D.LEATHER: 0.36, D.STRETCH: 0.16, D.RUBBER: 0.24, D.SHELL: 0.12, D.RIB: 0.08}
+# round 3 (integrator's ruling after the Unity measure: the glove read pale grey in the level): a black work glove at
+# the art bible's floor (ART_BIBLE 3.2, luma 40 for every non-metal): leather #2B2C2E (luma 44), stretch #28292C (41),
+# rubber #2A2B2D; the form comes from shape, normal and a wider smoothness contrast (leather 0.40, stretch 0.12)
+ALBEDO = {D.LEATHER: "#2B2C2E", D.STRETCH: "#28292C", D.RUBBER: "#2A2B2D", D.SHELL: "#3A4048", D.RIB: "#2C2F35"}
+SMOOTH = {D.LEATHER: 0.40, D.STRETCH: 0.12, D.RUBBER: 0.26, D.SHELL: 0.12, D.RIB: 0.08}
+GLOVE_PAD = "#292A2D"        # knuckle pad: a step under the palm leather (round 2: #34363A)
+GLOVE_WORN = "#404245"       # rubbed leather (round 2: #5A5C5F), the same step over the leather as before
+GLOVE_THREAD = "#3A3C3F"     # stitching (round 2: #55585D)
 GRAIN = {D.LEATHER: ("grain", 0.05), D.STRETCH: ("knit", 0.06), D.RUBBER: ("grain", 0.02), D.SHELL: ("twill", 0.05),
          D.RIB: ("rib", 0.35)}
 
@@ -256,21 +262,24 @@ def compose(maps, ids, count, pos, nrm, out_dir, name, log=print):
     rub = np.clip(tip + 0.7 * palm + 0.6 * edge * (f["dorsal"] > 0.2) * (1 - kp), 0, 1) * leather
     brk = smooth_noise = fbm(P, 2.5, 21)
     wear = np.clip(rub * (0.55 + 0.9 * (brk - 0.5)), 0, 1)
-    worn = srgb_to_lin(hex_rgb("#5A5C5F"))
+    worn = srgb_to_lin(hex_rgb(GLOVE_WORN))
     alb = alb * (1 - 0.55 * wear)[:, None] + worn * (0.55 * wear)[:, None]
     sm = sm + 0.14 * wear
     # round 2: the knuckle pad a step darker and less glossy than the palm leather (it read as pale tape): albedo
     # #34363A, smoothness 0.28, no rub on its edge
-    padc = srgb_to_lin(hex_rgb("#34363A"))
+    padc = srgb_to_lin(hex_rgb(GLOVE_PAD))
     alb = alb * (1 - kp)[:, None] + padc * (var * (1.0 - 0.35 * cav))[:, None] * kp[:, None]
-    sm = sm * (1 - kp) + 0.28 * kp
+    sm = sm * (1 - kp) + 0.30 * kp
     # light dust on the canvas folds' crests and the knit
     dust = (cls == D.SHELL) * np.clip(edge * 1.5, 0, 1) * 0.25
     alb = alb * (1 - dust)[:, None] + srgb_to_lin(hex_rgb("#6A6A66")) * dust[:, None]
     # stitches: thread a step lighter, in 3 mm dashes
     dash = (np.sin((P[:, 0] + P[:, 1] * 1.13 + P[:, 2] * 0.87) * 2 * math.pi / 3.0) > -0.2)
     st = seams * dash
-    alb = alb * (1 - 0.6 * st)[:, None] + srgb_to_lin(hex_rgb("#55585D")) * (0.6 * st)[:, None]
+    glove_t = (cls == D.LEATHER) | (cls == D.STRETCH) | (cls == D.RUBBER)
+    thread = np.where(glove_t[:, None], srgb_to_lin(hex_rgb(GLOVE_THREAD)), srgb_to_lin(hex_rgb("#55585D")))
+    alb = alb * (1 - 0.6 * st)[:, None] + thread * (0.6 * st)[:, None]
+    sm = sm - 0.10 * st * glove_t          # round 3: matte thread on the glove, so the seams read by roughness
     # keep every non-metal inside the art bible's luma 40 to 235 (sRGB)
     srgb = lin_to_srgb(alb)
     L = 255 * (0.2126 * srgb[:, 0] + 0.7152 * srgb[:, 1] + 0.0722 * srgb[:, 2])
@@ -344,7 +353,14 @@ def compose(maps, ids, count, pos, nrm, out_dir, name, log=print):
                 "luma_min": round(float((255 * (srgb[m] @ np.array([0.2126, 0.7152, 0.0722]))).min()), 1),
                 "smoothness_mean": round(float(sm[m].mean()), 3), "metallic": 0.0}
     stats["normal_texels_clamped_to_z_0p3"] = rep_low
-    log("  composed: " + ", ".join(f"{k} {v['share_pct']}%" for k, v in stats.items() if isinstance(v, dict)))
+    gm = (cls == D.LEATHER) | (cls == D.STRETCH) | (cls == D.RUBBER)
+    if gm.any():
+        gs = srgb[gm]
+        lum = 255 * (gs @ np.array([0.2126, 0.7152, 0.0722]))
+        stats["glove_area"] = {"albedo_mean_srgb": "#%02X%02X%02X" % tuple(int(round(v * 255)) for v in gs.mean(0)),
+                               "luma_mean": round(float(lum.mean()), 1), "luma_p5": round(float(np.percentile(lum, 5)), 1),
+                               "luma_p95": round(float(np.percentile(lum, 95)), 1)}
+    log("  composed: " + ", ".join(f"{k} {v['share_pct']}%" for k, v in stats.items() if isinstance(v, dict) and "share_pct" in v))
     return out, stats, nmap
 
 

@@ -135,7 +135,7 @@ def forms(P, N):
             d -= dep * _gauss(s - s0, ss) * smooth(0.25, 0.7, palm) * (1.0 - smooth(9.0, 14.0, np.abs(lx)))
     # the ball of the thumb: full on the palm side of the first metacarpal, fading into the palm's middle
     pal = np.clip(N @ G._norm(np.array([0.6, 0.0, -1.0])), 0.0, 1.0)
-    d += 2.6 * _gauss(_seg_dist(P, (-25.0, 20.0, -21.0), (-33.0, 44.0, -26.0)), 9.0) * pal * (1.0 - smooth(-16.0, -9.0, P[:, 0]))
+    d += 2.0 * _gauss(_seg_dist(P, (-24.0, 20.0, -21.0), (-31.0, 42.0, -26.0)), 9.0) * pal * (1.0 - smooth(-16.0, -9.0, P[:, 0]))
     # hypothenar: the little-finger edge of the palm, from the heel to below the little finger
     pal2 = np.clip(N @ G._norm(np.array([0.6, 0.0, -1.0])), 0.0, 1.0)
     d += 1.6 * _gauss(_seg_dist(P, (31.0, 14.0, -12.0), (33.0, 52.0, -12.0)), 8.0) * pal2 * smooth(13.0, 19.0, P[:, 0])
