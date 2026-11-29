@@ -810,20 +810,28 @@ def _work(kind, arm, skin, tool, its, fov, spec):
         boss = root @ HT.u2b_vec(tool.marker_u("Grip_L"))
         up_pane = (Vector((0, 0, 1)) - ydir * ydir.z).normalized()
         into = dir_arm(ctx, -ydir)
-        # the cup hand tilted about the pane's up (spec cup_tilts) so the open fingers clear the glass
+        # round 3c (integrator ruling 2): the cup holds itself on the glass; the left hand steadies the cup's knob from
+        # below with the fingertips (library shape `knob`), the hand under the cup so the circle's upper half shows
+        bk = to_arm(ctx, boss)
+        kd = spec.get("cup_knob_dia", 30.0)
+        upp, outp = dir_arm(ctx, up_pane), -into
         bl = None
-        for tl in spec.get("cup_tilts", (0.0, 20.0, -20.0, 35.0, -35.0)):
-            ax_ = Matrix.Rotation(math.radians(tl), 3, dir_arm(ctx, up_pane)) @ into
-            s0 = search(ctx, "_L", "cup", spec.get("cup_dia", 90.0), to_arm(ctx, boss), ax_, dir_arm(ctx, up_pane), fov)
-            r_ = finish(ctx, "_L", "cup", along=-into, limit_mm=30.0)
-            sc_ = 30.0 * max(0.0, -r_["deepest_hand_vertex_mm"] - 0.5) + r_["backed_off_mm"] + 0.1 * s0["score"]
-            if bl is None or sc_ < bl[0]:
-                bl = (sc_, dict(ctx.rots), dict(ctx.locs), r_, dict(ctx.grip_target), tl)
-        _, ctx.rots, ctx.locs, rl, ctx.grip_target, tl = bl
-        rl["cup_tilt_deg"] = tl
-        rl["holds"] = "suction cup knob, palm pressing"
+        for el_ in spec.get("cup_from_below", (30.0, 45.0, 60.0)):
+            for sw in spec.get("cup_swing", (-30.0, -15.0, 0.0, 15.0)):
+                ax_ = (-upp * math.cos(math.radians(el_)) + outp * math.sin(math.radians(el_))).normalized()
+                ax_ = (Matrix.Rotation(math.radians(sw), 3, outp) @ ax_).normalized()
+                r_ = grip_best(ctx, "_L", "knob", kd, bk, ax_, any_perp(ax_), fov, (0.0,))
+                g_ = list(r_["contact_gap_mm"].values())
+                sc_ = 10.0 * max(0.0, -r_["deepest_hand_vertex_mm"] - 0.5) + sum(max(0.0, g - 4.0) for g in g_) + \
+                    sum(10.0 * max(0.0, -g - 0.9) for g in g_) + (0.0 if r_["forearm_entry"]["ok"] else 50.0) + \
+                    (50.0 if r_["elbow_in_frame"] else 0.0) + 10.0 * r_.get("beyond_work_surface_mm", 0.0)
+                if bl is None or sc_ < bl[0]:
+                    bl = (sc_, dict(ctx.rots), dict(ctx.locs), r_, dict(ctx.grip_target), el_, sw)
+        _, ctx.rots, ctx.locs, rl, ctx.grip_target, el_, sw = bl
+        rl["knob_approach_from_below_deg"], rl["knob_approach_swing_deg"] = el_, sw
+        rl["holds"] = "suction cup knob from below, fingertips (knob grip), steadying"
         rr = grip_best(ctx, "_R", "pen", 4.0, to_arm(ctx, knob), into, dir_arm(ctx, up_pane), fov,
-                       (0.0, -0.006, -0.012), flip=True, along=-into)
+                       spec.get("pen_slides", (0.0, -0.003, -0.006, -0.009, -0.012, 0.003)), flip=True, along=-into)
         rr["holds"] = "cutter head knob, pen grip, index on its top, guiding it round"
         ctx.socket_items = {"_R": its[0], "_L": its[0]}
         F.socket(ctx, "_R", to_arm(ctx, knob), -into, ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
