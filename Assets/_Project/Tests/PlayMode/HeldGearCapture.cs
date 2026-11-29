@@ -24,6 +24,7 @@ namespace DryRun.Tests
     public class HeldGearCapture
     {
         const int Width = 1920, Height = 1080;
+        static readonly float[] DayFills = { 0.2f, 0.5f, 1.0f, 1.5f };
         static readonly ToolId[] Tools = { ToolId.LockPick, ToolId.Crowbar, ToolId.Drill, ToolId.GlassCutter };
         static readonly Vector3 WellStand = new Vector3(7f, 0.02f, 14.6f);
         const string GrateHandle = "Level/Traversals/Basement Window/Well Grate/Pivot/Leaf";
@@ -45,7 +46,7 @@ namespace DryRun.Tests
             Time.captureFramerate = 50;
             HeldGearView.Off = false;
             GearPresenter.Off = false;
-            log.AppendLine("image | tool covered % | box x0,y0-x1,y1 (px, top-left) | crosshair | prompt | slots | nearest m | arms covered % | arms sRGB mean, p10, p99 | probe | tool in hands | raised | work | progress | stance weight | correction m, deg | world drill, cutter");
+            log.AppendLine("image | tool covered % | box x0,y0-x1,y1 (px, top-left) | crosshair | prompt | slots | nearest m | tool sRGB mean, p10, p99 | arms covered % | arms sRGB mean, p10, p99 | probe | tool in hands | raised | work | progress | stance weight | correction m, deg | world drill, cutter");
 
             foreach (LevelPhase phase in new[] { LevelPhase.Night, LevelPhase.Day })
             {
@@ -70,7 +71,26 @@ namespace DryRun.Tests
                     view.Fill.enabled = false;
                     Shot($"{p}-{tool}-rest-nofill");
                     view.Fill.enabled = true;
+                    // By day at each candidate fill, in the game's own light and exposure (integrator's ruling of 29-11-2026:
+                    // day glove mean 30 to 45 sRGB, 10th percentile 15 or more).
+                    if (phase == LevelPhase.Day)
+                    {
+                        foreach (float f in DayFills)
+                        {
+                            view.Fill.intensity = f;
+                            Shot(Inv($"{p}-{tool}-rest-fill{Mathf.RoundToInt(f * 100f):000}"));
+                        }
+
+                        view.Fill.intensity = HeldGearView.FillDay;
+                    }
                 }
+
+                // Empty hands: nothing held (Empty_Rest puts the hands below the frame).
+                inventory.SetLoadout(new ToolId[0]);
+                Stand(keyway + normal * 0.85f, -normal);
+                bot.LookAt(keyway + Vector3.up * 0.25f);
+                for (int i = 0; i < 40; i++) yield return null;
+                Shot($"{p}-Empty-rest");
 
                 // The day visit allows no tool hold (the shop is open; Recon): work is shot by night only.
                 if (phase == LevelPhase.Day) continue;
@@ -238,7 +258,7 @@ namespace DryRun.Tests
         string Measure(Camera cam)
         {
             Transform shown = view.InHands.HasValue && view.Rig != null ? view.Rig.Find("Held " + view.InHands.Value) : null;
-            if (shown == null) return "0.00 | - | no | no | no | -";
+            if (shown == null) return "0.00 | - | no | no | no | - | -";
             int mask = cam.cullingMask;
             CameraClearFlags flags = cam.clearFlags;
             Color background = cam.backgroundColor;
@@ -254,12 +274,16 @@ namespace DryRun.Tests
             cam.backgroundColor = background;
 
             int count = 0, x0 = Width, y0 = Height, x1 = -1, y1 = -1;
+            var luma = new System.Collections.Generic.List<float>();
+            Color32[] picture = Render(cam);
             bool crosshair = false, prompt = false, slots = false;
             for (int i = 0; i < with.Length; i++)
             {
                 Color32 a = with[i], b = without[i];
                 if (Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 12) continue;
                 count++;
+                Color32 seen = picture[i];
+                luma.Add(0.2126f * seen.r + 0.7152f * seen.g + 0.0722f * seen.b);
                 int x = i % Width, y = Height - 1 - i / Width;
                 x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); y0 = Mathf.Min(y0, y); y1 = Mathf.Max(y1, y);
                 if ((x - 960) * (x - 960) + (y - 540) * (y - 540) <= 24 * 24) crosshair = true;
@@ -285,7 +309,16 @@ namespace DryRun.Tests
 
             if (nearest == float.MaxValue) nearest = -1f;
             string box = count > 0 ? $"{x0},{y0}-{x1},{y1}" : "-";
-            return System.FormattableString.Invariant($"{100f * count / (Width * Height):0.00} | {box} | {(crosshair ? "YES" : "no")} | {(prompt ? "YES" : "no")} | {(slots ? "YES" : "no")} | {nearest:0.000}");
+            string tone = "-";
+            if (luma.Count > 0)
+            {
+                luma.Sort();
+                float mean = 0f;
+                foreach (float l in luma) mean += l;
+                tone = System.FormattableString.Invariant($"{mean / luma.Count:0}, {luma[luma.Count / 10]:0}, {luma[luma.Count * 99 / 100]:0}");
+            }
+
+            return System.FormattableString.Invariant($"{100f * count / (Width * Height):0.00} | {box} | {(crosshair ? "YES" : "no")} | {(prompt ? "YES" : "no")} | {(slots ? "YES" : "no")} | {nearest:0.000} | {tone}");
         }
     }
 }

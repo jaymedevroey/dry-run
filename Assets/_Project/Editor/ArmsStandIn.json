@@ -1,0 +1,12 @@
+{
+  "about": "Integrator's stand-in values for the arms export (TDD 8e.14.4), merged by ArmsPass into Art/Export/Batch11_FirstPersonArms/metrics.json while its round is below applies_below_round. Ruling of 29-11-2026, provisional until round 3's metrics.json carries them. Delete an entry once the export carries the value; delete the file when it is empty.",
+  "applies_below_round": 3,
+  "poses": {
+    "Drill_Work": {
+      "stance": { "side_m": 0.35, "side_ref": "capstan", "distance_m": 0.55, "pitch_deg": -30.0 }
+    },
+    "Crowbar_Work": {
+      "stance": { "pitch_deg": -45.0 }
+    }
+  }
+}

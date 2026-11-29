@@ -16,12 +16,15 @@ namespace DryRun.EditorTools
     //   Frame: the model is imported without a baked axis conversion. Every action's sockets are sampled and fitted to the
     //          positions metrics.json gives in camera space (the best of the 24 axis rotations plus a translation); the
     //          fit goes on the prefab's Base, and a residual over 2 mm is a build problem (a broken export).
-    //   Rest:  round 1 has no clip at the ruled rest transforms; the per-tool table below names the action used and the
-    //          ruled transform, and the rigid correction between them is stored. From round 2 the rest clip is
-    //          <Tool>_Rest at poses.<Tool>_Rest.rest_transform_unity_cam and the correction is identity.
-    //   Stance: poses.<Tool>_Work.stance when present, else the rulings (TDD 8e.14.4).
-    //   Limits: the wrist of every pose against joint_limits (else the ruled wrist limits): reported for round 1, a build
-    //          problem from round 2.
+    //   Rest:  where each tool rests is the art's output (integrator's ruling of 29-11-2026: round 3 authors the body
+    //          first and the tool follows the hand): poses.<Tool>_Rest.rest_transform_unity_cam, read at import.
+    //   Work:  the work clip places the tool (the socket at the grip, +Z dir, +Y up); poses.<Tool>_Work.stance is the
+    //          camera the clip was solved from. Until the export carries a value, ArmsStandIn.json (integrator's data,
+    //          only below its round) stands in for it.
+    //   Framing: poses.<Tool>_Rest.out_of_frame_when_level (a low carry out of the view when looking level).
+    //   Limits: every joint_check row against its own bounds and against any joint_limits entry that names its joint, and
+    //          the wrists of poses.*.hands against joint_limits.wrist: reported for round 1, build problems from round 2
+    //          (JointProblems, tested by ArmsJointLimitTests).
     public static class ArmsPass
     {
         public const string MetricsPath = "Art/Export/Batch11_FirstPersonArms/metrics.json";
@@ -37,34 +40,10 @@ namespace DryRun.EditorTools
             (ToolId.Drill, "Drill", "SM_Tool_Drill_Mag_A"), (ToolId.GlassCutter, "Cutter", "SM_Tool_GlassCutter_A"),
         };
 
-        // Round 1 (docs/art-review/Batch11_FirstPersonArms.md 6 and the integrator's rulings): the action whose hold is
-        // nearest the ruling, and where the ruling moves it. Lock pick: the proposal, adopted. Crowbar: the proposal with
-        // the bar's top leaned 25 deg away from the camera and 15 deg outward about the grip. Drill: the game's rest.
-        // Cutter: the proposal 0.03 m left.
-        static string Round1Rest(string prefix) => prefix == "Drill" ? "Drill_Rest" : prefix + "_RestProposed";
-
-        static void Round1Rule(string prefix, ref Vector3 at, ref Vector3 dir, ref Vector3 up)
-        {
-            if (prefix == "Crowbar")
-            {
-                Quaternion lean = Quaternion.AngleAxis(-15f, Vector3.forward) * Quaternion.AngleAxis(25f, Vector3.right);
-                dir = lean * dir;
-                up = lean * up;
-            }
-            else if (prefix == "Cutter") at += new Vector3(-0.03f, 0f, 0f);
-        }
-
-        // The ruled stances (TDD 8e.14.4), used while metrics.json carries none.
-        static ArmsStance RuledStance(ToolId tool) => tool switch
-        {
-            ToolId.LockPick => new ArmsStance { crouched = true, eyeHeight = 0.975f, distance = 0.40f, side = 0f, sideRef = SideRef.None, aim = true },
-            ToolId.Crowbar => new ArmsStance { crouched = false, eyeHeight = 1.65f, distance = 0.50f, side = 0.30f, sideRef = SideRef.Hinge, pitch = -30f },
-            ToolId.Drill => new ArmsStance { crouched = false, eyeHeight = 1.65f, distance = 0.60f, side = 0.20f, sideRef = SideRef.Capstan, pitch = -20f },
-            _ => new ArmsStance { crouched = true, eyeHeight = 0.95f, distance = 0.40f, side = 0f, sideRef = SideRef.None, pitch = -30f },
-        };
+        public const string StandInPath = LevelKit.Root + "/Editor/ArmsStandIn.json";
 
         // Wrist limits (review change 4) while metrics.json carries no joint_limits.
-        const float FlexionLimit = 75f, ExtensionLimit = 65f, DeviationLimit = 35f;
+        const float FlexionLimit = 75f, ExtensionLimit = 65f, DeviationLimit = 35f, RadialLimit = 25f;
 
         public static GameObject Build(List<string> problems, List<string> report)
         {
@@ -75,6 +54,7 @@ namespace DryRun.EditorTools
             var metrics = (Dictionary<string, object>)DoorRefit.Json.Parse(File.ReadAllText(MetricsPath));
             int round = metrics.TryGetValue("round", out object r) ? (int)(double)r : 0;
             var poses = (Dictionary<string, object>)metrics["poses"];
+            StandIn(round, poses, report);
             Dictionary<string, AnimationClip> clips = AssetDatabase.LoadAllAssetsAtPath(ModelPath).OfType<AnimationClip>()
                 .Where(c => !c.name.StartsWith("__preview__", StringComparison.Ordinal)).ToDictionary(c => c.name);
             report.Add($"round {round}; {clips.Count} clips: {string.Join(", ", clips.Keys.OrderBy(k => k))}");
@@ -109,7 +89,7 @@ namespace DryRun.EditorTools
 
                 foreach ((ToolId tool, string prefix, string modelName) in ToolNames)
                     rig.tools.Add(Tool(tool, prefix, modelName, round, metrics, poses, clips, problems, report));
-                Limits(round, metrics, poses, problems, report);
+                Limits(round, metrics, problems, report);
                 foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
                 {
                     t.gameObject.layer = 0;
@@ -177,7 +157,7 @@ namespace DryRun.EditorTools
             Dictionary<string, AnimationClip> clips, List<string> problems, List<string> report)
         {
             var t = new ArmsTool { tool = id };
-            t.restAction = round <= 1 ? Round1Rest(prefix) : prefix + "_Rest";
+            t.restAction = prefix + "_Rest";
             t.workAction = prefix + "_Work";
             AnimationClip Clip(string name) => clips.TryGetValue(name, out AnimationClip c) ? c : null;
             t.rest = Clip(t.restAction);
@@ -194,8 +174,6 @@ namespace DryRun.EditorTools
 
             // The transforms the rest clip was solved at, and the ruled ones.
             Dictionary<string, object> solved = Dict(Dict(poses, t.restAction), "rest_transform_unity_cam");
-            if (solved == null && round <= 1)
-                solved = Dict(metrics, t.restAction.EndsWith("Proposed", StringComparison.Ordinal) ? "proposed_rest_transforms_unity_cam" : "game_rest_transforms_unity_cam");
             var items = new List<ArmsItemRest>();
             for (int i = 0; solved != null && solved.ContainsKey($"{modelName}[{i}]"); i++)
             {
@@ -204,79 +182,179 @@ namespace DryRun.EditorTools
             }
 
             if (items.Count == 0) { problems.Add($"Arms pass: no rest transform for {modelName} ({t.restAction})"); return t; }
-            ArmsItemRest s0 = items[0];
-            ArmsItemRest[] ruled = items.ToArray();
-            if (round <= 1)
-            {
-                Vector3 at = s0.at, dir = s0.dir, up = s0.up;
-                Round1Rule(prefix, ref at, ref dir, ref up);
-                Quaternion rs = Quaternion.LookRotation(s0.dir, s0.up), rt = Quaternion.LookRotation(dir, up);
-                t.restRotation = rt * Quaternion.Inverse(rs);
-                t.restOffset = at - t.restRotation * s0.at;
-                for (int i = 0; i < ruled.Length; i++)
-                    ruled[i] = new ArmsItemRest { at = t.restRotation * items[i].at + t.restOffset, dir = t.restRotation * items[i].dir, up = t.restRotation * items[i].up };
-            }
-
-            t.items = ruled;
+            t.items = items.ToArray();
+            var rest = Dict(poses, t.restAction);
+            t.restOutOfFrame = rest != null && rest.TryGetValue("out_of_frame_when_level", out object oof) && oof is bool b && b;
             var stance = Dict(Dict(poses, t.workAction), "stance");
-            t.stance = stance != null ? Stance(stance, RuledStance(id)) : RuledStance(id);
+            if (stance == null) { problems.Add($"Arms pass: no stance for {t.workAction}"); return t; }
+            t.stance = Stance(id, stance, report);
+
             report.Add(string.Format(CultureInfo.InvariantCulture,
-                "{0}: rest {1} (correction {2:F1} deg, {3:F3} m), work {4}; idle {5}, equip {6}, loop {7}, progress {8}; stance {9} eye {10:F3} off {11:F2} side {12:F2} {13} pitch {14}",
-                prefix, t.restAction, Quaternion.Angle(Quaternion.identity, t.restRotation), t.restOffset.magnitude, t.workAction,
-                t.restIdle != null, t.equip != null, t.workLoop != null, t.workProgress != null, stance != null ? "metrics" : "ruled",
+                "{0}: rest {1} at {2} (out of frame when level: {3}), work {4}; idle {5}, equip {6}, loop {7}, progress {8}; stance eye {9:F3} off {10:F2} side {11:F2} {12} pitch {13}",
+                prefix, t.restAction, t.items[0].at.ToString("F3"), t.restOutOfFrame, t.workAction,
+                t.restIdle != null, t.equip != null, t.workLoop != null, t.workProgress != null,
                 t.stance.eyeHeight, t.stance.distance, t.stance.side, t.stance.sideRef, t.stance.aim ? "aim" : t.stance.pitch.ToString("F0", CultureInfo.InvariantCulture)));
             return t;
         }
 
-        static ArmsStance Stance(Dictionary<string, object> d, ArmsStance fallback)
+        static float Num(Dictionary<string, object> d, string key, float def) => d.TryGetValue(key, out object v) && v is double x ? (float)x : def;
+
+        // A stance as metrics.json gives it. eye_height_m is over the floor the player stands on; a value under 0.5 m cannot
+        // be that (round 2 wrote the eye's absolute height, -0.45 m in the light well, over the 0.95 it was solved at), so it
+        // is reported and the stance eye over its own floor is taken from eye_unity and the floor under it in the export's
+        // scene, eye_floor_m when given, else the posture's eye (crouched 0.95, standing 1.65). pitch_deg null: aimed at the
+        // target.
+        static ArmsStance Stance(ToolId id, Dictionary<string, object> d, List<string> report)
         {
-            float F(string key, float def) => d.TryGetValue(key, out object v) && v is double x ? (float)x : def;
-            ArmsStance s = fallback;
-            if (d.TryGetValue("posture", out object p) && p is string posture) s.crouched = posture == "crouched";
-            s.eyeHeight = F("eye_height_m", s.eyeHeight);
-            s.distance = F("distance_m", s.distance);
-            s.side = F("side_m", s.side);
-            if (d.TryGetValue("side_ref", out object sr) && sr is string side)
-                s.sideRef = side == "hinge" ? SideRef.Hinge : side == "capstan" ? SideRef.Capstan : SideRef.None;
-            if (d.ContainsKey("pitch_deg"))
+            var s = new ArmsStance();
+            s.crouched = d.TryGetValue("posture", out object p) && p is string posture && posture == "crouched";
+            s.eyeHeight = Num(d, "eye_height_m", s.crouched ? 0.95f : 1.65f);
+            if (s.eyeHeight < 0.5f)
             {
-                s.aim = !(d["pitch_deg"] is double);
-                s.pitch = s.aim ? 0f : (float)(double)d["pitch_deg"];
+                float fixedEye = d.ContainsKey("eye_floor_m") && d.TryGetValue("eye_unity", out object e) && e is List<object> ? V(e).y - Num(d, "eye_floor_m", 0f) : (s.crouched ? 0.95f : 1.65f);
+                report.Add(string.Format(CultureInfo.InvariantCulture, "{0} stance: eye_height_m {1:0.###} is not a height over the floor; {2:0.###} is used (round 3: write the eye over the player's floor)", id, s.eyeHeight, fixedEye));
+                s.eyeHeight = fixedEye;
             }
 
+            s.distance = Num(d, "distance_m", 0f);
+            s.side = Num(d, "side_m", 0f);
+            string side = d.TryGetValue("side_ref", out object sr) ? sr as string : null;
+            s.sideRef = side == "hinge" ? SideRef.Hinge : side == "capstan" ? SideRef.Capstan : SideRef.None;
+            s.aim = !(d.TryGetValue("pitch_deg", out object pd) && pd is double);
+            s.pitch = s.aim ? 0f : Num(d, "pitch_deg", 0f);
             return s;
         }
 
-        static void Limits(int round, Dictionary<string, object> metrics, Dictionary<string, object> poses, List<string> problems, List<string> report)
+        // The integrator's stand-in values (ArmsStandIn.json) merged into the export's poses while its round is below the
+        // file's: each value replaces the export's at the same path. Reported value by value.
+        static void StandIn(int round, Dictionary<string, object> poses, List<string> report)
         {
-            float flex = FlexionLimit, ext = ExtensionLimit, dev = DeviationLimit;
-            var limits = Dict(Dict(metrics, "joint_limits"), "wrist");
-            if (limits != null)
+            if (!File.Exists(StandInPath)) return;
+            var file = (Dictionary<string, object>)DoorRefit.Json.Parse(File.ReadAllText(StandInPath));
+            int below = file.TryGetValue("applies_below_round", out object r) && r is double d ? (int)d : 0;
+            if (round >= below) { report.Add($"stand-in {StandInPath}: not applied (export round {round}, file applies below {below}); remove it"); return; }
+            void Merge(Dictionary<string, object> into, Dictionary<string, object> from, string path)
             {
-                if (limits.TryGetValue("flexion", out object f) && f is double fd) flex = (float)fd;
-                if (limits.TryGetValue("extension", out object e) && e is double ed) ext = (float)ed;
-                if (limits.TryGetValue("ulnar", out object u) && u is double ud) dev = (float)ud;
-            }
-
-            var breaches = new List<string>();
-            foreach (KeyValuePair<string, object> pose in poses)
-            {
-                var hands = Dict(pose.Value, "hands");
-                if (hands == null) continue;
-                foreach (KeyValuePair<string, object> hand in hands)
+                foreach (KeyValuePair<string, object> kv in from)
                 {
-                    if (!(hand.Value is Dictionary<string, object> h)) continue;
-                    float fl = h.TryGetValue("wrist_flexion_deg", out object a) && a is double ad ? (float)ad : 0f;
-                    float dv = h.TryGetValue("wrist_deviation_deg", out object b) && b is double bd ? (float)bd : 0f;
-                    if (fl > flex || -fl > ext || Mathf.Abs(dv) > dev)
-                        breaches.Add(string.Format(CultureInfo.InvariantCulture, "{0}{1} flexion {2:F1} deviation {3:F1}", pose.Key, hand.Key, fl, dv));
+                    if (kv.Value is Dictionary<string, object> sub && into.TryGetValue(kv.Key, out object o) && o is Dictionary<string, object> target) { Merge(target, sub, path + "." + kv.Key); continue; }
+                    into.TryGetValue(kv.Key, out object was);
+                    into[kv.Key] = kv.Value;
+                    report.Add(string.Format(CultureInfo.InvariantCulture, "stand-in {0}.{1}: {2} (export {3})", path, kv.Key, Show(kv.Value), Show(was)));
                 }
             }
 
-            report.Add(string.Format(CultureInfo.InvariantCulture, "wrist limits flexion {0} extension {1} deviation {2}: {3} breaches{4}", flex, ext, dev, breaches.Count,
-                breaches.Count > 0 ? ": " + string.Join("; ", breaches) : ""));
+            if (Dict(file, "poses") is Dictionary<string, object> standIn) Merge(poses, standIn, "poses");
+        }
+
+        static string Show(object o) => o is double x ? x.ToString("0.###", CultureInfo.InvariantCulture) : o == null ? "none" : o.ToString();
+
+        // The joint-limit guard (TDD 8e.14.5). Whatever limits the export publishes are used, not a fixed list:
+        //   1. every row of joint_check (action, joint, angle, low, high) inside its own bounds;
+        //   2. every row inside each joint_limits entry that names its joint: an entry's path ("wrist.flexion",
+        //      "elbow_flexion", "shoulder_flexion", ...) as words, all of them in the row's joint name; a number is the
+        //      upper limit (from 0), a pair [low, high] the range. An entry or path with "comfort" in it is a comfort band:
+        //      reported, never a problem;
+        //   3. the wrists of poses.<Clip>.hands.<S> (wrist_flexion_deg negative = flexion, positive = extension;
+        //      wrist_deviation_deg negative = ulnar on the right hand, positive = ulnar on the left, as round 2 writes them
+        //      and its joint_check confirms) against joint_limits.wrist (flexion, extension, ulnar, radial; the ruled
+        //      75, 65, 35, 25 where the export gives none), and against the joint_check row of the same wrist within 0.2 deg
+        //      (else the sign convention changed).
+        public static List<string> JointBreaches(Dictionary<string, object> metrics, List<string> notes, out string summary)
+        {
+            var breaches = new List<string>();
+            var limits = new List<(string path, string[] words, float lo, float hi, bool comfort)>();
+            void Flatten(object o, string path)
+            {
+                if (o is Dictionary<string, object> d) { foreach (KeyValuePair<string, object> kv in d) Flatten(kv.Value, path.Length > 0 ? path + "." + kv.Key : kv.Key); return; }
+                float lo = 0f, hi;
+                if (o is double x) hi = (float)x;
+                else if (o is List<object> l && l.Count == 2 && l[0] is double a && l[1] is double b) { lo = (float)a; hi = (float)b; }
+                else return;
+                string[] words = path.ToLowerInvariant().Split(new[] { '.', '_', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                limits.Add((path, words, lo, hi, words.Contains("comfort")));
+            }
+
+            Flatten(Dict(metrics, "joint_limits"), "");
+
+            int rows = 0, matched = 0;
+            var check = new Dictionary<string, float>();
+            if (Dict(metrics, "joint_check") is Dictionary<string, object> jc)
+            {
+                if (jc.TryGetValue("passed", out object passed) && passed is bool ok && !ok) breaches.Add("joint_check: the export's own joint check did not pass");
+                if (jc.TryGetValue("rows", out object list) && list is List<object> all)
+                    foreach (object o in all)
+                    {
+                        if (!(o is Dictionary<string, object> row) || !row.TryGetValue("action", out object ac) || !row.TryGetValue("joint", out object jn) || !(row.TryGetValue("angle", out object an) && an is double ad)) continue;
+                        rows++;
+                        string action = ac as string, joint = jn as string;
+                        float angle = (float)ad;
+                        check[action + "|" + joint] = angle;
+                        float low = Num(row, "low", float.MinValue), high = Num(row, "high", float.MaxValue);
+                        if (angle < low - 1e-3f || angle > high + 1e-3f)
+                            breaches.Add(string.Format(CultureInfo.InvariantCulture, "{0} {1} {2:F1} deg outside its bounds {3:0.#} to {4:0.#}", action, joint, angle, low, high));
+                        var name = new HashSet<string>(joint.ToLowerInvariant().Split(new[] { ' ', '_', '(', ')', ',' }, StringSplitOptions.RemoveEmptyEntries));
+                        foreach ((string path, string[] words, float lo, float hi, bool comfort) in limits)
+                        {
+                            if (!words.Where(w => w != "comfort").All(name.Contains)) continue;
+                            matched++;
+                            if (angle >= lo - 1e-3f && angle <= hi + 1e-3f) continue;
+                            string line = string.Format(CultureInfo.InvariantCulture, "{0} {1} {2:F1} deg outside joint_limits.{3} {4:0.#} to {5:0.#}", action, joint, angle, path, lo, hi);
+                            if (comfort) notes.Add(line); else breaches.Add(line);
+                        }
+                    }
+            }
+
+            float Limit(string key, float def) => limits.Where(l => l.path == "wrist." + key).Select(l => l.hi).DefaultIfEmpty(def).First();
+            float flex = Limit("flexion", FlexionLimit), ext = Limit("extension", ExtensionLimit), ulnar = Limit("ulnar", DeviationLimit), radial = Limit("radial", RadialLimit);
+            int hands = 0;
+            var poses = Dict(metrics, "poses") ?? new Dictionary<string, object>();
+            foreach (KeyValuePair<string, object> pose in poses)
+                foreach (KeyValuePair<string, object> hand in Dict(pose.Value, "hands") ?? new Dictionary<string, object>())
+                {
+                    if (!(hand.Value is Dictionary<string, object> h) || !h.ContainsKey("wrist_flexion_deg")) continue;
+                    hands++;
+                    bool right = hand.Key.EndsWith("R", StringComparison.Ordinal);
+                    float fl = Num(h, "wrist_flexion_deg", 0f), dv = Num(h, "wrist_deviation_deg", 0f);
+                    string bone = "Hand_" + (right ? "R" : "L");
+                    foreach ((string what, float value, float limit) in new[]
+                             {
+                                 ("flexion", Mathf.Max(0f, -fl), flex), ("extension", Mathf.Max(0f, fl), ext),
+                                 ("ulnar deviation", Mathf.Max(0f, right ? -dv : dv), ulnar), ("radial deviation", Mathf.Max(0f, right ? dv : -dv), radial),
+                             })
+                    {
+                        if (value > limit + 1e-3f)
+                            breaches.Add(string.Format(CultureInfo.InvariantCulture, "{0} {1} wrist {2} {3:F1} deg over the limit {4:0.#}", pose.Key, bone, what, value, limit));
+                        if (check.TryGetValue($"{pose.Key}|{bone} wrist {what}", out float c) && Mathf.Abs(c - value) > 0.2f)
+                            breaches.Add(string.Format(CultureInfo.InvariantCulture, "{0} {1} wrist {2}: hands says {3:F1}, joint_check {4:F1} (sign convention changed)", pose.Key, bone, what, value, c));
+                    }
+                }
+
+            summary = string.Format(CultureInfo.InvariantCulture,
+                "joint limits: {0} published ({1} comfort bands); {2} joint_check rows, {3} row-to-limit matches; wrists of {4} hands (flexion {5:0.#}, extension {6:0.#}, ulnar {7:0.#}, radial {8:0.#}): {9} breaches{10}",
+                limits.Count, limits.Count(l => l.comfort), rows, matched, hands, flex, ext, ulnar, radial, breaches.Count, breaches.Count > 0 ? ": " + string.Join("; ", breaches) : "");
+            return breaches;
+        }
+
+        // The build problems of a metrics.json text for the joint limits: none for round 1 (reported only), every breach
+        // from round 2. For ArmsJointLimitTests (a deliberately bad pose must fail).
+        public static string[] JointProblems(string metricsJson)
+        {
+            var metrics = (Dictionary<string, object>)DoorRefit.Json.Parse(metricsJson);
+            int round = metrics.TryGetValue("round", out object r) && r is double d ? (int)d : 0;
+            List<string> breaches = JointBreaches(metrics, new List<string>(), out string _);
+            return round >= 2 ? breaches.Select(b => "Arms pass: joint outside the limits: " + b).ToArray() : new string[0];
+        }
+
+        static void Limits(int round, Dictionary<string, object> metrics, List<string> problems, List<string> report)
+        {
+            var notes = new List<string>();
+            List<string> breaches = JointBreaches(metrics, notes, out string summary);
+            report.Add(summary);
+            foreach (string n in notes) report.Add("comfort band: " + n);
+            if (Dict(metrics, "joint_limits") == null) report.Add("no joint_limits in metrics.json: the ruled wrist limits are used");
             if (round >= 2)
-                foreach (string b in breaches) problems.Add("Arms pass: wrist outside the joint limits: " + b);
+                foreach (string b in breaches) problems.Add("Arms pass: joint outside the limits: " + b);
         }
 
         // URP Lit on the batch's four maps (TDD 8e.14.4): _MS is URP's metallic map (R metallic, A smoothness).

@@ -13,6 +13,60 @@ using UnityEngine.TestTools;
 
 namespace DryRun.Tests
 {
+    // The joint-limit guard of the arms import (TDD 8e.14.5): from round 2 a wrist outside metrics.json's joint_limits is a
+    // build problem. Proved on the delivered export (passes), on hand-written poses just inside and just outside each limit,
+    // and on the delivered export with one wrist bent past its limit.
+    public class ArmsJointLimitTests
+    {
+        const string Metrics = "Art/Export/Batch11_FirstPersonArms/metrics.json";
+
+        static string[] Problems(string json)
+        {
+            System.Type pass = System.Type.GetType("DryRun.EditorTools.ArmsPass, DryRun.Editor");
+            Assert.IsNotNull(pass, "Control: the arms import (editor assembly)");
+            return (string[])pass.GetMethod("JointProblems").Invoke(null, new object[] { json });
+        }
+
+        static string Pose(int round, string side, string flexion, string deviation) =>
+            "{\"round\": " + round + ", \"joint_limits\": {\"wrist\": {\"flexion\": 70.0, \"extension\": 65.0, \"ulnar\": 30.0, \"radial\": 20.0}}, " +
+            "\"poses\": {\"Crowbar_Rest\": {\"hands\": {\"notes\": \"x\", \"" + side + "\": {\"wrist_flexion_deg\": " + flexion + ", \"wrist_deviation_deg\": " + deviation + "}}}}}";
+
+        [Test]
+        public void A_Wrist_Outside_The_Joint_Limits_Fails_The_Build()
+        {
+            string delivered = System.IO.File.ReadAllText(Metrics);
+            Assert.IsEmpty(Problems(delivered), "The delivered export breaks a joint limit");
+
+            // Signs as the export writes them: flexion negative, ulnar negative on the right and positive on the left.
+            Assert.IsEmpty(Problems(Pose(2, "_R", "-69.5", "-29.5")), "Control: a right wrist inside flexion and ulnar");
+            Assert.IsEmpty(Problems(Pose(2, "_L", "64.5", "-19.5")), "Control: a left wrist inside extension and radial");
+            Assert.IsNotEmpty(Problems(Pose(2, "_R", "-70.5", "0.0")), "Flexion 70.5 over 70 builds");
+            Assert.IsNotEmpty(Problems(Pose(2, "_R", "65.5", "0.0")), "Extension 65.5 over 65 builds");
+            Assert.IsNotEmpty(Problems(Pose(2, "_R", "0.0", "-30.5")), "Right ulnar 30.5 over 30 builds");
+            Assert.IsNotEmpty(Problems(Pose(2, "_R", "0.0", "20.5")), "Right radial 20.5 over 20 builds");
+            Assert.IsNotEmpty(Problems(Pose(2, "_L", "0.0", "30.5")), "Left ulnar 30.5 over 30 builds");
+            Assert.IsEmpty(Problems(Pose(1, "_R", "-80.0", "0.0")), "Round 1 is reported only, never failed");
+
+            // The delivered export with the crowbar's rest wrist bent 10 deg further (69.1 to 79.1 deg flexion).
+            const string wrist = "\"wrist_flexion_deg\": -69.1";
+            Assert.IsTrue(delivered.Contains(wrist), "Control: the crowbar rest wrist in the export");
+            string[] bad = Problems(delivered.Replace(wrist, "\"wrist_flexion_deg\": -79.1"));
+            Assert.IsNotEmpty(bad, "A wrist bent past its limit in the export builds");
+            Assert.IsTrue(bad.Any(p => p.Contains("Crowbar_Rest") && p.Contains("flexion 79.1")), "The problem names the pose and the joint: " + string.Join("; ", bad));
+
+            // Whatever the export publishes: a joint_check row outside its own bounds, and a row inside its bounds but
+            // outside a joint_limits entry that names its joint (round 3's shoulder flexion), fail; a comfort band reports.
+            Assert.IsNotEmpty(Problems(Rows("{\"wrist\": {\"flexion\": 70.0}}", "UpperArm_R shoulder flexion", "101.0", "0.0", "100.0")), "A row outside its own bounds builds");
+            Assert.IsEmpty(Problems(Rows("{\"shoulder_flexion\": [0.0, 100.0]}", "UpperArm_R shoulder flexion", "99.0", "0.0", "130.0")), "Control: a row inside a published limit");
+            Assert.IsNotEmpty(Problems(Rows("{\"shoulder_flexion\": [0.0, 90.0]}", "UpperArm_R shoulder flexion", "99.0", "0.0", "130.0")), "A row over a published shoulder limit builds");
+            Assert.IsEmpty(Problems(Rows("{\"comfort\": {\"shoulder_flexion\": [0.0, 60.0]}}", "UpperArm_R shoulder flexion", "99.0", "0.0", "130.0")), "A comfort band fails the build");
+        }
+
+        static string Rows(string limits, string joint, string angle, string low, string high) =>
+            "{\"round\": 3, \"joint_limits\": " + limits + ", \"joint_check\": {\"rows\": [{\"action\": \"Crowbar_Work\", \"joint\": \"" + joint +
+            "\", \"angle\": " + angle + ", \"low\": " + low + ", \"high\": " + high + "}]}, \"poses\": {}}";
+    }
+
     // The player's first-person arms (TDD 8e.14) on the built level, played through the Bot's scripted input: hands on
     // every held tool at rest and at work, the tool in its socket, nothing of the arms seen by another camera or by sight,
     // the stance camera there and back (also when a hold is cut short), no joint moved by the game, and the rest framing of
@@ -98,10 +152,10 @@ namespace DryRun.Tests
                 AssertInSocket(tool, 0, "work");
                 if (tool == ToolId.LockPick)
                 {
-                    // The tension tool keeps the game's pose in the keyway, placed with the pick's hand; the clip's left index
-                    // is that far from it (round 1: 0 once the left hand is solved onto it).
-                    Assert.IsFalse(view.InSocketAt(tool, 1), "Control: the tension tool is placed with the pick's hand");
-                    Debug.Log($"[DryRun] Arms tests: tension tool grip to the left socket in the work clip {view.WorkGap(tool, 1) * 1000f:0} mm");
+                    // The tension tool keeps the game's pose in the keyway, placed with the pick; the clip's left hand is
+                    // that far from it (0 once the export's left socket is on the tension tool's grip).
+                    Assert.IsFalse(view.InSocketAt(tool, 1), "Control: the tension tool is placed with the pick");
+                    Debug.Log($"[DryRun] Arms tests: tension tool grip to the left socket at work {view.WorkGap(tool, 1) * 1000f:0} mm");
                 }
 
                 // The socket moves (the rake, the lever) and the tool goes with it.
@@ -266,32 +320,91 @@ namespace DryRun.Tests
 
         // ---- Framing ----
 
-        [UnityTest]
+        // Framing of every rest at 1920 x 1080 looking level (TDD 8e.14.4, integrator's ruling of 29-11-2026): the holding
+        // hand's fingers and thumb and the tool's working ends fully in the frame, 40 px or more from every edge (the wrist
+        // and forearm enter from the bottom or bottom right and may be cut); the centre of the screen free: nothing of the
+        // hand or the tool over the crosshair and the interaction prompt (the HUD's centre, x 700 to 1220, y 500 to 665 px,
+        // the prompt box of HeldGearCapture and the crosshair above it). A rest the data marks out_of_frame_when_level (a
+        // low carry) must instead be wholly out of the frame. Every tool is checked; the failures are listed together.
+        public const float EdgeMargin = 40f;
+        public static readonly Rect Centre = Rect.MinMaxRect(700f, 500f, 1220f, 665f);
+
+        [UnityTest, Timeout(120000)]
         public IEnumerator Rest_Framing_Holds_The_Rulings()
         {
-            // Lock pick: the hand 80 px or more from the right and bottom edges (1920 x 1080).
-            inventory.SetLoadout(new[] { ToolId.LockPick });
-            bot.Player.SetLook(bot.Player.Yaw, 0f);
-            yield return bot.Wait(0.6f);
-            Rect hand = HandBox(true);
-            Debug.Log($"[DryRun] Arms tests: lock pick hand box {hand} px");
-            Assert.LessOrEqual(hand.xMax, 1920f - 80f, "Lock pick: the hand is within 80 px of the right edge");
-            // Round 1's pen grip curls the ring and little fingers under the hand, below the bottom edge; the ruling moves the
-            // hold only inward, and round 2 rebuilds this grip (Batch11 change 6), so the bottom margin is enforced from round 2.
-            if (view.ArmsData.round >= 2) Assert.LessOrEqual(hand.yMax, 1080f - 80f, "Lock pick: the hand is within 80 px of the bottom edge");
-            else Debug.Log($"[DryRun] Arms tests: round 1, lock pick fingers reach {hand.yMax:0} px (bottom margin enforced from round 2)");
+            var failures = new List<string>();
+            foreach (ToolId tool in Tools)
+            {
+                inventory.SetLoadout(new[] { tool });
+                bot.Player.SetLook(bot.Player.Yaw, 0f);
+                yield return bot.Wait(0.6f);
+                Assert.AreEqual(tool, view.InHands, $"Control: {tool} in the hands");
+                bool outOfFrame = view.ArmsData.For(tool).restOutOfFrame;
+                List<(string name, Vector2 px)> fingers = Fingers(true), ends = Ends(tool), parts = Parts(tool);
+                float margin = float.MaxValue;
+                string nearest = null;
+                foreach ((string name, Vector2 px) in fingers.Concat(ends))
+                {
+                    float m = Mathf.Min(Mathf.Min(px.x, 1920f - px.x), Mathf.Min(px.y, 1080f - px.y));
+                    if (m < margin) { margin = m; nearest = name; }
+                }
 
-            // Crowbar: the claw tip 20 to 35 % of the height from the top, right of the centre; the fist in the frame.
-            inventory.SetLoadout(new[] { ToolId.Crowbar });
-            yield return bot.Wait(0.6f);
-            Transform claw = GearPart.Find(view.Rig.Find("Held Crowbar"), "Use_Point_Claw");
-            Assert.IsNotNull(claw, "Control: the crowbar's claw marker");
-            Vector2 c = Screen1080(claw.position);
-            Rect fist = HandBox(true);
-            Debug.Log($"[DryRun] Arms tests: crowbar claw at {c.y / 10.8f:0.0} % from the top, x {c.x:0} px; fist box {fist} px");
-            Assert.That(c.y / 1080f, Is.InRange(0.20f, 0.35f), "Crowbar: the claw tip is not 20 to 35 % of the height from the top");
-            Assert.Greater(c.x, 960f, "Crowbar: the claw is left of the centre");
-            Assert.IsTrue(fist.xMin >= 0f && fist.yMin >= 0f && fist.xMax <= 1920f && fist.yMax <= 1080f, $"Crowbar: the fist leaves the frame ({fist})");
+                var inCentre = fingers.Concat(parts).Concat(ends).Where(p => Centre.Contains(p.px)).Select(p => p.name).ToList();
+                Debug.Log($"[DryRun] Arms tests: {tool} rest framing: nearest edge {margin:0} px ({nearest}), in the centre: {(inCentre.Count > 0 ? string.Join(", ", inCentre) : "nothing")}, out of frame when level: {outOfFrame}");
+                if (outOfFrame)
+                {
+                    var seen = fingers.Concat(parts).Concat(ends).Where(p => p.px.x >= 0f && p.px.x <= 1920f && p.px.y >= 0f && p.px.y <= 1080f).Select(p => p.name).ToList();
+                    if (seen.Count > 0) failures.Add($"{tool}: marked out of frame when level, but {string.Join(", ", seen)} is in the frame");
+                    continue;
+                }
+
+                if (margin < EdgeMargin) failures.Add($"{tool}: {nearest} is {margin:0} px from the edge (at least {EdgeMargin:0})");
+                if (inCentre.Count > 0) failures.Add($"{tool}: {string.Join(", ", inCentre)} in the centre of the frame");
+            }
+
+            Assert.IsEmpty(failures, "Rest framing: " + string.Join("; ", failures));
+        }
+
+        // The holding hand's finger and thumb joints and their tips (the last joint carried on by 0.8 of its phalanx), in px.
+        List<(string, Vector2)> Fingers(bool right)
+        {
+            Transform hand = ArmsRig.Find(view.Arms, right ? ArmsRig.RightHand : ArmsRig.LeftHand);
+            var points = new List<(string, Vector2)>();
+            foreach (Transform t in hand.GetComponentsInChildren<Transform>(true))
+            {
+                if (t == hand || t.name.Contains("Socket") || t.name.Contains("Roll")) continue;
+                points.Add((t.name, Screen1080(t.position)));
+                if (t.childCount == 0 && t.name.EndsWith("_03" + (right ? "_R" : "_L")) && t.parent != null)
+                    points.Add((t.name + " tip", Screen1080(t.position + (t.position - t.parent.position) * 0.8f)));
+            }
+
+            return points;
+        }
+
+        // The held parts' working ends and use points.
+        List<(string, Vector2)> Ends(ToolId tool)
+        {
+            var points = new List<(string, Vector2)>();
+            for (int i = 0; view.Part(tool, i) != null; i++) points.Add(($"{tool} part {i} working end", Screen1080(view.WorkingEnd(tool, i))));
+            Transform held = view.Rig.Find("Held " + tool);
+            foreach (Transform t in held.GetComponentsInChildren<Transform>(false))
+                if (t.name.StartsWith("Use_Point", System.StringComparison.Ordinal)) points.Add((t.name, Screen1080(t.position)));
+            return points;
+        }
+
+        // Every drawn part of the held tool (its pivot and its mesh's bounds centre).
+        List<(string, Vector2)> Parts(ToolId tool)
+        {
+            var points = new List<(string, Vector2)>();
+            Transform held = view.Rig.Find("Held " + tool);
+            foreach (Renderer r in held.GetComponentsInChildren<Renderer>(false))
+            {
+                if (!r.enabled) continue;
+                points.Add((r.name, Screen1080(r.transform.position)));
+                points.Add((r.name + " centre", Screen1080(r.bounds.center)));
+            }
+
+            return points;
         }
 
         // ---- Helpers ----
@@ -355,22 +468,6 @@ namespace DryRun.Tests
         }
 
         static string PathOf(Transform t, Transform root) => t == root ? "" : PathOf(t.parent, root) + "/" + t.name;
-
-        // Screen box (px, top-left origin) of a hand's finger and thumb joints (the wrist enters from the frame's edge) at the held view's field of view.
-        Rect HandBox(bool right)
-        {
-            Transform hand = ArmsRig.Find(view.Arms, right ? ArmsRig.RightHand : ArmsRig.LeftHand);
-            float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
-            foreach (Transform t in hand.GetComponentsInChildren<Transform>(true))
-            {
-                if (t == hand || t.name.Contains("Socket")) continue;
-                Vector2 v = Screen1080(t.position);
-                float x = v.x, y = v.y;
-                x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); y0 = Mathf.Min(y0, y); y1 = Mathf.Max(y1, y);
-            }
-
-            return Rect.MinMaxRect(x0, y0, x1, y1);
-        }
 
         // The pose the world camera renders from: recorded during a render of the world camera with its stack.
         Pose Rendered()

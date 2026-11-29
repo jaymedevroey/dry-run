@@ -36,12 +36,15 @@ namespace DryRun.Gear
         public ToolId tool;
         public string restAction, workAction;           // the clip names the data came from (reports)
         public AnimationClip rest, restIdle, equip, unequip, toWork, work, workLoop, workProgress, toRest;
-        public ArmsItemRest[] items = new ArmsItemRest[0]; // the ruled rest transform of each held item
-        // The rigid correction (camera space, x' = rotation x + offset) that takes the rest clip's solved transform to the
-        // ruled one; identity once the clip is solved at the ruled transform (round 2 on).
+        public ArmsItemRest[] items = new ArmsItemRest[0]; // the rest transform of each held item (metrics.json)
+        // A rigid correction of the rest (camera space, x' = rotation x + offset). Identity: the rest is the art's output
+        // (integrator's ruling of 29-11-2026), the clip as solved.
         public Quaternion restRotation = Quaternion.identity;
         public Vector3 restOffset;
         public ArmsStance stance;
+        // The rest is a low carry out of the view when looking level (poses.<Tool>_Rest.out_of_frame_when_level): the
+        // framing rule checks it is out of the frame instead of in it.
+        public bool restOutOfFrame;
     }
 
     // On the arms prefab (Generated/Gear/SK_Player_Arms_A.prefab): the model, its frame and the per-tool data. The prefab

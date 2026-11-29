@@ -82,7 +82,8 @@ namespace DryRun.Gear
         float clock, breath, landing, fall;
         bool wasGrounded = true;
 
-        public const float FillNight = 0.6f, FillDay = 0.2f, FillRange = 1.5f, FillAngle = 80f;
+        // Day 1.5: at 0.2 the day glove rendered black (Batch11 round 2 METHOD; provisional until the review decides).
+        public const float FillNight = 0.6f, FillDay = 1.5f, FillRange = 1.5f, FillAngle = 80f;
         public static readonly Vector3 FillAt = new Vector3(0f, 0.25f, -0.2f);
         public static readonly Color FillColour = new Color(1f, 0.807f, 0.651f);   // 4000 K
 
@@ -115,11 +116,10 @@ namespace DryRun.Gear
             Item item = m.Items[index];
             return item.T.TransformPoint(work >= 0.5f ? m.Binds[index].WorkGrip : item.Grip);
         }
+        // A part placed with the first (the tension tool at work): its grip's distance to its own hand's socket, metres.
+        public float WorkGap(ToolId id, int index) { Transform s = SocketOf(id, index); return s != null ? Vector3.Distance(GripOf(id, index), s.position) : 0f; }
         public bool InSocketAt(ToolId id, int index) =>
             models.TryGetValue(id, out Model m) && m.Binds != null && index < m.Binds.Length && (work >= 0.5f ? m.Binds[index].WorkOnSocket : m.Binds[index].RestOnSocket);
-        // A part placed with the hand that holds the first part (the tension tool at work): the gap from its grip to its own
-        // hand's socket in the clip, metres (round 1: the left index is not on the tension tool).
-        public float WorkGap(ToolId id, int index) => models.TryGetValue(id, out Model m) && m.Binds != null && index < m.Binds.Length ? m.Binds[index].WorkGap : 0f;
         public Transform Part(ToolId id, int index) => models.TryGetValue(id, out Model m) && index < m.Items.Length ? m.Items[index].T : null;
         // The working end of a held part in world space as the view renders it (the pick's tip, the tension tool's short
         // leg, the crowbar's chisel): with the stance camera the view rig moves with the view during the render only.
@@ -653,6 +653,7 @@ namespace DryRun.Gear
             ArmsTool data = armsData.For(model.Id);
             if (data == null) return;
             bool lockPick = model.Id == ToolId.LockPick;
+            bool worldRig = model.Id == ToolId.Drill || model.Id == ToolId.GlassCutter;
             var binds = new Binding[model.Items.Length];
             Matrix4x4 correction = Matrix4x4.TRS(data.restOffset, data.restRotation, Vector3.one);
 
@@ -661,11 +662,7 @@ namespace DryRun.Gear
             armsRoot.gameObject.SetActive(true);
             anim.Sample(data.rest, 0f);
             Pose(socketR, out Vector3 restR, out Quaternion restRR);
-            anim.Sample(data.work, 0f);
-            Pose(socketR, out Vector3 workR, out Quaternion workRR);
-            Pose(socketL, out Vector3 workL, out Quaternion workRL);
             armsRoot.gameObject.SetActive(active);
-            Canonical(model.Id, data.stance, out Vector3 point, out Vector3 normal, out Vector3 side, out Vector3 camUp);
 
             for (int i = 0; i < model.Items.Length; i++)
             {
@@ -673,7 +670,8 @@ namespace DryRun.Gear
                 var b = new Binding { RestSocket = socketR, WorkSocket = lockPick && i == 1 ? socketL : socketR, RestOnSocket = i == 0 };
                 b.WorkGrip = model.Id == ToolId.Crowbar ? item.T.InverseTransformPoint(CrowbarEnd(item)) : item.Grip;
 
-                // Rest: the part at its ruled transform, in the rest clip's socket, the hand's grip on the socket.
+                // Rest: the part at the transform its rest clip was solved at (metrics.json), in the rest clip's socket, the
+                // hand's grip on the socket.
                 ArmsItemRest ruled = i < data.items.Length ? data.items[i] : default;
                 if (ruled.dir == Vector3.zero) model.Rest(i, out ruled.at, out ruled.dir, out ruled.up);
                 item.Place(item.Grip, ruled.at, ruled.dir.normalized, ruled.up.normalized, out Vector3 restPos, out Quaternion restRot, true);
@@ -684,37 +682,20 @@ namespace DryRun.Gear
                 b.RestPosition = Quaternion.Inverse(restRR) * (inArmsPos - restR);
                 if (b.RestOnSocket) b.RestPosition = -(b.RestRotation * Vector3.Scale(item.Grip, item.Scale));
 
-                // Work: the game's work pose of the part at the canonical stance, its work grip on the work socket.
-                bool workPose = model.Work(i, point, normal, side, camUp, 0f, 0f, out Vector3 tip, out Vector3 dir, out Vector3 up);
-                Quaternion wr = b.WorkSocket == socketL ? workRL : workRR;
-                Vector3 wp = b.WorkSocket == socketL ? workL : workR;
-                b.WorkOnSocket = i == 0;
-                if (workPose && (model.Id == ToolId.LockPick || model.Id == ToolId.Crowbar))
+                // Work: the work clip places the part (TDD 8e.14.4: the socket's origin is the part's grip, +Z its dir, +Y its
+                // up), so the part sits in its work socket at identity: the pick and the crowbar (by its end) in the right
+                // hand. The tension tool keeps the game's own pose in the keyway whatever the clip's left hand does (round
+                // 2's left socket is not on its grip; the gap: WorkGap). The drill and the cutter are in the world rig at
+                // work.
+                b.WorkOnSocket = !worldRig && !(lockPick && i == 1);
+                b.WorkWithFirst = lockPick && i == 1;
+                if (worldRig || b.WorkWithFirst) b.WorkRotation = b.RestRotation;
+                else
                 {
-                    item.Place(item.Tip, tip, dir, up, out Vector3 workAt, out Quaternion workRot);
-                    b.WorkRotation = Quaternion.Inverse(wr) * workRot;
-                    // The part the hand closes on: its grip on the socket. A second part (the tension tool in the left hand)
-                    // keeps the game's pose relative to the first at the stance, so it stays in the keyway whatever the
-                    // clip's other hand does; its gap to the socket is the clip's fault (WorkGap).
-                    if (!b.WorkOnSocket)
-                    {
-                        Vector3 primaryGrip = binds[0].WorkGrip;
-                        model.Work(0, point, normal, side, camUp, 0f, 0f, out Vector3 tip0, out Vector3 dir0, out Vector3 up0);
-                        Item first = model.Items[0];
-                        first.Place(first.Tip, tip0, dir0, up0, out Vector3 at0, out Quaternion rot0);
-                        // The first part's grip sits on the right socket; the second's pose follows from the canonical pair.
-                        Vector3 grip0 = at0 + rot0 * Vector3.Scale(primaryGrip, first.Scale);
-                        Vector3 offset = Quaternion.Inverse(rot0) * (workAt - grip0);
-                        Quaternion turn = Quaternion.Inverse(rot0) * workRot;
-                        Quaternion firstInSocket = binds[0].WorkRotation;
-                        b.WorkFromRight = true;
-                        b.WorkRotation = firstInSocket * turn;
-                        b.WorkPosition = firstInSocket * offset;
-                        b.WorkGap = (workR + workRR * (b.WorkPosition + b.WorkRotation * Vector3.Scale(b.WorkGrip, item.Scale)) - workL).magnitude;
-                    }
+                    b.WorkRotation = Quaternion.Inverse(item.Frame);
+                    b.WorkPosition = -(b.WorkRotation * Vector3.Scale(b.WorkGrip, item.Scale));
                 }
-                else b.WorkRotation = b.RestRotation;
-                if (b.WorkOnSocket) b.WorkPosition = -(b.WorkRotation * Vector3.Scale(b.WorkGrip, item.Scale));
+
                 binds[i] = b;
             }
 
@@ -733,25 +714,6 @@ namespace DryRun.Gear
         {
             position = armsRoot.InverseTransformPoint(socket.position);
             rotation = Quaternion.Inverse(armsRoot.rotation) * socket.rotation;
-        }
-
-        // The work target in the camera space of the tool's stance (TDD 8e.14.4), for a lock at its height on a door
-        // whose face looks along +z, the latch-side frame along +x: where the clip's work pose is meant to put the tool.
-        static void Canonical(ToolId id, ArmsStance stance, out Vector3 point, out Vector3 normal, out Vector3 side, out Vector3 camUp)
-        {
-            Vector3 p = new Vector3(0f, id == ToolId.LockPick ? KeywayHeight : GapHeight, 0f);
-            Vector3 n = Vector3.forward, frame = Vector3.right;
-            float sign = stance.sideRef == SideRef.Hinge ? -1f : stance.sideRef == SideRef.Capstan ? 1f : 0f;
-            Vector3 eye = p + n * stance.distance + frame * (sign * stance.side);
-            eye.y = stance.eyeHeight;
-            Vector3 toward = Vector3.ProjectOnPlane(p - eye, Vector3.up);
-            float pitch = stance.aim ? Mathf.Atan2(eye.y - p.y, toward.magnitude) * Mathf.Rad2Deg : -stance.pitch;
-            Quaternion view = Quaternion.LookRotation(toward.normalized, Vector3.up) * Quaternion.Euler(pitch, 0f, 0f);
-            Quaternion inv = Quaternion.Inverse(view);
-            point = inv * (p - eye);
-            normal = inv * n;
-            side = inv * frame;
-            camUp = inv * Vector3.up;
         }
 
         // One frame of the arms: the clips blended by the work weight, the arms root moved by the procedural motion (at
@@ -818,21 +780,41 @@ namespace DryRun.Gear
             {
                 if (doorTool)
                 {
+                    // The clip's working end onto the game's target (a translation: the stance mismatch), then the game's
+                    // own motion of the hold about that point (the rake, the lever by the progress) while the clips have
+                    // no _Work_Loop or _Work_Progress: the turn from the game's pose at progress 0 to its pose now.
                     Item item = shown.Items[0];
                     Binding b = shown.Binds[0];
                     Vector3 p = toView.MultiplyPoint3x4(lastPoint);
                     Vector3 n = toView.MultiplyVector(lastNormal).normalized;
                     Vector3 sideView = toView.MultiplyVector(lastSide);
                     Vector3 camUp = toView.MultiplyVector(Vector3.up).normalized;
-                    shown.Work(0, p, n, sideView, camUp, progress, Model.Phase(progress, seconds), out Vector3 tip, out Vector3 dir, out Vector3 up);
-                    item.Place(item.Tip, tip, dir, up, out Vector3 _, out Quaternion gameRot);
+                    shown.Work(0, p, n, sideView, camUp, 0f, 0f, out Vector3 tip0, out Vector3 dir0, out Vector3 up0);
+                    item.Place(item.Tip, tip0, dir0, up0, out Vector3 _, out Quaternion gameRot0);
+                    Quaternion moved = Quaternion.identity;
+                    Vector3 tipNow = tip0;
+                    bool animated = id == ToolId.LockPick ? data.workLoop != null : data.workProgress != null;
+                    if (!animated)
+                    {
+                        shown.Work(0, p, n, sideView, camUp, progress, Model.Phase(progress, seconds), out tipNow, out Vector3 dir, out Vector3 up);
+                        item.Place(item.Tip, tipNow, dir, up, out Vector3 _, out Quaternion gameRot);
+                        moved = gameRot * Quaternion.Inverse(gameRot0);
+                    }
+
+                    // The second part (the tension tool): the game's own pose in the keyway at this progress (view space).
+                    if (shown.Items.Length > 1 && shown.Binds[1].WorkWithFirst)
+                    {
+                        shown.Work(1, p, n, sideView, camUp, animated ? 0f : progress, 0f, out Vector3 t1, out Vector3 d1, out Vector3 u1);
+                        shown.Items[1].Place(shown.Items[1].Tip, t1, d1, u1, out pairOffset, out pairRotation);
+                    }
+
                     Quaternion clipRot = workRR * b.WorkRotation;
                     Vector3 clipOrigin = workR + workRR * b.WorkPosition;
                     Vector3 clipTip = clipOrigin + clipRot * Vector3.Scale(item.Tip, item.Scale);
-                    workRot = gameRot * Quaternion.Inverse(clipRot);
-                    workPos = tip - workRot * clipTip;
-                    WorkCorrectionMetres = (tip - clipTip).magnitude;
-                    WorkCorrectionDegrees = Quaternion.Angle(Quaternion.identity, workRot);
+                    workRot = moved;
+                    workPos = tipNow - moved * clipTip;
+                    WorkCorrectionMetres = (tip0 - clipTip).magnitude;
+                    WorkCorrectionDegrees = Quaternion.Angle(gameRot0, clipRot);
                 }
                 else
                 {
@@ -845,16 +827,20 @@ namespace DryRun.Gear
             armsRoot.localPosition = Vector3.Lerp(restPos, workPos, w);
             armsRoot.localRotation = Quaternion.Slerp(restRot, workRot, w);
 
-            // Every part at its socket.
+            // Every part at its socket (the tension tool at work in the game's pose).
             for (int i = 0; i < shown.Items.Length; i++)
             {
                 Item item = shown.Items[i];
                 Binding b = shown.Binds[i];
                 SocketPose(b.RestSocket, b.RestPosition, b.RestRotation, out Vector3 rp, out Quaternion rr);
-                SocketPose(b.WorkFromRight ? socketR : b.WorkSocket, b.WorkPosition, b.WorkRotation, out Vector3 wp, out Quaternion wrr);
+                SocketPose(b.WorkSocket, b.WorkPosition, b.WorkRotation, out Vector3 wp, out Quaternion wrr);
+                if (b.WorkWithFirst) { wp = pairOffset; wrr = pairRotation; }
                 item.Set(Vector3.Lerp(rp, wp, w), Quaternion.Slerp(rr, wrr, w));
             }
         }
+
+        Quaternion pairRotation = Quaternion.identity;   // the tension tool's game pose at work (view rig space)
+        Vector3 pairOffset;
 
         Model Wanted => inventory.Equipped != null && models.TryGetValue(inventory.Equipped.id, out Model m) ? m : null;
 
@@ -898,8 +884,7 @@ namespace DryRun.Gear
             public Quaternion RestRotation = Quaternion.identity, WorkRotation = Quaternion.identity;
             public Vector3 WorkGrip;
             public bool RestOnSocket, WorkOnSocket;
-            public bool WorkFromRight;     // at work placed from the right socket (the pair's first part), the left hand on it
-            public float WorkGap;          // that part's grip to its own socket at the clip's work pose, metres
+            public bool WorkWithFirst;     // at work in the game's own pose, not in a socket (the tension tool in the keyway)
         }
 
         sealed class Item
