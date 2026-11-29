@@ -91,7 +91,10 @@ def set_key(scene, st, key):
 # game's value, the report says what Unity must change.
 URP_TO_W_M2 = 1.7
 FILL_URP_GAME = {"night": 1.0, "day": 0.2}
-FILL_URP = dict(FILL_URP_GAME)
+# Proposed for Unity (session 2): day 1.5. At the game's 0.2 the day glove read at sRGB 22 to 24 in every rest frame
+# (black on the bright showroom, no seam or knuckle readable); 1.0 gave 33 to 41 (scratch run round9); 1.5 is the
+# value rendered here. Night stays at the game's 1.0 (glove 42 to 56 in the rest frames).
+FILL_URP = {"night": 1.0, "day": 1.5}
 FILL_W = {k: 4.0 * math.pi * URP_TO_W_M2 * v for k, v in FILL_URP.items()}
 FILL_RGB = (1.0, 0.807, 0.651)        # 4000 K, held-light.txt
 

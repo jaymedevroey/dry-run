@@ -476,6 +476,10 @@ def stage_review(out):
     import review as RVW
     from drylib import bake as BK
     samples = int(arg("--samples", 64))
+    # session 2: the world passes in _tmp are reused within a run only (a pass left from an earlier run carries that
+    # run's exposure and key)
+    import shutil
+    shutil.rmtree(os.path.join(out, "_tmp"), ignore_errors=True)
     scene = setup_scene(samples, (1920, 1080))
     parts = build_arms()
     lows = [parts["glove_lo"], parts["sleeve_lo"]]
@@ -493,6 +497,11 @@ def stage_review(out):
     cam_obj = camera(scene, "FPCam", Matrix(), HT.WORLD_FOV, 0.02)
     A.REST_STAND = RVW.SHOWROOM_STAND
     held = [mesh] + [o for t in tools.values() for o in t.objs.values() if o.type == "MESH"]
+    for k_ in ("day", "night"):
+        if arg(f"--fill-{k_}"):
+            RVW.FILL_URP[k_] = float(arg(f"--fill-{k_}"))
+    RVW.FILL_W = {k_: 4.0 * math.pi * RVW.URP_TO_W_M2 * v_ for k_, v_ in RVW.FILL_URP.items()}
+    log(f"held fill URP {RVW.FILL_URP} (game {RVW.FILL_URP_GAME}), watts {RVW.FILL_W}")
     st["fill"] = RVW.build_fill(scene, held)
     only = arg("--only")
     keys = arg("--keys", "day,night").split(",")
@@ -561,6 +570,8 @@ def stage_review(out):
             RVW.set_key(scene, st, key)
             RVW.set_torch(st, ctx.cam, 0.0)
             RVW.place_fill(st["fill"], ctx.cam)
+            if mode == "work":
+                work_exposure(scene, st, ctx, name, key, out, mesh, cam_obj, frames, log)
             for hands in ((True, False) if tool else (True,)):
                 p = RVW.fp_frame(scene, st, ctx, mode, key, f"fp_{name}", out, arm, mesh, tools, hands, log, cam_obj)
                 frames[name][f"{key}{'' if hands else '_nohands'}"] = os.path.basename(p)
@@ -569,6 +580,7 @@ def stage_review(out):
             if key == "night" and name == "LockPick_Work":
                 st["fill_on"] = False
                 RVW.set_key(scene, st, key)
+                scene.view_settings.exposure = frames[name][f"{key}_exposure"]["exposure"]
                 p = RVW.fp_frame(scene, st, ctx, mode, key, f"fp_{name}_nofill", out, arm, mesh, tools, True, log, cam_obj)
                 frames[name]["night_nofill"] = os.path.basename(p)
                 frames[name]["night_nofill_hand_stats"] = {s_: RVW.region_mean_srgb(p, box=b_) for s_, b_ in crops.items()}
@@ -582,6 +594,50 @@ def stage_review(out):
         json.dump({"table": table, "frames": frames, "studio": views}, f, indent=1, default=str)
     if not arg("--no-export"):
         export_and_metrics(arm, mesh, poses, table, frames, views, out, tools)
+
+
+# Session 2: the work frames are exposed for their place's band in the game (ART_BIBLE 5.1, measured in 6.1), not with
+# the showroom's exposure. The review set (drylib level_l1) is not balanced room to room like the game's key: exposed
+# for the showroom band, the alley and the light well came out about 2.5 stops under the game's alley (0.24 by day),
+# so the day work frames were near black and nothing in them read. Each work view (hands hidden) is exposed to the
+# centre of its place's band; the held fill keeps the game's values, so what the hands get is what the game gives them.
+WORK_PLACE = {"LockPick": "alley", "Crowbar": "alley", "Cutter": "alley", "Drill": "strong room"}
+PLACE_BAND = {"alley": {"day": 0.24, "night": 0.07}, "strong room": {"day": 0.035, "night": 0.035}}
+
+
+def work_exposure(scene, st, ctx, name, key, out, mesh, cam_obj, frames, log):
+    import heldtools as HT
+    import review as RVW
+    place = WORK_PLACE[name.split("_")[0]]
+    target = PLACE_BAND[place][key]
+    hid = mesh.hide_render
+    mesh.hide_render = True
+    cam_obj.matrix_world = ctx.cam.blender() @ Matrix.Rotation(math.radians(90), 4, "X")
+    cam_obj.data.angle_y = math.radians(HT.WORLD_FOV)
+    rx, ry = scene.render.resolution_x, scene.render.resolution_y
+    scene.render.resolution_x, scene.render.resolution_y = 480, 270
+    tmp = os.path.join(out, "_tmp", f"calib_{name}_{key}.png")
+    ev = RVW.EXPOSURE[key]
+    for it_ in range(5):
+        scene.view_settings.exposure = ev
+        RVW.render_to(scene, tmp, log)
+        m_ = RVW.mean_log_lum(tmp)
+        if abs(m_ - target) < 0.1 * target or it_ == 4:
+            break
+        ev += max(-3.0, min(3.0, math.log2(target / max(m_, 1e-4))))
+    scene.render.resolution_x, scene.render.resolution_y = rx, ry
+    scene.view_settings.exposure = ev
+    mesh.hide_render = hid
+    # the held fill is the game's light, not the set's: it does not get the set's correction, so it is lowered by the
+    # stops the exposure was raised (the hands then get the fill they get in the game at the phase's exposure)
+    dv = ev - RVW.EXPOSURE[key]
+    if st.get("fill") is not None and st.get("fill_on", True):
+        st["fill"].data.energy = RVW.FILL_W[key] * 2.0 ** (-dv)
+    frames[name][f"{key}_exposure"] = {"place": place, "band_centre": target, "exposure": round(ev, 2),
+                                        "mean_log_luminance": round(m_, 3),
+                                        "stops_over_the_phase_exposure": round(dv, 2),
+                                        "fill_w": round(st["fill"].data.energy, 3) if st.get("fill") else None}
+    log(f"  work exposure {name} {key}: {place} band {target}, exposure {ev:.2f} ({m_:.3f})")
 
 
 def joint_limits():

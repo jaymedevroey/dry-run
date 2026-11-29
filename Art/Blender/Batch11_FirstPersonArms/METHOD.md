@@ -104,3 +104,80 @@ Rest frames are a world pass at 75 degrees with the held pass at 55 degrees over
 `HeldGearView`); work frames are one pass at 75 degrees. The set is batch 08's L1 build with its stand-ins (back door,
 safe, light well pane), so the work frames do not show the game's level geometry. The night frames add a player torch
 beside the camera, as batch 08's in-use shots did (the game has none yet).
+
+## Round 2
+
+Built after the review of round 1 (`docs/art-review/Batch11_FirstPersonArms.md`), Jayme's verdict on it (the design
+holds; fingers and arms bend at impossible angles in some pictures) and the animation contract
+(`docs/briefs/M6-player-arms-anim.md` on `feature/M6-player-arms`). Review set:
+`Builds/art-review/Batch11_FirstPersonArms/round2/`.
+
+### What changed
+
+- Actions: the contract's static clips only, `Empty_Rest` and `<Tool>_Rest`, `<Tool>_Work` for the four tools (9).
+  `Rest` and the `*_RestProposed` actions are gone; take names carry no armature prefix. 45 bones: `Thumb_Roll_R/L`
+  inserted between `Hand_<S>` and `Thumb_01_<S>` (non-deforming; 38 deforming as before). 9,120 triangles.
+- Joint limits are hard: every action is checked joint by joint (`build.joint_check`, `metrics.json` `joint_check`
+  and `joint_limits`) and the build exits before the export when one is out of range. The limits are the contract's
+  or tighter where the published ranges are tighter (wrist flexion 70, ulnar 30, radial 20; MCP spread 15; thumb CMC
+  abduction 45; see `fp.py`). The check passes on all nine actions with no exemption.
+- Naturalness in the solve (`actions.wrist_cost`): 0.3 per degree the elbow is swung off its natural line and 2 per cm
+  the elbow is held wide (more than 10 cm outside the shoulder) or high (less than 15 cm under it).
+- Pen grip: the pick may lie up to 20 degrees off its fixed angle in the hand; fingers close no further than 1.3 times
+  the pen shape. Palm press: the palm may turn up to 40 degrees about the fingers' line (a hand cups a knob). Crowbar
+  work: both thumb directions per hand; the bar's angle off the door plane and the end height are searched (kept:
+  40 degrees, 1.05 m). Drill rest: the hand turn about the bar is scored on the hand's depth in the drill.
+- Outside views (`outside_<action>`): both arms with a plain torso and head, from the front right and the front left,
+  under a studio light with the building out of the render.
+
+### Light and exposure
+
+- The day exposure is calibrated once on the showroom to the 5.1 band centre (0.187 at -1.24); night is day + 2.
+- Work frames are exposed for their place's band in the game (ART_BIBLE 5.1 and 6.1: alley 0.24 day, 0.07 night;
+  strong room 0.035), each work view measured with the hands hidden (`build.work_exposure`, `poses.json`
+  `<key>_exposure`). Reason: the review set (`drylib.level_l1`) is not balanced room to room like the game; at the
+  showroom's exposure the alley read about 3 stops under the game's alley and the day work frames were black. The
+  held fill is the game's light, not the set's: it is lowered by the stops the exposure was raised, so the hands get
+  the fill they get in the game. The light well is exposed with the alley band (the game has no measured band for
+  the pit): +5 stops, the least certain of the corrections.
+- Held fill (`review.FILL_URP`): the game's final light (m6-ui `held-light.txt`: spot 0.25 m up, 0.20 m back, 35 degrees
+  down, 80 degrees, 4000 K, no shadows, held objects only), mapped to watts through the set's sun (URP 1.2 = 2.04 W/m2,
+  so a URP spot of intensity I is 4 pi x 1.7 x I W). Night at the game's 1.0. Day at **1.5, a proposal for Unity**: at
+  the game's 0.2 the day glove read at sRGB 22 to 24 in every rest frame. Glove mean in the final frames: day rests
+  32 to 41, night rests 42 to 56, work frames 19 (drill, day) to 135.
+
+### Contract points this round does not follow (for the integrator)
+
+| Point | Contract | Here | Why |
+| --- | --- | --- | --- |
+| Drill rest `dir` | (-0.25, -0.05, 1.0): the carry bar runs forward | (1.0, -0.05, 0.25): the drill a quarter round about its up, `at` and `up` as ruled | With the bar along the forearm, no hold with the fingers round the bar keeps the wrist in range from the body-fixed shoulder. Three attempts: palm turned under the bar (45.6 mm inside the top plate, the round 2 WIP state); palm over the bar (wrist 71.7 flexion, 36.4 ulnar); free turn scored on depth (fingers on the column, not the bar). Pictures: `Builds/arms-scratch/grips/attempt3_*` |
+| Crowbar work placement | stance only | bar 40 degrees off the door plane toward the hinge side, end at 1.05 m (`heldtools.crowbar_work_proposed`) | At 30 degrees the left fist fell 9.6 mm short and its elbow crossed the body's centre line |
+| Lock pick rest framing | `at` (0.115, -0.085, 0.300), hand 80 px from the edges | `at` as ruled | The hand reaches 56 px from the right edge and the bottom edge; moving `at` is the integrator's call (about 0.03 m left and up would clear it) |
+
+### Round 1 change list
+
+| # | State | What and where |
+| --- | --- | --- |
+| 1 | partly | `Thumb_Roll` bones, thumb chain palmar of the index, the thumb solved to contact over roll and spread: Thumb_03 gap -0.25 (lock pick rest), 0.92 (lock pick work), -0.25 mm (cutter rest). The `deform_pinch` pad gap was not measured |
+| 2 | done | 8-vertex finger rings, joints wider than the shafts, dorsal bumps, flattened palmar side, metacarpal heads; two upper-arm rings dropped; 9,120 triangles |
+| 3 | partly | Fingertips reach the palm in `deform_fist`; the thumb points down past the index instead of wrapping the middle phalanges |
+| 4 | done | Hard limits in the solve and the build check (above) |
+| 5 | done | Folds gathered at the elbow, diagonal twist folds, bunching over the cuff, taper 18 % (`armdetail.py`) |
+| 6 | partly | Thumb pad on the handle (-0.25 and 0.92 mm), but the index pad is 4.2 and 2.3 mm off and the middle 18 to 21 mm: in the crops the hand reads as a loose fist round the pick, not a pen grip |
+| 7 | done | One padded strip, soft grooves, albedo `#34363A`, smoothness 0.28; the 15 sRGB check was not measured |
+| 8 | done | Height gradient clamped (normal z 0.3 or more) on rib and seam islands; not re-measured this round |
+| 9 | not done | Contract `at` kept (see the table above) |
+| 10 | partly | Index pad on the tension leg (-0.07 mm), wrist in range; the thumb stands straight out, the left elbow is raised to shoulder height, and one vertex is 9.8 mm inside the door stand-in (`fit.set_worst_penetration_mm`) |
+| 11 | partly | Standing stance; full fists, Index to Pinky_03 -0.25 mm on both hands; the bite reads above the left fist; palm 0.71 (right) and 2.18 mm (left) inside, crowbar rest palm 3.11 mm (target 1) |
+| 12 | done | Claw at y 368 (34 % from the top: the contract's 20 to 35 %; the review's y 216 is superseded by the contract) |
+| 13 | partly | Four fingers round the refitted bar (batch 08 drill, `drill_refit.py`), palm over it; only with the drill turned (above) |
+| 14 | partly | Fist round capstan knob 0 (palm 2.8, index 2.4, middle 13.7 mm off; worst 9.0 mm inside); at the contract stance both hands are under the frame (0.7 % of it) |
+| 15 | done | Loose power grip round the head under the knob (fit 0.25 mm); inside test by ray parity (`grips.ToolSurface`) |
+| 16 | partly | Palm on the cup (10.5 mm off the boss), fingers on the lever, rod and glass; index and middle stand splayed upward |
+| 17 | done | Work frames at the contract stances |
+| 18 | done | Held fill at the game's night value; `fp_LockPick_Work_nofill_night` kept for comparison |
+| 19 | partly | Showroom at 0.187 (band 0.16 to 0.24), nothing clips; the glove is 32 to 41 sRGB, under the asked 60 to 90 even at the proposed day fill 1.5 |
+| 20 | done | `crop_<action>_<key>_<side>` from the hand's bounding box (sheets.py) |
+| 21 | done | Takes named by the action (round trip); mesh data `SK_Player_Arms_A_Mesh` |
+
+Done 11, partly 9, not done 1 (9).
