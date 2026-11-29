@@ -22,7 +22,7 @@ PREVIEW = os.path.join(ROOT, "Builds", "map-scratch", "preview")
 
 INK, PAPER, GREY = "#1c2530", "#f4f1e8", "#8a8f96"
 FILL = {"road": "#cfd2d6", "bays": "#c3c7cc", "pavement": "#e6dfcf", "yard": "#ddd5c0", "works": "#c9b89a", "water": "#a9c3cf",
-        "public": "#dbe7f3", "staff": "#f0e2c4", "secure": "#f1c9c2", "building": "#b9b3a6", "own": "#d8cfbb", "inferred": "#e7d6ec"}
+        "public": "#dbe7f3", "staff": "#f0e2c4", "secure": "#f1c9c2", "building": "#b9b3a6", "own": "#d8cfbb", "inferred": "#e7d6ec", "far": "#cfc6dd"}
 RED, BLUE, OCHRE, GREEN = "#b3261e", "#1f5fa8", "#a8741a", "#2e7d32"
 
 
@@ -221,9 +221,13 @@ def room_poly(r):
     return [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]
 
 
+def is_far(e):
+    return "view_" in e.get("source", "")
+
+
 def draw_site(v, L, labels=True, props=True):
     for g in L["ground"]:
-        v.poly(g["polygon"], fill=FILL.get(g["kind"], "#dddddd"), stroke="#b5b0a4", width=0.6)
+        v.poly(g["polygon"], fill=FILL["far"] if is_far(g) and g["kind"] != "water" else FILL.get(g["kind"], "#dddddd"), stroke="#b5b0a4", width=0.6)
         for bay in g.get("bays", []):
             zs = [p[1] for p in g["polygon"]]
             xs = [p[0] for p in g["polygon"]]
@@ -239,7 +243,8 @@ def draw_site(v, L, labels=True, props=True):
     parts = L["jeweller"]["parts"]
     for b in L["buildings"]:
         own = b["id"] in parts
-        v.poly(b["footprint"], fill=FILL["inferred"] if (b["inferred"] and not own) else FILL["own"] if own else FILL["building"], stroke=INK, width=2 if own else 1.2)
+        v.poly(b["footprint"], fill=FILL["far"] if is_far(b) else FILL["inferred"] if (b["inferred"] and not own) else FILL["own"] if own else FILL["building"],
+               stroke=INK, width=2 if own else 1.2)
         for ch in b["roof"].get("chimneys", []):
             c, s = ch["pos"], ch["size"]
             v.poly([(c[0] - s[0] / 2, c[1] - s[2] / 2), (c[0] + s[0] / 2, c[1] - s[2] / 2), (c[0] + s[0] / 2, c[1] + s[2] / 2), (c[0] - s[0] / 2, c[1] + s[2] / 2)], stroke="#6b665c", width=0.8)
@@ -247,8 +252,8 @@ def draw_site(v, L, labels=True, props=True):
             v.line(b["roof"]["ridge"], stroke="#6b665c", width=0.8, dash="6,3")
         if labels:
             c = centroid(b["footprint"])
-            if v.box[0] < c[0] < v.box[2] and v.box[1] < c[1] < v.box[3]:
-                v.label(c, b["id"], size=11, bold=True, anchor="middle", halo=True)
+            c = (max(v.box[0] + 1.5, min(v.box[2] - 1.5, c[0])), max(v.box[1] + 1.5, min(v.box[3] - 1.5, c[1])))
+            v.label(c, b["id"], size=11, bold=True, anchor="middle", halo=True)
     for o in L["openings"]:
         if o["sill"] < 2.4:
             v.line([o["a"], o["b"]], stroke=BLUE if "door" in o["kind"] else "#3aa0c8", width=4)
@@ -259,7 +264,8 @@ def draw_site(v, L, labels=True, props=True):
                 continue
             if p["pos"][1] > 2.0 and p["kind"] != "landing":
                 continue
-            v.poly(v.box_of(p["pos"], p["size"], p["yaw"]), fill="#8d6e4a" if p["kind"] not in ("trench", "spoil") else "#9c8a6c", stroke=INK, width=0.7)
+            v.poly(v.box_of(p["pos"], p["size"], p["yaw"]), fill="#9fb58f" if p["kind"] == "tree" else "#6f7f8f" if p["kind"] == "narrowboat" else FILL["far"] if is_far(p)
+                   else "#8d6e4a" if p["kind"] not in ("trench", "spoil") else "#9c8a6c", stroke=INK, width=0.7)
         for c in L["vehicles"]:
             v.poly(v.box_of(c["pos"], c["size"], c["yaw"]), fill="#7f8a96", stroke=INK, width=1)
             if labels:
@@ -276,17 +282,18 @@ def draw_boundary(v, L, text=True):
 
 def site(L):
     cv = Canvas(1600, 1700)
-    v = View(cv, -14.0, -19.0, 21.0, 37.0, 29.0, 20, 60)
+    v = View(cv, -43.0, -48.0, 31.0, 64.0, 14.0, 20, 60)
     cv.text((20, 28), "L1 site plan: the block inside the playable boundary", size=20, bold=True)
     cv.text((20, 46), "Generated from docs/level/L1_block.json by Tools/level/plan_svg.py. Metres; origin at the jeweller's arris (0, 0); x east, z north.", size=11, fill="#5a6068")
     draw_site(v, L)
     draw_boundary(v, L)
-    names = {"Quay Road": (4.0, -8.0), "Canal Side": (-5.6, 9.5), "canal": (-12.8, 2.0), "canal ": (0.0, -17.6), "roadworks (set, not walkable)": (-6.5, 21.0),
-             "yard": (9.6, 4.2), "underpass": (19.0, -6.2)}
+    names = {"Quay Road": (4.0, -8.0), "Canal Side": (-5.6, 9.5), "canal, west arm 12.8 m": (-17.6, 22.0), "canal, south arm 11.4 m": (-3.0, -21.5),
+             "roadworks (set)": (-5.5, 36.0), "underpass": (22.5, -6.2), "FAR BANK (backdrop, no collision): view C": (-32.5, 40.0),
+             "FAR BANK (backdrop, no collision): view B": (-12.0, -45.0), "canal arch, view D": (20.5, -21.0), "towpath": (-25.2, 20.0), "towpath ": (-14.0, -28.3)}
     for n, pt in names.items():
         v.label(pt, n.strip(), size=12, fill="#4a5058", anchor="middle", halo=False)
     for p in L["props"]:
-        if p["kind"] in ("lamp post", "bus shelter", "litter bin", "bin 1100 l", "gate", "stair", "excavator", "trench", "awning", "table", "planter", "bollard", "cycle stand", "pole"):
+        if p["kind"] in ("lamp post", "bus shelter", "excavator", "narrowboat", "tree") or (p["kind"] == "wall" and p["size"][1] > 1.0):
             v.label((p["pos"][0], p["pos"][2]), p["id"], size=8, fill="#3b2c16", dx=4, dy=-3)
     for g in L["getaway"]:
         c = g["van_centre"]
@@ -298,19 +305,16 @@ def site(L):
     for s in L["scouting"]:
         v.dot((s["pos"][0], s["pos"][2]), 4, fill=BLUE, stroke=INK)
     # dimensions
-    v.dim((-11.2, -15.6), (8.4, -15.6), -1.6)
-    v.dim((-11.2, -15.6), (-11.2, 17.5), 1.6)
-    v.dim((0.0, 0.0), (6.0, 0.0), -0.9)
-    v.dim((6.0, 0.0), (8.3, 0.0), -0.9)
-    v.dim((8.3, 0.0), (12.8, 0.0), -0.9)
-    v.dim((14.0, 0.0), (14.0, -3.6), 0.0, "pavement 3.6")
-    v.dim((15.6, -3.6), (15.6, -11.2), 0.0, "road 7.6")
-    v.dim((-3.8, 12.0), (-7.4, 12.0), 0.0, "3.6")
-    v.dim((-9.4, 15.5), (-11.2, 15.5), 0.0, "1.8")
-    v.dim((16.6, -2.6), (16.6, -9.6), -1.9, "arch 7.0")
-    v.dim((-3.8, 16.3), (-1.3 + 0.114 * 10.3, 16.3), 0.0)
+    v.dim((-11.2, -15.6), (15.14, -15.6), -1.2)
+    v.dim((-11.2, -15.6), (-11.2, 17.5), 1.2)
+    v.dim((-11.2, -17.5), (-11.2, -27.0), 6.0, "11.4")
+    v.dim((-24.0, 30.0), (-11.2, 30.0), 0.0, "12.8")
+    v.dim((0.0, 0.0), (6.0, 0.0), -1.4)
+    v.dim((16.9, -2.6), (16.9, -9.6), -3.2, "road arch 7.0")
+    v.dim((-38.0, -18.0), (-38.0, 12.0), 1.5)
+    v.dim((-14.0, -40.2), (12.8, -40.2), -1.8)
     cam = L["camera"]["pos"]
-    a = (-13.3, -18.0)
+    a = (-40.5, -44.5)
     d = (cam[0] - a[0], cam[2] - a[1])
     n = math.hypot(*d)
     v.line([a, (a[0] + d[0] / n * 2.2, a[1] + d[1] / n * 2.2)], stroke=INK, width=2)
@@ -320,6 +324,7 @@ def site(L):
     x, y = 1060, 70
     cv.text((x, y), "Legend", size=14, bold=True)
     rows = [(FILL["own"], "jeweller (enterable)"), (FILL["building"], "other buildings (never entered)"), (FILL["inferred"], "inferred: not in the image"),
+            (FILL["far"], "far bank and canal ends from views B, C, D: backdrop volumes, no collision"),
             (FILL["pavement"], "pavement, quay walkway"), (FILL["road"], "carriageway; white: parking bays"), (FILL["water"], "canal"), (FILL["works"], "roadworks ground")]
     for i, (c, t) in enumerate(rows):
         cv.polygon([(x, y + 12 + i * 20), (x + 26, y + 12 + i * 20), (x + 26, y + 26 + i * 20), (x, y + 26 + i * 20)], fill=c, stroke=INK, width=0.8)
@@ -342,7 +347,7 @@ def site(L):
         cv.text((x, y4 + 18 + i * 15), "%s  %s, eaves %.1f m%s" % (b["id"], b["name"][:44], b["eaves"], " (inferred)" if b["inferred"] else ""), size=10)
     y5 = y4 + 30 + len(L["buildings"]) * 15
     cv.text((x, y5), "Vehicles and main props", size=14, bold=True)
-    main = L["vehicles"] + [p for p in L["props"] if p["kind"] in ("lamp post", "bus shelter", "litter bin", "bin 1100 l", "gate", "stair", "excavator", "trench", "awning", "bollard", "cycle stand", "pole")]
+    main = L["vehicles"] + [p for p in L["props"] if p["kind"] in ("lamp post", "bus shelter", "bin 1100 l", "gate", "stair", "excavator", "narrowboat", "tree") or (p["kind"] == "wall" and p["size"][1] > 1.0)]
     for i, p in enumerate(main):
         cv.text((x, y5 + 18 + i * 15), "%s  %s (%.1f, %.1f)" % (p["id"], p["name"][:40], p["pos"][0], p["pos"][2]), size=10)
     y6 = y5 + 30 + len(main) * 15
@@ -352,7 +357,7 @@ def site(L):
     return cv.save("L1_site")
 
 
-def draw_floor(v, L, f, fittings=True, names=True):
+def draw_floor(v, L, f, fittings=True, names=True, ids=True):
     J = L["jeweller"]
     for r in f["rooms"]:
         v.poly(room_poly(r), fill=FILL[r["zone"]], stroke=INK, width=5)
@@ -375,7 +380,7 @@ def draw_floor(v, L, f, fittings=True, names=True):
         if on:
             v.line([o["a"], o["b"]], stroke="#3aa0c8", width=5)
             m = ((o["a"][0] + o["b"][0]) / 2, (o["a"][1] + o["b"][1]) / 2)
-            if names:
+            if names and ids:
                 v.label(m, o["id"], size=9, fill="#1b6f91", anchor="middle", dy=14 if o["a"][1] == o["b"][1] else 3, dx=0 if o["a"][1] == o["b"][1] else -16, halo=True)
     for d in f["doors"]:
         a, b = d["a"], d["b"]
@@ -401,7 +406,8 @@ def draw_floor(v, L, f, fittings=True, names=True):
         v.line([hinge, arc[-1]], stroke=col, width=2.5)
         if names:
             m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-            v.label(m, d["name"], size=9, bold=True, fill=col, anchor="middle", dy=-6 if a[1] == b[1] else 3, dx=0 if a[1] == b[1] else 0, halo=True)
+            off = {"Front Door": (-30, 22), "Side Door": (0, 24), "Staff Door": (-34, 3), "Fire Exit": (30, 22)}.get(d["name"], (0, -6 if a[1] == b[1] else 3))
+            v.label(m, d["name"], size=9, bold=True, fill=col, anchor="middle", dx=off[0], dy=off[1], halo=True)
     if names:
         for r in f["rooms"]:
             x0, z0, x1, z1 = r["rect"]
@@ -486,21 +492,38 @@ def floors(L):
     return cv.save("L1_jeweller_floors")
 
 
-def cone(v, c, col):
+def cone(v, c, col, room):
+    """What the camera can see inside its own room: the swept area (dashed) and the cone at mid sweep (solid), cut at the walls."""
     pos = (c["pos"][0], c["pos"][2])
-    for yaw, dash in ((c["yaw"], None), (c["yaw"] - c["sweep"], "4,3"), (c["yaw"] + c["sweep"], "4,3")):
+
+    def fan(a0, a1, n=60):
         pts = [pos]
-        for i in range(9):
-            a = math.radians(yaw - c["fov"] / 2 + c["fov"] * i / 8)
-            pts.append((pos[0] + math.sin(a) * c["range"], pos[1] + math.cos(a) * c["range"]))
-        v.line(pts + [pos], stroke=col, width=1.4 if dash is None else 0.8, dash=dash)
+        for i in range(n + 1):
+            a = math.radians(a0 + (a1 - a0) * i / n)
+            d = (math.sin(a), math.cos(a))
+            t = c["range"]
+            for j in range(len(room)):
+                p, q = room[j], room[(j + 1) % len(room)]
+                ex, ez = q[0] - p[0], q[1] - p[1]
+                den = d[0] * ez - d[1] * ex
+                if abs(den) < 1e-9:
+                    continue
+                s = ((p[0] - pos[0]) * ez - (p[1] - pos[1]) * ex) / den
+                u = ((p[0] - pos[0]) * d[1] - (p[1] - pos[1]) * d[0]) / den
+                if s > 1e-6 and -1e-9 <= u <= 1 + 1e-9:
+                    t = min(t, s)
+            pts.append((pos[0] + d[0] * t, pos[1] + d[1] * t))
+        return pts + [pos]
+    half = c["fov"] / 2
+    v.line(fan(c["yaw"] - c["sweep"] - half, c["yaw"] + c["sweep"] + half), stroke=col, width=0.9, dash="4,3")
+    v.line(fan(c["yaw"] - half, c["yaw"] + half), stroke=col, width=1.6)
 
 
 def security(L):
     cv = Canvas(1600, 1360)
     J, S = L["jeweller"], L["jeweller"]["security"]
     cv.text((20, 28), "L1 security: cameras, guard, alarm, entrances, scouting", size=20, bold=True)
-    cv.text((20, 46), "Generated from docs/level/L1_block.json. Camera cones are drawn unclipped (fov 55, range 9 m, dashed: the two ends of the sweep); walls stop them in the game.", size=11, fill="#5a6068")
+    cv.text((20, 46), "Generated from docs/level/L1_block.json. Cameras: fov 55, range 9 m, cut at the walls of their room. Solid: the cone at mid sweep; dashed: everything the sweep reaches.", size=11, fill="#5a6068")
     v = View(cv, -13.0, -17.5, 19.0, 19.5, 21.0, 20, 70)
     draw_site(v, L, labels=False, props=True)
     draw_boundary(v, L, text=False)
@@ -538,11 +561,14 @@ def security(L):
         w = View(cv, -2.2, -1.6, 13.6, 11.0, s, 712, 70 + i * 610)
         views[fid] = w
         cv.text((w.left + 6, w.top + 16), title, size=14, bold=True)
-        draw_floor(w, L, fl[fid], fittings=True, names=True)
+        draw_floor(w, L, fl[fid], fittings=True, names=True, ids=False)
         w.furniture(north=False, bar=2)
+    cam_label = {"Showroom": (-9, 15, "end"), "Corridor": (9, 15, "start"), "Strong Room": (10, 24, "start")}
     for c in S["cameras"]:
-        cone(views["ground"], c, RED)
-        views["ground"].label((c["pos"][0], c["pos"][2]), "camera " + c["name"], size=9, bold=True, fill=RED, dx=7, dy=12, halo=True)
+        room = [r for r in fl["ground"]["rooms"] if r["name"] == c["room"]][0]
+        cone(views["ground"], c, RED, room_poly(room))
+        dx, dy, anc = cam_label[c["name"]]
+        views["ground"].label((c["pos"][0], c["pos"][2]), "camera " + c["name"], size=9, bold=True, fill=RED, dx=dx, dy=dy, anchor=anc, halo=True)
     route = J["guard"]["night_route"]
     for i, wpt in enumerate(route):
         nxt = route[(i + 1) % len(route)]
@@ -563,7 +589,9 @@ def security(L):
         a, b = (t["start"][0], t["start"][2]), (t["end"][0], t["end"][2])
         views[fid].line([a, b], stroke=GREEN, width=2.5)
         views[fid].dot(b, 3, fill=GREEN, stroke=INK)
-        views[fid].label(a, t["name"], size=9, bold=True, fill=GREEN, dx=5, dy=-4, halo=True)
+        dx, dy, anc = {"Basement Window": (10, 16, "start"), "Shop Window (smash)": (-70, 16, "end"), "Stair Gate": (-8, 16, "end"), "Fire Escape": (-8, 2, "end"),
+                       "Stair Window": (-8, -10, "end")}.get(t["name"], (5, -4, "start"))
+        views[fid].label(a, t["name"], size=9, bold=True, fill=GREEN, dx=dx, dy=dy, anchor=anc, halo=True)
     for post in J["police"]["posts"]:
         p = (post["pos"][0], post["pos"][2])
         if -2.2 < p[0] < 13.6 and -1.6 < p[1] < 11.0:

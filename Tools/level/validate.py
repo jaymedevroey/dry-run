@@ -10,6 +10,10 @@
   7 night start outside every camera cone and every guard sightline (also checked for every entry spawn)
   8 observable  every security asset is seen by the rules of docs/LEVEL_JEWELLER.md "Observability"
                 (legitimate, door open, trespass) or is listed as an open point
+  9 far bank    every id taken from the extra views has geometry and lies outside the playable boundary; from every
+                scouting stand and both starts a level line at eye height (1.65 m) is stopped in all 360 directions,
+                within 150 m, by a building, a wall, trees or a backdrop volume (the road arch is looked through, into
+                the underpass); the far edges of both canal arms are bounded all the way (no open water)
 
 Sight in 7 and 8: a line from the eye to the target, blocked by walls (0.2 m, floor to floor), floor slabs and other
 buildings; glass and doors that stand open let it through. Vehicles and props never block (the cautious side for 7).
@@ -116,7 +120,7 @@ for cat, pre in CATS.items():
         if e["id"] in ids:
             fail("schema", "duplicate id " + e["id"])
         ids[e["id"]] = e
-        for k in ("name", "material", "state", "access", "where", "inferred"):
+        for k in ("name", "material", "state", "access", "where", "inferred", "source"):
             if k not in e:
                 fail("schema", "%s lacks %s" % (e["id"], k))
         if e.get("access") not in ("reach", "enter", "see"):
@@ -276,7 +280,7 @@ for b in B:
     else:
         p = b["footprint"]
         for i in range(len(p)):
-            walls.append((p[i], p[(i + 1) % len(p)], 0.0, b["eaves"]))
+            walls.append((p[i], p[(i + 1) % len(p)], b["base_y"], b["eaves"]))
 glass = []                     # (a, b, sill, head)
 for o in L["openings"]:
     if o["building"] in part and ("window" in o["kind"] or "glazed" in o["kind"]) and "barred" not in o["kind"]:
@@ -443,6 +447,99 @@ for name, point, rng in assets:
         fail("observable", "%s is not seen legitimately" % name)
     rows.append((name, cls, "%s (%.1f, %.1f) at %.1f m" % (r[1], r[2][0], r[2][2], r[0]) if r else "-"))
 
+# 9 far bank and closure of the view
+EYE = 1.65
+far_ids = L["far_bank"]["ids"]
+for cat in CATS:
+    for e in L[cat]:
+        if "view_" in e["source"] and e["id"] not in far_ids:
+            fail("far bank", "%s is from a view but not listed in far_bank.ids" % e["id"])
+for i in far_ids:
+    e = ids.get(i)
+    if e is None:
+        fail("far bank", "%s is listed in far_bank.ids and has no layout entry" % i)
+        continue
+    pts = e.get("footprint") or e.get("polygon") or ([e["a"], e["b"]] if "a" in e else [[e["pos"][0], e["pos"][2]]] if "pos" in e else None)
+    if pts is None:
+        if i[0] != "X":
+            fail("far bank", "%s has no geometry" % i)
+        continue
+    if e["access"] != "see":
+        continue
+    for p in pts:
+        if strictly_inside(p, poly):
+            fail("far bank", "%s %s reaches inside the playable boundary at (%.1f, %.1f)" % (i, e["name"], p[0], p[1]))
+            break
+volumes = []                   # (edges, label, arch barrels)
+for b in B:
+    top = max(b["eaves"], b["roof"].get("top", b["eaves"]))
+    if b["base_y"] <= EYE <= top:
+        fp = b["footprint"]
+        barrels = []
+        for o in L["openings"]:
+            if o["building"] == b["id"] and o["kind"] == "arch" and o["sill"] <= EYE < o["head"] and b["id"] != "B22":
+                barrels.append((o["a"], o["b"], [o["a"][0] + 9.0, o["a"][1]], [o["b"][0] + 9.0, o["b"][1]]))
+        volumes.append(([(fp[k], fp[(k + 1) % len(fp)]) for k in range(len(fp))], b["id"], barrels))
+for p in L["props"]:
+    if p["kind"] in ("wall", "tree") and p["pos"][1] <= EYE <= p["pos"][1] + p["size"][1]:
+        hx, hz = p["size"][0] / 2, p["size"][2] / 2
+        c = [[p["pos"][0] - hx, p["pos"][2] - hz], [p["pos"][0] + hx, p["pos"][2] - hz], [p["pos"][0] + hx, p["pos"][2] + hz], [p["pos"][0] - hx, p["pos"][2] + hz]]
+        volumes.append(([(c[k], c[(k + 1) % 4]) for k in range(4)], p["id"], []))
+for k in L["backdrop"]:
+    if k["size"][0] and k["size"][1] >= EYE and k["size"][0] < 400:
+        hx, hz = k["size"][0] / 2, k["size"][2] / 2
+        c = [[k["pos"][0] - hx, k["pos"][2] - hz], [k["pos"][0] + hx, k["pos"][2] - hz], [k["pos"][0] + hx, k["pos"][2] + hz], [k["pos"][0] - hx, k["pos"][2] + hz]]
+        volumes.append(([(c[j], c[(j + 1) % 4]) for j in range(4)], k["id"], []))
+views = [("scouting stand " + g["name"], g["pos"]) for g in L["scouting"]] + [("start " + k, v["pos"]) for k, v in L["starts"].items()]
+closers, far_dist, open_dirs = {}, 0.0, 0
+for name, pos in views:
+    o = (pos[0], pos[2])
+    gaps = []
+    for deg in range(360):
+        a = math.radians(deg)
+        tip = (o[0] + math.sin(a) * 150.0, o[1] + math.cos(a) * 150.0)
+        best = None
+        for edges, label, barrels in volumes:
+            through = False
+            for a0, b0, a1, b1 in barrels:
+                r0, r1 = seg_cross(o, tip, a0, b0), seg_cross(o, tip, a1, b1)
+                if r0 and r1 and 0 < r0[0] < 1 and 0 <= r0[1] <= 1 and 0 < r1[0] < 1 and 0 <= r1[1] <= 1:
+                    through = True
+            if through:
+                continue
+            for p, q in edges:
+                r = seg_cross(o, tip, p, q)
+                if r and 1e-6 < r[0] < 1 and -1e-9 <= r[1] <= 1 + 1e-9 and (best is None or r[0] < best[0]):
+                    best = (r[0], label)
+        if best is None:
+            gaps.append(deg)
+        else:
+            closers[best[1]] = closers.get(best[1], 0) + 1
+            far_dist = max(far_dist, best[0] * 150.0)
+    if gaps:
+        open_dirs += len(gaps)
+        fail("far bank", "%s at (%.1f, %.1f): no closing geometry at eye height towards bearing(s) %s" %
+             (name, o[0], o[1], ", ".join(str(g) for g in gaps[:12]) + (" ..." if len(gaps) > 12 else "")))
+notes.append("view closure: %d view points x 360 bearings, %d open; farthest closing surface %.0f m; closed by %s" %
+             (len(views), open_dirs, far_dist, ", ".join("%s %d" % kv for kv in sorted(closers.items(), key=lambda kv: -kv[1])[:14])))
+bank = [b["footprint"] for b in B] + [g["polygon"] for g in L["ground"] if g["kind"] != "water"] + [L["streets"]["quay"]["coping_outer"]]
+open_water = 0
+for g in L["ground"]:
+    if g["kind"] == "water" and "view_" not in g["source"]:
+        pg = g["polygon"]
+        for k in range(len(pg)):
+            p, q = pg[k], pg[(k + 1) % len(pg)]
+            n = max(1, int(math.dist(p, q)))
+            for j in range(n + 1):
+                pt = (p[0] + (q[0] - p[0]) * j / n, p[1] + (q[1] - p[1]) * j / n)
+                near = min(min(dist_seg(pt, bp[m], bp[(m + 1) % len(bp)]) for m in range(len(bp) - (1 if bp is bank[-1] else 0))) for bp in bank)
+                other = min([dist_poly(pt, h["polygon"]) for h in L["ground"] if h["kind"] == "water" and h is not g] or [99])
+                if near > 3.5 and other > 0.5:
+                    open_water += 1
+                    if open_water <= 6:
+                        fail("far bank", "%s %s: open water edge at (%.1f, %.1f), nothing bounds it within 3.5 m" % (g["id"], g["name"], pt[0], pt[1]))
+notes.append("canal edges: %d open points on the water polygons of both arms; far-bank ids %d" % (open_water, len(far_ids)))
+
 print("L1 layout checks: %s" % os.path.relpath(BLOCK, ROOT))
 print("ids: " + ", ".join("%s %d" % (c, len(L[c])) for c in CATS))
 for n in notes:
@@ -456,4 +553,4 @@ if fails:
     for f in fails:
         print("  " + f)
     sys.exit(1)
-print("OK: 8 checks passed")
+print("OK: 9 checks passed")

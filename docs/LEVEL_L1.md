@@ -14,7 +14,8 @@ differ. The game systems and the Blender models already made are reused.
 | `docs/level/L1_INVENTORY.md`, `L1_inventory_annotated.jpg` | Step 1: every element of the image with its id (`Tools/level/annotate.py`) |
 | `docs/level/L1_site.svg`, `L1_jeweller_floors.svg`, `L1_security.svg` | Scale drawings from the JSON (`Tools/level/plan_svg.py`) |
 | `docs/level/L1_overlay.jpg`, `L1_overlay.txt` | The layout as a wireframe on the image, and the pixel offsets (`Tools/level/overlay.py`) |
-| `Tools/level/validate.py` | The eight layout checks; exit code 1 on failure |
+| `Tools/level/validate.py` | The nine layout checks; exit code 1 on failure |
+| `docs/reference/tutorial-surroundings-extra/` | Three approved views from the ground (B, C, D): the source for the far bank and the canal ends, which the concept image does not show |
 | `Tools/level/calibrate.py`, `camera_fit.json`, `l1cam.py` | The comparison camera: fit and maths |
 
 Everything here is paper. Nothing was built or run in Unity; section 19 lists what is not verified.
@@ -74,7 +75,7 @@ scale; the ones that do not are kept at their real size and noted:
 | Terrace houses lower and narrower with distance beyond what a camera gives | Eaves fall from 5.8 to 4.1 m and the row turns 6.5 then 11 degrees east, as drawn: forced perspective, all of it behind the roadworks or above reach |
 | The gate stands beside an open yard mouth | The gate closes the foot of the fire escape, not the yard (section 4) |
 | Barred window in the plinth, above pavement level, with the door at pavement level | A grille over a light shaft; the basement pane is at the foot of the shaft (section 5) |
-| Cottages and viaduct drawn at about 0.75 scale (eaves 4.2 m, arch crown 3.5 m) | Kept as drawn: never entered, the underpass is shut, and the prompt asked for a low underpass |
+| Cottage and viaduct drawn at about 0.75 scale (eaves 4.2 m, arch crown 3.5 m) | Brought to real size, because the night start is on the pavement in front of them: one cottage 5.3 m wide with storeys of 2.5 m (eaves 5.3 m, ridge 7.0 m, door 0.9 x 2.0 m), the brick block behind it eaves 7.8 m, the viaduct string course 5.6 m, parapet 6.6 m, track 7.0 m, road arch crown 4.4 m. Cost in the overlay: 2.4 |
 
 ### 2.3 Camera pose (the fixed comparison camera for Unity)
 
@@ -104,7 +105,7 @@ Offset = where the layout lands minus where the point is in the image, in pixels
 | Street lamp south: base, top | +23, -14; +7, -25 | 26, 25 | |
 | Street lamp north, top | -13, -82 | 83 | drawn at two thirds size |
 | Cottage corner, viaduct abutments | +21, 0; +25, +7; -19, -21 | 21, 26, 28 | fit |
-| Cottage eaves, viaduct parapet, arch crown | -30, -13; +34, -10; +12, -6 | 32, 36, 14 | |
+| Cottage eaves, viaduct parapet, arch crown | -28, -86; +36, -78; +14, -68 | 90, 86, 70 | real size against a drawing at 0.75 scale; they were 32, 36 and 14 px at the drawn size |
 | Fire exit sill; rear range wall top | -23, +33; -43, -20 | 40, 48 | the yard is the least consistent part of the image |
 | Fire escape: foot, head; gate post top | +7, -4; -82, +35; +7, -20 | 8, 89, 21 | the drawn stair is steeper than a walkable 40 degree stair |
 | Green bin | +3, -5 | 5 | |
@@ -113,13 +114,22 @@ Offset = where the layout lands minus where the point is in the image, in pixels
 | Bus shelter posts | -6, +8; -27, +12; -30, -13 | 10, 29, 32 | |
 | Cafe eaves; terrace 2 eaves; terrace 5 eaves | -7, -1; -6, +15; +21, +26 | 7, 17, 34 | |
 | Excavator cab roof | -17, +23 | 28 | |
-| Check points in the block and its set | | rms 32.9 (31 points) | |
+| Check points in the block and its set | | rms 40.7 (31 points) | 32.9 before the cottage and the viaduct went to real size |
 | Church spire tip | -1832, -1019 | 2097 | backdrop, see 2.1: from this camera the true horizon is 465 px above the top edge |
 
 What the last line means in Unity: seen from the comparison camera the game shows the block where the image has it,
 and above the roofs it shows more town and no sky, where the image shows sky and a church. Seen from the street, the
 church, the trees and the sky are where a person would see them. If the top band has to match as well, it takes a
 second, wider comparison camera for the backdrop alone; proposed, not built.
+
+### 2.5 The far bank and the comparison camera
+
+The far bank and the canal ends are not in the concept image; they come from three approved views from the ground
+(section 12). The concept image was drawn without them: from its camera the corner warehouse and the far-bank trees
+would stand in the bottom of the frame, where the image has water (a volume 5 m high at the canal bend already reaches
+the bottom edge). They are therefore on a layer of their own, `FarBank`, which the comparison camera does not render;
+`overlay.py` leaves them out as well. The one exception is the terrace B16, whose roofs the concept image does show in
+its bottom right corner.
 
 ## 3. The block
 
@@ -130,7 +140,8 @@ shop-window face. Drawing: `docs/level/L1_site.svg`.
 | --- | --- | --- |
 | Quay Road (east-west) | Pavement z 0 to -3.6 (cottages: -0.6 to -3.6), carriageway to -11.2, parallel bays to -13.4, quay walkway to -15.6. From the canal bend (x -11.2) to the viaduct (x 17) | all visible |
 | Canal Side (north-south) | Quay walkway x -11.2 to -9.4, bays to -7.4, carriageway to -3.8, terrace pavement to the house fronts. From the bend (z -15.6) to the roadworks (z 17.5) | all visible |
-| Canal | West of x -11.2 and south of z -15.6; water 2.2 m below the coping; railing 1.1 m, posts every 2.3 m | visible |
+| Canal | West arm 12.8 m wide (x -24.0 to -11.2), south arm 11.4 m wide (z -27.0 to -15.6); water 2.2 m below the coping; railing 1.1 m, posts every 2.3 m. The south arm runs on east to the viaduct and under its canal arch (7.0 m) | near side visible; widths and the east end from views B, C, D |
+| Far bank | Towpath 2.5 m wide, 0.7 m above the water (y -1.5), then buildings: section 12 | views B, C, D |
 | Jeweller B01 to B03 | Corner block 7.3 x 6 m, side passage 2.3 x 6 m, rear range 9.2 x 3.4 m (4.4 m at the stair) | block and passage front visible; rear range inferred but for 4 m of its yard wall |
 | Lock-up shop B04 | Brick front on Canal Side, 3.8 m wide, shell 2.3 m deep in front of the showroom's west wall | visible |
 | Cafe B05, terrace house 1 B06 | 8.5 m and 8.2 m of frontage; cafe terrace of three tables on the pavement | visible |
@@ -138,7 +149,8 @@ shop-window face. Drawing: `docs/level/L1_site.svg`.
 | Yard G13 | 4.5 x 6 m between the side passage and the cottages: two bins at its mouth, fire escape on its east side | visible |
 | Cottages B13, brick block B14 | Pair of low cottages on Quay Road; a taller brick block behind them forms the yard's east wall | visible |
 | Viaduct B15 | West face from (16.3, -9.6) to (17.7, -2.6), running 11 degrees east of north; arch 7.0 m wide, crown 3.5 m | visible |
-| Canal-side building B16 | South of Quay Road east of x 8.4: only its roofs are in the image | walls inferred |
+| Far-bank terrace B16 | The foreground roofs of the image. Read through the camera they stand on the far bank of the south arm (x -14 to -4, z -40 to -32), not on Quay Road: a building of 6 m east of the bays would hide the underpass that the image shows | roofs visible; canal side from view B |
+| Quay Road, east end | The quay walkway, the bays strip and the railing run on to the viaduct pier between the road arch and the canal arch (x 15.1) | hidden under the roofs in the image; from view D |
 
 Parking bays: quay side of Quay Road three (estate V02, a short hatched bay, hatchback V03); Canal Side two (south one
 empty, saloon V04 in the north one); a loading bay on the north kerb in front of the cottages with the van V01.
@@ -377,18 +389,18 @@ since M4.15.
 
 ## 11. Boundaries
 
-The playable ground outdoors is one closed polygon of 134 m (`boundary.segments`, anticlockwise from the quay corner).
+The playable ground outdoors is one closed polygon of 134 m in 17 segments (`boundary.segments`, anticlockwise from the quay corner).
 The player has no jump or vault: anything above the 0.3 m step limit stops him, and every boundary is far above it.
 
 | Id | Boundary | In the fiction | Collider |
 | --- | --- | --- | --- |
-| X02, X03 | Canal, west and south arm (52 m) | Quay wall with a cast-iron railing; the water is 2.2 m down | Box wall 1.1 m on the railing line |
+| X02, X03 | Canal, west and south arm (59 m) | Quay wall with a cast-iron railing; the water is 2.2 m down | Box wall 1.1 m on the railing line |
 | X01 | Roadworks (11 m) | Canal Side is dug up: water-filled barriers with mesh panels behind them across the carriageway, a mesh panel with orange mesh across the pavement, an open trench and an excavator beyond | Box wall 2.0 m on the barrier line |
 | X06 | Unbroken terrace (15 m) | Shop and house fronts without a gap; doors shut | The facades |
 | X07 | Cottages and brick block (12 m) | Boarded cottage fronts; the brick block is the yard's east wall | The facades |
-| X05 | Railway embankment (6 m) | Brick and stone viaduct wall either side of the arch | The wall |
+| X05 | Railway embankment (6 m) | Brick and stone viaduct wall either side of the road arch, 5.6 m to the string course | The wall |
 | X04 | Underpass barrier (7 m) | The road under the railway is shut: a boom on two posts with guard-rail panels under it | Box wall 2.0 m across the arch |
-| X08 | Canal-side building (9 m) | A blank brick wall along the south side of Quay Road, rising from the canal | The wall (inferred: the image shows its roofs only) |
+| X08 | Quay end at the viaduct (2 m) | The quay walkway and its railing end against the brick pier between the road arch and the canal arch (view D) | The viaduct wall |
 | | Jeweller's own walls (21 m) | Entered through the doors and links of section 5 | |
 | X09 | Backs of the block | Nothing behind the buildings is reached: the yard ends at the rear range | Building walls (inferred) |
 
@@ -404,7 +416,59 @@ Everything outside the polygon: no collision, simple geometry, haze from 60 m (`
 | 20 to 50 m | The roadworks set (excavator, trench with shoring, spoil, two pallets of pavers, fence panels), six far terrace houses, the underpass interior with its two lights, the embankment with ivy, garden hedges and a brick outbuilding behind the block |
 | 50 to 150 m | Railway on the embankment (two tracks, three masts, lineside fence), trees along it, rooftops of terraced streets, the large oak, the bare tree |
 | 150 to 420 m | Church with spire, wooded horizon |
-| Behind the camera | The far banks of the canal: brick warehouses and houses in the block's own style (inferred: the player on the quay looks that way) |
+| Across the water, 11 to 13 m from the railing | The far bank and the canal ends: real volumes, table below |
+
+### 12.1 Far bank and canal ends (views B, C, D)
+
+Source: three views from the ground generated from the concept image and approved by Jayme (29-11-2026),
+`docs/reference/tutorial-surroundings-extra/`. The concept image and this layout stay the authority for everything the
+concept image shows; the views decide only what stands on the sides it does not show. They are not consistent with
+each other or with the plan: content, style, storey counts and rough proportions are theirs, positions and sizes are
+this layout's, set so that they read right from 1.65 m anywhere on the quay. All of it is 3D volume without collision
+and with simplified detail: at 11 to 25 m a flat card would show.
+
+| Id | What | Where (x, z) | Size | Source |
+| --- | --- | --- | --- | --- |
+| G18, G19 | Towpaths, 2.5 m, at y -1.5 | south bank x -24 to 5; west bank z -27 to 58 | | B, C |
+| P75 | Low wall at the water's edge, 0.9 m | south bank | 29 m | B |
+| B17 | East warehouse, rising straight from the water beside the canal arch; four arched loading doors at the waterline (O60) | 5 to 12.8, -40 to -27 | 3 storeys, eaves 8.5, ridge 11.0 | D, B |
+| B18 | Link block | 3.6 to 5, -38 to -29.5 | eaves 6.6 | B |
+| B19 | Gabled warehouse, gable end to the canal, arched door (O61) and lamp | -1.5 to 3.6, -41 to -29.5 | 3 storeys, eaves 8.0, ridge 11.0 | B |
+| P79 | Trees and shrubs in the gap | -4 to -1.5 | 12 m | B |
+| B16, P76 | Terrace of two-storey houses, backs to the water; garden walls 2.0 m with boarded doors down to the towpath | -14 to -4, -40.2 to -32.2 | eaves 5.3, ridge 8.0 | concept image (roofs), B |
+| P80 | Bare tree behind the terrace | -8.5, -45 | 14 m | B |
+| P82 | Narrowboat moored in front of the gardens, cabin windows lit | -20.5 to -3.5, -25.8 | 17 x 2.1 m | B |
+| P77 | Gate wall with yard gates, 3.4 m | -18 to -13.5 | | carried round |
+| B20 | Corner warehouse on the outside of the bend: L-shaped, on both arms | -38 to -18, -42 to -18 | 3 storeys, eaves 8.5, ridge 11.0 | carried round from B and C (the bend is on no image) |
+| P78 | Yard wall with gate, 3.4 m | west bank, z -18 to -14 | | carried round |
+| B21 | Warehouse with two timber hoist beams over loading doors (O62) | -38 to -26.5, -14 to 12 | 3 storeys, eaves 8.5, ridge 11.0 | C |
+| P83 | Narrowboat moored in front of it | -22.8, -1.5 to 15.5 | 17 x 2.1 m | C |
+| P81 | Row of tall trees with undergrowth | west bank, z 12 to 50 | 14 m | C |
+| B22, O58 | Humpback brick bridge that closes the view up the canal; arch 10.8 m over the water | z 50 to 55, x -31 to 5 | deck 2.3 m at the crown, parapets to 3.3 | C |
+| K13 | Trees and rising ground beyond the bridge | z 58 to 66 | 14 m | C |
+| O59, G20, K15 | Canal arch of the viaduct, lower than the road arch (crown 1.2 m above the quay, 3.4 m above the water); the canal, a quay wall and a terrace beyond it | viaduct face, z -24.6 to -17.6 | 7.0 m wide | D |
+| K14 | Underpass end: the road bends under the railway, a dark wall with one more light | 11 m behind the road arch | | D |
+| P84 | Eight bracket lamps on the warehouses, lit | | | B, C |
+| P85 to P87, X08 | Three more railing posts and the quay's end at the viaduct pier | Quay Road, x 10.6 to 15.1 | | D |
+
+Conflicts, resolved for the concept image: in view D the cars stand nose to the railway (the bays stay along the quay);
+in view C the quay walkway runs on past the roadworks (the mesh panel stays); a church in the views is ignored (K01
+stays behind the block). A fourth view (from the shop door) was rejected and is not in the repository.
+
+Could not be placed as drawn: view B shows a towpath in front of the warehouse next to the viaduct, view D shows that
+building rising from the water: one building (B17) with view D's waterline. View B's second, narrower arch of the
+viaduct across the canal is not built: one canal arch, as in view D. View D's tall building stands on the far side of
+the water; the first pass had read the concept image's foreground roofs as a building on Quay Road itself, which the
+camera rules out (section 3).
+
+Checked by `validate.py` (check 9): from the seven scouting stands and both starts, a level line at eye height is
+stopped in all 360 bearings within 71 m (viaduct, warehouses, terrace, trees, bridge, the underpass end through the
+road arch); the far edges of both canal arms are bounded along their whole length. The check found one real slit of
+0.3 m between the gate wall and the terrace, from the day start at bearing 189; the wall was lengthened.
+
+| | |
+| --- | --- |
+| Left for step 4 | The low garden walls, the lamps and the narrowboats do not close any view; they are dressing |
 
 ## 13. Lighting
 
@@ -574,13 +638,14 @@ Every inventory id has one owner.
 | Terrace row | B06 to B12 | O21 to O44 | P06, X06 |
 | Yard | | | P31, P32, P33 (air conditioning), P37, P38 (bins), P39 to P43 (fire escape, landing, gate, cage panel, clutter), G13 |
 | Cottages and brick block | B13, B14 | O45 to O56 | X07 |
-| Quay and canal | B16 | | P50 to P72 (railing), G11, G12, G15, G16, X02, X03, X08 |
+| Quay and canal | | | P50 to P72 and P85 to P87 (railing), G11, G12, G15, G16, X02, X03 |
+| Far bank and canal ends (views B, C, D; no collision) | B16 to B22 | O58 to O62 | P75 to P84 (walls, trees, narrowboats, lamps), G18, G19, G20, X08, K13, K14, K15 |
 | Roadworks | | | P44 to P49, G14, X01 |
-| Railway embankment and underpass | B15 | O57 | P73, P74, G17, X04, X05, K10 |
+| Railway embankment and underpass | B15 (to real size; its canal arch O59 belongs to the far-bank zone) | O57 | P73, P74, G17, X04, X05, K10 |
 | Street furniture | | | P01, P02, P07, P08, P09, P10, P11, P12, P13 |
 | Streets | | | G01 to G10 |
 | Vehicles | | | V01 to V04 (V01 is the getaway van of batch 9) |
-| Backdrop | | | K01 to K09, K11, K12, K13, X09 |
+| Backdrop | | | K01 to K09, K11, K12, X09 |
 
 ## 18. Decisions for sign-off
 
@@ -602,14 +667,18 @@ Every inventory id has one owner.
 | 14 | Day start at the bus shelter; night start in front of the cottages at the van's nose | Starts in front of the door glass |
 | 15 | Stage 1 police leave the basement grille unwatched | Every exit watched from stage 1 |
 | 16 | Vehicles keep real sizes although the image draws two of them large | Cars to the drawn size |
-| 17 | Cottages, viaduct and far terrace keep their small drawn sizes | Real sizes (they would stand above the jeweller in the picture) |
+| 17 | The cottage, the brick block behind it and the viaduct are at real size (integrator's decision: the night start is beside them); the far terrace behind the roadworks keeps its forced perspective because the player never gets near it | Everything at the drawn size (dwarf houses beside the player), or everything at real size (the far terrace would stand above the jeweller in the picture for no gain) |
+| 19 | The foreground roofs B16 are the far-bank terrace; Quay Road runs on to the viaduct with its railing | The first pass's canal-side building on Quay Road (it would hide the underpass from the image's camera) |
+| 20 | The far bank is real volume on its own layer without collision, hidden from the comparison camera except B16 | Flat cards (they show at 11 to 25 m); a far bank low enough to stay out of the concept frame (it would not close the view from the quay) |
+| 21 | Canal 11.4 m (south arm) and 12.8 m (west arm) wide; far towpath 0.7 m above the water | |
+| 22 | The cottage pair is read as one house 5.3 m wide, part rendered: the image has one door, and two cottages of 2.6 m would not be believable at real size | Two cottages |
 | 18 | Street names Quay Road and Canal Side: working names for the documents only | |
 
 ## 19. Inferred, open and not verified
 
 Inferred (marked `inferred` in the JSON and the inventory, never seen in the image): every interior; the rear range
 B03 except 4 m of its yard wall; the depth of the side passage behind its first 1.5 m; the walls of the canal-side
-building under its roofs (X08); the backs of the block (X09); the far canal banks (K13); the barrier line across the
+building under its roofs (superseded: see 12.1); the backs of the block (X09); the barrier line across the
 quay walkway beyond the image's left edge; the depth of every neighbour behind its front.
 
 Open points for step 3: the showroom fit-out in 31 m2; coverage shares of the three cameras (audit); the guard's lap
@@ -621,4 +690,4 @@ rules, not tested), stair headroom, the canted wall in the builder, and every si
 check of `validate.py` are unverified. The camera pose was fitted in Python; it has not been set on a Unity camera, and
 the mapping of pitch, yaw and vertical field of view to `Transform.eulerAngles` and `Camera.fieldOfView` follows
 Unity's conventions as documented, not a test. Pixel coordinates of the reference points were read by eye from
-enlarged crops with a 20 px grid: about 3 to 8 px each. The reuse map and the removal list come from a search of the code for the old place names and for coordinate literals, and from the member lists of the editor passes; the files were not read line by line. No image was generated for this work package.
+enlarged crops with a 20 px grid: about 3 to 8 px each. The far bank was laid out from three views that are not metrically consistent; its positions and sizes are design choices checked only by the plan-level closure test at eye height (prisms from footprints: the humpback of the bridge, the roof shapes and the lower ends of the bridge parapets are not in the test). Nothing was checked from first-floor windows or from the fire escape landing, where the player stands 3.2 m higher. The reuse map and the removal list come from a search of the code for the old place names and for coordinate literals, and from the member lists of the editor passes; the files were not read line by line. No image was generated for this work package.

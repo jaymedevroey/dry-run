@@ -44,6 +44,7 @@ def add(cat, name, **kw):
     e.update(kw)
     e.setdefault("inferred", False)
     e.setdefault("px", None)
+    e.setdefault("source", "inferred" if e["inferred"] else "concept_01")
     items[cat].append(e)
     return e["id"]
 
@@ -63,7 +64,8 @@ def along(a, b, s):
 
 
 def building(name, footprint, storeys, eaves, ridge, roof, material, access, where, state="", **kw):
-    return add("buildings", name, footprint=[r2(p) for p in footprint], base_y=0.0, storeys=storeys, eaves=eaves,
+    kw.setdefault("base_y", 0.0)
+    return add("buildings", name, footprint=[r2(p) for p in footprint], storeys=storeys, eaves=eaves,
                ridge=ridge, roof=roof, material=material, access=access, where=where, state=state, **kw)
 
 
@@ -99,7 +101,7 @@ KERB_E, KERB_N = -3.8, -3.6              # kerb of the terrace pavement (Canal S
 RW_Z = 17.5                              # roadworks barrier line across Canal Side
 VIA_X = 17.0                             # west face of the railway viaduct at z -6.1; it runs 11 degrees east of north
 ARCH_Z0, ARCH_Z1 = -9.6, -2.6
-FG_X, FG_Z = 8.4, -13.3                  # foreground canal-side building: west face, north face
+FG_X, FG_Z = round(VIA_X + 0.2 * (RAIL_S + 6.1), 2), BAY_S   # east end of the quay at the viaduct pier (was the canal-side building)
 COT_Z = -0.6                             # front of the railway cottages
 YARD_E = 12.8                            # east side of the yard (west wall of the cottages)
 
@@ -164,11 +166,11 @@ add("ground", "Quay walkway, south arm", kind="pavement", polygon=[[WALK_W, QUAY
 add("ground", "Service yard", kind="yard", polygon=[[8.3, 0.0], [YARD_E, 0.0], [YARD_E, 6.0], [8.3, 6.0]], y=0.0,
     material="concrete slabs, stained", state="wet, littered under the stair", access="reach",
     where="beside the shop, between the side passage and the cottages")
-add("ground", "Roadworks ground", kind="works", polygon=[[QUAY_W, RW_Z], row(RW_Z), row(44.0), [QUAY_W, 44.0]],
+add("ground", "Roadworks ground", kind="works", polygon=[[QUAY_W, RW_Z], row(RW_Z), row(50.0), [QUAY_W, 50.0]],
     y=-0.15, material="mud, broken asphalt, sub-base, spoil", state="wet, rutted, open trench", access="see",
     where="Canal Side north of the barriers")
-add("ground", "Canal, west arm", kind="water", polygon=[[-24.0, -27.0], [QUAY_W, -27.0], [QUAY_W, 60.0],
-    [-24.0, 60.0]], y=-2.2, material="water, dark green-grey; quay wall of coursed rubble with algae at the waterline",
+add("ground", "Canal, west arm", kind="water", polygon=[[-24.0, -27.0], [QUAY_W, -27.0], [QUAY_W, 58.0],
+    [-24.0, 58.0]], y=-2.2, material="water, dark green-grey; quay wall of coursed rubble with algae at the waterline",
     state="still, rippled reflections of the lamps", access="see", where="west of Canal Side")
 add("ground", "Canal, south arm", kind="water", polygon=[[QUAY_W, -27.0], [FG_X, -27.0], [FG_X, QUAY_S],
     [QUAY_W, QUAY_S]], y=-2.2, material="water; quay wall of coursed rubble", state="still", access="see",
@@ -184,7 +186,7 @@ KERBS = [
     {"name": "Quay walkway kerb, west arm", "line": [[WALK_W, WALK_S], [WALK_W, RW_Z]], "height": KERB},
     {"name": "Quay walkway kerb, south arm", "line": [[WALK_W, WALK_S], [FG_X, WALK_S]], "height": KERB},
 ]
-QUAY = {"coping_outer": [[QUAY_W, RW_Z + 26.5], [QUAY_W, QUAY_S], [FG_X, QUAY_S]], "railing": [[RAIL_W, RW_Z],
+QUAY = {"coping_outer": [[QUAY_W, 50.0], [QUAY_W, QUAY_S], [FG_X, QUAY_S]], "railing": [[RAIL_W, RW_Z],
         [RAIL_W, RAIL_S], [FG_X, RAIL_S]], "coping_y": 0.0, "water_y": -2.2, "wall_height": 2.2,
         "railing_height": 1.1, "railing_post_spacing": 2.3}
 
@@ -250,31 +252,35 @@ for z_end, eav, nm, mat, nwin, pots in far:
                              state="dark, no lit windows", px=FAR_PX[len(FAR_IDS)], note="behind the roadworks: set dressing. Eaves heights fall "
                              "with distance as drawn in the image (forced perspective)"), a, b, nwin, eav))
     z_prev = z_end
-B_COT = building("Railway cottages (pair)", [[YARD_E, COT_Z], via(COT_Z), via(4.4), [YARD_E, 4.4]], 2, 4.2, 5.6,
+B_COT = building("Railway cottage (one house, part rendered)", [[YARD_E, COT_Z], via(COT_Z), via(4.4), [YARD_E, 4.4]], 2, 5.3, 7.0,
                  {"shape": "gabled, ridge parallel to the street, stone-coped gable to the yard", "ridge": [[YARD_E, 1.9], via(1.9)],
                   "material": SLATE, "rooflights": 1,
-                  "chimneys": [{"pos": [17.2, 1.9], "size": [1.6, 1.2, 0.6], "pots": 6, "top": 7.2}]},
+                  "chimneys": [{"pos": [17.2, 1.9], "size": [1.6, 1.2, 0.6], "pots": 6, "top": 8.6}]},
                  "west half white painted render, flaking; east half red-brown brick; stone sills", "see",
                  "Quay Road, between the yard and the viaduct", state="dark, ground-floor openings partly boarded")
-B_EY = building("Brick block behind the cottages", [[YARD_E, 4.4], via(4.4), via(11.5), [YARD_E, 11.5]], 3, 6.6, 8.2,
+B_EY = building("Brick block behind the cottages", [[YARD_E, 4.4], via(4.4), via(11.5), [YARD_E, 11.5]], 3, 7.8, 9.6,
                 {"shape": "gabled, ridge east-west", "ridge": [[YARD_E, 8.0], via(8.0)], "material": SLATE,
-                 "chimneys": [{"pos": [13.4, 6.4], "size": [0.9, 1.6, 0.9], "pots": 4, "top": 10.0}]},
+                 "chimneys": [{"pos": [13.4, 6.4], "size": [0.9, 1.6, 0.9], "pots": 4, "top": 11.4}]},
                 "red-brown brick, soot-stained; five windows in the wall facing the yard", "see",
                 "east side of the yard, behind the cottages", state="dark", px=[1800, 425])
-B_VIA = building("Railway viaduct and embankment", [via(-30.0), [via(-30.0)[0] + 9.0, -30.0], [via(60.0)[0] + 9.0, 60.0],
-                 via(60.0)], 1, 4.6, 6.0,
+B_VIA = building("Railway viaduct and embankment", [via(-60.0), [via(-60.0)[0] + 9.0, -60.0], [via(60.0)[0] + 9.0, 60.0],
+                 via(60.0)], 1, 5.6, 7.0,
                  {"shape": "embankment crest with two tracks", "material": "ballast, ivy and scrub on the west slope",
-                  "parapet_top": 5.6, "track_y": 6.0},
+                  "parapet_top": 6.6, "track_y": 7.0},
                  "red-brown brick abutments and spandrels, sandstone voussoirs, string course and coping; ivy", "see",
                  "east end of Quay Road, running north-south", state="two tunnel lights lit; no train", px=[2480, 640])
-B_FG = building("Canal-side building (foreground roofs)", [[FG_X, FG_Z], via(FG_Z), via(-23.0), [FG_X, -23.0]],
-                2, 6.0, 8.5, {"shape": "two gabled ranges", "material": SLATE,
-                              "chimneys": [{"pos": [10.2, -18.5], "size": [1.2, 1.4, 0.9], "pots": 3, "top": 9.6},
-                                           {"pos": [14.0, -15.0], "size": [1.4, 1.2, 0.7], "pots": 4, "top": 9.4},
-                                           {"pos": [10.8, -14.2], "size": [0.6, 0.7, 0.6], "pots": 0, "top": 7.4}]},
-                "red-brown brick; only the roofs, three chimney stacks and the top of a wall are in the image", "see",
-                "south side of Quay Road at its east end, rising from the canal",
-                state="dark", px=[2500, 1330], note="walls below the eaves are inferred: a blank brick wall to the street")
+B_FG = building("Far-bank terrace (foreground roofs)", [[-14.0, -32.2], [-4.0, -32.2], [-4.0, -40.2], [-14.0, -40.2]],
+                2, 5.3, 8.0, {"shape": "gabled, ridge parallel to the canal, rear outshots", "ridge": [[-14.0, -36.2], [-4.0, -36.2]], "material": SLATE,
+                              "rooflights": 3,
+                              "chimneys": [{"pos": [-13.4, -37.0], "size": [1.2, 1.4, 0.9], "pots": 3, "top": 9.6},
+                                           {"pos": [-9.0, -36.2], "size": [1.4, 1.2, 0.7], "pots": 4, "top": 9.6},
+                                           {"pos": [-11.5, -33.6], "size": [0.6, 0.7, 0.6], "pots": 0, "top": 7.2}]},
+                "red-brown brick, soot-dark; back windows lit warm; slate roofs and three chimney stacks", "see",
+                "far bank of the south arm, across the water from the quay corner and the estate car", base_y=-0.5,
+                state="two back windows lit", px=[2500, 1330], source="concept_01 (roofs), view_B (canal side)",
+                note="concept_01 shows its roofs in the bottom right corner; read through the camera they stand on the far bank, 36 m south of "
+                "the shop front, not at the east end of Quay Road as the first pass had it (a 6 m building there would hide the underpass "
+                "that the image shows). View B shows the same terrace from the shop window: its backs and garden walls face the water")
 
 # --------------------------------------------------------------------------------------------------------------
 # 3. Openings
@@ -337,13 +343,13 @@ for bid, a, b, nwin, eav in FAR_IDS:
     facade_run(bid, a, b, specs)
 CA, CB = [YARD_E, COT_Z], via(COT_Z)
 facade_run(B_COT, CA, CB, [
-    ("Cottage west, ground-floor window", "window, boarded", 0.75, 0.7, 0.5, 1.5, "dark boarding", "boarded", "see"),
-    ("Cottage west, door", "door, solid", 1.9, 0.8, 0.0, 1.9, "weathered timber under a stone hood", "shut", "see"),
-    ("Cottage west, first-floor window 1", "window, sash 2 over 2", 0.75, 0.75, 2.5, 3.6, "white painted sash, stone surround", "dark", "see"),
-    ("Cottage west, first-floor window 2", "window, sash 2 over 2", 1.95, 0.75, 2.5, 3.6, "white painted sash, stone surround", "dark", "see"),
-    ("Cottage east, ground-floor window 1", "window, sash 2 over 2", 2.9, 0.6, 0.6, 1.8, "white painted sash", "dark", "see"),
-    ("Cottage east, ground-floor window 2", "window, sash 2 over 2", 3.65, 0.6, 0.6, 1.8, "white painted sash, stone sill", "dark", "see"),
-    ("Cottage east, first-floor window", "window, sash 2 over 2", 3.3, 0.7, 2.6, 3.7, "white painted sash, stone sill", "dark", "see")])
+    ("Cottage west, ground-floor window", "window, boarded", 0.9, 0.9, 0.9, 2.0, "dark boarding", "boarded", "see"),
+    ("Cottage west, door", "door, solid", 2.1, 0.9, 0.0, 2.0, "weathered timber under a stone hood", "shut", "see"),
+    ("Cottage west, first-floor window 1", "window, sash 2 over 2", 0.9, 0.9, 3.3, 4.6, "white painted sash, stone surround", "dark", "see"),
+    ("Cottage west, first-floor window 2", "window, sash 2 over 2", 2.2, 0.9, 3.3, 4.6, "white painted sash, stone surround", "dark", "see"),
+    ("Cottage east, ground-floor window 1", "window, sash 2 over 2", 3.4, 0.8, 0.9, 2.0, "white painted sash", "dark", "see"),
+    ("Cottage east, ground-floor window 2", "window, sash 2 over 2", 4.4, 0.8, 0.9, 2.0, "white painted sash, stone sill", "dark", "see"),
+    ("Cottage east, first-floor window", "window, sash 2 over 2", 3.9, 0.9, 3.3, 4.6, "white painted sash, stone sill", "dark", "see")])
 EA, EB = [YARD_E, 4.4], [YARD_E, 11.5]
 facade_run(B_EY, EA, EB, [
     ("Brick block, yard window 1", "window, sash", 0.9, 0.5, 4.2, 5.0, "white painted sash, small", "dark", "see"),
@@ -351,9 +357,9 @@ facade_run(B_EY, EA, EB, [
     ("Brick block, yard window 3", "window, sash", 3.3, 0.6, 2.4, 3.3, "white painted sash", "dark", "see"),
     ("Brick block, yard window 4", "window, sash", 3.4, 0.5, 4.3, 5.0, "white painted sash, small", "dark", "see"),
     ("Brick block, yard window 5", "window, sash", 4.6, 0.5, 2.5, 3.2, "white painted sash, small", "dark", "see")])
-O_ARCH = opening(B_VIA, "Underpass arch", "arch", via(ARCH_Z1), via(ARCH_Z0), 0.0, 3.5,
+O_ARCH = opening(B_VIA, "Underpass arch", "arch", via(ARCH_Z1), via(ARCH_Z0), 0.0, 4.4,
                  "segmental arch, sandstone voussoirs and impost blocks, brick barrel, stone-faced tunnel walls",
-                 "closed by the barrier X04; two tunnel lights lit inside", "see", spring=1.8)
+                 "closed by the barrier X04; two tunnel lights lit inside", "see", spring=2.3)
 
 # --------------------------------------------------------------------------------------------------------------
 # 4. Props and street furniture. pos = centre of the base, size = [along x before yaw, height, along z before yaw].
@@ -422,13 +428,13 @@ for i in range(n_w + 1):
     z = RAIL_S + (RW_Z - RAIL_S) * i / n_w
     prop("Quay railing post W%02d" % i if i else "Quay railing post, corner", "railing post", [RAIL_W, 0, z], [0.1, 1.1, 0.1], 0,
          "black cast-iron post with ball finial, two round rails", "wet", "reach", "quay edge, west arm")
-n_s = int(round((FG_X - RAIL_W) / QUAY["railing_post_spacing"]))
+n_s = 8                                  # posts S01 to S08 keep their ids; S09 to S11 are appended with the far bank
 for i in range(1, n_s + 1):
-    x = RAIL_W + (FG_X - RAIL_W) * i / n_s
+    x = RAIL_W + (8.4 - RAIL_W) * i / n_s
     prop("Quay railing post S%02d" % i, "railing post", [x, 0, RAIL_S], [0.1, 1.1, 0.1], 0, "black cast-iron post with ball finial, two round rails", "wet", "reach", "quay edge, south arm")
 # tunnel lights
-prop("Tunnel light 1", "wall lamp", [VIA_X + 2.9, 2.9, ARCH_Z1 - 0.9], [0.9, 0.12, 0.15], 270, "linear bulkhead", "lit, warm white", "see", "north wall of the underpass")
-prop("Tunnel light 2", "wall lamp", [VIA_X + 5.7, 2.9, ARCH_Z1 - 0.9], [0.9, 0.12, 0.15], 270, "linear bulkhead", "lit, warm white", "see", "north wall of the underpass")
+prop("Tunnel light 1", "wall lamp", [VIA_X + 2.9, 3.6, ARCH_Z1 - 0.9], [0.9, 0.12, 0.15], 270, "linear bulkhead", "lit, warm white", "see", "north wall of the underpass")
+prop("Tunnel light 2", "wall lamp", [VIA_X + 5.7, 3.6, ARCH_Z1 - 0.9], [0.9, 0.12, 0.15], 270, "linear bulkhead", "lit, warm white", "see", "north wall of the underpass")
 
 # vehicles
 VAN = add("vehicles", "Panel van (the crew's van)", kind="van", pos=[12.0, -KERB, -4.65], size=[1.97, 1.97, 5.0], yaw=90,
@@ -461,9 +467,10 @@ X_ROW = add("boundaries", "Unbroken terrace, Canal Side", kind="terrace", px=[61
             access="see", where="east side of Canal Side from the jeweller to the roadworks", collider="the facades")
 X_COT = add("boundaries", "Cottages and brick block", kind="terrace", px=[2060, 790], material="cottage fronts, the brick block's yard wall", state="doors shut, boarded",
             access="see", where="north side of Quay Road east of the yard, and the east side of the yard", collider="the facades")
-X_FG = add("boundaries", "Canal-side building", kind="wall", px=[2470, 1180], material="blank brick wall to the street", state="", access="see",
-           where="south side of Quay Road east of the bays", collider="the wall", inferred=True,
-           note="the image shows only its roofs; the wall under them closes the south-east corner")
+X_FG = add("boundaries", "Quay end at the viaduct", kind="abutment", material="brick pier of the viaduct between its road arch and its canal arch; "
+           "the quay walkway and its railing end against it", state="wet", access="see", where="south-east corner, where Quay Road meets the viaduct",
+           collider="the viaduct wall", source="view_D", note="was the street wall of a canal-side building, inferred in the first pass; view D shows the "
+           "quay running on to the viaduct, and the roofs it was inferred from are the far-bank terrace B16")
 X_BACK = add("boundaries", "Backs of the block", kind="wall", material="the jeweller's own rear walls; garden walls and hedges beyond", state="",
              access="see", where="north of the jeweller and the yard", collider="the building walls: no outdoor ground behind them is walkable",
              inferred=True)
@@ -478,16 +485,109 @@ BD = [("Church with spire", [70.0, 0, 235.0], [14.0, 46.0, 30.0], "grey stone, t
       ("Garden hedges behind the block", [8.0, 0, 26.0], [22.0, 3.0, 6.0], "dense dark green hedge, shrubs", "wet"),
       ("Brick outbuilding in the gardens", [12.0, 0, 42.0], [8.0, 5.0, 5.0], "red-brown brick or timber shed, pitched roof", ""),
       ("Terraced streets beyond (rooftops)", [20.0, 0, 120.0], [160.0, 9.0, 80.0], "slate roofs, brick chimneys with clay pots, in haze", "no lit windows"),
-      ("Railway on the embankment", [VIA_X + 4.5, 6.0, 80.0], [9.0, 0.3, 280.0], "two tracks on ballast, post-and-wire lineside fence, three overhead-line masts with catenary", "wet, empty"),
+      ("Railway on the embankment", [VIA_X + 4.5, 7.0, 80.0], [9.0, 0.3, 280.0], "two tracks on ballast, post-and-wire lineside fence, three overhead-line masts with catenary", "wet, empty"),
       ("Wooded horizon", [0.0, 0, 400.0], [900.0, 25.0, 40.0], "blue-grey tree line in haze", ""),
       ("Sky", [0.0, 0, 0.0], [0.0, 0.0, 0.0], "full overcast, layered grey cloud, a paler band low in the east", "late afternoon, soft light without shadows")]
 BD_PX = {'Church with spire': [1500, 130], 'Large oak, autumn': [400, 170], 'Bare tree behind the row': [985, 200], 'Tree at the far left': [90, 120], 'Autumn tree by the church road': [1590, 260], 'Trees along the railway': [2560, 250], 'Garden hedges behind the block': [1100, 362], 'Brick outbuilding in the gardens': [1190, 285], 'Terraced streets beyond (rooftops)': [1400, 300], 'Railway on the embankment': [2300, 335], 'Wooded horizon': [760, 128], 'Sky': [2000, 60]}
 for nm, pos, size, mat, st in BD:
     add("backdrop", nm, pos=pos, size=size, material=mat, state=st, access="see", where="beyond the boundary", px=BD_PX[nm],
         note="position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)")
-add("backdrop", "Opposite canal banks", pos=[-30.0, 0, -30.0], size=[60.0, 9.0, 60.0], material="brick warehouses and houses, slate roofs, as the block itself",
-    state="dark", access="see", where="west and south of the canal, behind the image's camera", inferred=True,
-    note="behind the camera: never in the image. Needed because the player on the quay looks that way")
+
+# --------------------------------------------------------------------------------------------------------------
+# 4b. Far bank and canal ends: the sides concept_01 does not show, from the approved views B, C and D
+# (docs/reference/tutorial-surroundings-extra). Real volumes without collision, simplified detail. Appended after
+# everything else so that no earlier id moves. Positions and sizes are this layout's: the views give content, style,
+# storey counts and rough proportions only.
+FAR_Y = -1.5                              # towpath level on both far banks, 0.7 m above the water
+FAR_S, FAR_W = -27.0, -24.0               # far quay wall of the south arm (z) and of the west arm (x)
+TOW = 2.5                                 # towpath width
+WARE = "red-brown brick, soot-dark, three storeys of small-paned windows under brick arches, arched loading doors at towpath level, slate roof with rooflights"
+
+
+def far(src, **kw):
+    kw["source"] = src
+    return kw
+
+
+add("ground", "Towpath, south far bank", kind="pavement", polygon=[[FAR_W, FAR_S], [5.0, FAR_S], [5.0, FAR_S - TOW], [FAR_W, FAR_S - TOW]], y=FAR_Y,
+    material="gravel and worn setts, grass at the water's edge, a low stone edge", state="wet", access="see", where="far bank of the south arm",
+    **far("view_B"))
+add("ground", "Towpath, west far bank", kind="pavement", polygon=[[FAR_W - TOW, FAR_S], [FAR_W, FAR_S], [FAR_W, 58.0], [FAR_W - TOW, 58.0]], y=FAR_Y,
+    material="gravel and worn setts, stone edge", state="wet, fallen leaves", access="see", where="far bank of the west arm", **far("view_C"))
+add("ground", "Canal beyond the viaduct", kind="water", polygon=[via(-24.6), [via(-24.6)[0] + 26.0, -24.6], [via(-17.6)[0] + 26.0, -17.6], via(-17.6)], y=-2.2,
+    material="water; stone quay walls with railings either side", state="still, dim", access="see", where="east of the canal arch", **far("view_D"))
+B_W1 = building("East warehouse (rises from the water)", [[5.0, FAR_S], via(FAR_S), via(-40.0), [5.0, -40.0]], 3, 8.5, 11.0,
+                {"shape": "gabled, ridge parallel to the canal", "ridge": [[5.0, -33.5], via(-33.5)], "material": SLATE, "rooflights": 5,
+                 "chimneys": [{"pos": [5.8, -33.5], "size": [1.2, 1.4, 0.8], "pots": 2, "top": 12.6}]},
+                "tall plain red-brown brick, wet and dark at the waterline; " + WARE, "see", "far bank of the south arm at its east end, against the viaduct",
+                base_y=-2.2, state="two windows lit, wall lamps lit", **far("view_D, view_B"),
+                note="view D: a tall plain brick building rising straight from the water beside the canal arch; view B: the wide warehouse next to the viaduct")
+B_LINK = building("Warehouse link block", [[3.6, FAR_S - TOW], [5.0, FAR_S - TOW], [5.0, -38.0], [3.6, -38.0]], 3, 6.6, 8.2,
+                  {"shape": "mono-pitch between the two warehouses", "material": SLATE, "rooflights": 1}, "red-brown brick, one bay", "see",
+                  "between the two warehouses of the south far bank", base_y=FAR_Y, state="dark", **far("view_B"))
+B_W2 = building("Gabled warehouse", [[-1.5, FAR_S - TOW], [3.6, FAR_S - TOW], [3.6, -41.0], [-1.5, -41.0]], 3, 8.0, 11.0,
+                {"shape": "gabled, gable end to the canal", "ridge": [[1.05, FAR_S - TOW], [1.05, -41.0]], "material": SLATE},
+                "red-brown brick gable front with a loft opening, two arched windows a storey, one arched loading door; wall lamp", "see",
+                "far bank of the south arm, straight across from the shop window", base_y=FAR_Y, state="door lamp lit", **far("view_B"))
+B_CORNER = building("Corner warehouse (canal bend)", [[-38.0, -42.0], [-18.0, -42.0], [-18.0, FAR_S - TOW], [FAR_W - TOW, FAR_S - TOW], [FAR_W - TOW, -18.0], [-38.0, -18.0]],
+                    3, 8.5, 11.0, {"shape": "gabled ranges meeting in a hip at the bend", "ridge": [[-32.0, -36.0], [-18.0, -36.0]], "material": SLATE},
+                    WARE, "see", "outside of the canal bend: far bank of both arms", base_y=FAR_Y, state="dark; one wall lamp lit on each face",
+                    **far("carried round from view_B and view_C"),
+                    note="the bend is on no image: view B's warehouses are carried round the corner until they meet view C's")
+B_HOIST = building("Warehouse with hoist beams", [[-38.0, -14.0], [FAR_W - TOW, -14.0], [FAR_W - TOW, 12.0], [-38.0, 12.0]], 3, 8.5, 11.0,
+                   {"shape": "gabled, ridge parallel to the canal", "ridge": [[-32.3, -14.0], [-32.3, 12.0]], "material": SLATE,
+                    "chimneys": [{"pos": [-32.3, 10.6], "size": [1.2, 1.4, 0.8], "pots": 2, "top": 12.6}]},
+                   WARE + "; two timber hoist beams with braces over loading doors on the canal face", "see",
+                   "far bank of the west arm, across the water from the bus shelter and the cafe", base_y=FAR_Y, state="three windows lit dim",
+                   **far("view_C"))
+B_BRIDGE = building("Humpback bridge", [[-31.0, 50.0], [5.0, 50.0], [5.0, 55.0], [-31.0, 55.0]], 1, 3.3, 3.3,
+                    {"shape": "humpback: deck 0.3 m at the ends, 2.3 m at the crown, parapets 1.0 m", "top": 3.3, "material": "setts, stone copings"},
+                    "red-brown brick, stone arch ring and copings, moss", "see", "north end of the west arm: closes the view up the canal",
+                    base_y=-2.2, state="wet", **far("view_C"), note="carries a lane from Canal Side to the far bank; beyond the roadworks, never reached")
+opening(B_BRIDGE, "Bridge arch", "arch", [-23.0, 50.0], [-12.2, 50.0], -2.2, 1.6, "segmental brick arch with a stone ring, towpath under its west side",
+        "dark under the arch", "see", spring=-0.7, where="Humpback bridge, over the water", **far("view_C"))
+opening(B_VIA, "Canal arch", "arch", via(-17.6), via(-24.6), -2.2, 1.2, "segmental arch in brick with stone voussoirs, lower than the road arch; quay walls run through",
+        "dark, water glints", "see", spring=-0.6, where="Railway viaduct, over the south arm of the canal", **far("view_D"))
+opening(B_W1, "East warehouse, loading doors", "door, arched pair (4)", [6.2, FAR_S], [11.6, FAR_S], -1.9, 0.9, "four arched double doors in dark timber, at the waterline",
+        "shut", "see", where="East warehouse, canal face", **far("view_B"))
+opening(B_W2, "Gabled warehouse, loading door", "door, arched pair", [0.1, FAR_S - TOW], [2.0, FAR_S - TOW], FAR_Y, 1.2, "arched double door in dark timber", "shut, lamp beside it lit",
+        "see", where="Gabled warehouse, canal face", **far("view_B"))
+opening(B_HOIST, "Hoist warehouse, loading doors", "door, arched pair (3)", [FAR_W - TOW, -11.0], [FAR_W - TOW, 9.0], FAR_Y, 1.2, "three arched double doors in dark timber, hoist doors above two of them",
+        "shut", "see", where="Warehouse with hoist beams, canal face", **far("view_C"))
+FWALL = "red-brown brick wall with a brick-on-edge coping, ivy"
+prop("Low towpath wall, south far bank", "wall", [-9.5, FAR_Y, FAR_S - 0.2], [29.0, 0.9, 0.35], 0, FWALL, "wet, mossy", "see", "water's edge of the south far bank", **far("view_B"))
+prop("Garden walls of the far-bank terrace", "wall", [-9.0, FAR_Y, FAR_S - TOW - 0.2], [10.0, 2.0, 0.3], 0, FWALL + "; two boarded garden doors", "wet", "see",
+     "back of the towpath in front of the terrace B16", **far("view_B"), note="plus three cross walls 1.8 m high between the yards, 2.7 m long")
+prop("Gate wall, corner warehouse to terrace", "wall", [-15.75, FAR_Y, FAR_S - TOW - 0.2], [4.5, 3.4, 0.4], 0, FWALL + "; a pair of boarded yard gates", "shut", "see",
+     "south far bank, between the corner warehouse and the terrace", **far("carried round from view_B"))
+prop("Yard wall between the west warehouses", "wall", [FAR_W - TOW - 0.2, FAR_Y, -16.0], [0.4, 3.4, 4.0], 0, FWALL + "; a boarded yard gate", "shut", "see",
+     "west far bank, between the corner warehouse and the hoist warehouse", **far("carried round from view_C"))
+prop("Trees in the gap, south far bank", "tree", [-2.75, FAR_Y, -33.5], [2.5, 12.0, 8.0], 0, "one tall tree in rust leaf, shrubs in yellow and green under it", "half bare", "see",
+     "between the terrace and the gabled warehouse", **far("view_B"))
+prop("Bare tree behind the terrace", "tree", [-8.5, -0.5, -45.0], [9.0, 14.0, 9.0], 0, "tall bare tree", "bare", "see", "behind the far-bank terrace", **far("view_B"))
+prop("Tree row, west far bank", "tree", [-31.5, FAR_Y, 31.0], [10.0, 14.0, 38.0], 0, "tall trees, bare and rust, ivy on the trunks, undergrowth to the towpath", "half bare", "see",
+     "west far bank from the hoist warehouse to the bridge", **far("view_C"))
+prop("Narrowboat, south far bank", "narrowboat", [-12.0, -2.2, FAR_S + 1.2], [2.1, 1.7, 17.0], 90, "dark green and black steel hull, cabin with brass-framed windows, tiller", "moored, cabin windows lit", "see",
+     "moored against the south far bank in front of the terrace gardens", **far("view_B"))
+prop("Narrowboat, west far bank", "narrowboat", [FAR_W + 1.2, -2.2, 7.0], [2.1, 1.7, 17.0], 0, "green and maroon steel hull, canvas cover over the well deck", "moored, dark", "see",
+     "moored against the west far bank in front of the hoist warehouse", **far("view_C"))
+prop("Warehouse wall lamps", "wall lamp", [8.9, 0.6, FAR_S - 0.1], [0.3, 0.4, 0.3], 0, "black bracket lanterns: three on the east warehouse, one on the gabled warehouse, one on each face of the corner warehouse, two on the hoist warehouse",
+     "lit, warm", "see", "far-bank warehouses, at first-floor sill height", count=8, **far("view_B, view_C"))
+for k, xx in enumerate((10.65, 12.9, FG_X)):
+    prop("Quay railing post S%02d" % (9 + k), "railing post", [xx, 0, RAIL_S], [0.1, 1.1, 0.1], 0, "black cast-iron post with ball finial, two round rails", "wet", "reach",
+         "quay edge, south arm, east of the bays up to the viaduct", **far("view_D"))
+add("backdrop", "Tree belt and hillside beyond the bridge", pos=[-10.0, 0, 62.0], size=[110.0, 14.0, 8.0], material="trees in haze on rising ground, a roof or two between them", state="hazy", access="see",
+    where="north of the humpback bridge: what is seen over its parapet and under its arch", **far("view_C"))
+add("backdrop", "Underpass end", pos=[via(-6.1)[0] + 11.0, 0, -6.1], size=[4.0, 6.0, 44.0], material="the road bends under the railway: a dark stone wall with one more tunnel light", state="dark",
+    access="see", where="east of the underpass, seen through the road arch", **far("view_D"))
+add("backdrop", "Quay and houses beyond the canal arch", pos=[via(-21.0)[0] + 28.0, 0, -21.0], size=[4.0, 9.0, 30.0], material="stone quay wall with a railing, a brick terrace above it", state="dim, one window lit",
+    access="see", where="east of the viaduct, seen under the canal arch", **far("view_D"))
+FAR_BANK = {"towpath_y": FAR_Y, "canal_width": {"south_arm": round(QUAY_S - FAR_S, 1), "west_arm": round(QUAY_W - FAR_W, 1), "channel_at_the_canal_arch": 7.0},
+            "far_quay": {"south_arm_z": FAR_S, "west_arm_x": FAR_W, "wall_above_water": 0.7},
+            "layer": "FarBank: no collision. Hidden from the comparison camera, except B16: the concept image was drawn without the far bank, and from its camera "
+                     "the corner warehouse and the trees would stand in the bottom of the frame where the image has water",
+            "sources": {"view_B": "far bank of the south arm", "view_C": "far bank of the west arm and the bridge at its north end", "view_D": "east end: canal arch, quay end, east warehouse"},
+            "ids": [e["id"] for c in items for e in items[c] if "view_" in e.get("source", "")]}
 
 # --------------------------------------------------------------------------------------------------------------
 # 5. The jeweller: rooms on wall centre lines (walls 0.2 m), per floor
@@ -700,14 +800,13 @@ B = [([RAIL_W, RAIL_S], X_CW, "railing 1.1 m on the quay edge, canal beyond", 1.
      (J2, None, "side passage, street face (Side Door)", 3.6),
      ([8.3, 0.0], None, "side passage, yard wall", 3.6),
      ([8.3, 6.0], None, "rear range, yard wall (Fire Exit and Stair Window at first floor)", EAVES),
-     ([YARD_E, 6.0], X_COT, "brick block and cottage gable, yard side", 4.2),
-     ([YARD_E, COT_Z], X_COT, "cottage fronts", 4.2),
-     (via(COT_Z), X_EMB, "viaduct abutment, north", 4.6),
+     ([YARD_E, 6.0], X_COT, "brick block and cottage gable, yard side", 5.3),
+     ([YARD_E, COT_Z], X_COT, "cottage front", 5.3),
+     (via(COT_Z), X_EMB, "viaduct abutment, north", 5.6),
      (via(ARCH_Z1), X_BOOM, "boom, posts and guard-rail panels across the arch", 2.0),
-     (via(ARCH_Z0), X_EMB, "viaduct abutment, south", 4.6),
-     (via(FG_Z), X_FG, "canal-side building, street wall", 6.0),
-     ([FG_X, FG_Z], X_FG, "canal-side building, west wall down to the quay edge", 6.0),
-     ([FG_X, RAIL_S], X_CS, "railing 1.1 m on the quay edge, canal beyond", 1.1)]
+     (via(ARCH_Z0), X_EMB, "viaduct abutment, south", 5.6),
+     (via(WALK_S), X_FG, "viaduct pier between the road arch and the canal arch: the quay walkway ends against it", 5.6),
+     (via(RAIL_S), X_CS, "railing 1.1 m on the quay edge, canal beyond", 1.1)]
 BOUNDARY = []
 for i, (p, xid, what, h) in enumerate(B):
     q = B[(i + 1) % len(B)][0]
@@ -741,8 +840,8 @@ CHECK = [
     ("Bus shelter, south quay-side post base", [927, 1310], [-10.85, 0, -10.1]), ("Bus shelter, south quay-side post top", [927, 1135], [-10.85, 2.3, -10.1]),
     ("Street lamp quay north, top", [88, 718], [-9.5, 4.1, 14.5]), ("Green bin, top front", [1690, 838], [8.95, 1.35, 0.5]),
     ("Cafe eaves at terrace house 1", [645, 492], [CAFE_B[0], 5.4, CAFE_B[1]]), ("Terrace house 2 eaves, north end", [345, 385], [row(28.75)[0], 5.0, 28.75]),
-    ("Terrace house 5 eaves, north end", [115, 310], [row(43.2)[0], 4.4, 43.2]), ("Cottage eaves at the viaduct", [2250, 598], [via(COT_Z)[0], 4.2, COT_Z]),
-    ("Arch crown", [2420, 700], [VIA_X, 3.5, (ARCH_Z0 + ARCH_Z1) / 2]), ("Viaduct parapet at the cottages", [2262, 590], [via(ARCH_Z1)[0], 4.6, ARCH_Z1]),
+    ("Terrace house 5 eaves, north end", [115, 310], [row(43.2)[0], 4.4, 43.2]), ("Cottage eaves at the viaduct", [2250, 598], [via(COT_Z)[0], 5.3, COT_Z]),
+    ("Arch crown", [2420, 700], [VIA_X, 4.4, (ARCH_Z0 + ARCH_Z1) / 2]), ("Viaduct parapet at the cottages", [2262, 590], [via(ARCH_Z1)[0], 5.6, ARCH_Z1]),
     ("Excavator cab roof", [170, 480], [0.5, 2.75, 33.5]), ("Church spire tip", [1493, 0], [70.0, 46.0, 235.0])]
 
 SCALE = {"references": [
@@ -773,7 +872,9 @@ doc = {
                              "props and vehicles: pos is the centre of the base, size is [along x before yaw, height, along z before yaw]; a vehicle's nose points along +z before yaw",
                              "px is the label anchor in the image; items without px are hidden or inferred",
                              "access: reach (walk to it), enter (go in or through), see (never reached)",
-                             "inferred true: not visible in the image, invented in its place and style"],
+                             "inferred true: not visible in the image, invented in its place and style",
+                             "source: concept_01 (seen in the concept image), view_B, view_C or view_D (taken from an approved extra reference, "
+                             "docs/reference/tutorial-surroundings-extra), inferred"],
              "kit": {"wall": 0.2, "storey_clear": CLEAR, "slab": 0.2, "door": [DOOR_W, DOOR_H], "ffl": {"basement": FFLB, "ground": FFL0, "first": FFL1},
                      "kerb": KERB, "stair_pitch_deg": 40}},
     "scale": SCALE,
@@ -798,6 +899,7 @@ doc = {
                            "secure": ["Strong Room", "Stockroom"]}},
     "entries": ENTRIES, "scouting": SCOUTING, "getaway": GETAWAY, "starts": STARTS,
     "boundary": {"segments": BOUNDARY, "note": "closed polygon of the ground a player can stand on outdoors; the jeweller is entered through its doors and links"},
+    "far_bank": FAR_BANK,
     "backdrop_ring": {"inner_radius": 45, "outer_radius": 420, "centre": [2.0, 0.0],
                       "note": "everything outside the boundary: K items, the far terrace houses, the roadworks set, the railway. Simplified geometry, no collision, haze from 60 m"},
 }

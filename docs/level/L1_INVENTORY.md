@@ -14,16 +14,19 @@ nobody takes them for something seen.
 
 ## Counts
 
-| Category | Rows | Of which inferred |
-| --- | ---: | ---: |
-| Buildings (B) | 16 | 1 |
-| Openings (O) | 57 | 0 |
-| Props and street furniture (P) | 74 | 0 |
-| Vehicles (V) | 4 | 0 |
-| Ground surfaces (G) | 17 | 0 |
-| Boundaries (X) | 9 | 2 |
-| Backdrop (K) | 13 | 1 |
-| Total | 190 | 4 |
+| Category | Rows | From views B, C, D | Inferred |
+| --- | ---: | ---: | ---: |
+| Buildings (B) | 22 | 6 | 1 |
+| Openings (O) | 62 | 5 | 0 |
+| Props and street furniture (P) | 87 | 13 | 0 |
+| Vehicles (V) | 4 | 0 | 0 |
+| Ground surfaces (G) | 20 | 3 | 0 |
+| Boundaries (X) | 9 | 1 | 1 |
+| Backdrop (K) | 15 | 3 | 0 |
+| Total | 219 | 31 | 2 |
+
+Rows whose Seen column names a view come from the approved extra references in `docs/reference/tutorial-surroundings-extra/`: the far bank
+and the canal ends, which the concept image does not show. They carry no label in the annotated picture.
 
 ## Counted in the image
 
@@ -36,7 +39,7 @@ nobody takes them for something seen.
 | Wall and tunnel lamps | 6 | front door, side door, fire exit, terrace house 1 doorway, 2 in the underpass |
 | Bollards and cycle hoop | 4 | 2 single posts and one pair of posts close together (read as a hoop) on the north pavement; 1 bare pole at the viaduct |
 | Parking bays | 6 | quay side of Quay Road 3 (estate, short hatched gap, hatchback), Canal Side 2 (one empty, saloon), loading bay 1 (van) |
-| Quay railing posts | 23 | 13 on the west arm up to the image edge, corner post, 8 on the south arm up to the foreground roof: 22 seen; the layout spaces them 2.3 m and continues to the barriers and the building |
+| Quay railing posts | 23 | 13 on the west arm up to the image edge, corner post, 8 on the south arm up to the foreground roof: 22 seen; the layout spaces them 2.3 m and continues to the barriers; three more (S09 to S11, view D) carry the railing on to the viaduct |
 | Air conditioning units | 3 | 3: two side by side, one above the left one |
 | Wheelie bins | 2 | 2, four-wheeled, green lids |
 | Terrace tables, chairs, planters | 3, 10, 3 | 3 round tables; 10 chairs (3, 4, 3); 3 planters with box hedging |
@@ -59,10 +62,16 @@ nobody takes them for something seen.
 | B10 | Terrace house 5 (brick) | Canal Side, north of the roadworks barriers | red-brown brick | dark, no lit windows | 2 storeys, eaves 4.4, ridge 5.7, gabled, ridge parallel to the street | see | yes |
 | B11 | Terrace house 6 (pale render) | Canal Side, north of the roadworks barriers | pale render | dark, no lit windows | 2 storeys, eaves 4.2, ridge 5.5, gabled, ridge parallel to the street | see | yes |
 | B12 | Terrace house 7 (brick, end of view) | Canal Side, north of the roadworks barriers | red-brown brick | dark, no lit windows | 2 storeys, eaves 4.1, ridge 5.4, gabled, ridge parallel to the street | see | yes |
-| B13 | Railway cottages (pair) | Quay Road, between the yard and the viaduct | west half white painted render, flaking; east half red-brown brick; stone sills | dark, ground-floor openings partly boarded | 2 storeys, eaves 4.2, ridge 5.6, gabled, ridge parallel to the street, stone-coped gable to the yard | see | yes |
-| B14 | Brick block behind the cottages | east side of the yard, behind the cottages | red-brown brick, soot-stained; five windows in the wall facing the yard | dark | 3 storeys, eaves 6.6, ridge 8.2, gabled, ridge east-west | see | yes |
-| B15 | Railway viaduct and embankment | east end of Quay Road, running north-south | red-brown brick abutments and spandrels, sandstone voussoirs, string course and coping; ivy | two tunnel lights lit; no train | 1 storeys, eaves 4.6, ridge 6.0, embankment crest with two tracks | see | yes |
-| B16 | Canal-side building (foreground roofs) | south side of Quay Road at its east end, rising from the canal | red-brown brick; only the roofs, three chimney stacks and the top of a wall are in the image | dark | 2 storeys, eaves 6.0, ridge 8.5, two gabled ranges | see | yes |
+| B13 | Railway cottage (one house, part rendered) | Quay Road, between the yard and the viaduct | west half white painted render, flaking; east half red-brown brick; stone sills | dark, ground-floor openings partly boarded | 2 storeys, eaves 5.3, ridge 7.0, gabled, ridge parallel to the street, stone-coped gable to the yard | see | yes |
+| B14 | Brick block behind the cottages | east side of the yard, behind the cottages | red-brown brick, soot-stained; five windows in the wall facing the yard | dark | 3 storeys, eaves 7.8, ridge 9.6, gabled, ridge east-west | see | yes |
+| B15 | Railway viaduct and embankment | east end of Quay Road, running north-south | red-brown brick abutments and spandrels, sandstone voussoirs, string course and coping; ivy | two tunnel lights lit; no train | 1 storeys, eaves 5.6, ridge 7.0, embankment crest with two tracks | see | yes |
+| B16 | Far-bank terrace (foreground roofs) | far bank of the south arm, across the water from the quay corner and the estate car | red-brown brick, soot-dark; back windows lit warm; slate roofs and three chimney stacks | two back windows lit | 2 storeys, eaves 5.3, ridge 8.0, gabled, ridge parallel to the canal, rear outshots | see | concept 01 (roofs), view B (canal side) |
+| B17 | East warehouse (rises from the water) | far bank of the south arm at its east end, against the viaduct | tall plain red-brown brick, wet and dark at the waterline; red-brown brick, soot-dark, three storeys of small-paned windows under brick arches, arched loading doors at towpath level, slate roof with rooflights | two windows lit, wall lamps lit | 3 storeys, eaves 8.5, ridge 11.0, gabled, ridge parallel to the canal | see | view D, view B |
+| B18 | Warehouse link block | between the two warehouses of the south far bank | red-brown brick, one bay | dark | 3 storeys, eaves 6.6, ridge 8.2, mono-pitch between the two warehouses | see | view B |
+| B19 | Gabled warehouse | far bank of the south arm, straight across from the shop window | red-brown brick gable front with a loft opening, two arched windows a storey, one arched loading door; wall lamp | door lamp lit | 3 storeys, eaves 8.0, ridge 11.0, gabled, gable end to the canal | see | view B |
+| B20 | Corner warehouse (canal bend) | outside of the canal bend: far bank of both arms | red-brown brick, soot-dark, three storeys of small-paned windows under brick arches, arched loading doors at towpath level, slate roof with rooflights | dark; one wall lamp lit on each face | 3 storeys, eaves 8.5, ridge 11.0, gabled ranges meeting in a hip at the bend | see | carried round from view B and view C |
+| B21 | Warehouse with hoist beams | far bank of the west arm, across the water from the bus shelter and the cafe | red-brown brick, soot-dark, three storeys of small-paned windows under brick arches, arched loading doors at towpath level, slate roof with rooflights; two timber hoist beams with braces over loading doors on the canal face | three windows lit dim | 3 storeys, eaves 8.5, ridge 11.0, gabled, ridge parallel to the canal | see | view C |
+| B22 | Humpback bridge | north end of the west arm: closes the view up the canal | red-brown brick, stone arch ring and copings, moss | wet | 1 storeys, eaves 3.3, ridge 3.3, humpback: deck 0.3 m at the ends, 2.3 m at the crown, parapets 1.0 m | see | view C |
 
 Notes:
 
@@ -75,7 +84,10 @@ Notes:
 - B10: behind the roadworks: set dressing. Eaves heights fall with distance as drawn in the image (forced perspective)
 - B11: behind the roadworks: set dressing. Eaves heights fall with distance as drawn in the image (forced perspective)
 - B12: behind the roadworks: set dressing. Eaves heights fall with distance as drawn in the image (forced perspective)
-- B16: walls below the eaves are inferred: a blank brick wall to the street
+- B16: concept_01 shows its roofs in the bottom right corner; read through the camera they stand on the far bank, 36 m south of the shop front, not at the east end of Quay Road as the first pass had it (a 6 m building there would hide the underpass that the image shows). View B shows the same terrace from the shop window: its backs and garden walls face the water
+- B17: view D: a tall plain brick building rising straight from the water beside the canal arch; view B: the wide warehouse next to the viaduct
+- B20: the bend is on no image: view B's warehouses are carried round the corner until they meet view C's
+- B22: carries a lane from Canal Side to the far bank; beyond the roadworks, never reached
 
 ## Openings (O)
 
@@ -125,19 +137,24 @@ Notes:
 | O42 | Terrace house 7 ground-floor front | Terrace house 7, street level | door and one sash window | dark | door and window; 3.29 wide, sill 0.00, head 2.30 | see | yes |
 | O43 | Terrace house 7 first-floor window 1 | Terrace house 7, street level | painted sash, stone head | dark | window, sash 2 over 2; 0.80 wide, sill 2.00, head 3.30 | see | yes |
 | O44 | Terrace house 7 first-floor window 2 | Terrace house 7, street level | painted sash, stone head | dark | window, sash 2 over 2; 0.80 wide, sill 2.00, head 3.30 | see | yes |
-| O45 | Cottage west, ground-floor window | Railway cottages, street level | dark boarding | boarded | window, boarded; 0.70 wide, sill 0.50, head 1.50 | see | yes |
-| O46 | Cottage west, door | Railway cottages, street level | weathered timber under a stone hood | shut | door, solid; 0.80 wide, sill 0.00, head 1.90 | see | yes |
-| O47 | Cottage west, first-floor window 1 | Railway cottages, first floor or above | white painted sash, stone surround | dark | window, sash 2 over 2; 0.75 wide, sill 2.50, head 3.60 | see | yes |
-| O48 | Cottage west, first-floor window 2 | Railway cottages, first floor or above | white painted sash, stone surround | dark | window, sash 2 over 2; 0.75 wide, sill 2.50, head 3.60 | see | yes |
-| O49 | Cottage east, ground-floor window 1 | Railway cottages, street level | white painted sash | dark | window, sash 2 over 2; 0.60 wide, sill 0.60, head 1.80 | see | yes |
-| O50 | Cottage east, ground-floor window 2 | Railway cottages, street level | white painted sash, stone sill | dark | window, sash 2 over 2; 0.60 wide, sill 0.60, head 1.80 | see | yes |
-| O51 | Cottage east, first-floor window | Railway cottages, first floor or above | white painted sash, stone sill | dark | window, sash 2 over 2; 0.70 wide, sill 2.60, head 3.70 | see | yes |
+| O45 | Cottage west, ground-floor window | Railway cottage, street level | dark boarding | boarded | window, boarded; 0.90 wide, sill 0.90, head 2.00 | see | yes |
+| O46 | Cottage west, door | Railway cottage, street level | weathered timber under a stone hood | shut | door, solid; 0.90 wide, sill 0.00, head 2.00 | see | yes |
+| O47 | Cottage west, first-floor window 1 | Railway cottage, first floor or above | white painted sash, stone surround | dark | window, sash 2 over 2; 0.90 wide, sill 3.30, head 4.60 | see | yes |
+| O48 | Cottage west, first-floor window 2 | Railway cottage, first floor or above | white painted sash, stone surround | dark | window, sash 2 over 2; 0.90 wide, sill 3.30, head 4.60 | see | yes |
+| O49 | Cottage east, ground-floor window 1 | Railway cottage, street level | white painted sash | dark | window, sash 2 over 2; 0.80 wide, sill 0.90, head 2.00 | see | yes |
+| O50 | Cottage east, ground-floor window 2 | Railway cottage, street level | white painted sash, stone sill | dark | window, sash 2 over 2; 0.80 wide, sill 0.90, head 2.00 | see | yes |
+| O51 | Cottage east, first-floor window | Railway cottage, first floor or above | white painted sash, stone sill | dark | window, sash 2 over 2; 0.90 wide, sill 3.30, head 4.60 | see | yes |
 | O52 | Brick block, yard window 1 | Brick block behind the cottages, first floor or above | white painted sash, small | dark | window, sash; 0.50 wide, sill 4.20, head 5.00 | see | yes |
 | O53 | Brick block, yard window 2 | Brick block behind the cottages, first floor or above | white painted sash, tall | dark | window, sash; 0.80 wide, sill 3.80, head 5.30 | see | yes |
 | O54 | Brick block, yard window 3 | Brick block behind the cottages, first floor or above | white painted sash | dark | window, sash; 0.60 wide, sill 2.40, head 3.30 | see | yes |
 | O55 | Brick block, yard window 4 | Brick block behind the cottages, first floor or above | white painted sash, small | dark | window, sash; 0.50 wide, sill 4.30, head 5.00 | see | yes |
 | O56 | Brick block, yard window 5 | Brick block behind the cottages, first floor or above | white painted sash, small | dark | window, sash; 0.50 wide, sill 2.50, head 3.20 | see | yes |
-| O57 | Underpass arch | Railway viaduct and embankment, street level | segmental arch, sandstone voussoirs and impost blocks, brick barrel, stone-faced tunnel walls | closed by the barrier X04; two tunnel lights lit inside | arch; 7.14 wide, sill 0.00, head 3.50 | see | yes |
+| O57 | Underpass arch | Railway viaduct and embankment, street level | segmental arch, sandstone voussoirs and impost blocks, brick barrel, stone-faced tunnel walls | closed by the barrier X04; two tunnel lights lit inside | arch; 7.14 wide, sill 0.00, head 4.40 | see | yes |
+| O58 | Bridge arch | Humpback bridge, over the water | segmental brick arch with a stone ring, towpath under its west side | dark under the arch | arch; 10.80 wide, sill -2.20, head 1.60 | see | view C |
+| O59 | Canal arch | Railway viaduct, over the south arm of the canal | segmental arch in brick with stone voussoirs, lower than the road arch; quay walls run through | dark, water glints | arch; 7.14 wide, sill -2.20, head 1.20 | see | view D |
+| O60 | East warehouse, loading doors | East warehouse, canal face | four arched double doors in dark timber, at the waterline | shut | door, arched pair (4); 5.40 wide, sill -1.90, head 0.90 | see | view B |
+| O61 | Gabled warehouse, loading door | Gabled warehouse, canal face | arched double door in dark timber | shut, lamp beside it lit | door, arched pair; 1.90 wide, sill -1.50, head 1.20 | see | view B |
+| O62 | Hoist warehouse, loading doors | Warehouse with hoist beams, canal face | three arched double doors in dark timber, hoist doors above two of them | shut | door, arched pair (3); 20.00 wide, sill -1.50, head 1.20 | see | view C |
 
 Notes:
 
@@ -224,12 +241,26 @@ Notes:
 | P72 | Quay railing post S08 | quay edge, south arm | black cast-iron post with ball finial, two round rails | wet | railing post; 0.10 x 1.10 x 0.10 at (8.4, -15.4) | reach | yes |
 | P73 | Tunnel light 1 | north wall of the underpass | linear bulkhead | lit, warm white | wall lamp; 0.90 x 0.12 x 0.15 at (19.9, -3.5) | see | yes |
 | P74 | Tunnel light 2 | north wall of the underpass | linear bulkhead | lit, warm white | wall lamp; 0.90 x 0.12 x 0.15 at (22.7, -3.5) | see | yes |
+| P75 | Low towpath wall, south far bank | water's edge of the south far bank | red-brown brick wall with a brick-on-edge coping, ivy | wet, mossy | wall; 29.00 x 0.90 x 0.35 at (-9.5, -27.2) | see | view B |
+| P76 | Garden walls of the far-bank terrace | back of the towpath in front of the terrace B16 | red-brown brick wall with a brick-on-edge coping, ivy; two boarded garden doors | wet | wall; 10.00 x 2.00 x 0.30 at (-9.0, -29.7) | see | view B |
+| P77 | Gate wall, corner warehouse to terrace | south far bank, between the corner warehouse and the terrace | red-brown brick wall with a brick-on-edge coping, ivy; a pair of boarded yard gates | shut | wall; 4.50 x 3.40 x 0.40 at (-15.8, -29.7) | see | carried round from view B |
+| P78 | Yard wall between the west warehouses | west far bank, between the corner warehouse and the hoist warehouse | red-brown brick wall with a brick-on-edge coping, ivy; a boarded yard gate | shut | wall; 0.40 x 3.40 x 4.00 at (-26.7, -16.0) | see | carried round from view C |
+| P79 | Trees in the gap, south far bank | between the terrace and the gabled warehouse | one tall tree in rust leaf, shrubs in yellow and green under it | half bare | tree; 2.50 x 12.00 x 8.00 at (-2.8, -33.5) | see | view B |
+| P80 | Bare tree behind the terrace | behind the far-bank terrace | tall bare tree | bare | tree; 9.00 x 14.00 x 9.00 at (-8.5, -45.0) | see | view B |
+| P81 | Tree row, west far bank | west far bank from the hoist warehouse to the bridge | tall trees, bare and rust, ivy on the trunks, undergrowth to the towpath | half bare | tree; 10.00 x 14.00 x 38.00 at (-31.5, 31.0) | see | view C |
+| P82 | Narrowboat, south far bank | moored against the south far bank in front of the terrace gardens | dark green and black steel hull, cabin with brass-framed windows, tiller | moored, cabin windows lit | narrowboat; 2.10 x 1.70 x 17.00 at (-12.0, -25.8) | see | view B |
+| P83 | Narrowboat, west far bank | moored against the west far bank in front of the hoist warehouse | green and maroon steel hull, canvas cover over the well deck | moored, dark | narrowboat; 2.10 x 1.70 x 17.00 at (-22.8, 7.0) | see | view C |
+| P84 | Warehouse wall lamps | far-bank warehouses, at first-floor sill height | black bracket lanterns: three on the east warehouse, one on the gabled warehouse, one on each face of the corner warehouse, two on the hoist warehouse | lit, warm | wall lamp; 0.30 x 0.40 x 0.30 at (8.9, -27.1) | see | view B, view C |
+| P85 | Quay railing post S09 | quay edge, south arm, east of the bays up to the viaduct | black cast-iron post with ball finial, two round rails | wet | railing post; 0.10 x 1.10 x 0.10 at (10.7, -15.4) | reach | view D |
+| P86 | Quay railing post S10 | quay edge, south arm, east of the bays up to the viaduct | black cast-iron post with ball finial, two round rails | wet | railing post; 0.10 x 1.10 x 0.10 at (12.9, -15.4) | reach | view D |
+| P87 | Quay railing post S11 | quay edge, south arm, east of the bays up to the viaduct | black cast-iron post with ball finial, two round rails | wet | railing post; 0.10 x 1.10 x 0.10 at (15.1, -15.4) | reach | view D |
 
 Notes:
 
 - P07: open east side; bench inside
 - P34: read as the alarm bell box (SM_Sec_BellBox_A)
 - P41: the image shows the gate beside an open yard mouth: it secures the stair, not the yard
+- P76: plus three cross walls 1.8 m high between the yards, 2.7 m long
 
 ## Vehicles (V)
 
@@ -266,6 +297,9 @@ Notes:
 | G15 | Canal, west arm | west of Canal Side | water, dark green-grey; quay wall of coursed rubble with algae at the waterline | still, rippled reflections of the lamps | water | see | hidden in the picture |
 | G16 | Canal, south arm | south of Quay Road, ending at the canal-side building | water; quay wall of coursed rubble | still | water | see | hidden in the picture |
 | G17 | Underpass floor | under the railway, east end of Quay Road | asphalt | wet at the mouth, lit by two tunnel lights | road | see | yes |
+| G18 | Towpath, south far bank | far bank of the south arm | gravel and worn setts, grass at the water's edge, a low stone edge | wet | pavement | see | view B |
+| G19 | Towpath, west far bank | far bank of the west arm | gravel and worn setts, stone edge | wet, fallen leaves | pavement | see | view C |
+| G20 | Canal beyond the viaduct | east of the canal arch | water; stone quay walls with railings either side | still, dim | water | see | view D |
 
 ## Boundaries (X)
 
@@ -278,12 +312,12 @@ Notes:
 | X05 | Railway embankment | east end, north and south of the arch | brick and stone retaining wall, ivy; ballast, two tracks, lineside fence | wet | embankment | see | yes |
 | X06 | Unbroken terrace, Canal Side | east side of Canal Side from the jeweller to the roadworks | shop fronts and house fronts without a gap | doors shut | terrace | see | yes |
 | X07 | Cottages and brick block | north side of Quay Road east of the yard, and the east side of the yard | cottage fronts, the brick block's yard wall | doors shut, boarded | terrace | see | yes |
-| X08 | Canal-side building | south side of Quay Road east of the bays | blank brick wall to the street | - | wall | see | inferred |
+| X08 | Quay end at the viaduct | south-east corner, where Quay Road meets the viaduct | brick pier of the viaduct between its road arch and its canal arch; the quay walkway and its railing end against it | wet | abutment | see | view D |
 | X09 | Backs of the block | north of the jeweller and the yard | the jeweller's own rear walls; garden walls and hedges beyond | - | wall | see | inferred |
 
 Notes:
 
-- X08: the image shows only its roofs; the wall under them closes the south-east corner
+- X08: was the street wall of a canal-side building, inferred in the first pass; view D shows the quay running on to the viaduct, and the roofs it was inferred from are the far-bank terrace B16
 
 ## Backdrop (K)
 
@@ -301,7 +335,9 @@ Notes:
 | K10 | Railway on the embankment | beyond the boundary | two tracks on ballast, post-and-wire lineside fence, three overhead-line masts with catenary | wet, empty | far | see | yes |
 | K11 | Wooded horizon | beyond the boundary | blue-grey tree line in haze | - | far | see | yes |
 | K12 | Sky | beyond the boundary | full overcast, layered grey cloud, a paler band low in the east | late afternoon, soft light without shadows | - | see | yes |
-| K13 | Opposite canal banks | west and south of the canal, behind the image's camera | brick warehouses and houses, slate roofs, as the block itself | dark | far | see | inferred |
+| K13 | Tree belt and hillside beyond the bridge | north of the humpback bridge: what is seen over its parapet and under its arch | trees in haze on rising ground, a roof or two between them | hazy | far | see | view C |
+| K14 | Underpass end | east of the underpass, seen through the road arch | the road bends under the railway: a dark stone wall with one more tunnel light | dark | far | see | view D |
+| K15 | Quay and houses beyond the canal arch | east of the viaduct, seen under the canal arch | stone quay wall with a railing, a brick terrace above it | dim, one window lit | far | see | view D |
 
 Notes:
 
@@ -317,7 +353,6 @@ Notes:
 - K10: position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)
 - K11: position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)
 - K12: position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)
-- K13: behind the camera: never in the image. Needed because the player on the quay looks that way
 
 ## Weather, light and mood (all of it is content)
 

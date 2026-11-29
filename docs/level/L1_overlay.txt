@@ -1,5 +1,6 @@
 camera pos (-45.75, 19.56, -67.39) yaw 35.58 pitch 11.14 focal 6219 px, fov 24.39 x 13.94 deg, principal point (1344, 760)
 white circle: the point in the image; red line: to where the layout puts it
+not drawn: the far bank and canal ends taken from views B, C and D (layer FarBank, hidden from this camera), except the terrace B16
 fit   Jeweller arris, pavement                       image (1205,1018) layout ( 1195.0, 1017.2) offset   -10.0    -0.8 =   10.0 px
 fit   Jeweller south-east corner, pavement           image (1548, 957) layout ( 1549.3,  958.9) offset    +1.3    +1.9 =    2.3 px
 fit   Door face west end, pavement                   image (1042,1000) layout ( 1025.1,  999.4) offset   -16.9    -0.6 =   16.9 px
@@ -50,10 +51,10 @@ check Green bin, top front                           image (1690, 838) layout ( 
 check Cafe eaves at terrace house 1                  image ( 645, 492) layout (  638.2,  491.0) offset    -6.8    -1.0 =    6.9 px
 check Terrace house 2 eaves, north end               image ( 345, 385) layout (  338.8,  400.4) offset    -6.2   +15.4 =   16.6 px
 check Terrace house 5 eaves, north end               image ( 115, 310) layout (  136.2,  336.2) offset   +21.2   +26.2 =   33.7 px
-check Cottage eaves at the viaduct                   image (2250, 598) layout ( 2220.3,  585.5) offset   -29.7   -12.5 =   32.2 px
-check Arch crown                                     image (2420, 700) layout ( 2432.3,  694.4) offset   +12.3    -5.6 =   13.5 px
-check Viaduct parapet at the cottages                image (2262, 590) layout ( 2296.1,  579.6) offset   +34.1   -10.4 =   35.6 px
+check Cottage eaves at the viaduct                   image (2250, 598) layout ( 2222.3,  512.5) offset   -27.7   -85.5 =   89.8 px
+check Arch crown                                     image (2420, 700) layout ( 2434.4,  631.6) offset   +14.4   -68.4 =   69.9 px
+check Viaduct parapet at the cottages                image (2262, 590) layout ( 2298.1,  511.9) offset   +36.1   -78.1 =   86.1 px
 check Excavator cab roof                             image ( 170, 480) layout (  153.3,  502.7) offset   -16.7   +22.7 =   28.1 px
 check Church spire tip                               image (1493,   0) layout ( -339.3,-1019.1) offset -1832.3 -1019.1 = 2096.6 px
-check rms 372.0 px over 32 points
-check rms 32.9 px over the 31 points inside the playable block and its set (backdrop points left out)
+check rms 372.8 px over 32 points
+check rms 40.7 px over the 31 points inside the playable block and its set (backdrop points left out)

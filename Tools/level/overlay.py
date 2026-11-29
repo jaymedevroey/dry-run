@@ -119,11 +119,17 @@ def main():
     dr.poly([(p[0], 0.0, p[1]) for p in q["coping_outer"]], COL["ground"], 3, close=False)
     dr.poly([(p[0], q["water_y"], p[1]) for p in q["coping_outer"]], COL["ground"], 1, close=False)
     dr.poly([(p[0], q["railing_height"], p[1]) for p in q["railing"]], COL["prop"], 1, close=False)
+    def shown(e):
+        return "view_" not in e["source"] or "concept_01" in e["source"]
     for b in block["buildings"]:
-        draw_building(dr, b)
+        if shown(b):
+            draw_building(dr, b)
     for o in block["openings"]:
-        draw_opening(dr, o)
+        if shown(o):
+            draw_opening(dr, o)
     for p in block["props"]:
+        if not shown(p):
+            continue
         if p["kind"] == "stair":
             a, b = p["run"]
             for dx in (-p["size"][0] / 2, p["size"][0] / 2):
@@ -158,7 +164,8 @@ def main():
     h, v = l1cam.fov_deg(cam)
     head = ["camera pos (%.2f, %.2f, %.2f) yaw %.2f pitch %.2f focal %.0f px, fov %.2f x %.2f deg, principal point (%.0f, %.0f)" %
             (cam["pos"][0], cam["pos"][1], cam["pos"][2], cam["yaw_deg"], cam["pitch_deg"], cam["focal_px"], h, v, cam["cx"], cam["cy"]),
-            "white circle: the point in the image; red line: to where the layout puts it"]
+            "white circle: the point in the image; red line: to where the layout puts it",
+            "not drawn: the far bank and canal ends taken from views B, C and D (layer FarBank, hidden from this camera), except the terrace B16"]
     out = os.path.join(ROOT, "docs", "level", "L1_overlay.jpg")
     im.save(out, quality=86)
     with open(os.path.join(ROOT, "docs", "level", "L1_overlay.txt"), "w", encoding="utf-8", newline="\n") as fh:

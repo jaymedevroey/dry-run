@@ -38,6 +38,8 @@ def anchor(cam, cat, e):
         return e["px"]
     if e["inferred"] and cat != "buildings":
         return None
+    if "view_" in e["source"]:
+        return None
     if cat == "buildings":
         c = centroid(e["footprint"])
         if e["roof"].get("ridge"):
@@ -144,13 +146,17 @@ def inventory(block, hidden):
          "the image: they are the minimum the image cannot show (interiors, backs, what is behind roofs or behind the camera) and are listed so that",
          "nobody takes them for something seen.", ""]
     counts = OrderedDict((c, len(block[c])) for c in TITLE)
-    L += ["## Counts", "", "| Category | Rows | Of which inferred |", "| --- | ---: | ---: |"]
+    def view(e):
+        return "view_" in e["source"] and "concept_01" not in e["source"]
+    L += ["## Counts", "", "| Category | Rows | From views B, C, D | Inferred |", "| --- | ---: | ---: | ---: |"]
     for c, t in TITLE.items():
-        L.append("| %s | %d | %d |" % (t, counts[c], sum(1 for e in block[c] if e["inferred"])))
-    L.append("| Total | %d | %d |" % (sum(counts.values()), sum(1 for c in TITLE for e in block[c] if e["inferred"])))
-    kinds = Counter(e["kind"] for e in block["props"])
-    okinds = Counter(e["kind"].split(",")[0] for e in block["openings"])
-    chim = [(b["id"], len(b["roof"].get("chimneys", [])), sum(c["pots"] for c in b["roof"].get("chimneys", []))) for b in block["buildings"]]
+        L.append("| %s | %d | %d | %d |" % (t, counts[c], sum(1 for e in block[c] if view(e)), sum(1 for e in block[c] if e["inferred"])))
+    L.append("| Total | %d | %d | %d |" % (sum(counts.values()), sum(1 for c in TITLE for e in block[c] if view(e)), sum(1 for c in TITLE for e in block[c] if e["inferred"])))
+    L += ["", "Rows whose Seen column names a view come from the approved extra references in `docs/reference/tutorial-surroundings-extra/`: the far bank",
+          "and the canal ends, which the concept image does not show. They carry no label in the annotated picture."]
+    kinds = Counter(e["kind"] for e in block["props"] if not view(e))
+    okinds = Counter(e["kind"].split(",")[0] for e in block["openings"] if not view(e))
+    chim = [(b["id"], len(b["roof"].get("chimneys", [])), sum(c["pots"] for c in b["roof"].get("chimneys", []))) for b in block["buildings"] if not view(b)]
     bays = sum(len(g.get("bays", [])) for g in block["ground"])
     L += ["", "## Counted in the image", "", "| What | Count in the layout | As seen in the image |", "| --- | ---: | --- |",
           "| Windows (all buildings) | %d | jeweller 3 first-floor, 1 shop window, 1 barred basement window, 1 stair window, 1 transom; lock-up shop 4; cafe 4; terrace house 1: 4; far terrace 13 in six houses; cottages 6; brick block 5 |" % (okinds["window"] + okinds["shop window"]),
@@ -160,7 +166,7 @@ def inventory(block, hidden):
           "| Wall and tunnel lamps | %d | front door, side door, fire exit, terrace house 1 doorway, 2 in the underpass |" % kinds["wall lamp"],
           "| Bollards and cycle hoop | %d | 2 single posts and one pair of posts close together (read as a hoop) on the north pavement; 1 bare pole at the viaduct |" % (kinds["bollard"] + kinds["cycle stand"] + kinds["pole"]),
           "| Parking bays | %d | quay side of Quay Road 3 (estate, short hatched gap, hatchback), Canal Side 2 (one empty, saloon), loading bay 1 (van) |" % bays,
-          "| Quay railing posts | %d | 13 on the west arm up to the image edge, corner post, 8 on the south arm up to the foreground roof: 22 seen; the layout spaces them 2.3 m and continues to the barriers and the building |" % kinds["railing post"],
+          "| Quay railing posts | %d | 13 on the west arm up to the image edge, corner post, 8 on the south arm up to the foreground roof: 22 seen; the layout spaces them 2.3 m and continues to the barriers; three more (S09 to S11, view D) carry the railing on to the viaduct |" % kinds["railing post"],
           "| Air conditioning units | %d | 3: two side by side, one above the left one |" % kinds["condenser"],
           "| Wheelie bins | %d | 2, four-wheeled, green lids |" % kinds["bin 1100 l"],
           "| Terrace tables, chairs, planters | %d, %d, %d | 3 round tables; 10 chairs (3, 4, 3); 3 planters with box hedging |" % (kinds["table"], kinds["chair"], kinds["planter"]),
@@ -169,7 +175,7 @@ def inventory(block, hidden):
     for cat, title in TITLE.items():
         L += ["## " + title, "", "| Id | What | Where | Material and colour | State | Size and shape (layout, m) | Access | Seen |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
         for e in block[cat]:
-            seen = "inferred" if e["inferred"] else ("hidden in the picture" if e["id"] in hidden else "yes")
+            seen = "inferred" if e["inferred"] else e["source"].replace("_", " ") if "view_" in e["source"] else ("hidden in the picture" if e["id"] in hidden else "yes")
             L.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (e["id"], cell(e["name"]), cell(e["where"]), cell(e["material"]), cell(e["state"]),
                                                                   cell(geometry(cat, e)), e["access"], seen))
         notes = [(e["id"], e["note"]) for e in block[cat] if e.get("note")]
