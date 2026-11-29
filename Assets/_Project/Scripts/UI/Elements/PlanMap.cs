@@ -23,9 +23,11 @@ namespace DryRun.UI
         readonly Dictionary<string, Label> tags = new Dictionary<string, Label>();
         readonly Dictionary<string, Label> roomLabels = new Dictionary<string, Label>();
         readonly List<Label> routeLabels = new List<Label>();
+        readonly Dictionary<string, Marker> linkMarkers = new Dictionary<string, Marker>();
+        readonly List<Label> linkTags = new List<Label>();
         readonly Label entryTag, getawayTag;
 
-        BoardStorey builtTab = (BoardStorey)(-1);
+        BoardStorey? builtTab;
         int builtCount = -1;
         string signature;
         bool pressed;
@@ -217,9 +219,24 @@ namespace DryRun.UI
             foreach (Marker marker in markers.Values) marker.RemoveFromHierarchy();
             foreach (Label label in tags.Values) label.RemoveFromHierarchy();
             foreach (Label label in roomLabels.Values) label.RemoveFromHierarchy();
+            foreach (Marker marker in linkMarkers.Values) marker.RemoveFromHierarchy();
             markers.Clear();
             tags.Clear();
             roomLabels.Clear();
+            linkMarkers.Clear();
+
+            // A record drawn on another sheet whose path ends on this one (a link's far end, a guard who comes up
+            // the stairs): its marker again, faded, at that end. Clicking it selects the record.
+            foreach (LinkEnd end in Model.LinksOn(Model.Tab))
+            {
+                if (end.Record == null || Model.SheetOf(end.Record) == Model.Tab || linkMarkers.ContainsKey(end.Record.id)) continue;
+                var ghost = new Marker(end.Record.kind, "plan-link-marker:" + end.Record.id);
+                ghost.style.position = Position.Absolute;
+                ghost.style.opacity = 0.55f;
+                ghost.DrawShape = DrawsMarkerShape(end.Record);
+                markerLayer.Add(ghost);
+                linkMarkers[end.Record.id] = ghost;
+            }
 
             foreach (IntelRecord record in records)
             {
@@ -235,7 +252,7 @@ namespace DryRun.UI
 
                 var marker = new Marker(record.kind, "plan-marker:" + record.id);
                 marker.style.position = Position.Absolute;
-                marker.DrawShape = record.kind != IntelKind.Door && record.kind != IntelKind.Getaway;
+                marker.DrawShape = DrawsMarkerShape(record);
                 if (record.kind == IntelKind.Getaway) marker.SetGlyph("V", Tokens.BoardBlue);
                 markerLayer.Add(marker);
                 markers[record.id] = marker;
@@ -250,6 +267,15 @@ namespace DryRun.UI
             entryTag.BringToFront();
             getawayTag.BringToFront();
         }
+
+        // A traversal link (a Door or Entry record with the link's ends as its path): drawn as its marker and a dashed
+        // line to its ends, never as a door in a wall.
+        static bool IsLink(IntelRecord record) =>
+            (record.kind == IntelKind.Door || record.kind == IntelKind.Entry) && record.path != null && record.path.Length >= 2;
+
+        // Doors and the van are drawn to scale by the map itself; a door that is a link gets its marker instead.
+        static bool DrawsMarkerShape(IntelRecord record) =>
+            record.kind == IntelKind.Door ? IsLink(record) : record.kind != IntelKind.Getaway;
 
         static string TagText(IntelRecord record)
         {
@@ -280,10 +306,12 @@ namespace DryRun.UI
 
         bool Detailed => Model.PixelsPerMetre >= 34f;
 
-        public Vector2 MarkerPoint(IntelRecord record) =>
-            record.kind == IntelKind.Guard && record.path != null && record.path.Length > 0 && PlanBoardModel.StoreyOf(record.path[0].y) == Model.Tab
-                ? Model.WorldToBoard(record.path[0])
-                : Model.WorldToBoard(record.position);
+        public Vector2 MarkerPoint(IntelRecord record)
+        {
+            if (record.kind == IntelKind.Guard && record.path != null && record.path.Length > 0 && Model.SheetOf(record.path[0].y) == Model.Tab)
+                return Model.WorldToBoard(record.path[0]);
+            return Model.PointOn(record, Model.Tab, out Vector3 point) ? Model.WorldToBoard(point) : Model.WorldToBoard(record.position);
+        }
 
         void Place(IReadOnlyList<IntelRecord> records)
         {
@@ -322,11 +350,19 @@ namespace DryRun.UI
                 tag.style.top = p.y - 10f;
             }
 
+            foreach (KeyValuePair<string, Marker> pair in linkMarkers)
+            {
+                Vector2 p = MarkerPoint(Model.Intel.Get(pair.Key));
+                pair.Value.style.left = p.x - Marker.Size * 0.5f;
+                pair.Value.style.top = p.y - Marker.Size * 0.5f;
+            }
+
             PlaceChoiceTag(entryTag, Model.Entry, Model.Getaway, -1f);
             PlaceChoiceTag(getawayTag, Model.Getaway, Model.Entry, 1f);
             PlaceRouteLabels();
+            PlaceLinkTags();
 
-            bool nothing = records.Count == 0;
+            bool nothing = records.Count == 0 && linkMarkers.Count == 0;
             Ui.Show(empty, nothing);
             Ui.Show(hint, board.Drawing);
 
@@ -337,10 +373,10 @@ namespace DryRun.UI
         // The chosen entry's tag goes above its marker and the getaway's below, unless the map edge is in the way.
         void PlaceChoiceTag(Label tag, IntelRecord record, IntelRecord other, float side)
         {
-            bool show = record != null && PlanBoardModel.StoreyOf(record) == Model.Tab;
+            bool show = record != null && Model.ShowsOn(record, Model.Tab);
             Ui.Show(tag, show);
             if (!show) return;
-            Vector2 p = Model.WorldToBoard(record.position);
+            Vector2 p = MarkerPoint(record);
             float y = side < 0f ? p.y - 42f : p.y + 22f;
             if (y < 4f) y = p.y + 22f;
             else if (y > contentRect.height - 24f) y = p.y - 42f;
@@ -361,7 +397,7 @@ namespace DryRun.UI
 
             for (int i = 0; i < routeLabels.Count; i++)
             {
-                bool show = i < route.Count && PlanBoardModel.StoreyOf(route[i].y) == Model.Tab;
+                bool show = i < route.Count && Model.SheetOf(route[i].y) == Model.Tab;
                 Ui.Show(routeLabels[i], show);
                 if (!show) continue;
                 Vector2 p = Model.WorldToBoard(route[i]);
@@ -369,11 +405,47 @@ namespace DryRun.UI
                 routeLabels[i].style.top = p.y - 10f;
             }
         }
+
+        // Every end on this sheet of something that goes to another one says where it goes: "Stairs: up to First".
+        // The tags are named plan-link:<LinkEnd.Key>.
+        void PlaceLinkTags()
+        {
+            List<LinkEnd> ends = Model.LinksOn(Model.Tab);
+            var placed = new List<Vector2>();
+            while (linkTags.Count < ends.Count)
+            {
+                Label label = Tag("plan-tag plan-link-tag", "");
+                linkTags.Add(label);
+            }
+
+            for (int i = 0; i < linkTags.Count; i++)
+            {
+                bool show = i < ends.Count;
+                Ui.Show(linkTags[i], show);
+                if (!show) { linkTags[i].name = null; continue; }
+                LinkEnd end = ends[i];
+                linkTags[i].name = "plan-link:" + end.Key;
+                Ui.Set(linkTags[i], LinkText(end));
+                linkTags[i].style.color = end.Record == null ? Tokens.BoardRoute : PlanBoard.KindColor(end.Record.kind) == Tokens.BoardGraphite ? Tokens.BoardInk : PlanBoard.KindColor(end.Record.kind);
+                // Ends that share a spot (a stair foot and a route point on it) stack their tags, one line each.
+                Vector2 p = Model.WorldToBoard(end.Here) + new Vector2(Marker.Size * 0.5f + 16f, 4f);
+                while (placed.Exists(q => Mathf.Abs(q.x - p.x) < 140f && Mathf.Abs(q.y - p.y) < 15f)) p.y += 15f;
+                placed.Add(p);
+                linkTags[i].style.left = p.x;
+                linkTags[i].style.top = p.y;
+            }
+        }
+
+        public static string LinkText(LinkEnd end)
+        {
+            string what = end.Record == null ? "Route" : end.Record.kind == IntelKind.Guard ? "Patrol" : end.Record.label;
+            return what + (end.Up ? ": up to " : ": down to ") + end.Other.Name;
+        }
         // .dr-tip follows the hovered record and flips at the map edges.
         void Tooltip()
         {
             IntelRecord record = Model.Hovered;
-            bool show = record != null && PlanBoardModel.StoreyOf(record) == Model.Tab;
+            bool show = record != null && Model.ShowsOn(record, Model.Tab);
             Ui.Show(tip, show);
             if (!show) return;
             Ui.Set(tipTitle, record.label);
@@ -396,7 +468,7 @@ namespace DryRun.UI
         void PlaceFocus()
         {
             IntelRecord record = string.IsNullOrEmpty(GuidanceFocus.BoardIntelId) ? null : Model.Intel.Get(GuidanceFocus.BoardIntelId);
-            bool show = record != null && PlanBoardModel.StoreyOf(record) == Model.Tab;
+            bool show = record != null && Model.ShowsOn(record, Model.Tab);
             Ui.Show(focus, show);
             if (!show) return;
             Vector2 p = record.kind == IntelKind.Room && PlanBoardModel.IsRoomShape(record) ? Model.RoomRect(record).center : MarkerPoint(record);
@@ -475,11 +547,20 @@ namespace DryRun.UI
 
             Grid(p, area);
 
-            // Camera wedges and guard routes under the walls' ink.
+            // Camera wedges, guard routes and traversal links under the walls' ink. A guard or link drawn on another
+            // sheet shows here too where its path comes onto this one.
+            List<LinkEnd> ends = Model.LinksOn(Model.Tab);
+            var routed = new List<IntelRecord>();
+            foreach (IntelRecord record in records)
+                if (record.path != null && record.kind != IntelKind.Room && record.kind != IntelKind.Camera) routed.Add(record);
+            foreach (LinkEnd end in ends)
+                if (end.Record != null && !routed.Contains(end.Record)) routed.Add(end.Record);
+
             foreach (IntelRecord record in records)
                 if (record.kind == IntelKind.Camera) Wedge(p, record);
-            foreach (IntelRecord record in records)
+            foreach (IntelRecord record in routed)
                 if (record.kind == IntelKind.Guard) GuardRoute(p, record);
+                else Traversal(p, record);
 
             // Walls: 3 px ink outlines.
             p.strokeColor = Tokens.BoardInk;
@@ -489,7 +570,7 @@ namespace DryRun.UI
 
             foreach (IntelRecord record in records)
             {
-                if (record.kind == IntelKind.Door) Door(p, record, records);
+                if (record.kind == IntelKind.Door && !IsLink(record)) Door(p, record, records);
                 else if (record.kind == IntelKind.Getaway) Van(p, record);
             }
 
@@ -506,7 +587,49 @@ namespace DryRun.UI
             }
 
             Route(p);
+            foreach (LinkEnd end in ends) Stairs(p, end);
             Halos(p);
+        }
+
+        // A traversal link: a dashed blue line from its barrier (the record's position) to each of its ends on this sheet.
+        void Traversal(Painter2D p, IntelRecord link)
+        {
+            if (link.path == null || link.path.Length < 2) return;
+            Color ink = PlanBoard.KindColor(link.kind);
+            p.strokeColor = Tokens.WithAlpha(ink, 0.85f);
+            p.lineWidth = 2f;
+            p.lineCap = LineCap.Butt;
+            bool here = Model.SheetOf(link) == Model.Tab;
+            for (int i = 0; i < link.path.Length; i++)
+            {
+                Vector3 end = link.path[i];
+                if (Model.SheetOf(end.y) != Model.Tab) continue;
+                if (here) Dashed(p, Model.WorldToBoard(link.position), Model.WorldToBoard(end), 5f, 4f);
+                if (i + 1 < link.path.Length && Model.SheetOf(link.path[i + 1].y) == Model.Tab)
+                    Dashed(p, Model.WorldToBoard(end), Model.WorldToBoard(link.path[i + 1]), 5f, 4f);
+            }
+        }
+
+        // Where something leaves this sheet for another: an arrow beside the point, up the board for a storey above,
+        // down it for one below, in the ink of what goes there.
+        void Stairs(Painter2D p, LinkEnd end)
+        {
+            Color ink = end.Record == null ? Tokens.BoardRoute : PlanBoard.KindColor(end.Record.kind);
+            Vector2 c = Model.WorldToBoard(end.Here) + new Vector2(Marker.Size * 0.5f + 8f, 0f);
+            float d = end.Up ? -1f : 1f;
+            p.fillColor = ink;
+            p.BeginPath();
+            p.MoveTo(c + new Vector2(0f, 7f * d));
+            p.LineTo(c + new Vector2(-6f, -3f * d));
+            p.LineTo(c + new Vector2(6f, -3f * d));
+            p.ClosePath();
+            p.Fill();
+            p.strokeColor = ink;
+            p.lineWidth = 2f;
+            p.BeginPath();
+            p.MoveTo(c + new Vector2(0f, -3f * d));
+            p.LineTo(c + new Vector2(0f, -9f * d));
+            p.Stroke();
         }
 
         void Grid(Painter2D p, Rect area)
@@ -585,14 +708,14 @@ namespace DryRun.UI
             for (int i = 0; i < guard.path.Length; i++)
             {
                 Vector3 wa = guard.path[i], wb = guard.path[(i + 1) % guard.path.Length];
-                if (PlanBoardModel.StoreyOf(wa.y) != Model.Tab || PlanBoardModel.StoreyOf(wb.y) != Model.Tab) continue;
+                if (Model.SheetOf(wa.y) != Model.Tab || Model.SheetOf(wb.y) != Model.Tab) continue;
                 Dashed(p, Model.WorldToBoard(wa), Model.WorldToBoard(wb), 7f, 5f);
             }
 
             p.fillColor = Tokens.BoardRed;
             for (int i = 0; i < guard.path.Length; i++)
             {
-                if (PlanBoardModel.StoreyOf(guard.path[i].y) != Model.Tab) continue;
+                if (Model.SheetOf(guard.path[i].y) != Model.Tab) continue;
                 p.BeginPath();
                 p.Arc(Model.WorldToBoard(guard.path[i]), 3.5f, Angle.Degrees(0f), Angle.Degrees(360f));
                 p.ClosePath();
@@ -722,7 +845,7 @@ namespace DryRun.UI
             p.BeginPath();
             for (int i = 0; i < route.Count; i++)
             {
-                bool here = PlanBoardModel.StoreyOf(route[i].y) == Model.Tab;
+                bool here = Model.SheetOf(route[i].y) == Model.Tab;
                 if (!here) { open = false; continue; }
                 Vector2 b = Model.WorldToBoard(route[i]);
                 if (!open) p.MoveTo(b);
@@ -734,7 +857,7 @@ namespace DryRun.UI
             p.fillColor = Tokens.BoardRoute;
             foreach (Vector3 point in route)
             {
-                if (PlanBoardModel.StoreyOf(point.y) != Model.Tab) continue;
+                if (Model.SheetOf(point.y) != Model.Tab) continue;
                 p.BeginPath();
                 p.Arc(Model.WorldToBoard(point), 10f, Angle.Degrees(0f), Angle.Degrees(360f));
                 p.ClosePath();
@@ -756,7 +879,7 @@ namespace DryRun.UI
 
         void Ring(Painter2D p, IntelRecord record, Color colour, float width, float radius)
         {
-            if (record == null || PlanBoardModel.StoreyOf(record) != Model.Tab) return;
+            if (record == null || !Model.ShowsOn(record, Model.Tab)) return;
             p.strokeColor = colour;
             p.lineWidth = width;
             p.BeginPath();

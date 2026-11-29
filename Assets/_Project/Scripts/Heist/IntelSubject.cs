@@ -59,6 +59,10 @@ namespace DryRun.Heist
                 case IntelKind.Entry:
                 case IntelKind.Safe:
                     if (readClose || !HasCloseFacts) record.facts = LockFacts(GetComponent<Lock>());
+                    // A traversal link (window, hatch, stair) is seen with where it goes: its two ends, so the plan
+                    // board can draw it on both storeys it joins.
+                    TraversalLink link = GetComponent<TraversalLink>();
+                    if (link != null && link.waypoints != null && link.waypoints.Length >= 2) record.path = new[] { link.StartPoint, link.EndPoint };
                     break;
 
                 case IntelKind.Camera:
