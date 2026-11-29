@@ -1,0 +1,8086 @@
+{
+ "meta": {
+  "level": "L1, the jeweller (tutorial)",
+  "version": 1,
+  "date": "2026-11-29",
+  "units": "metres, degrees",
+  "axes": "Unity: x east, y up, z north; yaw about +y, 0 looks along +z, 90 along +x",
+  "origin": "pavement level at the arris between the jeweller's canted door face and its shop-window face",
+  "image": "docs/reference/tutorial-surroundings/concept_01.png (2688 x 1520, on main)",
+  "generated_by": "Tools/level/build_block.py; do not edit by hand",
+  "conventions": [
+   "footprints of the jeweller are wall centre lines (walls 0.2 m, outer face 0.1 m outside); other buildings: outer faces",
+   "props and vehicles: pos is the centre of the base, size is [along x before yaw, height, along z before yaw]; a vehicle's nose points along +z before yaw",
+   "px is the label anchor in the image; items without px are hidden or inferred",
+   "access: reach (walk to it), enter (go in or through), see (never reached)",
+   "inferred true: not visible in the image, invented in its place and style"
+  ],
+  "kit": {
+   "wall": 0.2,
+   "storey_clear": 3.0,
+   "slab": 0.2,
+   "door": [
+    1.1,
+    2.1
+   ],
+   "ffl": {
+    "basement": -2.6,
+    "ground": 0.0,
+    "first": 3.2
+   },
+   "kerb": 0.12,
+   "stair_pitch_deg": 40
+  }
+ },
+ "scale": {
+  "references": [
+   {
+    "what": "Quay railing posts",
+    "assumed": "1.1 m to the top rail",
+    "px": "68 to 90 px tall (14 posts measured)",
+    "gives": "0.91 to 1.05 m through the fitted camera"
+   },
+   {
+    "what": "Estate car",
+    "assumed": "4.75 x 1.80 m",
+    "px": "side 321 px, rear 93 px",
+    "gives": "5.04 x 2.07 m: drawn 6 and 15 per cent large"
+   },
+   {
+    "what": "Hatchback",
+    "assumed": "4.35 x 1.80 m",
+    "px": "side 258 px, rear 94 px",
+    "gives": "4.87 x 2.29 m: drawn 12 and 27 per cent large"
+   },
+   {
+    "what": "Panel van",
+    "assumed": "5.1 x 1.95 x 1.97 m",
+    "px": "side 245 px, rear 75 px, 133 px tall",
+    "gives": "4.95 x 1.80 x 1.92 m"
+   },
+   {
+    "what": "Small saloon",
+    "assumed": "4.45 x 1.75 m",
+    "px": "side 145 px, rear 88 px",
+    "gives": "4.57 x 1.89 m"
+   },
+   {
+    "what": "Bus shelter",
+    "assumed": "about 4.2 x 1.5 x 2.4 m (laid out 5.2 x 1.4 x 2.3 m as drawn)",
+    "px": "roof 247 x 97 px, posts 168 to 183 px",
+    "gives": "4.83 x 1.34 x 2.14 m"
+   },
+   {
+    "what": "Street lamps",
+    "assumed": "equal, about 4.2 m",
+    "px": "312 px (south), 197 px (north)",
+    "gives": "4.08 m and 2.93 m: the north lamp is drawn small"
+   },
+   {
+    "what": "Jeweller, cornice top",
+    "assumed": "two kit storeys, 6.4 m",
+    "px": "470 px at the arris",
+    "gives": "6.56 m"
+   },
+   {
+    "what": "Jeweller, string course",
+    "assumed": "first floor at 3.2 m",
+    "px": "261 px above the pavement",
+    "gives": "3.67 m (a band above the floor level)"
+   },
+   {
+    "what": "Front door leaves",
+    "assumed": "kit 2.1 m",
+    "px": "168 px",
+    "gives": "2.40 m: drawn 14 per cent tall; the transom tops out at 2.84 m"
+   },
+   {
+    "what": "Side door",
+    "assumed": "kit 2.1 m",
+    "px": "112 px",
+    "gives": "2.08 m"
+   },
+   {
+    "what": "Wheelie bins",
+    "assumed": "1100 l, 1.37 m",
+    "px": "87 px",
+    "gives": "1.29 m"
+   },
+   {
+    "what": "Shop window",
+    "assumed": "",
+    "px": "sill 74 px, shutter bottom 154 px above the pavement",
+    "gives": "sill 1.05 m, shutter bottom 2.18 m, glass 4.1 m wide"
+   },
+   {
+    "what": "Basement grille",
+    "assumed": "",
+    "px": "95 x 40 px",
+    "gives": "1.6 m wide, top 0.57 m above the pavement"
+   }
+  ],
+  "result": "At the jeweller's shop-window face 1 m is 57.6 px along the facade and 72 px vertically (full-resolution image, 2688 px wide). The image is not one perspective: its foreground is drawn with a long lens and its background with a wide one."
+ },
+ "camera": {
+  "pos": [
+   -45.749,
+   19.562,
+   -67.387
+  ],
+  "yaw_deg": 35.583,
+  "pitch_deg": 11.141,
+  "focal_px": 6218.7,
+  "cx": 1344.0,
+  "cy": 760.0,
+  "width": 2688,
+  "height": 1520,
+  "fit_points": [
+   {
+    "name": "Jeweller arris, pavement",
+    "px": [
+     1205,
+     1018
+    ],
+    "world": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Jeweller south-east corner, pavement",
+    "px": [
+     1548,
+     957
+    ],
+    "world": [
+     6.0,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Door face west end, pavement",
+    "px": [
+     1042,
+     1000
+    ],
+    "world": [
+     -1.3,
+     0,
+     2.2
+    ]
+   },
+   {
+    "name": "Jeweller arris, cornice top",
+    "px": [
+     1205,
+     548
+    ],
+    "world": [
+     0,
+     6.4,
+     0
+    ]
+   },
+   {
+    "name": "Jeweller south-east corner, cornice top",
+    "px": [
+     1550,
+     497
+    ],
+    "world": [
+     6.0,
+     6.4,
+     0
+    ]
+   },
+   {
+    "name": "Door face west end, cornice top",
+    "px": [
+     1040,
+     531
+    ],
+    "world": [
+     -1.3,
+     6.4,
+     2.2
+    ]
+   },
+   {
+    "name": "Lock-up shop / cafe, pavement",
+    "px": [
+     885,
+     950
+    ],
+    "world": [
+     -1.3,
+     0,
+     6.0
+    ]
+   },
+   {
+    "name": "Cafe / terrace house 1, pavement",
+    "px": [
+     642,
+     835
+    ],
+    "world": [
+     -0.34,
+     0,
+     14.4
+    ]
+   },
+   {
+    "name": "Quay corner, coping",
+    "px": [
+     1159,
+     1436
+    ],
+    "world": [
+     -11.2,
+     0,
+     -15.6
+    ]
+   },
+   {
+    "name": "Quay west arm at the image edge",
+    "px": [
+     0,
+     941
+    ],
+    "world": [
+     -11.2,
+     0,
+     13.8
+    ]
+   },
+   {
+    "name": "Railing corner post, base",
+    "px": [
+     1146,
+     1428
+    ],
+    "world": [
+     -11.0,
+     0,
+     -15.4
+    ]
+   },
+   {
+    "name": "Railing corner post, top",
+    "px": [
+     1146,
+     1338
+    ],
+    "world": [
+     -11.0,
+     1.1,
+     -15.4
+    ]
+   },
+   {
+    "name": "Cottage corner at the yard, pavement",
+    "px": [
+     1925,
+     905
+    ],
+    "world": [
+     12.8,
+     0,
+     -0.6
+    ]
+   },
+   {
+    "name": "Viaduct, north abutment base",
+    "px": [
+     2262,
+     880
+    ],
+    "world": [
+     17.7,
+     0,
+     -2.6
+    ]
+   },
+   {
+    "name": "Viaduct, south abutment base",
+    "px": [
+     2590,
+     1010
+    ],
+    "world": [
+     16.3,
+     0,
+     -9.6
+    ]
+   },
+   {
+    "name": "Street lamp quay south, base",
+    "px": [
+     452,
+     1147
+    ],
+    "world": [
+     -10.8,
+     0,
+     0.1
+    ]
+   },
+   {
+    "name": "Street lamp quay south, top",
+    "px": [
+     459,
+     836
+    ],
+    "world": [
+     -10.8,
+     4.1,
+     0.1
+    ]
+   },
+   {
+    "name": "Side passage east corner, pavement",
+    "px": [
+     1672,
+     935
+    ],
+    "world": [
+     8.3,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Roadworks barrier, east end",
+    "px": [
+     395,
+     805
+    ],
+    "world": [
+     -2.9,
+     0,
+     17.5
+    ]
+   },
+   {
+    "name": "North kerb at the loading bay",
+    "px": [
+     1924,
+     980
+    ],
+    "world": [
+     9.6,
+     0,
+     -3.6
+    ]
+   },
+   {
+    "name": "Shop window sill, west",
+    "px": [
+     1250,
+     938
+    ],
+    "world": [
+     0.85,
+     1.0,
+     0
+    ]
+   },
+   {
+    "name": "Basement grille, east foot",
+    "px": [
+     1462,
+     975
+    ],
+    "world": [
+     4.5,
+     0.05,
+     0
+    ]
+   }
+  ],
+  "check_points": [
+   {
+    "name": "Roof apex (hips meet)",
+    "px": [
+     1175,
+     400
+    ],
+    "world": [
+     1.6,
+     7.8,
+     2.6
+    ]
+   },
+   {
+    "name": "Ridge east end at the chimney",
+    "px": [
+     1480,
+     392
+    ],
+    "world": [
+     6.0,
+     7.8,
+     2.6
+    ]
+   },
+   {
+    "name": "Side passage roof, front east corner",
+    "px": [
+     1672,
+     690
+    ],
+    "world": [
+     8.3,
+     3.6,
+     0
+    ]
+   },
+   {
+    "name": "Fire exit sill, centre",
+    "px": [
+     1631,
+     600
+    ],
+    "world": [
+     11.7,
+     3.2,
+     6.0
+    ]
+   },
+   {
+    "name": "Rear range wall top, east",
+    "px": [
+     1690,
+     440
+    ],
+    "world": [
+     12.4,
+     6.4,
+     6.0
+    ]
+   },
+   {
+    "name": "Fire escape, head of the stair",
+    "px": [
+     1762,
+     603
+    ],
+    "world": [
+     12.3,
+     3.2,
+     5.0
+    ]
+   },
+   {
+    "name": "Fire escape, foot of the stair",
+    "px": [
+     1832,
+     892
+    ],
+    "world": [
+     12.3,
+     0,
+     1.2
+    ]
+   },
+   {
+    "name": "Stair gate, west post top",
+    "px": [
+     1822,
+     752
+    ],
+    "world": [
+     11.8,
+     2.45,
+     0.9
+    ]
+   },
+   {
+    "name": "Side door head, centre",
+    "px": [
+     1615,
+     803
+    ],
+    "world": [
+     7.15,
+     2.1,
+     0
+    ]
+   },
+   {
+    "name": "Front door leaf top, centre",
+    "px": [
+     1145,
+     833
+    ],
+    "world": [
+     -0.48,
+     2.1,
+     0.82
+    ]
+   },
+   {
+    "name": "Shutter bottom lath, west",
+    "px": [
+     1250,
+     858
+    ],
+    "world": [
+     0.85,
+     2.15,
+     0
+    ]
+   },
+   {
+    "name": "First-floor window sill, south west",
+    "px": [
+     1300,
+     705
+    ],
+    "world": [
+     1.72,
+     4.2,
+     0
+    ]
+   },
+   {
+    "name": "Van, rear near corner on the road",
+    "px": [
+     1993,
+     990
+    ],
+    "world": [
+     9.3,
+     -0.12,
+     -5.64
+    ]
+   },
+   {
+    "name": "Van, front near corner on the road",
+    "px": [
+     2232,
+     935
+    ],
+    "world": [
+     14.3,
+     -0.12,
+     -5.64
+    ]
+   },
+   {
+    "name": "Van roof, rear far corner",
+    "px": [
+     1935,
+     842
+    ],
+    "world": [
+     9.3,
+     1.85,
+     -3.67
+    ]
+   },
+   {
+    "name": "Estate, rear near corner",
+    "px": [
+     1445,
+     1305
+    ],
+    "world": [
+     -5.7,
+     -0.12,
+     -13.22
+    ]
+   },
+   {
+    "name": "Estate, front near corner",
+    "px": [
+     1757,
+     1230
+    ],
+    "world": [
+     -0.9,
+     -0.12,
+     -13.22
+    ]
+   },
+   {
+    "name": "Hatchback, front near corner",
+    "px": [
+     2288,
+     1125
+    ],
+    "world": [
+     7.58,
+     -0.12,
+     -13.2
+    ]
+   },
+   {
+    "name": "Saloon, rear west corner",
+    "px": [
+     300,
+     990
+    ],
+    "world": [
+     -8.98,
+     -0.12,
+     8.68
+    ]
+   },
+   {
+    "name": "Bus shelter, north road-side post base",
+    "px": [
+     778,
+     1195
+    ],
+    "world": [
+     -9.45,
+     0,
+     -4.9
+    ]
+   },
+   {
+    "name": "Bus shelter, south quay-side post base",
+    "px": [
+     927,
+     1310
+    ],
+    "world": [
+     -10.85,
+     0,
+     -10.1
+    ]
+   },
+   {
+    "name": "Bus shelter, south quay-side post top",
+    "px": [
+     927,
+     1135
+    ],
+    "world": [
+     -10.85,
+     2.3,
+     -10.1
+    ]
+   },
+   {
+    "name": "Street lamp quay north, top",
+    "px": [
+     88,
+     718
+    ],
+    "world": [
+     -9.5,
+     4.1,
+     14.5
+    ]
+   },
+   {
+    "name": "Green bin, top front",
+    "px": [
+     1690,
+     838
+    ],
+    "world": [
+     8.95,
+     1.35,
+     0.5
+    ]
+   },
+   {
+    "name": "Cafe eaves at terrace house 1",
+    "px": [
+     645,
+     492
+    ],
+    "world": [
+     -0.34,
+     5.4,
+     14.4
+    ]
+   },
+   {
+    "name": "Terrace house 2 eaves, north end",
+    "px": [
+     345,
+     385
+    ],
+    "world": [
+     1.83,
+     5.0,
+     28.75
+    ]
+   },
+   {
+    "name": "Terrace house 5 eaves, north end",
+    "px": [
+     115,
+     310
+    ],
+    "world": [
+     4.72,
+     4.4,
+     43.2
+    ]
+   },
+   {
+    "name": "Cottage eaves at the viaduct",
+    "px": [
+     2250,
+     598
+    ],
+    "world": [
+     18.1,
+     4.2,
+     -0.6
+    ]
+   },
+   {
+    "name": "Arch crown",
+    "px": [
+     2420,
+     700
+    ],
+    "world": [
+     17.0,
+     3.5,
+     -6.1
+    ]
+   },
+   {
+    "name": "Viaduct parapet at the cottages",
+    "px": [
+     2262,
+     590
+    ],
+    "world": [
+     17.7,
+     4.6,
+     -2.6
+    ]
+   },
+   {
+    "name": "Excavator cab roof",
+    "px": [
+     170,
+     480
+    ],
+    "world": [
+     0.4,
+     2.6,
+     33.5
+    ]
+   },
+   {
+    "name": "Church spire tip",
+    "px": [
+     1493,
+     0
+    ],
+    "world": [
+     70.0,
+     46.0,
+     235.0
+    ]
+   }
+  ]
+ },
+ "streets": {
+  "names": {
+   "east_west": "Quay Road",
+   "north_south": "Canal Side"
+  },
+  "kerbs": [
+   {
+    "name": "North kerb, Quay Road",
+    "line": [
+     [
+      -2.6,
+      -3.6
+     ],
+     [
+      17.5,
+      -3.6
+     ]
+    ],
+    "height": 0.12
+   },
+   {
+    "name": "Corner radius",
+    "line": [
+     [
+      -3.8,
+      -2.4
+     ],
+     [
+      -3.45,
+      -3.25
+     ],
+     [
+      -2.6,
+      -3.6
+     ]
+    ],
+    "height": 0.12
+   },
+   {
+    "name": "East kerb, Canal Side",
+    "line": [
+     [
+      -3.8,
+      -2.4
+     ],
+     [
+      -3.8,
+      17.5
+     ]
+    ],
+    "height": 0.12
+   },
+   {
+    "name": "Quay walkway kerb, west arm",
+    "line": [
+     [
+      -9.4,
+      -13.4
+     ],
+     [
+      -9.4,
+      17.5
+     ]
+    ],
+    "height": 0.12
+   },
+   {
+    "name": "Quay walkway kerb, south arm",
+    "line": [
+     [
+      -9.4,
+      -13.4
+     ],
+     [
+      8.4,
+      -13.4
+     ]
+    ],
+    "height": 0.12
+   }
+  ],
+  "quay": {
+   "coping_outer": [
+    [
+     -11.2,
+     44.0
+    ],
+    [
+     -11.2,
+     -15.6
+    ],
+    [
+     8.4,
+     -15.6
+    ]
+   ],
+   "railing": [
+    [
+     -11.0,
+     17.5
+    ],
+    [
+     -11.0,
+     -15.4
+    ],
+    [
+     8.4,
+     -15.4
+    ]
+   ],
+   "coping_y": 0.0,
+   "water_y": -2.2,
+   "wall_height": 2.2,
+   "railing_height": 1.1,
+   "railing_post_spacing": 2.3
+  },
+  "row_facade": {
+   "from": [
+    -1.3,
+    2.2
+   ],
+   "via": [
+    -1.3,
+    6.0
+   ],
+   "bearing_deg_from_via": 6.5
+  }
+ },
+ "ground": [
+  {
+   "id": "G01",
+   "name": "Quay Road carriageway",
+   "kind": "road",
+   "polygon": [
+    [
+     -7.4,
+     -3.6
+    ],
+    [
+     17.5,
+     -3.6
+    ],
+    [
+     15.56,
+     -13.3
+    ],
+    [
+     8.4,
+     -13.3
+    ],
+    [
+     8.4,
+     -11.2
+    ],
+    [
+     -7.4,
+     -11.2
+    ]
+   ],
+   "y": -0.12,
+   "material": "asphalt, dark grey, patched",
+   "state": "wet, reflecting the shop light",
+   "access": "reach",
+   "where": "east-west street in front of the shop window, from the canal bend to the viaduct",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "G02",
+   "name": "Canal Side carriageway",
+   "kind": "road",
+   "polygon": [
+    [
+     -7.4,
+     -3.6
+    ],
+    [
+     -3.8,
+     -3.6
+    ],
+    [
+     -3.8,
+     17.5
+    ],
+    [
+     -7.4,
+     17.5
+    ]
+   ],
+   "y": -0.12,
+   "material": "asphalt, dark grey",
+   "state": "wet",
+   "access": "reach",
+   "where": "north-south side street in front of the cafe, from the canal bend to the roadworks",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "G03",
+   "name": "Junction, canal bend",
+   "kind": "road",
+   "polygon": [
+    [
+     -9.4,
+     -13.4
+    ],
+    [
+     -7.4,
+     -13.4
+    ],
+    [
+     -7.4,
+     -11.2
+    ],
+    [
+     -7.4,
+     -3.6
+    ],
+    [
+     -9.4,
+     -3.6
+    ]
+   ],
+   "y": -0.12,
+   "material": "asphalt",
+   "state": "wet, give-way dashes",
+   "access": "reach",
+   "where": "where the two streets meet at the quay corner",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "G04",
+   "name": "Parking bays, Quay Road quay side",
+   "kind": "bays",
+   "polygon": [
+    [
+     -7.4,
+     -11.2
+    ],
+    [
+     8.4,
+     -11.2
+    ],
+    [
+     8.4,
+     -13.4
+    ],
+    [
+     -7.4,
+     -13.4
+    ]
+   ],
+   "y": -0.12,
+   "material": "asphalt, white bay lines",
+   "state": "wet; two of three bays taken",
+   "access": "reach",
+   "where": "south side of Quay Road, between carriageway and quay walkway",
+   "bays": [
+    {
+     "name": "Quay bay west",
+     "x0": -6.0,
+     "x1": -0.3,
+     "holds": "V02"
+    },
+    {
+     "name": "Quay bay middle (short, hatched)",
+     "x0": -0.3,
+     "x1": 2.3,
+     "holds": null
+    },
+    {
+     "name": "Quay bay east",
+     "x0": 2.3,
+     "x1": 8.3,
+     "holds": "V03"
+    }
+   ],
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "G05",
+   "name": "Parking bays, Canal Side quay side",
+   "kind": "bays",
+   "polygon": [
+    [
+     -9.4,
+     2.9
+    ],
+    [
+     -7.4,
+     2.9
+    ],
+    [
+     -7.4,
+     13.7
+    ],
+    [
+     -9.4,
+     13.7
+    ]
+   ],
+   "y": -0.12,
+   "material": "asphalt, white bay lines",
+   "state": "wet; south bay empty",
+   "access": "reach",
+   "where": "west side of Canal Side, against the quay walkway",
+   "bays": [
+    {
+     "name": "Canal Side bay south",
+     "z0": 2.9,
+     "z1": 8.3,
+     "holds": null
+    },
+    {
+     "name": "Canal Side bay north",
+     "z0": 8.3,
+     "z1": 13.7,
+     "holds": "V04"
+    }
+   ],
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "G06",
+   "name": "Canal Side, quay side strip",
+   "kind": "road",
+   "polygon": [
+    [
+     -9.4,
+     -3.6
+    ],
+    [
+     -7.4,
+     -3.6
+    ],
+    [
+     -7.4,
+     2.9
+    ],
+    [
+     -9.4,
+     2.9
+    ]
+   ],
+   "y": -0.12,
+   "material": "asphalt",
+   "state": "wet",
+   "access": "reach",
+   "where": "south of the Canal Side bays",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "G07",
+   "name": "Canal Side, quay side strip north",
+   "kind": "road",
+   "polygon": [
+    [
+     -9.4,
+     13.7
+    ],
+    [
+     -7.4,
+     13.7
+    ],
+    [
+     -7.4,
+     17.5
+    ],
+    [
+     -9.4,
+     17.5
+    ]
+   ],
+   "y": -0.12,
+   "material": "asphalt, mud tracked from the works",
+   "state": "wet, dirty",
+   "access": "reach",
+   "where": "north of the Canal Side bays, up to the barriers",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "G08",
+   "name": "Loading bay, north kerb",
+   "kind": "bays",
+   "polygon": [
+    [
+     9.2,
+     -3.6
+    ],
+    [
+     15.0,
+     -3.6
+    ],
+    [
+     15.0,
+     -5.8
+    ],
+    [
+     9.2,
+     -5.8
+    ]
+   ],
+   "y": -0.12,
+   "material": "asphalt, dashed white line",
+   "state": "wet; taken by the van V01",
+   "access": "reach",
+   "where": "north kerb of Quay Road in front of the cottages, east of the yard",
+   "bays": [
+    {
+     "name": "Loading bay",
+     "x0": 9.2,
+     "x1": 15.0,
+     "holds": "V01"
+    }
+   ],
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "G09",
+   "name": "North pavement",
+   "kind": "pavement",
+   "polygon": [
+    [
+     -3.8,
+     0.0
+    ],
+    [
+     -3.8,
+     -2.4
+    ],
+    [
+     -2.6,
+     -3.6
+    ],
+    [
+     17.5,
+     -3.6
+    ],
+    [
+     18.1,
+     -0.6
+    ],
+    [
+     12.8,
+     -0.6
+    ],
+    [
+     12.8,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     -1.3,
+     2.2
+    ],
+    [
+     -3.8,
+     2.2
+    ]
+   ],
+   "y": 0.0,
+   "material": "sandstone flags, random lengths, some cracked",
+   "state": "wet, strong warm reflections under the door and window",
+   "access": "reach",
+   "where": "in front of the jeweller, the yard and the cottages",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "G10",
+   "name": "Terrace pavement",
+   "kind": "pavement",
+   "polygon": [
+    [
+     -3.8,
+     2.2
+    ],
+    [
+     -1.3,
+     2.2
+    ],
+    [
+     -1.3,
+     6.0
+    ],
+    [
+     0.010999999999999899,
+     17.5
+    ],
+    [
+     -3.8,
+     17.5
+    ]
+   ],
+   "y": 0.0,
+   "material": "sandstone flags",
+   "state": "wet",
+   "access": "reach",
+   "where": "east side of Canal Side, in front of the lock-up shop, the cafe and the first terrace house",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "G11",
+   "name": "Quay walkway, west arm",
+   "kind": "pavement",
+   "polygon": [
+    [
+     -11.2,
+     -15.6
+    ],
+    [
+     -9.4,
+     -15.6
+    ],
+    [
+     -9.4,
+     17.5
+    ],
+    [
+     -11.2,
+     17.5
+    ]
+   ],
+   "y": 0.0,
+   "material": "sandstone flags, granite coping 0.45 m wide with moss in the joints",
+   "state": "wet",
+   "access": "reach",
+   "where": "along the canal on the west side of Canal Side",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "G12",
+   "name": "Quay walkway, south arm",
+   "kind": "pavement",
+   "polygon": [
+    [
+     -9.4,
+     -15.6
+    ],
+    [
+     8.4,
+     -15.6
+    ],
+    [
+     8.4,
+     -13.4
+    ],
+    [
+     -9.4,
+     -13.4
+    ]
+   ],
+   "y": 0.0,
+   "material": "sandstone flags, granite coping",
+   "state": "wet",
+   "access": "reach",
+   "where": "along the canal on the south side of Quay Road",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "G13",
+   "name": "Service yard",
+   "kind": "yard",
+   "polygon": [
+    [
+     8.3,
+     0.0
+    ],
+    [
+     12.8,
+     0.0
+    ],
+    [
+     12.8,
+     6.0
+    ],
+    [
+     8.3,
+     6.0
+    ]
+   ],
+   "y": 0.0,
+   "material": "concrete slabs, stained",
+   "state": "wet, littered under the stair",
+   "access": "reach",
+   "where": "beside the shop, between the side passage and the cottages",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "G14",
+   "name": "Roadworks ground",
+   "kind": "works",
+   "polygon": [
+    [
+     -11.2,
+     17.5
+    ],
+    [
+     0.010999999999999899,
+     17.5
+    ],
+    [
+     4.881,
+     44.0
+    ],
+    [
+     -11.2,
+     44.0
+    ]
+   ],
+   "y": -0.15,
+   "material": "mud, broken asphalt, sub-base, spoil",
+   "state": "wet, rutted, open trench",
+   "access": "see",
+   "where": "Canal Side north of the barriers",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "G15",
+   "name": "Canal, west arm",
+   "kind": "water",
+   "polygon": [
+    [
+     -24.0,
+     -27.0
+    ],
+    [
+     -11.2,
+     -27.0
+    ],
+    [
+     -11.2,
+     60.0
+    ],
+    [
+     -24.0,
+     60.0
+    ]
+   ],
+   "y": -2.2,
+   "material": "water, dark green-grey; quay wall of coursed rubble with algae at the waterline",
+   "state": "still, rippled reflections of the lamps",
+   "access": "see",
+   "where": "west of Canal Side",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "G16",
+   "name": "Canal, south arm",
+   "kind": "water",
+   "polygon": [
+    [
+     -11.2,
+     -27.0
+    ],
+    [
+     8.4,
+     -27.0
+    ],
+    [
+     8.4,
+     -15.6
+    ],
+    [
+     -11.2,
+     -15.6
+    ]
+   ],
+   "y": -2.2,
+   "material": "water; quay wall of coursed rubble",
+   "state": "still",
+   "access": "see",
+   "where": "south of Quay Road, ending at the canal-side building",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "G17",
+   "name": "Underpass floor",
+   "kind": "road",
+   "polygon": [
+    [
+     16.3,
+     -9.6
+    ],
+    [
+     25.3,
+     -9.6
+    ],
+    [
+     26.7,
+     -2.6
+    ],
+    [
+     17.7,
+     -2.6
+    ]
+   ],
+   "y": -0.12,
+   "material": "asphalt",
+   "state": "wet at the mouth, lit by two tunnel lights",
+   "access": "see",
+   "where": "under the railway, east end of Quay Road",
+   "inferred": false,
+   "px": null
+  }
+ ],
+ "buildings": [
+  {
+   "id": "B01",
+   "name": "Jeweller, corner block",
+   "footprint": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     6.0,
+     0.0
+    ],
+    [
+     6.0,
+     6.0
+    ],
+    [
+     1.0,
+     6.0
+    ],
+    [
+     1.0,
+     2.2
+    ],
+    [
+     -1.3,
+     2.2
+    ]
+   ],
+   "base_y": 0.0,
+   "storeys": 2,
+   "eaves": 6.4,
+   "ridge": 7.8,
+   "roof": {
+    "shape": "hipped",
+    "ridge": [
+     [
+      1.6,
+      2.6
+     ],
+     [
+      6.0,
+      2.6
+     ]
+    ],
+    "pitch_deg": 28,
+    "hips_to": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      -1.3,
+      2.2
+     ]
+    ],
+    "gable_east": true,
+    "material": "Welsh slate, dark grey, mossy at the eaves, red clay ridge and hip tiles",
+    "chimneys": [
+     {
+      "pos": [
+       5.7,
+       2.6
+      ],
+      "size": [
+       1.1,
+       1.7,
+       0.7
+      ],
+      "pots": 4,
+      "top": 9.5
+     },
+     {
+      "pos": [
+       1.6,
+       5.6
+      ],
+      "size": [
+       0.7,
+       1.0,
+       0.5
+      ],
+      "pots": 2,
+      "top": 8.6
+     }
+    ]
+   },
+   "material": "ashlar sandstone, buff, weathered; raised quoins at every corner; moulded string course at 3.5 m; cornice and stone gutter at the eaves",
+   "access": "enter",
+   "where": "street corner, canted door face to the south-west, shop-window face to the south",
+   "state": "lit inside on both floors; cast-iron downpipe at the south-east corner",
+   "basement": true,
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "B02",
+   "name": "Jeweller, side passage (lean-to)",
+   "footprint": [
+    [
+     6.0,
+     0.0
+    ],
+    [
+     8.3,
+     0.0
+    ],
+    [
+     8.3,
+     6.0
+    ],
+    [
+     6.0,
+     6.0
+    ]
+   ],
+   "base_y": 0.0,
+   "storeys": 1,
+   "eaves": 3.6,
+   "ridge": 3.6,
+   "roof": {
+    "shape": "flat",
+    "material": "felt, moss, standing water",
+    "top": 3.6
+   },
+   "material": "rendered masonry, buff, stained; conduits and three service boxes on the street face",
+   "access": "enter",
+   "where": "east side of the corner block, on the street line",
+   "state": "wall lamp over the side door lit",
+   "note": "visible: street face and the front 1.5 m of the roof; the rest of its depth is inferred (hidden behind the air conditioning units and the stair)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "B03",
+   "name": "Jeweller, rear range",
+   "footprint": [
+    [
+     3.6,
+     6.0
+    ],
+    [
+     12.8,
+     6.0
+    ],
+    [
+     12.8,
+     9.4
+    ],
+    [
+     10.8,
+     9.4
+    ],
+    [
+     10.8,
+     10.4
+    ],
+    [
+     8.4,
+     10.4
+    ],
+    [
+     8.4,
+     9.4
+    ],
+    [
+     3.6,
+     9.4
+    ]
+   ],
+   "base_y": 0.0,
+   "storeys": 2,
+   "eaves": 6.4,
+   "ridge": 6.4,
+   "roof": {
+    "shape": "flat",
+    "material": "felt, stone coping flush with the wall head",
+    "top": 6.4
+   },
+   "material": "rendered masonry, buff",
+   "access": "enter",
+   "where": "across the back of the yard and behind the corner block",
+   "state": "first-floor window lit, lamp over the fire exit",
+   "inferred": true,
+   "note": "seen in the image: only the south wall east of x 8.5 (fire exit, stair window, wall lamp). Everything else of this range is hidden behind the corner block's roof and is inferred",
+   "px": null
+  },
+  {
+   "id": "B04",
+   "name": "Lock-up shop (brick, dormer)",
+   "footprint": [
+    [
+     -1.3,
+     2.2
+    ],
+    [
+     -1.3,
+     6.0
+    ],
+    [
+     1.0,
+     6.0
+    ],
+    [
+     1.0,
+     2.2
+    ]
+   ],
+   "base_y": 0.0,
+   "storeys": 2,
+   "eaves": 5.8,
+   "ridge": 7.2,
+   "roof": {
+    "shape": "mono-pitch, the west slope of the corner roof",
+    "ridge": [
+     [
+      1.0,
+      2.2
+     ],
+     [
+      1.0,
+      6.0
+     ]
+    ],
+    "material": "Welsh slate, dark grey, mossy at the eaves, red clay ridge and hip tiles",
+    "dormers": [
+     {
+      "pos": [
+       -0.4,
+       3.9
+      ],
+      "width": 1.1,
+      "height": 1.2,
+      "cheeks": "slate-hung"
+     }
+    ],
+    "chimneys": [
+     {
+      "pos": [
+       0.3,
+       5.8
+      ],
+      "size": [
+       1.6,
+       1.3,
+       0.6
+      ],
+      "pots": 4,
+      "top": 8.4
+     }
+    ]
+   },
+   "material": "red-brown brick, stone window heads and sills; dark painted timber shopfront",
+   "access": "see",
+   "where": "Canal Side, between the jeweller's door face and the cafe",
+   "state": "shop window lit warm",
+   "note": "depth 2.3 m: a facade shell in front of the jeweller's showroom, not enterable",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "B05",
+   "name": "Cafe",
+   "footprint": [
+    [
+     -1.3,
+     6.0
+    ],
+    [
+     -0.34,
+     14.4
+    ],
+    [
+     3.9,
+     13.9
+    ],
+    [
+     3.3,
+     6.0
+    ]
+   ],
+   "base_y": 0.0,
+   "storeys": 2,
+   "eaves": 5.4,
+   "ridge": 6.8,
+   "roof": {
+    "shape": "gabled, ridge parallel to the street",
+    "ridge": [
+     [
+      0.9,
+      6.0
+     ],
+     [
+      1.8,
+      14.1
+     ]
+    ],
+    "material": "Welsh slate, dark grey, mossy at the eaves, red clay ridge and hip tiles",
+    "rooflights": 1,
+    "chimneys": [
+     {
+      "pos": [
+       1.2,
+       8.6
+      ],
+      "size": [
+       1.5,
+       1.3,
+       0.6
+      ],
+      "pots": 4,
+      "top": 8.2
+     }
+    ]
+   },
+   "material": "white painted brick above; dark grey painted timber shopfront with a continuous fascia",
+   "access": "see",
+   "where": "Canal Side, next to the lock-up shop",
+   "state": "open, interior lit warm, tables laid",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "B06",
+   "name": "Terrace house 1 (brick shop, lit doorway)",
+   "footprint": [
+    [
+     -0.34,
+     14.4
+    ],
+    [
+     0.58,
+     22.5
+    ],
+    [
+     5.0,
+     22.0
+    ],
+    [
+     3.9,
+     13.9
+    ]
+   ],
+   "base_y": 0.0,
+   "storeys": 2,
+   "eaves": 5.2,
+   "ridge": 6.5,
+   "roof": {
+    "shape": "gabled, ridge parallel to the street",
+    "ridge": [
+     [
+      1.8,
+      14.1
+     ],
+     [
+      2.8,
+      22.2
+     ]
+    ],
+    "material": "Welsh slate, dark grey, mossy at the eaves, red clay ridge and hip tiles",
+    "rooflights": 1,
+    "chimneys": [
+     {
+      "pos": [
+       2.3,
+       18.2
+      ],
+      "size": [
+       1.4,
+       1.2,
+       0.6
+      ],
+      "pots": 4,
+      "top": 7.8
+     }
+    ]
+   },
+   "material": "red-brown brick, stone dressings; dark shopfront; stone door surround",
+   "access": "see",
+   "where": "Canal Side; the roadworks barrier stands in front of it",
+   "state": "wall lamp over the door lit",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "B07",
+   "name": "Terrace house 2 (brick, dark shopfront)",
+   "footprint": [
+    [
+     0.58,
+     22.5
+    ],
+    [
+     1.83,
+     28.75
+    ],
+    [
+     6.33,
+     28.25
+    ],
+    [
+     5.08,
+     22.0
+    ]
+   ],
+   "base_y": 0.0,
+   "storeys": 2,
+   "eaves": 5.0,
+   "ridge": 6.3,
+   "roof": {
+    "shape": "gabled, ridge parallel to the street",
+    "material": "Welsh slate, dark grey, mossy at the eaves, red clay ridge and hip tiles",
+    "chimneys": [
+     {
+      "pos": [
+       4.03,
+       28.35
+      ],
+      "size": [
+       1.3,
+       1.1,
+       0.6
+      ],
+      "pots": 6,
+      "top": 7.4
+     }
+    ]
+   },
+   "material": "red-brown brick, dark timber shopfront",
+   "access": "see",
+   "where": "Canal Side, north of the roadworks barriers",
+   "state": "dark, no lit windows",
+   "note": "behind the roadworks: set dressing. Eaves heights fall with distance as drawn in the image (forced perspective)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "B08",
+   "name": "Terrace house 3 (pale stone)",
+   "footprint": [
+    [
+     1.83,
+     28.75
+    ],
+    [
+     2.79,
+     33.55
+    ],
+    [
+     7.29,
+     33.05
+    ],
+    [
+     6.33,
+     28.25
+    ]
+   ],
+   "base_y": 0.0,
+   "storeys": 2,
+   "eaves": 4.8,
+   "ridge": 6.1,
+   "roof": {
+    "shape": "gabled, ridge parallel to the street",
+    "material": "Welsh slate, dark grey, mossy at the eaves, red clay ridge and hip tiles",
+    "chimneys": [
+     {
+      "pos": [
+       4.99,
+       33.15
+      ],
+      "size": [
+       1.3,
+       1.1,
+       0.6
+      ],
+      "pots": 4,
+      "top": 7.199999999999999
+     }
+    ]
+   },
+   "material": "pale ashlar or render, weathered",
+   "access": "see",
+   "where": "Canal Side, north of the roadworks barriers",
+   "state": "dark, no lit windows",
+   "note": "behind the roadworks: set dressing. Eaves heights fall with distance as drawn in the image (forced perspective)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "B09",
+   "name": "Terrace house 4 (pale render)",
+   "footprint": [
+    [
+     2.79,
+     33.55
+    ],
+    [
+     3.83,
+     38.75
+    ],
+    [
+     8.33,
+     38.25
+    ],
+    [
+     7.29,
+     33.05
+    ]
+   ],
+   "base_y": 0.0,
+   "storeys": 2,
+   "eaves": 4.6,
+   "ridge": 5.8999999999999995,
+   "roof": {
+    "shape": "gabled, ridge parallel to the street",
+    "material": "Welsh slate, dark grey, mossy at the eaves, red clay ridge and hip tiles",
+    "chimneys": []
+   },
+   "material": "pale render, stained",
+   "access": "see",
+   "where": "Canal Side, north of the roadworks barriers",
+   "state": "dark, no lit windows",
+   "note": "behind the roadworks: set dressing. Eaves heights fall with distance as drawn in the image (forced perspective)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "B10",
+   "name": "Terrace house 5 (brick)",
+   "footprint": [
+    [
+     3.83,
+     38.75
+    ],
+    [
+     4.72,
+     43.2
+    ],
+    [
+     9.22,
+     42.7
+    ],
+    [
+     8.33,
+     38.25
+    ]
+   ],
+   "base_y": 0.0,
+   "storeys": 2,
+   "eaves": 4.4,
+   "ridge": 5.7,
+   "roof": {
+    "shape": "gabled, ridge parallel to the street",
+    "material": "Welsh slate, dark grey, mossy at the eaves, red clay ridge and hip tiles",
+    "chimneys": [
+     {
+      "pos": [
+       6.92,
+       42.8
+      ],
+      "size": [
+       1.3,
+       1.1,
+       0.6
+      ],
+      "pots": 4,
+      "top": 6.800000000000001
+     }
+    ]
+   },
+   "material": "red-brown brick",
+   "access": "see",
+   "where": "Canal Side, north of the roadworks barriers",
+   "state": "dark, no lit windows",
+   "note": "behind the roadworks: set dressing. Eaves heights fall with distance as drawn in the image (forced perspective)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "B11",
+   "name": "Terrace house 6 (pale render)",
+   "footprint": [
+    [
+     4.72,
+     43.2
+    ],
+    [
+     5.6,
+     47.6
+    ],
+    [
+     10.1,
+     47.1
+    ],
+    [
+     9.22,
+     42.7
+    ]
+   ],
+   "base_y": 0.0,
+   "storeys": 2,
+   "eaves": 4.2,
+   "ridge": 5.5,
+   "roof": {
+    "shape": "gabled, ridge parallel to the street",
+    "material": "Welsh slate, dark grey, mossy at the eaves, red clay ridge and hip tiles",
+    "chimneys": []
+   },
+   "material": "pale render",
+   "access": "see",
+   "where": "Canal Side, north of the roadworks barriers",
+   "state": "dark, no lit windows",
+   "note": "behind the roadworks: set dressing. Eaves heights fall with distance as drawn in the image (forced perspective)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "B12",
+   "name": "Terrace house 7 (brick, end of view)",
+   "footprint": [
+    [
+     5.6,
+     47.6
+    ],
+    [
+     6.48,
+     52.0
+    ],
+    [
+     10.98,
+     51.5
+    ],
+    [
+     10.1,
+     47.1
+    ]
+   ],
+   "base_y": 0.0,
+   "storeys": 2,
+   "eaves": 4.1,
+   "ridge": 5.3999999999999995,
+   "roof": {
+    "shape": "gabled, ridge parallel to the street",
+    "material": "Welsh slate, dark grey, mossy at the eaves, red clay ridge and hip tiles",
+    "chimneys": [
+     {
+      "pos": [
+       8.68,
+       51.6
+      ],
+      "size": [
+       1.3,
+       1.1,
+       0.6
+      ],
+      "pots": 4,
+      "top": 6.5
+     }
+    ]
+   },
+   "material": "red-brown brick",
+   "access": "see",
+   "where": "Canal Side, north of the roadworks barriers",
+   "state": "dark, no lit windows",
+   "note": "behind the roadworks: set dressing. Eaves heights fall with distance as drawn in the image (forced perspective)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "B13",
+   "name": "Railway cottages (pair)",
+   "footprint": [
+    [
+     12.8,
+     -0.6
+    ],
+    [
+     18.1,
+     -0.6
+    ],
+    [
+     19.1,
+     4.4
+    ],
+    [
+     12.8,
+     4.4
+    ]
+   ],
+   "base_y": 0.0,
+   "storeys": 2,
+   "eaves": 4.2,
+   "ridge": 5.6,
+   "roof": {
+    "shape": "gabled, ridge parallel to the street, stone-coped gable to the yard",
+    "ridge": [
+     [
+      12.8,
+      1.9
+     ],
+     [
+      18.6,
+      1.9
+     ]
+    ],
+    "material": "Welsh slate, dark grey, mossy at the eaves, red clay ridge and hip tiles",
+    "rooflights": 1,
+    "chimneys": [
+     {
+      "pos": [
+       17.2,
+       1.9
+      ],
+      "size": [
+       1.6,
+       1.2,
+       0.6
+      ],
+      "pots": 6,
+      "top": 7.2
+     }
+    ]
+   },
+   "material": "west half white painted render, flaking; east half red-brown brick; stone sills",
+   "access": "see",
+   "where": "Quay Road, between the yard and the viaduct",
+   "state": "dark, ground-floor openings partly boarded",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "B14",
+   "name": "Brick block behind the cottages",
+   "footprint": [
+    [
+     12.8,
+     4.4
+    ],
+    [
+     19.1,
+     4.4
+    ],
+    [
+     20.52,
+     11.5
+    ],
+    [
+     12.8,
+     11.5
+    ]
+   ],
+   "base_y": 0.0,
+   "storeys": 3,
+   "eaves": 6.6,
+   "ridge": 8.2,
+   "roof": {
+    "shape": "gabled, ridge east-west",
+    "ridge": [
+     [
+      12.8,
+      8.0
+     ],
+     [
+      19.82,
+      8.0
+     ]
+    ],
+    "material": "Welsh slate, dark grey, mossy at the eaves, red clay ridge and hip tiles",
+    "chimneys": [
+     {
+      "pos": [
+       13.4,
+       6.4
+      ],
+      "size": [
+       0.9,
+       1.6,
+       0.9
+      ],
+      "pots": 4,
+      "top": 10.0
+     }
+    ]
+   },
+   "material": "red-brown brick, soot-stained; five windows in the wall facing the yard",
+   "access": "see",
+   "where": "east side of the yard, behind the cottages",
+   "state": "dark",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "B15",
+   "name": "Railway viaduct and embankment",
+   "footprint": [
+    [
+     12.22,
+     -30.0
+    ],
+    [
+     21.22,
+     -30.0
+    ],
+    [
+     39.22,
+     60.0
+    ],
+    [
+     30.22,
+     60.0
+    ]
+   ],
+   "base_y": 0.0,
+   "storeys": 1,
+   "eaves": 4.6,
+   "ridge": 6.0,
+   "roof": {
+    "shape": "embankment crest with two tracks",
+    "material": "ballast, ivy and scrub on the west slope",
+    "parapet_top": 5.6,
+    "track_y": 6.0
+   },
+   "material": "red-brown brick abutments and spandrels, sandstone voussoirs, string course and coping; ivy",
+   "access": "see",
+   "where": "east end of Quay Road, running north-south",
+   "state": "two tunnel lights lit; no train",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "B16",
+   "name": "Canal-side building (foreground roofs)",
+   "footprint": [
+    [
+     8.4,
+     -13.3
+    ],
+    [
+     15.56,
+     -13.3
+    ],
+    [
+     13.62,
+     -23.0
+    ],
+    [
+     8.4,
+     -23.0
+    ]
+   ],
+   "base_y": 0.0,
+   "storeys": 2,
+   "eaves": 6.0,
+   "ridge": 8.5,
+   "roof": {
+    "shape": "two gabled ranges",
+    "material": "Welsh slate, dark grey, mossy at the eaves, red clay ridge and hip tiles",
+    "chimneys": [
+     {
+      "pos": [
+       10.2,
+       -18.5
+      ],
+      "size": [
+       1.2,
+       1.4,
+       0.9
+      ],
+      "pots": 3,
+      "top": 9.6
+     },
+     {
+      "pos": [
+       14.0,
+       -15.0
+      ],
+      "size": [
+       1.4,
+       1.2,
+       0.7
+      ],
+      "pots": 4,
+      "top": 9.4
+     },
+     {
+      "pos": [
+       10.8,
+       -14.2
+      ],
+      "size": [
+       0.6,
+       0.7,
+       0.6
+      ],
+      "pots": 0,
+      "top": 7.4
+     }
+    ]
+   },
+   "material": "red-brown brick; only the roofs, three chimney stacks and the top of a wall are in the image",
+   "access": "see",
+   "where": "south side of Quay Road at its east end, rising from the canal",
+   "state": "dark",
+   "note": "walls below the eaves are inferred: a blank brick wall to the street",
+   "inferred": false,
+   "px": null
+  }
+ ],
+ "openings": [
+  {
+   "id": "O01",
+   "name": "Front door",
+   "building": "B01",
+   "kind": "door, glazed pair",
+   "a": [
+    -0.2,
+    0.34
+   ],
+   "b": [
+    -0.76,
+    1.29
+   ],
+   "sill": 0.0,
+   "head": 2.1,
+   "width": 1.1,
+   "material": "two glazed leaves in a dark painted frame, brass pull handles",
+   "state": "shut; showroom lit behind",
+   "access": "enter",
+   "note": "kit opening 1.1 x 2.1 m; the image shows a pair of leaves, so the leaf is a new pair model",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O02",
+   "name": "Front door transom light",
+   "building": "B01",
+   "kind": "window, fixed",
+   "a": [
+    -0.2,
+    0.34
+   ],
+   "b": [
+    -0.76,
+    1.29
+   ],
+   "sill": 2.1,
+   "head": 2.7,
+   "width": 1.1,
+   "material": "one pane, dark frame",
+   "state": "lit",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O03",
+   "name": "Shop window",
+   "building": "B01",
+   "kind": "shop window",
+   "a": [
+    0.85,
+    0.0
+   ],
+   "b": [
+    4.95,
+    0.0
+   ],
+   "sill": 1.0,
+   "head": 2.9,
+   "width": 4.1,
+   "material": "three laminated panes in a dark frame; external steel roller shutter, housing under the string course",
+   "state": "shutter half raised (bottom lath at 2.15 m); display lit: busts with necklaces, ring trays",
+   "access": "reach",
+   "note": "glass is smashed for reach only (GDD 13.3 Z5); never an entry",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O04",
+   "name": "Basement grille",
+   "building": "B01",
+   "kind": "window, barred",
+   "a": [
+    2.9,
+    0.0
+   ],
+   "b": [
+    4.5,
+    0.0
+   ],
+   "sill": 0.05,
+   "head": 0.57,
+   "width": 1.6,
+   "material": "seven wrought-iron bars in a hinged frame, padlocked; a pane behind it at the foot of a light shaft",
+   "state": "shut; dark behind",
+   "access": "enter",
+   "note": "traversal link into the basement utility room",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O05",
+   "name": "First-floor window, door face",
+   "building": "B01",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    -0.33,
+    0.56
+   ],
+   "b": [
+    -0.81,
+    1.38
+   ],
+   "sill": 4.2,
+   "head": 5.7,
+   "width": 0.95,
+   "material": "painted timber sash in a stone architrave with keystone",
+   "state": "lit, venetian blind three-quarters down",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O06",
+   "name": "First-floor window, south west",
+   "building": "B01",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    1.25,
+    0.0
+   ],
+   "b": [
+    2.2,
+    0.0
+   ],
+   "sill": 4.2,
+   "head": 5.7,
+   "width": 0.95,
+   "material": "painted timber sash in a stone architrave with keystone",
+   "state": "lit, venetian blind half down",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O07",
+   "name": "First-floor window, south east",
+   "building": "B01",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    3.75,
+    0.0
+   ],
+   "b": [
+    4.7,
+    0.0
+   ],
+   "sill": 4.2,
+   "head": 5.7,
+   "width": 0.95,
+   "material": "painted timber sash in a stone architrave with keystone",
+   "state": "lit, venetian blind half down",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O08",
+   "name": "Side door",
+   "building": "B02",
+   "kind": "door, solid",
+   "a": [
+    6.6,
+    0.0
+   ],
+   "b": [
+    7.7,
+    0.0
+   ],
+   "sill": 0.0,
+   "head": 2.1,
+   "width": 1.1,
+   "material": "grey steel security door, lever handle and escutcheon, stone surround",
+   "state": "shut",
+   "access": "enter",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O09",
+   "name": "Fire exit, first floor",
+   "building": "B03",
+   "kind": "door, solid",
+   "a": [
+    11.15,
+    6.0
+   ],
+   "b": [
+    12.25,
+    6.0
+   ],
+   "sill": 3.2,
+   "head": 5.300000000000001,
+   "width": 1.1,
+   "material": "grey steel security door",
+   "state": "shut",
+   "access": "enter",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O10",
+   "name": "Stair window, first floor",
+   "building": "B03",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    9.3,
+    6.0
+   ],
+   "b": [
+    10.2,
+    6.0
+   ],
+   "sill": 4.2,
+   "head": 5.6,
+   "width": 0.9,
+   "material": "painted timber sash, stone sill",
+   "state": "lit, dim",
+   "access": "enter",
+   "note": "reached from the fire-escape landing; traversal link into the stairwell",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O11",
+   "name": "Lock-up shop door",
+   "building": "B04",
+   "kind": "door, part glazed",
+   "a": [
+    -1.3,
+    2.4
+   ],
+   "b": [
+    -1.3,
+    3.3
+   ],
+   "sill": 0.0,
+   "head": 2.1,
+   "width": 0.9,
+   "material": "dark painted timber",
+   "state": "shut",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O12",
+   "name": "Lock-up shop window",
+   "building": "B04",
+   "kind": "shop window",
+   "a": [
+    -1.3,
+    3.5
+   ],
+   "b": [
+    -1.3,
+    5.6
+   ],
+   "sill": 0.6,
+   "head": 2.6,
+   "width": 2.1,
+   "material": "four large panes in dark painted timber, stall riser below",
+   "state": "lit warm; goods on low tables",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O13",
+   "name": "Lock-up shop, first-floor window south",
+   "building": "B04",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    -1.3,
+    2.9
+   ],
+   "b": [
+    -1.3,
+    3.8
+   ],
+   "sill": 3.9,
+   "head": 5.3,
+   "width": 0.9,
+   "material": "white painted sash, stone head and sill",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O14",
+   "name": "Lock-up shop, first-floor window north",
+   "building": "B04",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    -1.3,
+    4.5
+   ],
+   "b": [
+    -1.3,
+    5.4
+   ],
+   "sill": 3.9,
+   "head": 5.3,
+   "width": 0.9,
+   "material": "white painted sash, stone head and sill",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O15",
+   "name": "Lock-up shop dormer window",
+   "building": "B04",
+   "kind": "window, casement",
+   "a": [
+    -1.3,
+    3.5
+   ],
+   "b": [
+    -1.3,
+    4.3
+   ],
+   "sill": 6.3,
+   "head": 7.1,
+   "width": 0.8,
+   "material": "white painted casement, slate-hung cheeks",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O16",
+   "name": "Cafe shopfront glazing",
+   "building": "B05",
+   "kind": "shop window",
+   "a": [
+    -1.22,
+    6.7
+   ],
+   "b": [
+    -0.59,
+    12.26
+   ],
+   "sill": 0.7,
+   "head": 2.6,
+   "width": 5.6,
+   "material": "five tall panes with transoms, dark grey timber, panelled stall riser",
+   "state": "lit warm; tables and pendant lamps inside",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O17",
+   "name": "Cafe door",
+   "building": "B05",
+   "kind": "door, glazed",
+   "a": [
+    -0.53,
+    12.76
+   ],
+   "b": [
+    -0.42,
+    13.75
+   ],
+   "sill": 0.0,
+   "head": 2.1,
+   "width": 1.0,
+   "material": "dark grey timber, glazed",
+   "state": "shut",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O18",
+   "name": "Cafe first-floor window 1",
+   "building": "B05",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    -1.18,
+    7.02
+   ],
+   "b": [
+    -1.08,
+    7.96
+   ],
+   "sill": 3.6,
+   "head": 5.0,
+   "width": 0.95,
+   "material": "white painted sash, stone sill",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O19",
+   "name": "Cafe first-floor window 2",
+   "building": "B05",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    -0.88,
+    9.7
+   ],
+   "b": [
+    -0.77,
+    10.64
+   ],
+   "sill": 3.6,
+   "head": 5.0,
+   "width": 0.95,
+   "material": "white painted sash, stone sill",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O20",
+   "name": "Cafe first-floor window 3",
+   "building": "B05",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    -0.57,
+    12.38
+   ],
+   "b": [
+    -0.46,
+    13.33
+   ],
+   "sill": 3.6,
+   "head": 5.0,
+   "width": 0.95,
+   "material": "white painted sash, stone sill",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O21",
+   "name": "Terrace 1 doorway",
+   "building": "B06",
+   "kind": "door, solid",
+   "a": [
+    0.42,
+    21.06
+   ],
+   "b": [
+    0.53,
+    22.05
+   ],
+   "sill": 0.0,
+   "head": 2.1,
+   "width": 1.0,
+   "material": "dark door in a stone surround",
+   "state": "shut",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O22",
+   "name": "Terrace 1 shop window",
+   "building": "B06",
+   "kind": "shop window",
+   "a": [
+    -0.23,
+    15.39
+   ],
+   "b": [
+    0.27,
+    19.77
+   ],
+   "sill": 0.7,
+   "head": 2.6,
+   "width": 4.4,
+   "material": "large panes, dark fascia and cornice",
+   "state": "dim",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O23",
+   "name": "Terrace 1 first-floor window 1",
+   "building": "B06",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    -0.22,
+    15.44
+   ],
+   "b": [
+    -0.12,
+    16.34
+   ],
+   "sill": 3.6,
+   "head": 5.0,
+   "width": 0.9,
+   "material": "white painted sash",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O24",
+   "name": "Terrace 1 first-floor window 2",
+   "building": "B06",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    0.06,
+    17.93
+   ],
+   "b": [
+    0.16,
+    18.82
+   ],
+   "sill": 3.6,
+   "head": 5.0,
+   "width": 0.9,
+   "material": "white painted sash",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O25",
+   "name": "Terrace 1 first-floor window 3",
+   "building": "B06",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    0.4,
+    20.91
+   ],
+   "b": [
+    0.5,
+    21.8
+   ],
+   "sill": 3.6,
+   "head": 5.0,
+   "width": 0.9,
+   "material": "white painted sash",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O26",
+   "name": "Terrace house 2 ground-floor front",
+   "building": "B07",
+   "kind": "shop window",
+   "a": [
+    0.7,
+    23.09
+   ],
+   "b": [
+    1.71,
+    28.16
+   ],
+   "sill": 0.0,
+   "head": 2.3,
+   "width": 5.17,
+   "material": "dark timber shopfront",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O27",
+   "name": "Terrace house 2 first-floor window 1",
+   "building": "B07",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    0.71,
+    23.15
+   ],
+   "b": [
+    0.87,
+    23.93
+   ],
+   "sill": 2.9,
+   "head": 4.2,
+   "width": 0.8,
+   "material": "painted sash, stone head",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O28",
+   "name": "Terrace house 2 first-floor window 2",
+   "building": "B07",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    1.13,
+    25.23
+   ],
+   "b": [
+    1.28,
+    26.02
+   ],
+   "sill": 2.9,
+   "head": 4.2,
+   "width": 0.8,
+   "material": "painted sash, stone head",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O29",
+   "name": "Terrace house 2 first-floor window 3",
+   "building": "B07",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    1.54,
+    27.32
+   ],
+   "b": [
+    1.7,
+    28.1
+   ],
+   "sill": 2.9,
+   "head": 4.2,
+   "width": 0.8,
+   "material": "painted sash, stone head",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O30",
+   "name": "Terrace house 3 ground-floor front",
+   "building": "B08",
+   "kind": "door and window",
+   "a": [
+    1.95,
+    29.34
+   ],
+   "b": [
+    2.67,
+    32.96
+   ],
+   "sill": 0.0,
+   "head": 2.3,
+   "width": 3.7,
+   "material": "door and one sash window",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O31",
+   "name": "Terrace house 3 first-floor window 1",
+   "building": "B08",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    1.99,
+    29.56
+   ],
+   "b": [
+    2.15,
+    30.34
+   ],
+   "sill": 2.6999999999999997,
+   "head": 4.0,
+   "width": 0.8,
+   "material": "painted sash, stone head",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O32",
+   "name": "Terrace house 3 first-floor window 2",
+   "building": "B08",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    2.47,
+    31.96
+   ],
+   "b": [
+    2.63,
+    32.74
+   ],
+   "sill": 2.6999999999999997,
+   "head": 4.0,
+   "width": 0.8,
+   "material": "painted sash, stone head",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O33",
+   "name": "Terrace house 4 ground-floor front",
+   "building": "B09",
+   "kind": "door and window",
+   "a": [
+    2.91,
+    34.14
+   ],
+   "b": [
+    3.71,
+    38.16
+   ],
+   "sill": 0.0,
+   "head": 2.3,
+   "width": 4.1,
+   "material": "door and one sash window",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O34",
+   "name": "Terrace house 4 first-floor window 1",
+   "building": "B09",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    2.97,
+    34.46
+   ],
+   "b": [
+    3.13,
+    35.24
+   ],
+   "sill": 2.4999999999999996,
+   "head": 3.8,
+   "width": 0.8,
+   "material": "painted sash, stone head",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O35",
+   "name": "Terrace house 4 first-floor window 2",
+   "building": "B09",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    3.49,
+    37.06
+   ],
+   "b": [
+    3.65,
+    37.84
+   ],
+   "sill": 2.4999999999999996,
+   "head": 3.8,
+   "width": 0.8,
+   "material": "painted sash, stone head",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O36",
+   "name": "Terrace house 5 ground-floor front",
+   "building": "B10",
+   "kind": "door and window",
+   "a": [
+    3.95,
+    39.34
+   ],
+   "b": [
+    4.6,
+    42.61
+   ],
+   "sill": 0.0,
+   "head": 2.3,
+   "width": 3.34,
+   "material": "door and one sash window",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O37",
+   "name": "Terrace house 5 first-floor window 1",
+   "building": "B10",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    3.98,
+    39.47
+   ],
+   "b": [
+    4.13,
+    40.25
+   ],
+   "sill": 2.3000000000000003,
+   "head": 3.6000000000000005,
+   "width": 0.8,
+   "material": "painted sash, stone head",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O38",
+   "name": "Terrace house 5 first-floor window 2",
+   "building": "B10",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    4.42,
+    41.7
+   ],
+   "b": [
+    4.58,
+    42.48
+   ],
+   "sill": 2.3000000000000003,
+   "head": 3.6000000000000005,
+   "width": 0.8,
+   "material": "painted sash, stone head",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O39",
+   "name": "Terrace house 6 ground-floor front",
+   "building": "B11",
+   "kind": "door and window",
+   "a": [
+    4.84,
+    43.79
+   ],
+   "b": [
+    5.48,
+    47.01
+   ],
+   "sill": 0.0,
+   "head": 2.3,
+   "width": 3.29,
+   "material": "door and one sash window",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O40",
+   "name": "Terrace house 6 first-floor window 1",
+   "building": "B11",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    4.86,
+    43.91
+   ],
+   "b": [
+    5.02,
+    44.69
+   ],
+   "sill": 2.1,
+   "head": 3.4000000000000004,
+   "width": 0.8,
+   "material": "painted sash, stone head",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O41",
+   "name": "Terrace house 6 first-floor window 2",
+   "building": "B11",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    5.3,
+    46.11
+   ],
+   "b": [
+    5.46,
+    46.89
+   ],
+   "sill": 2.1,
+   "head": 3.4000000000000004,
+   "width": 0.8,
+   "material": "painted sash, stone head",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O42",
+   "name": "Terrace house 7 ground-floor front",
+   "building": "B12",
+   "kind": "door and window",
+   "a": [
+    5.72,
+    48.19
+   ],
+   "b": [
+    6.36,
+    51.41
+   ],
+   "sill": 0.0,
+   "head": 2.3,
+   "width": 3.29,
+   "material": "door and one sash window",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O43",
+   "name": "Terrace house 7 first-floor window 1",
+   "building": "B12",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    5.74,
+    48.31
+   ],
+   "b": [
+    5.9,
+    49.09
+   ],
+   "sill": 1.9999999999999996,
+   "head": 3.3,
+   "width": 0.8,
+   "material": "painted sash, stone head",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O44",
+   "name": "Terrace house 7 first-floor window 2",
+   "building": "B12",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    6.18,
+    50.51
+   ],
+   "b": [
+    6.34,
+    51.29
+   ],
+   "sill": 1.9999999999999996,
+   "head": 3.3,
+   "width": 0.8,
+   "material": "painted sash, stone head",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O45",
+   "name": "Cottage west, ground-floor window",
+   "building": "B13",
+   "kind": "window, boarded",
+   "a": [
+    13.2,
+    -0.6
+   ],
+   "b": [
+    13.9,
+    -0.6
+   ],
+   "sill": 0.5,
+   "head": 1.5,
+   "width": 0.7,
+   "material": "dark boarding",
+   "state": "boarded",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O46",
+   "name": "Cottage west, door",
+   "building": "B13",
+   "kind": "door, solid",
+   "a": [
+    14.3,
+    -0.6
+   ],
+   "b": [
+    15.1,
+    -0.6
+   ],
+   "sill": 0.0,
+   "head": 1.9,
+   "width": 0.8,
+   "material": "weathered timber under a stone hood",
+   "state": "shut",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O47",
+   "name": "Cottage west, first-floor window 1",
+   "building": "B13",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    13.18,
+    -0.6
+   ],
+   "b": [
+    13.93,
+    -0.6
+   ],
+   "sill": 2.5,
+   "head": 3.6,
+   "width": 0.75,
+   "material": "white painted sash, stone surround",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O48",
+   "name": "Cottage west, first-floor window 2",
+   "building": "B13",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    14.38,
+    -0.6
+   ],
+   "b": [
+    15.12,
+    -0.6
+   ],
+   "sill": 2.5,
+   "head": 3.6,
+   "width": 0.75,
+   "material": "white painted sash, stone surround",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O49",
+   "name": "Cottage east, ground-floor window 1",
+   "building": "B13",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    15.4,
+    -0.6
+   ],
+   "b": [
+    16.0,
+    -0.6
+   ],
+   "sill": 0.6,
+   "head": 1.8,
+   "width": 0.6,
+   "material": "white painted sash",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O50",
+   "name": "Cottage east, ground-floor window 2",
+   "building": "B13",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    16.15,
+    -0.6
+   ],
+   "b": [
+    16.75,
+    -0.6
+   ],
+   "sill": 0.6,
+   "head": 1.8,
+   "width": 0.6,
+   "material": "white painted sash, stone sill",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O51",
+   "name": "Cottage east, first-floor window",
+   "building": "B13",
+   "kind": "window, sash 2 over 2",
+   "a": [
+    15.75,
+    -0.6
+   ],
+   "b": [
+    16.45,
+    -0.6
+   ],
+   "sill": 2.6,
+   "head": 3.7,
+   "width": 0.7,
+   "material": "white painted sash, stone sill",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O52",
+   "name": "Brick block, yard window 1",
+   "building": "B14",
+   "kind": "window, sash",
+   "a": [
+    12.8,
+    5.05
+   ],
+   "b": [
+    12.8,
+    5.55
+   ],
+   "sill": 4.2,
+   "head": 5.0,
+   "width": 0.5,
+   "material": "white painted sash, small",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O53",
+   "name": "Brick block, yard window 2",
+   "building": "B14",
+   "kind": "window, sash",
+   "a": [
+    12.8,
+    6.3
+   ],
+   "b": [
+    12.8,
+    7.1
+   ],
+   "sill": 3.8,
+   "head": 5.3,
+   "width": 0.8,
+   "material": "white painted sash, tall",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O54",
+   "name": "Brick block, yard window 3",
+   "building": "B14",
+   "kind": "window, sash",
+   "a": [
+    12.8,
+    7.4
+   ],
+   "b": [
+    12.8,
+    8.0
+   ],
+   "sill": 2.4,
+   "head": 3.3,
+   "width": 0.6,
+   "material": "white painted sash",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O55",
+   "name": "Brick block, yard window 4",
+   "building": "B14",
+   "kind": "window, sash",
+   "a": [
+    12.8,
+    7.55
+   ],
+   "b": [
+    12.8,
+    8.05
+   ],
+   "sill": 4.3,
+   "head": 5.0,
+   "width": 0.5,
+   "material": "white painted sash, small",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O56",
+   "name": "Brick block, yard window 5",
+   "building": "B14",
+   "kind": "window, sash",
+   "a": [
+    12.8,
+    8.75
+   ],
+   "b": [
+    12.8,
+    9.25
+   ],
+   "sill": 2.5,
+   "head": 3.2,
+   "width": 0.5,
+   "material": "white painted sash, small",
+   "state": "dark",
+   "access": "see",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "O57",
+   "name": "Underpass arch",
+   "building": "B15",
+   "kind": "arch",
+   "a": [
+    17.7,
+    -2.6
+   ],
+   "b": [
+    16.3,
+    -9.6
+   ],
+   "sill": 0.0,
+   "head": 3.5,
+   "width": 7.14,
+   "material": "segmental arch, sandstone voussoirs and impost blocks, brick barrel, stone-faced tunnel walls",
+   "state": "closed by the barrier X04; two tunnel lights lit inside",
+   "access": "see",
+   "spring": 1.8,
+   "inferred": false,
+   "px": null
+  }
+ ],
+ "props": [
+  {
+   "id": "P01",
+   "name": "Street lamp, quay south",
+   "kind": "lamp post",
+   "pos": [
+    -10.8,
+    0,
+    0.1
+   ],
+   "size": [
+    0.35,
+    4.1,
+    0.35
+   ],
+   "yaw": 0,
+   "material": "cast iron, black, fluted column, four-sided lantern",
+   "state": "lit, warm",
+   "access": "reach",
+   "where": "quay walkway, west arm, opposite the lock-up shop",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P02",
+   "name": "Street lamp, quay north",
+   "kind": "lamp post",
+   "pos": [
+    -9.5,
+    0,
+    14.5
+   ],
+   "size": [
+    0.35,
+    4.1,
+    0.35
+   ],
+   "yaw": 0,
+   "material": "cast iron, black, fluted column, four-sided lantern",
+   "state": "lit, warm",
+   "access": "reach",
+   "where": "quay walkway, west arm, by the barriers",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P03",
+   "name": "Wall lamp, front door",
+   "kind": "wall lamp",
+   "pos": [
+    -1.17,
+    2.45,
+    1.98
+   ],
+   "size": [
+    0.25,
+    0.5,
+    0.3
+   ],
+   "yaw": 225,
+   "material": "black iron swan-neck bracket, glass lantern",
+   "state": "lit",
+   "access": "see",
+   "where": "west pier of the door face",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P04",
+   "name": "Wall lamp, side door",
+   "kind": "wall lamp",
+   "pos": [
+    7.15,
+    2.55,
+    -0.15
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.3
+   ],
+   "yaw": 180,
+   "material": "black bulkhead downlight",
+   "state": "lit",
+   "access": "see",
+   "where": "over the side door",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P05",
+   "name": "Wall lamp, fire exit",
+   "kind": "wall lamp",
+   "pos": [
+    11.7,
+    5.5,
+    5.85
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.3
+   ],
+   "yaw": 180,
+   "material": "bulkhead light",
+   "state": "lit",
+   "access": "see",
+   "where": "over the first-floor fire exit",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P06",
+   "name": "Wall lamp, terrace house 1 doorway",
+   "kind": "wall lamp",
+   "pos": [
+    0.38,
+    2.5,
+    20.76
+   ],
+   "size": [
+    0.25,
+    0.4,
+    0.3
+   ],
+   "yaw": 264,
+   "material": "black lantern on a bracket",
+   "state": "lit",
+   "access": "see",
+   "where": "beside the doorway of terrace house 1",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P07",
+   "name": "Bus shelter",
+   "kind": "bus shelter",
+   "pos": [
+    -10.15,
+    0,
+    -7.5
+   ],
+   "size": [
+    1.4,
+    2.3,
+    5.2
+   ],
+   "yaw": 0,
+   "material": "dark grey steel frame, clear glass back and one end, flat roof of three glass panels",
+   "state": "wet, empty",
+   "access": "reach",
+   "where": "quay walkway, west arm, near the canal bend, open to the road",
+   "note": "open east side; bench inside",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P08",
+   "name": "Bench in the bus shelter",
+   "kind": "bench",
+   "pos": [
+    -10.4,
+    0,
+    -8.2
+   ],
+   "size": [
+    0.45,
+    0.45,
+    2.4
+   ],
+   "yaw": 0,
+   "material": "hardwood slats on a steel frame",
+   "state": "wet",
+   "access": "reach",
+   "where": "inside the bus shelter",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P09",
+   "name": "Litter bin",
+   "kind": "litter bin",
+   "pos": [
+    -10.3,
+    0,
+    -3.3
+   ],
+   "size": [
+    0.75,
+    1.1,
+    0.75
+   ],
+   "yaw": 0,
+   "material": "round, dark steel, vertical timber slats, open top",
+   "state": "",
+   "access": "reach",
+   "where": "quay walkway, north of the bus shelter",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P10",
+   "name": "Bollard 1",
+   "kind": "bollard",
+   "pos": [
+    -0.4,
+    0,
+    -3.1
+   ],
+   "size": [
+    0.12,
+    0.6,
+    0.12
+   ],
+   "yaw": 0,
+   "material": "black steel post",
+   "state": "wet",
+   "access": "reach",
+   "where": "north pavement edge, in front of the door face",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P11",
+   "name": "Bollard 2",
+   "kind": "bollard",
+   "pos": [
+    0.6,
+    0,
+    -3.1
+   ],
+   "size": [
+    0.12,
+    0.6,
+    0.12
+   ],
+   "yaw": 0,
+   "material": "black steel post",
+   "state": "wet",
+   "access": "reach",
+   "where": "north pavement edge, in front of the shop window",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P12",
+   "name": "Cycle hoop",
+   "kind": "cycle stand",
+   "pos": [
+    2.9,
+    0,
+    -3.1
+   ],
+   "size": [
+    0.3,
+    0.6,
+    0.06
+   ],
+   "yaw": 0,
+   "material": "black steel hoop (two posts close together)",
+   "state": "wet",
+   "access": "reach",
+   "where": "north pavement edge, in front of the basement grille",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P13",
+   "name": "Sign pole",
+   "kind": "pole",
+   "pos": [
+    16.3,
+    0,
+    -3.0
+   ],
+   "size": [
+    0.08,
+    2.4,
+    0.08
+   ],
+   "yaw": 0,
+   "material": "galvanised pole, no sign plate",
+   "state": "",
+   "access": "reach",
+   "where": "pavement end at the viaduct",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P14",
+   "name": "Terrace table 1",
+   "kind": "table",
+   "pos": [
+    -2.33,
+    0,
+    8.03
+   ],
+   "size": [
+    0.7,
+    0.74,
+    0.7
+   ],
+   "yaw": 0,
+   "material": "round stone top on a cast-iron pedestal; a small bottle vase",
+   "state": "wet",
+   "access": "reach",
+   "where": "cafe terrace",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P15",
+   "name": "Terrace chair 1.1",
+   "kind": "chair",
+   "pos": [
+    -2.33,
+    0,
+    8.65
+   ],
+   "size": [
+    0.5,
+    0.85,
+    0.5
+   ],
+   "yaw": -180,
+   "material": "rattan bistro chair, woven seat",
+   "state": "wet",
+   "access": "reach",
+   "where": "cafe terrace, at table 1",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P16",
+   "name": "Terrace chair 1.2",
+   "kind": "chair",
+   "pos": [
+    -2.88,
+    0,
+    7.73
+   ],
+   "size": [
+    0.5,
+    0.85,
+    0.5
+   ],
+   "yaw": 61,
+   "material": "rattan bistro chair, woven seat",
+   "state": "wet",
+   "access": "reach",
+   "where": "cafe terrace, at table 1",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P17",
+   "name": "Terrace chair 1.3",
+   "kind": "chair",
+   "pos": [
+    -1.78,
+    0,
+    7.73
+   ],
+   "size": [
+    0.5,
+    0.85,
+    0.5
+   ],
+   "yaw": -61,
+   "material": "rattan bistro chair, woven seat",
+   "state": "wet",
+   "access": "reach",
+   "where": "cafe terrace, at table 1",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P18",
+   "name": "Terrace table 2",
+   "kind": "table",
+   "pos": [
+    -2.05,
+    0,
+    10.51
+   ],
+   "size": [
+    0.7,
+    0.74,
+    0.7
+   ],
+   "yaw": 0,
+   "material": "round stone top on a cast-iron pedestal; a small bottle vase",
+   "state": "wet",
+   "access": "reach",
+   "where": "cafe terrace",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P19",
+   "name": "Terrace chair 2.1",
+   "kind": "chair",
+   "pos": [
+    -2.05,
+    0,
+    11.13
+   ],
+   "size": [
+    0.5,
+    0.85,
+    0.5
+   ],
+   "yaw": -180,
+   "material": "rattan bistro chair, woven seat",
+   "state": "wet",
+   "access": "reach",
+   "where": "cafe terrace, at table 2",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P20",
+   "name": "Terrace chair 2.2",
+   "kind": "chair",
+   "pos": [
+    -2.6,
+    0,
+    10.21
+   ],
+   "size": [
+    0.5,
+    0.85,
+    0.5
+   ],
+   "yaw": 61,
+   "material": "rattan bistro chair, woven seat",
+   "state": "wet",
+   "access": "reach",
+   "where": "cafe terrace, at table 2",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P21",
+   "name": "Terrace chair 2.3",
+   "kind": "chair",
+   "pos": [
+    -1.5,
+    0,
+    10.21
+   ],
+   "size": [
+    0.5,
+    0.85,
+    0.5
+   ],
+   "yaw": -61,
+   "material": "rattan bistro chair, woven seat",
+   "state": "wet",
+   "access": "reach",
+   "where": "cafe terrace, at table 2",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P22",
+   "name": "Terrace chair 2.4",
+   "kind": "chair",
+   "pos": [
+    -2.05,
+    0,
+    9.89
+   ],
+   "size": [
+    0.5,
+    0.85,
+    0.5
+   ],
+   "yaw": 0,
+   "material": "rattan bistro chair, woven seat",
+   "state": "wet",
+   "access": "reach",
+   "where": "cafe terrace, at table 2",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P23",
+   "name": "Terrace table 3",
+   "kind": "table",
+   "pos": [
+    -1.77,
+    0,
+    13.0
+   ],
+   "size": [
+    0.7,
+    0.74,
+    0.7
+   ],
+   "yaw": 0,
+   "material": "round stone top on a cast-iron pedestal; a small bottle vase",
+   "state": "wet",
+   "access": "reach",
+   "where": "cafe terrace",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P24",
+   "name": "Terrace chair 3.1",
+   "kind": "chair",
+   "pos": [
+    -1.77,
+    0,
+    13.62
+   ],
+   "size": [
+    0.5,
+    0.85,
+    0.5
+   ],
+   "yaw": -180,
+   "material": "rattan bistro chair, woven seat",
+   "state": "wet",
+   "access": "reach",
+   "where": "cafe terrace, at table 3",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P25",
+   "name": "Terrace chair 3.2",
+   "kind": "chair",
+   "pos": [
+    -2.32,
+    0,
+    12.7
+   ],
+   "size": [
+    0.5,
+    0.85,
+    0.5
+   ],
+   "yaw": 61,
+   "material": "rattan bistro chair, woven seat",
+   "state": "wet",
+   "access": "reach",
+   "where": "cafe terrace, at table 3",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P26",
+   "name": "Terrace chair 3.3",
+   "kind": "chair",
+   "pos": [
+    -1.22,
+    0,
+    12.7
+   ],
+   "size": [
+    0.5,
+    0.85,
+    0.5
+   ],
+   "yaw": -61,
+   "material": "rattan bistro chair, woven seat",
+   "state": "wet",
+   "access": "reach",
+   "where": "cafe terrace, at table 3",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P27",
+   "name": "Terrace planter 1",
+   "kind": "planter",
+   "pos": [
+    -3.45,
+    0,
+    6.99
+   ],
+   "size": [
+    0.5,
+    0.55,
+    2.0
+   ],
+   "yaw": 6,
+   "material": "dark zinc trough, clipped box hedging to 0.95 m",
+   "state": "wet",
+   "access": "reach",
+   "where": "kerb edge of the cafe terrace",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P28",
+   "name": "Terrace planter 2",
+   "kind": "planter",
+   "pos": [
+    -3.45,
+    0,
+    10.27
+   ],
+   "size": [
+    0.5,
+    0.55,
+    2.4
+   ],
+   "yaw": 6,
+   "material": "dark zinc trough, clipped box hedging to 0.95 m",
+   "state": "wet",
+   "access": "reach",
+   "where": "kerb edge of the cafe terrace",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P29",
+   "name": "Terrace planter 3",
+   "kind": "planter",
+   "pos": [
+    -3.45,
+    0,
+    13.85
+   ],
+   "size": [
+    0.5,
+    0.55,
+    1.2
+   ],
+   "yaw": 6,
+   "material": "dark zinc trough, clipped box hedging to 0.95 m",
+   "state": "wet",
+   "access": "reach",
+   "where": "kerb edge of the cafe terrace",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P30",
+   "name": "Cafe awning",
+   "kind": "awning",
+   "pos": [
+    -2.25,
+    2.7,
+    9.5
+   ],
+   "size": [
+    1.9,
+    0.6,
+    5.9
+   ],
+   "yaw": 6,
+   "material": "taupe canvas with a scalloped valance, folding arms",
+   "state": "extended, wet",
+   "access": "see",
+   "where": "over the cafe terrace; front edge at 2.1 m",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P31",
+   "name": "Air conditioning unit 1",
+   "kind": "condenser",
+   "pos": [
+    6.6,
+    3.6,
+    0.9
+   ],
+   "size": [
+    0.9,
+    0.7,
+    0.4
+   ],
+   "yaw": 0,
+   "material": "white steel casing, round fan grille, on steel feet",
+   "state": "running",
+   "access": "see",
+   "where": "on the side passage roof, west",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P32",
+   "name": "Air conditioning unit 2",
+   "kind": "condenser",
+   "pos": [
+    7.6,
+    3.6,
+    0.9
+   ],
+   "size": [
+    0.9,
+    0.7,
+    0.4
+   ],
+   "yaw": 0,
+   "material": "white steel casing, round fan grille, on steel feet",
+   "state": "running",
+   "access": "see",
+   "where": "on the side passage roof, east",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P33",
+   "name": "Air conditioning unit 3",
+   "kind": "condenser",
+   "pos": [
+    6.7,
+    4.45,
+    0.9
+   ],
+   "size": [
+    0.9,
+    0.8,
+    0.4
+   ],
+   "yaw": 0,
+   "material": "white steel casing, round fan grille, on steel feet, on a steel rack over unit 1",
+   "state": "running",
+   "access": "see",
+   "where": "on the side passage roof, upper",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P34",
+   "name": "Service box (alarm bell box)",
+   "kind": "service box",
+   "pos": [
+    6.35,
+    2.9,
+    -0.08
+   ],
+   "size": [
+    0.35,
+    0.45,
+    0.15
+   ],
+   "yaw": 180,
+   "material": "grey steel box with conduit",
+   "state": "",
+   "access": "see",
+   "where": "street face of the side passage, west of the side door, under the eaves",
+   "note": "read as the alarm bell box (SM_Sec_BellBox_A)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P35",
+   "name": "Meter box",
+   "kind": "service box",
+   "pos": [
+    7.95,
+    1.15,
+    -0.06
+   ],
+   "size": [
+    0.2,
+    0.3,
+    0.12
+   ],
+   "yaw": 180,
+   "material": "pale plastic box with conduit",
+   "state": "",
+   "access": "see",
+   "where": "street face of the side passage, east of the side door",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P36",
+   "name": "Junction box",
+   "kind": "service box",
+   "pos": [
+    6.2,
+    0.55,
+    -0.05
+   ],
+   "size": [
+    0.15,
+    0.25,
+    0.1
+   ],
+   "yaw": 180,
+   "material": "pale plastic box",
+   "state": "",
+   "access": "see",
+   "where": "street face of the side passage, low, west",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P37",
+   "name": "Wheelie bin, green",
+   "kind": "bin 1100 l",
+   "pos": [
+    8.95,
+    0,
+    1.0
+   ],
+   "size": [
+    1.25,
+    1.35,
+    1.0
+   ],
+   "yaw": 0,
+   "material": "green plastic body and lid, four castors, label",
+   "state": "lid shut, wet",
+   "access": "reach",
+   "where": "yard mouth",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P38",
+   "name": "Wheelie bin, grey",
+   "kind": "bin 1100 l",
+   "pos": [
+    10.2,
+    0,
+    1.0
+   ],
+   "size": [
+    1.25,
+    1.35,
+    1.0
+   ],
+   "yaw": 0,
+   "material": "dark grey body, green lid, four castors, label",
+   "state": "lid shut, wet",
+   "access": "reach",
+   "where": "yard mouth",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P39",
+   "name": "Fire escape stair",
+   "kind": "stair",
+   "pos": [
+    12.3,
+    0,
+    3.1
+   ],
+   "size": [
+    0.8,
+    3.2,
+    3.8
+   ],
+   "yaw": 0,
+   "material": "black painted steel, open grating treads, two flat-bar handrails",
+   "state": "wet, rusting",
+   "access": "enter",
+   "where": "east side of the yard, against the cottages; foot at the street, head at the landing",
+   "run": [
+    [
+     12.3,
+     1.2,
+     0.0
+    ],
+    [
+     12.3,
+     5.0,
+     3.2
+    ]
+   ],
+   "treads": 17,
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P40",
+   "name": "Fire escape landing",
+   "kind": "landing",
+   "pos": [
+    11.7,
+    3.2,
+    5.5
+   ],
+   "size": [
+    2.2,
+    1.1,
+    1.0
+   ],
+   "yaw": 0,
+   "material": "black painted steel grating deck, bar balustrade 1.1 m",
+   "state": "wet",
+   "access": "enter",
+   "where": "first floor, in front of the fire exit",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P41",
+   "name": "Stair gate",
+   "kind": "gate",
+   "pos": [
+    12.3,
+    0,
+    0.9
+   ],
+   "size": [
+    1.0,
+    2.45,
+    0.08
+   ],
+   "yaw": 0,
+   "material": "black steel bars with spear heads, one hinged leaf between two posts",
+   "state": "shut, padlocked",
+   "access": "enter",
+   "where": "foot of the fire escape, 0.9 m back from the street line",
+   "note": "the image shows the gate beside an open yard mouth: it secures the stair, not the yard",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P42",
+   "name": "Stair cage panel",
+   "kind": "fence",
+   "pos": [
+    11.8,
+    0,
+    2.1
+   ],
+   "size": [
+    0.06,
+    2.45,
+    2.4
+   ],
+   "yaw": 0,
+   "material": "black steel bars with spear heads, fixed",
+   "state": "",
+   "access": "see",
+   "where": "yard side of the fire escape, from the gate post north to where the stair is out of reach",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P43",
+   "name": "Yard clutter under the stair",
+   "kind": "clutter",
+   "pos": [
+    11.0,
+    0,
+    3.4
+   ],
+   "size": [
+    1.0,
+    0.9,
+    1.6
+   ],
+   "yaw": 0,
+   "material": "an old bicycle frame, a pallet, sacks",
+   "state": "wet",
+   "access": "reach",
+   "where": "yard, under the fire escape",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P44",
+   "name": "Excavator",
+   "kind": "excavator",
+   "pos": [
+    0.4,
+    -0.15,
+    33.5
+   ],
+   "size": [
+    2.5,
+    2.75,
+    6.5
+   ],
+   "yaw": 100,
+   "material": "yellow tracked excavator, about 8 t, boom and bucket lowered to the ground, black cab glass",
+   "state": "parked, muddy",
+   "access": "see",
+   "where": "Canal Side, north of the barrier line",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P45",
+   "name": "Trench",
+   "kind": "trench",
+   "pos": [
+    -1.0,
+    -0.15,
+    26.3
+   ],
+   "size": [
+    1.6,
+    -1.8,
+    10.5
+   ],
+   "yaw": 4,
+   "material": "open trench with timber sheet shoring and walings; a pipe in the bottom",
+   "state": "open, water in the bottom",
+   "access": "see",
+   "where": "Canal Side, north of the barrier line",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P46",
+   "name": "Spoil and broken asphalt",
+   "kind": "spoil",
+   "pos": [
+    -3.4,
+    -0.15,
+    27.0
+   ],
+   "size": [
+    2.2,
+    0.6,
+    9.0
+   ],
+   "yaw": 8,
+   "material": "mud, sub-base, kerb stones laid aside",
+   "state": "wet",
+   "access": "see",
+   "where": "Canal Side, north of the barrier line",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P47",
+   "name": "Pallet of pavers 1",
+   "kind": "pallet",
+   "pos": [
+    1.2,
+    -0.15,
+    26.4
+   ],
+   "size": [
+    1.2,
+    1.0,
+    1.0
+   ],
+   "yaw": 10,
+   "material": "grey block pavers, shrink-wrapped, on a timber pallet",
+   "state": "wet",
+   "access": "see",
+   "where": "Canal Side, north of the barrier line, by the pavement fence",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P48",
+   "name": "Pallet of pavers 2",
+   "kind": "pallet",
+   "pos": [
+    -5.2,
+    -0.15,
+    23.3
+   ],
+   "size": [
+    1.2,
+    1.1,
+    1.0
+   ],
+   "yaw": 10,
+   "material": "grey block pavers, shrink-wrapped, on a timber pallet",
+   "state": "wet",
+   "access": "see",
+   "where": "Canal Side, north of the barrier line, behind the corner of the barriers",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P49",
+   "name": "Timber road plate",
+   "kind": "plank",
+   "pos": [
+    0.2,
+    -0.1,
+    30.2
+   ],
+   "size": [
+    0.8,
+    0.08,
+    1.4
+   ],
+   "yaw": 100,
+   "material": "orange-brown timber board",
+   "state": "muddy",
+   "access": "see",
+   "where": "Canal Side, north of the barrier line, under the excavator bucket",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P50",
+   "name": "Quay railing post, corner",
+   "kind": "railing post",
+   "pos": [
+    -11.0,
+    0,
+    -15.4
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, west arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P51",
+   "name": "Quay railing post W01",
+   "kind": "railing post",
+   "pos": [
+    -11.0,
+    0,
+    -13.05
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, west arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P52",
+   "name": "Quay railing post W02",
+   "kind": "railing post",
+   "pos": [
+    -11.0,
+    0,
+    -10.7
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, west arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P53",
+   "name": "Quay railing post W03",
+   "kind": "railing post",
+   "pos": [
+    -11.0,
+    0,
+    -8.35
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, west arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P54",
+   "name": "Quay railing post W04",
+   "kind": "railing post",
+   "pos": [
+    -11.0,
+    0,
+    -6.0
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, west arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P55",
+   "name": "Quay railing post W05",
+   "kind": "railing post",
+   "pos": [
+    -11.0,
+    0,
+    -3.65
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, west arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P56",
+   "name": "Quay railing post W06",
+   "kind": "railing post",
+   "pos": [
+    -11.0,
+    0,
+    -1.3
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, west arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P57",
+   "name": "Quay railing post W07",
+   "kind": "railing post",
+   "pos": [
+    -11.0,
+    0,
+    1.05
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, west arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P58",
+   "name": "Quay railing post W08",
+   "kind": "railing post",
+   "pos": [
+    -11.0,
+    0,
+    3.4
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, west arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P59",
+   "name": "Quay railing post W09",
+   "kind": "railing post",
+   "pos": [
+    -11.0,
+    0,
+    5.75
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, west arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P60",
+   "name": "Quay railing post W10",
+   "kind": "railing post",
+   "pos": [
+    -11.0,
+    0,
+    8.1
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, west arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P61",
+   "name": "Quay railing post W11",
+   "kind": "railing post",
+   "pos": [
+    -11.0,
+    0,
+    10.45
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, west arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P62",
+   "name": "Quay railing post W12",
+   "kind": "railing post",
+   "pos": [
+    -11.0,
+    0,
+    12.8
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, west arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P63",
+   "name": "Quay railing post W13",
+   "kind": "railing post",
+   "pos": [
+    -11.0,
+    0,
+    15.15
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, west arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P64",
+   "name": "Quay railing post W14",
+   "kind": "railing post",
+   "pos": [
+    -11.0,
+    0,
+    17.5
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, west arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P65",
+   "name": "Quay railing post S01",
+   "kind": "railing post",
+   "pos": [
+    -8.57,
+    0,
+    -15.4
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, south arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P66",
+   "name": "Quay railing post S02",
+   "kind": "railing post",
+   "pos": [
+    -6.15,
+    0,
+    -15.4
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, south arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P67",
+   "name": "Quay railing post S03",
+   "kind": "railing post",
+   "pos": [
+    -3.73,
+    0,
+    -15.4
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, south arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P68",
+   "name": "Quay railing post S04",
+   "kind": "railing post",
+   "pos": [
+    -1.3,
+    0,
+    -15.4
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, south arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P69",
+   "name": "Quay railing post S05",
+   "kind": "railing post",
+   "pos": [
+    1.12,
+    0,
+    -15.4
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, south arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P70",
+   "name": "Quay railing post S06",
+   "kind": "railing post",
+   "pos": [
+    3.55,
+    0,
+    -15.4
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, south arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P71",
+   "name": "Quay railing post S07",
+   "kind": "railing post",
+   "pos": [
+    5.97,
+    0,
+    -15.4
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, south arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P72",
+   "name": "Quay railing post S08",
+   "kind": "railing post",
+   "pos": [
+    8.4,
+    0,
+    -15.4
+   ],
+   "size": [
+    0.1,
+    1.1,
+    0.1
+   ],
+   "yaw": 0,
+   "material": "black cast-iron post with ball finial, two round rails",
+   "state": "wet",
+   "access": "reach",
+   "where": "quay edge, south arm",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P73",
+   "name": "Tunnel light 1",
+   "kind": "wall lamp",
+   "pos": [
+    19.9,
+    2.9,
+    -3.5
+   ],
+   "size": [
+    0.9,
+    0.12,
+    0.15
+   ],
+   "yaw": 270,
+   "material": "linear bulkhead",
+   "state": "lit, warm white",
+   "access": "see",
+   "where": "north wall of the underpass",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "P74",
+   "name": "Tunnel light 2",
+   "kind": "wall lamp",
+   "pos": [
+    22.7,
+    2.9,
+    -3.5
+   ],
+   "size": [
+    0.9,
+    0.12,
+    0.15
+   ],
+   "yaw": 270,
+   "material": "linear bulkhead",
+   "state": "lit, warm white",
+   "access": "see",
+   "where": "north wall of the underpass",
+   "inferred": false,
+   "px": null
+  }
+ ],
+ "vehicles": [
+  {
+   "id": "V01",
+   "name": "Panel van (the crew's van)",
+   "kind": "van",
+   "pos": [
+    11.8,
+    -0.12,
+    -4.65
+   ],
+   "size": [
+    1.97,
+    1.97,
+    5.0
+   ],
+   "yaw": 90,
+   "material": "silver metallic medium panel van, unglazed load space, black bumpers",
+   "state": "parked, wet, nose east",
+   "access": "reach",
+   "where": "loading bay on the north kerb, in front of the cottages",
+   "note": "default getaway van (GDD 12): where the image parks it",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "V02",
+   "name": "Estate car (Oskar's car)",
+   "kind": "car",
+   "pos": [
+    -3.3,
+    -0.12,
+    -12.3
+   ],
+   "size": [
+    1.85,
+    1.48,
+    4.8
+   ],
+   "yaw": 90,
+   "material": "dark grey estate with roof rails",
+   "state": "parked, wet, nose east",
+   "access": "reach",
+   "where": "quay bay west, across the street from the shop window",
+   "note": "the tutorial speaker's car (TUTORIAL_L1 2)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "V03",
+   "name": "Hatchback",
+   "kind": "car",
+   "pos": [
+    5.4,
+    -0.12,
+    -12.3
+   ],
+   "size": [
+    1.8,
+    1.5,
+    4.35
+   ],
+   "yaw": 90,
+   "material": "silver-grey five-door hatchback",
+   "state": "parked, wet, nose east",
+   "access": "reach",
+   "where": "quay bay east",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "V04",
+   "name": "Small saloon",
+   "kind": "car",
+   "pos": [
+    -8.1,
+    -0.12,
+    10.9
+   ],
+   "size": [
+    1.75,
+    1.45,
+    4.45
+   ],
+   "yaw": 0,
+   "material": "dark grey small saloon",
+   "state": "parked, wet, nose north",
+   "access": "reach",
+   "where": "Canal Side bay north, by the quay",
+   "inferred": false,
+   "px": null
+  }
+ ],
+ "boundaries": [
+  {
+   "id": "X01",
+   "name": "Roadworks",
+   "kind": "roadworks",
+   "material": "red and white water-filled barriers 1.0 m, steel mesh fence panels 2.0 m on rubber feet, orange mesh on the pavement panel",
+   "state": "closed, wet",
+   "access": "see",
+   "where": "across Canal Side at z 17.5, returning north along the quay",
+   "elements": {
+    "water_barriers_across": 6,
+    "water_barriers_along_quay": 6,
+    "mesh_panels_across": 3,
+    "mesh_panels_pavement": 2,
+    "mesh_panels_along_terrace": 6
+   },
+   "collider": "box wall 2.0 m on the barrier line and across the pavement",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "X02",
+   "name": "Canal, west arm",
+   "kind": "canal",
+   "material": "quay wall, granite coping, cast-iron railing 1.1 m",
+   "state": "wet",
+   "access": "see",
+   "where": "west side of Canal Side",
+   "collider": "box wall 1.1 m on the railing line; the water is never reached",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "X03",
+   "name": "Canal, south arm",
+   "kind": "canal",
+   "material": "quay wall, granite coping, cast-iron railing 1.1 m",
+   "state": "wet",
+   "access": "see",
+   "where": "south side of Quay Road",
+   "collider": "box wall 1.1 m on the railing line",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "X04",
+   "name": "Underpass barrier",
+   "kind": "barrier",
+   "material": "red and white boom on two grey posts, pedestrian guard-rail panels under it",
+   "state": "down, locked",
+   "access": "see",
+   "where": "mouth of the underpass",
+   "collider": "box wall 2.0 m across the arch, 0.2 m in front of the portal",
+   "elements": {
+    "posts": 2,
+    "boom_length": 7.0,
+    "boom_y": 0.95,
+    "guard_rail_panels": 3
+   },
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "X05",
+   "name": "Railway embankment",
+   "kind": "embankment",
+   "material": "brick and stone retaining wall, ivy; ballast, two tracks, lineside fence",
+   "state": "wet",
+   "access": "see",
+   "where": "east end, north and south of the arch",
+   "collider": "the viaduct wall itself",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "X06",
+   "name": "Unbroken terrace, Canal Side",
+   "kind": "terrace",
+   "material": "shop fronts and house fronts without a gap",
+   "state": "doors shut",
+   "access": "see",
+   "where": "east side of Canal Side from the jeweller to the roadworks",
+   "collider": "the facades",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "X07",
+   "name": "Cottages and brick block",
+   "kind": "terrace",
+   "material": "cottage fronts, the brick block's yard wall",
+   "state": "doors shut, boarded",
+   "access": "see",
+   "where": "north side of Quay Road east of the yard, and the east side of the yard",
+   "collider": "the facades",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "X08",
+   "name": "Canal-side building",
+   "kind": "wall",
+   "material": "blank brick wall to the street",
+   "state": "",
+   "access": "see",
+   "where": "south side of Quay Road east of the bays",
+   "collider": "the wall",
+   "inferred": true,
+   "note": "the image shows only its roofs; the wall under them closes the south-east corner",
+   "px": null
+  },
+  {
+   "id": "X09",
+   "name": "Backs of the block",
+   "kind": "wall",
+   "material": "the jeweller's own rear walls; garden walls and hedges beyond",
+   "state": "",
+   "access": "see",
+   "where": "north of the jeweller and the yard",
+   "collider": "the building walls: no outdoor ground behind them is walkable",
+   "inferred": true,
+   "px": null
+  }
+ ],
+ "backdrop": [
+  {
+   "id": "K01",
+   "name": "Church with spire",
+   "pos": [
+    70.0,
+    0,
+    235.0
+   ],
+   "size": [
+    14.0,
+    46.0,
+    30.0
+   ],
+   "material": "grey stone, tower with four pinnacles and a stone spire, slate nave roof",
+   "state": "hazy silhouette",
+   "access": "see",
+   "where": "beyond the boundary",
+   "note": "position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "K02",
+   "name": "Large oak, autumn",
+   "pos": [
+    -6.0,
+    0,
+    95.0
+   ],
+   "size": [
+    22.0,
+    17.0,
+    22.0
+   ],
+   "material": "olive and rust foliage",
+   "state": "half bare",
+   "access": "see",
+   "where": "beyond the boundary",
+   "note": "position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "K03",
+   "name": "Bare tree behind the row",
+   "pos": [
+    22.0,
+    0,
+    70.0
+   ],
+   "size": [
+    13.0,
+    15.0,
+    13.0
+   ],
+   "material": "bare branches",
+   "state": "",
+   "access": "see",
+   "where": "beyond the boundary",
+   "note": "position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "K04",
+   "name": "Tree at the far left",
+   "pos": [
+    -20.0,
+    0,
+    110.0
+   ],
+   "size": [
+    14.0,
+    14.0,
+    14.0
+   ],
+   "material": "rust foliage",
+   "state": "",
+   "access": "see",
+   "where": "beyond the boundary",
+   "note": "position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "K05",
+   "name": "Autumn tree by the church road",
+   "pos": [
+    50.0,
+    0,
+    95.0
+   ],
+   "size": [
+    14.0,
+    14.0,
+    14.0
+   ],
+   "material": "yellow-brown foliage",
+   "state": "",
+   "access": "see",
+   "where": "beyond the boundary",
+   "note": "position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "K06",
+   "name": "Trees along the railway",
+   "pos": [
+    34.0,
+    0,
+    55.0
+   ],
+   "size": [
+    10.0,
+    11.0,
+    30.0
+   ],
+   "material": "green and yellow scrub and trees on the embankment",
+   "state": "",
+   "access": "see",
+   "where": "beyond the boundary",
+   "note": "position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "K07",
+   "name": "Garden hedges behind the block",
+   "pos": [
+    8.0,
+    0,
+    26.0
+   ],
+   "size": [
+    22.0,
+    3.0,
+    6.0
+   ],
+   "material": "dense dark green hedge, shrubs",
+   "state": "wet",
+   "access": "see",
+   "where": "beyond the boundary",
+   "note": "position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "K08",
+   "name": "Brick outbuilding in the gardens",
+   "pos": [
+    12.0,
+    0,
+    42.0
+   ],
+   "size": [
+    8.0,
+    5.0,
+    5.0
+   ],
+   "material": "red-brown brick or timber shed, pitched roof",
+   "state": "",
+   "access": "see",
+   "where": "beyond the boundary",
+   "note": "position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "K09",
+   "name": "Terraced streets beyond (rooftops)",
+   "pos": [
+    20.0,
+    0,
+    120.0
+   ],
+   "size": [
+    160.0,
+    9.0,
+    80.0
+   ],
+   "material": "slate roofs, brick chimneys with clay pots, in haze",
+   "state": "no lit windows",
+   "access": "see",
+   "where": "beyond the boundary",
+   "note": "position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "K10",
+   "name": "Railway on the embankment",
+   "pos": [
+    21.5,
+    6.0,
+    80.0
+   ],
+   "size": [
+    9.0,
+    0.3,
+    280.0
+   ],
+   "material": "two tracks on ballast, post-and-wire lineside fence, three overhead-line masts with catenary",
+   "state": "wet, empty",
+   "access": "see",
+   "where": "beyond the boundary",
+   "note": "position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "K11",
+   "name": "Wooded horizon",
+   "pos": [
+    0.0,
+    0,
+    400.0
+   ],
+   "size": [
+    900.0,
+    25.0,
+    40.0
+   ],
+   "material": "blue-grey tree line in haze",
+   "state": "",
+   "access": "see",
+   "where": "beyond the boundary",
+   "note": "position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "K12",
+   "name": "Sky",
+   "pos": [
+    0.0,
+    0,
+    0.0
+   ],
+   "size": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "full overcast, layered grey cloud, a paler band low in the east",
+   "state": "late afternoon, soft light without shadows",
+   "access": "see",
+   "where": "beyond the boundary",
+   "note": "position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)",
+   "inferred": false,
+   "px": null
+  },
+  {
+   "id": "K13",
+   "name": "Opposite canal banks",
+   "pos": [
+    -30.0,
+    0,
+    -30.0
+   ],
+   "size": [
+    60.0,
+    9.0,
+    60.0
+   ],
+   "material": "brick warehouses and houses, slate roofs, as the block itself",
+   "state": "dark",
+   "access": "see",
+   "where": "west and south of the canal, behind the image's camera",
+   "inferred": true,
+   "note": "behind the camera: never in the image. Needed because the player on the quay looks that way",
+   "px": null
+  }
+ ],
+ "jeweller": {
+  "parts": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "floors": [
+   {
+    "id": "basement",
+    "y": -2.6,
+    "clear": 2.4,
+    "rooms": [
+     {
+      "name": "Basement Stairs",
+      "zone": "staff",
+      "rect": [
+       8.4,
+       6.0,
+       10.8,
+       10.4
+      ],
+      "inferred": true
+     },
+     {
+      "name": "Storage",
+      "zone": "staff",
+      "rect": [
+       6.0,
+       6.0,
+       8.4,
+       9.4
+      ],
+      "inferred": true
+     },
+     {
+      "name": "Cellar Passage",
+      "zone": "staff",
+      "rect": [
+       6.0,
+       0.0,
+       8.3,
+       6.0
+      ],
+      "inferred": true
+     },
+     {
+      "name": "Utility",
+      "zone": "staff",
+      "rect": [
+       2.4,
+       0.0,
+       6.0,
+       3.6
+      ],
+      "inferred": true,
+      "note": "the basement grille O04 is in its south wall, above a light shaft"
+     }
+    ],
+    "doors": [
+     {
+      "name": "Basement Stair Door",
+      "a": [
+       8.4,
+       6.2
+      ],
+      "b": [
+       8.4,
+       7.3
+      ],
+      "y": -2.6,
+      "width": 1.1,
+      "height": 2.1,
+      "from": "Basement Stairs",
+      "to": "Storage",
+      "leaf": "Steel",
+      "frame": "Steel",
+      "ironmongery": "Push",
+      "lock": {
+       "tier": 0,
+       "keyLevel": 0,
+       "by_hand_from": null
+      },
+      "hinge_at": "south",
+      "opens_into": "Storage",
+      "devices": "fire-door sign both faces",
+      "exterior": false,
+      "model_note": ""
+     },
+     {
+      "name": "Cellar Door",
+      "a": [
+       6.6,
+       6.0
+      ],
+      "b": [
+       7.7,
+       6.0
+      ],
+      "y": -2.6,
+      "width": 1.1,
+      "height": 2.1,
+      "from": "Storage",
+      "to": "Cellar Passage",
+      "leaf": "Steel",
+      "frame": "Steel",
+      "ironmongery": "Push",
+      "lock": {
+       "tier": 0,
+       "keyLevel": 0,
+       "by_hand_from": null
+      },
+      "hinge_at": "west",
+      "opens_into": "Cellar Passage",
+      "devices": "",
+      "exterior": false,
+      "model_note": ""
+     },
+     {
+      "name": "Utility Door",
+      "a": [
+       6.0,
+       1.2
+      ],
+      "b": [
+       6.0,
+       2.3
+      ],
+      "y": -2.6,
+      "width": 1.1,
+      "height": 2.1,
+      "from": "Cellar Passage",
+      "to": "Utility",
+      "leaf": "Steel",
+      "frame": "Steel",
+      "ironmongery": "Push",
+      "lock": {
+       "tier": 0,
+       "keyLevel": 0,
+       "by_hand_from": null
+      },
+      "hinge_at": "south",
+      "opens_into": "Cellar Passage",
+      "devices": "fire-door sign both faces",
+      "exterior": false,
+      "model_note": ""
+     }
+    ],
+    "windows": [
+     {
+      "name": "Basement window",
+      "opening": "O04",
+      "pane": {
+       "a": [
+        2.9,
+        0.2
+       ],
+       "b": [
+        4.5,
+        0.2
+       ],
+       "sill": -1.1,
+       "head": -0.30000000000000027
+      },
+      "note": "pane at the foot of a 0.2 m light shaft behind the grille"
+     }
+    ],
+    "stairs": [
+     {
+      "name": "Stair down, first flight",
+      "from": [
+       9.0,
+       0.0,
+       7.3
+      ],
+      "to": [
+       9.0,
+       -1.3,
+       8.85
+      ],
+      "width": 1.0
+     },
+     {
+      "name": "Half landing",
+      "rect": [
+       8.5,
+       8.85,
+       10.7,
+       10.3
+      ],
+      "y": -1.3
+     },
+     {
+      "name": "Stair down, second flight",
+      "from": [
+       10.2,
+       -1.3,
+       8.85
+      ],
+      "to": [
+       10.2,
+       -2.6,
+       7.3
+      ],
+      "width": 1.0
+     }
+    ]
+   },
+   {
+    "id": "ground",
+    "y": 0.0,
+    "clear": 3.0,
+    "rooms": [
+     {
+      "name": "Showroom",
+      "zone": "public",
+      "rect": [
+       1.0,
+       0.0,
+       6.0,
+       6.0
+      ],
+      "inferred": true,
+      "polygon": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        6.0,
+        0.0
+       ],
+       [
+        6.0,
+        6.0
+       ],
+       [
+        1.0,
+        6.0
+       ],
+       [
+        1.0,
+        2.2
+       ],
+       [
+        -1.3,
+        2.2
+       ]
+      ],
+      "note": "seen through the door and the window: display, counters, warm light. Its plan is inferred"
+     },
+     {
+      "name": "Corridor",
+      "zone": "staff",
+      "rect": [
+       6.0,
+       0.0,
+       8.3,
+       6.0
+      ],
+      "inferred": true,
+      "note": "the side passage"
+     },
+     {
+      "name": "Hall",
+      "zone": "staff",
+      "rect": [
+       6.0,
+       6.0,
+       8.4,
+       9.4
+      ],
+      "inferred": true
+     },
+     {
+      "name": "Strong Room",
+      "zone": "secure",
+      "rect": [
+       3.6,
+       6.0,
+       6.0,
+       9.4
+      ],
+      "inferred": true
+     },
+     {
+      "name": "Stairwell",
+      "zone": "staff",
+      "rect": [
+       8.4,
+       6.0,
+       10.8,
+       10.4
+      ],
+      "inferred": true
+     },
+     {
+      "name": "Stockroom",
+      "zone": "secure",
+      "rect": [
+       10.8,
+       6.0,
+       12.8,
+       9.4
+      ],
+      "inferred": true
+     }
+    ],
+    "doors": [
+     {
+      "name": "Front Door",
+      "a": [
+       -0.2,
+       0.34
+      ],
+      "b": [
+       -0.76,
+       1.29
+      ],
+      "y": 0.0,
+      "width": 1.1,
+      "height": 2.1,
+      "from": "Street",
+      "to": "Showroom",
+      "leaf": "Front pair (new, glazed)",
+      "frame": "Front_A",
+      "ironmongery": "Front",
+      "lock": {
+       "tier": 2,
+       "keyLevel": 0,
+       "by_hand_from": "Showroom"
+      },
+      "hinge_at": "south end",
+      "opens_into": "Showroom",
+      "devices": "Z1 contact on the head",
+      "exterior": true,
+      "model_note": "SM_Door_Frame_Front_A fits the 1.1 m opening; the single SM_Door_Leaf_Front_A does not match the image's pair"
+     },
+     {
+      "name": "Staff Door",
+      "a": [
+       6.0,
+       3.4
+      ],
+      "b": [
+       6.0,
+       4.5
+      ],
+      "y": 0.0,
+      "width": 1.1,
+      "height": 2.1,
+      "from": "Showroom",
+      "to": "Corridor",
+      "leaf": "Veneer",
+      "frame": "Timber",
+      "ironmongery": "Card",
+      "lock": {
+       "tier": 1,
+       "keyLevel": 1,
+       "by_hand_from": null
+      },
+      "hinge_at": "south",
+      "opens_into": "Showroom",
+      "devices": "Reader A both faces; STAFF ONLY on the showroom face",
+      "exterior": false,
+      "model_note": ""
+     },
+     {
+      "name": "Side Door",
+      "a": [
+       6.6,
+       0.0
+      ],
+      "b": [
+       7.7,
+       0.0
+      ],
+      "y": 0.0,
+      "width": 1.1,
+      "height": 2.1,
+      "from": "Street",
+      "to": "Corridor",
+      "leaf": "Security",
+      "frame": "Security",
+      "ironmongery": "Exit",
+      "lock": {
+       "tier": 2,
+       "keyLevel": 0,
+       "by_hand_from": "Corridor"
+      },
+      "hinge_at": "west",
+      "opens_into": "Corridor",
+      "devices": "Z2 contact under the head, corridor side; keypad on the east wall beside it; alarm label outside",
+      "exterior": true,
+      "model_note": ""
+     },
+     {
+      "name": "Hall Door",
+      "a": [
+       6.6,
+       6.0
+      ],
+      "b": [
+       7.7,
+       6.0
+      ],
+      "y": 0.0,
+      "width": 1.1,
+      "height": 2.1,
+      "from": "Corridor",
+      "to": "Hall",
+      "leaf": "Steel",
+      "frame": "Steel",
+      "ironmongery": "Push",
+      "lock": {
+       "tier": 0,
+       "keyLevel": 0,
+       "by_hand_from": null
+      },
+      "hinge_at": "west",
+      "opens_into": "Hall",
+      "devices": "fire-door sign both faces",
+      "exterior": false,
+      "model_note": ""
+     },
+     {
+      "name": "Strong Room Door",
+      "a": [
+       6.0,
+       6.5
+      ],
+      "b": [
+       6.0,
+       7.6
+      ],
+      "y": 0.0,
+      "width": 1.1,
+      "height": 2.1,
+      "from": "Hall",
+      "to": "Strong Room",
+      "leaf": "Security",
+      "frame": "Security",
+      "ironmongery": "Secure",
+      "lock": {
+       "tier": 2,
+       "keyLevel": 2,
+       "by_hand_from": null
+      },
+      "hinge_at": "south",
+      "opens_into": "Hall",
+      "devices": "Reader B both faces; SECURE AREA sign; maglock, Z6 contact, break-glass on the strong room side",
+      "exterior": false,
+      "model_note": ""
+     },
+     {
+      "name": "Stair Door",
+      "a": [
+       8.4,
+       6.2
+      ],
+      "b": [
+       8.4,
+       7.3
+      ],
+      "y": 0.0,
+      "width": 1.1,
+      "height": 2.1,
+      "from": "Hall",
+      "to": "Stairwell",
+      "leaf": "Steel",
+      "frame": "Steel",
+      "ironmongery": "Push",
+      "lock": {
+       "tier": 0,
+       "keyLevel": 0,
+       "by_hand_from": null
+      },
+      "hinge_at": "south",
+      "opens_into": "Stairwell",
+      "devices": "fire-door sign both faces",
+      "exterior": false,
+      "model_note": ""
+     },
+     {
+      "name": "Stockroom Door",
+      "a": [
+       10.8,
+       6.2
+      ],
+      "b": [
+       10.8,
+       7.3
+      ],
+      "y": 0.0,
+      "width": 1.1,
+      "height": 2.1,
+      "from": "Stairwell",
+      "to": "Stockroom",
+      "leaf": "Security",
+      "frame": "Security",
+      "ironmongery": "Secure",
+      "lock": {
+       "tier": 2,
+       "keyLevel": 2,
+       "by_hand_from": null
+      },
+      "hinge_at": "south",
+      "opens_into": "Stairwell",
+      "devices": "Reader B both faces; SECURE AREA sign; maglock, Z6 contact, break-glass on the stockroom side",
+      "exterior": false,
+      "model_note": ""
+     }
+    ],
+    "windows": [
+     {
+      "name": "Shop window",
+      "opening": "O03",
+      "note": "closed-back display behind it (SM_Case_Window_East, 3.2 m, x 1.3 to 4.5); 0.45 m of clear glass either side"
+     }
+    ],
+    "stairs": [
+     {
+      "name": "Stair up, first flight",
+      "from": [
+       10.2,
+       0.0,
+       7.3
+      ],
+      "to": [
+       10.2,
+       1.6,
+       9.2
+      ],
+      "width": 1.0
+     },
+     {
+      "name": "Half landing",
+      "rect": [
+       8.5,
+       9.2,
+       10.7,
+       10.3
+      ],
+      "y": 1.6
+     },
+     {
+      "name": "Stair up, second flight",
+      "from": [
+       9.0,
+       1.6,
+       9.2
+      ],
+      "to": [
+       9.0,
+       3.2,
+       7.3
+      ],
+      "width": 1.0
+     }
+    ]
+   },
+   {
+    "id": "first",
+    "y": 3.2,
+    "clear": 3.0,
+    "rooms": [
+     {
+      "name": "Office",
+      "zone": "staff",
+      "rect": [
+       1.0,
+       0.0,
+       3.6,
+       6.0
+      ],
+      "inferred": true,
+      "polygon": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        3.6,
+        0.0
+       ],
+       [
+        3.6,
+        6.0
+       ],
+       [
+        1.0,
+        6.0
+       ],
+       [
+        1.0,
+        2.2
+       ],
+       [
+        -1.3,
+        2.2
+       ]
+      ],
+      "note": "windows O05 (door face) and O06: lit with blinds in the image"
+     },
+     {
+      "name": "Workshop",
+      "zone": "staff",
+      "rect": [
+       3.6,
+       0.0,
+       6.0,
+       4.2
+      ],
+      "inferred": true,
+      "note": "window O07: lit with a blind in the image"
+     },
+     {
+      "name": "Upper Hall",
+      "zone": "staff",
+      "rect": [
+       3.6,
+       4.2,
+       6.0,
+       9.4
+      ],
+      "inferred": true
+     },
+     {
+      "name": "Upper Landing",
+      "zone": "staff",
+      "rect": [
+       6.0,
+       6.0,
+       8.4,
+       9.4
+      ],
+      "inferred": true
+     },
+     {
+      "name": "Stairwell",
+      "zone": "staff",
+      "rect": [
+       8.4,
+       6.0,
+       10.8,
+       10.4
+      ],
+      "inferred": true,
+      "note": "stair window O10 in its south wall"
+     },
+     {
+      "name": "Staff Room",
+      "zone": "staff",
+      "rect": [
+       10.8,
+       6.0,
+       12.8,
+       9.4
+      ],
+      "inferred": true,
+      "note": "fire exit O09 in its south wall"
+     }
+    ],
+    "doors": [
+     {
+      "name": "Office Door",
+      "a": [
+       3.6,
+       4.5
+      ],
+      "b": [
+       3.6,
+       5.6
+      ],
+      "y": 3.2,
+      "width": 1.1,
+      "height": 2.1,
+      "from": "Upper Hall",
+      "to": "Office",
+      "leaf": "Veneer",
+      "frame": "Timber",
+      "ironmongery": "Card",
+      "lock": {
+       "tier": 1,
+       "keyLevel": 2,
+       "by_hand_from": null
+      },
+      "hinge_at": "south",
+      "opens_into": "Upper Hall",
+      "devices": "Reader B both faces; PRIVATE on the hall face",
+      "exterior": false,
+      "model_note": ""
+     },
+     {
+      "name": "Workshop Door",
+      "a": [
+       4.2,
+       4.2
+      ],
+      "b": [
+       5.3,
+       4.2
+      ],
+      "y": 3.2,
+      "width": 1.1,
+      "height": 2.1,
+      "from": "Upper Hall",
+      "to": "Workshop",
+      "leaf": "Steel",
+      "frame": "Steel",
+      "ironmongery": "Card",
+      "lock": {
+       "tier": 1,
+       "keyLevel": 1,
+       "by_hand_from": null
+      },
+      "hinge_at": "west",
+      "opens_into": "Workshop",
+      "devices": "Reader A both faces; WORKSHOP on the hall face",
+      "exterior": false,
+      "model_note": ""
+     },
+     {
+      "name": "Upper Hall Door",
+      "a": [
+       6.0,
+       6.5
+      ],
+      "b": [
+       6.0,
+       7.6
+      ],
+      "y": 3.2,
+      "width": 1.1,
+      "height": 2.1,
+      "from": "Upper Landing",
+      "to": "Upper Hall",
+      "leaf": "Steel",
+      "frame": "Steel",
+      "ironmongery": "Push",
+      "lock": {
+       "tier": 0,
+       "keyLevel": 0,
+       "by_hand_from": null
+      },
+      "hinge_at": "south",
+      "opens_into": "Upper Hall",
+      "devices": "fire-door sign",
+      "exterior": false,
+      "model_note": ""
+     },
+     {
+      "name": "Upper Stair Door",
+      "a": [
+       8.4,
+       6.2
+      ],
+      "b": [
+       8.4,
+       7.3
+      ],
+      "y": 3.2,
+      "width": 1.1,
+      "height": 2.1,
+      "from": "Upper Landing",
+      "to": "Stairwell",
+      "leaf": "Steel",
+      "frame": "Steel",
+      "ironmongery": "Push",
+      "lock": {
+       "tier": 0,
+       "keyLevel": 0,
+       "by_hand_from": null
+      },
+      "hinge_at": "south",
+      "opens_into": "Stairwell",
+      "devices": "fire-door sign both faces",
+      "exterior": false,
+      "model_note": ""
+     },
+     {
+      "name": "Staff Room Door",
+      "a": [
+       10.8,
+       6.2
+      ],
+      "b": [
+       10.8,
+       7.3
+      ],
+      "y": 3.2,
+      "width": 1.1,
+      "height": 2.1,
+      "from": "Stairwell",
+      "to": "Staff Room",
+      "leaf": "Steel",
+      "frame": "Steel",
+      "ironmongery": "Push",
+      "lock": {
+       "tier": 0,
+       "keyLevel": 0,
+       "by_hand_from": null
+      },
+      "hinge_at": "south",
+      "opens_into": "Staff Room",
+      "devices": "push plate on the stair face, pull bar in the staff room",
+      "exterior": false,
+      "model_note": ""
+     },
+     {
+      "name": "Fire Exit",
+      "a": [
+       11.15,
+       6.0
+      ],
+      "b": [
+       12.25,
+       6.0
+      ],
+      "y": 3.2,
+      "width": 1.1,
+      "height": 2.1,
+      "from": "Fire Escape",
+      "to": "Staff Room",
+      "leaf": "Security",
+      "frame": "Security",
+      "ironmongery": "Exit",
+      "lock": {
+       "tier": 2,
+       "keyLevel": 0,
+       "by_hand_from": "Staff Room"
+      },
+      "hinge_at": "west",
+      "opens_into": "Fire Escape",
+      "devices": "Z3 contact under the head, staff room side; push bar inside; relatches when it shuts",
+      "exterior": true,
+      "model_note": ""
+     }
+    ],
+    "windows": [
+     {
+      "name": "Stair window",
+      "opening": "O10"
+     }
+    ],
+    "stairs": []
+   },
+   {
+    "id": "roof",
+    "y": 6.4,
+    "clear": 0,
+    "rooms": [],
+    "doors": [],
+    "windows": [],
+    "stairs": [],
+    "note": "No roof access. The slate hip is not walkable; the image shows no hatch, ladder or rooflight on the jeweller. The flat roofs (side passage 3.6 m, rear range 6.4 m) are not reached from the fire escape: its landing serves the fire exit and the stair window only."
+   }
+  ],
+  "traversals": [
+   {
+    "name": "Basement Window",
+    "kind": "window link",
+    "from": "Street",
+    "to": "Utility",
+    "start": [
+     3.7,
+     0.0,
+     -0.45
+    ],
+    "end": [
+     3.7,
+     -2.6,
+     0.75
+    ],
+    "lock": {
+     "tier": 1,
+     "keyLevel": 0,
+     "by_hand_from": null,
+     "what": "padlock on the hinged grille"
+    },
+    "glazing": {
+     "cutter_s": 8,
+     "crowbar_s": 1.5,
+     "by_hand_from": "Utility"
+    },
+    "note": "two barriers: the grille's padlock (pick 6 s or crowbar 2 s) and the pane behind it (glazing). The pane's handle is inside; the padlock is outside"
+   },
+   {
+    "name": "Stair Gate",
+    "kind": "gate",
+    "from": "Street",
+    "to": "Fire Escape",
+    "start": [
+     12.3,
+     0.0,
+     0.3
+    ],
+    "end": [
+     12.3,
+     0.0,
+     1.05
+    ],
+    "lock": {
+     "tier": 1,
+     "keyLevel": 0,
+     "by_hand_from": "Fire Escape",
+     "what": "padlock on the street side, panic latch on the stair side"
+    }
+   },
+   {
+    "name": "Fire Escape",
+    "kind": "stair (walkable ramp, 40 degrees)",
+    "from": "Fire Escape",
+    "to": "Fire Escape",
+    "start": [
+     12.3,
+     0.0,
+     1.2
+    ],
+    "end": [
+     12.3,
+     3.2,
+     5.0
+    ],
+    "lock": null,
+    "note": "free once inside the gate; open steel treads: stride noise as metal"
+   },
+   {
+    "name": "Stair Window",
+    "kind": "window link",
+    "from": "Fire Escape",
+    "to": "Stairwell",
+    "start": [
+     10.75,
+     3.2,
+     5.5
+    ],
+    "end": [
+     9.75,
+     3.2,
+     6.6
+    ],
+    "lock": null,
+    "glazing": {
+     "cutter_s": 8,
+     "crowbar_s": 1.5,
+     "by_hand_from": "Stairwell"
+    },
+    "note": "sash window 0.4 m from the west end of the landing; latched by hand from inside; not checked at closing"
+   },
+   {
+    "name": "Shop Window (smash)",
+    "kind": "reach only",
+    "from": "Street",
+    "to": "Showroom",
+    "start": [
+     2.9,
+     0.0,
+     -0.6
+    ],
+    "end": [
+     2.9,
+     1.0,
+     0.5
+    ],
+    "lock": null,
+    "note": "crowbar smashes the laminated pane: reach to the display bed, never a way in (GDD 13.3)"
+   }
+  ],
+  "security": {
+   "cameras": [
+    {
+     "fov": 55,
+     "range": 9,
+     "sweep_period_s": 9,
+     "name": "Showroom",
+     "room": "Showroom",
+     "pos": [
+      3.5,
+      2.7,
+      5.8
+     ],
+     "yaw": 183,
+     "sweep": 38,
+     "pitch": 22,
+     "covers": "front door and staff door at the two ends of its sweep, the floor between"
+    },
+    {
+     "fov": 55,
+     "range": 9,
+     "sweep_period_s": 9,
+     "name": "Corridor",
+     "room": "Corridor",
+     "pos": [
+      7.15,
+      2.7,
+      5.8
+     ],
+     "yaw": 180,
+     "sweep": 20,
+     "pitch": 20,
+     "covers": "side door, staff door, the keypad; blind under its bracket at the hall door"
+    },
+    {
+     "fov": 55,
+     "range": 9,
+     "sweep_period_s": 9,
+     "name": "Strong Room",
+     "room": "Strong Room",
+     "pos": [
+      3.9,
+      2.7,
+      9.1
+     ],
+     "yaw": 135,
+     "sweep": 30,
+     "pitch": 30,
+     "covers": "strong room door and the safe front"
+    }
+   ],
+   "alarm": {
+    "panel": {
+     "room": "Utility",
+     "pos": [
+      5.85,
+      -1.35,
+      2.9
+     ],
+     "code": 2481,
+     "standbyBattery": false,
+     "where": "east wall beside the fuse box"
+    },
+    "keypad": {
+     "room": "Corridor",
+     "pos": [
+      8.15,
+      1.4,
+      0.75
+     ],
+     "where": "east wall, latch side of the side door"
+    },
+    "bell_box": {
+     "pos": [
+      6.35,
+      2.9,
+      -0.08
+     ],
+     "prop": "Service box (alarm bell box)"
+    },
+    "checklist": {
+     "room": "Staff Room",
+     "pos": [
+      12.65,
+      4.68,
+      8.3
+     ],
+     "text": "alarm code 2481; checked at closing: front door, side door, fire exit",
+     "day_only": true
+    },
+    "zones": [
+     {
+      "zone": "Z1 Front door",
+      "device": "Front Door Contact",
+      "target": "Front Door",
+      "mode": "instant",
+      "kind": "loud",
+      "pos": [
+       -0.4,
+       2.16,
+       0.92
+      ]
+     },
+     {
+      "zone": "Z2 Side door",
+      "device": "Side Door Contact",
+      "target": "Side Door",
+      "mode": "entry route 30 s",
+      "kind": "loud",
+      "pos": [
+       7.15,
+       2.08,
+       0.06
+      ]
+     },
+     {
+      "zone": "Z3 First floor",
+      "device": "Fire Exit Contact",
+      "target": "Fire Exit",
+      "mode": "instant",
+      "kind": "loud",
+      "pos": [
+       11.7,
+       5.28,
+       6.06
+      ]
+     },
+     {
+      "zone": "Z3 First floor",
+      "device": "Stair Window Contact",
+      "target": "Stair Window",
+      "mode": "instant",
+      "kind": "loud",
+      "pos": [
+       10.25,
+       4.800000000000001,
+       6.08
+      ]
+     },
+     {
+      "zone": "Z4 Basement window",
+      "device": "Basement Window Contact",
+      "target": "Basement Window",
+      "mode": "instant",
+      "kind": "loud",
+      "pos": [
+       4.55,
+       -0.7000000000000002,
+       0.3
+      ]
+     },
+     {
+      "zone": "Z5 Shop window",
+      "device": "Glass Break",
+      "target": "Shop Window pane",
+      "mode": "instant",
+      "kind": "loud",
+      "pos": [
+       4.56,
+       1.76,
+       0.84
+      ]
+     },
+     {
+      "zone": "Z6 Secure doors",
+      "device": "Strong Room Door Contact",
+      "target": "Strong Room Door",
+      "mode": "instant, tool-opened only",
+      "kind": "loud",
+      "pos": [
+       5.94,
+       2.05,
+       7.05
+      ]
+     },
+     {
+      "zone": "Z6 Secure doors",
+      "device": "Stockroom Door Contact",
+      "target": "Stockroom Door",
+      "mode": "instant, tool-opened only",
+      "kind": "loud",
+      "pos": [
+       10.86,
+       2.05,
+       6.75
+      ]
+     },
+     {
+      "zone": "Z7 Safe",
+      "device": "Safe Seismic Detector",
+      "target": "Safe",
+      "mode": "3 s drilling",
+      "kind": "silent",
+      "pos": [
+       4.3,
+       0.56,
+       9.0
+      ]
+     },
+     {
+      "zone": "Z8 Pendant",
+      "device": "Panic Pendant",
+      "target": "Night guard",
+      "mode": "radio, always",
+      "kind": "silent",
+      "pos": null
+     }
+    ]
+   },
+   "fuse_box": {
+    "room": "Utility",
+    "pos": [
+     5.85,
+     -1.25,
+     2.2
+    ],
+    "where": "east wall, south of the alarm panel"
+   },
+   "safe": {
+    "room": "Strong Room",
+    "pos": [
+     4.1,
+     0.0,
+     8.95
+    ],
+    "size": [
+     0.75,
+     1.6,
+     0.63
+    ],
+    "yaw": 180,
+    "model": "SM_Safe_A",
+    "tier": 3,
+    "where": "against the north wall, door facing south"
+   },
+   "maglocks": [
+    {
+     "door": "Strong Room Door",
+     "break_glass": [
+      5.86,
+      1.18,
+      7.75
+     ],
+     "egress_side": "Strong Room"
+    },
+    {
+     "door": "Stockroom Door",
+     "break_glass": [
+      10.94,
+      1.18,
+      7.45
+     ],
+     "egress_side": "Stockroom"
+    }
+   ],
+   "shutter": {
+    "name": "Shop window roller shutter",
+    "opening": "O03",
+    "day_night_bottom_y": 2.15,
+    "down_bottom_y": 1.0,
+    "drop_s": 3,
+    "note": "external, as in the image; it is the lockdown grille of GDD 13.4: half raised day and night, down in 3 s on a loud alarm while powered"
+   },
+   "showcase": {
+    "name": "Showcase",
+    "pos": [
+     4.5,
+     0.0,
+     0.9
+    ],
+    "tier": 1,
+    "keyLevel": 1,
+    "note": "access door of the closed-back window display, showroom side"
+   },
+   "key_cards": [
+    {
+     "name": "Key card L1",
+     "level": 1,
+     "room": "Staff Room",
+     "pos": [
+      12.5,
+      4.12,
+      6.6
+     ],
+     "where": "kitchen counter"
+    },
+    {
+     "name": "Key card L2",
+     "level": 2,
+     "room": null,
+     "pos": null,
+     "where": "on the night guard's belt, at his back (Pickpocket)"
+    }
+   ],
+   "notes": [
+    {
+     "name": "Safe code note",
+     "room": "Office",
+     "pos": [
+      1.5,
+      3.9400000000000004,
+      1.6
+     ],
+     "where": "office desk, next to the cash box"
+    },
+    {
+     "name": "Rota",
+     "room": "Staff Room",
+     "pos": [
+      12.65,
+      4.7,
+      8.0
+     ],
+     "where": "notice board on the east wall; night guard, his route and belt card"
+    }
+   ]
+  },
+  "loot": [
+   {
+    "name": "Jewellery trays (3)",
+    "value": 36000,
+    "each": 12000,
+    "room": "Strong Room",
+    "pos": [
+     4.1,
+     0.8,
+     8.95
+    ],
+    "where": "in the safe, middle shelf"
+   },
+   {
+    "name": "Gold bar case",
+    "value": 8000,
+    "room": "Strong Room",
+    "pos": [
+     5.6,
+     0.9,
+     9.0
+    ],
+    "where": "strong room shelf, 0.9 m board"
+   },
+   {
+    "name": "Watch boxes (2)",
+    "value": 8000,
+    "each": 4000,
+    "room": "Stockroom",
+    "pos": [
+     12.5,
+     0.9,
+     8.6
+    ],
+    "where": "stockroom shelf, 0.9 m board"
+   },
+   {
+    "name": "Cash box",
+    "value": 1500,
+    "room": "Office",
+    "pos": [
+     1.5,
+     3.9400000000000004,
+     1.3
+    ],
+    "where": "office desk"
+   },
+   {
+    "name": "Display watch",
+    "value": 1500,
+    "room": "Showroom",
+    "pos": [
+     3.4,
+     0.94,
+     0.5
+    ],
+    "where": "window display bed, behind the laminated pane, the shutter and the showcase lock"
+   }
+  ],
+  "guard": {
+   "sight": {
+    "fov": 90,
+    "range": 11,
+    "eye": 1.6
+   },
+   "speed": 1.4,
+   "dwell_s": 3,
+   "night_route": [
+    {
+     "room": "Showroom",
+     "pos": [
+      3.4,
+      0.0,
+      3.2
+     ]
+    },
+    {
+     "room": "Showroom",
+     "pos": [
+      2.2,
+      0.0,
+      4.9
+     ]
+    },
+    {
+     "room": "Corridor",
+     "pos": [
+      7.15,
+      0.0,
+      3.9
+     ]
+    },
+    {
+     "room": "Hall",
+     "pos": [
+      7.2,
+      0.0,
+      8.3
+     ]
+    },
+    {
+     "room": "Upper Landing",
+     "pos": [
+      7.2,
+      3.2,
+      8.3
+     ]
+    },
+    {
+     "room": "Upper Hall",
+     "pos": [
+      4.8,
+      3.2,
+      5.0
+     ]
+    },
+    {
+     "room": "Office",
+     "pos": [
+      2.4,
+      3.2,
+      3.0
+     ]
+    },
+    {
+     "room": "Upper Hall",
+     "pos": [
+      4.8,
+      3.2,
+      8.2
+     ]
+    }
+   ],
+   "legs_through": [
+    "Staff Door",
+    "Hall Door",
+    "Stair Door",
+    "Upper Stair Door",
+    "Upper Hall Door",
+    "Office Door"
+   ],
+   "note": "a loop on both floors: showroom, corridor, hall, up, office, back down. Never an exterior door (GDD 13.13 #16). Every waypoint is at least 2.4 m from glazing that faces the street or the yard."
+  },
+  "day": {
+   "people": [
+    {
+     "name": "Shop Assistant",
+     "role": "staff",
+     "stops": [
+      {
+       "room": "Showroom",
+       "pos": [
+        4.9,
+        0,
+        4.9
+       ],
+       "facing": 225,
+       "hold_s": 60,
+       "what": "till"
+      },
+      {
+       "room": "Showroom",
+       "pos": [
+        2.0,
+        0,
+        4.6
+       ],
+       "facing": 270,
+       "hold_s": 40,
+       "what": "west counter"
+      }
+     ]
+    },
+    {
+     "name": "Jeweller",
+     "role": "staff",
+     "stops": [
+      {
+       "room": "Workshop",
+       "pos": [
+        4.8,
+        3.2,
+        1.0
+       ],
+       "facing": 180,
+       "hold_s": 90,
+       "what": "bench under the window"
+      },
+      {
+       "room": "Stockroom",
+       "pos": [
+        11.8,
+        0,
+        8.3
+       ],
+       "facing": 90,
+       "hold_s": 20,
+       "what": "stock shelves"
+      }
+     ]
+    },
+    {
+     "name": "Manager",
+     "role": "staff",
+     "stops": [
+      {
+       "room": "Office",
+       "pos": [
+        2.0,
+        3.2,
+        1.9
+       ],
+       "facing": 180,
+       "hold_s": 120,
+       "what": "desk"
+      },
+      {
+       "room": "Showroom",
+       "pos": [
+        4.6,
+        0,
+        3.0
+       ],
+       "facing": 250,
+       "hold_s": 45,
+       "what": "floor, by the staff door"
+      }
+     ]
+    },
+    {
+     "name": "Day Guard",
+     "role": "guard",
+     "stops": [
+      {
+       "room": "Showroom",
+       "pos": [
+        0.9,
+        0,
+        1.6
+       ],
+       "facing": 225,
+       "hold_s": 25,
+       "what": "post, facing the door"
+      },
+      {
+       "room": "Showroom",
+       "pos": [
+        0.9,
+        0,
+        1.6
+       ],
+       "facing": 60,
+       "hold_s": 25,
+       "what": "post, facing the floor"
+      }
+     ]
+    },
+    {
+     "name": "Customer A",
+     "role": "customer",
+     "stops": [
+      {
+       "room": "Showroom",
+       "pos": [
+        3.4,
+        0,
+        2.0
+       ],
+       "facing": 0,
+       "hold_s": 25,
+       "what": "display island"
+      },
+      {
+       "room": "Showroom",
+       "pos": [
+        1.9,
+        0,
+        3.6
+       ],
+       "facing": 270,
+       "hold_s": 20,
+       "what": "west counter"
+      },
+      {
+       "room": "Showroom",
+       "pos": [
+        4.2,
+        0,
+        4.2
+       ],
+       "facing": 45,
+       "hold_s": 20,
+       "what": "sales counter"
+      }
+     ]
+    },
+    {
+     "name": "Customer B",
+     "role": "customer",
+     "stops": [
+      {
+       "room": "Showroom",
+       "pos": [
+        1.9,
+        0,
+        5.3
+       ],
+       "facing": 270,
+       "hold_s": 90,
+       "what": "consultation table, north-west corner"
+      },
+      {
+       "room": "Showroom",
+       "pos": [
+        3.0,
+        0,
+        1.5
+       ],
+       "facing": 180,
+       "hold_s": 25,
+       "what": "window display back"
+      }
+     ]
+    }
+   ],
+   "sight": {
+    "fov": 100,
+    "range": 9,
+    "eye": 1.6
+   },
+   "note": "Six people as in the old level. The manager's trip to the floor crosses the office door, the stair doors, the hall door and the staff door: the tailgate window is at the staff door when he walks back."
+  },
+  "hiding": [
+   {
+    "name": "Office Desk Knee-hole",
+    "room": "Office",
+    "stance": "crouch",
+    "opening": [
+     2.3,
+     3.2,
+     1.6
+    ]
+   },
+   {
+    "name": "Staff Locker",
+    "room": "Staff Room",
+    "stance": "stand",
+    "opening": [
+     11.9,
+     3.2,
+     8.7
+    ]
+   },
+   {
+    "name": "Storage Racking",
+    "room": "Storage",
+    "stance": "crouch",
+    "opening": [
+     7.2,
+     -2.6,
+     8.0
+    ]
+   },
+   {
+    "name": "Bins",
+    "room": "Yard",
+    "stance": "crouch",
+    "opening": [
+     10.4,
+     0.0,
+     2.1
+    ],
+    "volume": [
+     8.4,
+     1.55,
+     10.85,
+     2.3
+    ]
+   }
+  ],
+  "police": {
+   "posts": [
+    {
+     "name": "Front",
+     "stage": 1,
+     "pos": [
+      -3.2,
+      0,
+      -2.6
+     ],
+     "yaw": 60,
+     "sweep": 45,
+     "watches": "front door, shop window, basement grille, both streets"
+    },
+    {
+     "name": "Yard",
+     "stage": 1,
+     "pos": [
+      10.0,
+      0,
+      -2.6
+     ],
+     "yaw": 0,
+     "sweep": 45,
+     "watches": "side door, stair gate, the yard and the fire escape"
+    },
+    {
+     "name": "Canal Side",
+     "stage": 2,
+     "pos": [
+      -5.6,
+      0,
+      10.0
+     ],
+     "yaw": 150,
+     "sweep": 45,
+     "watches": "the door face from the north, Canal Side"
+    },
+    {
+     "name": "Viaduct",
+     "stage": 2,
+     "pos": [
+      15.5,
+      0,
+      -6.0
+     ],
+     "yaw": 285,
+     "sweep": 45,
+     "watches": "Quay Road from the east, the loading bay, the yard mouth"
+    },
+    {
+     "name": "Entry 1-3",
+     "stage": 3,
+     "pos": [
+      -1.6,
+      0,
+      0.2
+     ],
+     "yaw": 45,
+     "sweep": 30,
+     "watches": "front door"
+    }
+   ],
+   "cars": [
+    {
+     "name": "Stage 1 Patrol Car",
+     "pos": [
+      1.0,
+      0,
+      -6.4
+     ],
+     "yaw": 90
+    },
+    {
+     "name": "Stage 2 Patrol Car",
+     "pos": [
+      -5.6,
+      0,
+      4.0
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Stage 3 Van",
+     "pos": [
+      5.5,
+      0,
+      -8.6
+     ],
+     "yaw": 270
+    }
+   ]
+  },
+  "zones": {
+   "public": [
+    "Street",
+    "Yard",
+    "Showroom"
+   ],
+   "staff": [
+    "Corridor",
+    "Hall",
+    "Stairwell",
+    "Upper Landing",
+    "Upper Hall",
+    "Office",
+    "Workshop",
+    "Staff Room",
+    "Basement Stairs",
+    "Storage",
+    "Cellar Passage",
+    "Utility",
+    "Fire Escape"
+   ],
+   "secure": [
+    "Strong Room",
+    "Stockroom"
+   ]
+  }
+ },
+ "entries": [
+  {
+   "name": "Front Door",
+   "on": "Front Door",
+   "from": "Street (door face)",
+   "into": "Showroom",
+   "spawn": [
+    -3.0,
+    0,
+    3.6
+   ],
+   "yaw": 135,
+   "faces": "the door from 2.9 m, from the terrace side: out of the glazed door's and the window's lines"
+  },
+  {
+   "name": "Side Door",
+   "on": "Side Door",
+   "from": "Street",
+   "into": "Corridor",
+   "spawn": [
+    7.15,
+    0,
+    -1.3
+   ],
+   "yaw": 0,
+   "faces": "the side door, 1.2 m"
+  },
+  {
+   "name": "Fire Escape",
+   "on": "Stair Gate",
+   "from": "Street",
+   "into": "Staff Room (fire exit) or Stairwell (stair window)",
+   "spawn": [
+    11.4,
+    0,
+    -0.9
+   ],
+   "yaw": 25,
+   "faces": "the stair gate past the bins, 2 m"
+  },
+  {
+   "name": "Basement Window",
+   "on": "Basement Window",
+   "from": "Street",
+   "into": "Utility",
+   "spawn": [
+    5.6,
+    0,
+    -1.2
+   ],
+   "yaw": 300,
+   "faces": "the grille from the east, under the wall between the window and the side passage"
+  }
+ ],
+ "scouting": [
+  {
+   "name": "Bus shelter",
+   "pos": [
+    -9.7,
+    0,
+    -5.2
+   ],
+   "sees": [
+    "Front Door",
+    "Shop window",
+    "Display watch (too far to read)",
+    "Getaway: Side Street",
+    "Showroom camera through the door glass at 10.8 m"
+   ]
+  },
+  {
+   "name": "Cafe terrace, south table",
+   "pos": [
+    -2.5,
+    0,
+    7.9
+   ],
+   "sees": [
+    "Front Door",
+    "Day guard through the door glass",
+    "Getaway: Side Street",
+    "Staff door (door glass, when the guard is off the line)"
+   ]
+  },
+  {
+   "name": "Pavement at the shop window",
+   "pos": [
+    2.9,
+    0,
+    -1.2
+   ],
+   "sees": [
+    "Shop window",
+    "Display watch",
+    "Glass Break sensor",
+    "Shutter",
+    "Basement grille and its padlock",
+    "Showroom through the clear glass either side of the display"
+   ]
+  },
+  {
+   "name": "Quay railing opposite the shop",
+   "pos": [
+    2.9,
+    0,
+    -14.6
+   ],
+   "sees": [
+    "Whole front",
+    "First-floor windows",
+    "Side door (door only)",
+    "Bell box",
+    "Getaway: Street, Yard Mouth"
+   ]
+  },
+  {
+   "name": "Beside the parked van",
+   "pos": [
+    11.0,
+    0,
+    -3.0
+   ],
+   "sees": [
+    "Side Door",
+    "Stair Gate",
+    "Fire escape",
+    "Fire Exit",
+    "Stair Window",
+    "Bins",
+    "Getaway: Street, Yard Mouth"
+   ]
+  },
+  {
+   "name": "Yard mouth, by the bins",
+   "pos": [
+    8.9,
+    0,
+    -0.6
+   ],
+   "sees": [
+    "Side Door lock facts (2.5 m)",
+    "Stair Gate padlock (2.5 m)",
+    "Alarm label on the side door"
+   ]
+  },
+  {
+   "name": "Oskar's car (the estate)",
+   "pos": [
+    -3.3,
+    0,
+    -11.3
+   ],
+   "sees": [
+    "Front Door",
+    "Shop window",
+    "Showroom through the door glass",
+    "Police arriving at night"
+   ],
+   "note": "the speaker's view (TUTORIAL_L1 2), not a player stand"
+  }
+ ],
+ "getaway": [
+  {
+   "name": "Street",
+   "cost": 0,
+   "van_centre": [
+    11.8,
+    -4.65
+   ],
+   "yaw": 90,
+   "bay": "Loading bay",
+   "why": "where the image parks the van: 4 m from the stair gate, 6 m from the side door, 14 m from the front door, in full view of Quay Road"
+  },
+  {
+   "name": "Side Street",
+   "cost": 800,
+   "van_centre": [
+    -8.4,
+    5.6
+   ],
+   "yaw": 0,
+   "bay": "Canal Side bay south",
+   "why": "the empty bay on Canal Side: 8 m from the front door, round the corner from Quay Road and out of the yard post's view"
+  },
+  {
+   "name": "Yard Mouth",
+   "cost": 1500,
+   "van_centre": [
+    10.3,
+    -2.2
+   ],
+   "yaw": 90,
+   "bay": null,
+   "why": "on the pavement crossover in front of the bins: 2 m from the stair gate, 3 m from the side door; 1.2 m walkway left to the yard"
+  }
+ ],
+ "starts": {
+  "day": {
+   "pos": [
+    -9.7,
+    0,
+    -4.0
+   ],
+   "yaw": 55,
+   "where": "at the bus shelter on the quay: he arrives by bus, the whole front is in view"
+  },
+  "night": {
+   "pos": [
+    10.6,
+    0,
+    -2.6
+   ],
+   "yaw": 290,
+   "where": "on the pavement beside the van at the loading bay, north-west of its bonnet line: behind the side passage's blank street wall from every room"
+  }
+ },
+ "boundary": {
+  "segments": [
+   {
+    "from": [
+     -11.0,
+     -15.4
+    ],
+    "to": [
+     -11.0,
+     17.5
+    ],
+    "barrier": "railing 1.1 m on the quay edge, canal beyond",
+    "boundary_id": "X02",
+    "height": 1.1,
+    "own_building": false
+   },
+   {
+    "from": [
+     -11.0,
+     17.5
+    ],
+    "to": [
+     -3.8,
+     17.5
+    ],
+    "barrier": "water-filled barriers 1.0 m with mesh panels 2.0 m behind",
+    "boundary_id": "X01",
+    "height": 2.0,
+    "own_building": false
+   },
+   {
+    "from": [
+     -3.8,
+     17.5
+    ],
+    "to": [
+     0.01,
+     17.5
+    ],
+    "barrier": "mesh panel 2.0 m with orange mesh across the pavement",
+    "boundary_id": "X01",
+    "height": 2.0,
+    "own_building": false
+   },
+   {
+    "from": [
+     0.01,
+     17.5
+    ],
+    "to": [
+     -1.3,
+     6.0
+    ],
+    "barrier": "house and shop fronts (terrace house 1, cafe)",
+    "boundary_id": "X06",
+    "height": 5.3,
+    "own_building": false
+   },
+   {
+    "from": [
+     -1.3,
+     6.0
+    ],
+    "to": [
+     -1.3,
+     2.2
+    ],
+    "barrier": "lock-up shop front",
+    "boundary_id": "X06",
+    "height": 5.8,
+    "own_building": false
+   },
+   {
+    "from": [
+     -1.3,
+     2.2
+    ],
+    "to": [
+     0.0,
+     0.0
+    ],
+    "barrier": "jeweller, door face (Front Door)",
+    "boundary_id": null,
+    "height": 6.4,
+    "own_building": true
+   },
+   {
+    "from": [
+     0.0,
+     0.0
+    ],
+    "to": [
+     6.0,
+     0.0
+    ],
+    "barrier": "jeweller, shop-window face",
+    "boundary_id": null,
+    "height": 6.4,
+    "own_building": true
+   },
+   {
+    "from": [
+     6.0,
+     0.0
+    ],
+    "to": [
+     8.3,
+     0.0
+    ],
+    "barrier": "side passage, street face (Side Door)",
+    "boundary_id": null,
+    "height": 3.6,
+    "own_building": true
+   },
+   {
+    "from": [
+     8.3,
+     0.0
+    ],
+    "to": [
+     8.3,
+     6.0
+    ],
+    "barrier": "side passage, yard wall",
+    "boundary_id": null,
+    "height": 3.6,
+    "own_building": true
+   },
+   {
+    "from": [
+     8.3,
+     6.0
+    ],
+    "to": [
+     12.8,
+     6.0
+    ],
+    "barrier": "rear range, yard wall (Fire Exit and Stair Window at first floor)",
+    "boundary_id": null,
+    "height": 6.4,
+    "own_building": true
+   },
+   {
+    "from": [
+     12.8,
+     6.0
+    ],
+    "to": [
+     12.8,
+     -0.6
+    ],
+    "barrier": "brick block and cottage gable, yard side",
+    "boundary_id": "X07",
+    "height": 4.2,
+    "own_building": false
+   },
+   {
+    "from": [
+     12.8,
+     -0.6
+    ],
+    "to": [
+     18.1,
+     -0.6
+    ],
+    "barrier": "cottage fronts",
+    "boundary_id": "X07",
+    "height": 4.2,
+    "own_building": false
+   },
+   {
+    "from": [
+     18.1,
+     -0.6
+    ],
+    "to": [
+     17.7,
+     -2.6
+    ],
+    "barrier": "viaduct abutment, north",
+    "boundary_id": "X05",
+    "height": 4.6,
+    "own_building": false
+   },
+   {
+    "from": [
+     17.7,
+     -2.6
+    ],
+    "to": [
+     16.3,
+     -9.6
+    ],
+    "barrier": "boom, posts and guard-rail panels across the arch",
+    "boundary_id": "X04",
+    "height": 2.0,
+    "own_building": false
+   },
+   {
+    "from": [
+     16.3,
+     -9.6
+    ],
+    "to": [
+     15.56,
+     -13.3
+    ],
+    "barrier": "viaduct abutment, south",
+    "boundary_id": "X05",
+    "height": 4.6,
+    "own_building": false
+   },
+   {
+    "from": [
+     15.56,
+     -13.3
+    ],
+    "to": [
+     8.4,
+     -13.3
+    ],
+    "barrier": "canal-side building, street wall",
+    "boundary_id": "X08",
+    "height": 6.0,
+    "own_building": false
+   },
+   {
+    "from": [
+     8.4,
+     -13.3
+    ],
+    "to": [
+     8.4,
+     -15.4
+    ],
+    "barrier": "canal-side building, west wall down to the quay edge",
+    "boundary_id": "X08",
+    "height": 6.0,
+    "own_building": false
+   },
+   {
+    "from": [
+     8.4,
+     -15.4
+    ],
+    "to": [
+     -11.0,
+     -15.4
+    ],
+    "barrier": "railing 1.1 m on the quay edge, canal beyond",
+    "boundary_id": "X03",
+    "height": 1.1,
+    "own_building": false
+   }
+  ],
+  "note": "closed polygon of the ground a player can stand on outdoors; the jeweller is entered through its doors and links"
+ },
+ "backdrop_ring": {
+  "inner_radius": 45,
+  "outer_radius": 420,
+  "centre": [
+   2.0,
+   0.0
+  ],
+  "note": "everything outside the boundary: K items, the far terrace houses, the roadworks set, the railway. Simplified geometry, no collision, haze from 60 m"
+ }
+}
