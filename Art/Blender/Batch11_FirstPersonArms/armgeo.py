@@ -128,9 +128,12 @@ def P_IDX(k):
 S_L, S_I = 5, 11
 ROW_Y = [None, 66.0, 44.0, 22.0, 0.0, -20.0, -45.0, -68.0, -88.0]
 WRIST_RINGS = {4: (35.0, 22.0, 0.0), 5: (35.0, 23.0, 0.5), 6: (35.5, 24.5, 1.0), 7: (35.5, 25.5, 1.0), 8: (35.0, 25.5, 1.0)}
-ROW0 = dict(Dx=[-43.0, -20.0, -0.5, 18.5, 36.0], Dy=[83.0, 86.0, 86.0, 82.0, 74.0], Dz=[11.0, 14.5, 15.5, 14.0, 10.5],
+# round 3: the boundary vertices between the knuckles lower (Dz 14.5, 15.5, 14 were level with the knuckle tops): the
+# metacarpal heads stand as four bumps on an arch, the middle one highest
+ROW0 = dict(Dx=[-43.0, -20.0, -0.5, 18.5, 36.0], Dy=[83.0, 86.0, 86.0, 82.0, 74.0], Dz=[10.5, 13.0, 14.0, 12.5, 9.5],
             Px=[-41.0, -20.0, -0.5, 18.0, 35.0], Py=[93.0, 99.0, 98.0, 93.0, 84.0], Pz=[-14.0, -15.5, -15.5, -15.0, -13.0],
             Sl=(40.5, 70.0, -3.0), Si=(-47.5, 78.0, -2.0))
+ROW0_DZ_BACK = [11.0, 14.5, 15.5, 14.0, 10.5]     # round 2's heights: rows 1 to 3 keep the back of the hand where it was
 WEB = {1: (-20.0, 110.0, -3.0), 2: (-0.5, 111.0, -3.0), 3: (18.5, 105.0, -3.5)}
 
 
@@ -152,23 +155,88 @@ def palm_rows():
     for r in range(4, 9):
         rx, rz, dz = WRIST_RINGS[r]
         rows[r] = _ellipse_ring(rx, rz, ROW_Y[r], dz)
+    r0b = [p.copy() for p in r0]
+    for k in range(5):
+        r0b[k][2] = ROW0_DZ_BACK[k]
     for r in (1, 2, 3):
         t = r / 4.0
         ring = []
         for i in range(12):
-            p = r0[i] * (1 - t) + rows[4][i] * t
+            p = r0b[i] * (1 - t) + rows[4][i] * t
             p[1] = ROW_Y[r] + (r0[i][1] - 86.0) * (1 - t) * 0.35
             ring.append(p)
         s = math.sin(math.pi * t)
         for k in range(5):           # dorsal arch over the metacarpals
             ring[k][2] += [1.0, 2.5, 3.0, 2.5, 1.0][k] * s
-        ring[P_IDX(4)][2] -= 4.5 * math.sin(math.pi * min(1.0, t * 1.3))   # hypothenar
+        ring[P_IDX(4)][2] -= 6.0 * math.sin(math.pi * min(1.0, t * 1.3))   # hypothenar (round 3: 6, was 4.5)
         ring[P_IDX(4)][0] += 1.5
+        ring[S_L][2] -= 1.5 * s                                              # its outer edge rounds under
         ring[S_L][0] += 2.0 * s
         ring[P_IDX(3)][2] -= 1.5 * s
         ring[P_IDX(2)][2] += 1.5 * s   # the hollow of the palm
         rows[r] = ring
     return rows
+
+
+def finger_stations(name):
+    """Round 3: the 8-vertex rings of one finger, base to tip, as dicts:
+        sd, sp: distance from the MCP along the bone of the dorsal and of the palmar vertex (a ring may lean: the
+                palmar side of the base ring sits at the web crease, the dorsal side over the knuckle)
+        rx: half width; zd, zp: dorsal and palmar half depth (limit surface, mm); dz: centre offset (+ dorsal)
+        sq: squareness of the dorsal corners (1 = ellipse), wd / wp: weights of the dorsal and palmar halves.
+    Pads: the palmar half depth peaks in each segment's middle (the contact pads keep round 2's palmar extent and
+    width) and drops at every joint (the flexion creases); knuckles: the dorsal half rises over each joint, most at the
+    base knuckle (the metacarpal head). Taper from the knuckle ring to a narrower, flatter fingertip."""
+    d = FDATA[name]
+    L = d["L"]
+    pip, dip = d["pip"], d["dip"]
+    f1, f2, f3 = name + "_01", name + "_02", name + "_03"
+    s1 = pip - 0.9
+    s2 = 0.5 * (pip + dip) - 1.0
+    s3 = dip - 0.7
+    J1, J2 = L[0], L[0] + L[1]
+    return [
+        # base knuckle: the metacarpal head proud of the back (stays with the hand in a fist), palmar side at the web
+        dict(sd=0.04 * L[0], sp=0.30 * L[0], rx=pip + 1.7, zd=pip * 0.92 + 4.0, zp=pip * 0.56, dz=1.0, sq=1.0,
+             wd={"Hand": 0.70, f1: 0.30}, wp={"Hand": 0.25, f1: 0.75}),
+        # proximal phalanx pad
+        dict(sd=0.56 * L[0], sp=0.62 * L[0], rx=s1 + 0.15, zd=s1 * 0.74, zp=s1 * 0.80, dz=-0.2, sq=1.12,
+             wd={f1: 1.0}, wp={f1: 1.0}),
+        # PIP: knuckle on the back, the double crease on the palm side
+        dict(sd=J1 + 0.5, sp=J1 - 0.5, rx=pip + 0.6, zd=pip * 0.78 + 4.2, zp=pip * 0.46, dz=0.6, sq=0.96,
+             wd={f1: 0.45, f2: 0.55}, wp={f1: 0.5, f2: 0.5}),
+        # middle phalanx pad
+        dict(sd=J1 + 0.5 * L[1], sp=J1 + 0.52 * L[1], rx=s2 + 0.1, zd=s2 * 0.70, zp=s2 * 0.82, dz=-0.1, sq=1.08,
+             wd={f2: 1.0}, wp={f2: 1.0}),
+        # DIP: smaller knuckle, one crease
+        dict(sd=J2 + 0.4, sp=J2 - 0.3, rx=dip + 0.4, zd=dip * 0.74 + 2.6, zp=dip * 0.48, dz=0.4, sq=0.96,
+             wd={f2: 0.45, f3: 0.55}, wp={f2: 0.5, f3: 0.5}),
+        # fingertip pad: full on the palm side, the nail side flat
+        dict(sd=J2 + 0.42 * L[2], sp=J2 + 0.50 * L[2], rx=s3 + 0.45, zd=s3 * 0.76, zp=s3 * 0.79, dz=-0.3, sq=1.10,
+             wd={f3: 1.0}, wp={f3: 1.0}),
+        # tip: narrower and thinner, the pad carried round it
+        dict(sd=J2 + 0.84 * L[2], sp=J2 + 0.88 * L[2], rx=dip * 0.78, zd=dip * 0.54, zp=dip * 0.70, dz=-1.0, sq=1.06,
+             wd={f3: 1.0}, wp={f3: 1.0}),
+    ]
+
+
+def finger_ring_point(o, x, y, z, st, a_deg, comp):
+    """Cage vertex at angle a (90 dorsal, -90 palmar, 0 little-finger side) of a finger ring, and its weights."""
+    ar = math.radians(a_deg)
+    sn, cs = math.sin(ar), math.cos(ar)
+    u = 0.5 * (1.0 + sn)                       # 1 on the back, 0 on the palm side
+    s = st["sp"] + (st["sd"] - st["sp"]) * u
+    rz = st["zd"] if sn > 0 else st["zp"]
+    k = st["sq"] if (sn > 0.3 and abs(cs) > 0.3) else 1.0
+    px = st["rx"] * cs * (k if sn > 0.3 else 1.0)
+    pz = rz * sn * k
+    p = o + y * s + z * st["dz"] + (x * px + z * pz) * comp
+    wt = {}
+    for b, wv in st["wd"].items():
+        wt[b] = wt.get(b, 0.0) + wv * u
+    for b, wv in st["wp"].items():
+        wt[b] = wt.get(b, 0.0) + wv * (1.0 - u)
+    return p, wt
 
 
 def _fingers_at(k):
@@ -234,32 +302,13 @@ def build_right_glove_cage():
         k0, k1 = fi, fi + 1
         port = [ring_ids[0][k0], ring_ids[0][k1], ring_ids[0][S_L] if k1 == 4 else webs[k1],
                 ring_ids[0][P_IDX(k1)], ring_ids[0][P_IDX(k0)], ring_ids[0][S_I] if k0 == 0 else webs[k0]]
-        pip, dip = d["pip"], d["dip"]
-        shaft1 = pip - 0.9            # joints 1.5 to 2 mm wider than the shafts between them
-        shaft2 = 0.5 * (pip + dip) - 1.0
-        shaft3 = dip - 0.7
-        stations = [  # (s from MCP, half width, half depth, dz, dorsal bump mm, weights)
-            (0.10 * L[0], pip + 1.6, pip * 0.90, 1.0, 2.6, {"Hand": 0.35, name + "_01": 0.65}),   # metacarpal head
-            (0.55 * L[0], shaft1, shaft1 * 0.84, 0.0, 0.0, {name + "_01": 1.0}),
-            (L[0], pip + 0.4, pip * 0.84, 0.8, 2.4, {name + "_01": 0.5, name + "_02": 0.5}),
-            (L[0] + 0.5 * L[1], shaft2, shaft2 * 0.82, 0.0, 0.0, {name + "_02": 1.0}),
-            (L[0] + L[1], dip + 0.3, dip * 0.84, 0.5, 1.5, {name + "_02": 0.5, name + "_03": 0.5}),
-            (L[0] + L[1] + 0.45 * L[2], shaft3 + 0.4, shaft3 * 0.86, -0.6, 0.0, {name + "_03": 1.0}),
-            (L[0] + L[1] + 0.86 * L[2], dip * 0.93, dip * 0.76, -0.7, 0.0, {name + "_03": 1.0}),
-        ]
+        ring_specs = finger_stations(name)
         prev = None
-        for si, (s, rx, rz, dz, bump, wt) in enumerate(stations):
-            c = o + y * s + z * dz
+        for si, st in enumerate(ring_specs):
             ring = []
             for a in angles8:
-                ar = math.radians(a)
-                sn = math.sin(ar)
-                zz = rz * sn * (0.85 if sn < 0 else 1.0)           # palmar side flattened
-                if a == 90:
-                    zz += bump                                       # knuckle over the joint
-                elif a in (135, 45):
-                    zz += bump * 0.35
-                ring.append(g.v(c + x * (rx * comp8f * math.cos(ar)) + z * (zz * comp8f), wt, "finger"))
+                p, wt = finger_ring_point(o, x, y, z, st, a, comp8f)
+                ring.append(g.v(p, wt, "finger"))
             if prev is None:
                 A, B = port, ring
                 g.face(A[0], A[1], B[2], B[1], B[0])
@@ -289,19 +338,23 @@ def build_right_glove_cage():
     dsum = sum(((ang[(k + 1) % 8] - ang[k] + math.pi) % (2 * math.pi)) - math.pi for k in range(8))
     sgn = 1.0 if dsum > 0 else -1.0
     phis = [ang[0] + sgn * k * math.pi / 4 for k in range(8)]
-    tstations = [  # (centre, axis, rl, rn, weights)
-        (0.5 * (hc + Tj[1]) + nh * 4.0, a1, 17.0, 15.0, {"Thumb_01": 0.75, "Hand": 0.25}),
-        (Tj[1], _norm(Tj[2] - hc), 13.0, 11.5, {"Thumb_01": 0.5, "Thumb_02": 0.5}),
-        (Tj[1] + (Tj[2] - Tj[1]) * 0.5, _norm(Tj[2] - Tj[1]), 12.3, 10.6, {"Thumb_02": 1.0}),
-        (Tj[2], _norm(Tj[3] - Tj[1]), 13.0, 10.6, {"Thumb_02": 0.5, "Thumb_03": 0.5}),
-        (Tj[2] + (Tj[3] - Tj[2]) * 0.45, _norm(Tj[3] - Tj[2]), 12.2, 9.9, {"Thumb_03": 1.0}),
-        (Tj[2] + (Tj[3] - Tj[2]) * 0.80, _norm(Tj[3] - Tj[2]), 10.2, 8.2, {"Thumb_03": 1.0}),
+    # round 3: (centre, axis, half width, pad-side and nail-side half depth, weights). The ball of the thumb is full
+    # on the pad side, the joints carry a crease on the pad side and a knuckle on the nail side, the last segment is
+    # wider than deep with a flat nail side
+    tstations = [
+        (0.5 * (hc + Tj[1]) + nh * 4.0, a1, 17.5, 16.0, 15.0, {"Thumb_01": 0.75, "Hand": 0.25}),
+        (Tj[1], _norm(Tj[2] - hc), 13.2, 10.2, 13.0, {"Thumb_01": 0.5, "Thumb_02": 0.5}),
+        (Tj[1] + (Tj[2] - Tj[1]) * 0.5, _norm(Tj[2] - Tj[1]), 12.3, 10.9, 10.2, {"Thumb_02": 1.0}),
+        (Tj[2], _norm(Tj[3] - Tj[1]), 13.2, 8.8, 11.6, {"Thumb_02": 0.5, "Thumb_03": 0.5}),
+        (Tj[2] + (Tj[3] - Tj[2]) * 0.45, _norm(Tj[3] - Tj[2]), 12.6, 10.0, 8.6, {"Thumb_03": 1.0}),
+        (Tj[2] + (Tj[3] - Tj[2]) * 0.80, _norm(Tj[3] - Tj[2]), 10.6, 8.4, 6.6, {"Thumb_03": 1.0}),
     ]
     prev = hole
-    for c, ax, rl, rn, wt in tstations:
+    for c, ax, rl, rnp, rnn, wt in tstations:
         n = thumb_nail(ax)
         l = np.cross(ax, n)
-        ring = [g.v(c + l * (rl * comp8 * math.cos(phi)) + n * (rn * comp8 * math.sin(phi)), wt, "thumb") for phi in phis]
+        ring = [g.v(c + l * (rl * comp8 * math.cos(phi)) + n * ((rnn if math.sin(phi) > 0 else rnp) * comp8 * math.sin(phi)),
+                    wt, "thumb") for phi in phis]
         g.band(prev, ring)
         prev = ring
     a3 = _norm(Tj[3] - Tj[2])
@@ -390,6 +443,8 @@ def cage_object(cage, name, coll, unused=(), side="_R"):
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
+    if name.startswith("Glove"):
+        me["forms"] = 1          # round 3: subdivided copies carry the glove's forms (armdetail.forms)
     ob = bpy.data.objects.new(name, me)
     coll.objects.link(ob)
     keep = [i for i in range(len(cage.co)) if i not in unused]
@@ -416,7 +471,29 @@ def subdivided(src, name, coll, level, limit=True):
     mod.boundary_smooth = "ALL"
     with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
         bpy.ops.object.modifier_apply(modifier=mod.name)
+    if ob.data.get("forms"):
+        apply_forms(ob)
     return ob
+
+
+def apply_forms(ob):
+    """Round 3: the hand's forms that the cage's 8-vertex rings cannot hold (knuckles, flexion creases, the thenar and
+    hypothenar cushions) as a displacement of the subdivided surface along its normal. Applied to the low and to the
+    high alike, so the low carries them in its silhouette and shading and the bake sees only the finer detail."""
+    import armdetail as D
+    me = ob.data
+    n = len(me.vertices)
+    co = np.empty(n * 3)
+    me.vertices.foreach_get("co", co)
+    nr = np.empty(n * 3)
+    me.vertices.foreach_get("normal", nr)
+    W = np.array(tuple(WRIST_BIND))
+    P = (co.reshape(n, 3) - W) * 1000.0
+    N = nr.reshape(n, 3)
+    d = D.forms(P, N)
+    me.vertices.foreach_set("co", ((P + N * d[:, None]) / 1000.0 + W).ravel())
+    del me["forms"]               # the tag stays on the cage only
+    me.update()
 
 
 def tri_count(ob):

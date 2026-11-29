@@ -99,6 +99,115 @@ def fields(P, N, is_sleeve):
     return f
 
 
+def _gauss(x, s):
+    return np.exp(-0.5 * (x / s) ** 2)
+
+
+def _seg_dist(P, a, b):
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    ab = b - a
+    t = np.clip(((P - a) @ ab) / (ab @ ab), 0, 1)
+    return np.linalg.norm(P - (a + np.outer(t, ab)), axis=1)
+
+
+def forms(P, N):
+    """Round 3: the glove's forms (mm along the normal) on the subdivided surface, low and high alike (armgeo.
+    apply_forms): knuckle volume on the back of every joint (strongest at the base knuckles, the metacarpal heads),
+    flexion creases on the palm side (a deep fold at the finger's base, shallower at the middle and end joints), the
+    two cushions of the palm (thenar and hypothenar). The contact pads of the segments and the palm's grip channel
+    are left where they are (grips fitted to round 2 still fit)."""
+    d = np.zeros(len(P))
+    for name in G.FINGERS:
+        o, x, y, z = G.finger_frame(name)
+        L = G.FDATA[name]["L"]
+        rel = P - o
+        s = rel @ y
+        lx = rel @ x
+        lz = rel @ z
+        dors = np.clip(N @ z, 0.0, 1.0)
+        palm = np.clip(-(N @ z), 0.0, 1.0)
+        near = (1.0 - smooth(13.0, 20.0, np.abs(lx))) * (lz > -25) * (lz < 25)
+        # knuckles: (s, amplitude, sigma along, sigma across)
+        for s0, amp, ss, sx in ((1.5, 2.2, 6.0, 7.5), (L[0] + 0.8, 1.5, 4.5, 6.0), (L[0] + L[1] + 0.5, 0.9, 3.5, 5.0)):
+            d += amp * _gauss(s - s0, ss) * _gauss(lx, sx) * dors ** 1.5 * near
+        # palm side flexion creases: the base fold at the web, then the middle and end joints
+        for s0, dep, ss in ((0.40 * L[0], 1.1, 2.3), (L[0], 0.6, 2.4), (L[0] + L[1], 0.45, 2.2)):
+            d -= dep * _gauss(s - s0, ss) * smooth(0.25, 0.7, palm) * (1.0 - smooth(9.0, 14.0, np.abs(lx)))
+    # the ball of the thumb: full on the palm side of the first metacarpal, fading into the palm's middle
+    pal = np.clip(N @ G._norm(np.array([0.6, 0.0, -1.0])), 0.0, 1.0)
+    d += 2.0 * _gauss(_seg_dist(P, (-24.0, 20.0, -21.0), (-31.0, 42.0, -26.0)), 9.0) * pal * (1.0 - smooth(-16.0, -9.0, P[:, 0]))
+    # hypothenar: the little-finger edge of the palm, from the heel to below the little finger
+    pal2 = np.clip(N @ G._norm(np.array([0.6, 0.0, -1.0])), 0.0, 1.0)
+    d += 1.6 * _gauss(_seg_dist(P, (31.0, 14.0, -12.0), (33.0, 52.0, -12.0)), 8.0) * pal2 * smooth(13.0, 19.0, P[:, 0])
+    return d
+
+
+def _finger_coords(P):
+    """Per point, for the nearest finger: distance from its MCP along the finger, offset across it, and its name
+    index (-1 off the fingers)."""
+    n = len(P)
+    s = np.zeros(n)
+    lx = np.full(n, 99.0)
+    best = np.full(n, 1e9)
+    which = np.full(n, -1)
+    for fi, name in enumerate(G.FINGERS):
+        o, x, y, z = G.finger_frame(name)
+        L = G.FDATA[name]["L"]
+        rel = P - o
+        ss = rel @ y
+        r = np.linalg.norm(rel - np.outer(np.clip(ss, -5.0, sum(L)), y), axis=1)
+        take = r < best
+        best[take] = r[take]
+        s[take] = ss[take]
+        lx[take] = (rel @ x)[take]
+        which[take] = fi
+    return s, lx, which, best
+
+
+def creases(P, f):
+    """Round 3 joint creases and glove wrinkles (mm), each joint its own (round 2 put the same rings at every joint):
+    palm side: a deep fold at the finger's base (the web crease), two finer lines at the middle joint, one at the end
+    joint, running across the finger and dying out at the side welts; the thumb: one fold at its base joint, one line
+    at its end joint. Back: no rings; loose glove over the middle and end knuckles as short concentric ovals round the
+    knuckle, three at the middle joint, two at the end joint, the glove's stretch over the base knuckles left smooth."""
+    d = np.zeros(len(P))
+    s, lx, which, rr = _finger_coords(P)
+    on = f["on_finger"] & ~f["thumb"]
+    pal = smooth(0.15, 0.55, -f["dorsal"]) * on
+    dors = smooth(0.35, 0.7, f["dorsal"]) * on
+    for fi, name in enumerate(G.FINGERS):
+        m = which == fi
+        if not m.any():
+            continue
+        L = G.FDATA[name]["L"]
+        J1, J2 = L[0], L[0] + L[1]
+        across = 1.0 - smooth(6.0, 10.0, np.abs(lx))          # the lines end before the side welts
+        # the line bows a little toward the tip at the finger's middle, as a crease does
+        bow = 0.9 * (1.0 - (np.clip(np.abs(lx), 0, 10) / 10.0) ** 2)
+        base = 0.40 * L[0]
+        d -= m * pal * across * (0.85 * band(s - bow, base, 0.45, 0.9) + 0.25 * band(s - bow, base + 2.6, 0.25, 0.5))
+        d -= m * pal * across * 0.42 * (band(s - bow, J1 - 1.3, 0.25, 0.45) + band(s - bow, J1 + 1.5, 0.25, 0.45))
+        d -= m * pal * across * 0.40 * band(s - bow, J2 - 0.2, 0.25, 0.45)
+        # back: concentric ovals round the knuckle (u along, v across), lying proximal to the joint's crest
+        for J, radii, dep in ((J1, (2.6, 4.6, 6.6), 0.26), (J2, (2.2, 3.9), 0.18)):
+            u = s - J
+            v = lx / 1.9
+            r = np.sqrt(u * u + v * v)
+            for k, r0 in enumerate(radii):
+                d -= m * dors * dep * (1.0 - 0.2 * k) * band(r, r0, 0.18, 0.45) * (1.0 - smooth(1.0, 4.0, u))
+    # thumb: a fold at the MCP crease, one line at the IP joint
+    th = f["thumb"]
+    tpal = smooth(0.2, 0.6, -f["dorsal"]) * th
+    T = G.thumb_joints()
+    for J, dep, w in ((T[1], 0.75, 0.45), (T[2], 0.45, 0.3)):
+        dist = np.linalg.norm(P - J, axis=1)
+        ax = G._norm(T[2] - T[1]) if J is T[1] else G._norm(T[3] - T[2])
+        u = (P - J) @ ax
+        d -= tpal * dep * band(u, -0.5, w, 0.6) * (dist < 22.0)
+        d -= smooth(0.4, 0.7, f["dorsal"]) * th * 0.18 * (band(u, -2.5, 0.2, 0.4) + band(u, -4.5, 0.2, 0.4)) * (dist < 16.0)
+    return d
+
+
 def palm_patch(P, f):
     """The leather reinforcement over the palm: from the heel of the hand to below the knuckles, inside the sides."""
     x, y = P[:, 0], P[:, 1]
@@ -159,8 +268,9 @@ def displacement(P, N, is_sleeve):
     d += 2.2 * kp * g
     for qx in (-20.0, -0.5, 18.5):
         d -= 0.7 * kp * band(x, qx, 0.8, 2.2) * g
-    # knuckle pads on the back of each finger over the PIP joint, 1.3 mm
-    d += 1.3 * (1 - smooth(5.5, 8.0, f["pip_d"])) * (f["dorsal"] > 0.45) * f["on_finger"] * g
+    # knuckle pads on the back of each finger over the PIP joint (round 3: 0.6 mm, was 1.3; the knuckle's volume is now
+    # in the forms)
+    d += 0.6 * (1 - smooth(5.5, 8.0, f["pip_d"])) * (f["dorsal"] > 0.45) * f["on_finger"] * g
     # side welts where palm meets back on fingers and hand sides (fourchette seams): a 1.6 mm wide, 0.9 mm bead
     side = band(f["dorsal"], 0.0, 0.06, 0.07)
     d += 0.9 * side * g * (y > -12)
@@ -172,16 +282,7 @@ def displacement(P, N, is_sleeve):
     d -= 0.7 * band(f["thumb_base_s"], 20.0, 0.6, 0.9) * g
     # fingertip cap seam on the back of each fingertip
     d -= 0.45 * band(f["from_tip"], 9.0, 0.5, 0.6) * (f["dorsal"] > 0.1) * g
-    # joint creases: palm side one groove at each joint, back three soft wrinkles
-    js = f["joint_s"]
-    near_joint = f["on_finger"] & g
-    palm = f["dorsal"] < -0.2
-    for s0 in (0.0,):
-        d -= 0.55 * band(js, s0 + 1.5, 0.5, 1.0) * palm * near_joint
-    d -= 0.55 * band(f["seglen"] - js, 1.5, 0.5, 1.0) * palm * near_joint
-    back = f["dorsal"] > 0.3
-    for k, off in enumerate((-4.0, 0.0, 4.0)):
-        d -= 0.3 * band(js, 3.0 + off, 0.4, 0.9) * back * near_joint * (f["seg"] >= 0)
+    d += creases(P, f) * g
     # stretch back: the fabric bunches across the back of the hand above the wrist
     d += 0.35 * np.sin(y * 2 * math.pi / 6.0 + np.sin(x * 0.15) * 1.5) * band(y, 8.0, 10.0, 6.0) * (f["dorsal"] > 0.5) * g
     # elastic shirred wrist: fine ripples round the wrist
