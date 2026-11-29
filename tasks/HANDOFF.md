@@ -2,8 +2,10 @@
 
 > **Local Codex handoff (27 November 2026).** Jayme asked Codex for first-person tools, arms and animation while Claude usage was unavailable. The work is on local branch `feature/M6-held-gear` (commit `3073ac2`), based on `feature/M6-slice`. Read the expanded handoff with `git show feature/M6-held-gear:tasks/HANDOFF.md`. The isolated worktree is `C:\Users\jayme\.codex\worktrees\dry-run-m6\dry-run`. The feature is ready for local review before integration.
 
+> **PR #173 merged (29 November 2026, 45d0fb2).** `README.md` is now the short public page; the roadmap grid, milestone tables, tickets and reference live in the generated `docs/ROADMAP.md`. `python Tools/roadmap/build.py` writes both: commit and push both. Also on `main`: `LICENSE` (proprietary), the `CLAUDE.md` Layout section, two no-behaviour cleanups (`IntelSubject.HasCloseFacts`, `EscapeAudit.Run`); 298 of 298 PlayMode on the PR branch. A branch cut before 45d0fb2 (`feature/M6-slice` and every package branch) still has the old `build.py`, which writes the long README: merge `main` into it before regenerating, and settle a conflict in `README.md` or `docs/ROADMAP.md` by regenerating, never by hand. The local `main` checkout was fast-forwarded at 29-11-2026 18:49 by the chat that made the PR: those fresh write times are not a working session.
+
 For a session that starts cold on this project, also a scheduled one. Keep this file true: update it at every state
-change, together with the README. Last update: 29-11-2026 18:14 (Europe/Brussels, the PC clock).
+change, together with the README and `docs/ROADMAP.md`. Last update: 29-11-2026 18:49 (Europe/Brussels, the PC clock).
 
 ## 1. Is someone working? Check before touching anything
 
@@ -29,7 +31,8 @@ while a Unity process has it open; remove the worktree when no process uses it.
 - Work packages run as subagents, each in its own worktree under `dry-run-wt`, from a brief, per
   `Tools/ci/AGENT_PLAYBOOK.md`. Design and contract first, then parallel packages, then a QA wave.
 - Unity and built players only through `Tools\ci\unity.ps1` (hidden desktop). He is often using the PC.
-- README on `main` is the status board: regenerate (`python Tools/roadmap/build.py`) and push at every state change.
+- `README.md` (short public page) and `docs/ROADMAP.md` (the plan tables) on `main` are the status board: regenerate
+  both (`python Tools/roadmap/build.py`) and push both at every state change.
 - Do not ask him to test, and no questions about look or feel before the slice is done (lessons 9, 19, 20).
 - Art is made in Blender by script, in whole batches, through the review loop of `docs/ART_PIPELINE.md` 4: builder agent,
   then a separate reviewer agent, then Jayme sees the pictures and the verdict. No downloaded assets.
