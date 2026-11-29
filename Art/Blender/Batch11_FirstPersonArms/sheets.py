@@ -68,7 +68,7 @@ def main():
         for act in poses["frames"]:
             if act.startswith("_"):
                 continue
-            prev = PREV_NAME.get(act, act)
+            prev = PREV_NAME.get(act, act) if RND == 2 else act
             row([tile(os.path.join(PREV, f"fp_{prev}_day.png"), f"round {RND - 1}: {prev} (day)"),
                  tile(f(f"fp_{act}_day.png"), f"round {RND}: {act} (day)"),
                  tile(f(f"outside_{act}.png"), f"round {RND}: {act} from outside", w=W)], f(f"r{RND - 1}_r{RND}_{act}.png"))

@@ -584,7 +584,12 @@ def stage_review(out):
                 frames[name]["night_nofill_hand_stats"] = {s_: RVW.region_mean_srgb(p, box=b_) for s_, b_ in crops.items()}
                 st["fill_on"] = True
         # outside view: both arms, shoulder to fingertips, three-quarter from the front right, plain background
-        p = RVW.outside_view(scene, st, ctx, name, out, log, cam_obj, mesh)
+        # round 3: the outside pair looks at the holding hands, wrists, forearms and the tool only (V2)
+        sides_ = holding or list(AR.SIDES)
+        fidx = skin.verts_of([b_ for s_ in sides_ for b_ in [f"Hand{s_}", f"LowerArmTwist{s_}"] +
+                              [f"{n}_0{k}{s_}" for n in list(G.FINGERS) + ["Thumb"] for k in (1, 2, 3)]])
+        focus = [tuple(p_) for p_ in skin.deform(pose, fidx)]
+        p = RVW.outside_view(scene, st, ctx, name, out, log, cam_obj, mesh, focus=focus)
         frames[name]["outside"] = os.path.basename(p)
         mesh.hide_render = False
     views = {} if arg("--no-studio") else studio_set(scene, out, arm, mesh, mats, st, tools, arm_mat)
@@ -599,6 +604,7 @@ def stage_review(out):
 # for the showroom band, the alley and the light well came out about 2.5 stops under the game's alley (0.24 by day),
 # so the day work frames were near black and nothing in them read. Each work view (hands hidden) is exposed to the
 # centre of its place's band; the held fill keeps the game's values, so what the hands get is what the game gives them.
+WORK_EV = 2.0
 WORK_PLACE = {"LockPick": "alley", "Crowbar": "alley", "Cutter": "alley", "Drill": "strong room"}
 PLACE_BAND = {"alley": {"day": 0.24, "night": 0.07}, "strong room": {"day": 0.035, "night": 0.035}}
 
@@ -615,22 +621,20 @@ def work_exposure(scene, st, ctx, name, key, out, mesh, cam_obj, frames, log):
     rx, ry = scene.render.resolution_x, scene.render.resolution_y
     scene.render.resolution_x, scene.render.resolution_y = 480, 270
     tmp = os.path.join(out, "_tmp", f"calib_{name}_{key}.png")
-    ev = RVW.EXPOSURE[key]
-    for it_ in range(5):
-        scene.view_settings.exposure = ev
-        RVW.render_to(scene, tmp, log)
-        m_ = RVW.mean_log_lum(tmp)
-        if abs(m_ - target) < 0.1 * target or it_ == 4:
-            break
-        ev += max(-3.0, min(3.0, math.log2(target / max(m_, 1e-4))))
-    scene.render.resolution_x, scene.render.resolution_y = rx, ry
+    # round 3 (R7): one stated exposure for every work frame, the phase's plus WORK_EV, no per-place correction; the
+    # frames judge pose, grip and framing only (the glove's value is judged on the Unity captures)
+    ev = RVW.EXPOSURE[key] + WORK_EV
+    scene.render.resolution_x, scene.render.resolution_y = 480, 270
     scene.view_settings.exposure = ev
+    RVW.render_to(scene, tmp, log)
+    m_ = RVW.mean_log_lum(tmp)
+    scene.render.resolution_x, scene.render.resolution_y = rx, ry
     mesh.hide_render = hid
     # the held fill is the game's light, not the set's: it does not get the set's correction, so it is lowered by the
     # stops the exposure was raised (the hands then get the fill they get in the game at the phase's exposure)
     dv = ev - RVW.EXPOSURE[key]
     if st.get("fill") is not None and st.get("fill_on", True):
-        st["fill"].data.energy = RVW.FILL_W[key] * 2.0 ** (-dv)
+        st["fill"].data.energy = RVW.FILL_W[key]
     frames[name][f"{key}_exposure"] = {"place": place, "band_centre": target, "exposure": round(ev, 2),
                                         "mean_log_luminance": round(m_, 3),
                                         "stops_over_the_phase_exposure": round(dv, 2),
@@ -715,6 +719,11 @@ def joint_check(poses, table):
                     fe = rep.get("forearm_entry", {})
                     add(action, f"LowerArm{side} V3 forearm entry ({fe.get('edge')} at {fe.get('px')}, {fe.get('py')})",
                         1.0 if fe.get("ok") else 0.0, 1.0, 1.0)
+                    if rep.get("upper_arm_in_frame_px") is not None:
+                        add(action, f"UpperArm{side} B upper arm in frame (px inside the frame edge, 6 cm sleeve)",
+                            rep["upper_arm_in_frame_px"], -1e6, 0.0)
+                    if "stance" in table.get(action, {}):
+                        add(action, f"LowerArm{side} B elbow in the work frame", 1.0 if rep.get("elbow_in_frame") else 0.0, 0.0, 0.0)
                     if rep.get("elbow_in_frame"):
                         add(action, f"LowerArm{side} V3 elbow in frame", rep["elbow_flexion_deg"], 30.0, 130.0)
                     for dg, gap in rep.get("contact_gap_mm", {}).items():
@@ -736,7 +745,7 @@ def joint_check(poses, table):
 
 
 COMPARE_ONLY = set()
-CONTACT_MM = 3.0          # a contact digit's middle or end segment within this of the tool (V3: "in contact")
+CONTACT_MM = 5.0          # a contact digit's middle or end segment within this of the tool (V3: "in contact")
 
 
 def export_and_metrics(arm, mesh, poses, table, frames, views, out, tools):

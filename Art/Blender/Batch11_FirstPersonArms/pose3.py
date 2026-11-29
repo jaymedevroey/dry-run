@@ -23,7 +23,7 @@ import heldtools as HT
 
 V3 = dict(ext=35.0, flex=10.0, ulnar=20.0, radial=10.0, twist=50.0, elbow=(30.0, 130.0), pen_mm=1.0)
 ELBOW_DEG = 100.0
-GRID = dict(pron=range(-50, 51, 10), ext=range(-10, 36, 5), uln=range(-10, 21, 5), roll=range(0, 360, 10))
+GRID = dict(pron=range(-40, 41, 10), ext=range(-5, 31, 5), uln=range(-10, 16, 5), roll=range(0, 360, 10))
 
 
 def lengths(ctx, side):
@@ -67,13 +67,15 @@ def entry(side, W, df, fov):
             else:
                 edge = "other"
             return x, y, edge, cross
-        cross = max(cross, (960 - x) * sx)
+        if abs(x - 960) < 192 and abs(y - 540) < 216:
+            cross = max(cross, 1.0)          # the visible forearm passes over the centre of the frame
         last = (x, y)
     return last[0], last[1], "inside", cross
 
 
-def entry_ok(e):
-    return e[2] in ("bottom", "own") and e[3] <= 0
+def entry_ok(e, side="_R"):
+    sx = 1.0 if side == "_R" else -1.0
+    return e[2] in ("bottom", "own") and e[3] <= 0 and (e[0] - 960) * sx > 0
 
 
 def entry_cost(e, side):
@@ -85,7 +87,9 @@ def entry_cost(e, side):
     if edge == "near":
         c += 300.0
     if cross > 0:
-        c += 400.0 + cross
+        c += 400.0
+    if (x - 960) * sx <= 0:
+        c += 500.0
     corner = (1920.0 if sx > 0 else 0.0, 1080.0)
     return c + 0.04 * math.hypot(min(max(x, -400), 2320) - corner[0], min(max(y, 0), 1500) - corner[1])
 
@@ -182,6 +186,14 @@ def search(ctx, side, shape, dia, pt, axis, ref, fov, rolls=GRID["roll"], flip=F
                 df = Fm.col[1].normalized()
                 e = entry(side, W, df, fov)
                 c = entry_cost(e, side) + 0.6 * abs(ex - 20) + 0.6 * abs(ul - 5)
+                if fov > 60.0:
+                    # integrator addition B: at work the elbow (with its sleeve) is outside the frame too
+                    E = W - df * 0.265
+                    if E.y > 0.02:
+                        m = 0.06 / (E.y * math.tan(math.radians(fov) / 2)) * 540.0
+                        xe, ye = screen(E, fov)
+                        if -m < xe < 1920 + m and -m < ye < 1080 + m:
+                            c += 800.0
                 c += 0.3 * abs(pr - prefer_pron) if prefer_pron is not None else 0.12 * abs(pr)
                 cands.append((c, H, pr, ex, ul, r, sg, e, Fm.col[0].normalized(), df))
     cands.sort(key=lambda t: t[0])
@@ -202,7 +214,7 @@ def search(ctx, side, shape, dia, pt, axis, ref, fov, rolls=GRID["roll"], flip=F
     return rep
 
 
-def finish(ctx, side, shape, along=None, limit_mm=14.0):
+def finish(ctx, side, shape, along=None, limit_mm=20.0):
     """The hand off the tool until no hand vertex is more than 0.5 mm inside: the least move over ten directions (eight
     square to the handle, two along it; `along` first if given); then the forearm entry, the contact digits' gaps."""
     H, pr, ex, ul, fov, el, ax = ctx.grip_target[side]
@@ -239,9 +251,21 @@ def finish(ctx, side, shape, along=None, limit_mm=14.0):
     W = pose["Hand" + side].translation
     df = (pose["LowerArm" + side].to_3x3() @ Vector((0, 1, 0))).normalized()
     e = entry(side, W, df, fov)
-    rep["forearm_entry"] = dict(px=round(e[0]), py=round(e[1]), edge=e[2], crosses_centre_px=round(e[3]), ok=entry_ok(e))
+    rep["forearm_entry"] = dict(px=round(e[0]), py=round(e[1]), edge=e[2], crosses_centre_px=round(e[3]), ok=entry_ok(e, side))
     E = pose["LowerArm" + side].translation
     rep["elbow_in_frame"] = bool(E.y > 0.03 and 0 <= screen(E, fov)[0] <= 1920 and 0 <= screen(E, fov)[1] <= 1080)
+    # integrator addition B: nothing of the upper arm or the open shoulder end in the frame (a 6 cm sleeve radius)
+    S = pose["UpperArm" + side].translation
+    worst = -1e9
+    ty = math.tan(math.radians(fov) / 2)
+    for k in range(0, 21):
+        q = E + (S - E) * (k / 20.0)
+        if q.y > 0.02:
+            m = 0.06 / (q.y * ty) * 540.0
+            xq, yq = screen(q, fov)
+            worst = max(worst, min(xq + m, 1920 + m - xq, yq + m, 1080 + m - yq))
+    rep["upper_arm_in_frame_px"] = round(worst, 1) if worst > -1e9 else None
+    rep["upper_arm_in_frame"] = bool(worst > 0)
     out = {}
     for n in HL.angles(shape)["contact"]:
         segs = [f"{n}_02{side}", f"{n}_03{side}"]
@@ -322,8 +346,14 @@ def rest(kind, arm, skin, tool, its):
     A.surface(ctx, [its[0].obj, its[1].obj] if kind == "LockPick" else tool.meshes())
     dia = spec["dia"] if spec["dia"] is not None else round(2.0 * A.radius_at(ctx.surf, pt), 1)
     ctx.report["camera"] = A.cam_report(cam, HT.VIEW_FOV)
-    search(ctx, "_R", spec["shape"], dia, pt, at, rt, HT.VIEW_FOV)
-    rep = finish(ctx, "_R", spec["shape"])
+    best = None
+    for shape in ((spec["shape"], "power") if kind == "Drill" else (spec["shape"],)):
+        sd = dia if shape == spec["shape"] else round(2.0 * A.radius_at(ctx.surf, pt), 1)
+        search(ctx, "_R", shape, sd, pt, at, rt, HT.VIEW_FOV)
+        rep = finish(ctx, "_R", shape)
+        if best is None or rep["deepest_hand_vertex_mm"] > best[0]:
+            best = (rep["deepest_hand_vertex_mm"], shape, sd, dict(ctx.rots), dict(ctx.locs), rep, dict(ctx.grip_target))
+    _, shape, sd, ctx.rots, ctx.locs, rep, ctx.grip_target = best
     rep["holds"] = HOLDS[kind]
     ctx.report["hands"]["_R"] = rep
     ctx.socket_items = {"_R": its[0], "_L": its[0]}
@@ -336,10 +366,17 @@ def rest(kind, arm, skin, tool, its):
 
 # ---------------------------------------------------------------------------------------------------- work
 
-STANCE3 = {"LockPick": dict(eye=1.20, dist=0.40, aim_up=-0.06),
-           "Crowbar": dict(pitch=45.0),
+STANCE3 = {"LockPick": dict(eye=1.20, dist=0.40, aim_up=0.10),
+           "Crowbar": dict(pitch=45.0, out=0.50),
            "Drill": dict(out=0.55, side=0.35, pitch=30.0),
-           "Cutter": dict(dist=0.40, eye=1.08, pitch=38.0)}
+           "Cutter": dict(dist=0.36, eye=1.30, pitch=50.0)}  # attempt 3 (0.30/0.35/0.42/0.28 m) filled the frame with sleeves
+
+
+def stance3(cam, target, normal, posture, eye_over_floor, dist, side_m, side_ref, pitch):
+    st = A.stance(cam, target, normal, posture, eye_over_floor, dist, side_m, side_ref, pitch)
+    st["eye_height_m"] = round(float(eye_over_floor), 3)
+    st["eye_world_y_m"] = round(float(cam.eye[1]), 3)
+    return st
 
 
 def to_arm(ctx, p):
@@ -366,9 +403,9 @@ def work(kind, arm, skin, tool, its):
         ctx = A.start(arm, skin, cam, [tool])
         for k in getattr(tool, "hidden_parts", []):
             tool.objs[k].hide_render = True
-        HT.set_items(its, HT.work_pose(tool, its, cam), cam.blender())
+        HT.set_items(its, HT.work_pose(tool, its, cam, progress=0.0), cam.blender())
         A.surface(ctx, [it.obj for it in its], ("STAND_BackDoor",))
-        ctx.report["stance"] = A.stance(cam, d["keyway"], d["normal"], "kneeling", S["eye"], S["dist"], 0.0, "none", None)
+        ctx.report["stance"] = stance3(cam, d["keyway"], d["normal"], "kneeling", S["eye"], S["dist"], 0.0, "none", None)
         p_it, w_it = its
         g = to_arm(ctx, A.marker_world(p_it, p_it.grip))
         ax = (to_arm(ctx, A.marker_world(p_it, p_it.tip)) - g).normalized()
@@ -391,9 +428,12 @@ def work(kind, arm, skin, tool, its):
         ctx.report["hands"]["_R"], ctx.report["hands"]["_L"] = rr, rl
     elif kind == "Crowbar":
         A.CROWBAR_STAND["pitch"] = S["pitch"]
+        A.CROWBAR_STAND["out"] = S["out"]
         cam = A.crowbar_cam()
         ctx = A.start(arm, skin, cam, [tool])
-        HT.set_items(its, HT.crowbar_work_proposed(tool, its, cam, end_h=1.05, ang_deg=40.0), cam.blender())
+        # integrator addition C: the bar exactly where the game puts it (HeldGearView.Model.Work at progress 0) at the
+        # published stance; with the free shoulder anchors (V1) the round 2 reach problem is gone
+        HT.set_items(its, HT.work_pose(tool, its, cam, progress=0.0), cam.blender())
         A.surface(ctx, tool.meshes(), ("STAND_BackDoor",))
         it = its[0]
         tip = to_arm(ctx, A.marker_world(it, it.tip))
@@ -410,8 +450,8 @@ def work(kind, arm, skin, tool, its):
             rep["holds"] = f"crowbar {'end' if mk == 'Grip_R' else 'shank'} ({mk}), power grip, thumb wrapped"
             ctx.report["hands"][side] = rep
             F.socket(ctx, side, pt, bar, ctx.pose()["Hand" + side].to_3x3() @ Vector((0, 0, 1)))
-        ctx.report["work_transform"] = "bar 40 degrees off the door plane, end at 1.05 m (heldtools.crowbar_work_proposed)"
-        ctx.report["stance"] = A.stance(cam, HT.BACK_DOOR["gap"], HT.BACK_DOOR["normal"], "standing", HT.EYE,
+        ctx.report["work_transform"] = "the game's: HeldGearView.Model.Work at progress 0 (heldtools.work_pose)"
+        ctx.report["stance"] = stance3(cam, HT.BACK_DOOR["gap"], HT.BACK_DOOR["normal"], "standing", HT.EYE,
                                         A.CROWBAR_STAND["out"], A.CROWBAR_STAND["hinge"], "hinge", -S["pitch"])
     elif kind == "Drill":
         p, n = HT.SAFE_POINT
@@ -423,24 +463,26 @@ def work(kind, arm, skin, tool, its):
         cam = A.look_pitched(eye, p, S["pitch"])
         ctx = A.start(arm, skin, cam, [tool])
         A.surface(ctx, tool.meshes(), ("STAND_Safe",))
-        ctx.report["stance"] = A.stance(cam, p, n, "standing", HT.EYE, S["out"], S["side"], "capstan", -S["pitch"])
+        ctx.report["stance"] = stance3(cam, p, n, "standing", HT.EYE, S["out"], S["side"], "capstan", -S["pitch"])
         root = tool.root.matrix_world
         kc, spoke, caxis, nsp = A.capstan_knob(ctx, tool)
         k = to_arm(ctx, kc)
         dia = round(2.0 * A.radius_at(ctx.surf, k), 1)
-        search(ctx, "_R", "power", dia, k, dir_arm(ctx, spoke), dir_arm(ctx, caxis), fov, flip=True)
-        rr = finish(ctx, "_R", "power")
-        rr["holds"] = "capstan knob, palm on it, fingers wrapped (power grip)"
+        search(ctx, "_L", "cup", max(40.0, dia), k + dir_arm(ctx, spoke) * 0.012, -dir_arm(ctx, spoke), dir_arm(ctx, caxis), fov)
+        rl = finish(ctx, "_L", "cup", along=dir_arm(ctx, spoke))
+        rl["holds"] = "capstan knob, palm on it, fingers wrapped (power grip)"
         xb = (root.to_3x3() @ HT.u2b_vec([1, 0, 0])).normalized()
         zb = (root.to_3x3() @ HT.u2b_vec([0, 0, 1])).normalized()
-        steady = to_arm(ctx, root @ HT.u2b_vec([-0.056, 0.335, -0.095]))
-        search(ctx, "_L", "flat", None, steady, dir_arm(ctx, -xb), dir_arm(ctx, zb), fov)
-        rl = finish(ctx, "_L", "flat", along=dir_arm(ctx, xb))
-        rl["holds"] = "drill column, palm resting on its outer face"
+        top = ctx.surf.bvh.find_nearest(to_arm(ctx, root @ HT.u2b_vec([-0.02, 0.70, -0.12])))
+        steady, top_n = top[0], top[1]
+        gl = to_arm(ctx, root @ HT.u2b_vec(tool.marker_u("Grip_L")))
+        search(ctx, "_R", "flat", None, steady, -top_n, dir_arm(ctx, zb), fov)
+        rr = finish(ctx, "_R", "flat", along=top_n)
+        rr["holds"] = "motor housing, palm resting on its top"
         ctx.socket_items = {"_R": its[0], "_L": its[0]}
         gl = to_arm(ctx, root @ HT.u2b_vec(tool.marker_u("Grip_L")))
-        F.socket(ctx, "_R", k, dir_arm(ctx, spoke), ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
-        F.socket(ctx, "_L", gl, dir_arm(ctx, zb), ctx.pose()["Hand_L"].to_3x3() @ Vector((0, 0, 1)))
+        F.socket(ctx, "_L", k, dir_arm(ctx, spoke), ctx.pose()["Hand_L"].to_3x3() @ Vector((0, 0, 1)))
+        F.socket(ctx, "_R", gl, dir_arm(ctx, zb), ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
         ctx.report["hands"]["_R"], ctx.report["hands"]["_L"] = rr, rl
     else:
         p, n, rad = HT.PANE_POINT
@@ -462,7 +504,7 @@ def work(kind, arm, skin, tool, its):
         tool.objs["Cutter_Disc"].hide_render = True
         bpy.context.view_layer.update()
         A.surface(ctx, [o for o in tool.meshes() if not o.name.startswith("Cutter_Disc")], ("STAND_Pane", "STAND_LightWell"))
-        ctx.report["stance"] = A.stance(cam, p, n, "kneeling", S["eye"], S["dist"], 0.0, "none", -S["pitch"])
+        ctx.report["stance"] = stance3(cam, p, n, "kneeling", S["eye"], S["dist"], 0.0, "none", -S["pitch"])
         ctx.report["sweep_progress"] = prog
         root = tool.root.matrix_world
         ydir = (root.to_3x3() @ HT.u2b_vec([0, 1, 0])).normalized()
@@ -474,9 +516,12 @@ def work(kind, arm, skin, tool, its):
         search(ctx, "_L", "cup", 52.0, to_arm(ctx, boss), into, dir_arm(ctx, up_pane), fov)
         rl = finish(ctx, "_L", "cup", along=-into)
         rl["holds"] = "suction cup knob, palm pressing, fingers relaxed round it"
-        search(ctx, "_R", "press", None, to_arm(ctx, knob), into, dir_arm(ctx, up_pane), fov)
-        rr = finish(ctx, "_R", "press", along=-into)
-        rr["holds"] = "cutter head: index on the knob pressing, guiding the head round"
+        hc = head.matrix_world @ (tool.rest_world["Cutter_Head"].inverted() @ HT.u2b_vec(
+            tool.marker_u("Grip_R") - np.array([0.0, 0.024, 0.0])))
+        hdia = round(2.0 * A.radius_at(ctx.surf, to_arm(ctx, hc)), 1)
+        search(ctx, "_R", "power", hdia, to_arm(ctx, hc), -into, dir_arm(ctx, up_pane), fov, flip=True)
+        rr = finish(ctx, "_R", "power")
+        rr["holds"] = "cutter head under the knob, power grip, guiding the head round"
         ctx.socket_items = {"_R": its[0], "_L": its[0]}
         F.socket(ctx, "_R", to_arm(ctx, knob), -into, ctx.pose()["Hand_R"].to_3x3() @ Vector((0, 0, 1)))
         F.socket(ctx, "_L", to_arm(ctx, boss), -into, ctx.pose()["Hand_L"].to_3x3() @ Vector((0, 0, 1)))

@@ -61,10 +61,11 @@ def angles(name, diameter_mm=None, c=None):
         f = {n: list(v) for n, v in sh["fingers"].items()}
         t = list(sh["thumb"])
     contact = sh.get("contact", [])
+    shaped = sh.get("shaped", contact)        # the digits the shape poses; the rest take the relaxed curl
     for n in FINGERS4:
-        if n not in contact and name != "relaxed":
+        if n not in shaped and name != "relaxed":
             f[n] = list(rel["fingers"][n])
-    if "Thumb" not in contact and name != "relaxed" and name not in ("press", "hook", "flat"):
+    if "Thumb" not in shaped and name != "relaxed" and name not in ("press", "hook", "flat"):
         t = list(rel["thumb"])
     return {"fingers": f, "spread": dict(sh.get("spread", rel["spread"])), "thumb": t, "contact": list(contact),
             "closing": round(closing(name, diameter_mm), 3) if "open" in sh else None}

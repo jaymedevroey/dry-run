@@ -274,7 +274,7 @@ def body_matrix(ctx):
     return ctx.arm.matrix_world @ Matrix.Rotation(pitch, 4, "X").inverted()
 
 
-def outside_view(scene, st, ctx, name, out, log, cam_obj, mesh=None, bg=None):
+def outside_view(scene, st, ctx, name, out, log, cam_obj, mesh=None, bg=None, focus=None):
     """Per action, both arms from shoulder to fingertips with the held tool, seen from outside the first-person camera:
     two three-quarter views from the front and above (right side, left side), side by side, with a plain torso and head
     so the shoulder and elbow read. Session 2: the building, its keys, the torch and the held fill are taken out of the
@@ -292,7 +292,8 @@ def outside_view(scene, st, ctx, name, out, log, cam_obj, mesh=None, bg=None):
     scene.view_settings.exposure = 0.0
     if mesh is not None:
         mesh.hide_render = False
-    proxy = body_proxy(st)
+    # round 3 (rulings v2, V2): no torso and head; a close inspection of hand, wrist, forearm and tool
+    proxy = [] if focus is not None else body_proxy(st)
     Mb = body_matrix(ctx)
     for o in proxy:
         o.matrix_world = Mb
@@ -302,7 +303,10 @@ def outside_view(scene, st, ctx, name, out, log, cam_obj, mesh=None, bg=None):
     Mbi = Mb.inverted()
     pts = [Mbi @ (mesh.matrix_world @ v.co) for v in me.vertices]
     mesh.evaluated_get(dg).to_mesh_clear()
-    pts += [Vector((0, -0.085, 0.13)), Vector((0.16, 0.0, -0.25)), Vector((-0.16, 0.0, -0.25))]
+    if focus is not None:
+        pts = [Mbi @ (ctx.arm.matrix_world @ Vector(p)) for p in focus]
+    else:
+        pts += [Vector((0, -0.085, 0.13)), Vector((0.16, 0.0, -0.25)), Vector((-0.16, 0.0, -0.25))]
     lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
     hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
     tgt = (lo + hi) / 2

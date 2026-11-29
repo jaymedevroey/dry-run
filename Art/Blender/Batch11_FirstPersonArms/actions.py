@@ -465,7 +465,7 @@ def stance(cam, target, normal, posture, eye_h, dist, side, side_ref, pitch):
                                  "normal": [round(float(x), 4) for x in cam.dir_to_cam(normal)]},
             "target_unity": [round(float(x), 4) for x in t], "eye_unity": [round(float(x), 4) for x in cam.eye],
             "eye_minus_target_unity": [round(float(x), 4) for x in rel],
-            "eye_height_m": round(float(cam.eye[1]), 3), "horizontal_distance_m": round(float(math.hypot(rel[0], rel[2])), 3),
+            "eye_world_y_m": round(float(cam.eye[1]), 3), "horizontal_distance_m": round(float(math.hypot(rel[0], rel[2])), 3),
             "pitch_deg": round(math.degrees(math.asin(max(-1.0, min(1.0, f[1])))), 1),
             "yaw_deg": round(math.degrees(math.atan2(f[0], f[2])), 1)}
 

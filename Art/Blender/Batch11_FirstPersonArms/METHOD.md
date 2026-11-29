@@ -181,3 +181,119 @@ holds; fingers and arms bend at impossible angles in some pictures) and the anim
 | 21 | done | Takes named by the action (round trip); mesh data `SK_Player_Arms_A_Mesh` |
 
 Done 11, partly 9, not done 1 (9).
+## Round 3
+
+Built after the round 2 review (`docs/art-review/Batch11_FirstPersonArms.md`, "Round 2"), the integrator's round 3
+rulings (R1 to R7) and the integrator's rulings v2 with additions A to F (29-11-2026), which replace R3's shoulder and
+elbow parts, R4, the drill part of R5 and R7's outside views. Review set: `Builds/art-review/Batch11_FirstPersonArms/round3/`.
+
+### Rulings as built
+
+- V1 Viewmodel. The arms are a camera-space viewmodel. There is no torso and no anatomical shoulder: each arm's
+  shoulder anchor (`Clavicle` position) is free per action and is wherever the arm the frame needs puts it
+  (`poses.<A>.hands.<S>.shoulder_anchor_cam`). The torso and head proxy are gone from the outside views.
+- V2 / A. Every rest is solved, checked and rendered at 55 degrees, every work pose at 75 (the game's overlay camera
+  blends to the world camera at work because the tool meets world geometry).
+- V3 hard checks (rows in `joint_check`, names containing `V3` or ` B `): holding wrist extension -10 (flexion 10) to
+  35, ulnar 20, radial 10; forearm pronation and supination 50 each (the search keeps 40 so the measured twist stays
+  under 50); elbow 30 to 130 where it is in frame; forearm entry from the bottom edge or the lower half of its own
+  side edge, its entry point on its own half, never over the frame's central box; every contact digit of the shape
+  within 5 mm of the tool (middle or end segment); tool and stand-in penetration 1 mm (`fit.worst_penetration_mm`,
+  `fit.set_worst_penetration_mm`). The anatomical stops of round 2 (fp.py) stay as absolute stops.
+- B (no stumps). Per holding arm `upper_arm_in_frame_px`: how far (px) the 6 cm sleeve of the upper arm reaches inside
+  the frame edge (negative: outside); at work also `elbow_in_frame`. Both are check rows.
+- V4 Hand shapes start from the functional position: the relaxed shape is MCP 40/45/50/55, PIP 30 to 45, DIP 10 to 20
+  index to little finger, thumb abducted 25 and opposed 35 with MCP 10, IP 5.
+- V5 / F Composition: rests put the grip low right (`pose3.REST3`: pixel and depth of the grip, the handle's axis), the
+  tool rising into the frame, the centre clear, the free left hand lowered out of frame (as `Empty_Rest`).
+- V6 The tool is parented to the carrying hand (sockets per round 2); the second hand goes onto its socket by the same
+  search; stances are outputs (`poses.<A>_Work.stance`, `eye_height_m` written once, over the player's floor).
+- V7 Drill rest visible: the fist on the carry bar low right, the top of the drill in frame.
+- V8 armgeo.py, armdetail.py and armtex.py are not touched this round (the model points of R6 go to a separate builder).
+- C Work placement: the lock pick and the crowbar at `HeldGearView.Model.Work` at progress 0 for the published stance
+  (heldtools.work_pose), the drill by `DrillRig` at progress 0 (round 2 solved it at 0.5: capstan turned 215 degrees and
+  the carriage fed, which is part of Unity's 0.2 m), the cutter by `CutterRig`.
+- R7 One stated exposure: work frames at the phase's exposure + 2.0 EV (`build.WORK_EV`), the held fill at the
+  round 2 value, no per-place correction. These frames judge pose, grip and framing only; the glove's value is judged
+  on the Unity captures.
+
+### Method
+
+1. `hand_shapes.json` (data) and `handlib.py`: the shapes relaxed, power, hook, pen (tripod), cup (palm press), flat,
+   press (index on a part, other fingers lying on the surface). A shape with `open` and `closed` tables has one
+   closing parameter, set from the handle diameter through `inscribed_radius_mm`: the fist's largest empty circle
+   measured at closing 0, 0.1 .. 1 (`--stage shapes --calib 1`); the closing leaves the bar 0.3 mm of room. Digits in a
+   shape's `shaped` list keep the shape; all others take the relaxed curl. Thumbs were placed with a helper
+   (`--solve-thumbs 1`: pad onto a target, inside 75 % of each range, clear of the fingers) and then fixed in the
+   data: power, thumb pad on the index and middle middle phalanges (pad error 0.7 mm); pen, thumb and index pads
+   4.0 mm apart round the handle; relaxed, thumb beside the index. Judged on the close-up sheet
+   (`round3/hand_shapes.jpg`, `--stage shapes`).
+2. Grip frame per shape (`handlib.grip_frame`): power and hook, the bar axis fitted in the shaped fist (eight tilts of
+   the channel, the largest empty circle); pen, between the thumb and index pads from the web; cup and flat, the palm
+   surface under the middle metacarpal; press, the index pad.
+3. `pose3.py`: the tool is placed (rest: by the composition; work: where the game has it), the hand goes onto it by the
+   shape's grip frame, and for every turn of the hand about the handle (10 degree steps) and every wrist and twist of
+   the V3 grid the forearm's line is projected into the frame; scored on its entry (bottom edge or own bottom corner),
+   the elbow outside the work frame, the wrist's distance from 20 extension and 5 ulnar and a little on twist; of the
+   best 500 the elbow flexion (40 to 120) that keeps the upper arm out of the frame and the anchor behind, below and to
+   the side of the eye. The hand is then moved off the tool (least move over ten directions, at most 20 mm) until no
+   hand vertex is more than 0.5 mm inside. No finger is solved.
+4. Build checks and export as round 2 (`build.joint_check`, `export_and_metrics`), with the V3 and B rows.
+
+The round 2 solvers (`actions.py` lock pick, crowbar, drill, cutter functions) are kept for reference and no longer used.
+### Result (review run `--stage review --round 3`, metrics.json `joint_check`)
+
+The export ran (45 bones, 9,120 triangles, the nine takes) but **the build check fails**: 26 rows, all on four
+actions. Passing every row: `Empty_Rest`, `LockPick_Rest`, `Crowbar_Rest`, `LockPick_Work` except the left hand's
+fingers 9.9 mm in the door stand-in.
+
+| Action | Hold (shape) | Wrist ext / dev / twist (deg) | Forearm entry (px) | Open |
+| --- | --- | --- | --- | --- |
+| LockPick_Rest | pen, pick and tension tool together | 20 / 4.7 ulnar / 30.9 pro | bottom 1870 | none |
+| LockPick_Work | R pen on the pick; L index press on the tension leg | R 25 / 13.6 ulnar / 43.3 pro; L 20 / 4.7 / 10.9 pro | R right edge 866; L bottom 617 | L fingers 9.9 mm in the door; R forearm long and level across the right half |
+| Crowbar_Rest | power at the balance point, claw up | 10 / 4.9 ulnar / 39.6 sup | right edge 1066 | none |
+| Crowbar_Work | two power grips, game placement at pitch -45 | R 30 / 4.3 / 1.3; L 15 / 4.8 / 0.7 | R bottom 701 (left half); L left edge 824 | both elbows and upper arms in frame (321 and 421 px) |
+| Drill_Rest | power on the carry bar (hook was deeper) | 0 / 5 ulnar / 0 | right edge 1039 | 3.9 mm in the drill; index and little finger 2.6 and 3.9 mm inside |
+| Drill_Work | L cup on the capstan knob; R flat on the motor top | R 20 / 9.4 / 41.8 pro; L 20 / 4.7 / 30.9 pro | R bottom 656 (left half); L bottom 676 | 12.7 mm in the drill; the right hand barely in frame |
+| Cutter_Rest | power round the head, cup forward | 15 / 4.8 ulnar / 39.3 sup | bottom 1941 | the fist backed 20 mm off a non-round head: four fingers 6 to 9.5 mm off |
+| Cutter_Work | L cup on the suction knob; R power round the head | R 25 / 4.5 / 21.1 pro; L 30 / 13 ulnar / 44 pro | both from the side edges at mid height | elbows and upper arms in frame (527, 543 px), 16.3 mm in the pane or well |
+
+Three honest attempts were made at the work stances (round 2's stances; lock pick kneeling eye 1.20 m, cutter 1.30 m,
+the game's crowbar placement; then 0.30 / 0.35 / 0.42 / 0.28 m distances, which filled the frame with sleeves: kept
+the second). What stops them: the hand sits on the tool where the world has it and the V3 wrist band fixes the
+forearm's direction to within about 40 degrees of the handle's, so at these distances the 0.265 m forearm and its
+elbow land inside the 75 degree frame. Pictures: `round3/fp_<A>_Work_day.jpg`, `round3/outside_<A>_Work.jpg`.
+
+Rest transforms (Unity camera space, HeldGearView `Place(Grip, at, dir, up, rest: true)`), `poses.<A>_Rest.rest_transform_unity_cam`:
+lock pick (0.187, -0.127, 0.360) dir (-0.421, 0.721, 0.551) up (0.814, 0.032, 0.580), tension tool (0.191, -0.138,
+0.356) same dir, up (-0.438, -0.693, 0.573); crowbar (0.227, -0.158, 0.420) dir (0.084, -0.950, -0.300) up (0.997,
+0.080, 0.025); drill (0.266, -0.184, 0.460) dir (-0.951, 0.080, 0.300) up (0.076, 0.997, -0.024); cutter (0.234,
+-0.155, 0.303) dir (-0.446, -0.037, 0.894) up (0.121, 0.988, 0.101).
+
+Stances (`poses.<A>_Work.stance`, eye over the player's floor): lock pick kneeling, eye 1.20, 0.40 m off the door,
+pitch -16.7 (the keyway in the lower middle; the game's crouch of 0.975 puts the keyway at eye height); crowbar
+standing 1.65, 0.50 out, 0.30 to the hinge, pitch -45, the bar by HeldGearView at progress 0; drill standing 1.65,
+0.55 out, 0.35 to the capstan, pitch -30, the drill by DrillRig at progress 0; cutter kneeling in the light well, eye
+1.30 over the well floor (0.21 m under where the game's closed grate stops the camera: the grate must be lifted),
+0.36 m off the pane, pitch -50.
+
+### Round 2 review change list (14 points)
+
+| # | State | Answer |
+| --- | --- | --- |
+| 1 | done (as ruled in v2) | Shoulder limits replaced by V1/V3: no shoulder; wrist, twist, entry, elbow-in-frame and upper-arm-in-frame rows in `joint_check` |
+| 2 | done | Rest composition per V5/F (`pose3.REST3`); the rest transforms are outputs above |
+| 3 | done | Holding wrists inside 0 to 35 extension, 10 flexion, 20 ulnar, 10 radial, twist 50 (search grid 40) |
+| 4 | done | Free digits are the library's relaxed curl (V4) |
+| 5 | done | Power thumb over the index and middle middle phalanges (`round3/hand_shapes.jpg`) |
+| 6 | partly | Pen tripod: thumb and index pads 4.0 mm apart round the pick; the middle finger 4 to 5 mm under it |
+| 7 | open | Penetration over 1 mm: Drill_Rest 3.9, Drill_Work 12.7, Cutter_Work 1.6 (16.3 in the set), LockPick_Work 9.9 in the door |
+| 8 | open | Cutter_Work: cup on the suction knob, fist on the head; the arms come in level from the sides and cover the cup |
+| 9 | not done | Finger form: V8 gives armgeo/armdetail/armtex to a separate builder |
+| 10 | done (V7) | Drill rest visible, fist on the carry bar low right, top of the drill in frame (penetration open, #7) |
+| 11 | partly | Stances as above; crowbar and drill frames still show elbows or a hand off frame |
+| 12 | done | R7: one exposure (+2 EV) for every work frame, no per-place correction |
+| 13 | not done (superseded) | R7: the glove's value is judged on the Unity captures |
+| 14 | partly | The pinch is now the pen shape: pads 4.0 mm apart with the handle between; no bare-pinch shape |
+
+Done 7, partly 3, open 2, not done 2.
