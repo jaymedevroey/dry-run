@@ -111,25 +111,44 @@ namespace DryRun.Tests
         // ---- night: (b) walk in by the nearest door, with the pick the board suggests, and wander
 
         [UnityTest]
-        public IEnumerator Night_Walk_In_By_The_Front_Door()
+        public IEnumerator Night_Walk_In_By_The_Front_Door([Values(ToolId.LockPick, ToolId.Crowbar)] ToolId tool)
         {
-            yield return Night(Front, false, ToolId.LockPick);
+            yield return Night(Front, false, tool);
             yield return PickAndOpen(Door("Front Door"));
             for (int i = 0; i < 6 && !rec.Over; i++)
                 yield return Walk(new Vector3(5f, 0f, 2f), new Vector3(2.5f, 0f, 3.5f), new Vector3(8f, 0f, 3.5f), new Vector3(5f, 0f, 5.5f));
             yield return rec.Idle(NightSeconds);
-            Report("night, plan front door, pick it, walk in and look round the showroom");
+            Report($"night, plan front door, {tool}, walk in and look round the showroom");
         }
 
         [UnityTest]
-        public IEnumerator Night_Walk_In_By_The_Back_Door()
+        public IEnumerator Night_Walk_In_By_The_Back_Door([Values(ToolId.LockPick, ToolId.Crowbar)] ToolId tool, [Values(0f, 10f)] float lookFirst)
         {
-            yield return Night(Back, false, ToolId.LockPick);
-            yield return PickAndOpen(Door("Back Door"));
+            yield return Night(Back, false, tool);
+            Door back = Door("Back Door");
+            Inventory inventory = Inventory.Of(bot.Player);
+            yield return rec.Until(bot.Hold(back.leaf, back.Lock.SecondsWith(inventory.Equipped) + 0.1f));
+            yield return rec.Idle(rec.Elapsed + lookFirst);
+            yield return PickAndOpen(back);
             for (int i = 0; i < 6 && !rec.Over; i++)
                 yield return Walk(new Vector3(4.4f, 0f, 12.5f), new Vector3(4.4f, 0f, 9.5f));
             yield return rec.Idle(NightSeconds);
-            Report("night, plan back door, pick it, walk in and up and down the corridor");
+            Report($"night, plan back door, {tool}, open {lookFirst:0} s after the lock gives, walk in and up and down the corridor");
+        }
+
+        // The exposure window of the back door: unlocked and opened at a given second of the night, he steps in and
+        // stands inside it. Caught or not within 10 s, over one guard lap (45.58 s).
+        [UnityTest]
+        public IEnumerator Night_Back_Door_Opened_At([Values(2f, 6f, 10f, 13f, 14f, 15f, 18f, 22f, 26f, 30f, 34f, 38f, 42f, 46f)] float at)
+        {
+            yield return Night(Back, false, ToolId.LockPick);
+            Door back = Door("Back Door");
+            yield return rec.Idle(at);
+            back.Lock.Unlock(false);
+            yield return PickAndOpen(back);
+            yield return Walk(new Vector3(4.4f, 0f, 13.3f));
+            yield return rec.Idle(at + 10f);
+            Report($"night, back door opened at {at:0} s, one step in");
         }
 
         // ---- night: (c) walk round the outside of the building
