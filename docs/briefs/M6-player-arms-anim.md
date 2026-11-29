@@ -5,6 +5,11 @@ this page is the checklist to build to without asking. Unity imports the export 
 the names and data below hold, a re-export drops in with no code change, and the importer fails the build where they
 do not.
 
+**Changed 29-11-2026 (integrator's rulings after the round 2 review).** Rest transforms, work placements and work
+stances are the art's output: author the body pose first, the tool follows the hand, and publish where it ended up
+(`rest_transform_unity_cam`, `sockets`, `stance`). Unity reads them; the tables of section 3 no longer bind you and stay
+only as round 2's values. What binds is the framing rule of section 3 and the joint limits you publish (section 4).
+
 ## 1. File
 
 | Item | Rule |
@@ -45,14 +50,31 @@ Drop round 1's `*_RestProposed` actions (the ruled transform is `_Rest` now) and
 
 ## 3. Rest transforms and stances
 
-Rest (Unity camera space at the 55 deg view; `at` is the grip marker, the socket's origin):
+Framing, the rule that binds (judged in the game at 1920 x 1080, `ArmsTests`):
+
+| Frame | Rule |
+| --- | --- |
+| Rest (55 deg, looking level) | The tool's identifying part (pick's hook, crowbar's claw, drill's carry handle, cutter's cup) 40 px or more inside every edge; the gripping hand readable as a hand holding it (knuckles and thumb in frame); wrist and forearm may be cut by the bottom or right edge; the centre of the screen clear (x 700 to 1220, y 500 to 665 px) |
+| Work (75 deg, at your stance) | Fingers, thumb and the tool's working end 40 px or more inside every edge; each forearm enters from the bottom edge or its own bottom corner (no elbow, upper arm or shoulder in the frame) |
+| Drill rest | In the frame: hook grip on the carry bar, the fist and the top of the drill rising from the bottom right. `poses.<Tool>_Rest.out_of_frame_when_level: true` exists for a low carry out of view; default off, no tool uses it |
+
+Sockets: the socket's axes must be the tool's (`forward_unity_cam` = `dir`, `up_unity_cam` = `up`) and its origin the
+grip marker of the part that hand holds, in every clip, both hands (round 2's left socket in `LockPick_Work` is 55 mm
+from the tension tool's grip where the tool sits in the keyway). `eye_height_m` is over the player's floor, never the
+absolute height (round 2's `stance()` writes the key twice; the cutter's came out -0.45). A work clip is right when Unity
+moves its working end less than 10 mm onto the game's target at your published stance.
+
+Integrator's stand-in stances until your export carries them: `Drill_Work` 0.35 m to the capstan side, 0.55 m off,
+pitch -30 (the drill seen side on); `Crowbar_Work` pitch -45. Solve round 3 at these.
+
+Round 2's rest (Unity camera space at the 55 deg view; `at` is the grip marker, the socket's origin), for reference:
 
 | Tool | `at` | `dir` | `up` | Check |
 | --- | --- | --- | --- | --- |
-| Lock pick, pick | 0.115, -0.085, 0.300 | -0.32, 0.45, 1.0 | 0.3, 1.0, 0.0 | Hand 80 px or more from the right and bottom edges (1920 x 1080) |
+| Lock pick, pick | 0.115, -0.085, 0.300 | -0.32, 0.45, 1.0 | 0.3, 1.0, 0.0 | Round 2 (passes the rest framing; round 3 moves it lower and further out) |
 | Lock pick, tension tool | 0.104, -0.097, 0.296 | -0.28, 0.41, 1.0 | -1.0, 0.3, 0.0 | In the same fingers |
-| Crowbar | 0.20, -0.15, 0.42 | the proposal (0.1, -1.0, 0.35) with the bar's top leaned 25 deg away from the camera and 15 deg outward about the grip | | Claw tip 20 to 35 % of the frame height from the top, right of centre; whole fist in frame; the bar never crosses the centre column |
-| Drill | 0.26, -0.20, 0.46 | -0.25, -0.05, 1.0 | 0.05, 1.0, 0.1 | Four fingers under the carry handle's bar (refitted drill: inner length 110 mm or more, clearance 35 mm) |
+| Crowbar | 0.20, -0.15, 0.42 | -0.27, -0.88, -0.42 | -1.0, 0.0, 0.6 | Round 2 |
+| Drill | 0.26, -0.20, 0.46 | 1.0, -0.05, 0.25 | 0.05, 1.0, 0.1 | Round 2: dir turned a quarter round (no grip on the bar at the contract's) |
 | Cutter | 0.12, -0.115, 0.30 | -0.32, 0.10, 1.0 | 0.05, 1.0, 0.0 | Loose fist on knob and head; clear of the edges |
 
 Write the transform each rest clip was solved at as `poses.<Tool>_Rest.rest_transform_unity_cam` (keyed like round 1's
@@ -74,7 +96,11 @@ Unity measures the gap between your work clip's working end and the game's targe
 
 ## 4. Joint limits
 
-Enforce in the solve and publish as `joint_limits` in `metrics.json` (degrees). Wrist, hard: flexion 75, extension 65,
+Enforce in the solve and publish as `joint_limits` in `metrics.json` (degrees), with `joint_check.rows`
+(`action`, `joint`, `angle`, `low`, `high`). Unity checks every row against its bounds and against every published limit
+whose path words all appear in the row's joint name (`shoulder_flexion` matches `UpperArm_R shoulder flexion`); put
+comfort bands under a path containing `comfort` (reported, never failing). Publish whatever round 3 adds (forearm twist,
+forearm entry) the same way: no Unity change is needed. Wrist, hard: flexion 75, extension 65,
 ulnar 35, radial 25. At least as tight: elbow 0 to 145; pronation 80, supination 85; MCP 0 to 90 flexion, 20
 extension, 20 spread; PIP 0 to 105; DIP 0 to 80; thumb CMC flexion 50, abduction 60, roll 0 to 60; thumb MCP 0 to 55;
 thumb IP 0 to 80. Keep `poses.<Clip>.hands.<S>.wrist_flexion_deg` and `wrist_deviation_deg` per clip (for loops and
@@ -91,5 +117,7 @@ driver. Names: `PickSet` (lock pick work, 1.0), `BarBite` (0.05) and `LeafGives`
 ## 6. Light for the review renders
 
 Match the game's held-view fill (TDD 8e.14.7; final values in `Builds/Snapshots/held/held-light.txt` of the
-`m6-ui` worktree): a spot 0.25 m above and 0.20 m behind the eye aimed 35 deg down, 4000 K, no shadows, night 0.35,
-day 0.15 (URP units), lighting only the arms and the held tool.
+`m6-ui` worktree): a spot 0.25 m above and 0.20 m behind the eye aimed 35 deg down, 4000 K, no shadows, night 0.6,
+day 1.5 (URP units, provisional), lighting only the arms and the held tool. The glove's value is judged on the game's
+captures (`Builds/Snapshots/held`), not on the review renders: day glove mean sRGB 30 to 45, 10th percentile 15 or more.
+Round 2 in the game is 71 to 99 by day at the lock pick, crowbar and cutter rests whatever the fill (TDD 8e.14.7).
