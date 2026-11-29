@@ -631,7 +631,7 @@ a judgement are in 14.9.
 | Exit (gate #7) | L1 at ship quality (art, audio, UI) at 60 fps on min spec; production approved |
 | Why now | The owner saw M4 as "a few figures and some text" (lesson 20) and the plan board as placeholder slop (lesson 19). The slice makes one level look, sound and read like the game |
 | Reachable in the repository | Lighting, post, UI, feedback, the tutorial, performance; coherent procedural materials and synthesised audio |
-| Waits for outside files (owner's yes, HANDOFF 5) | Photographic textures, organic props, characters and animation, first-person arms, natural audio and voice (ART_BIBLE 10) |
+| Waits for outside files (owner's yes, HANDOFF 5) | Photographic textures, organic props, characters and animation, natural audio and voice (ART_BIBLE 10). The first-person arms are built in the repository instead (Batch11, scripted in Blender; in the game since M6.06, in review) |
 | Quality labels | Every asset is tagged `final`, `in-repo placeholder` or `greybox` in the slice report; nothing in-repo is presented as final art (rule 5) |
 
 ### 14.2 Look

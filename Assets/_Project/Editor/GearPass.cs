@@ -161,6 +161,8 @@ namespace DryRun.EditorTools
             kit.lockPick = prefabs[5];
             kit.crowbar = prefabs[6];
             if (kit.lockPick == null || kit.crowbar == null) problems.Add("Gear kit: a held tool model is missing; the held view will not show it");
+            // The player's first-person arms (batch 11, TDD 8e.14): the held view binds the tools to their sockets.
+            kit.arms = ArmsPass.Build(problems, report);
             if (!kit.Complete) problems.Add("Gear kit: a model is missing; the presenter will show nothing");
         }
 

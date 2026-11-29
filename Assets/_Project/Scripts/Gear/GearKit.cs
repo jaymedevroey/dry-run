@@ -17,6 +17,7 @@ namespace DryRun.Gear
 
         public GameObject lockPick;  // SM_Tool_LockPick_Set, the held view takes the pick and wrench out of the case
         public GameObject crowbar;   // SM_Tool_Crowbar_A, one LOD for the held view
+        public GameObject arms;      // SK_Player_Arms_A with its ArmsRig (batch 11): the hands that hold the tools
 
         public GameObject HeldTool(ToolId tool) => tool switch
         {

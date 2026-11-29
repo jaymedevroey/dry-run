@@ -134,6 +134,20 @@ namespace DryRun.Tests
                 "The world camera has its post-processing back");
         }
 
+        // Ruling W: the player's camera draws the tool once, in the hands or as the world rig (the rig is hidden from it
+        // while the held tool works), never both and never neither.
+        bool SeenOnce(bool rigShown, ToolId id) => (rigShown && !view.WorldRigHidden) ^ (view.InHands == id);
+
+        // Ruling W: the held working end (held camera) and the world's work point (world camera) on the work target's
+        // pixel, 12 px (ArmsTests.PixelMatch), in place of the working end at the world point (the tool is drawn in camera
+        // space at 55 deg and the stance makes the world agree with the picture).
+        void AssertOnTarget(string what)
+        {
+            Assert.IsTrue(view.WorkMeasured, $"Control: {what}: measured at work");
+            Assert.Less((view.HeldEndPixel - view.WorkTargetPixel).magnitude, ArmsTests.PixelMatch, $"{what}: the held working end is {(view.HeldEndPixel - view.WorkTargetPixel).magnitude:0} px from the work target");
+            Assert.Less((view.WorldPointPixel - view.WorkTargetPixel).magnitude, ArmsTests.PixelMatch, $"{what}: the world's work point is {(view.WorldPointPixel - view.WorkTargetPixel).magnitude:0} px from the work target");
+        }
+
         [UnityTest, Timeout(120000)]
         public IEnumerator Drill_Goes_To_The_Safe_And_Back_With_No_Frame_In_Both_Or_Neither()
         {
@@ -150,7 +164,7 @@ namespace DryRun.Tests
             {
                 yield return null;
                 Assert.IsTrue(interactor.IsHolding, "Control: the drill hold runs");
-                Assert.IsTrue(gear.DrillShown ^ view.InHands == ToolId.Drill, $"Frame {i} of the hold: world {gear.DrillShown}, hands {view.InHands}");
+                Assert.IsTrue(SeenOnce(gear.DrillShown, ToolId.Drill), $"Frame {i} of the hold: world {gear.DrillShown}, hands {view.InHands}");
                 // A yield resumes after Update and before LateUpdate: the presentation seen here is the last frame's, so it follows the hold one frame behind.
                 if (i > 0) Assert.IsTrue(gear.DrillShown, $"On the safe from the first presented frame of the hold (frame {i})");
             }
@@ -159,7 +173,7 @@ namespace DryRun.Tests
             for (int i = 0; i < 30; i++)
             {
                 yield return null;
-                Assert.IsTrue(gear.DrillShown ^ view.InHands == ToolId.Drill, $"Frame {i} after release: world {gear.DrillShown}, hands {view.InHands}");
+                Assert.IsTrue(SeenOnce(gear.DrillShown, ToolId.Drill), $"Frame {i} after release: world {gear.DrillShown}, hands {view.InHands}");
             }
 
             Assert.IsFalse(gear.DrillShown, "Control: off the safe on release");
@@ -183,12 +197,12 @@ namespace DryRun.Tests
             for (int i = 0; i < 25; i++)
             {
                 yield return null;
-                Assert.IsTrue(gear.CutterShown ^ view.InHands == ToolId.GlassCutter, $"Hold frame {i}");
+                Assert.IsTrue(SeenOnce(gear.CutterShown, ToolId.GlassCutter), $"Hold frame {i}");
             }
 
             bot.Input.frame.interactHeld = false;
             yield return null;
-            Assert.IsTrue(gear.CutterShown ^ view.InHands == ToolId.GlassCutter, "Release frame");
+            Assert.IsTrue(SeenOnce(gear.CutterShown, ToolId.GlassCutter), "Release frame");
             yield return null;   // the release is read by the controller, then the Interactor, then presented
             Assert.IsFalse(gear.CutterShown, "Control: released");
             Assert.AreEqual(ToolId.GlassCutter, view.InHands, "Back in the hand the frame it leaves the pane");
@@ -199,14 +213,14 @@ namespace DryRun.Tests
             yield return null;
             while (interactor.IsHolding && frames++ < 600)
             {
-                Assert.IsTrue(gear.CutterShown ^ view.InHands == ToolId.GlassCutter, $"Cut frame {frames}");
+                Assert.IsTrue(SeenOnce(gear.CutterShown, ToolId.GlassCutter), $"Cut frame {frames}");
                 yield return null;
             }
 
             bot.Input.frame.interactHeld = false;
             for (int i = 0; i < 10; i++)
             {
-                Assert.IsTrue(gear.CutterShown ^ view.InHands == ToolId.GlassCutter, $"Set-down frame {i}");
+                Assert.IsTrue(SeenOnce(gear.CutterShown, ToolId.GlassCutter), $"Set-down frame {i}");
                 yield return null;
             }
 
@@ -216,7 +230,7 @@ namespace DryRun.Tests
             for (int i = 0; i < 10; i++)
             {
                 yield return null;
-                Assert.IsTrue(gear.CutterShown ^ view.InHands == ToolId.GlassCutter, $"Leaving frame {i}");
+                Assert.IsTrue(SeenOnce(gear.CutterShown, ToolId.GlassCutter), $"Leaving frame {i}");
             }
 
             Assert.AreEqual(ToolId.GlassCutter, view.InHands, "He takes it with him");
@@ -236,8 +250,7 @@ namespace DryRun.Tests
             yield return bot.Wait(0.5f);
             Assert.IsTrue(interactor.IsHolding, "Control: the pick hold runs");
             Assert.AreEqual(1f, view.Work, 1e-4f, "At the lock");
-            Assert.Less(Vector3.Distance(view.WorkingEnd(ToolId.LockPick, 0), keyway), 0.03f, "The pick's tip is not in the keyway");
-            Assert.Less(Vector3.Distance(view.WorkingEnd(ToolId.LockPick, 1), keyway), 0.02f, "The tension tool is not in the keyway");
+            AssertOnTarget("The pick's tip in the keyway");
 
             // The rake is a function of the progress: two progress values, two poses; the same progress, the same pose.
             var poses = new List<(float progress, Quaternion rotation)>();
@@ -279,15 +292,16 @@ namespace DryRun.Tests
             yield return bot.Wait(0.4f);
             Assert.IsTrue(interactor.IsHolding, "Control: the crowbar hold runs");
             Assert.AreEqual(1f, view.Work, 1e-4f, "At the door");
-            Assert.Less(Vector3.Distance(view.WorkingEnd(ToolId.Crowbar, 0), gap), 0.03f, "The chisel is not in the latch gap");
+            AssertOnTarget("The chisel in the latch gap");
 
             Transform bar = view.Part(ToolId.Crowbar, 0);
             float p0 = interactor.HoldProgress;
-            Vector3 axis0 = bar.forward;
+            Vector3 axis0 = view.RenderedRotation(bar.rotation) * Vector3.forward;   // as the (stance) view renders it
             yield return bot.Wait(1.5f);
             float p1 = interactor.HoldProgress;
             Assert.Greater(p1, p0 + 0.2f, "Control: progress");
-            float levered = Mathf.Abs(Vector3.SignedAngle(Vector3.ProjectOnPlane(axis0, Vector3.up), Vector3.ProjectOnPlane(bar.forward, Vector3.up), Vector3.up));
+            Vector3 axis1 = view.RenderedRotation(bar.rotation) * Vector3.forward;
+            float levered = Mathf.Abs(Vector3.SignedAngle(Vector3.ProjectOnPlane(axis0, Vector3.up), Vector3.ProjectOnPlane(axis1, Vector3.up), Vector3.up));
             Assert.AreEqual((p1 - p0) * 20f, levered, 2f, "The bar levers with the progress");
 
             bot.Input.frame.interactHeld = false;
@@ -319,7 +333,8 @@ namespace DryRun.Tests
             int heldBit = 1 << HeldGearView.Layer;
             Assert.AreEqual(0, world.cullingMask & heldBit, "The world camera draws the held layer");
             Assert.AreEqual(heldBit, view.ViewCamera.cullingMask, "The view camera draws only the held layer");
-            Assert.AreEqual(4, view.Rig.childCount, "Control: all four tools were built");
+            Assert.AreEqual(4, view.Rig.Cast<Transform>().Count(t => t.name.StartsWith("Held ") && System.Enum.TryParse(t.name.Substring(5), out ToolId _)),
+                "Control: all four tools were built");
             foreach (Transform t in view.Rig.GetComponentsInChildren<Transform>(true))
                 Assert.AreEqual(HeldGearView.Layer, t.gameObject.layer, $"{t.name} is not on the held layer");
             Assert.IsEmpty(view.Rig.GetComponentsInChildren<Collider>(true).Select(c => c.name), "A held part has a collider: sight and reach would see it");

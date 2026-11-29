@@ -39,14 +39,34 @@ namespace DryRun.EditorTools
     //                   splits some quads along the other diagonal (BagNormalCheck counts them). Keep Quads is no way
     //                   out: it splits each slot into a quad and a triangle submesh and the slots no longer line up.
     //                   The fix is on the export side (a triangulated game mesh, baked and exported as such).
+    //   Player arms:    batch 11 (Art/Player/, TDD 8e.14) is the one skinned and animated model: Generic rig, an avatar
+    //                   from the model, root node none (no root motion), Optimize Game Objects off (the sockets stay
+    //                   transforms), animation compression off (the clips are the builder's exact poses), 4 bone
+    //                   weights. Clip names are the take names after the last '|' (round 1 carries an armature prefix);
+    //                   *_Idle and *_Loop clips loop; a one-key pose gets a span of one frame (Unity empties a zero-frame
+    //                   clip). Its maps import as the material contract says: _N a normal map
+    //                   (OpenGL), _MS and _AO linear, _BC sRGB. No axis conversion is baked: ArmsPass measures the
+    //                   model's frame against metrics.json and stores it with the arms prefab.
     public sealed class ArtImport : AssetPostprocessor
     {
         public const string Folder = LevelKit.Root + "/Art/";
-        public const int Version = 7;
+        public const int Version = 9;
         public const int BakeTangentChannel = 3;
         public const string NestedFolder = Folder + "Tools/";
         public const string SecurityFolder = Folder + "Security/";
         public const string SafeLootFolder = Folder + "SafeLoot/";
+        public const string PlayerFolder = Folder + "Player/";
+
+        public static bool IsPlayer(string path) => path.StartsWith(PlayerFolder, StringComparison.Ordinal);
+
+        // A take name without the armature or object prefix ("SK_Player_Arms_A|Crowbar_Rest" -> "Crowbar_Rest").
+        public static string ClipName(string take)
+        {
+            int bar = take.LastIndexOf('|');
+            return bar >= 0 ? take.Substring(bar + 1) : take;
+        }
+
+        public static bool Loops(string clip) => clip.EndsWith("_Idle", StringComparison.Ordinal) || clip.EndsWith("_Loop", StringComparison.Ordinal);
 
         // A batch 08 or batch 05 model file (not its LODs) or any batch 04 file: imported with its hierarchy.
         public static bool Nested(string path) =>
@@ -76,6 +96,27 @@ namespace DryRun.EditorTools
 
         void OnPreprocessTexture()
         {
+            if (IsPlayer(assetPath))
+            {
+                var map = (TextureImporter)assetImporter;
+                bool normal = assetPath.EndsWith("_N.png", StringComparison.Ordinal);
+                bool linear = normal || assetPath.EndsWith("_MS.png", StringComparison.Ordinal) || assetPath.EndsWith("_AO.png", StringComparison.Ordinal);
+                map.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                map.convertToNormalmap = false;
+                map.flipGreenChannel = false;
+                map.sRGBTexture = !linear;
+                map.alphaSource = TextureImporterAlphaSource.FromInput;
+                map.alphaIsTransparency = false;
+                map.mipmapEnabled = true;
+                map.wrapMode = TextureWrapMode.Clamp;
+                map.filterMode = FilterMode.Trilinear;
+                map.anisoLevel = 4;
+                map.maxTextureSize = 2048;
+                map.textureCompression = TextureImporterCompression.CompressedHQ;
+                map.isReadable = false;
+                return;
+            }
+
             if (!IsUniqueNormalMap(assetPath)) return;
             var importer = (TextureImporter)assetImporter;
             importer.textureType = TextureImporterType.NormalMap;
@@ -121,6 +162,38 @@ namespace DryRun.EditorTools
             importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
             importer.materialName = ModelImporterMaterialName.BasedOnMaterialName;
             importer.materialSearch = ModelImporterMaterialSearch.Local;
+            if (!IsPlayer(assetPath)) return;
+            importer.bakeAxisConversion = false;
+            importer.preserveHierarchy = true;
+            importer.sortHierarchyByName = false;
+            importer.importAnimation = true;
+            importer.animationType = ModelImporterAnimationType.Generic;
+            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            importer.motionNodeName = "";
+            importer.optimizeGameObjects = false;
+            importer.animationCompression = ModelImporterAnimationCompression.Off;
+            importer.resampleCurves = true;
+            importer.skinWeights = ModelImporterSkinWeights.Standard;
+        }
+
+        void OnPreprocessAnimation()
+        {
+            if (!Applies(assetPath) || !IsPlayer(assetPath)) return;
+            var importer = (ModelImporter)assetImporter;
+            ModelImporterClipAnimation[] clips = importer.defaultClipAnimations;
+            foreach (ModelImporterClipAnimation clip in clips)
+            {
+                clip.name = ClipName(clip.takeName);
+                // A one-key pose (round 1, every static clip) spans one frame: Unity drops a clip of zero frames.
+                if (clip.lastFrame <= clip.firstFrame) clip.lastFrame = clip.firstFrame + 1f;
+                clip.loopTime = Loops(clip.name);
+                clip.loopPose = false;
+                clip.lockRootRotation = false;
+                clip.lockRootHeightY = false;
+                clip.lockRootPositionXZ = false;
+            }
+
+            importer.clipAnimations = clips;
         }
 
         // Batch 08: imported without the baked conversion, Unity turns the file 180 degrees about y (an FBX faces -z in

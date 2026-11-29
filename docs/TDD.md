@@ -518,6 +518,264 @@ reproduce the logged signature exactly when forced (`DRYRUN_BAKE_FAULT=pipeline|
 trace). Which reset happened on 28-11 under machine load was not identified; the chain no longer depends on it: a
 second attempt runs with the per-scene data already naming the set, and a reset then recovers inside the bake.
 
+
+### 8e.14 First-person arms: the animation contract (M6.06, #74)
+
+The arms (`SK_Player_Arms_A`, Batch11) hold every tool in first person. The Blender builder delivers mesh, skeleton,
+clips and `metrics.json`; Unity plays them on the held layer of `HeldGearView` (8e.5, PR #167) and adds only the
+procedural layer below. A re-export with the names and data of this section drops in without a code change: the
+importer (`Editor/ArmsPass.cs`) reads everything per tool from the FBX and `metrics.json` and fails the build on a
+contract break. Brief for the builder: `docs/briefs/M6-player-arms-anim.md`.
+
+Ownership (integrator's ruling of 29-11-2026, after the round 2 review): where each tool rests, where it sits at work and
+the camera stance of each work pose are an **output of the art**, not inputs to it. Round 3 authors the body pose first and
+the tool follows the hand; Unity reads `at`, `dir`, `up` per tool (`poses.<Tool>_Rest.rest_transform_unity_cam`), the work
+placement (`poses.<Tool>_Work.sockets`) and the stance (`poses.<Tool>_Work.stance`) from `metrics.json` at import, and
+nothing of it is in C#. The rest table below is round 2's values, the stand-in until round 3 lands.
+
+Ruling W (integrator, 29-11-2026), after two art rounds failed on world-anchored work poses at 75 deg: **a work pose is a
+camera-space pose**, like a rest. The arms and the held tool live in the held layer at 55 deg at work as at rest; the
+export publishes per work pose the tool's camera-space transform, the pixel and depth of its working end and a stance hint,
+and the game makes the world agree with the picture: the stance camera turns the world camera until the world's work point
+for that interaction is drawn on the same pixel (8e.14.6). Where the export lacks a value, the integrator's
+`Assets/_Project/Editor/ArmsStandIn.json` fills it in (`fill.poses`, merged by `ArmsPass` only at paths the export has no
+value at, whatever its round; every value reported in `Builds/art-import.txt`). Until round 3c's export lands it carries
+the work fields from WORK3 of `pose3.py`.
+
+#### 8e.14.1 How Unity plays the arms
+
+| Decision | Chosen | Rejected | Why |
+| --- | --- | --- | --- |
+| Player | Playables: one `PlayableGraph` per player (`ArmsAnimator`), an `AnimationMixerPlayable` per tool over `AnimationClipPlayable` inputs, `DirectorUpdateMode.Manual`, evaluated by `HeldGearView.LateUpdate` after the Interactor and the gear presenter have updated | Animator Controller with states, transitions and a blend tree per tool | The state is the game's: hold progress (0 to 1, owned by `Interactor`), raise (0 to 1) and the work weight are computed in code. An Animator would duplicate them as parameters and run its transitions on its own clock, so a release in the middle of a transition blends by Animator time, not by the game's value, and two runs at the same input can differ. Progress-driven clips are `SetTime(progress x length)` on a paused clip playable: direct in Playables, a normalized-time parameter per state in an Animator. Manual evaluation in the same `LateUpdate` keeps the hands and the moving parts of the held drill and cutter (`DrillRig`, `CutterRig` on the held models, driven by the same progress) on the same frame, and makes the pose a pure function of the inputs at `captureFramerate` (tests). With 4 to 8 inputs per tool a controller asset buys nothing and would be one more generated asset |
+| Rig type | Generic, no Avatar retargeting, root node none, Optimize Game Objects off (the sockets and the hand bones stay transforms) | Humanoid | An arms-only skeleton cannot form a valid Humanoid avatar (Hips, Spine, Head and legs are required). Humanoid muscle space would re-solve and clamp the fingers the builder solved to sub-millimetre contact, and moves the sockets off the tool. Retargeting (the only gain) has no use: nothing else shares these clips |
+| Root motion | None. `Root` sits at the eye (the camera origin) and is identity in every key of every clip | | Every motion of the arms as a whole is the game's (procedural layer, stance camera); a clip that moved `Root` would fight it |
+| Missing clips | Each clip below is optional except `<Tool>_Rest` and `<Tool>_Work`. Unity falls back: no `_Rest_Idle`: the static `_Rest`; no `_Work_Loop` or `_Work_Progress`: the static `_Work`; no `_Equip`/`_Unequip`: the procedural raise and lower of 8e.14.3; no `_RestToWork`/`_WorkToRest`: a linear blend by the work weight | | Round 1 is one key per action; every later round adds clips without a code change |
+
+#### 8e.14.2 Clips
+
+Names are `<Tool>_<Clip>`, `<Tool>` one of `LockPick`, `Crowbar`, `Drill`, `Cutter` (the four `ToolId`s), plus `Empty`.
+30 fps. A clip's driver says what sets its time: **clock** (game time, loops), **raise** (the held view's raise value
+0 to 1: `time = raise x length`), **work** (the work weight 0 to 1), **progress** (the hold's `Interactor.HoldProgress`:
+`time = progress x length`), **static** (one key, time 0).
+
+The game's hold durations (`ToolCatalog`, `JewellerBuilder.LockTable`), which every work clip must look right at:
+
+| Tool | Target in L1 | Hold |
+| --- | --- | ---: |
+| Lock pick | Tier 1 doors (staff, office, workshop, roof hatch) / tier 2 (front, back, stockroom, strong room) | 6 s / 14 s |
+| Crowbar | Tier 1 / tier 2 / glazing (basement pane: breaks it) | 2 s / 5 s / 1.5 s |
+| Drill | The safe (tier 3) | 45 s |
+| Glass cutter | The basement pane | 8 s |
+
+| Clip | Frames (s) | Loop | Driver | Shows |
+| --- | --- | --- | --- | --- |
+| `<Tool>_Equip` | 9 (0.30) | no | raise | Tool comes up from below the frame into the rest hold; last frame = `_Rest`. Unity plays it over `RaiseSeconds` (0.28 s) whatever its length |
+| `<Tool>_Unequip` | 6 (0.20) | no | raise (1 - raise) | Rest hold down out of the frame; first frame = `_Rest`. Played over `LowerSeconds` (0.20 s) |
+| `<Tool>_Rest` | 1 | no | static | **Required.** The rest hold at the ruled rest transform (8e.14.4) |
+| `<Tool>_Rest_Idle` | 120 (4.0) | yes | clock | Small finger and grip shifts, one weight shift of the hand on the tool; no breathing and no sway (procedural). Hand within 5 mm and 3 degrees of `_Rest` at every frame; first frame = last frame = `_Rest` |
+| `<Tool>_RestToWork` | 9 (0.30) | no | work | Rest hold to the work pose at progress 0, with any regrip (the crowbar's second hand, the lock pick's tension tool going to the left hand); last frame = `_Work` |
+| `<Tool>_Work` | 1 | no | static | **Required.** The work pose at progress 0: camera space at 55 deg, the tool at `work_transform_unity_cam`, its working end on `work_target` (8e.14.4) |
+| `LockPick_Work_Loop` | 48 (1.6) | yes | clock | Raking: two strokes of the pick in the keyway (1.25 strokes/s, as the held view rakes today), the pick's tip staying in the keyway (pivot at the tip, the handle rocks 6 to 10 degrees and the tip moves in and out 2 to 4 mm); the left index holds the tension tool with steady pressure (no motion). Seamless loop; every frame within 15 mm and 8 degrees of `_Work` at the hands, so a release at any frame blends out without a pop. Looks right at 6 s (3.75 loops) and 14 s (8.75 loops): nothing in it counts toward completion |
+| `Crowbar_Work_Progress` | 30 (1.0) | no | progress | Levering: progress 0 the chisel seated in the latch gap (frame 0 = `_Work`), the bar's end pulled out from the leaf round the bite by 20 degrees at progress 1, both fists on the bar, the body leaning into it from the hinge side. 1.5 s, 2 s and 5 s are the same clip faster or slower: no step in it may read as a timed event |
+| `Drill_Work_Progress` | 43 (1.43) | no | progress | Feeding: the right fist on the capstan knob turns the capstan 430 degrees over the 135 mm stroke (`DrillRig.CapstanDegrees`, one key per 10 degrees); the left palm steadies the column. The capstan, carriage and chuck of the held drill are posed by `DrillRig` from the same progress: the knob the right hand holds must be where `DrillRig` puts it at every key (the builder solves the hand to `DrillRig`'s knob at that progress, in camera space at the work transform) |
+| `Cutter_Work_Progress` | 36 (1.2) | no | progress | Scoring: the right fist on the mushroom knob (`Grip_R` of the cutter's head) swings once round the cup, 360 degrees (`CutterRig.Pose`, one key per 10 degrees); the left palm presses the cup's boss, fingers over the skirt, thumb on the glass (static). Same rule as the drill: the knob is where `CutterRig` puts it |
+| `<Tool>_WorkToRest` | 6 (0.20) | no | work (1 - work) | Work pose back to the rest hold (release or completion); last frame = `_Rest` |
+| `Cutter_Lift` | 24 (0.8) | no | clock, once | On completion: the left hand pulls the cup back with the disc on it (event `DiscFree` at 0.5), lowers it out of the frame (the presenter sets the cutter down below the hole at event `SetDown`, 1.0) |
+| `Empty_Rest` | 1 | no | static | Nothing held: hands lowered out of the frame (round 1's `Empty`) |
+| `Empty_Idle` | 120 (4.0) | yes | clock | Nothing held, a hand at the frame's lower edge at most |
+| `Empty_Door` | 18 (0.6) | no | clock, once | Right hand to a door handle or push plate at the aim point and back (played on `Interact` of a `Door`) |
+| `Empty_Button` | 12 (0.4) | no | clock, once | Index press on a button or keypad key at the aim point (panic button, keypad, fuse box, switch) |
+| `Empty_Loot` | 24 (0.8) | no | clock, once | Both hands reach to the aim point, take, and pull back toward the bag below the frame |
+
+Which channels follow the game's progress, and which the clip's own time:
+
+| Channel | Driven by | Why |
+| --- | --- | --- |
+| Rake of the pick, tension finger | Clip (clock, `LockPick_Work_Loop`) | Picking has no visible progress; a loop reads right at any length |
+| Crowbar lever angle | Progress (`Crowbar_Work_Progress`) | The leaf gives when the hold completes: the bar must be at full lever then |
+| Drill capstan, carriage, chuck | Progress (`DrillRig.Pose` on the held drill; the world rig on the safe is posed too, for every camera but the player's) | The bit's depth is the hold |
+| Right hand on the drill's knob | Progress (`Drill_Work_Progress`) | Must stay on the knob `DrillRig` turns |
+| Cutter arm and head | Progress (`CutterRig.Pose` on the held cutter, at the pane's cut radius) | The circle closes at completion |
+| Right hand on the cutter's knob | Progress (`Cutter_Work_Progress`) | Must stay on the knob `CutterRig` swings |
+| Rest idle | Clip (clock) | |
+| Raise and lower | Raise value (code) | The switch timing is the game's (`RaiseSeconds`, `LowerSeconds`) |
+| Rest to work and back | Work weight (code: 0.22 s in, 0.18 s out) | The release can come at any time |
+
+Events: named moments are data, not FBX markers (Blender's FBX exporter does not carry markers as Unity events): the
+builder lists them per clip in `metrics.json` (`poses.<Clip>.events: [{ "name": "PickSet", "t": 1.0 }]`, `t`
+normalized to the clip's driver). Unity raises `ArmsAnimator.Event(name)` when the driver crosses `t`; gameplay never
+waits on one (a lock opens when the hold completes, not on an event). Names: `PickSet` (lock pick, 1.0), `BarBite`
+(crowbar, 0.05), `LeafGives` (crowbar, 1.0), `BitBites` (drill, 0.02), `Breakthrough` (drill, 1.0), `CircleClosed`
+(cutter, 1.0), `DiscFree`, `SetDown` (`Cutter_Lift`).
+
+#### 8e.14.3 What Blender animates and what Unity adds
+
+Hands and fingers, every grip and regrip, the arms' own path between rest and work: clips. Everything that moves the
+arms as one piece is Unity's, applied to the arms root (`Held Arms` under the view rig), additive on the clip pose,
+never to a single joint. The tool is parented to its socket, so it moves with the root.
+
+| Layer (Unity, arms root) | Numbers | At work (weight w) |
+| --- | --- | --- |
+| Look sway | Look input (pixels per frame, clamped to 40) low-passed at 10/s; offset -0.0005 m per pixel (x and y), turn -0.08 deg per pixel (yaw) and -0.05 (pitch) | x (1 - w) |
+| Move bob | On the controller's own stride phase: vertical -0.008 m at foot strike (cos^2), lateral 0.006 m alternating, roll 1.2 deg per unit; x speed / walk speed, x 0.5 crouched, x 1.8 sprinting | x (1 - w) |
+| Breathing | Vertical 0.0015 m and pitch 0.25 deg, period 4.0 s (15 breaths/min), sine | x (1 - 0.7 w) |
+| Landing | Dip 0.004 m per m/s of the landing speed, at most 0.03 m, back over 0.25 s (critically damped) | x (1 - w) |
+| Crouch offset | (-0.012, -0.025, -0.035) m | x (1 - w) |
+| Sprint | (0.025, -0.06, -0.03) m, pitch 16 deg, roll -12 deg | x (1 - w) |
+| Raise and lower (no `_Equip` clip) | Down (0.08, -0.34, -0.06) m and 32 deg pitch at raise 0, smoothstep | x (1 - w) |
+| Rest correction | None: the rest is the art's (8e.14.4). `ArmsTool.restRotation`/`restOffset` stay identity | |
+| Work root (ruling W) | None: the work pose is the art's, in camera space. Only while the tool has no `_Work_Loop` / `_Work_Progress` clip, the game's own rake (lock pick) or lever (crowbar, 20 deg with the progress) turned about the working end where the work transform puts it (interim, until the moving clips). The old work correction (moving the clip onto the world's target) is gone: the stance makes the world agree with the picture (8e.14.6). Measure: `HeldGearView.HeldEndPixel` (the held working end by the held camera) and `WorldPointPixel` (the world's work point by the world camera as the view renders it) against `WorkTargetPixel`, 12 px | x w |
+| Recoil | Reserved for the firearms (additive on the root) | |
+
+-no-view-motion turns the motion rows off (tests); the corrections stay.
+
+#### 8e.14.4 Skeleton, files and data
+
+| Rule | Value |
+| --- | --- |
+| Bones (frozen names) | The 43 of round 1: `Root`; per side `<S>` = `R`, `L`: `Clavicle_<S>`, `UpperArm_<S>`, `LowerArm_<S>`, `LowerArmTwist_<S>`, `Hand_<S>`, `Thumb_01..03_<S>`, `Index_01..03_<S>`, `Middle_01..03_<S>`, `Ring_01..03_<S>`, `Pinky_01..03_<S>`, `Grip_<S>_Socket`. A name is never changed or reused. Unity binds by name to `Root`, `Hand_<S>`, `Grip_<S>_Socket`, `LowerArm_<S>`, `UpperArm_<S>`; the clips bind by path, and mesh and clips come from one file, so a joint may be inserted (round 2's thumb roll: `Thumb_Roll_<S>` between `Hand_<S>` and `Thumb_01_<S>`) without breaking a clip |
+| Sockets | `Grip_<S>_Socket`, child of `Hand_<S>`, not deforming. Its origin is the tool's grip marker (`Grip_R`, `Grip_L`, `Grip_R_HookShort`, `Grip_L_BOK`, ...) in every clip where that hand holds the tool; its axes carry the tool's `dir` (grip to working end) and `up`, published per clip as `sockets.<S>.forward_unity_cam` and `up_unity_cam`. The bone's own local axes are Blender's (bone Y = dir, Z = up), which is not Unity's +Z: `HeldGearView` takes the tool's pose in the socket from the published axes, never from the bone's. The hand-to-tool relation is the same in every clip of a hold; a regrip happens only in `_RestToWork` / `_WorkToRest`. Round 2: the left socket of `LockPick_Work` is 55 mm from the tension tool's grip where the game puts the tool in the keyway, so Unity keeps the tension tool at the game's pose and reports the gap (`ArmsTests`) |
+| Which socket holds what | Lock pick: pick in `R` (rest, work); tension tool in `R` at rest, `L` at work. Crowbar: `R` at rest (balance point, `Grip_L` marker), `R` on `Grip_R` and `L` on `Grip_L` at work, the bar a child of `R`. Drill: `R` on the carry handle at rest; at work (ruling W, the drill in the hands) the part is a child of `R` on the capstan knob, `L` on the column. Cutter: `R` at rest (knob and head); at work a child of `R` on the knob (`Grip_R`), `L` on the boss (`Grip_L`). At rest and at work the part's grip is put on its socket and the part keeps the turn its transform gives it in that socket (`HeldGearView.Bind`); `WorkTransformGap` reports how far the export's work transform puts the grip from the work clip's socket (0 when solved together) |
+| Root | `Root` at (0, 0, 0) = the eye, identity in every key; bind space = Unity camera space (x right, y up, z forward) |
+| File | One FBX, `Art/Export/Batch11_FirstPersonArms/SK_Player_Arms_A.fbx`: mesh, skeleton and every clip (one file cannot drift between skeleton and clips; one per tool would need identical skeleton exports four times) |
+| FBX export | Blender `export_scene.fbx`: metres, `FBX_SCALE_UNITS`, `global_scale` 1, `axis_forward` Z, `axis_up` Y, `bake_space_transform` off, `add_leaf_bones` off, primary bone axis Y, secondary X, `bake_anim` on, all actions, every bone keyed on every frame (`bake_anim_use_all_bones`, `force_startend_keying`), step 1, simplify 0, scene at 30 fps, triangulated, tangents on, 4 influences per vertex |
+| Take names | The clip name alone (`Crowbar_Rest`), no armature or object prefix (round 1 has `SK_Player_Arms_A|`: Unity strips everything up to the last `|` and reports it). Mesh data `SK_Player_Arms_A_Mesh` |
+| Materials and maps | One slot `M_Player_Arms_A`; `T_Player_Arms_A_BC` (sRGB), `_N` (OpenGL Y+), `_MS` (R metallic, A smoothness: URP's metallic map), `_AO` (G channel read), 2048 |
+| Tools | Never in the arms FBX. The game parents the batch 08 model to the socket; moving parts are posed by `DrillRig` and `CutterRig` only (on the held model in the hands; `GearPresenter`'s world rig on the safe or the pane, which the player's camera does not draw while the held tool works, 8e.14.6) |
+| `metrics.json` per clip | `poses.<Clip>`: `sockets` (as round 1), `hands.<S>.wrist_flexion_deg`, `wrist_deviation_deg`, `forearm_roll_deg`, `elbow_flexion_deg`, `fit` (as round 1), `events` (8e.14.2). Rest clips add `rest_transform_unity_cam: { "<model>[<item>]": { at, dir, up } }`, the transform the hold was solved at. Work clips (ruling W) add `work_transform_unity_cam: [ { part, at, dir, up } ]`, one per held part in the rest's order and form (`at` the grip marker, as `HeldGearView` `Place(Grip, at, dir, up, rest: true)` reads it); `work_target: { screen_px: [x, y] (1920 x 1080, y down), depth_m, what, eye_distance_m, point_unity_cam, surface_normal_unity_cam }`, where the working end is drawn; `fov_deg` 55 (any other value is a build problem); `stance_hint` (8e.14.6). Top level: `joint_limits` (8e.14.5), `fps` 30, `round` |
+
+Rest transforms (Unity camera space at the 55 degree held view; the arguments of `HeldGearView` `Place`): the art's output,
+read from `poses.<Tool>_Rest.rest_transform_unity_cam`. Round 2's, in the game until round 3 lands:
+
+| Tool | `at` (m) | `dir` | `up` | Note |
+| --- | --- | --- | --- | --- |
+| Lock pick, pick | (0.115, -0.085, 0.300) | (-0.32, 0.45, 1.0) | (0.3, 1.0, 0.0) | Not moved for the framing test (ruling of 29-11-2026); round 3 moves it lower and further out |
+| Lock pick, tension tool | (0.104, -0.097, 0.296) | (-0.28, 0.41, 1.0) | (-1.0, 0.3, 0.0) | Same fingers |
+| Crowbar | (0.20, -0.15, 0.42) | (-0.27, -0.88, -0.42) | (-1.0, 0.0, 0.6) | Claw at 1330, 368 px |
+| Drill | (0.26, -0.20, 0.46) | (1.0, -0.05, 0.25) | (0.05, 1.0, 0.1) | Turned a quarter round from round 1's dir (no grip on the carry bar there). Round 3: hook grip on the carry bar, the fist and the top of the drill rising from the bottom right |
+| Cutter | (0.12, -0.115, 0.30) | (-0.32, 0.10, 1.0) | (0.05, 1.0, 0.0) | |
+
+Framing (ruling of 29-11-2026, final wording; `ArmsTests.Rest_Framing_Holds_The_Rulings` and
+`Work_Framing_Holds_The_Rulings`, at 1920 x 1080):
+
+| Frame | Rule | How the test reads it |
+| --- | --- | --- |
+| Rest (looking level, 55 deg) | The tool's identifying part in the frame, 40 px or more from every edge; the gripping hand readable as a hand holding it; wrist and forearm may be cut by the bottom or right edge; the centre of the screen clear | Identifying marker: `Use_Point_HookShort` (pick), `Use_Point_Claw` (crowbar), `Grip_L` (drill carry handle), `Use_Point` (cutter cup). Readable: the four knuckles (`*_01_R`) and `Thumb_02_R` in the frame. Centre: nothing of the hand or the tool over the crosshair and the prompt, x 700 to 1220, y 500 to 665 px |
+| Work (at the stance, 55 deg, ruling W) | Fingers, thumb and the tool's working end in the frame, 40 px or more from every edge; each forearm crosses the bottom edge in its own half or its own bottom corner; no elbow, upper arm or open mesh end in the frame | Every finger and thumb joint and fingertip of both hands; the held part's working end (the drill's and cutter's `Use_Point`); the wrist-to-elbow line leaves the frame through the bottom edge in its own half (right: x 960 or more) or the lowest quarter of its own side; `UpperArm_<S>` and `Clavicle_<S>` (the mesh's open end is at the shoulder) out of the frame |
+| Out of frame | A rest the data marks `poses.<Tool>_Rest.out_of_frame_when_level: true` must be wholly out of the frame instead | Default off; no tool uses it (the drill rest is in the frame again) |
+
+Field of view: the arms and the held tool are drawn by the held view's own camera, an overlay camera in the world
+camera's URP camera stack that culls everything but the held layer and has its own projection: 55 deg, at rest and at
+work (ruling W: no blend to the world camera's 75). The work clips are solved at 55 deg (`poses.<Tool>_Work.fov_deg`).
+
+Work poses (ruling W): the art's output, read from `poses.<Tool>_Work`. Until round 3c's export carries them, the stand-in
+(`ArmsStandIn.json`) holds WORK3 of `pose3.py` (yaw: the view turned right of the face's inward normal; pitch down), the
+parts anchored by their working-end marker (`anchor`, stand-in only):
+
+| Work | `screen_px` | `depth_m` | WORK3 yaw, pitch | Stance hint: eye over floor, pitch, distance, side | World work point (the game's) |
+| --- | --- | ---: | --- | --- | --- |
+| Lock pick | 960, 600 | 0.42 | -10, 18 | 1.133, -18.0, 0.386, +0.068 | Keyway (`HeldGearView.DoorPoints`) |
+| Crowbar | 830, 560 | 0.55 | 40, 20 | 1.198, -20.0, 0.437, -0.277 | Latch gap (`DoorPoints`) |
+| Drill | 820, 545 | 0.55 | 70, 30 | 1.597, -30.0, 0.232, -0.421 | Drill point on the safe (`GearMounts.DrillPoint`, the bit's entry) |
+| Cutter | 840, 640 | 0.52 | -20, 25 | 0.975, -25.0, 0.402, +0.210 (over the light well's floor) | Cut centre on the pane (`GearMounts.CutPoint`) |
+
+#### 8e.14.5 Joint limits
+
+The builder enforces anatomical limits in the solve and publishes them in `metrics.json` (`joint_limits`, degrees,
+per joint and axis). Wrist (review change 4, hard): flexion 75, extension 65, ulnar deviation 35, radial deviation 25.
+The rest at least as tight as: elbow 0 to 145; forearm pronation 80, supination 85; finger MCP flexion 0 to 90,
+extension 20, spread 20; PIP 0 to 105; DIP 0 to 80; thumb CMC flexion 50, abduction 60, opposition roll 0 to 60; thumb
+MCP 0 to 55; thumb IP 0 to 80. A pose that needs more moves the elbow or the body (the stance), never the joint.
+
+Unity adds no joint rotation: the procedural layer and both corrections move the arms root only, and the playable
+graph writes the clip values unmodified (no IK, no Humanoid). `ArmsTests` checks at runtime that every bone's local
+rotation equals the sampled clip pose within 0.5 degrees at rest and at work.
+
+The build guard (`ArmsPass.JointBreaches`) takes whatever limits the export publishes, not a fixed list: (1) every row
+of `joint_check.rows` (`action`, `joint`, `angle`, `low`, `high`) inside its own bounds, and `joint_check.passed` not
+false; (2) every row inside each `joint_limits` entry whose path names its joint (the path's words, `wrist.flexion`,
+`elbow_flexion`, `thumb_roll`, a later `shoulder_flexion` or forearm twist, all in the row's joint name; a number is the
+upper limit from 0, a pair the range); an entry with `comfort` in its path is a comfort band, reported, never a problem;
+(3) the wrists of `poses.<Clip>.hands.<S>` against `joint_limits.wrist` (the ruled 75, 65, 35, 25 where the export gives
+none), with the signs round 2 writes and its `joint_check` confirms: `wrist_flexion_deg` negative = flexion, positive =
+extension; `wrist_deviation_deg` negative = ulnar on the right hand, positive = ulnar on the left; a disagreement with the
+same wrist's `joint_check` row over 0.2 deg is a problem (the sign convention changed). Reported for round 1, build
+problems from round 2. Round 2 publishes 16 limits (wrist 70, 65, 30, 20, tighter than the contract's 75, 65, 35, 25);
+702 rows, 126 row-to-limit matches, 18 hands: no breach. `ArmsJointLimitTests` proves it on the export, on hand-written
+poses on each side of each wrist limit, on a row outside its bounds, on a row outside a published shoulder limit, on a
+comfort band (passes) and on the export with the crowbar's rest wrist bent to 79.1 deg (fails).
+
+#### 8e.14.6 Stance camera
+
+| Decision | Chosen | Rejected |
+| --- | --- | --- |
+| What moves | The view only: `StanceView` (`[PlayerPart(705)]`) moves the camera pivot to the stance for the rendering of a frame (`RenderPipelineManager.beginContextRendering`) and back after it (`endContextRendering`). The body, its capsule, `FirstPersonController.EyePosition`, the Interactor's ray, guards' and cameras' `Sight` (chest and eye of the real body) and noise see the real position all the time | Moving the body (crouching it for the pick and the cutter): a gameplay change in a visual package (crouching slows detection x 1.6, `Sight.Advance`), and `-no-held-gear` would no longer give the same results |
+| Where (ruling W) | From `poses.<Tool>_Work.stance_hint`: the eye `eye_height_m` over the floor under it (the light well's floor at the basement pane), `distance_m` off the face along its normal, `side_m` along the face (positive: right of the work point seen facing the surface), pitched `pitch_deg`, facing the work point in plan; then yaw and pitch (no roll) are corrected, 8 steps, until the world camera (75 deg, 1920 x 1080) draws the world's work point on `work_target.screen_px`. `StanceView.AimErrorPx` is what is left | The art's yaw as a number (the game's doors, safe and pane are not the art's stand-in world: the aim makes them agree whatever the face's turn) |
+| Without the arms | No stance: the floating tools have no work pose | |
+| Look input | The aim keeps reading the mouse as today: looking off the target ends the hold (unchanged rule) and the view returns. While the hold runs, the view adds half of the aim's turn since the hold began, clamped to 10 deg yaw and 8 deg pitch, so a small glance reads without leaving the stance (the picture and the world then part by that glance) | Freezing look (the player loses the way to abort by looking away) or passing look 1:1 (the stance breaks up) |
+| Path | In 0.30 s (smoothstep), out 0.25 s; position along the straight line from the real eye, cut short at a sphere cast (radius 0.12 m) against the world; the stance eye itself needs 0.12 m of clearance or it moves toward the real eye until it has. Stopped short, the view is aimed from where it stopped, by the same correction | |
+| Interrupted hold | The stance follows `Interactor.IsHolding`: any end (release, completion, a guard, a teleport) returns the view at once over 0.25 s; a teleport or traversal snaps it home | |
+| World rigs | `GearPresenter` still places the drill on the safe (with the bit case) and the cutter on the pane, posed by the progress, and sets the cutter down by the hole after the cut. While the held tool works, `HeldGearView` refuses their renderers to the player's world camera only (`WorldRigHidden`); every other camera sees them. The cutter set down by the hole is the world's: the hands lower and take it up again when he leaves | |
+
+#### 8e.14.7 Held-view light
+
+A spot light on the view rig, 0.25 m above and 0.20 m behind the eye, aimed at the rest hold (forward and 35 deg
+down), colour 4000 K, range 1.5 m, angle 80 deg, no shadows, rendering layer `HeldGearView.LitLayer` only (no world
+renderer receives it). Intensity (URP): night 0.6, day 0.5. Day target (ruling of 29-11-2026, replaces
+round 1's 60 to 90, judged on the game's captures, no exposure correction per place): glove mean sRGB 30 to 45, 10th
+percentile 15 or more, form legible. Measured on round 2 (`HeldGearCapture`, glove = the arms' pixels inside the hands'
+joint boxes; mean, p10):
+
+| Day rest | Fill 0 | 0.2 | 0.5 | 1.0 | 1.5 |
+| --- | --- | --- | --- | --- | --- |
+| Lock pick | 74, 43 | 78, 45 | 83, 48 | 91, 52 | 99, 56 |
+| Crowbar | 71, 27 | 73, 29 | 77, 31 | 82, 33 | 87, 35 |
+| Drill | 14, 0 | 17, 2 | 21, 6 | 29, 15 | 36, 24 |
+| Cutter | 83, 40 | 86, 43 | 91, 47 | 98, 51 | 104, 54 |
+
+Only the drill rest (the hand low in the corner, shaded by the drill) depends much on the fill, and meets the target at
+1.5 only; the other three are over 45 with the fill off, lit by the day level itself, so no fill value meets the target
+for all four.
+
+Which side sets the glove's value (`HeldGearCapture.Glove_Control`, 29-11-2026): the export's albedo is dark as
+specified (`armtex.py` leather `#3B3C3F`, stretch `#2B2E33`; `T_Player_Arms_A_BC.png` non-black texels sRGB luma mean 56,
+median 60) and Unity imports and wires it as the pipeline defines (BC sRGB, high-quality compression; `_BaseColor`
+white; `_MS` linear with R metallic 0 and A smoothness, mean 0.14, on `_MetallicGlossMap` with `_Smoothness` 1 as the
+multiplier; `_N` a normal map, `_AO` linear on `_OcclusionMap`; URP Lit). No import or wiring fault. The control puts a
+sphere with the arms' material, and one with a flat Lit grey of sRGB 56, at the right hand's direction 0.45 m from the eye,
+drawn once as the level draws its objects and once as the held view draws the arms, by day (sRGB mean):
+
+| Day rest | Arms material, level | Arms material, held | Grey 56, level | Grey 56, held |
+| --- | --- | --- | --- | --- |
+| Lock pick (back door) | 46 | 38 | 68 | 42 |
+| Crowbar (back door) | 74 | 71 | 90 | 78 |
+| Drill (strong room) | 8 | 9 | 9 | 9 |
+| Cutter (alley by the well) | 125 | 114 | 129 | 113 |
+
+The level's own light lifts a sRGB 56 albedo to 68 to 129 at the outdoor rests by day, and the held view lights it no
+brighter than the level does (the held fill adds 0 to 3 at 0.2). The glove reads pale because of the light and exposure
+of those places, or because sRGB 56 is not dark enough for the art bible's dark work glove under that light: the albedo
+choice or the day exposure, not the import. Day fill 0.5: the lowest of 0, 0.2 and 0.5 at which the drill rest's fist,
+the one rest where the fill matters, keeps its fingers legible (at 0 it is a black silhouette, at 0.2 barely read). A realtime reflection probe on the rig (box
+3 x 3 x 3 m, resolution 64, culls the held layer, refreshed on the player's room change and every 2 m of movement,
+time-sliced) gives the held layer a reflection of where the player is. Values for the Blender renders:
+`Builds/Snapshots/held/held-light.txt` (written by the capture).
+
+#### 8e.14.8 Tests (`ArmsTests`, played through `Bot`)
+
+| Test | Fails when |
+| --- | --- |
+| `Every_Tool_Has_Hands_At_Rest_And_At_Work` | A held tool shows without the arms' renderers drawn |
+| `The_Tool_Sits_In_Its_Socket` | The tool's grip marker is more than 1 mm from its socket, at rest and at work (every tool, the tension tool in the left hand at work); the gap of the export's work transform to the work clip's socket is reported |
+| `Nothing_Of_The_Arms_Is_Seen_By_World_Cameras_Or_Sight` | A pixel of another camera changes with the arms, or an arm has a collider or casts a shadow |
+| `The_Stance_Camera_Reaches_Each_Stance_And_Returns` | The rendered view at the end of the transition is off the stance by more than 0.02 m or 2 deg, the world's work point is more than 12 px from the work target, or the view is not home 0.4 s after the release |
+| `The_Working_End_And_The_Work_Point_Meet_On_The_Target` | Ruling W, W5: during a hold the held tool's working end (held camera, 55 deg) or the world's work point (world camera as rendered) is more than 12 px from `work_target.screen_px` |
+| `An_Interrupted_Hold_Restores_The_Camera` | The view is not home after a hold ends by teleport or by the aim leaving the target |
+| `Unity_Rotates_No_Joint` | A bone's local rotation differs from the sampled clip by more than 0.5 deg |
+| `Rest_Framing_Holds_The_Rulings` | A rest breaks the rest framing of 8e.14.4 (identifying part 40 px in, gripping hand readable, centre clear; or a rest marked out of frame is seen). Round 2: red, the drill's `Thumb_02_R` is out of the frame |
+| `Work_Framing_Holds_The_Rulings` | A work frame at 55 deg breaks the work framing of 8e.14.4 (fingers, thumb, working end 40 px in; each forearm across the bottom edge in its own half or its own bottom corner; no elbow, upper arm or clavicle in the frame) |
+| `ArmsJointLimitTests.A_Wrist_Outside_The_Joint_Limits_Fails_The_Build` | The guard of 8e.14.5 passes a pose outside a published limit, or fails the delivered export |
+
 ## 9. Tooling
 
 Unity Profiler, Frame Debugger, Memory Profiler, Rendering Debugger, Test Runner, GameCI, `gh`, Git LFS, `Tools/roadmap` (plan generator), `Builds/compile-check.ps1` (Roslyn compile without editor licence).
