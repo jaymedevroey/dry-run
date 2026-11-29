@@ -150,6 +150,11 @@ def main():
             if 0 <= pr[0] < im.size[0] and 0 <= pr[1] < im.size[1]:
                 dr.d.line([c, (pr[0], pr[1])], fill=(255, 0, 0), width=3)
         lines.append("%-5s rms %.1f px over %d points" % (group, math.sqrt(tot / len(pts)), len(pts)))
+        near = [math.hypot(l1cam.project(cam, pt["world"])[0] - pt["px"][0], l1cam.project(cam, pt["world"])[1] - pt["px"][1]) for pt in pts]
+        near = [v for v in near if v < 500]
+        if len(near) < len(pts):
+            lines.append("%-5s rms %.1f px over the %d points inside the playable block and its set (backdrop points left out)" %
+                         (group, math.sqrt(sum(v * v for v in near) / len(near)), len(near)))
     h, v = l1cam.fov_deg(cam)
     head = ["camera pos (%.2f, %.2f, %.2f) yaw %.2f pitch %.2f focal %.0f px, fov %.2f x %.2f deg, principal point (%.0f, %.0f)" %
             (cam["pos"][0], cam["pos"][1], cam["pos"][2], cam["yaw_deg"], cam["pitch_deg"], cam["focal_px"], h, v, cam["cx"], cam["cy"]),

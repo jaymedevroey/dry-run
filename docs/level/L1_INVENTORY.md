@@ -193,7 +193,7 @@ Notes:
 | P41 | Stair gate | foot of the fire escape, 0.9 m back from the street line | black steel bars with spear heads, one hinged leaf between two posts | shut, padlocked | gate; 1.00 x 2.45 x 0.08 at (12.3, 0.9) | enter | yes |
 | P42 | Stair cage panel | yard side of the fire escape, from the gate post north to where the stair is out of reach | black steel bars with spear heads, fixed | - | fence; 0.06 x 2.45 x 2.40 at (11.8, 2.1) | see | yes |
 | P43 | Yard clutter under the stair | yard, under the fire escape | an old bicycle frame, a pallet, sacks | wet | clutter; 1.00 x 0.90 x 1.60 at (11.0, 3.4) | reach | yes |
-| P44 | Excavator | Canal Side, north of the barrier line | yellow tracked excavator, about 8 t, boom and bucket lowered to the ground, black cab glass | parked, muddy | excavator; 2.50 x 2.75 x 6.50 at (-0.6, 33.5) | see | yes |
+| P44 | Excavator | Canal Side, north of the barrier line | yellow tracked excavator, about 8 t, boom and bucket lowered to the ground, black cab glass | parked, muddy | excavator; 2.50 x 2.90 x 6.50 at (0.5, 33.5) | see | yes |
 | P45 | Trench | Canal Side, north of the barrier line | open trench with timber sheet shoring and walings; a pipe in the bottom | open, water in the bottom | trench; 1.60 x 1.80 x 10.50 at (-2.6, 26.3) | see | yes |
 | P46 | Spoil and broken asphalt | Canal Side, north of the barrier line | mud, sub-base, kerb stones laid aside | wet | spoil; 2.20 x 0.60 x 9.00 at (-4.8, 27.0) | see | yes |
 | P47 | Pallet of pavers 1 | Canal Side, north of the barrier line, by the pavement fence | grey block pavers, shrink-wrapped, on a timber pallet | wet | pallet; 1.20 x 1.00 x 1.00 at (-0.5, 26.4) | see | yes |
@@ -235,7 +235,7 @@ Notes:
 
 | Id | What | Where | Material and colour | State | Size and shape (layout, m) | Access | Seen |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| V01 | Panel van (the crew's van) | loading bay on the north kerb, in front of the cottages | silver metallic medium panel van, unglazed load space, black bumpers | parked, wet, nose east | van; 1.97 x 1.97 x 5.00 at (11.8, -4.7) | reach | yes |
+| V01 | Panel van (the crew's van) | loading bay on the north kerb, in front of the cottages | silver metallic medium panel van, unglazed load space, black bumpers | parked, wet, nose east | van; 1.97 x 1.97 x 5.00 at (12.0, -4.7) | reach | yes |
 | V02 | Estate car (Oskar's car) | quay bay west, across the street from the shop window | dark grey estate with roof rails | parked, wet, nose east | car; 1.85 x 1.48 x 4.80 at (-3.3, -12.3) | reach | yes |
 | V03 | Hatchback | quay bay east | silver-grey five-door hatchback | parked, wet, nose east | car; 1.80 x 1.50 x 4.35 at (5.4, -12.3) | reach | yes |
 | V04 | Small saloon | Canal Side bay north, by the quay | dark grey small saloon | parked, wet, nose north | car; 1.75 x 1.45 x 4.45 at (-8.1, 10.9) | reach | yes |

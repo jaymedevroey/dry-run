@@ -410,7 +410,7 @@ prop("Stair cage panel", "fence", [11.8, 0, 2.1], [0.06, 2.45, 2.4], 0, "black s
 prop("Yard clutter under the stair", "clutter", [11.0, 0, 3.4], [1.0, 0.9, 1.6], 0, "an old bicycle frame, a pallet, sacks", "wet", "reach", "yard, under the fire escape")
 # roadworks
 RW = "Canal Side, north of the barrier line"
-prop("Excavator", "excavator", [-0.6, -0.15, 33.5], [2.5, 2.75, 6.5], 190, "yellow tracked excavator, about 8 t, boom and bucket lowered to the ground, black cab glass", "parked, muddy", "see", RW)
+prop("Excavator", "excavator", [0.5, -0.15, 33.5], [2.5, 2.9, 6.5], 190, "yellow tracked excavator, about 8 t, boom and bucket lowered to the ground, black cab glass", "parked, muddy", "see", RW)
 prop("Trench", "trench", [-2.6, -0.15, 26.3], [1.6, -1.8, 10.5], 6, "open trench with timber sheet shoring and walings; a pipe in the bottom", "open, water in the bottom", "see", RW)
 prop("Spoil and broken asphalt", "spoil", [-4.8, -0.15, 27.0], [2.2, 0.6, 9.0], 8, "mud, sub-base, kerb stones laid aside", "wet", "see", RW)
 prop("Pallet of pavers 1", "pallet", [-0.5, -0.15, 26.4], [1.2, 1.0, 1.0], 10, "grey block pavers, shrink-wrapped, on a timber pallet", "wet", "see", RW + ", by the pavement fence")
@@ -431,7 +431,7 @@ prop("Tunnel light 1", "wall lamp", [VIA_X + 2.9, 2.9, ARCH_Z1 - 0.9], [0.9, 0.1
 prop("Tunnel light 2", "wall lamp", [VIA_X + 5.7, 2.9, ARCH_Z1 - 0.9], [0.9, 0.12, 0.15], 270, "linear bulkhead", "lit, warm white", "see", "north wall of the underpass")
 
 # vehicles
-VAN = add("vehicles", "Panel van (the crew's van)", kind="van", pos=[11.8, -KERB, -4.65], size=[1.97, 1.97, 5.0], yaw=90,
+VAN = add("vehicles", "Panel van (the crew's van)", kind="van", pos=[12.0, -KERB, -4.65], size=[1.97, 1.97, 5.0], yaw=90,
           material="silver metallic medium panel van, unglazed load space, black bumpers", state="parked, wet, nose east",
           access="reach", where="loading bay on the north kerb, in front of the cottages",
           note="default getaway van (GDD 12): where the image parks it")
@@ -601,9 +601,9 @@ SECURITY = {
               "zones": [
                   {"zone": "Z1 Front door", "device": "Front Door Contact", "target": "Front Door", "mode": "instant", "kind": "loud", "pos": [-0.4, 2.16, 0.92]},
                   {"zone": "Z2 Side door", "device": "Side Door Contact", "target": "Side Door", "mode": "entry route 30 s", "kind": "loud", "pos": [7.15, 2.08, 0.06]},
-                  {"zone": "Z3 First floor", "device": "Fire Exit Contact", "target": "Fire Exit", "mode": "instant", "kind": "loud", "pos": [11.7, FFL1 + 2.08, 6.06]},
-                  {"zone": "Z3 First floor", "device": "Stair Window Contact", "target": "Stair Window", "mode": "instant", "kind": "loud", "pos": [10.25, FFL1 + 1.6, 6.08]},
-                  {"zone": "Z4 Basement window", "device": "Basement Window Contact", "target": "Basement Window", "mode": "instant", "kind": "loud", "pos": [4.55, FFLB + 1.9, 0.3]},
+                  {"zone": "Z3 Fire exit", "device": "Fire Exit Contact", "target": "Fire Exit", "mode": "instant", "kind": "loud", "pos": [11.7, FFL1 + 2.08, 6.06]},
+                  {"zone": "Z4 Windows", "device": "Stair Window Contact", "target": "Stair Window", "mode": "instant", "kind": "loud", "pos": [10.25, FFL1 + 1.6, 6.08]},
+                  {"zone": "Z4 Windows", "device": "Basement Window Contact", "target": "Basement Window", "mode": "instant", "kind": "loud", "pos": [4.55, FFLB + 1.9, 0.3]},
                   {"zone": "Z5 Shop window", "device": "Glass Break", "target": "Shop Window pane", "mode": "instant", "kind": "loud", "pos": [4.56, 1.76, 0.84]},
                   {"zone": "Z6 Secure doors", "device": "Strong Room Door Contact", "target": "Strong Room Door", "mode": "instant, tool-opened only", "kind": "loud", "pos": [5.94, 2.05, 7.05]},
                   {"zone": "Z6 Secure doors", "device": "Stockroom Door Contact", "target": "Stockroom Door", "mode": "instant, tool-opened only", "kind": "loud", "pos": [10.86, 2.05, 6.75]},
@@ -633,7 +633,7 @@ GUARD = {"sight": {"fov": 90, "range": 11, "eye": 1.6}, "speed": 1.4, "dwell_s":
              {"room": "Upper Landing", "pos": [7.2, FFL1, 8.3]}, {"room": "Upper Hall", "pos": [4.8, FFL1, 5.0]},
              {"room": "Office", "pos": [2.4, FFL1, 3.0]}, {"room": "Upper Hall", "pos": [4.8, FFL1, 8.2]}],
          "legs_through": ["Staff Door", "Hall Door", "Stair Door", "Upper Stair Door", "Upper Hall Door", "Office Door"],
-         "note": "a loop on both floors: showroom, corridor, hall, up, office, back down. Never an exterior door (GDD 13.13 #16). "
+         "note": "a loop on both floors: showroom, corridor, hall, up, office, back down. Never an exterior door (GDD 13.13 #16). Lap about 60 m: 43 s walking plus eight 3 s stops, an estimate until the builder walks it. "
                  "Every waypoint is at least 2.4 m from glazing that faces the street or the yard."}
 DAY = {"people": [
     {"name": "Shop Assistant", "role": "staff", "stops": [{"room": "Showroom", "pos": [4.9, 0, 4.9], "facing": 225, "hold_s": 60, "what": "till"},
@@ -658,10 +658,10 @@ HIDING = [
     {"name": "Storage Racking", "room": "Storage", "stance": "crouch", "opening": [7.2, FFLB, 8.0]},
     {"name": "Bins", "room": "Yard", "stance": "crouch", "opening": [10.4, 0.0, 2.1], "volume": [8.4, 1.55, 10.85, 2.3]}]
 POLICE = {"posts": [
-    {"name": "Front", "stage": 1, "pos": [-3.2, 0, -2.6], "yaw": 60, "sweep": 45, "watches": "front door, shop window, basement grille, both streets"},
+    {"name": "Front", "stage": 1, "pos": [-4.6, 0, 2.4], "yaw": 110, "sweep": 45, "watches": "front door and the door face, Canal Side; not the shop-window face round the corner"},
     {"name": "Yard", "stage": 1, "pos": [10.0, 0, -2.6], "yaw": 0, "sweep": 45, "watches": "side door, stair gate, the yard and the fire escape"},
     {"name": "Canal Side", "stage": 2, "pos": [-5.6, 0, 10.0], "yaw": 150, "sweep": 45, "watches": "the door face from the north, Canal Side"},
-    {"name": "Viaduct", "stage": 2, "pos": [15.5, 0, -6.0], "yaw": 285, "sweep": 45, "watches": "Quay Road from the east, the loading bay, the yard mouth"},
+    {"name": "Quay Road", "stage": 2, "pos": [15.5, 0, -6.0], "yaw": 285, "sweep": 45, "watches": "the shop-window face with the shop window and the basement grille, the loading bay, the yard mouth"},
     {"name": "Entry 1-3", "stage": 3, "pos": [-1.6, 0, 0.2], "yaw": 45, "sweep": 30, "watches": "front door"}],
     "cars": [{"name": "Stage 1 Patrol Car", "pos": [1.0, 0, -6.4], "yaw": 90}, {"name": "Stage 2 Patrol Car", "pos": [-5.6, 0, 4.0], "yaw": 0},
              {"name": "Stage 3 Van", "pos": [5.5, 0, -8.6], "yaw": 270}]}
@@ -683,7 +683,7 @@ SCOUTING = [
     {"name": "Yard mouth, by the bins", "pos": [8.9, 0, -0.6], "sees": ["Side Door lock facts (2.5 m)", "Stair Gate padlock (2.5 m)", "Alarm label on the side door"]},
     {"name": "Oskar's car (the estate)", "pos": [-3.3, 0, -11.3], "sees": ["Front Door", "Shop window", "Showroom through the door glass", "Police arriving at night"], "note": "the speaker's view (TUTORIAL_L1 2), not a player stand"}]
 GETAWAY = [
-    {"name": "Street", "cost": 0, "van_centre": [11.8, -4.65], "yaw": 90, "bay": "Loading bay", "why": "where the image parks the van: 4 m from the stair gate, 6 m from the side door, 14 m from the front door, in full view of Quay Road"},
+    {"name": "Street", "cost": 0, "van_centre": [12.0, -4.65], "yaw": 90, "bay": "Loading bay", "why": "where the image parks the van: 4 m from the stair gate, 6 m from the side door, 14 m from the front door, in full view of Quay Road"},
     {"name": "Side Street", "cost": 800, "van_centre": [-8.4, 5.6], "yaw": 0, "bay": "Canal Side bay south", "why": "the empty bay on Canal Side: 8 m from the front door, round the corner from Quay Road and out of the yard post's view"},
     {"name": "Yard Mouth", "cost": 1500, "van_centre": [10.3, -2.2], "yaw": 90, "bay": None, "why": "on the pavement crossover in front of the bins: 2 m from the stair gate, 3 m from the side door; 1.2 m walkway left to the yard"}]
 STARTS = {"day": {"pos": [-9.7, 0, -4.0], "yaw": 55, "where": "at the bus shelter on the quay: he arrives by bus, the whole front is in view"},
@@ -734,8 +734,8 @@ CHECK = [
     ("Fire escape, foot of the stair", [1832, 892], [12.3, 0, 1.2]), ("Stair gate, west post top", [1822, 752], [11.8, 2.45, 0.9]),
     ("Side door head, centre", [1615, 803], [7.15, DOOR_H, 0]), ("Front door leaf top, centre", [1145, 833], [-0.48, DOOR_H, 0.82]),
     ("Shutter bottom lath, west", [1250, 858], [0.85, 2.15, 0]), ("First-floor window sill, south west", [1300, 705], [1.72, 4.2, 0]),
-    ("Van, rear near corner on the road", [1993, 990], [9.3, -KERB, -5.64]), ("Van, front near corner on the road", [2232, 935], [14.3, -KERB, -5.64]),
-    ("Van roof, rear far corner", [1935, 842], [9.3, 1.85, -3.67]), ("Estate, rear near corner", [1445, 1305], [-5.7, -KERB, -13.22]),
+    ("Van, rear near corner on the road", [1993, 990], [9.5, -KERB, -5.64]), ("Van, front near corner on the road", [2232, 935], [14.5, -KERB, -5.64]),
+    ("Van roof, rear far corner", [1935, 842], [9.5, 1.85, -3.67]), ("Estate, rear near corner", [1445, 1305], [-5.7, -KERB, -13.22]),
     ("Estate, front near corner", [1757, 1230], [-0.9, -KERB, -13.22]), ("Hatchback, front near corner", [2288, 1125], [7.58, -KERB, -13.2]),
     ("Saloon, rear west corner", [300, 990], [-8.98, -KERB, 8.68]), ("Bus shelter, north road-side post base", [778, 1195], [-9.45, 0, -4.9]),
     ("Bus shelter, south quay-side post base", [927, 1310], [-10.85, 0, -10.1]), ("Bus shelter, south quay-side post top", [927, 1135], [-10.85, 2.3, -10.1]),
@@ -743,7 +743,7 @@ CHECK = [
     ("Cafe eaves at terrace house 1", [645, 492], [CAFE_B[0], 5.4, CAFE_B[1]]), ("Terrace house 2 eaves, north end", [345, 385], [row(28.75)[0], 5.0, 28.75]),
     ("Terrace house 5 eaves, north end", [115, 310], [row(43.2)[0], 4.4, 43.2]), ("Cottage eaves at the viaduct", [2250, 598], [via(COT_Z)[0], 4.2, COT_Z]),
     ("Arch crown", [2420, 700], [VIA_X, 3.5, (ARCH_Z0 + ARCH_Z1) / 2]), ("Viaduct parapet at the cottages", [2262, 590], [via(ARCH_Z1)[0], 4.6, ARCH_Z1]),
-    ("Excavator cab roof", [170, 480], [-0.6, 2.6, 33.5]), ("Church spire tip", [1493, 0], [70.0, 46.0, 235.0])]
+    ("Excavator cab roof", [170, 480], [0.5, 2.75, 33.5]), ("Church spire tip", [1493, 0], [70.0, 46.0, 235.0])]
 
 SCALE = {"references": [
     {"what": "Quay railing posts", "assumed": "1.1 m to the top rail", "px": "68 to 90 px tall (14 posts measured)", "gives": "0.91 to 1.05 m through the fitted camera"},

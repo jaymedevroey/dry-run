@@ -35,9 +35,9 @@ check Side door head, centre                         image (1615, 803) layout ( 
 check Front door leaf top, centre                    image (1145, 833) layout ( 1130.5,  858.5) offset   -14.5   +25.5 =   29.4 px
 check Shutter bottom lath, west                      image (1250, 858) layout ( 1246.5,  853.2) offset    -3.5    -4.8 =    6.0 px
 check First-floor window sill, south west            image (1300, 705) layout ( 1299.1,  696.7) offset    -0.9    -8.3 =    8.4 px
-check Van, rear near corner on the road              image (1993, 990) layout ( 1994.6, 1011.6) offset    +1.6   +21.6 =   21.6 px
-check Van, front near corner on the road             image (2232, 935) layout ( 2262.8,  963.3) offset   +30.8   +28.3 =   41.9 px
-check Van roof, rear far corner                      image (1935, 842) layout ( 1902.4,  845.3) offset   -32.6    +3.3 =   32.8 px
+check Van, rear near corner on the road              image (1993, 990) layout ( 2005.7, 1009.6) offset   +12.7   +19.6 =   23.3 px
+check Van, front near corner on the road             image (2232, 935) layout ( 2273.2,  961.5) offset   +41.2   +26.5 =   48.9 px
+check Van roof, rear far corner                      image (1935, 842) layout ( 1913.4,  843.6) offset   -21.6    +1.6 =   21.7 px
 check Estate, rear near corner                       image (1445,1305) layout ( 1437.6, 1320.2) offset    -7.4   +15.2 =   16.9 px
 check Estate, front near corner                      image (1757,1230) layout ( 1768.3, 1252.9) offset   +11.3   +22.9 =   25.5 px
 check Hatchback, front near corner                   image (2288,1125) layout ( 2294.3, 1145.2) offset    +6.3   +20.2 =   21.2 px
@@ -53,6 +53,7 @@ check Terrace house 5 eaves, north end               image ( 115, 310) layout ( 
 check Cottage eaves at the viaduct                   image (2250, 598) layout ( 2220.3,  585.5) offset   -29.7   -12.5 =   32.2 px
 check Arch crown                                     image (2420, 700) layout ( 2432.3,  694.4) offset   +12.3    -5.6 =   13.5 px
 check Viaduct parapet at the cottages                image (2262, 590) layout ( 2296.1,  579.6) offset   +34.1   -10.4 =   35.6 px
-check Excavator cab roof                             image ( 170, 480) layout (   96.0,  516.6) offset   -74.0   +36.6 =   82.5 px
+check Excavator cab roof                             image ( 170, 480) layout (  153.3,  502.7) offset   -16.7   +22.7 =   28.1 px
 check Church spire tip                               image (1493,   0) layout ( -339.3,-1019.1) offset -1832.3 -1019.1 = 2096.6 px
-check rms 372.3 px over 32 points
+check rms 372.0 px over 32 points
+check rms 32.9 px over the 31 points inside the playable block and its set (backdrop points left out)

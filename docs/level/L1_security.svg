@@ -132,7 +132,7 @@
 <circle cx="367.6" cy="802.9" r="1.5" fill="#1c2530" stroke="none" stroke-width="1.0"/>
 <circle cx="418.4" cy="802.9" r="1.5" fill="#1c2530" stroke="none" stroke-width="1.0"/>
 <circle cx="469.4" cy="802.9" r="1.5" fill="#1c2530" stroke="none" stroke-width="1.0"/>
-<polygon points="488.3,556.5 488.3,597.8 593.3,597.8 593.3,556.5" fill="#7f8a96" stroke="#1c2530" stroke-width="1.0"/>
+<polygon points="492.5,556.5 492.5,597.8 597.5,597.8 597.5,556.5" fill="#7f8a96" stroke="#1c2530" stroke-width="1.0"/>
 <polygon points="173.3,718.4 173.3,757.2 274.1,757.2 274.1,718.4" fill="#7f8a96" stroke="#1c2530" stroke-width="1.0"/>
 <polygon points="360.7,718.9 360.7,756.7 452.1,756.7 452.1,718.9" fill="#7f8a96" stroke="#1c2530" stroke-width="1.0"/>
 <polygon points="104.5,297.3 141.3,297.3 141.3,203.9 104.5,203.9" fill="#7f8a96" stroke="#1c2530" stroke-width="1.0"/>
@@ -195,11 +195,11 @@
 <text x="539.4" y="493.4" font-size="10" fill="#a8741a" text-anchor="start" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">E3</text>
 <circle cx="370.7" cy="504.7" r="5.0" fill="#a8741a" stroke="#1c2530" stroke-width="1.0"/>
 <text x="377.7" y="499.7" font-size="10" fill="#a8741a" text-anchor="start" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">E4</text>
-<polygon points="485.1,553.0 485.1,601.3 596.5,601.3 596.5,553.0" fill="none" stroke="#a8741a" stroke-width="2.0" stroke-dasharray="5,3"/>
+<polygon points="489.4,553.0 489.4,601.3 600.6,601.3 600.6,553.0" fill="none" stroke="#a8741a" stroke-width="2.0" stroke-dasharray="5,3"/>
 <polygon points="92.4,417.6 140.8,417.6 140.8,306.2 92.4,306.2" fill="none" stroke="#a8741a" stroke-width="2.0" stroke-dasharray="5,3"/>
 <polygon points="453.6,501.6 453.6,549.9 565.0,549.9 565.0,501.6" fill="none" stroke="#a8741a" stroke-width="2.0" stroke-dasharray="5,3"/>
-<polyline points="225.8,534.1 262.2,513.1" fill="none" stroke="#283593" stroke-width="2.0"/>
-<circle cx="225.8" cy="534.1" r="5.0" fill="#283593" stroke="#1c2530" stroke-width="1.0"/>
+<polyline points="196.4,429.1 235.9,443.5" fill="none" stroke="#283593" stroke-width="2.0"/>
+<circle cx="196.4" cy="429.1" r="5.0" fill="#283593" stroke="#1c2530" stroke-width="1.0"/>
 <polyline points="503.0,534.1 503.0,492.1" fill="none" stroke="#283593" stroke-width="2.0"/>
 <circle cx="503.0" cy="534.1" r="5.0" fill="#283593" stroke="#1c2530" stroke-width="1.0"/>
 <polyline points="175.4,269.5 196.4,305.9" fill="none" stroke="#283593" stroke-width="2.0"/>
@@ -555,7 +555,7 @@
 <circle cx="1351.4" cy="907.2" r="3.5" fill="#00838f" stroke="#1c2530" stroke-width="1.0"/>
 <text x="1356.4" y="916.2" font-size="8" fill="#00838f" text-anchor="start" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Z3</text>
 <circle cx="1284.7" cy="906.3" r="3.5" fill="#00838f" stroke="#1c2530" stroke-width="1.0"/>
-<text x="1289.7" y="915.3" font-size="8" fill="#00838f" text-anchor="start" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Z3</text>
+<text x="1289.7" y="915.3" font-size="8" fill="#00838f" text-anchor="start" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Z4</text>
 <circle cx="1023.0" cy="537.4" r="3.5" fill="#00838f" stroke="#1c2530" stroke-width="1.0"/>
 <text x="1028.0" y="546.4" font-size="8" fill="#00838f" text-anchor="start" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Z5</text>
 <circle cx="1086.4" cy="251.7" r="3.5" fill="#00838f" stroke="#1c2530" stroke-width="1.0"/>
@@ -606,11 +606,12 @@
 <text x="20.0" y="1199.0" font-size="10" fill="#1c2530" text-anchor="start">      and out of the yard post's view</text>
 <text x="20.0" y="1213.0" font-size="10" fill="#1c2530" text-anchor="start">getaway Yard Mouth, 1500: on the pavement crossover in front of the bins: 2 m from the stair gate, 3 m from the</text>
 <text x="20.0" y="1227.0" font-size="10" fill="#1c2530" text-anchor="start">      side door; 1.2 m walkway left to the yard</text>
-<text x="20.0" y="1241.0" font-size="10" fill="#1c2530" text-anchor="start">police Front (stage 1): front door, shop window, basement grille, both streets</text>
+<text x="20.0" y="1241.0" font-size="10" fill="#1c2530" text-anchor="start">police Front (stage 1): front door and the door face, Canal Side; not the shop-window face round the corner</text>
 <text x="20.0" y="1255.0" font-size="10" fill="#1c2530" text-anchor="start">police Yard (stage 1): side door, stair gate, the yard and the fire escape</text>
 <text x="20.0" y="1269.0" font-size="10" fill="#1c2530" text-anchor="start">police Canal Side (stage 2): the door face from the north, Canal Side</text>
-<text x="20.0" y="1283.0" font-size="10" fill="#1c2530" text-anchor="start">police Viaduct (stage 2): Quay Road from the east, the loading bay, the yard mouth</text>
-<text x="20.0" y="1297.0" font-size="10" fill="#1c2530" text-anchor="start">police Entry 1-3 (stage 3): front door</text>
-<text x="20.0" y="1311.0" font-size="10" fill="#1c2530" text-anchor="start">Purple: night guard route, numbered; dashed between stops on one floor. Teal: alarm devices by zone. Green: traversal links.</text>
-<text x="20.0" y="1325.0" font-size="10" fill="#1c2530" text-anchor="start">Red: cameras. Dark blue: police posts with facing. Ochre boxes: getaway spots. Blue dashes: what a scouting stand sees.</text>
+<text x="20.0" y="1283.0" font-size="10" fill="#1c2530" text-anchor="start">police Quay Road (stage 2): the shop-window face with the shop window and the basement grille, the loading bay,</text>
+<text x="20.0" y="1297.0" font-size="10" fill="#1c2530" text-anchor="start">      the yard mouth</text>
+<text x="20.0" y="1311.0" font-size="10" fill="#1c2530" text-anchor="start">police Entry 1-3 (stage 3): front door</text>
+<text x="20.0" y="1325.0" font-size="10" fill="#1c2530" text-anchor="start">Purple: night guard route, numbered; dashed between stops on one floor. Teal: alarm devices by zone. Green: traversal links.</text>
+<text x="20.0" y="1339.0" font-size="10" fill="#1c2530" text-anchor="start">Red: cameras. Dark blue: police posts with facing. Ochre boxes: getaway spots. Blue dashes: what a scouting stand sees.</text>
 </svg>

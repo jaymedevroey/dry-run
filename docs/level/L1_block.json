@@ -552,7 +552,7 @@
      990
     ],
     "world": [
-     9.3,
+     9.5,
      -0.12,
      -5.64
     ]
@@ -564,7 +564,7 @@
      935
     ],
     "world": [
-     14.3,
+     14.5,
      -0.12,
      -5.64
     ]
@@ -576,7 +576,7 @@
      842
     ],
     "world": [
-     9.3,
+     9.5,
      1.85,
      -3.67
     ]
@@ -768,8 +768,8 @@
      480
     ],
     "world": [
-     -0.6,
-     2.6,
+     0.5,
+     2.75,
      33.5
     ]
    },
@@ -4743,13 +4743,13 @@
    "name": "Excavator",
    "kind": "excavator",
    "pos": [
-    -0.6,
+    0.5,
     -0.15,
     33.5
    ],
    "size": [
     2.5,
-    2.75,
+    2.9,
     6.5
    ],
    "yaw": 190,
@@ -5427,7 +5427,7 @@
    "name": "Panel van (the crew's van)",
    "kind": "van",
    "pos": [
-    11.8,
+    12.0,
     -0.12,
     -4.65
    ],
@@ -7062,7 +7062,7 @@
       ]
      },
      {
-      "zone": "Z3 First floor",
+      "zone": "Z3 Fire exit",
       "device": "Fire Exit Contact",
       "target": "Fire Exit",
       "mode": "instant",
@@ -7074,7 +7074,7 @@
       ]
      },
      {
-      "zone": "Z3 First floor",
+      "zone": "Z4 Windows",
       "device": "Stair Window Contact",
       "target": "Stair Window",
       "mode": "instant",
@@ -7086,7 +7086,7 @@
       ]
      },
      {
-      "zone": "Z4 Basement window",
+      "zone": "Z4 Windows",
       "device": "Basement Window Contact",
       "target": "Basement Window",
       "mode": "instant",
@@ -7404,7 +7404,7 @@
     "Upper Hall Door",
     "Office Door"
    ],
-   "note": "a loop on both floors: showroom, corridor, hall, up, office, back down. Never an exterior door (GDD 13.13 #16). Every waypoint is at least 2.4 m from glazing that faces the street or the yard."
+   "note": "a loop on both floors: showroom, corridor, hall, up, office, back down. Never an exterior door (GDD 13.13 #16). Lap about 60 m: 43 s walking plus eight 3 s stops, an estimate until the builder walks it. Every waypoint is at least 2.4 m from glazing that faces the street or the yard."
   },
   "day": {
    "people": [
@@ -7649,13 +7649,13 @@
      "name": "Front",
      "stage": 1,
      "pos": [
-      -3.2,
+      -4.6,
       0,
-      -2.6
+      2.4
      ],
-     "yaw": 60,
+     "yaw": 110,
      "sweep": 45,
-     "watches": "front door, shop window, basement grille, both streets"
+     "watches": "front door and the door face, Canal Side; not the shop-window face round the corner"
     },
     {
      "name": "Yard",
@@ -7682,7 +7682,7 @@
      "watches": "the door face from the north, Canal Side"
     },
     {
-     "name": "Viaduct",
+     "name": "Quay Road",
      "stage": 2,
      "pos": [
       15.5,
@@ -7691,7 +7691,7 @@
      ],
      "yaw": 285,
      "sweep": 45,
-     "watches": "Quay Road from the east, the loading bay, the yard mouth"
+     "watches": "the shop-window face with the shop window and the basement grille, the loading bay, the yard mouth"
     },
     {
      "name": "Entry 1-3",
@@ -7969,7 +7969,7 @@
    "name": "Street",
    "cost": 0,
    "van_centre": [
-    11.8,
+    12.0,
     -4.65
    ],
    "yaw": 90,

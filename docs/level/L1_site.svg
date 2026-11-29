@@ -131,7 +131,7 @@
 <polygon points="768.2,1108.1 797.2,1108.1 797.2,1105.7 768.2,1105.7" fill="#8d6e4a" stroke="#1c2530" stroke-width="0.7"/>
 <polygon points="767.3,1106.9 769.1,1106.9 769.1,1037.3 767.3,1037.3" fill="#8d6e4a" stroke="#1c2530" stroke-width="0.7"/>
 <polygon points="730.5,1057.6 759.5,1057.6 759.5,1011.2 730.5,1011.2" fill="#8d6e4a" stroke="#1c2530" stroke-width="0.7"/>
-<polygon points="460.7,75.0 389.3,62.4 356.5,248.0 427.9,260.6" fill="#8d6e4a" stroke="#1c2530" stroke-width="0.7"/>
+<polygon points="492.6,75.0 421.2,62.4 388.4,248.0 459.8,260.6" fill="#8d6e4a" stroke="#1c2530" stroke-width="0.7"/>
 <polygon points="311.6,519.3 357.8,524.1 389.6,221.3 343.4,216.5" fill="#9c8a6c" stroke="#1c2530" stroke-width="0.7"/>
 <polygon points="237.0,474.8 300.2,483.7 336.6,225.2 273.4,216.3" fill="#9c8a6c" stroke="#1c2530" stroke-width="0.7"/>
 <polygon points="391.8,378.7 426.1,384.7 431.2,356.1 396.9,350.1" fill="#8d6e4a" stroke="#1c2530" stroke-width="0.7"/>
@@ -160,8 +160,8 @@
 <circle cx="529.0" cy="1579.6" r="1.5" fill="#1c2530" stroke="none" stroke-width="1.0"/>
 <circle cx="599.1" cy="1579.6" r="1.5" fill="#1c2530" stroke="none" stroke-width="1.0"/>
 <circle cx="669.6" cy="1579.6" r="1.5" fill="#1c2530" stroke="none" stroke-width="1.0"/>
-<polygon points="695.7,1239.3 695.7,1296.4 840.7,1296.4 840.7,1239.3" fill="#7f8a96" stroke="#1c2530" stroke-width="1.0"/>
-<text x="768.2" y="1271.8" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="bold">V01</text>
+<polygon points="701.5,1239.3 701.5,1296.4 846.5,1296.4 846.5,1239.3" fill="#7f8a96" stroke="#1c2530" stroke-width="1.0"/>
+<text x="774.0" y="1271.8" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="bold">V01</text>
 <polygon points="260.7,1462.9 260.7,1516.5 399.9,1516.5 399.9,1462.9" fill="#7f8a96" stroke="#1c2530" stroke-width="1.0"/>
 <text x="330.3" y="1493.7" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="bold">V02</text>
 <polygon points="519.5,1463.6 519.5,1515.8 645.7,1515.8 645.7,1463.6" fill="#7f8a96" stroke="#1c2530" stroke-width="1.0"/>
@@ -225,10 +225,10 @@
 <text x="725.8" y="1101.0" font-size="8" fill="#3b2c16" text-anchor="start">P38</text>
 <text x="786.7" y="1040.1" font-size="8" fill="#3b2c16" text-anchor="start">P39</text>
 <text x="786.7" y="1103.9" font-size="8" fill="#3b2c16" text-anchor="start">P41</text>
-<text x="412.6" y="158.5" font-size="8" fill="#3b2c16" text-anchor="start">P44</text>
+<text x="444.5" y="158.5" font-size="8" fill="#3b2c16" text-anchor="start">P44</text>
 <text x="354.6" y="367.3" font-size="8" fill="#3b2c16" text-anchor="start">P45</text>
-<polygon points="691.3,1234.5 691.3,1301.2 845.1,1301.2 845.1,1234.5" fill="none" stroke="#a8741a" stroke-width="2.0" stroke-dasharray="5,3"/>
-<text x="768.2" y="1253.8" font-size="10" fill="#a8741a" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">getaway: Street (0)</text>
+<polygon points="697.2,1234.5 697.2,1301.2 850.8,1301.2 850.8,1234.5" fill="none" stroke="#a8741a" stroke-width="2.0" stroke-dasharray="5,3"/>
+<text x="774.0" y="1253.8" font-size="10" fill="#a8741a" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">getaway: Street (0)</text>
 <polygon points="149.0,1047.4 215.8,1047.4 215.8,893.8 149.0,893.8" fill="none" stroke="#a8741a" stroke-width="2.0" stroke-dasharray="5,3"/>
 <text x="182.4" y="956.6" font-size="10" fill="#a8741a" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">getaway: Side Street (800)</text>
 <polygon points="647.8,1163.4 647.8,1230.2 801.6,1230.2 801.6,1163.4" fill="none" stroke="#a8741a" stroke-width="2.0" stroke-dasharray="5,3"/>
@@ -359,7 +359,7 @@
 <text x="1060.0" y="848.0" font-size="10" fill="#1c2530" text-anchor="start">B15  Railway viaduct and embankment, eaves 4.6 m</text>
 <text x="1060.0" y="863.0" font-size="10" fill="#1c2530" text-anchor="start">B16  Canal-side building (foreground roofs), eaves 6.0 m</text>
 <text x="1060.0" y="890.0" font-size="14" fill="#1c2530" text-anchor="start" font-weight="bold">Vehicles and main props</text>
-<text x="1060.0" y="908.0" font-size="10" fill="#1c2530" text-anchor="start">V01  Panel van (the crew's van) (11.8, -4.7)</text>
+<text x="1060.0" y="908.0" font-size="10" fill="#1c2530" text-anchor="start">V01  Panel van (the crew's van) (12.0, -4.7)</text>
 <text x="1060.0" y="923.0" font-size="10" fill="#1c2530" text-anchor="start">V02  Estate car (Oskar's car) (-3.3, -12.3)</text>
 <text x="1060.0" y="938.0" font-size="10" fill="#1c2530" text-anchor="start">V03  Hatchback (5.4, -12.3)</text>
 <text x="1060.0" y="953.0" font-size="10" fill="#1c2530" text-anchor="start">V04  Small saloon (-8.1, 10.9)</text>
@@ -376,7 +376,7 @@
 <text x="1060.0" y="1118.0" font-size="10" fill="#1c2530" text-anchor="start">P38  Wheelie bin, grey (10.2, 1.0)</text>
 <text x="1060.0" y="1133.0" font-size="10" fill="#1c2530" text-anchor="start">P39  Fire escape stair (12.3, 3.1)</text>
 <text x="1060.0" y="1148.0" font-size="10" fill="#1c2530" text-anchor="start">P41  Stair gate (12.3, 0.9)</text>
-<text x="1060.0" y="1163.0" font-size="10" fill="#1c2530" text-anchor="start">P44  Excavator (-0.6, 33.5)</text>
+<text x="1060.0" y="1163.0" font-size="10" fill="#1c2530" text-anchor="start">P44  Excavator (0.5, 33.5)</text>
 <text x="1060.0" y="1178.0" font-size="10" fill="#1c2530" text-anchor="start">P45  Trench (-2.6, 26.3)</text>
 <text x="1060.0" y="1205.0" font-size="14" fill="#1c2530" text-anchor="start" font-weight="bold">Scouting stands</text>
 <text x="1060.0" y="1223.0" font-size="10" fill="#1c2530" text-anchor="start">(-9.7, -5.2)  Bus shelter</text>
