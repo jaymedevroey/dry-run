@@ -1,0 +1,187 @@
+{
+  "batch": "Batch34_L1_Viaduct",
+  "units": "metres, level (Unity) axes: x east, y up, z north; yaw about +y",
+  "instances": [
+    {
+      "model": "SM_L1_Viaduct_Wall",
+      "id": "B15",
+      "ids": [
+        "B15",
+        "X05",
+        "X08 (the pier's wall)",
+        "O57 (ring)",
+        "O59 (ring and barrel)"
+      ],
+      "position": [
+        22.72,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "note": "pivot: B15 footprint centroid on level y 0; the mass reaches down to y -2.6 under the water and the ground"
+    },
+    {
+      "model": "SM_L1_Viaduct_Ivy",
+      "id": "B15",
+      "position": [
+        22.72,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false,
+      "note": "foliage masses, no collision"
+    },
+    {
+      "model": "SM_L1_Viaduct_Scrub",
+      "id": "B15",
+      "position": [
+        22.72,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false,
+      "note": "foliage masses, no collision"
+    },
+    {
+      "model": "SM_L1_Viaduct_Underpass",
+      "id": "G17",
+      "ids": [
+        "G17",
+        "K14 (the end wall's light; the wall itself is carved in SM_L1_Viaduct_Wall)"
+      ],
+      "position": [
+        21.5,
+        0.0,
+        -6.1
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false,
+      "lit": [
+        "Emit_Tunnel_Warm (the bulkhead on the end wall)"
+      ],
+      "note": "behind the barrier: never walked; floor top -0.12, footway 0.0"
+    },
+    {
+      "model": "SM_L1_Viaduct_Barrier",
+      "id": "X04",
+      "position": [
+        16.706,
+        0.0,
+        -6.041
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "note": "authored on the barrier line (0.2 to 0.5 m in front of the portal, parallel to the face); boom axis 0.95, hinge post south, rest post north"
+    },
+    {
+      "model": "SM_L1_Viaduct_TunnelLight",
+      "id": "P73",
+      "position": [
+        19.9,
+        3.6,
+        -3.711
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false,
+      "lit": [
+        "Emit_Tunnel_Warm"
+      ],
+      "note": "on the vault's north haunch at y 3.6; JSON z -3.5 lies 0.21 m inside the masonry, moved onto the vault surface"
+    },
+    {
+      "model": "SM_L1_Viaduct_TunnelLight",
+      "id": "P74",
+      "position": [
+        22.7,
+        3.6,
+        -3.711
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false,
+      "lit": [
+        "Emit_Tunnel_Warm"
+      ],
+      "note": "on the vault's north haunch at y 3.6; JSON z -3.5 lies 0.21 m inside the masonry, moved onto the vault surface"
+    }
+  ],
+  "lights": [
+    {
+      "id": "P73",
+      "position": [
+        19.9,
+        3.376,
+        -3.88
+      ],
+      "type": "point",
+      "colour": "#FFE2BC",
+      "range": 9.0,
+      "note": "0.28 m below the diffuser"
+    },
+    {
+      "id": "P74",
+      "position": [
+        22.7,
+        3.376,
+        -3.88
+      ],
+      "type": "point",
+      "colour": "#FFE2BC",
+      "range": 9.0,
+      "note": "0.28 m below the diffuser"
+    },
+    {
+      "id": "K14",
+      "position": [
+        25.6,
+        2.75,
+        -7.2
+      ],
+      "type": "point",
+      "colour": "#FFE2BC",
+      "range": 7.0,
+      "note": "the light on the underpass end wall (in SM_L1_Viaduct_Underpass)"
+    }
+  ],
+  "new_slots": {
+    "Emit_Tunnel_Warm": {
+      "albedo": "#E2DED4",
+      "metallic": 0.0,
+      "smoothness": 0.5,
+      "unity": "M_Tunnel_Warm (new emitter: opal diffuser of the underpass bulkheads P73, P74 and the light at the underpass end; off: opal; lit #FFE2BC HDR 5)"
+    },
+    "Stone_Sooted": {
+      "albedo": "#9A9286",
+      "metallic": 0.0,
+      "smoothness": 0.25,
+      "unity": "M_Stone_Sooted (new: the viaduct's tooled sandstone, soot-grey: voussoirs, keystones, imposts, quoins, string course, coping; the image's railway stone is far darker than the jeweller's buff Stone_Dressed)"
+    },
+    "Ashlar_Sooted": {
+      "albedo": "#8E897F",
+      "metallic": 0.0,
+      "smoothness": 0.22,
+      "unity": "M_Ashlar_Sooted (new: soot-grey sandstone ashlar of the viaduct parapet and the underpass walls, 600 x 300 mm blocks; Stone_Ashlar_Buff is the jeweller's clean buff)"
+    },
+    "Stain_Lime": {
+      "albedo": "#8F877D",
+      "metallic": 0.0,
+      "smoothness": 0.3,
+      "unity": "M_Stain_Lime (new: lime bloom run from weep holes on brick, 3 mm proud strips)"
+    },
+    "Stain_Damp": {
+      "albedo": "#4F423C",
+      "metallic": 0.0,
+      "smoothness": 0.55,
+      "unity": "M_Stain_Damp (new: dark wet run-off streaks under the string course, 3 mm proud)"
+    }
+  }
+}
