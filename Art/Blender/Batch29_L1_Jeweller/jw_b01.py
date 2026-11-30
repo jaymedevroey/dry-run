@@ -47,7 +47,7 @@ def door_face(m, mb, o, info):
     d, tr, w5 = o["O01"], o["O02"], o["O05"]
     cut = K.Opening(d.u, d.width, 0.0, tr.head, "door + transom", "O01")
     with K.at(m, K.facade_frame(DOOR_A, DOOR_B)):
-        K.wall(m, L, 6.30, [cut, w5], "ashlar", t=T)
+        K.wall(m, L, 6.30, [cut, w5], "ashlar", t=J.TW)
         J.face_quoins(m, 0.0, 0.6, 5.7, 17, "left")
         b = 0.16
         for (bb, p) in ((b, 0.035), (0.04, 0.05)):
@@ -94,7 +94,7 @@ def south_face(m, mb, o, info):
     o3, o4 = o["O03"], o["O04"]
     sg = shop_geometry(o3)
     with K.at(m, K.facade_frame(SOUTH_A, SOUTH_B)):
-        K.wall(m, 6.0, 6.30, [o3, o4, o["O06"], o["O07"]], "ashlar", t=T)
+        K.wall(m, 6.0, 6.30, [o3, o4, o["O06"], o["O07"]], "ashlar", t=J.TW)
         K.quoins(m, 6.0, 0.6, 3.6, side="right", course=0.3, wrap=False)
         K.quoins(m, 6.0, 3.6, 5.7, side="right", course=0.3, wrap=True)
         m.box((o3.u - 0.14, -0.09, o3.sill - 0.10), (o3.u1 + 0.14, 0.0, o3.sill + 0.004), STONE, bevel=0.008)
@@ -173,16 +173,21 @@ def south_face(m, mb, o, info):
 
 
 def back_walls(m):
-    """The walls round the back: east face above the side passage (3.6 to 6.4), the north wall west of the rear
-    range, the west wall and the wedge's north wall behind the lock-up shop (seen only over its roof)."""
+    """The walls round the back: east face above the side passage (from the first floor's slab, 3.0, up; it stands on
+    the showroom's beam since 30-11), the north wall west of the rear range (x 1.0 to 3.6). 30-11: the party walls to
+    the lock-up B04 are gone (one showroom, one office); only the wedge's north wall above the office ceiling stays,
+    where it closes the roof between B04's slope and the corner roof (its foot follows the raking ceiling)."""
     with K.at(m, K.facade_frame((6.0, 0.0), (6.0, 6.0))):
-        K.wall(m, 6.0, 2.8, [], "ashlar", t=T, z0=3.6)
+        K.wall(m, 6.0, 3.4, [], "ashlar", t=J.TW, z0=3.0)
     with K.at(m, K.facade_frame((6.0, 6.0), (1.0, 6.0))):
-        K.wall(m, 2.4, 6.4, [], "ashlar", t=T, u0=2.4)
-    with K.at(m, K.facade_frame((1.0, 6.0), (1.0, 2.2))):
-        K.wall(m, 3.8, 6.4, [], "ashlar", t=T)
-    with K.at(m, K.facade_frame((1.0, 2.2), (-1.3, 2.2))):
-        K.wall(m, 2.3, 6.4, [], "ashlar", t=T)
+        K.wall(m, 2.6, 6.4, [], "ashlar", t=J.TW, u0=2.4)
+    # wedge north wall (outer face z 2.2 facing B04, thickness to the south): from the office ceiling to 6.3
+    xs = J.B04_XS
+    n = 8
+    foot = [(-1.3 + (xs + 1.3) * i / n) for i in range(n + 1)]
+    pts = [(x, J.b04_ceil(x) + 0.02) for x in foot] + [(1.0, 6.22), (1.0, 6.30), (-1.3, 6.30)]
+    with K.at(m, J.XZ_FRAME @ Matrix.Translation((0.0, 0.0, -2.2))):
+        J.prism(m, pts, 0.0, J.TW, ASHLAR)
 
 
 def mouldings(m, o):

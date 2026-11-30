@@ -36,7 +36,14 @@
       "metallic": 0.0,
       "smooth": 0.55,
       "kind": "plain",
-      "unity": "M_Floor_Terrazzo (new: polished pale terrazzo of the showroom floor, stand-in backdrop; the interior package brings its own)"
+      "unity": "M_Floor_Terrazzo (new: polished pale terrazzo of the showroom floor)"
+    },
+    "Floor_Vinyl": {
+      "albedo": "#8A8578",
+      "metallic": 0.0,
+      "smooth": 0.38,
+      "kind": "plain",
+      "unity": "M_Floor_Vinyl (new: worn grey-beige sheet vinyl of the staff rooms, the stair treads and landings; scuffed in the walking lines)"
     },
     "Fabric_Linen": {
       "albedo": "#D3C7AD",
@@ -214,9 +221,8 @@
       "note": "reachable after the pane is smashed (Z5); the jewellery is dressing, the loot comes from the loot package"
     },
     {
-      "model": "SM_L1_Jeweller_B01_ShopBackdrop",
-      "id": "B01",
-      "role": "exterior_view_dressing",
+      "model": "SM_L1_Jeweller_B04_Shell",
+      "id": "B04",
       "position": [
         0.0,
         0.0,
@@ -224,68 +230,117 @@
       ],
       "yaw": 0.0,
       "scale": 1.0,
-      "solid": false,
-      "pivot": "level origin; authored in level coordinates",
-      "lit": [
-        "Emit_Window_Warm: ceiling light panels, the lit backs of the wall cases, counter trays"
+      "solid": true,
+      "pivot": "level origin (the arris at pavement level); authored in level coordinates",
+      "openings": "O11 (kit opening 1.1 x 2.1 m, fanlight to 2.6 m), O12 (clear glass, the open-backed display behind it is the fit-out's), O13, O14, O15"
+    },
+    {
+      "model": "SM_L1_Jeweller_O11_CanalDoor_Leaf",
+      "id": "O11",
+      "json": "door 'Canal Door'",
+      "position": [
+        -1.225,
+        0.0,
+        2.403
       ],
-      "lights_unity": {
-        "type": "point, warm #FFC98A, range 4 m",
-        "positions": [
-          [
-            2.3,
-            2.9,
-            2.1
-          ],
-          [
-            4.5,
-            2.9,
-            2.1
-          ],
-          [
-            2.3,
-            2.9,
-            4.5
-          ],
-          [
-            4.5,
-            2.9,
-            4.5
-          ],
-          [
-            0.15,
-            2.9,
-            1.15
-          ]
-        ]
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "hinge axis (south jamb) at the leaf's inner face, floor level",
+      "closed_pose": "as placed",
+      "motion": {
+        "type": "hinge",
+        "axis_unity": [
+          0,
+          1,
+          0
+        ],
+        "opens_into": "Showroom",
+        "open_yaw_deg": 90
       },
-      "replace_with": "the playable ground-floor interior (later package); remove this instance then",
-      "inner_outline_level_xz": [
-        [
-          0.063,
-          0.11
-        ],
-        [
-          5.89,
-          0.11
-        ],
-        [
-          5.89,
-          5.89
-        ],
-        [
-          1.11,
-          5.89
-        ],
-        [
-          1.11,
-          2.09
-        ],
-        [
-          -1.107,
-          2.09
-        ]
-      ]
+      "lock": "thumb turn inside, cylinder outside (the JSON's Canal Door lock)"
+    },
+    {
+      "model": "SM_L1_Jeweller_Int_Basement",
+      "id": "jeweller basement floor",
+      "rooms": [
+        "Basement Stairs",
+        "Cellar",
+        "Utility"
+      ],
+      "role": "interior_shell",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "level origin; authored in level coordinates",
+      "json": "jeweller.floors['basement']"
+    },
+    {
+      "model": "SM_L1_Jeweller_Int_Ground",
+      "id": "jeweller ground floor",
+      "rooms": [
+        "Showroom",
+        "Back Hall",
+        "Stairwell",
+        "Strong Room"
+      ],
+      "role": "interior_shell",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "level origin; authored in level coordinates",
+      "json": "jeweller.floors['ground']"
+    },
+    {
+      "model": "SM_L1_Jeweller_Int_First",
+      "id": "jeweller first floor",
+      "rooms": [
+        "Office",
+        "Workshop",
+        "Upper Hall",
+        "Stairwell",
+        "Staff Room"
+      ],
+      "role": "interior_shell",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "level origin; authored in level coordinates",
+      "json": "jeweller.floors['first']"
+    },
+    {
+      "model": "SM_L1_Jeweller_Int_Stairs",
+      "id": "jeweller stairs",
+      "rooms": [
+        "Stairwell",
+        "Basement Stairs"
+      ],
+      "role": "interior_shell",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "level origin; authored in level coordinates",
+      "collision": "the grey-box's ramp colliders carry the walk; steps, landings and rails as drawn"
     },
     {
       "model": "SM_L1_Jeweller_O10_StairWindow_LowerSash",
@@ -384,7 +439,7 @@
           1,
           0
         ],
-        "opens_into": "Corridor",
+        "opens_into": "Showroom",
         "open_yaw_deg": -90
       }
     },

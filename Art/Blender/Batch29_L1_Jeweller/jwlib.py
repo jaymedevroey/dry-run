@@ -10,10 +10,30 @@ from mathutils import Matrix, Vector
 from drylib import kit_l1 as K
 
 T = 0.10            # shell wall: outer face on the JSON line, inner face on the grey-box wall's inner face
+LIN = 0.012         # 30-11 interior: plaster lining of the interior models on the inner face of every shell wall
+TW = T - LIN        # the shells' masonry: 0.088, so lining face = grey-box inner face (line + 0.1)
 STONE, ASHLAR, DARK, LIGHT, GLASS, IRON = ("Stone_Dressed", "Stone_Ashlar_Buff", "Timber_Painted_Dark",
                                             "Timber_Painted_Light", "Glass_Window", "Cast_Iron_Black")
 GLOW, LAMP = "Emit_Window_Warm", "Emit_Lamp_Warm"
 XZ_FRAME = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))   # local (x, y, z) -> (x, -z, y)
+
+# B04's mono-pitch slope (JSON B04: eaves 5.8 on the Canal Side face x -1.3, ridge 7.2 on x 1.0; slates 60 mm). The
+# office's ceiling under it rakes with the slope (rafters 0.12 deep) until it meets the flat 6.2 m ceiling at B04_XS.
+B04_X0, B04_X1, B04_EAVES, B04_TOP, SLATE_T, RAFTER = -1.3, 1.0, 5.8, 7.2, 0.06, 0.12
+B04_PITCH = math.atan2(B04_TOP - B04_EAVES, B04_X1 - B04_X0)
+
+
+def b04_under(x):
+    """Underside of B04's slates above plan x."""
+    return B04_EAVES + (x - B04_X0) * math.tan(B04_PITCH) - SLATE_T / math.cos(B04_PITCH)
+
+
+def b04_ceil(x, flat=6.2):
+    """The office ceiling under B04: the raking soffit, never above the flat ceiling."""
+    return min(flat, b04_under(x) - RAFTER)
+
+
+B04_XS = B04_X0 + (6.2 + RAFTER + SLATE_T / math.cos(B04_PITCH) - B04_EAVES) / math.tan(B04_PITCH)
 
 
 def area2(pts):
