@@ -186,6 +186,46 @@
    "bytes": 752518,
    "note": "as Facade_Brick_Windowed on render; tiles in U only"
   },
+  "Floor_Boards": {
+   "albedo": "T_L1_Floor_Boards_Albedo.png",
+   "normal": "T_L1_Floor_Boards_Normal.png",
+   "mask": "T_L1_Floor_Boards_Mask.png",
+   "size": 2048,
+   "tile_m": [
+    2.24,
+    2.24
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#6E4E33",
+   "smoothness_dry": 0.32,
+   "smoothness_wet": 0.32,
+   "mean_smoothness": 0.27,
+   "bytes": 1629888,
+   "note": "16 pine boards 140 mm wide across U, running along V, 0.7 to 2.0 m long; joists (nails) every 448 mm along V; mask B = dirt in the gaps (under 0.4)",
+   "interior": true
+  },
+  "Floor_Terrazzo": {
+   "albedo": "T_L1_Floor_Terrazzo_Albedo.png",
+   "normal": "T_L1_Floor_Terrazzo_Normal.png",
+   "mask": "T_L1_Floor_Terrazzo_Mask.png",
+   "size": 2048,
+   "tile_m": [
+    2.4,
+    2.4
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#C4BBAB",
+   "smoothness_dry": 0.6,
+   "smoothness_wet": 0.6,
+   "mean_smoothness": 0.594,
+   "bytes": 10635521,
+   "note": "polished terrazzo, chips 5 to 15 mm; brass strips 3 mm on a 1.2 m grid at u, v = 0 and 1.2 m; mask R = the brass (metallic)",
+   "interior": true
+  },
   "Granite_Kerb": {
    "albedo": "T_L1_Granite_Kerb_Albedo.png",
    "normal": "T_L1_Granite_Kerb_Normal.png",
@@ -299,6 +339,46 @@
    "mean_smoothness": 0.417,
    "bytes": 1650283,
    "note": ""
+  },
+  "Plaster_Int_Staff": {
+   "albedo": "T_L1_Plaster_Int_Staff_Albedo.png",
+   "normal": "T_L1_Plaster_Int_Staff_Normal.png",
+   "mask": "T_L1_Plaster_Int_Staff_Mask.png",
+   "size": 2048,
+   "tile_m": [
+    3.0,
+    3.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#D7D3C5",
+   "smoothness_dry": 0.18,
+   "smoothness_wet": 0.18,
+   "mean_smoothness": 0.179,
+   "bytes": 6007048,
+   "note": "as Plaster_Int_White plus sparse light scuffs and hairline cracks; no damp",
+   "interior": true
+  },
+  "Plaster_Int_White": {
+   "albedo": "T_L1_Plaster_Int_White_Albedo.png",
+   "normal": "T_L1_Plaster_Int_White_Normal.png",
+   "mask": "T_L1_Plaster_Int_White_Mask.png",
+   "size": 2048,
+   "tile_m": [
+    3.0,
+    3.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#E9E3D7",
+   "smoothness_dry": 0.15,
+   "smoothness_wet": 0.15,
+   "mean_smoothness": 0.15,
+   "bytes": 6007324,
+   "note": "interior emulsion on plaster: soft drift, roller laps, orange peel; no stains",
+   "interior": true
   },
   "Render_Buff": {
    "albedo": "T_L1_Render_Buff_Albedo.png",
@@ -521,12 +601,12 @@
    "tiles_u": true,
    "tiles_v": true,
    "albedo_srgb": true,
-   "mean_albedo": "#3B3F41",
-   "smoothness_dry": 0.45,
+   "mean_albedo": "#2C2E30",
+   "smoothness_dry": 0.5,
    "smoothness_wet": 0.7,
-   "mean_smoothness": 0.431,
-   "bytes": 448777,
-   "note": ""
+   "mean_smoothness": 0.496,
+   "bytes": 172375,
+   "note": "near-black satin paint, brush marks along V; a few rubs to a dark grey-brown undercoat, most in v 0 to 0.15 of the tile (1.0 to 1.15 m above a floor at v = 0); no chips"
   },
   "Timber_Painted_Light": {
    "albedo": "T_L1_Timber_Painted_Light_Albedo.png",
@@ -543,9 +623,9 @@
    "mean_albedo": "#D9D5CB",
    "smoothness_dry": 0.45,
    "smoothness_wet": 0.7,
-   "mean_smoothness": 0.424,
-   "bytes": 524819,
-   "note": ""
+   "mean_smoothness": 0.447,
+   "bytes": 214284,
+   "note": "off-white satin paint, brush marks along V, a few soft rubs to a grey undercoat; no chips"
   },
   "Weather_Grime": {
    "albedo": "T_L1_Weather_Grime_Albedo.png",
@@ -584,7 +664,27 @@
    "mean_smoothness": 0.11,
    "bytes": 4935879,
    "note": "moss albedo, normal, mask for the Weather vertex colour G; mask B = coverage at a given strength"
+  },
+  "Wood_Veneer": {
+   "albedo": "T_L1_Wood_Veneer_Albedo.png",
+   "normal": "T_L1_Wood_Veneer_Normal.png",
+   "mask": "T_L1_Wood_Veneer_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    1.2,
+    1.2
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#5E4130",
+   "smoothness_dry": 0.45,
+   "smoothness_wet": 0.45,
+   "mean_smoothness": 0.439,
+   "bytes": 1434039,
+   "note": "walnut veneer, grain along V, 8 book-matched 150 mm leaves across U, subtle cathedral figure",
+   "interior": true
   }
  },
- "total_bytes": 175471925
+ "total_bytes": 200598808
 }
