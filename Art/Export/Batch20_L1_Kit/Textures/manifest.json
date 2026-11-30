@@ -1,0 +1,210 @@
+{
+ "about": "Batch20_L1_Kit tileable texture sets (bake_textures.py). Textures in this folder.",
+ "channels": {
+  "albedo": "sRGB RGB (the slot's colour: use with _BaseColor white)",
+  "normal": "tangent space, OpenGL Y+ (Unity normal map import)",
+  "mask": "linear RGBA: R metallic (0), G ambient occlusion, B wetness (ground: standing water in low spots; walls and roofs: porosity, darkens first in rain), A smoothness dry"
+ },
+ "uv": {
+  "note": "The L1 meshes carry box-projected UVs in metres times a constant: architecture and ground meshes (kit_l1, every zone build, the streets' and yard's ground) 0.5 UV per metre; props ('prop' and 'hero' kind, e.g. street furniture, yard bins, the gully) 1.0 UV per metre. Material tiling = 1 / (tile_m x uv_per_metre).",
+  "architecture_uv_per_metre": 0.5,
+  "prop_uv_per_metre": 1.0
+ },
+ "weather": {
+  "grime": "T_L1_Weather_Grime_Albedo.png: multiply albedo by lerp(1, map, Weather.R)",
+  "moss": "T_L1_Weather_Moss_*: blend over the slot by Weather.G x Mask.B"
+ },
+ "slots": {
+  "Asphalt": {
+   "albedo": "T_L1_Asphalt_Albedo.png",
+   "normal": "T_L1_Asphalt_Normal.png",
+   "mask": "T_L1_Asphalt_Mask.png",
+   "size": 2048,
+   "tile_m": [
+    4.0,
+    4.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#4B4845",
+   "smoothness_dry": 0.3,
+   "smoothness_wet": 0.75,
+   "mean_smoothness": 0.296,
+   "bytes": 18537257,
+   "note": ""
+  },
+  "Brick_RedBrown": {
+   "albedo": "T_L1_Brick_RedBrown_Albedo.png",
+   "normal": "T_L1_Brick_RedBrown_Normal.png",
+   "mask": "T_L1_Brick_RedBrown_Mask.png",
+   "size": 2048,
+   "tile_m": [
+    2.7,
+    2.7
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#765C4F",
+   "smoothness_dry": 0.18,
+   "smoothness_wet": 0.55,
+   "mean_smoothness": 0.186,
+   "bytes": 14338876,
+   "note": "stretcher bond 215 x 65 mm bricks on 10 mm recessed mortar (225 x 75 module), 12 x 36 per tile"
+  },
+  "Granite_Kerb": {
+   "albedo": "T_L1_Granite_Kerb_Albedo.png",
+   "normal": "T_L1_Granite_Kerb_Normal.png",
+   "mask": "T_L1_Granite_Kerb_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    1.0,
+    1.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#7A797A",
+   "smoothness_dry": 0.35,
+   "smoothness_wet": 0.7,
+   "mean_smoothness": 0.345,
+   "bytes": 3480843,
+   "note": ""
+  },
+  "Render_Buff": {
+   "albedo": "T_L1_Render_Buff_Albedo.png",
+   "normal": "T_L1_Render_Buff_Normal.png",
+   "mask": "T_L1_Render_Buff_Mask.png",
+   "size": 2048,
+   "tile_m": [
+    4.0,
+    4.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#B5A891",
+   "smoothness_dry": 0.18,
+   "smoothness_wet": 0.5,
+   "mean_smoothness": 0.177,
+   "bytes": 5715658,
+   "note": ""
+  },
+  "Render_White": {
+   "albedo": "T_L1_Render_White_Albedo.png",
+   "normal": "T_L1_Render_White_Normal.png",
+   "mask": "T_L1_Render_White_Mask.png",
+   "size": 2048,
+   "tile_m": [
+    4.0,
+    4.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#C8C1B6",
+   "smoothness_dry": 0.2,
+   "smoothness_wet": 0.5,
+   "mean_smoothness": 0.197,
+   "bytes": 5929669,
+   "note": ""
+  },
+  "Slate_Roof": {
+   "albedo": "T_L1_Slate_Roof_Albedo.png",
+   "normal": "T_L1_Slate_Roof_Normal.png",
+   "mask": "T_L1_Slate_Roof_Mask.png",
+   "size": 2048,
+   "tile_m": [
+    2.0,
+    2.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#5A5652",
+   "smoothness_dry": 0.4,
+   "smoothness_wet": 0.75,
+   "mean_smoothness": 0.366,
+   "bytes": 6117871,
+   "note": "250 mm gauge courses, slates 220 to 360 mm wide; courses run along U (v up the slope)"
+  },
+  "Stone_Ashlar_Buff": {
+   "albedo": "T_L1_Stone_Ashlar_Buff_Albedo.png",
+   "normal": "T_L1_Stone_Ashlar_Buff_Normal.png",
+   "mask": "T_L1_Stone_Ashlar_Buff_Mask.png",
+   "size": 2048,
+   "tile_m": [
+    2.4,
+    2.4
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#B2A08B",
+   "smoothness_dry": 0.22,
+   "smoothness_wet": 0.55,
+   "mean_smoothness": 0.219,
+   "bytes": 11564833,
+   "note": "300 mm courses, blocks 450 to 950 mm, 6 mm dark recessed joints, eroded arrises, stains"
+  },
+  "Stone_Dressed": {
+   "albedo": "T_L1_Stone_Dressed_Albedo.png",
+   "normal": "T_L1_Stone_Dressed_Normal.png",
+   "mask": "T_L1_Stone_Dressed_Mask.png",
+   "size": 2048,
+   "tile_m": [
+    2.0,
+    2.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#C5B6A1",
+   "smoothness_dry": 0.25,
+   "smoothness_wet": 0.55,
+   "mean_smoothness": 0.25,
+   "bytes": 14623458,
+   "note": "tooled sandstone, no joints (the pieces are single stones)"
+  },
+  "Stone_Flag": {
+   "albedo": "T_L1_Stone_Flag_Albedo.png",
+   "normal": "T_L1_Stone_Flag_Normal.png",
+   "mask": "T_L1_Stone_Flag_Mask.png",
+   "size": 2048,
+   "tile_m": [
+    2.1,
+    2.1
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#7B6F63",
+   "smoothness_dry": 0.3,
+   "smoothness_wet": 0.7,
+   "mean_smoothness": 0.315,
+   "bytes": 11181293,
+   "note": "flags in 600 and 450 mm courses along U, 480 to 980 mm long"
+  },
+  "Stone_Quay": {
+   "albedo": "T_L1_Stone_Quay_Albedo.png",
+   "normal": "T_L1_Stone_Quay_Normal.png",
+   "mask": "T_L1_Stone_Quay_Mask.png",
+   "size": 2048,
+   "tile_m": [
+    2.2,
+    2.2
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#6C655D",
+   "smoothness_dry": 0.25,
+   "smoothness_wet": 0.6,
+   "mean_smoothness": 0.236,
+   "bytes": 8204003,
+   "note": "rock-faced blocks, 220 mm courses, 380 to 720 mm long"
+  }
+ },
+ "total_bytes": 99693761
+}
