@@ -103,6 +103,68 @@ namespace DryRun.EditorTools
             Debug.Log($"[DryRun] L1 snapshots: {written.Count} pictures in {Folder}");
         }
 
+        // ---------------------------------------------------------------- the art views (L1ArtImport)
+        // The review set of Batch40_L1_Assembly (assemble.py VIEWS), by day and by night, 1920 x 1080, to Builds/L1/art:
+        // the concept camera (far bank hidden but the terrace that shows in the concept), the front door from across Quay
+        // Road, along the canal to the viaduct, across the water from the shop window, over the block from 5 m above the
+        // jeweller's corner.
+        public const string ArtFolder = "Builds/L1/art";
+        const float PlayerFovV = 60f, HighFovV = 62f;
+
+        [MenuItem("Dry Run/L1 Art/Capture Views")]
+        public static void CaptureArt()
+        {
+            EditorSceneManager.OpenScene(L1Builder.ScenePath);
+            ShaderUtil.allowAsyncCompilation = false;     // a shader still compiling draws as a placeholder
+            Directory.CreateDirectory(ArtFolder);
+            Transform level = GameObject.Find("Level").transform;
+            L1ArtLighting art = Object.FindAnyObjectByType<L1ArtLighting>(FindObjectsInactive.Include);
+            if (art == null) throw new System.InvalidOperationException("No L1_Art: run Dry Run > L1 Art > Import and Place");
+            L1Json json = L1Json.Parse(File.ReadAllText(L1Layout.SourcePath));
+            L1Json cam = json["camera"];
+            float conceptFov = 2f * Mathf.Atan(cam["height"].F * 0.5f / cam["focal_px"].F) * Mathf.Rad2Deg;
+            GameObject farBank = level.Find("Backdrop/FarBank").gameObject;
+            var written = new List<string>();
+            var views = new (string name, Vector3 pos, Vector3 euler, float fov)[]
+            {
+                ("concept", cam["pos"].V3, new Vector3(cam["pitch_deg"].F, cam["yaw_deg"].F, 0f), conceptFov),
+                ("ground_front", new Vector3(-8.9f, Eye, -14.5f), LookAt(new Vector3(-8.9f, Eye, -14.5f), new Vector3(-0.45f, 1.9f, 0.75f)), PlayerFovV),
+                ("ground_quay", new Vector3(-10.2f, Eye, -15.0f), new Vector3(-2f, 97f, 0f), PlayerFovV),
+                ("ground_far", new Vector3(2.9f, Eye, -1.2f), new Vector3(-3f, 180f, 0f), PlayerFovV),
+                ("high_corner", new Vector3(-1.5f, 6.4f + 5f, -1.5f), new Vector3(9f, 32f, 0f), HighFovV),
+            };
+
+            foreach (bool day in new[] { true, false })
+            {
+                L1ArtImport.SetState(art, day);
+                sky = art.Background;
+                Shot("warmup", views[0].pos, views[0].euler, views[0].fov, 640, 360);
+                File.Delete($"{Folder}/warmup.png");
+                foreach (var v in views)
+                {
+                    bool concept = v.name == "concept";
+                    farBank.SetActive(!concept);
+                    art.ShowFarBank(!concept);
+                    string file = Shot(v.name, v.pos, v.euler, v.fov, 1920, 1080, 0f, 2000f);
+                    string to = $"{ArtFolder}/unity_{v.name}_{(day ? "day" : "night")}.png";
+                    File.Copy(file, to, true);
+                    File.Delete(file);
+                    written.Add(to);
+                }
+
+                farBank.SetActive(true);
+                art.ShowFarBank(true);
+                if (!day) art.Apply(false);      // the night-only objects back as the scene keeps them
+            }
+
+            L1ArtImport.SetState(art, false);
+            art.mode = L1ArtLighting.Mode.FollowPhase;
+            File.WriteAllLines($"{ArtFolder}/views.txt", written);
+            Debug.Log($"[DryRun] L1 art views: {written.Count} pictures in {ArtFolder}");
+        }
+
+        static Vector3 LookAt(Vector3 from, Vector3 to) => Quaternion.LookRotation(to - from, Vector3.up).eulerAngles;
+
         static IEnumerable<Vector3> Corners(Bounds b, float y)
         {
             yield return new Vector3(b.min.x + 0.3f, y + Eye, b.min.z + 0.3f);
@@ -143,14 +205,14 @@ namespace DryRun.EditorTools
             return file;
         }
 
-        static string Shot(string name, Vector3 position, Vector3 euler, float fov = 75f, int width = 1280, int height = 720, float orthographicSize = 0f)
+        static string Shot(string name, Vector3 position, Vector3 euler, float fov = 75f, int width = 1280, int height = 720, float orthographicSize = 0f, float far = 600f)
         {
             var holder = new GameObject("SnapshotCamera");
             var camera = holder.AddComponent<Camera>();
             camera.transform.SetPositionAndRotation(position, Quaternion.Euler(euler));
             camera.fieldOfView = fov;
             camera.nearClipPlane = 0.05f;
-            camera.farClipPlane = 600f;
+            camera.farClipPlane = far;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = sky;
             CameraRig.Configure(camera);

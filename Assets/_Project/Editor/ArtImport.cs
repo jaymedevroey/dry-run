@@ -47,11 +47,13 @@ namespace DryRun.EditorTools
         public const string NestedFolder = Folder + "Tools/";
         public const string SecurityFolder = Folder + "Security/";
         public const string SafeLootFolder = Folder + "SafeLoot/";
+        public const string L1VehiclesFolder = Folder + "L1/Batch24_L1_Vehicles/";
 
-        // A batch 08 or batch 05 model file (not its LODs) or any batch 04 file: imported with its hierarchy.
+        // A batch 08 or batch 05 model file (not its LODs), any batch 04 file or an L1 vehicle (batch 24, drylib.rig
+        // export_nested: doors and wheels on their pivots): imported with its hierarchy.
         public static bool Nested(string path) =>
             ((path.StartsWith(NestedFolder, StringComparison.Ordinal) || path.StartsWith(SafeLootFolder, StringComparison.Ordinal)) && !path.Contains("_LOD")) ||
-            path.StartsWith(SecurityFolder, StringComparison.Ordinal);
+            path.StartsWith(SecurityFolder, StringComparison.Ordinal) || (path.StartsWith(L1VehiclesFolder, StringComparison.Ordinal) && !path.Contains("_LOD"));
 
         public static bool Applies(string path) =>
             path.StartsWith(Folder, StringComparison.Ordinal) && path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase);

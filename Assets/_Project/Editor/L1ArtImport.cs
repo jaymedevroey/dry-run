@@ -1,0 +1,1284 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using DryRun.Level;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace DryRun.EditorTools
+{
+    // M6 L1 art import: every Blender zone of level L1 (Art/Export/Batch21 to Batch35) in the scene L1, with materials and
+    // a day and a night light state. Re-runnable: running it twice gives the same scene, and a zone that is exported
+    // again flows in by running it again (Dry Run > L1 Art > Import and Place, or -executeMethod
+    // DryRun.EditorTools.L1ArtImport.Run). Rebuild L1 (the grey-box) first when L1_block.json changed.
+    //   1. Copy:      the FBX files a zone's placement.json uses (and the tree library with its leaf atlases) to
+    //                 Assets/_Project/Art/L1/<Batch>/, imported with ArtImport's rules (metres, baked axes, no colliders);
+    //                 L1ArtFoliagePostprocessor takes the zones' stand-in foliage out of the meshes at import.
+    //   2. Materials: one URP material per slot name under Assets/_Project/Materials/L1/ from Tools/level/l1_slots.json
+    //                 (the Blender slot classes; python Tools/level/l1_slots.py), in DryRun/L1 Weather Lit, which tints
+    //                 the albedo by the vertex colour where a mesh carries one ('Wet' on batches 25 and 32, 'Weather'
+    //                 elsewhere); emitters get a day and a night material, glass is transparent, leaf cards alpha-cut and
+    //                 two-sided; ground slots are wet (darker, glossier) as the concept is. A slot the jeweller's
+    //                 MaterialLibrary already makes (veneer, stainless, painted steel, laminated glass, plastics) reuses it.
+    //   3. Place:     scene root L1_Art, one child per zone, one object per placement.json row named model|id|row; the
+    //                 grey-box visuals of every id that has art are hidden (renderers off; colliders, doors, volumes,
+    //                 markers and everything else untouched); a box collider only for a solid model with no grey-box
+    //                 collider under it.
+    //   4. Trees:     Batch35 library models in place of every zone's stand-in masses, near model within 60 m of the
+    //                 block centre and the _Far model (no shadows) beyond, as assemble.py plants them.
+    //   5. Lighting:  L1ArtLighting on L1_Art (day and night keys, emitter swaps, night lights at the lamps, fog, the
+    //                 post volume with Lighting/Profiles VP_Day and VP_Night). Dry Run > L1 Art > Switch Day / Night.
+    // The report is Builds/L1/art_import.txt.
+    public static class L1ArtImport
+    {
+        public const string ExportRoot = "Art/Export";
+        public const string ArtFolder = LevelKit.Root + "/Art/L1";
+        public const string MaterialFolder = LevelKit.Root + "/Materials/L1";
+        public const string ShaderName = "DryRun/L1 Weather Lit";
+        public const string SlotTablePath = "Tools/level/l1_slots.json";
+        public const string ReportPath = "Builds/L1/art_import.txt";
+        public const string RootName = "L1_Art";
+        public const string TreeBatch = "Batch35_L1_Trees";
+        public const string TreeZone = "trees";
+        const float NearM = 60f;
+        static readonly Vector2 BlockCentre = new Vector2(3f, 3f);
+
+        public struct Zone
+        {
+            public string name, batch;
+            public bool farBank, wetMask;
+            public Zone(string name, string batch, bool farBank = false, bool wetMask = false)
+            {
+                this.name = name;
+                this.batch = batch;
+                this.farBank = farBank;
+                this.wetMask = wetMask;
+            }
+        }
+
+        // assemble.py ZONES, in its order. Batch20_L1_Kit's placement.json holds one sample house on the terrace's B06
+        // plot; the terrace (batch 31) builds that house, so the kit is not placed (as in the assembly).
+        public static readonly Zone[] Zones =
+        {
+            new Zone("quay", "Batch21_L1_QuayCanal"),
+            new Zone("roadworks", "Batch22_L1_Roadworks"),
+            new Zone("furniture", "Batch23_L1_StreetFurniture"),
+            new Zone("vehicles", "Batch24_L1_Vehicles"),
+            new Zone("streets", "Batch25_L1_Streets", wetMask: true),
+            new Zone("farbank-south", "Batch26_L1_FarBankSouth", farBank: true),
+            new Zone("farbank-west", "Batch27_L1_FarBankWest", farBank: true),
+            new Zone("backdrop", "Batch28_L1_Backdrop"),
+            new Zone("jeweller", "Batch29_L1_Jeweller"),
+            new Zone("cafe", "Batch30_L1_CafeLockup"),
+            new Zone("terrace", "Batch31_L1_TerraceRow"),
+            new Zone("yard", "Batch32_L1_Yard", wetMask: true),
+            new Zone("cottages", "Batch33_L1_Cottages"),
+            new Zone("viaduct", "Batch34_L1_Viaduct"),
+        };
+
+        // Kept as modelled: the far silhouette and potted plants (assemble.py TREE_KEEP).
+        static readonly string[] TreeKeep = { "Backdrop_Horizon", "CafeLockup_Planter", "CafeLockup_TerraceTable" };
+        public static bool KeepsFoliage(string model) => TreeKeep.Any(model.Contains);
+
+        // ---------------------------------------------------------------- placement rows
+        public sealed class Row
+        {
+            public string model, id;
+            public int index;
+            public Vector3 position, scale;
+            public float yaw;
+            public bool solid, nightOnly, farBank, moving;
+            public string Name => $"{model}|{id}|{index}";
+        }
+
+        public static string PlacementPath(Zone z) => $"{ExportRoot}/{z.batch}/placement.json";
+
+        public static List<Row> ReadRows(Zone z)
+        {
+            var rows = new List<Row>();
+            string path = PlacementPath(z);
+            if (!File.Exists(path)) return rows;
+            L1Json doc = L1Json.Parse(File.ReadAllText(path));
+            int k = 0;
+            foreach (L1Json i in doc["instances"].Items)
+            {
+                var row = new Row { model = i["model"].S, index = k++ };
+                row.id = IdOf(i);
+                L1Json pos = i.Has("position") ? i["position"] : i["position_unity"];
+                row.position = pos.V3;
+                row.yaw = i.Num("yaw", i.Num("yaw_deg", 0f));
+                row.scale = Vector3.one;
+                if (i.Has("scale"))
+                {
+                    L1Json s = i["scale"];
+                    row.scale = s.Value is double d ? Vector3.one * (float)d : s.V3;
+                }
+
+                row.solid = i.Has("solid") && i["solid"].Value is bool b && b;
+                row.nightOnly = i.Has("night_only") && i["night_only"].Value is bool n && n;
+                row.farBank = z.farBank || i.Get("layer").Str() == "FarBank";
+                row.moving = i.Has("motion");
+                rows.Add(row);
+            }
+
+            return rows;
+        }
+
+        // assemble.py read_generic: id, else inventory_id, else the first of ids, else instance.
+        public static string IdOf(L1Json i)
+        {
+            if (i.Has("id") && i["id"].Value is string a) return a;
+            if (i.Has("inventory_id") && i["inventory_id"].Value is string b) return b;
+            if (i.Has("ids") && i["ids"].Count > 0) return i["ids"][0].S;
+            return i.Get("instance").Str("None");
+        }
+
+        public static string SlotOf(string materialName) => Regex.Replace(materialName ?? "", @"\.\d{3}$", "").Replace(" (Instance)", "");
+
+        // ---------------------------------------------------------------- entry points
+        [MenuItem("Dry Run/L1 Art/Import and Place")]
+        public static void Run()
+        {
+            var report = new List<string>();
+            var problems = new List<string>();
+            DateTime t0 = DateTime.Now;
+            int copied = CopyArt(report);
+            report.Add($"copy: {copied} files written ({(DateTime.Now - t0).TotalSeconds:0} s)");
+
+            var scene = EditorSceneManager.OpenScene(L1Builder.ScenePath, OpenSceneMode.Single);
+            Place(report, problems);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            report.Add($"total {(DateTime.Now - t0).TotalSeconds:0} s");
+            report.AddRange(problems.Select(p => "PROBLEM " + p));
+            Directory.CreateDirectory(Path.GetDirectoryName(ReportPath));
+            File.WriteAllLines(ReportPath, report);
+            Debug.Log($"[DryRun] L1 art: {report.Count} report lines in {ReportPath}, {problems.Count} problems");
+            if (problems.Count > 0) throw new InvalidOperationException("L1 art import problems:\n" + string.Join("\n", problems));
+        }
+
+        [MenuItem("Dry Run/L1 Art/Switch Day - Night")]
+        public static void Toggle()
+        {
+            L1ArtLighting art = UnityEngine.Object.FindAnyObjectByType<L1ArtLighting>(FindObjectsInactive.Include);
+            if (art == null)
+            {
+                EditorSceneManager.OpenScene(L1Builder.ScenePath, OpenSceneMode.Single);
+                art = UnityEngine.Object.FindAnyObjectByType<L1ArtLighting>(FindObjectsInactive.Include);
+            }
+
+            if (art == null) throw new InvalidOperationException("No L1_Art in the L1 scene: run Dry Run > L1 Art > Import and Place");
+            bool day = !art.IsDay;
+            SetState(art, day);
+            Debug.Log("[DryRun] L1 art lighting: " + (day ? "Day" : "Night"));
+        }
+
+        public static void ApplyDay() => SetSaved(true);
+        public static void ApplyNight() => SetSaved(false);
+
+        // The state in the editor (both the grey-box PhaseLighting and the art) and the scene's own mode.
+        public static void SetState(L1ArtLighting art, bool day)
+        {
+            PhaseLighting phase = UnityEngine.Object.FindAnyObjectByType<PhaseLighting>(FindObjectsInactive.Include);
+            if (phase != null) phase.ApplyLights(day);
+            art.mode = day ? L1ArtLighting.Mode.Day : L1ArtLighting.Mode.Night;
+            art.Apply(day);
+            EditorUtility.SetDirty(art);
+        }
+
+        static void SetSaved(bool day)
+        {
+            var scene = EditorSceneManager.OpenScene(L1Builder.ScenePath, OpenSceneMode.Single);
+            L1ArtLighting art = UnityEngine.Object.FindAnyObjectByType<L1ArtLighting>(FindObjectsInactive.Include);
+            if (art == null) throw new InvalidOperationException("No L1_Art in the L1 scene");
+            SetState(art, day);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        // ---------------------------------------------------------------- 1. copy
+        static int CopyArt(List<string> report)
+        {
+            int written = 0;
+            var batches = Zones.Select(z => z.batch).Concat(new[] { TreeBatch });
+            AssetDatabase.StartAssetEditing();
+            try
+            {
+                foreach (string batch in batches)
+                {
+                    string src = $"{ExportRoot}/{batch}", dst = $"{ArtFolder}/{batch}";
+                    if (!Directory.Exists(src)) continue;
+                    Directory.CreateDirectory(dst);
+                    var wanted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (string file in Directory.GetFiles(src))
+                    {
+                        string ext = Path.GetExtension(file).ToLowerInvariant();
+                        if (ext != ".fbx" && !(batch == TreeBatch && ext == ".png")) continue;
+                        string name = Path.GetFileName(file);
+                        wanted.Add(name);
+                        string to = $"{dst}/{name}";
+                        if (File.Exists(to) && SameBytes(file, to)) continue;
+                        File.Copy(file, to, true);
+                        written++;
+                    }
+
+                    foreach (string file in Directory.GetFiles(dst))
+                    {
+                        string name = Path.GetFileName(file);
+                        if (name.EndsWith(".meta", StringComparison.Ordinal) || wanted.Contains(name)) continue;
+                        AssetDatabase.DeleteAsset($"{dst}/{name}");
+                        report.Add($"copy: removed {dst}/{name} (no longer exported)");
+                    }
+                }
+            }
+            finally
+            {
+                AssetDatabase.StopAssetEditing();
+            }
+
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            // A model whose import rules changed since it was last imported (ArtImport.Nested) is imported again.
+            foreach (string fbx in Directory.GetFiles(ArtFolder, "*.fbx", SearchOption.AllDirectories))
+            {
+                string path = fbx.Replace('\\', '/');
+                if (AssetImporter.GetAtPath(path) is ModelImporter mi && mi.bakeAxisConversion == ArtImport.Nested(path))
+                {
+                    mi.SaveAndReimport();
+                    report.Add("copy: imported again with the current rules: " + path);
+                }
+            }
+
+            foreach (string atlas in Directory.GetFiles($"{ArtFolder}/{TreeBatch}", "*.png"))
+                LeafAtlasSettings(atlas.Replace('\\', '/'));
+            return written;
+        }
+
+        static bool SameBytes(string a, string b)
+        {
+            if (new FileInfo(a).Length != new FileInfo(b).Length) return false;
+            using (var md5 = MD5.Create())
+            {
+                byte[] x, y;
+                using (var s = File.OpenRead(a)) x = md5.ComputeHash(s);
+                using (var s = File.OpenRead(b)) y = md5.ComputeHash(s);
+                return x.SequenceEqual(y);
+            }
+        }
+
+        static void LeafAtlasSettings(string path)
+        {
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null) return;
+            bool dirty = importer.textureType != TextureImporterType.Default || !importer.sRGBTexture || !importer.alphaIsTransparency ||
+                         importer.alphaSource != TextureImporterAlphaSource.FromInput || !importer.mipmapEnabled || !importer.mipMapsPreserveCoverage ||
+                         importer.maxTextureSize != 2048;
+            if (!dirty) return;
+            importer.textureType = TextureImporterType.Default;
+            importer.sRGBTexture = true;
+            importer.alphaSource = TextureImporterAlphaSource.FromInput;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = true;
+            importer.mipMapsPreserveCoverage = true;
+            importer.alphaTestReferenceValue = 0.5f;
+            importer.maxTextureSize = 2048;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.anisoLevel = 4;
+            importer.SaveAndReimport();
+        }
+
+        // ---------------------------------------------------------------- 2. materials
+        public struct Spec
+        {
+            public Color albedo;
+            public float metallic, smooth;
+            public string source;
+        }
+
+        static Dictionary<string, Spec> slots;
+
+        public static Dictionary<string, Spec> Slots
+        {
+            get
+            {
+                if (slots != null) return slots;
+                slots = new Dictionary<string, Spec>();
+                L1Json table = L1Json.Parse(File.ReadAllText(SlotTablePath))["slots"];
+                foreach (string name in table.Keys)
+                {
+                    L1Json s = table[name];
+                    ColorUtility.TryParseHtmlString(s["albedo"].S, out Color c);
+                    slots[name] = new Spec { albedo = c, metallic = s["metallic"].F, smooth = s["smooth"].F, source = s.Get("source").Str() };
+                }
+
+                return slots;
+            }
+        }
+
+        // The concept is wet (assemble.py WET_SLOTS): ground and roof slots darker and glossier.
+        static readonly HashSet<string> WetSlots = new HashSet<string>
+        {
+            "Asphalt", "Asphalt_Patch", "Bitumen_Seal", "Stone_Flag", "Granite_Kerb", "Concrete_Slab", "Stone_Quay", "Setts_Gravel",
+            "Gravel_Towpath", "Paint_Road_White", "Paint_Road_Yellow", "Slate_Roof", "Mud_Wet", "Roof_Felt", "Lead_Sheet",
+        };
+
+        // Emitters (assemble.py EMIT_DAY, EMIT_NIGHT, EMIT_COLOUR; ART_PIPELINE 3): colour and day and night strength.
+        static readonly Dictionary<string, (string colour, float day, float night)> Emitters = new Dictionary<string, (string, float, float)>
+        {
+            ["Emit_Window_Warm"] = ("#FFC98A", 0.35f, 3.0f),
+            ["Emit_Lamp_Warm"] = ("#FFD9A0", 0.0f, 6.0f),
+            ["Emit_Tunnel_Warm"] = ("#FFD8A8", 0.6f, 5.0f),
+            ["Emit_Signal_Red"] = ("#FF2A1A", 3.0f, 4.0f),
+            ["Emit_Signal_Green"] = ("#3DFF9A", 3.0f, 4.0f),
+            ["Emit_Car_Head"] = ("#FFF4E0", 0f, 0f),
+            ["Emit_Car_Tail"] = ("#FF2A1A", 0f, 0f),
+            ["Emit_Car_Indicator"] = ("#FF8A1A", 0f, 0f),
+            ["Emit_Orange"] = ("#FF6A00", 0f, 0f),
+        };
+
+        // Slots the jeweller's MaterialLibrary already makes as plain URP Lit (wear classes are never reused: their mask
+        // reads the batch 08 'Wear' colour, which L1 meshes do not carry). Off by default: MaterialLibrary's materials
+        // are generated by the Jeweller build with its texture bake (not committed), so reusing them would make the L1
+        // scene depend on that build's output; the L1 materials carry the same ART_PIPELINE 3 class values instead.
+        public static bool ReuseLibrary = Environment.GetEnvironmentVariable("DRYRUN_L1_REUSE_LIBRARY") == "1";
+        static readonly string[] Reused = { "Wood_Veneer", "Stainless_Brushed", "Steel_Painted", "Glass_Laminated", "Plastic_Dark", "Plastic_White", "Steel_Painted_Secure", "Galvanised" };
+
+        const float EmissionScale = 0.6f;
+        static readonly Dictionary<string, Material> made = new Dictionary<string, Material>();
+        static readonly HashSet<string> reuseFailed = new HashSet<string>();
+
+        // weather: 0 none, 1 'Wet' (R wet, G dirt), 2 'Weather' (R soot, G moss). night: the emitter's night state.
+        public static Material MaterialFor(string slot, int weather, bool night, List<string> problems, List<string> report)
+        {
+            bool emitter = Emitters.ContainsKey(slot);
+            if (!emitter) night = false;
+            string key = slot + (weather == 1 ? "_Wet" : weather == 2 ? "_Weather" : "") + (emitter ? night ? "_Night" : "_Day" : "");
+            if (made.TryGetValue(key, out Material done) && done != null) return done;
+
+            if (ReuseLibrary && weather == 0 && !emitter && Reused.Contains(slot) && !reuseFailed.Contains(slot))
+            {
+                Material lib = null;
+                try { lib = MaterialLibrary.Slot(slot, problems); }
+                catch (Exception e) { report.Add($"materials: {slot}: MaterialLibrary failed ({e.Message}); an L1 material instead"); }
+                if (lib != null)
+                {
+                    lib.enableInstancing = true;
+                    made[key] = lib;
+                    report.Add($"materials: {slot} -> {AssetDatabase.GetAssetPath(lib)} (reused)");
+                    return lib;
+                }
+
+                reuseFailed.Add(slot);
+            }
+
+            if (!Slots.TryGetValue(slot, out Spec spec))
+            {
+                problems.Add($"Material slot '{slot}' has no class in {SlotTablePath} (add it where the zone defines its slots and run Tools/level/l1_slots.py)");
+                spec = new Spec { albedo = new Color(0.5f, 0.5f, 0.5f), smooth = 0.3f, source = "missing" };
+            }
+
+            Directory.CreateDirectory(MaterialFolder);
+            string path = $"{MaterialFolder}/M_L1_{key}.mat";
+            Shader shader = Shader.Find(ShaderName);
+            if (shader == null) throw new InvalidOperationException("No shader " + ShaderName);
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(shader);
+                AssetDatabase.CreateAsset(m, path);
+            }
+
+            m.shader = shader;
+            m.shaderKeywords = new string[0];
+            Color albedo = spec.albedo;
+            float smooth = spec.smooth, metallic = spec.metallic;
+            if (WetSlots.Contains(slot))
+            {
+                albedo = new Color(albedo.r * 0.8f, albedo.g * 0.8f, albedo.b * 0.8f);
+                smooth = slot == "Slate_Roof" || slot == "Roof_Felt" || slot == "Lead_Sheet" ? Mathf.Min(0.7f, smooth + 0.2f) : Mathf.Min(0.82f, smooth + 0.35f);
+            }
+
+            m.SetFloat("_WorkflowMode", 1f);
+            m.SetFloat("_Metallic", metallic);
+            m.SetFloat("_Smoothness", smooth);
+            m.SetFloat("_SpecularHighlights", 1f);
+            m.SetFloat("_EnvironmentReflections", 1f);
+            m.SetFloat("_ReceiveShadows", 1f);
+            m.SetFloat("_Cull", (float)CullMode.Back);
+            m.SetFloat("_AlphaClip", 0f);
+            m.SetTexture("_BaseMap", null);
+            m.SetColor("_EmissionColor", Color.black);
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+
+            bool glass = slot.StartsWith("Glass", StringComparison.Ordinal) || slot == "Film_Wrap";
+            bool card = slot.StartsWith("Foliage_Card", StringComparison.Ordinal);
+            float alpha = slot == "Glass_Car_Tint" ? 0.75f : slot == "Film_Wrap" ? 0.7f : slot == "Glass_Laminated" ? 0.25f : 0.3f;
+            m.SetColor("_BaseColor", new Color(albedo.r, albedo.g, albedo.b, glass ? alpha : 1f));
+            Opaque(m);
+            if (glass) Transparent(m);
+            if (card)
+            {
+                string atlas = slot.EndsWith("Autumn", StringComparison.Ordinal) ? "T_L1_LeafAtlas_Autumn.png" : "T_L1_LeafAtlas_Green.png";
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/{TreeBatch}/{atlas}");
+                if (tex == null) problems.Add($"{slot}: no leaf atlas {atlas}");
+                m.SetTexture("_BaseMap", tex);
+                m.SetColor("_BaseColor", Color.white);
+                m.SetFloat("_AlphaClip", 1f);
+                m.SetFloat("_Cutoff", 0.5f);
+                m.EnableKeyword("_ALPHATEST_ON");
+                m.SetFloat("_Cull", (float)CullMode.Off);
+                m.SetOverrideTag("RenderType", "TransparentCutout");
+                m.renderQueue = (int)RenderQueue.AlphaTest;
+            }
+
+            m.SetFloat("_WeatherMode", weather);
+            if (weather == 1)
+            {
+                m.SetColor("_WeatherColorR", new Color(0f, 0f, 0f, 0.38f));
+                m.SetColor("_WeatherColorG", new Color(0.24f, 0.2f, 0.15f));
+                m.SetFloat("_WeatherStrengthR", 1f);
+                m.SetFloat("_WeatherStrengthG", 0.6f);
+                m.SetFloat("_WetSmoothness", 0.9f);
+            }
+            else if (weather == 2)
+            {
+                m.SetColor("_WeatherColorR", new Color(0.17f, 0.145f, 0.133f, 0f));
+                m.SetColor("_WeatherColorG", new Color(0.29f, 0.3f, 0.19f));
+                m.SetFloat("_WeatherStrengthR", 0.7f);
+                m.SetFloat("_WeatherStrengthG", 0.75f);
+            }
+
+            if (emitter)
+            {
+                var e = Emitters[slot];
+                ColorUtility.TryParseHtmlString(e.colour, out Color ec);
+                float strength = (night ? e.night : e.day) * EmissionScale;
+                if (strength > 0f)
+                {
+                    m.EnableKeyword("_EMISSION");
+                    m.SetColor("_EmissionColor", ec.linear * strength);
+                    m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                }
+            }
+
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+            made[key] = m;
+            return m;
+        }
+
+        static void Opaque(Material m)
+        {
+            m.SetFloat("_Surface", 0f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)BlendMode.One);
+            m.SetFloat("_DstBlend", (float)BlendMode.Zero);
+            m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            m.SetFloat("_DstBlendAlpha", (float)BlendMode.Zero);
+            m.SetFloat("_ZWrite", 1f);
+            m.SetOverrideTag("RenderType", "Opaque");
+            m.renderQueue = (int)RenderQueue.Geometry;
+            m.SetShaderPassEnabled("ShadowCaster", true);
+            m.SetShaderPassEnabled("DepthOnly", true);
+        }
+
+        static void Transparent(Material m)
+        {
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            m.SetShaderPassEnabled("ShadowCaster", false);
+            m.SetShaderPassEnabled("DepthOnly", false);
+        }
+
+        // ---------------------------------------------------------------- 3. place
+        sealed class Placed
+        {
+            public Row row;
+            public Zone zone;
+            public GameObject go;
+        }
+
+        static void Place(List<string> report, List<string> problems)
+        {
+            made.Clear();
+            reuseFailed.Clear();
+            attached.Clear();
+            slots = null;
+            GameObject levelGo = GameObject.Find("Level");
+            if (levelGo == null) throw new InvalidOperationException("No Level in the L1 scene: Dry Run > Rebuild L1 first");
+            Transform level = levelGo.transform;
+
+            // Undo an earlier run: the grey-box visuals it hid come back, its root goes.
+            foreach (GameObject old in SceneRoots().Where(g => g.name == RootName).ToList())
+            {
+                L1ArtLighting before = old.GetComponent<L1ArtLighting>();
+                if (before != null)
+                {
+                    foreach (Renderer r in before.hiddenGreybox)
+                        if (r != null) r.enabled = true;
+                    foreach (GameObject g in before.attached)
+                        if (g != null) UnityEngine.Object.DestroyImmediate(g);
+                }
+                UnityEngine.Object.DestroyImmediate(old);
+            }
+
+            var root = new GameObject(RootName);
+            L1ArtLighting art = root.AddComponent<L1ArtLighting>();
+            var placed = new List<Placed>();
+            var swaps = new List<L1ArtLighting.Swap>();
+            var nightOnly = new List<GameObject>();
+            var farBank = new List<GameObject>();
+            var coloured = new SortedSet<string>();
+            foreach (Zone z in Zones)
+            {
+                List<Row> rows = ReadRows(z);
+                Transform group = LevelKit.Group(z.name, root.transform);
+                if (rows.Count == 0)
+                {
+                    report.Add($"zone {z.name}: no placement.json, left out");
+                    continue;
+                }
+
+                int n = 0;
+                foreach (Row row in rows)
+                {
+                    string fbx = $"{ArtFolder}/{z.batch}/{row.model}.fbx";
+                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
+                    if (prefab == null)
+                    {
+                        problems.Add($"{z.name} {row.Name}: no model {fbx}");
+                        continue;
+                    }
+
+                    var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
+                    go.name = row.Name;
+                    go.transform.SetLocalPositionAndRotation(row.position, Quaternion.Euler(0f, row.yaw, 0f));
+                    go.transform.localScale = row.scale;
+                    Dress(go, z.wetMask ? 1 : 2, swaps, coloured, problems, report);
+                    if (row.nightOnly) nightOnly.Add(go);
+                    if (row.farBank && row.model != "SM_L1_FarBankSouth_Terrace") farBank.Add(go);
+                    placed.Add(new Placed { row = row, zone = z, go = go });
+                    n++;
+                }
+
+                report.Add($"zone {z.name}: {n} of {rows.Count} instances placed");
+            }
+
+            report.Add("vertex colours (weather tint) on: " + string.Join(", ", coloured));
+
+            var greyboxHidden = HideGreybox(level, placed, report);
+            Trees(root.transform, placed, swaps, farBank, report, problems);
+            Colliders(level, placed, report);
+            List<Light> lights = NightLights(root.transform, level, placed, report);
+            Statics(root);
+
+            art.swaps = swaps.ToArray();
+            art.nightOnly = nightOnly.ToArray();
+            art.farBank = farBank.ToArray();
+            art.nightLights = lights.ToArray();
+            art.hiddenGreybox = greyboxHidden.ToArray();
+            art.attached = attached.ToArray();
+            Keys(art, level);
+            report.Add($"materials: {made.Count} ({made.Values.Distinct().Count()} distinct assets)");
+            SetState(art, false);
+            art.mode = L1ArtLighting.Mode.FollowPhase;
+            int errors = root.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials)
+                .Count(m => m == null || m.shader == null || m.shader.name == "Hidden/InternalErrorShader");
+            if (errors > 0) problems.Add($"{errors} renderer material slots under {RootName} are empty or on the error shader");
+        }
+
+        static IEnumerable<GameObject> SceneRoots() => UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects();
+
+        // Materials of every renderer of one placed model, by slot name; emitter slots get a day and a night set.
+        static void Dress(GameObject go, int weatherOfZone, List<L1ArtLighting.Swap> swaps, SortedSet<string> coloured, List<string> problems, List<string> report)
+        {
+            foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                Mesh mesh = r.GetComponent<MeshFilter>() != null ? r.GetComponent<MeshFilter>().sharedMesh : null;
+                bool colour = mesh != null && mesh.HasVertexAttribute(VertexAttribute.Color);
+                if (colour) coloured.Add(go.name.Split('|')[0]);
+                int weather = colour ? weatherOfZone : 0;
+                Material[] src = r.sharedMaterials;
+                var day = new Material[src.Length];
+                var night = new Material[src.Length];
+                bool differs = false;
+                for (int i = 0; i < src.Length; i++)
+                {
+                    string slot = src[i] != null ? SlotOf(src[i].name) : null;
+                    if (slot == null)
+                    {
+                        problems.Add($"{go.name}: renderer {r.name} slot {i} has no material");
+                        continue;
+                    }
+
+                    day[i] = MaterialFor(slot, weather, false, problems, report);
+                    night[i] = MaterialFor(slot, weather, true, problems, report);
+                    differs |= day[i] != night[i];
+                }
+
+                r.sharedMaterials = night;
+                if (differs) swaps.Add(new L1ArtLighting.Swap { renderer = r, day = day, night = night });
+            }
+        }
+
+        // ---------------------------------------------------------------- grey-box visuals the art replaces
+        static List<Renderer> HideGreybox(Transform level, List<Placed> placed, List<string> report)
+        {
+            L1Json json = L1Json.Parse(File.ReadAllText(L1Layout.SourcePath));
+            var openingsOf = new Dictionary<string, List<string>>();
+            foreach (L1Json o in json["openings"].Items)
+            {
+                string b = o.Get("building").Str();
+                if (!openingsOf.TryGetValue(b, out var list)) openingsOf[b] = list = new List<string>();
+                list.Add(o["id"].S);
+            }
+
+            var ids = new SortedSet<string>(StringComparer.Ordinal);
+            foreach (Placed p in placed)
+                foreach (Match m in Regex.Matches(p.row.id, @"\b([A-Z]\d{2,3})\b"))
+                {
+                    ids.Add(m.Groups[1].Value);
+                    if (openingsOf.TryGetValue(m.Groups[1].Value, out var os)) foreach (string o in os) ids.Add(o);
+                }
+
+            var hidden = new List<Renderer>();
+            var matched = new SortedSet<string>(StringComparer.Ordinal);
+            var roots = new[] { level.Find("Outside"), level.Find("Backdrop") }.Where(t => t != null);
+            foreach (Transform top in roots)
+                foreach (Transform t in top.GetComponentsInChildren<Transform>(true))
+                {
+                    int space = t.name.IndexOf(' ');
+                    if (space <= 0) continue;
+                    string id = t.name.Substring(0, space);
+                    if (!ids.Contains(id)) continue;
+                    matched.Add(id);
+                    foreach (Renderer r in t.GetComponentsInChildren<Renderer>(true))
+                        if (r.enabled && !hidden.Contains(r)) { r.enabled = false; hidden.Add(r); }
+                }
+
+            // Pieces the grey-box builds without an id: the quay wall and railing, the works and the underpass boom.
+            var zones = new HashSet<string>(placed.Select(p => p.zone.name));
+            Transform quay = level.Find("Outside/Quay");
+            if (zones.Contains("quay") && quay != null) HideAll(quay, hidden);
+            Transform boundary = level.Find("Outside/Boundary");
+            if (boundary != null)
+                foreach (Transform t in boundary.GetComponentsInChildren<Transform>(true))
+                {
+                    bool works = zones.Contains("roadworks") && (t.name == "Water-filled barriers" || t.name == "Mesh panels" || t.name == "Orange mesh");
+                    bool boom = zones.Contains("viaduct") && (t.name == "Boom Post" || t.name == "Boom" || t.name == "Guard rail panels");
+                    if (works || boom) HideAll(t, hidden);
+                }
+
+            if (zones.Contains("jeweller")) JewellerGreybox(level, json, placed, hidden, report);
+            Transform escape = level.Find("Traversals/Fire Escape");
+            if (zones.Contains("yard") && escape != null) HideAll(escape, hidden);
+
+            report.Add($"grey-box: {hidden.Count} renderers hidden for {matched.Count} ids ({string.Join(" ", matched)})");
+            report.Add($"grey-box: ids with art and no grey-box object: {string.Join(" ", ids.Where(i => !matched.Contains(i)))}");
+            return hidden;
+        }
+
+        // The jeweller's grey-box is gameplay inside and out: its outer walls (Wall, Post, Band, Parapet and the panes in
+        // them on the B01 to B03 outline) and its roof lose their renderers where the art shell stands; every moving
+        // part of the art (door leaves, sash, shutter, grille, pane) rides on the pivot of the grey-box door or link
+        // leaf it dresses, which loses its renderers, so the art opens with the game.
+        static readonly List<GameObject> attached = new List<GameObject>();
+
+        static void JewellerGreybox(Transform level, L1Json json, List<Placed> placed, List<Renderer> hidden, List<string> report)
+        {
+            var parts = new HashSet<string>(json["jeweller"]["parts"].Items.Select(p => p.S));
+            var edges = new List<(Vector2 a, Vector2 b)>();
+            foreach (L1Json b in json["buildings"].Items)
+            {
+                if (!parts.Contains(b["id"].S)) continue;
+                List<Vector2> fp = b["footprint"].Polygon;
+                for (int i = 0; i < fp.Count; i++) edges.Add((fp[i], fp[(i + 1) % fp.Count]));
+            }
+
+            float Dist(Vector2 p) => edges.Min(e =>
+            {
+                Vector2 d = e.b - e.a;
+                float t = Mathf.Clamp01(Vector2.Dot(p - e.a, d) / Mathf.Max(1e-6f, d.sqrMagnitude));
+                return (e.a + d * t - p).magnitude;
+            });
+
+            int walls = 0;
+            Transform jeweller = level.Find("Jeweller");
+            if (jeweller != null)
+                foreach (Renderer r in jeweller.GetComponentsInChildren<Renderer>(true))
+                {
+                    string n = r.gameObject.name;
+                    bool roof = r.transform.IsChildOf(jeweller.Find("Roof") ?? jeweller);
+                    bool outer = (n == "Wall" || n == "Post" || n == "Band" || n == "Parapet" || n == "Pane") &&
+                                 Dist(new Vector2(r.bounds.center.x, r.bounds.center.z)) < 0.3f;
+                    if (!(outer || roof && jeweller.Find("Roof") != null) || !r.enabled || hidden.Contains(r)) continue;
+                    r.enabled = false;
+                    hidden.Add(r);
+                    walls++;
+                }
+
+            var doors = level.GetComponentsInChildren<Door>(true).Where(d => d.pivot != null).ToList();
+            var dressed = new List<string>();
+            foreach (Placed p in placed.Where(q => q.zone.name == "jeweller" && q.row.moving))
+            {
+                Door door = doors.OrderBy(d => (d.pivot.position - p.go.transform.position).magnitude).FirstOrDefault();
+                if (door == null || (door.pivot.position - p.go.transform.position).magnitude > 1.5f)
+                {
+                    dressed.Add($"{p.row.Name} (no grey-box leaf within 1.5 m: static)");
+                    continue;
+                }
+
+                HideAll(door.pivot, hidden);
+                p.go.transform.SetParent(door.pivot, true);
+                attached.Add(p.go);
+                dressed.Add($"{p.row.Name} on {door.name}");
+            }
+
+            report.Add($"jeweller: {walls} outer wall and roof renderers hidden; moving parts: {string.Join(", ", dressed)}");
+        }
+
+        static void HideAll(Transform t, List<Renderer> hidden)
+        {
+            foreach (Renderer r in t.GetComponentsInChildren<Renderer>(true))
+                if (r.enabled && !hidden.Contains(r)) { r.enabled = false; hidden.Add(r); }
+        }
+
+        // ---------------------------------------------------------------- colliders
+        // A solid model gets a box collider (its renderers' bounds, from 0.3 m above its foot) only where no grey-box
+        // collider stands in that box; models over 12 m (buildings, walls) and moving parts never: the grey-box owns them.
+        static void Colliders(Transform level, List<Placed> placed, List<string> report)
+        {
+            Physics.SyncTransforms();
+            var added = new List<string>();
+            int covered = 0, large = 0, moving = 0;
+            foreach (Placed p in placed)
+            {
+                // the jeweller is gameplay geometry (doors, cuttable glass, grilles): its collision is the grey-box's alone
+                if (!p.row.solid || p.row.farBank || p.zone.name == "backdrop" || p.zone.name == "jeweller") continue;
+                if (p.row.moving) { moving++; continue; }
+                Renderer[] rs = p.go.GetComponentsInChildren<Renderer>(true);
+                if (rs.Length == 0) continue;
+                Bounds b = rs[0].bounds;
+                foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+                if (Mathf.Max(b.size.x, b.size.z) > 12f || b.size.y > 12f) { large++; continue; }
+                Vector3 lo = b.min, hi = b.max;
+                lo.y = Mathf.Min(lo.y + 0.3f, hi.y - 0.05f);
+                var probe = new Bounds((lo + hi) * 0.5f, hi - lo);
+                bool greybox = Physics.OverlapBox(probe.center, probe.extents, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)
+                    .Any(c => c.transform.IsChildOf(level));
+                if (greybox) { covered++; continue; }
+                // the collider in the model's own frame: its local bounds
+                Bounds local = new Bounds();
+                bool first = true;
+                foreach (MeshFilter f in p.go.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (f.sharedMesh == null) continue;
+                    Matrix4x4 m = p.go.transform.worldToLocalMatrix * f.transform.localToWorldMatrix;
+                    Bounds mb = f.sharedMesh.bounds;
+                    foreach (Vector3 c in Corners(mb))
+                    {
+                        Vector3 q = m.MultiplyPoint3x4(c);
+                        if (first) { local = new Bounds(q, Vector3.zero); first = false; }
+                        else local.Encapsulate(q);
+                    }
+                }
+
+                var box = p.go.AddComponent<BoxCollider>();
+                box.center = local.center;
+                box.size = local.size;
+                added.Add(p.row.Name);
+            }
+
+            report.Add($"colliders: {added.Count} added ({string.Join(", ", added)}); {covered} solid models stand in a grey-box collider; {large} over 12 m and {moving} moving parts left to the grey-box");
+        }
+
+        static IEnumerable<Vector3> Corners(Bounds b)
+        {
+            for (int i = 0; i < 8; i++)
+                yield return new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
+        }
+
+        // ---------------------------------------------------------------- static flags
+        static void Statics(GameObject root)
+        {
+            const StaticEditorFlags flags = StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic |
+                                            StaticEditorFlags.ReflectionProbeStatic;
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.GetComponent<Light>() != null || t.GetComponent<Volume>() != null) continue;
+                GameObjectUtility.SetStaticEditorFlags(t.gameObject, flags);
+            }
+        }
+
+        // ---------------------------------------------------------------- night lights
+        // assemble.py LAMP_LIGHTS: model, level offset of the light from the pivot (turned with the model), watts.
+        static readonly Dictionary<string, (Vector3 offset, float watts)> LampLights = new Dictionary<string, (Vector3, float)>
+        {
+            ["SM_L1_Furniture_StreetLamp"] = (new Vector3(0f, 3.75f, 0f), 120f),
+            ["SM_L1_TerraceRow_WallLamp"] = (new Vector3(-0.2f, -0.2f, 0f), 25f),
+            ["SM_L1_Viaduct_TunnelLight"] = (new Vector3(0f, -0.1f, 0f), 40f),
+            ["SM_L1_FarBankSouth_WallLamp"] = (new Vector3(0f, 0.1f, 0.25f), 25f),
+            ["SM_L1_FarBankWest_P84_WallLamp"] = (new Vector3(0f, 0f, -0.3f), 25f),
+            ["SM_L1_FarBankWest_B22_Lamp"] = (new Vector3(0f, 3.4f, 0f), 60f),
+            ["SM_L1_Jeweller_P03_WallLantern"] = (new Vector3(0f, -0.1f, 0.2f), 30f),
+            ["SM_L1_Jeweller_Bulkhead"] = (new Vector3(0f, -0.12f, 0f), 15f),
+        };
+
+        static readonly Color LampColour = new Color(1f, 0.784f, 0.541f);    // #FFC88A
+
+        static List<Light> NightLights(Transform root, Transform level, List<Placed> placed, List<string> report)
+        {
+            Transform group = LevelKit.Group("Night Lights", root);
+            var lights = new List<Light>();
+            int shadows = 0;
+            foreach (Placed p in placed)
+            {
+                if (!LampLights.TryGetValue(p.row.model, out var spec)) continue;
+                Vector3 pos = p.go.transform.TransformPoint(spec.offset);
+                bool street = spec.watts >= 60f;
+                bool near = Vector2.Distance(new Vector2(pos.x, pos.z), BlockCentre) < 35f;
+                lights.Add(PointLight(group, "Lamp " + p.row.id, pos, LampColour, 0.3f * Mathf.Sqrt(spec.watts), 1.1f * Mathf.Sqrt(spec.watts),
+                    street && near && shadows++ < 6));
+            }
+
+            // The lit shop window: the display lighting behind the jeweller's window (O03) stays on at night.
+            lights.Add(PointLight(group, "Shop Window O03", new Vector3(2.9f, 2.3f, 0.9f), new Color(1f, 0.93f, 0.82f), 2.2f, 4.5f, false));
+            report.Add($"night lights: {lights.Count} ({shadows} with shadows)");
+            return lights;
+        }
+
+        static Light PointLight(Transform parent, string name, Vector3 pos, Color colour, float intensity, float range, bool shadows)
+        {
+            var light = new GameObject(name).AddComponent<Light>();
+            light.transform.SetParent(parent, false);
+            light.transform.position = pos;
+            light.type = LightType.Point;
+            light.color = colour;
+            light.intensity = intensity;
+            light.range = range;
+            light.shadows = shadows ? LightShadows.Soft : LightShadows.None;
+            light.shadowBias = 0.03f;
+            light.lightmapBakeType = LightmapBakeType.Realtime;
+            light.enabled = false;
+            return light;
+        }
+
+        // ---------------------------------------------------------------- light keys
+        static Color Hex(string h)
+        {
+            ColorUtility.TryParseHtmlString(h, out Color c);
+            return c;
+        }
+
+        static void Keys(L1ArtLighting art, Transform level)
+        {
+            PhaseLighting phase = level.GetComponentInChildren<PhaseLighting>(true);
+            art.sun = phase != null ? phase.sun : null;
+            // Overcast late afternoon (assemble.py KEYS day): a weak low sun at azimuth 250, elevation 14, haze from 150 m.
+            art.day = new L1ArtLighting.Key
+            {
+                sky = Hex("#8A909A"), equator = Hex("#B9B7B2"), ground = Hex("#55565A"), ambientIntensity = 1.0f,
+                sunColor = Hex("#F4E8D8"), sunIntensity = 0.9f, sunShadowStrength = 0.55f, sunEuler = new Vector3(14f, 70f, 0f),
+                fogColor = Hex("#B3AEA6"), fogStart = 90f, fogEnd = 850f, background = Hex("#B4B3AF"),
+            };
+            // Night: dark blue ambient, a faint moon, light fog.
+            art.night = new L1ArtLighting.Key
+            {
+                sky = Hex("#1A2640"), equator = Hex("#28324A"), ground = Hex("#0A0B0E"), ambientIntensity = 0.55f,
+                sunColor = Hex("#9DB0D8"), sunIntensity = 0.08f, sunShadowStrength = 0.6f, sunEuler = new Vector3(35f, -30f, 0f),
+                fogColor = Hex("#141A26"), fogStart = 30f, fogEnd = 420f, background = Hex("#121827"),
+            };
+            art.day.reflection = SkyCube("Day", Hex("#8A909A"), Hex("#B9B7B2"), Hex("#45464A"), 1.1f);
+            art.day.reflectionIntensity = 1f;
+            art.night.reflection = SkyCube("Night", Hex("#111A2E"), Hex("#28324A"), Hex("#0A0B0E"), 0.6f);
+            art.night.reflectionIntensity = 1f;
+
+            Transform old = art.transform.Find("Volume");
+            if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
+            var volumeGo = new GameObject("Volume");
+            volumeGo.transform.SetParent(art.transform, false);
+            var volume = volumeGo.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.priority = 1f;
+            art.volume = volume;
+            art.dayProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(LevelKit.Root + "/Lighting/Profiles/VP_Day.asset");
+            art.nightProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(LevelKit.Root + "/Lighting/Profiles/VP_Night.asset");
+            if (phase != null)
+            {
+                phase.volume = volume;
+                phase.dayProfile = art.dayProfile;
+                phase.nightProfile = art.nightProfile;
+                phase.daySky = art.day.background;
+                phase.nightSky = art.night.background;
+                EditorUtility.SetDirty(phase);
+            }
+        }
+
+        // The level has no skybox: wet ground, glass and water reflect this sky (zenith, horizon, ground, as the review
+        // renders' world), a small HDR cubemap written once per state.
+        static Cubemap SkyCube(string name, Color zenith, Color horizon, Color ground, float gain)
+        {
+            const int size = 32;
+            string path = $"{MaterialFolder}/T_L1_Sky_{name}.asset";
+            Directory.CreateDirectory(MaterialFolder);
+            var cube = new Cubemap(size, TextureFormat.RGBAHalf, true);
+            var faces = new[] { CubemapFace.PositiveX, CubemapFace.NegativeX, CubemapFace.PositiveY, CubemapFace.NegativeY, CubemapFace.PositiveZ, CubemapFace.NegativeZ };
+            foreach (CubemapFace face in faces)
+            {
+                var px = new Color[size * size];
+                for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float u = (x + 0.5f) / size * 2f - 1f, v = 1f - (y + 0.5f) / size * 2f;     // row 0 at the top
+                    Vector3 d = face switch
+                    {
+                        CubemapFace.PositiveX => new Vector3(1f, v, -u),
+                        CubemapFace.NegativeX => new Vector3(-1f, v, u),
+                        CubemapFace.PositiveY => new Vector3(u, 1f, -v),
+                        CubemapFace.NegativeY => new Vector3(u, -1f, v),
+                        CubemapFace.PositiveZ => new Vector3(u, v, 1f),
+                        _ => new Vector3(-u, v, -1f),
+                    };
+                    float e = d.normalized.y;
+                    Color c = e >= 0f ? Color.Lerp(horizon, zenith, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(e / 0.6f)))
+                                      : Color.Lerp(horizon, ground, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(-e / 0.15f)));
+                    Color lin = c.linear * gain;
+                    px[y * size + x] = new Color(lin.r, lin.g, lin.b, 1f);
+                }
+
+                cube.SetPixels(px, face);
+            }
+
+            cube.Apply(true);
+            var old = AssetDatabase.LoadAssetAtPath<Cubemap>(path);
+            if (old != null)
+            {
+                EditorUtility.CopySerialized(cube, old);
+                UnityEngine.Object.DestroyImmediate(cube);
+                EditorUtility.SetDirty(old);
+                return old;
+            }
+
+            AssetDatabase.CreateAsset(cube, path);
+            return cube;
+        }
+
+        // ---------------------------------------------------------------- 4. trees
+#pragma warning disable CS0649     // filled by JsonUtility
+        [Serializable] class Catalogue { public CatModel[] models; }
+
+        [Serializable]
+        class CatModel
+        {
+            public string name;
+            public float height_m, crown_width_m;
+            public string[] level_ids;
+        }
+#pragma warning restore CS0649
+
+        static readonly (string hint, string[] names)[] TreeHints =
+        {
+            ("Oak", new[] { "Oak_Large_Autumn" }), ("Bare", new[] { "Bare_Large_A", "Bare_Large_B" }),
+            ("Tall", new[] { "RowTree_Tall_A", "RowTree_Tall_B", "RowTree_Tall_C" }),
+            ("P81_Tree", new[] { "RowTree_Tall_A", "RowTree_Tall_B", "RowTree_Tall_C" }),
+            ("Yellow", new[] { "Autumn_Medium_B", "Garden_Small_B" }), ("Rust", new[] { "Autumn_Medium_A" }),
+            ("K05", new[] { "Autumn_Medium_B", "Autumn_Medium_C" }), ("K04", new[] { "Autumn_Medium_A" }),
+            ("Scrub", new[] { "Autumn_Medium_C", "Garden_Small_A" }), ("Belt", new[] { "Autumn_Medium_A", "Autumn_Medium_B", "Autumn_Medium_C" }),
+        };
+
+        static readonly string[] ScatterSrc = { "Belt", "Undergrowth", "GapTrees", "Embankment", "Backs", "Viaduct_Scrub", "Bush", "Wall", "Cottages" };
+        static readonly string[] CoverOnly = { "Embankment", "Wall", "Cottages", "Backs", "Undergrowth", "Viaduct_Scrub", "Bush" };
+
+        static readonly Dictionary<string, string[]> KindModels = new Dictionary<string, string[]>
+        {
+            ["tree"] = new[] { "Autumn_Medium_A", "Autumn_Medium_B", "Autumn_Medium_C" },
+            ["small"] = new[] { "Garden_Small_A", "Garden_Small_B" },
+            ["shrub"] = new[] { "Shrub_A", "Shrub_B", "Shrub_C" },
+            ["hedge"] = new[] { "Hedge_Section" },
+            ["ivy"] = new[] { "Ivy_Patch" },
+        };
+
+        // A stable number in [0, 1) from any values (FNV-1a over their invariant text): the plan repeats exactly.
+        static float H(params object[] a)
+        {
+            string s = string.Join("|", a.Select(x => x is float f ? f.ToString("0.###", CultureInfo.InvariantCulture) : Convert.ToString(x, CultureInfo.InvariantCulture)));
+            uint h = 2166136261;
+            foreach (byte c in Encoding.UTF8.GetBytes(s)) h = (h ^ c) * 16777619;
+            return h / 4294967296f;
+        }
+
+        sealed class WorldMass
+        {
+            public string src, iid;
+            public bool farBank;
+            public Vector3 lo, hi;
+            public bool bark, hasBase;
+            public Vector2 barkBase;
+            public List<L1ArtFoliage.Cell> cells;
+        }
+
+        struct Plant
+        {
+            public string name;
+            public Vector3 pos, scale;
+            public float yaw;
+            public bool farBank;
+            public string iid, src;
+        }
+
+        static string Kind(WorldMass m)
+        {
+            string src = m.src;
+            float h = m.hi.y - m.lo.y;
+            float sx = m.hi.x - m.lo.x, sz = m.hi.z - m.lo.z;
+            float w = Mathf.Max(sx, sz), d = Mathf.Min(sx, sz);
+            if (src.Contains("Ivy") && !src.Contains("Bush")) return "ivy";
+            float area = m.cells.Sum(c => c.a);
+            float ny = m.cells.Sum(c => Mathf.Abs(c.n.y) * c.a) / Mathf.Max(1e-6f, area);
+            if (!m.bark && d < 0.7f && h > 0.8f && ny < 0.45f) return "ivy";
+            if (!m.bark && CoverOnly.Any(src.Contains)) return "shrub";
+            if (m.bark && h > 6f) return "tree";
+            if (h > 6f && !src.Contains("Scrub") && !src.Contains("Undergrowth")) return "tree";
+            if (h > 3.2f) return "small";
+            if ((src.Contains("Backs") || src.Contains("Garden")) && w / Mathf.Max(d, 0.3f) > 2.5f && h > 1f) return "hedge";
+            return "shrub";
+        }
+
+        static void Trees(Transform root, List<Placed> placed, List<L1ArtLighting.Swap> swaps, List<GameObject> farBank, List<string> report, List<string> problems)
+        {
+            string catPath = $"{ExportRoot}/{TreeBatch}/catalogue.json";
+            if (!File.Exists(catPath)) { problems.Add("No tree catalogue " + catPath); return; }
+            var cat = JsonUtility.FromJson<Catalogue>(File.ReadAllText(catPath));
+            var models = cat.models.ToDictionary(m => m.name);
+
+            // 1. stand-in masses in level space
+            var jobs = new List<WorldMass>();
+            foreach (Placed p in placed)
+            {
+                L1ArtFoliage.Doc doc = L1ArtFoliage.Read(p.row.model);
+                if (doc == null) continue;
+                Matrix4x4 m = p.go.transform.localToWorldMatrix;
+                foreach (L1ArtFoliage.Mass mass in doc.masses)
+                {
+                    var wm = new WorldMass
+                    {
+                        src = p.row.model, iid = p.row.id, farBank = p.row.farBank, bark = mass.bark, hasBase = mass.hasBase,
+                        cells = new List<L1ArtFoliage.Cell>(),
+                    };
+                    wm.lo = Vector3.one * float.MaxValue;
+                    wm.hi = Vector3.one * float.MinValue;
+                    foreach (L1ArtFoliage.Cell c in mass.cells)
+                    {
+                        var w = new L1ArtFoliage.Cell
+                        {
+                            c = m.MultiplyPoint3x4(c.c), n = m.MultiplyVector(c.n).normalized, a = c.a, up = c.up,
+                            y0 = m.MultiplyPoint3x4(new Vector3(c.c.x, c.y0, c.c.z)).y, y1 = m.MultiplyPoint3x4(new Vector3(c.c.x, c.y1, c.c.z)).y,
+                        };
+                        wm.cells.Add(w);
+                    }
+
+                    foreach (Vector3 corner in Corners(new Bounds((mass.lo + mass.hi) * 0.5f, mass.hi - mass.lo)))
+                    {
+                        Vector3 q = m.MultiplyPoint3x4(corner);
+                        wm.lo = Vector3.Min(wm.lo, q);
+                        wm.hi = Vector3.Max(wm.hi, q);
+                    }
+
+                    if (mass.hasBase)
+                    {
+                        Vector3 b = m.MultiplyPoint3x4(new Vector3(mass.barkBase.x, 0f, mass.barkBase.y));
+                        wm.barkBase = new Vector2(b.x, b.z);
+                    }
+
+                    jobs.Add(wm);
+                }
+            }
+
+            report.Add($"trees: {jobs.Count} stand-in masses from {jobs.Select(j => j.src + j.iid).Distinct().Count()} instances");
+
+            // ground under a point: temporary mesh colliders on every placed model
+            var temp = new List<MeshCollider>();
+            foreach (Placed p in placed)
+                foreach (MeshFilter f in p.go.GetComponentsInChildren<MeshFilter>(true))
+                    if (f.sharedMesh != null) temp.Add(f.gameObject.AddComponent<MeshCollider>());
+            var tempSet = new HashSet<Collider>(temp);
+            Physics.SyncTransforms();
+
+            float Ground(float x, float z, float top, float reference, bool slope)
+            {
+                var hits = Physics.RaycastAll(new Vector3(x, top + 0.5f, z), Vector3.down, 120f, ~0, QueryTriggerInteraction.Ignore)
+                    .Where(h => tempSet.Contains(h.collider) && h.normal.y >= (slope ? 0.1f : 0.3f)).Select(h => h.point.y).ToList();
+                if (hits.Count == 0) return reference;
+                float g = hits.OrderBy(y => Mathf.Abs(y - reference) + (y <= reference + 0.5f ? 0f : 2f)).First();
+                if (slope && reference - g > 1f) return reference - 0.1f;
+                return g;
+            }
+
+            string Pick(string kind, string src, string iid, string salt)
+            {
+                string[] cands = null;
+                if (kind == "tree" || kind == "small")
+                {
+                    foreach (var (hint, names) in TreeHints)
+                        if (src.Contains(hint)) { cands = names; break; }
+                    if (cands == null)
+                    {
+                        var toks = new HashSet<string>(Regex.Split(iid ?? "", "[ ,]+"));
+                        cands = KindModels[kind].Where(nm => models[nm].level_ids != null && models[nm].level_ids.Any(toks.Contains)).ToArray();
+                        if (cands.Length == 0) cands = KindModels[kind];
+                    }
+
+                    if (kind == "small")
+                    {
+                        cands = cands.Where(nm => models[nm].height_m < 13.5f).ToArray();
+                        if (cands.Length == 0) cands = KindModels["small"];
+                    }
+                }
+                else if (kind == "shrub" && (src.Contains("Viaduct") || src.Contains("Embankment") || src.Contains("Bush")))
+                    cands = new[] { "Shrub_A", "Shrub_B" };
+                else cands = KindModels[kind];
+                return cands[(int)(H(src, iid, salt) * cands.Length) % cands.Length];
+            }
+
+            // 2. the plan
+            var plan = new List<Plant>();
+            var summary = new SortedDictionary<string, int>();
+            foreach (WorldMass m in jobs)
+            {
+                string kind = Kind(m);
+                summary[$"{m.src}:{kind}"] = summary.TryGetValue($"{m.src}:{kind}", out int c0) ? c0 + 1 : 1;
+                string salt0 = $"{Mathf.Round(m.lo.x)},{Mathf.Round(m.lo.z)}";
+                string name0 = Pick(kind, m.src, m.iid, salt0);
+                CatModel mod = models[name0];
+                float cw = mod.crown_width_m;
+                if (kind == "ivy")
+                {
+                    foreach (L1ArtFoliage.Cell pt in Thin(m.cells, 2.6f))
+                    {
+                        var near = m.cells.Where(f => (f.c - pt.c).magnitude < 2f).ToList();
+                        Vector2 nxz = Vector2.zero;
+                        foreach (var f in near) nxz += new Vector2(f.n.x, f.n.z) * f.a;
+                        if (nxz.magnitude < 1e-4f) nxz = new Vector2(0f, -1f);
+                        nxz.Normalize();
+                        float foot = near.Min(f => f.y0), top = near.Max(f => f.y1);
+                        // the patch faces -z: turn it to face out along n (assemble.py: Blender rotation atan2(n.x, -n.y))
+                        float yaw = -Mathf.Atan2(nxz.x, -nxz.y) * Mathf.Rad2Deg;
+                        if (m.src.Contains("Viaduct_Ivy"))
+                        {
+                            plan.Add(new Plant { name = "Ivy_Hanging", pos = new Vector3(pt.c.x, top - 0.3f, pt.c.z), yaw = yaw, scale = new Vector3(0.85f, 1f, 1f), farBank = m.farBank, iid = m.iid, src = m.src });
+                            continue;
+                        }
+
+                        float sz = Mathf.Clamp((top - foot) / mod.height_m, 0.5f, 1.4f);
+                        plan.Add(new Plant { name = name0, pos = new Vector3(pt.c.x, foot, pt.c.z), yaw = yaw, scale = new Vector3(1f, sz, 1f), farBank = m.farBank, iid = m.iid, src = m.src });
+                    }
+
+                    continue;
+                }
+
+                if (kind == "hedge")
+                {
+                    bool alongX = m.hi.x - m.lo.x >= m.hi.z - m.lo.z;
+                    float length = alongX ? m.hi.x - m.lo.x : m.hi.z - m.lo.z;
+                    int count = Mathf.Max(1, Mathf.RoundToInt(length / 3f));
+                    float sx = length / (3f * count);
+                    float cx = (m.lo.x + m.hi.x) * 0.5f, cz = (m.lo.z + m.hi.z) * 0.5f;
+                    float g = Ground(cx, cz, m.hi.y, m.lo.y, false);
+                    float sz = Mathf.Clamp((m.hi.y - g) / mod.height_m, 0.4f, 1.3f);
+                    for (int k = 0; k < count; k++)
+                    {
+                        float t = (alongX ? m.lo.x : m.lo.z) + (k + 0.5f) * length / count;
+                        Vector3 p = alongX ? new Vector3(t, g, cz) : new Vector3(cx, g, t);
+                        plan.Add(new Plant { name = name0, pos = p, yaw = alongX ? 0f : -90f, scale = new Vector3(sx, sz, 1f), farBank = m.farBank, iid = m.iid, src = m.src });
+                    }
+
+                    continue;
+                }
+
+                float span = Mathf.Max(m.hi.x - m.lo.x, m.hi.z - m.lo.z);
+                bool scatter = ScatterSrc.Any(m.src.Contains);
+                bool single = m.bark && !scatter;
+                var pts = new List<Vector3>();
+                if ((kind == "tree" || kind == "small") && (single || span <= Mathf.Max((scatter ? 0.8f : 1.25f) * cw, 4f)))
+                {
+                    Vector2 c = m.hasBase ? m.barkBase : new Vector2((m.lo.x + m.hi.x) * 0.5f, (m.lo.z + m.hi.z) * 0.5f);
+                    pts.Add(new Vector3(c.x, m.hi.y, c.y));
+                }
+                else
+                {
+                    float spacing = Mathf.Max(1.4f, cw * (m.src.Contains("GapTrees") ? 0.4f : kind == "tree" || kind == "small" ? 0.65f : 0.9f));
+                    foreach (L1ArtFoliage.Cell pt in Thin(m.cells.Where(f => f.up).ToList(), spacing))
+                    {
+                        float top = m.cells.Where(f => new Vector2(f.c.x - pt.c.x, f.c.z - pt.c.z).magnitude < spacing).Select(f => f.c.y).DefaultIfEmpty(pt.c.y).Max();
+                        pts.Add(new Vector3(pt.c.x, Mathf.Max(top, pt.c.y), pt.c.z));
+                    }
+                }
+
+                bool cover = CoverOnly.Any(m.src.Contains);
+                for (int k = 0; k < pts.Count; k++)
+                {
+                    Vector3 c = pts[k];
+                    string name = k == 0 ? name0 : Pick(kind, m.src, m.iid, $"{Mathf.Round(c.x)},{Mathf.Round(c.z)}");
+                    CatModel md = models[name];
+                    float baseY = cover ? m.cells.Where(f => new Vector2(f.c.x - c.x, f.c.z - c.z).magnitude < 2.5f).Select(f => f.c.y).DefaultIfEmpty(c.y).Min() : m.lo.y;
+                    baseY = Mathf.Min(baseY, c.y);
+                    float g = Ground(c.x, c.z, c.y, baseY, cover);
+                    float hgt = c.y - g;
+                    float s = hgt > 0.3f ? Mathf.Clamp(hgt / md.height_m, 0.55f, 1.35f) : 1f;
+                    plan.Add(new Plant { name = name, pos = new Vector3(c.x, g, c.z), yaw = H(m.src, k, c.x) * 360f, scale = Vector3.one * s, farBank = m.farBank, iid = m.iid, src = m.src });
+                }
+            }
+
+            foreach (MeshCollider t in temp) UnityEngine.Object.DestroyImmediate(t);
+            foreach (var s in summary) report.Add($"trees: {s.Key} masses {s.Value}");
+
+            // 3. the library models
+            Transform group = LevelKit.Group(TreeZone, root);
+            var counts = new SortedDictionary<string, int>();
+            var dummyColoured = new SortedSet<string>();
+            for (int k = 0; k < plan.Count; k++)
+            {
+                Plant p = plan[k];
+                bool far = Vector2.Distance(new Vector2(p.pos.x, p.pos.z), BlockCentre) > NearM;
+                string model = "SM_L1_Trees_" + p.name + (far ? "_Far" : "");
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{ArtFolder}/{TreeBatch}/{model}.fbx");
+                if (prefab == null) { problems.Add($"trees: no model {model}"); continue; }
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
+                go.name = $"{model}|{p.iid}|{k}";
+                go.transform.SetLocalPositionAndRotation(p.pos, Quaternion.Euler(0f, p.yaw, 0f));
+                go.transform.localScale = p.scale;
+                Dress(go, 0, swaps, dummyColoured, problems, report);
+                if (far)
+                    foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
+                        r.shadowCastingMode = ShadowCastingMode.Off;
+                if (p.farBank) farBank.Add(go);
+                counts[model] = counts.TryGetValue(model, out int c) ? c + 1 : 1;
+            }
+
+            report.Add($"trees: {plan.Count} library instances: " + string.Join(", ", counts.Select(c => $"{c.Key.Replace("SM_L1_Trees_", "")} {c.Value}")));
+        }
+
+        // assemble.py _thin: in grid order, keep a point when every kept one is at least spacing away (plan distance).
+        static List<L1ArtFoliage.Cell> Thin(List<L1ArtFoliage.Cell> pts, float spacing)
+        {
+            var keep = new List<L1ArtFoliage.Cell>();
+            foreach (var p in pts.OrderBy(q => Mathf.Round(q.c.x / spacing)).ThenBy(q => Mathf.Round(q.c.z / spacing)).ThenBy(q => -q.c.y).ThenBy(q => q.c.x).ThenBy(q => q.c.z))
+                if (keep.All(k => new Vector2(p.c.x - k.c.x, p.c.z - k.c.z).magnitude >= spacing)) keep.Add(p);
+            return keep;
+        }
+    }
+}

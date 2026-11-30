@@ -163,6 +163,8 @@ namespace DryRun.EditorTools
             AssetDatabase.SaveAssets();
             Debug.Log($"[DryRun] L1 built: {storeys.Sum(s => s.rooms.Count)} rooms on {storeys.Count} storeys, {builtDoors.Count} doors, " +
                       $"{layout.waysIn.Length} ways in, {layout.boundary.Length} boundary segments, audit clean. Source {layout.sourceHash}.");
+            // The Blender art of L1 goes back in on every rebuild (DRYRUN_L1_NO_ART=1: the grey-box alone).
+            if (Environment.GetEnvironmentVariable("DRYRUN_L1_NO_ART") != "1") L1ArtImport.Run();
         }
 
         // ================================================================ materials
