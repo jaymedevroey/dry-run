@@ -1,6 +1,6 @@
 {
   "batch": "Batch23_L1_StreetFurniture",
-  "round": 1,
+  "round": 3,
   "models": {
     "SM_L1_Furniture_StreetLamp": {
       "role": "Street lamp on the quay walkway: black cast iron, fluted column, four-sided lantern, lit warm",
@@ -17,17 +17,17 @@
         "min": [
           -0.261,
           0.0,
-          -0.177
+          -0.175
         ],
         "max": [
           0.261,
           4.1,
-          0.177
+          0.175
         ],
         "size": [
           0.522,
           4.1,
-          0.354
+          0.35
         ]
       },
       "pivot": "local origin; placed at the builder transform listed under placements",
@@ -86,19 +86,19 @@
         ],
         "core_bounds_unity": {
           "min": [
-            -0.177,
+            -0.175,
             0.0,
-            -0.177
+            -0.175
           ],
           "max": [
-            0.177,
+            0.175,
             4.1,
-            0.177
+            0.175
           ]
         },
-        "core_max_deviation_mm": 2.0,
+        "core_max_deviation_mm": 0.0,
         "beyond_footprint_mm": 86.0,
-        "match": false
+        "match": true
       }
     },
     "SM_L1_Furniture_BusShelter": {
@@ -200,7 +200,7 @@
       "material_slots": [
         "Timber_Hardwood",
         "Steel_Painted",
-        "Stainless_Brushed"
+        "Galvanised"
       ],
       "unknown_slots": [],
       "bounds_unity": {
@@ -289,7 +289,7 @@
       "within_budget": true,
       "material_slots": [
         "Cast_Iron_Black",
-        "Timber_Painted_Dark",
+        "Timber_Hardwood",
         "Steel_Painted",
         "Galvanised"
       ],
@@ -375,7 +375,7 @@
     "SM_L1_Furniture_Bollard": {
       "role": "Black steel bollard at the pavement edge",
       "kind": "prop",
-      "triangles": 480,
+      "triangles": 432,
       "budget": 3000,
       "within_budget": true,
       "material_slots": [
@@ -662,13 +662,6 @@
       "status": "kit stand-in",
       "what": "kit slot (stand-in): black painted cast iron and steel; lamp posts, bollards, bin bands, cycle hoop"
     },
-    "Timber_Painted_Dark": {
-      "albedo_srgb": "#3A3C3B",
-      "metallic": 0.0,
-      "smoothness": 0.4,
-      "status": "kit stand-in",
-      "what": "kit slot (stand-in): dark painted timber; the litter bin's slats"
-    },
     "Emit_Lamp_Warm": {
       "albedo_srgb": "#E6DCC4",
       "metallic": 0.0,
@@ -677,7 +670,7 @@
       "what": "kit slot (stand-in): street and wall lamp glass, frosted; lit street-light #FFC58A x4",
       "lit": {
         "colour": "#FFC58A",
-        "hdr_strength": 4.0
+        "hdr_strength": 2.5
       }
     },
     "Timber_Hardwood": {
@@ -685,7 +678,7 @@
       "metallic": 0.0,
       "smoothness": 0.38,
       "status": "new",
-      "what": "new M_Timber_Hardwood: oiled tropical hardwood slats of the bus shelter bench, weathered red-brown; straight grain along the slat"
+      "what": "new M_Timber_Hardwood: oiled hardwood slats, weathered red-brown, straight grain along the slat: the shelter bench and the litter bin"
     }
   }
 }

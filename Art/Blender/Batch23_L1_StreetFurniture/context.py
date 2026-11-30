@@ -17,7 +17,7 @@ def B(p):
     return Vector((p[0], p[2], p[1]))
 
 
-def _obj(coll, name, bm, mat):
+def _obj(coll, name, bm, mat, src=None):
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -26,6 +26,8 @@ def _obj(coll, name, bm, mat):
         poly.use_smooth = False
     ob = bpy.data.objects.new(name, me)
     coll.objects.link(ob)
+    # As Tools/level/overlay.py: parts taken only from views B, C, D stand outside the concept camera's picture.
+    ob["hide_concept"] = bool(src) and "view_" in src and "concept_01" not in src
     return ob
 
 
@@ -118,7 +120,7 @@ def build(scene, block, mats):
         mat = _wall_mat(b, mats)
         bm = bmesh.new()
         prism(bm, fp, b["base_y"] - 0.5, b["eaves"])
-        _obj(coll, "B_" + b["id"], bm, mat)
+        _obj(coll, "B_" + b["id"], bm, mat, b.get("source"))
         _roof(coll, b, fp, mats)
     # Openings: a dark (or, at night, lit) panel standing 30 mm proud of each side of the wall line.
     for o in block["openings"]:
@@ -133,7 +135,7 @@ def build(scene, block, mats):
             prism(bm, [tuple(a - n), tuple(bb - n), tuple(bb + n), tuple(a + n)], 0.0, o["head"])
         else:
             prism(bm, [tuple(a - n), tuple(bb - n), tuple(bb + n), tuple(a + n)], o["sill"], o["head"])
-        ob = _obj(coll, "O_" + o["id"], bm, mats["CTX_WindowLit" if lit else "CTX_Window"])
+        ob = _obj(coll, "O_" + o["id"], bm, mats["CTX_WindowLit" if lit else "CTX_Window"], o.get("source"))
         ob["lit"] = lit
     # Vehicles and the other zones' props as boxes.
     for v in block["vehicles"]:
@@ -149,7 +151,7 @@ def build(scene, block, mats):
         oriented_box(bm, p["pos"], p["size"], p["yaw"])
         name = p["name"].lower()
         mat = mats["CTX_Foliage"] if ("tree" in name or "planter" in name) else mats["CTX_Prop"]
-        _obj(coll, "P_" + p["id"], bm, mat)
+        _obj(coll, "P_" + p["id"], bm, mat, p.get("source"))
     return coll
 
 
@@ -206,4 +208,4 @@ def _roof(coll, b, fp, mats):
         x, z = ch["pos"]
         sx, sz = ch["size"][0] / 2, ch["size"][2] / 2
         box(bm, (x - sx, z - sz, base), (x + sx, z + sz, ch["top"]))
-    _obj(coll, "R_" + b["id"], bm, mats["CTX_Slate"])
+    _obj(coll, "R_" + b["id"], bm, mats["CTX_Slate"], b.get("source"))

@@ -16,7 +16,6 @@ STEEL = "Steel_Painted"
 GLASS = "Glass_Laminated"
 CLAMP = "Stainless_Brushed"
 HARDWOOD = "Timber_Hardwood"
-SLAT = "Timber_Painted_Dark"
 GALV = "Galvanised"
 PAPER = "Paper_Label"
 INK = "Plastic_Dark"
@@ -259,7 +258,7 @@ def bench():
                 m.cyl((x, y + dy, 0.012), (x, y + dy, 0.024), 0.009, STEEL, segs=6)
                 m.cyl((x, y + dy, 0.024), (x, y + dy, 0.03), 0.005, STEEL, segs=6)
         for x in xs:
-            S.lathe(m, [(0.0, 0.45), (0.0095, 0.45), (0.008, 0.4525), (0.0045, 0.4545), (0.0, 0.455)], CLAMP,
+            S.lathe(m, [(0.0, 0.45), (0.0095, 0.45), (0.008, 0.4525), (0.0045, 0.4545), (0.0, 0.455)], GALV,
                     segs=12, core=False, at=Matrix.Translation((x, y, 0.0)))
     m.box((-0.02, -0.95, 0.30), (0.02, 0.95, 0.34), STEEL, bevel=0.002)
     m.notes.append("carriage bolt heads stand 5 mm proud of the slats (hardware)")
@@ -277,7 +276,7 @@ def litter_bin():
     n = 24
     for k in range(n):
         m.push(rotz(360.0 * (k + 0.5) / n))
-        m.box((0.333, -0.036, 0.11), (0.357, 0.036, 0.975), SLAT, bevel=0.003)
+        m.box((0.333, -0.036, 0.11), (0.357, 0.036, 0.975), HARDWOOD, bevel=0.003)
         for z in (0.06, 1.035):
             m.cyl((0.374, 0.0, z), (0.379, 0.0, z), 0.0065, STEEL, segs=6, core=False)
         m.pop()
@@ -304,8 +303,8 @@ def bollard():
                   footprint=((-0.06, -0.06, 0.0), (0.06, 0.06, 0.6)),
                   builder="docs/level/L1_block.json P10, P11: 0.12 x 0.6 x 0.12",
                   role="Black steel bollard at the pavement edge")
-    S.lathe(m, [(0.0, 0.0), (0.06, 0.0), (0.06, 0.465), (0.055, 0.47), (0.055, 0.49), (0.06, 0.495),
-                (0.06, 0.53), (0.057, 0.548), (0.048, 0.568), (0.034, 0.585), (0.016, 0.596), (0.0, 0.6)],
+    S.lathe(m, [(0.0, 0.0), (0.06, 0.0), (0.06, 0.495), (0.056, 0.5), (0.056, 0.512), (0.06, 0.517),
+                (0.06, 0.572), (0.056, 0.586), (0.046, 0.595), (0.03, 0.599), (0.0, 0.6)],
             IRON, segs=24)
     return m
 

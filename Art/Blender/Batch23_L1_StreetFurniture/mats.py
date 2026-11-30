@@ -14,17 +14,15 @@ from drylib import materials as MAT
 STANDIN = {
     "Cast_Iron_Black":     dict(albedo="#2C2D2F", metallic=0.0, smooth=0.50, kind="plain",
                                 unity="kit slot (stand-in): black painted cast iron and steel; lamp posts, bollards, bin bands, cycle hoop"),
-    "Timber_Painted_Dark": dict(albedo="#3A3C3B", metallic=0.0, smooth=0.40, kind="plain",
-                                unity="kit slot (stand-in): dark painted timber; the litter bin's slats"),
     "Emit_Lamp_Warm":      dict(albedo="#E6DCC4", metallic=0.0, smooth=0.60, kind="plain",
                                 unity="kit slot (stand-in): street and wall lamp glass, frosted; lit street-light #FFC58A x4"),
 }
 # New slot of this zone.
 NEW = {
     "Timber_Hardwood":     dict(albedo="#6E4A34", metallic=0.0, smooth=0.38, kind="wood",
-                                unity="new M_Timber_Hardwood: oiled tropical hardwood slats of the bus shelter bench, weathered red-brown; straight grain along the slat"),
+                                unity="new M_Timber_Hardwood: oiled hardwood slats, weathered red-brown, straight grain along the slat: the shelter bench and the litter bin"),
 }
-LAMP_LIT = ("#FFC58A", 4.0)       # ART_BIBLE 3.1 street-light, HDR 4 (ART_BIBLE 4 Emissive 2 to 6)
+LAMP_LIT = ("#FFC58A", 2.5)       # ART_BIBLE 3.1 street-light; HDR 2.5 (ART_BIBLE 4 Emissive 2 to 6): 4 blows out the glazing the image shows
 
 CTX = {
     "CTX_Asphalt":  ("#3C3D3F", 0.72),
@@ -55,10 +53,10 @@ def _wet(m, smooth):
     n.inputs["Detail"].default_value = 6.0
     nt.links.new(tc.outputs["Object"], n.inputs["Vector"])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.42
+    mr.inputs["From Min"].default_value = 0.40
     mr.inputs["From Max"].default_value = 0.6
-    mr.inputs["To Min"].default_value = 0.04
-    mr.inputs["To Max"].default_value = 1.0 - smooth + 0.12
+    mr.inputs["To Min"].default_value = 0.12
+    mr.inputs["To Max"].default_value = 1.0 - smooth + 0.25
     nt.links.new(n.outputs["Fac"], mr.inputs["Value"])
     nt.links.new(mr.outputs["Result"], bsdf.inputs["Roughness"])
 

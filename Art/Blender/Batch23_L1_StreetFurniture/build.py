@@ -71,6 +71,7 @@ VIEWS = {
 }
 DAY_VIEWS = list(VIEWS)
 NIGHT_VIEWS = ["concept", "concept_zone", "eye_quaylamp", "eye_shelter", "eye_corner", "detail_lantern"]
+UNITY_POST = {"day": 0.0, "night": 1.5}
 REF_REGION = {"concept": (0, 0, 2688, 1520)}
 
 
@@ -102,6 +103,9 @@ def concept_camera(scene, cam_spec, region):
 
 def view_camera(scene, name):
     spec = VIEWS[name]
+    for ob in scene.objects:
+        if ob.get("hide_concept"):
+            ob.hide_render = spec[0] == "concept"
     if spec[0] == "concept":
         return concept_camera(scene, BLOCK_DATA["camera"], spec[1])
     eye, target, fov = spec
@@ -131,7 +135,7 @@ def build_lights(scene, lamp_points):
     night.append(moon)
     lamps = []
     for name, p in lamp_points:
-        lamps.append(R.light(scene, coll, "Lamp_" + name, "POINT", U2B(p), power=110.0, colour=M.LAMP_LIT[0],
+        lamps.append(R.light(scene, coll, "Lamp_" + name, "POINT", U2B(p), power=220.0, colour=M.LAMP_LIT[0],
                              radius=0.06))
     others = []
     for p in BLOCK_DATA["props"]:
@@ -153,11 +157,13 @@ def set_phase(scene, lights, mats, phase, exposure):
         o.hide_render = False
     if phase == "day":
         R.world(scene, "#9EADBD", 1.0)
-        M.set_windows(mats, 0.6)
+        M.set_windows(mats, 0.15)
     else:
         R.world(scene, "#0A0D16", 0.5)
-        M.set_windows(mats, 2.5)
-    M.set_lamp(mats, M.LAMP_LIT[1])
+        M.set_windows(mats, 0.5)
+    # The emitter at its Unity HDR value seen through the review exposure instead of the game's postExposure
+    # (ART_BIBLE 5.1: 0 by day, +1.5 at night): HDR x 2^(game - review), so the glass reads as it will in the game.
+    M.set_lamp(mats, M.LAMP_LIT[1] * 2 ** (UNITY_POST[phase] - exposure))
     scene.view_settings.exposure = exposure
 
 
@@ -309,7 +315,7 @@ def main():
     log(f"cycles device {device}, samples {samples}")
     set_phase(scene, lights, mats, "day", 0.0)
     view_camera(scene, "concept")
-    day_exp = R.calibrate(scene, os.path.join(out, "_probe.png"), 0.24, log)
+    day_exp = R.calibrate(scene, os.path.join(out, "_probe.png"), 0.21, log)
     exposure = {"day": day_exp, "night": round(day_exp + 2.0, 2)}
     log(f"exposure {exposure}")
     stats = {}

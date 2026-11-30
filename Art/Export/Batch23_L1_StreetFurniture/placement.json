@@ -206,7 +206,7 @@
       "range_m": 10.0,
       "shadows": "soft",
       "emitter_slot": "Emit_Lamp_Warm",
-      "emissive_hdr": 4.0,
+      "emissive_hdr": 2.5,
       "on": "day and night (lit in concept_01)",
       "note": "inside the lantern glass; the cast iron tray and canopy cover the light below and above, so a light that ignores the lamp's own mesh is right"
     },
@@ -229,7 +229,7 @@
       "range_m": 10.0,
       "shadows": "soft",
       "emitter_slot": "Emit_Lamp_Warm",
-      "emissive_hdr": 4.0,
+      "emissive_hdr": 2.5,
       "on": "day and night (lit in concept_01)",
       "note": "inside the lantern glass; the cast iron tray and canopy cover the light below and above, so a light that ignores the lamp's own mesh is right"
     }
