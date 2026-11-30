@@ -1,0 +1,826 @@
+{
+ "batch": "Batch35_L1_Trees",
+ "generated_by": "Art/Blender/Batch35_L1_Trees/build.py",
+ "axes": "Unity (x, y, z) = Blender (x, z, y); metres; pivots as listed per model",
+ "atlases": {
+  "autumn": "Art/Export/Batch35_L1_Trees/T_L1_LeafAtlas_Autumn.png",
+  "green": "Art/Export/Batch35_L1_Trees/T_L1_LeafAtlas_Green.png"
+ },
+ "atlas_layout": "2048 x 2048, 4 x 4 tiles of 512 px; tile i = row * 4 + col, row 0 at the top",
+ "new_slots": {
+  "Foliage_Card_Autumn": {
+   "albedo": "T_L1_LeafAtlas_Autumn.png (mean #8A6F45)",
+   "metallic": 0.0,
+   "smooth": 0.18,
+   "note": "alpha-cut (cutoff 0.5), two-sided, autumn leaf and bare-twig spray cards"
+  },
+  "Foliage_Card_Green": {
+   "albedo": "T_L1_LeafAtlas_Green.png (mean #4A5530)",
+   "metallic": 0.0,
+   "smooth": 0.22,
+   "note": "alpha-cut (cutoff 0.5), two-sided, ivy, hedge and shrub spray cards"
+  }
+ },
+ "slots_from_kit": [
+  "Bark"
+ ],
+ "models": [
+  {
+   "model": "SM_L1_Trees_Oak_Large_Autumn",
+   "far_model": "SM_L1_Trees_Oak_Large_Autumn_Far",
+   "name": "Oak_Large_Autumn",
+   "use": "Large autumn oak behind the terrace",
+   "level_ids": [
+    "K02"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Oak_Large_Autumn.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Oak_Large_Autumn_Far.fbx",
+   "height_m": 17.3,
+   "crown_width_m": 24.54,
+   "extent_unity_m": [
+    24.54,
+    17.62,
+    19.06
+   ],
+   "bounds_unity_min": [
+    -12.42,
+    -0.32,
+    -8.18
+   ],
+   "bounds_unity_max": [
+    12.12,
+    17.3,
+    10.88
+   ],
+   "far_extent_unity_m": [
+    28.4,
+    19.14,
+    22.72
+   ],
+   "trunk_radius_base_m": 0.601,
+   "trunk_radius_flare_m": 0.931,
+   "triangles": 22466,
+   "far_triangles": 574,
+   "budget": 25000,
+   "far_budget": 600,
+   "cards": 1603,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Autumn"
+   ],
+   "pivot": "trunk base on the ground (0, 0, 0)",
+   "solid": "trunk only (capsule of trunk_radius_base_m)"
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_A",
+   "far_model": "SM_L1_Trees_Bare_Large_A_Far",
+   "name": "Bare_Large_A",
+   "use": "Bare tree, fine twig crown",
+   "level_ids": [
+    "K03",
+    "P80"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
+   "height_m": 14.99,
+   "crown_width_m": 17.53,
+   "extent_unity_m": [
+    15.89,
+    15.31,
+    17.53
+   ],
+   "bounds_unity_min": [
+    -9.12,
+    -0.32,
+    -8.58
+   ],
+   "bounds_unity_max": [
+    6.76,
+    14.99,
+    8.94
+   ],
+   "far_extent_unity_m": [
+    16.47,
+    15.84,
+    18.64
+   ],
+   "trunk_radius_base_m": 0.347,
+   "trunk_radius_flare_m": 0.504,
+   "triangles": 22101,
+   "far_triangles": 507,
+   "budget": 25000,
+   "far_budget": 600,
+   "cards": 725,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Autumn"
+   ],
+   "pivot": "trunk base on the ground (0, 0, 0)",
+   "solid": "trunk only (capsule of trunk_radius_base_m)"
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B",
+   "far_model": "SM_L1_Trees_Bare_Large_B_Far",
+   "name": "Bare_Large_B",
+   "use": "Bare tree, broader crown (view_B)",
+   "level_ids": [
+    "P80",
+    "K03"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "height_m": 15.44,
+   "crown_width_m": 15.73,
+   "extent_unity_m": [
+    15.73,
+    15.75,
+    12.9
+   ],
+   "bounds_unity_min": [
+    -8.73,
+    -0.32,
+    -6.17
+   ],
+   "bounds_unity_max": [
+    7.0,
+    15.44,
+    6.73
+   ],
+   "far_extent_unity_m": [
+    17.24,
+    16.4,
+    13.13
+   ],
+   "trunk_radius_base_m": 0.383,
+   "trunk_radius_flare_m": 0.556,
+   "triangles": 20325,
+   "far_triangles": 449,
+   "budget": 25000,
+   "far_budget": 600,
+   "cards": 950,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Autumn"
+   ],
+   "pivot": "trunk base on the ground (0, 0, 0)",
+   "solid": "trunk only (capsule of trunk_radius_base_m)"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A",
+   "far_model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "name": "Autumn_Medium_A",
+   "use": "Medium tree, rust leaves",
+   "level_ids": [
+    "K04",
+    "K06",
+    "P79",
+    "K13"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
+   "height_m": 12.99,
+   "crown_width_m": 11.99,
+   "extent_unity_m": [
+    11.77,
+    13.31,
+    11.99
+   ],
+   "bounds_unity_min": [
+    -5.38,
+    -0.32,
+    -6.99
+   ],
+   "bounds_unity_max": [
+    6.39,
+    12.99,
+    5.0
+   ],
+   "far_extent_unity_m": [
+    13.1,
+    13.97,
+    13.84
+   ],
+   "trunk_radius_base_m": 0.325,
+   "trunk_radius_flare_m": 0.488,
+   "triangles": 12019,
+   "far_triangles": 393,
+   "budget": 25000,
+   "far_budget": 600,
+   "cards": 801,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Autumn"
+   ],
+   "pivot": "trunk base on the ground (0, 0, 0)",
+   "solid": "trunk only (capsule of trunk_radius_base_m)"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B",
+   "far_model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "name": "Autumn_Medium_B",
+   "use": "Medium tree, ochre, half bare",
+   "level_ids": [
+    "K05",
+    "K13",
+    "P79"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
+   "height_m": 12.46,
+   "crown_width_m": 12.12,
+   "extent_unity_m": [
+    10.69,
+    12.78,
+    12.12
+   ],
+   "bounds_unity_min": [
+    -4.88,
+    -0.32,
+    -6.73
+   ],
+   "bounds_unity_max": [
+    5.81,
+    12.46,
+    5.39
+   ],
+   "far_extent_unity_m": [
+    11.1,
+    13.4,
+    12.22
+   ],
+   "trunk_radius_base_m": 0.286,
+   "trunk_radius_flare_m": 0.429,
+   "triangles": 11639,
+   "far_triangles": 377,
+   "budget": 25000,
+   "far_budget": 600,
+   "cards": 821,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Autumn"
+   ],
+   "pivot": "trunk base on the ground (0, 0, 0)",
+   "solid": "trunk only (capsule of trunk_radius_base_m)"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C",
+   "far_model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "name": "Autumn_Medium_C",
+   "use": "Medium tree, olive to ochre",
+   "level_ids": [
+    "K05",
+    "K06",
+    "K13"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "height_m": 11.97,
+   "crown_width_m": 11.26,
+   "extent_unity_m": [
+    10.25,
+    12.28,
+    11.26
+   ],
+   "bounds_unity_min": [
+    -4.05,
+    -0.31,
+    -6.2
+   ],
+   "bounds_unity_max": [
+    6.21,
+    11.97,
+    5.06
+   ],
+   "far_extent_unity_m": [
+    12.04,
+    11.96,
+    11.64
+   ],
+   "trunk_radius_base_m": 0.314,
+   "trunk_radius_flare_m": 0.471,
+   "triangles": 10873,
+   "far_triangles": 355,
+   "budget": 25000,
+   "far_budget": 600,
+   "cards": 847,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Autumn"
+   ],
+   "pivot": "trunk base on the ground (0, 0, 0)",
+   "solid": "trunk only (capsule of trunk_radius_base_m)"
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_A",
+   "far_model": "SM_L1_Trees_RowTree_Tall_A_Far",
+   "name": "RowTree_Tall_A",
+   "use": "Row tree, tall, narrow, half bare",
+   "level_ids": [
+    "P81"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_A.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_A_Far.fbx",
+   "height_m": 14.41,
+   "crown_width_m": 10.55,
+   "extent_unity_m": [
+    10.41,
+    14.74,
+    10.55
+   ],
+   "bounds_unity_min": [
+    -5.89,
+    -0.33,
+    -4.94
+   ],
+   "bounds_unity_max": [
+    4.52,
+    14.41,
+    5.61
+   ],
+   "far_extent_unity_m": [
+    12.06,
+    15.04,
+    11.53
+   ],
+   "trunk_radius_base_m": 0.309,
+   "trunk_radius_flare_m": 0.432,
+   "triangles": 12175,
+   "far_triangles": 313,
+   "budget": 25000,
+   "far_budget": 600,
+   "cards": 727,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Autumn"
+   ],
+   "pivot": "trunk base on the ground (0, 0, 0)",
+   "solid": "trunk only (capsule of trunk_radius_base_m)"
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_B",
+   "far_model": "SM_L1_Trees_RowTree_Tall_B_Far",
+   "name": "RowTree_Tall_B",
+   "use": "Row tree, tall, upswept leaders, half bare",
+   "level_ids": [
+    "P81"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_B.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_B_Far.fbx",
+   "height_m": 14.61,
+   "crown_width_m": 8.75,
+   "extent_unity_m": [
+    8.75,
+    14.94,
+    8.73
+   ],
+   "bounds_unity_min": [
+    -3.68,
+    -0.33,
+    -4.06
+   ],
+   "bounds_unity_max": [
+    5.07,
+    14.61,
+    4.67
+   ],
+   "far_extent_unity_m": [
+    8.15,
+    15.38,
+    10.92
+   ],
+   "trunk_radius_base_m": 0.316,
+   "trunk_radius_flare_m": 0.459,
+   "triangles": 12903,
+   "far_triangles": 302,
+   "budget": 25000,
+   "far_budget": 600,
+   "cards": 706,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Autumn"
+   ],
+   "pivot": "trunk base on the ground (0, 0, 0)",
+   "solid": "trunk only (capsule of trunk_radius_base_m)"
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_C",
+   "far_model": "SM_L1_Trees_RowTree_Tall_C_Far",
+   "name": "RowTree_Tall_C",
+   "use": "Row tree, tall, central leader, more leaves",
+   "level_ids": [
+    "P81"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_C.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_C_Far.fbx",
+   "height_m": 13.32,
+   "crown_width_m": 9.46,
+   "extent_unity_m": [
+    9.46,
+    13.63,
+    9.07
+   ],
+   "bounds_unity_min": [
+    -5.65,
+    -0.31,
+    -4.56
+   ],
+   "bounds_unity_max": [
+    3.8,
+    13.32,
+    4.51
+   ],
+   "far_extent_unity_m": [
+    10.95,
+    14.31,
+    11.13
+   ],
+   "trunk_radius_base_m": 0.289,
+   "trunk_radius_flare_m": 0.405,
+   "triangles": 13023,
+   "far_triangles": 439,
+   "budget": 25000,
+   "far_budget": 600,
+   "cards": 798,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Autumn"
+   ],
+   "pivot": "trunk base on the ground (0, 0, 0)",
+   "solid": "trunk only (capsule of trunk_radius_base_m)"
+  },
+  {
+   "model": "SM_L1_Trees_Garden_Small_A",
+   "far_model": "SM_L1_Trees_Garden_Small_A_Far",
+   "name": "Garden_Small_A",
+   "use": "Small garden tree, rounded, half bare",
+   "level_ids": [
+    "back gardens"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A_Far.fbx",
+   "height_m": 4.95,
+   "crown_width_m": 5.03,
+   "extent_unity_m": [
+    5.03,
+    5.26,
+    3.94
+   ],
+   "bounds_unity_min": [
+    -2.3,
+    -0.3,
+    -2.17
+   ],
+   "bounds_unity_max": [
+    2.72,
+    4.95,
+    1.77
+   ],
+   "far_extent_unity_m": [
+    5.16,
+    5.42,
+    4.59
+   ],
+   "trunk_radius_base_m": 0.112,
+   "trunk_radius_flare_m": 0.151,
+   "triangles": 3407,
+   "far_triangles": 184,
+   "budget": 12000,
+   "far_budget": 600,
+   "cards": 206,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Autumn"
+   ],
+   "pivot": "trunk base on the ground (0, 0, 0)",
+   "solid": "trunk only (capsule of trunk_radius_base_m)"
+  },
+  {
+   "model": "SM_L1_Trees_Garden_Small_B",
+   "far_model": "SM_L1_Trees_Garden_Small_B_Far",
+   "name": "Garden_Small_B",
+   "use": "Small garden tree, birch-like, yellow",
+   "level_ids": [
+    "back gardens"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_B.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_B_Far.fbx",
+   "height_m": 3.88,
+   "crown_width_m": 3.96,
+   "extent_unity_m": [
+    3.59,
+    4.19,
+    3.96
+   ],
+   "bounds_unity_min": [
+    -1.97,
+    -0.31,
+    -1.84
+   ],
+   "bounds_unity_max": [
+    1.62,
+    3.88,
+    2.11
+   ],
+   "far_extent_unity_m": [
+    3.47,
+    4.22,
+    4.02
+   ],
+   "trunk_radius_base_m": 0.083,
+   "trunk_radius_flare_m": 0.107,
+   "triangles": 2065,
+   "far_triangles": 214,
+   "budget": 12000,
+   "far_budget": 600,
+   "cards": 110,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Autumn"
+   ],
+   "pivot": "trunk base on the ground (0, 0, 0)",
+   "solid": "trunk only (capsule of trunk_radius_base_m)"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A",
+   "far_model": "SM_L1_Trees_Shrub_A_Far",
+   "name": "Shrub_A",
+   "use": "Low shrub, green with a little autumn",
+   "level_ids": [
+    "gardens",
+    "towpaths"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_A.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_A_Far.fbx",
+   "height_m": 1.05,
+   "crown_width_m": 1.67,
+   "extent_unity_m": [
+    1.58,
+    1.16,
+    1.67
+   ],
+   "bounds_unity_min": [
+    -0.9,
+    -0.11,
+    -1.02
+   ],
+   "bounds_unity_max": [
+    0.68,
+    1.05,
+    0.66
+   ],
+   "far_extent_unity_m": [
+    0.97,
+    1.14,
+    1.08
+   ],
+   "trunk_radius_base_m": 0.015,
+   "trunk_radius_flare_m": 0.015,
+   "triangles": 794,
+   "far_triangles": 212,
+   "budget": 1990,
+   "far_budget": 600,
+   "cards": 65,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Green"
+   ],
+   "pivot": "trunk base on the ground (0, 0, 0)",
+   "solid": "trunk only (capsule of trunk_radius_base_m)"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B",
+   "far_model": "SM_L1_Trees_Shrub_B_Far",
+   "name": "Shrub_B",
+   "use": "Shrub, autumn mix",
+   "level_ids": [
+    "gardens",
+    "embankment"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "height_m": 1.59,
+   "crown_width_m": 1.96,
+   "extent_unity_m": [
+    1.71,
+    1.7,
+    1.96
+   ],
+   "bounds_unity_min": [
+    -0.8,
+    -0.11,
+    -0.88
+   ],
+   "bounds_unity_max": [
+    0.91,
+    1.59,
+    1.09
+   ],
+   "far_extent_unity_m": [
+    1.38,
+    1.55,
+    1.5
+   ],
+   "trunk_radius_base_m": 0.014,
+   "trunk_radius_flare_m": 0.014,
+   "triangles": 1550,
+   "far_triangles": 258,
+   "budget": 1990,
+   "far_budget": 600,
+   "cards": 90,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Autumn"
+   ],
+   "pivot": "trunk base on the ground (0, 0, 0)",
+   "solid": "trunk only (capsule of trunk_radius_base_m)"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C",
+   "far_model": "SM_L1_Trees_Shrub_C_Far",
+   "name": "Shrub_C",
+   "use": "Tall shrub, evergreen and scrub",
+   "level_ids": [
+    "gardens",
+    "embankment",
+    "towpaths"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
+   "height_m": 2.2,
+   "crown_width_m": 2.69,
+   "extent_unity_m": [
+    2.69,
+    2.31,
+    2.35
+   ],
+   "bounds_unity_min": [
+    -1.39,
+    -0.11,
+    -1.13
+   ],
+   "bounds_unity_max": [
+    1.29,
+    2.2,
+    1.23
+   ],
+   "far_extent_unity_m": [
+    1.86,
+    2.16,
+    1.69
+   ],
+   "trunk_radius_base_m": 0.018,
+   "trunk_radius_flare_m": 0.018,
+   "triangles": 1985,
+   "far_triangles": 288,
+   "budget": 1990,
+   "far_budget": 600,
+   "cards": 88,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Green"
+   ],
+   "pivot": "trunk base on the ground (0, 0, 0)",
+   "solid": "trunk only (capsule of trunk_radius_base_m)"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section",
+   "far_model": "SM_L1_Trees_Hedge_Section_Far",
+   "name": "Hedge_Section",
+   "use": "Garden hedge, 3.0 m section, tiles end to end along x at 3.0 m pitch",
+   "level_ids": [
+    "K07"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Hedge_Section.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Hedge_Section_Far.fbx",
+   "height_m": 2.69,
+   "crown_width_m": 3.65,
+   "extent_unity_m": [
+    3.65,
+    3.0,
+    1.66
+   ],
+   "bounds_unity_min": [
+    -1.86,
+    -0.31,
+    -0.87
+   ],
+   "bounds_unity_max": [
+    1.79,
+    2.69,
+    0.79
+   ],
+   "far_extent_unity_m": [
+    3.61,
+    2.95,
+    1.88
+   ],
+   "trunk_radius_base_m": null,
+   "trunk_radius_flare_m": null,
+   "triangles": 2906,
+   "far_triangles": 317,
+   "budget": 2990,
+   "far_budget": 600,
+   "cards": 560,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Green"
+   ],
+   "pivot": "base, centre of the section; length along x",
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Trees_Ivy_Patch",
+   "far_model": "SM_L1_Trees_Ivy_Patch_Far",
+   "name": "Ivy_Patch",
+   "use": "Ivy climbing a wall face, 3 x 4 m",
+   "level_ids": [
+    "viaduct",
+    "yard walls"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Ivy_Patch.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Ivy_Patch_Far.fbx",
+   "height_m": 4.0,
+   "crown_width_m": 3.27,
+   "extent_unity_m": [
+    3.27,
+    4.1,
+    0.5
+   ],
+   "bounds_unity_min": [
+    -1.56,
+    -0.1,
+    -0.4
+   ],
+   "bounds_unity_max": [
+    1.71,
+    4.0,
+    0.1
+   ],
+   "far_extent_unity_m": [
+    3.46,
+    4.22,
+    0.53
+   ],
+   "trunk_radius_base_m": null,
+   "trunk_radius_flare_m": null,
+   "triangles": 1339,
+   "far_triangles": 272,
+   "budget": 2990,
+   "far_budget": 600,
+   "cards": 115,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Green"
+   ],
+   "pivot": "on the wall face (plane y = 0, wall at +y, ivy at -y), foot of the patch, centre",
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Trees_Ivy_Hanging",
+   "far_model": "SM_L1_Trees_Ivy_Hanging_Far",
+   "name": "Ivy_Hanging",
+   "use": "Ivy over a wall top, hanging 2 to 3 m down the face",
+   "level_ids": [
+    "viaduct",
+    "yard walls"
+   ],
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Ivy_Hanging.fbx",
+   "far_fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Ivy_Hanging_Far.fbx",
+   "height_m": 0.58,
+   "crown_width_m": 3.53,
+   "extent_unity_m": [
+    3.53,
+    3.71,
+    0.96
+   ],
+   "bounds_unity_min": [
+    -1.8,
+    -3.13,
+    -0.51
+   ],
+   "bounds_unity_max": [
+    1.74,
+    0.58,
+    0.45
+   ],
+   "far_extent_unity_m": [
+    3.89,
+    3.96,
+    1.06
+   ],
+   "trunk_radius_base_m": null,
+   "trunk_radius_flare_m": null,
+   "triangles": 1580,
+   "far_triangles": 453,
+   "budget": 2990,
+   "far_budget": 600,
+   "cards": 180,
+   "material_slots": [
+    "Bark",
+    "Foliage_Card_Green"
+   ],
+   "pivot": "front edge of the wall top (top z = 0 for y >= 0, face y = 0), centre of the 3 m width",
+   "solid": false
+  }
+ ]
+}
