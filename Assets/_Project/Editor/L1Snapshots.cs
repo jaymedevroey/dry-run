@@ -238,7 +238,9 @@ namespace DryRun.EditorTools
         // M6-L1 interior: the jeweller's inside by day and by night from a standing eye, and the street at night into both
         // display windows, as JPG (1600 x 900) in Builds/l1-ref/show; and the triangles in view from the day start (the
         // bus shelter), counted with each LODGroup at the level the player camera would show.
-        public const string ShowFolder = "Builds/l1-ref/show";
+        // DRYRUN_SHOW_FOLDER: another folder (the main checkout's show folder); DRYRUN_SHOW_PREFIX: the file prefix (int).
+        static string ShowFolder => System.Environment.GetEnvironmentVariable("DRYRUN_SHOW_FOLDER") ?? "Builds/l1-ref/show";
+        static string ShowPrefix => System.Environment.GetEnvironmentVariable("DRYRUN_SHOW_PREFIX") ?? "int";
 
         [MenuItem("Dry Run/L1 Art/Capture Interior")]
         public static void CaptureInterior()
@@ -267,6 +269,25 @@ namespace DryRun.EditorTools
                 ("cellar", new Vector3(7.9f, eb, 4.0f), new Vector3(4.2f, -1.9f, 9.1f), true),
                 ("street_shopwindow", new Vector3(2.9f, e0, -3.2f), new Vector3(2.9f, 1.3f, 1.0f), false),
                 ("street_canalwindow", new Vector3(-4.2f, e0, 4.5f), new Vector3(0.5f, 1.2f, 4.5f), false),
+                ("upperhall", new Vector3(8.0f, e1, 8.8f), new Vector3(3.6f, 3.6f, 4.4f), true),
+                // the cameras on their gameplay brackets (build_block.py cameras), and the strong room's safe detector
+                ("camera_showroom", new Vector3(4.6f, e0, 3.6f), new Vector3(3.0f, 2.6f, 5.75f), true),
+                ("camera_backhall", new Vector3(6.4f, e0, 7.2f), new Vector3(3.85f, 2.6f, 9.15f), true),
+                ("camera_strongroom", new Vector3(12.3f, e0, 8.9f), new Vector3(11.05f, 2.4f, 6.25f), true),
+                ("strongroom_safe", new Vector3(11.3f, 1.5f, 7.4f), new Vector3(11.38f, 0.56f, 9.05f), true),
+                // close views by day only, to check the texture sets' scale and direction against known sizes
+                ("detail_boards", new Vector3(6.0f, 4.2f, 7.4f), new Vector3(6.0f, 3.2f, 6.7f), true),
+                ("detail_terrazzo", new Vector3(3.6f, 0.55f, 2.3f), new Vector3(3.6f, 0f, 2.75f), true),
+                ("detail_dado", new Vector3(2.0f, 0.8f, 5.2f), new Vector3(2.0f, 0.6f, 6.0f), true),
+                ("detail_case", new Vector3(2.6f, 1.0f, 1.6f), new Vector3(4.0f, 0.5f, 2.6f), true),
+                ("detail_wallcase", new Vector3(0.2f, 1.3f, 3.0f), new Vector3(-1.2f, 0.9f, 3.0f), true),
+                ("detail_officechair", new Vector3(2.4f, 4.3f, 3.8f), new Vector3(1.4f, 3.6f, 2.4f), true),
+                // straight down from a known height (60 degrees vertical, 1600 x 900: 780 px per metre at 1 m)
+                ("detail_top_terrazzo", new Vector3(3.6f, 1.0f, 2.6f), new Vector3(3.6f, 0f, 2.65f), true),
+                ("detail_top_boards", new Vector3(6.0f, 4.2f, 7.0f), new Vector3(6.0f, 3.2f, 7.05f), true),
+                ("detail_top_office", new Vector3(0.9f, 5.9f, 3.0f), new Vector3(0.9f, 3.2f, 3.1f), true),
+                ("detail_top_veneer", new Vector3(2.75f, 0.45f, 1.85f), new Vector3(3.6f, 0.45f, 2.4f), true),
+                ("detail_canalshopfront", new Vector3(-3.2f, e0, 4.5f), new Vector3(-0.2f, 0.8f, 4.5f), true),
             };
 
             var written = new List<string>();
@@ -280,10 +301,11 @@ namespace DryRun.EditorTools
                 foreach (var v in views)
                 {
                     if (day && !v.dayToo) continue;
+                    if (!day && v.name.StartsWith("detail_", System.StringComparison.Ordinal)) continue;
                     string png = Shot("int_" + v.name, v.from, LookAt(v.from, v.to), PlayerFovV, 1600, 900, 0f, 600f);
                     var image = new Texture2D(2, 2);
                     image.LoadImage(File.ReadAllBytes(png));
-                    string to = $"{ShowFolder}/int_{v.name}_{(day ? "day" : "night")}.jpg";
+                    string to = $"{ShowFolder}/{ShowPrefix}_{v.name}_{(day ? "day" : "night")}.jpg";
                     File.WriteAllBytes(to, image.EncodeToJPG(88));
                     Object.DestroyImmediate(image);
                     File.Delete(png);

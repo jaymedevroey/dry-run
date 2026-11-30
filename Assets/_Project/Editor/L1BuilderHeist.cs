@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using DryRun.Heist;
 using DryRun.Level;
@@ -127,6 +128,33 @@ namespace DryRun.EditorTools
             c.glassPieces.Clear();
             c.glass = OBox(c.name, parent, line.At(0f), line.At((c.b - c.a).magnitude), c.y0, c.y1, -0.01f, 0.01f, Glass);
             c.glassPieces.Add(c.glass);
+        }
+
+        // Bakes L1's NavMesh again on the scene as it stands (the art import calls it once the fit-out has its colliders,
+        // so the guard and the people walk round the cases and chairs too), with the builder's settings and leave-outs,
+        // and walks the guard's round, the people's stops, the hiding openings and the posts on it again.
+        public static void Rebake(List<string> outProblems, List<string> report)
+        {
+            problems = new List<string>();
+            J = L1Json.Parse(File.ReadAllText(L1Layout.SourcePath));
+            level = GameObject.Find("Level").transform;
+            doorsGroup = level.Find("Doors");
+            traversals = level.Find("Traversals");
+            lootGroup = level.Find("Loot");
+            securityGroup = level.Find("Security");
+            pickupsGroup = level.Find("Pickups");
+            dayGroup = level.Find("Day");
+            hidingGroup = level.Find("Hiding Spots");
+            policeGroup = level.Find("Police");
+            vanObject = level.Find("Heist/Getaway Van");
+            state = level.GetComponentInChildren<HeistState>(true);
+            Transform old = level.Find("NavMesh");
+            if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
+            GameObject player = GameObject.Find("Player");
+            NavMeshData data = BakeNavMesh(player != null ? player.transform : level.Find("Starts"));
+            CheckHeistReachability(data);
+            report.Add($"navmesh: baked again with the art's colliders; {problems.Count} reachability problems");
+            outProblems.AddRange(problems.Select(p => "After the NavMesh re-bake: " + p));
         }
 
         static IEnumerable<Transform> HeistBakeIgnored() =>
@@ -890,8 +918,9 @@ namespace DryRun.EditorTools
 
                 void Walk(string what, Vector3 from, Vector3 to)
                 {
-                    if (!On(from, 0.6f, out Vector3 a)) { problems.Add($"{what}: {from} is not on the NavMesh"); return; }
-                    if (!On(to, 0.6f, out Vector3 b)) { problems.Add($"{what}: {to} is not on the NavMesh"); return; }
+                    string Near(Vector3 p) => NavMesh.SamplePosition(p, out NavMeshHit h, 1.5f, NavMesh.AllAreas) ? $" (nearest NavMesh point {h.position})" : "";
+                    if (!On(from, 0.6f, out Vector3 a)) { problems.Add($"{what}: {from} is not on the NavMesh{Near(from)}"); return; }
+                    if (!On(to, 0.6f, out Vector3 b)) { problems.Add($"{what}: {to} is not on the NavMesh{Near(to)}"); return; }
                     NavMesh.CalculatePath(a, b, NavMesh.AllAreas, path);
                     if (path.status != NavMeshPathStatus.PathComplete) problems.Add($"{what}: no path from {from} to {to} ({path.status})");
                 }

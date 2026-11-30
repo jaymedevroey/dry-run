@@ -489,6 +489,65 @@ namespace DryRun.Tests
             Assert.IsTrue(glazing.glassArt.All(r => !r.enabled), "Art glass still stands in the broken basement pane");
         }
 
+        // With the art on, no grey-box debug colour shows in the jeweller or on its facades (the interior post volume's box,
+        // grown by 0.5 m): every visible renderer there uses an art material, not one of L1Builder's flat L1_* colours.
+        // People are left out: the night guard, the day people and the player are still capsules on the player layer.
+        [UnityTest]
+        public IEnumerator No_Greybox_Colour_Shows_In_The_Jeweller_With_The_Art_On([Values(LevelPhase.Day, LevelPhase.Night)] LevelPhase phase)
+        {
+            yield return Load(phase);
+            if (GameObject.Find("L1_Art") == null) Assert.Inconclusive("Built without the art (DRYRUN_L1_NO_ART=1)");
+            GameObject volume = GameObject.Find("L1_Art/InteriorVolume");
+            Assert.IsNotNull(volume, "No interior volume: re-run the art import");
+            Bounds jeweller = volume.GetComponent<Collider>().bounds;
+            jeweller.Expand(1f);
+            var debug = new List<string>();
+            foreach (Renderer r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+            {
+                if (!r.enabled || r.gameObject.layer == PlayerFactory.PlayerLayer || !jeweller.Intersects(r.bounds)) continue;
+                if (r.GetComponentInParent<FirstPersonController>() != null || r.GetComponentInParent<Guard>() != null || r is ParticleSystemRenderer) continue;
+                // The site-wide ground fill under the art's streets (it spans the whole block) is not a jeweller surface.
+                if (r.bounds.size.x > 30f || r.bounds.size.z > 30f) continue;
+                foreach (Material m in r.sharedMaterials)
+                    if (m != null && m.name.StartsWith("L1_", System.StringComparison.Ordinal))
+                    {
+                        debug.Add($"{Path(r.transform)} ({m.name})");
+                        break;
+                    }
+            }
+
+            Assert.IsEmpty(debug, $"{debug.Count} grey-box renderers show: {string.Join("; ", debug.Take(25))}");
+        }
+
+        static string Path(Transform t) => t.parent == null ? t.name : Path(t.parent) + "/" + t.name;
+
+        // The art door frames are narrower (1.0 m clear) than the kit opening: they carry no collider, so the grey-box
+        // opening is the way through, for the player capsule (0.3 m) and the guard (agent 0.35 m) alike.
+        [UnityTest]
+        public IEnumerator Art_Door_Frames_Leave_The_Grey_Box_Opening_Clear()
+        {
+            yield return Load(LevelPhase.Night);
+            L1Quiet.Mission();
+            foreach (string name in new[] { "Front Door", "Side Door", "Fire Exit", "Canal Door" })
+            {
+                Door door = At<Door>("Level/Doors/" + name);
+                door.Lock.Unlock(false);
+                door.Open(door.Lock.insidePoint);
+                yield return bot.Wait(0.6f);
+                // The middle of the 1.1 m opening (the front door's active leaf is half of it).
+                float hand = door.transform.InverseTransformPoint(door.leaf.transform.position).x < 0f ? -1f : 1f;
+                Vector3 centre = door.transform.TransformPoint(new Vector3(hand * 0.53f, 0f, 0f));
+                // The agent's body in the opening: 0.7 m wide, 1.7 m high, through the wall's thickness (where a frame stands).
+                Quaternion turn = door.transform.rotation;
+                Collider[] hits = Physics.OverlapBox(new Vector3(centre.x, door.transform.position.y + 1.0f, centre.z), new Vector3(0.35f, 0.85f, 0.12f), turn,
+                    ~(1 << PlayerFactory.PlayerLayer), QueryTriggerInteraction.Ignore);
+                // The grey-box's own jambs are the opening (L1ShellTests walks every door); only art may not narrow it.
+                Transform levelRoot = GameObject.Find("Level").transform;
+                Collider[] art = hits.Where(h => !h.isTrigger && !h.transform.IsChildOf(levelRoot)).ToArray();
+                Assert.IsEmpty(art, $"{name}: the way through is narrowed by art colliders {string.Join(", ", art.Select(h => Path(h.transform)))}");
+            }
+        }
+
         // ---------------------------------------------------------------- determinism (lesson 12)
 
         [UnityTest]

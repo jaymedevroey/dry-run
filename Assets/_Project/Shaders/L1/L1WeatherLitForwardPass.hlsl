@@ -197,7 +197,8 @@ Varyings LitPassVertex(Attributes input)
         fogFactor = ComputeFogFactor(vertexInput.positionCS.z);
     #endif
 
-    output.uv = TRANSFORM_TEX(input.texcoord, _BaseMap);
+    // _UVSwap: the texture's V along the mesh's U (Floor_Boards: the shell's boards run along U, the set's along V)
+    output.uv = TRANSFORM_TEX(_UVSwap > 0.5 ? input.texcoord.yx : input.texcoord, _BaseMap);
 
     // already normalized from normal transform to WS.
     output.normalWS = normalInput.normalWS;
@@ -278,6 +279,7 @@ void LitPassFragment(
     }
 #endif
     InitializeStandardLitSurfaceData(input.uv, surfaceData);
+    if (_UVSwap > 0.5h) surfaceData.normalTS.xy = surfaceData.normalTS.yx;   // the swap mirrors the tangent frame
     ApplyWeather(input.weatherColour, input.uv, input.positionWS, normalize(input.normalWS.xyz), surfaceData);
 
 #ifdef LOD_FADE_CROSSFADE

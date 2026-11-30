@@ -50,6 +50,7 @@ half _TintVariation;
 half _Saturation;
 half _FootGrime;
 half _WaterFlow;
+half _UVSwap;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 

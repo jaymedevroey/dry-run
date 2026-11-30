@@ -444,7 +444,9 @@ namespace DryRun.EditorTools
             bool shutterSteel = shutter && slot == "Galvanised";
             bool textured = Kit.ContainsKey(slot) || DetailOf.ContainsKey(slot);
             if (!textured) uvPerMetre = 0.5f;
-            string key = slot + (weather == 1 ? "_Wet" : weather == 2 ? "_Weather" : "") + (uvPerMetre > 0.75f ? "_Prop" : "") +
+            // a kit set dressed indoors (the cellar's brick, the strong room's slab) is dry: its own material
+            bool dryKit = dressIndoor && Kit.TryGetValue(slot, out KitEntry ke) && !ke.interior;
+            string key = slot + (weather == 1 ? "_Wet" : weather == 2 ? "_Weather" : "") + (uvPerMetre > 0.75f ? "_Prop" : "") + (dryKit ? "_In" : "") +
                          (emitter ? night ? "_Night" : dayOff ? "_DayLow" : "_Day" : "") + (dim < 1f ? $"_Dim{Mathf.RoundToInt(dim * 100f)}" : "") +
                          (shutterSteel ? "_Shutter" : "");
             if (made.TryGetValue(key, out Material done) && done != null) return done;
@@ -703,9 +705,11 @@ namespace DryRun.EditorTools
             public Vector2 tile;
             public float smoothDry, smoothWet;
             public int size;
+            public bool interior;                               // manifest "interior": an indoor set, never rained on
         }
 
         static Dictionary<string, KitEntry> kit;
+        static readonly Dictionary<string, string> KitAliases = new Dictionary<string, string> { ["Fabric_Velvet"] = "Fabric_Velvet_Navy" };
 
         public static Dictionary<string, KitEntry> Kit
         {
@@ -724,8 +728,13 @@ namespace DryRun.EditorTools
                         albedo = s.Get("albedo").Str(), normal = s.Get("normal").Str(), mask = s.Get("mask").Str(),
                         tile = new Vector2(s["tile_m"][0].F, s["tile_m"][1].F), smoothDry = s.Num("smoothness_dry", 0.3f),
                         smoothWet = s.Num("smoothness_wet", 0.6f), size = (int)s.Num("size", 1024f),
+                        interior = s.Has("interior") && s["interior"].B,
                     };
                 }
+
+                // The meshes' case beds and cushions carry 'Fabric_Velvet' (navy, #3A4250); the kit names its set by colour.
+                foreach (var alias in KitAliases)
+                    if (!kit.ContainsKey(alias.Key) && kit.TryGetValue(alias.Value, out KitEntry e)) kit[alias.Key] = e;
 
                 return kit;
             }
@@ -794,13 +803,18 @@ namespace DryRun.EditorTools
                 m.EnableKeyword("_OCCLUSIONMAP");
             }
 
-            bool ground = PuddleSlots.Contains(slot), roof = slot == "Slate_Roof" || slot.StartsWith("Roof_Felt", StringComparison.Ordinal) || slot == "Lead_Sheet";
-            m.SetFloat("_WetSmoothness", k.smoothWet);
-            m.SetFloat("_Wetness", ground ? 0.85f : roof ? 0.7f : 0.3f);
+            // Indoors (an interior set, or any set on a piece dressed inside): no rain, no puddles, no moss, no splash-back
+            // grime, no world tint drift; the set's own mask carries its smoothness (fix round point 5).
+            bool indoor = k.interior || dressIndoor;
+            bool ground = !indoor && PuddleSlots.Contains(slot), roof = !indoor && (slot == "Slate_Roof" || slot.StartsWith("Roof_Felt", StringComparison.Ordinal) || slot == "Lead_Sheet");
+            m.SetFloat("_WetSmoothness", indoor ? k.smoothDry : k.smoothWet);
+            m.SetFloat("_Wetness", indoor ? 0f : ground ? 0.85f : roof ? 0.7f : 0.3f);
             m.SetFloat("_PuddleStrength", ground && !roof ? 1f : 0f);
-            m.SetFloat("_TintVariation", KitVariation.TryGetValue(slot, out float v) ? v : 0.06f);
+            m.SetFloat("_TintVariation", indoor ? 0f : KitVariation.TryGetValue(slot, out float v) ? v : 0.06f);
             m.SetFloat("_Saturation", KitSaturation.TryGetValue(slot, out float sat) ? sat : 1f);
-            m.SetFloat("_FootGrime", KitFootGrime.TryGetValue(slot, out float foot) ? foot : 0f);
+            m.SetFloat("_FootGrime", indoor ? 0f : KitFootGrime.TryGetValue(slot, out float foot) ? foot : 0f);
+            // The set's boards run along V; the shell's Floor_Boards faces run their boards along U.
+            m.SetFloat("_UVSwap", slot == "Floor_Boards" ? 1f : 0f);
             if (slot == "Slate_Roof")
             {
                 m.SetFloat("_SlopeProject", 1f);
@@ -1100,7 +1114,11 @@ namespace DryRun.EditorTools
                     seenWindowEmit = L1WindowInteriors.SeenOnly(z.name, row.id) ? SeenWindowEmit : 1f;
                     slotOverride = row.overrides;
                     fixtureOn = z.interior && row.fixtureNight;
-                    Dress(go, z.wetMask ? 1 : 2, swaps, coloured, problems, report, UvPerMetre(go, z.name));
+                    // Inside the jeweller nothing weathers: no wetness, puddles, moss or soot blend (weather 0), whatever the
+                    // mesh's vertex colours say.
+                    bool indoors = z.interior || row.role == "interior_shell";
+                    Dress(go, indoors ? 0 : z.wetMask ? 1 : 2, swaps, coloured, problems, report, UvPerMetre(go, z.name), indoors);
+                    dressIndoor = false;
                     slotOverride = null;
                     fixtureOn = false;
                     seenWindowEmit = 1f;
@@ -1120,12 +1138,15 @@ namespace DryRun.EditorTools
 
             var greyboxHidden = HideGreybox(level, placed, report);
             InteriorResult interiorArt = Interior(level, root.transform, placed, greyboxHidden, report, problems);
+            DoorsAndDevices(level, greyboxHidden, swaps, report, problems);
+            FitOutColliders(level, placed, report, problems);
             Trees(root.transform, placed, swaps, farBank, report, problems);
             Colliders(level, placed, report);
             List<Light> lights = NightLights(root.transform, level, placed, report);
             L1WindowInteriors.Build(placed.Select(p => (p.zone.name, p.go)), swaps, report);
             Statics(root);
 
+            L1Builder.Rebake(problems, report);
             art.swaps = swaps.ToArray();
             art.nightOnly = nightOnly.ToArray();
             art.farBank = farBank.ToArray();
@@ -1168,8 +1189,9 @@ namespace DryRun.EditorTools
         const float SeenWindowEmit = 0.14f;
         static float seenWindowEmit = 1f;
         static bool shutter;
+        static bool dressIndoor;
 
-        static void Dress(GameObject go, int weatherOfZone, List<L1ArtLighting.Swap> swaps, SortedSet<string> coloured, List<string> problems, List<string> report, float uvPerMetre = 0.5f)
+        static void Dress(GameObject go, int weatherOfZone, List<L1ArtLighting.Swap> swaps, SortedSet<string> coloured, List<string> problems, List<string> report, float uvPerMetre = 0.5f, bool indoor = false)
         {
             bool dayOff = go.name.Contains("_Blinds");
             // The shop window's display panels at a third, so the display reads, not burns; the showroom behind it lower
@@ -1177,6 +1199,7 @@ namespace DryRun.EditorTools
             // display's own downlights carry the window (look round 4).
             dimEmitters = go.name.Contains("_WindowDisplay") ? 0.35f : 1f;
             shutter = go.name.Contains("_ShutterCurtain");
+            dressIndoor = indoor;
             foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
             {
                 Mesh mesh = r.GetComponent<MeshFilter>() != null ? r.GetComponent<MeshFilter>().sharedMesh : null;
