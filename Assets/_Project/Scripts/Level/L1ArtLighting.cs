@@ -50,6 +50,7 @@ namespace DryRun.Level
         public GameObject[] nightOnly = new GameObject[0];
         public GameObject[] farBank = new GameObject[0];       // hidden from the concept camera only (LEVEL_L1 2.5)
         public Light[] nightLights = new Light[0];
+        public Light[] allDayLights = new Light[0];             // the underpass's lamps: on by day as by night
         public Renderer[] hiddenGreybox = new Renderer[0];     // grey-box visuals the art replaces (bookkeeping for re-runs)
         public GameObject[] attached = new GameObject[0];      // art moving parts riding on grey-box door and link pivots
         public ReflectionProbe[] probes = new ReflectionProbe[0];   // street, quay and yard: wet ground and glass reflect them
@@ -58,6 +59,7 @@ namespace DryRun.Level
         // The viaduct underpass: the open-sky ambient and the probes reach no further than its mouth (DryRun/L1 Weather
         // Lit fades indirect light with depth past the plane, inside the box); x of params 0: no enclosure.
         public Vector4 enclosureMin, enclosureMax, enclosurePlane, enclosureParams;
+        public Vector4 enclosurePlane2;     // a second mouth (the underpass runs through to a street beyond); xyz 0: none
 
         public bool IsDay { get; private set; }
 
@@ -80,6 +82,8 @@ namespace DryRun.Level
                 if (g != null) g.SetActive(!isDay);
             foreach (Light l in nightLights)
                 if (l != null) l.enabled = !isDay;
+            foreach (Light l in allDayLights)
+                if (l != null) l.enabled = true;
             foreach (Light l in replacedGreyboxLights)
                 if (l != null) l.enabled = false;
 
@@ -113,6 +117,7 @@ namespace DryRun.Level
             Shader.SetGlobalVector("_L1EnclosureMin", enclosureMin);
             Shader.SetGlobalVector("_L1EnclosureMax", enclosureMax);
             Shader.SetGlobalVector("_L1EnclosurePlane", enclosurePlane);
+            Shader.SetGlobalVector("_L1EnclosurePlane2", enclosurePlane2);
             Shader.SetGlobalVector("_L1EnclosureParams", enclosureParams);
             for (int i = 0; i < probes.Length; i++)
                 if (probes[i] != null && k.probeTextures != null && i < k.probeTextures.Length && k.probeTextures[i] != null)

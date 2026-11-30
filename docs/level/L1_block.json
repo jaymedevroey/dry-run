@@ -5012,7 +5012,7 @@
     0.55,
     2.0
    ],
-   "yaw": 6,
+   "yaw": 0,
    "material": "dark zinc trough, clipped box hedging to 0.95 m",
    "state": "wet",
    "access": "reach",
@@ -5035,7 +5035,7 @@
     0.55,
     2.4
    ],
-   "yaw": 6,
+   "yaw": 0,
    "material": "dark zinc trough, clipped box hedging to 0.95 m",
    "state": "wet",
    "access": "reach",
@@ -5058,7 +5058,7 @@
     0.55,
     1.2
    ],
-   "yaw": 6,
+   "yaw": 0,
    "material": "dark zinc trough, clipped box hedging to 0.95 m",
    "state": "wet",
    "access": "reach",

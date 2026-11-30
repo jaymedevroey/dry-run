@@ -244,7 +244,9 @@ namespace DryRun.Gear
                 baseHadPost = worldData.renderPostProcessing;
                 worldData.renderPostProcessing = false;
                 viewData.renderPostProcessing = baseHadPost;
-                viewData.antialiasing = worldData.antialiasing;
+                // an overlay camera cannot run TAA (it has no history of its own): SMAA on the stack's final image
+                viewData.antialiasing = worldData.antialiasing == AntialiasingMode.TemporalAntiAliasing
+                    ? AntialiasingMode.SubpixelMorphologicalAntiAliasing : worldData.antialiasing;
                 viewData.antialiasingQuality = worldData.antialiasingQuality;
             }
             else
