@@ -8,7 +8,7 @@
   "SM_L1_Backdrop_LitWindows is night only: enable it with the night lighting, hide it by day",
   "Emit_Signal_* are lit day and night; Emit_Window_Warm and Emit_Lamp_Warm only at night",
   "SM_L1_Backdrop_Railway_Viaduct carries the track over the viaduct (B15): drop it if B15's model has its own",
-  "the ground falls away north-east of the railway (to -48 m, 700 m from the concept camera): Unity's fog should be at full strength by 600 m, and the sky's ground colour equal to its horizon colour"
+  "level ground (-0.2) everywhere outside the embankment; fog: start 150 m, colour from the sky report; the tree-line rings stand at 300 and 362 m"
  ],
  "instances": [
   {
@@ -18,7 +18,7 @@
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Oak_Large_Autumn_Far.fbx",
    "position": [
     -6.0,
-    -0.371,
+    -0.2,
     95.0
    ],
    "yaw": 20.0,
@@ -48,11 +48,11 @@
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
    "position": [
     50.0,
-    -5.101,
+    -0.2,
     95.0
    ],
    "yaw": 54.3,
-   "scale": 0.667,
+   "scale": 1.0,
    "solid": false,
    "night_only": false
   },
@@ -63,7 +63,7 @@
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
    "position": [
     20.8,
-    -0.304,
+    -0.2,
     69.5
    ],
    "yaw": 40.0,
@@ -77,27 +77,27 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
    "position": [
-    114.557,
-    -13.6,
-    186.192
+    44.0,
+    -0.2,
+    128.0
    ],
    "yaw": 115.0,
-   "scale": 0.682,
+   "scale": 1.15,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K06",
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
+   "id": "K09",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
    "position": [
-    2.256,
-    -1.049,
-    91.423
+    -24.0,
+    -0.2,
+    150.0
    ],
-   "yaw": 209.9,
-   "scale": 0.631,
+   "yaw": 70.0,
+   "scale": 1.05,
    "solid": false,
    "night_only": false
   },
@@ -107,12 +107,42 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
    "position": [
-    -1.348,
-    -0.627,
-    89.192
+    47.062,
+    -0.2,
+    67.447
+   ],
+   "yaw": 327.5,
+   "scale": 1.391,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    65.745,
+    -0.2,
+    76.785
+   ],
+   "yaw": 152.8,
+   "scale": 0.805,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "position": [
+    119.436,
+    -0.2,
+    89.017
    ],
    "yaw": 47.9,
-   "scale": 1.278,
+   "scale": 1.378,
    "solid": false,
    "night_only": false
   },
@@ -122,42 +152,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
    "position": [
-    8.109,
-    -2.73,
-    107.708
+    137.197,
+    -0.2,
+    93.749
    ],
-   "yaw": 209.4,
-   "scale": 0.703,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    8.967,
-    -1.549,
-    88.908
-   ],
-   "yaw": 332.4,
-   "scale": 0.707,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    11.322,
-    -1.952,
-    90.5
-   ],
-   "yaw": 206.8,
-   "scale": 1.122,
+   "yaw": 37.1,
+   "scale": 0.801,
    "solid": false,
    "night_only": false
   },
@@ -167,42 +167,27 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
    "position": [
-    19.982,
-    -4.569,
-    104.742
+    157.56,
+    -0.2,
+    90.782
    ],
-   "yaw": 184.3,
-   "scale": 0.672,
+   "yaw": 178.7,
+   "scale": 0.834,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
    "id": "K06",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
    "position": [
-    19.178,
-    -4.469,
-    104.363
+    182.642,
+    -0.2,
+    98.172
    ],
-   "yaw": 336.0,
-   "scale": 0.417,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    22.098,
-    -4.744,
-    105.326
-   ],
-   "yaw": 112.9,
-   "scale": 1.438,
+   "yaw": 286.0,
+   "scale": 0.884,
    "solid": false,
    "night_only": false
   },
@@ -212,12 +197,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
    "position": [
-    16.542,
-    -0.737,
-    77.764
+    202.792,
+    -0.2,
+    101.851
    ],
-   "yaw": 170.7,
-   "scale": 0.7,
+   "yaw": 103.7,
+   "scale": 0.831,
    "solid": false,
    "night_only": false
   },
@@ -227,192 +212,57 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
    "position": [
-    16.936,
-    -0.658,
-    76.71
+    203.944,
+    -0.2,
+    100.934
+   ],
+   "yaw": 150.5,
+   "scale": 0.515,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C.fbx",
+   "position": [
+    22.157,
+    0.601,
+    35.64
+   ],
+   "yaw": 286.9,
+   "scale": 1.248,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C.fbx",
+   "position": [
+    21.018,
+    -0.029,
+    35.699
    ],
    "yaw": 252.5,
-   "scale": 0.443,
+   "scale": 1.03,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
+   "model": "SM_L1_Trees_Shrub_C",
    "id": "K06",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C.fbx",
    "position": [
-    24.767,
-    -3.15,
-    92.701
+    24.165,
+    -0.2,
+    41.628
    ],
-   "yaw": 338.6,
-   "scale": 0.662,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    24.717,
-    -2.814,
-    90.447
-   ],
-   "yaw": 265.8,
-   "scale": 1.144,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    28.676,
-    -4.393,
-    99.772
-   ],
-   "yaw": 318.0,
-   "scale": 0.642,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    22.898,
-    -0.916,
-    76.74
-   ],
-   "yaw": 54.3,
-   "scale": 0.69,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    22.121,
-    -0.816,
-    76.096
-   ],
-   "yaw": 84.0,
-   "scale": 0.428,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    21.0,
-    -0.496,
-    72.772
-   ],
-   "yaw": 132.9,
-   "scale": 1.209,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Garden_Small_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A_Far.fbx",
-   "position": [
-    31.963,
-    -2.464,
-    84.557
-   ],
-   "yaw": 164.4,
-   "scale": 1.2,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    38.171,
-    -5.102,
-    101.423
-   ],
-   "yaw": 228.3,
-   "scale": 0.667,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    42.049,
-    -5.244,
-    100.948
-   ],
-   "yaw": 216.3,
-   "scale": 1.055,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Garden_Small_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A_Far.fbx",
-   "position": [
-    28.325,
-    -0.289,
-    65.369
-   ],
-   "yaw": 314.8,
-   "scale": 1.2,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    33.449,
-    -1.82,
-    79.054
-   ],
-   "yaw": 357.5,
-   "scale": 0.557,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
-   "position": [
-    31.944,
-    -1.364,
-    76.207
-   ],
-   "yaw": 266.5,
-   "scale": 1.375,
+   "yaw": 144.6,
+   "scale": 1.083,
    "solid": false,
    "night_only": false
   },
@@ -422,582 +272,27 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
    "position": [
-    44.643,
-    -4.506,
-    92.634
-   ],
-   "yaw": 52.8,
-   "scale": 0.529,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    44.746,
-    -4.374,
-    91.499
-   ],
-   "yaw": 190.1,
-   "scale": 0.404,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Garden_Small_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A_Far.fbx",
-   "position": [
-    39.953,
-    -0.593,
-    67.29
-   ],
-   "yaw": 191.7,
-   "scale": 1.2,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Garden_Small_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A_Far.fbx",
-   "position": [
-    41.773,
-    -2.008,
-    76.362
-   ],
-   "yaw": 294.6,
-   "scale": 1.2,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    42.349,
-    -1.905,
-    75.706
-   ],
-   "yaw": 186.3,
-   "scale": 0.525,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    45.69,
-    -2.611,
-    78.683
-   ],
-   "yaw": 69.7,
-   "scale": 1.236,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    51.288,
-    -4.678,
-    90.182
-   ],
-   "yaw": 29.0,
-   "scale": 0.657,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
-   "position": [
-    48.861,
-    -4.217,
-    87.817
-   ],
-   "yaw": 324.1,
-   "scale": 1.312,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    45.569,
-    -0.264,
-    63.268
-   ],
-   "yaw": 43.2,
-   "scale": 0.502,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    45.394,
-    0.357,
-    60.696
-   ],
-   "yaw": 119.7,
-   "scale": 1.395,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Garden_Small_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A_Far.fbx",
-   "position": [
-    56.265,
-    -0.798,
-    72.345
-   ],
-   "yaw": 61.2,
-   "scale": 1.075,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Garden_Small_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A_Far.fbx",
-   "position": [
-    55.37,
-    -0.698,
-    71.508
-   ],
-   "yaw": 325.7,
-   "scale": 1.076,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    59.772,
-    -2.376,
-    79.009
-   ],
-   "yaw": 197.4,
-   "scale": 0.526,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    59.984,
-    -3.587,
-    82.478
-   ],
-   "yaw": 313.8,
-   "scale": 1.217,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Garden_Small_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A_Far.fbx",
-   "position": [
-    66.452,
-    -0.709,
-    75.157
-   ],
-   "yaw": 127.4,
-   "scale": 0.912,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
-   "position": [
-    69.069,
-    -1.341,
-    78.182
-   ],
-   "yaw": 54.7,
-   "scale": 1.065,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Garden_Small_A",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A.fbx",
-   "position": [
-    36.0,
-    0.732,
-    52.0
-   ],
-   "yaw": 33.9,
-   "scale": 1.2,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Garden_Small_A",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A.fbx",
-   "position": [
-    22.0,
+    60.048,
     -0.2,
-    47.0
+    26.256
    ],
-   "yaw": 58.6,
-   "scale": 0.927,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Garden_Small_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A_Far.fbx",
-   "position": [
-    44.0,
-    0.172,
-    60.0
-   ],
-   "yaw": 80.5,
-   "scale": 1.179,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    29.0,
-    -0.2,
-    58.0
-   ],
-   "yaw": 357.9,
+   "yaw": 143.3,
    "scale": 0.891,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Garden_Small_A",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A.fbx",
-   "position": [
-    36.016,
-    1.016,
-    51.376
-   ],
-   "yaw": 224.6,
-   "scale": 1.199,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C.fbx",
-   "position": [
-    20.219,
-    -0.2,
-    35.646
-   ],
-   "yaw": 193.2,
-   "scale": 1.244,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B.fbx",
-   "position": [
-    26.506,
-    -0.2,
-    46.058
-   ],
-   "yaw": 310.6,
-   "scale": 1.04,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
-   "position": [
-    40.547,
-    -0.342,
-    63.893
-   ],
-   "yaw": 15.6,
-   "scale": 1.373,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    48.058,
-    -0.276,
-    64.535
-   ],
-   "yaw": 65.2,
-   "scale": 1.157,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C.fbx",
-   "position": [
-    26.985,
-    -0.2,
-    57.006
-   ],
-   "yaw": 6.6,
-   "scale": 1.022,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Garden_Small_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A_Far.fbx",
-   "position": [
-    38.271,
-    -0.542,
-    66.771
-   ],
-   "yaw": 160.9,
-   "scale": 1.147,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
-   "position": [
-    56.659,
-    1.157,
-    66.337
-   ],
-   "yaw": 353.7,
-   "scale": 1.413,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    30.45,
-    -0.2,
-    58.608
-   ],
-   "yaw": 125.1,
-   "scale": 1.243,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C.fbx",
-   "position": [
-    21.562,
-    -0.2,
-    36.966
-   ],
-   "yaw": 118.4,
-   "scale": 1.218,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B.fbx",
-   "position": [
-    27.389,
-    -0.2,
-    48.737
-   ],
-   "yaw": 1.8,
-   "scale": 1.303,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B.fbx",
-   "position": [
-    25.175,
-    -0.2,
-    44.793
-   ],
-   "yaw": 257.8,
-   "scale": 1.395,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    58.523,
-    -0.2,
-    30.802
-   ],
-   "yaw": 296.9,
-   "scale": 0.755,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    63.346,
-    -0.2,
-    23.4
-   ],
-   "yaw": 271.0,
-   "scale": 0.875,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    67.805,
-    -0.2,
-    21.45
-   ],
-   "yaw": 30.6,
-   "scale": 0.75,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    79.679,
-    -0.2,
-    6.311
-   ],
-   "yaw": 225.4,
-   "scale": 0.813,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    60.982,
-    -0.2,
-    34.11
-   ],
-   "yaw": 237.3,
-   "scale": 0.735,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    69.392,
-    -0.2,
-    22.302
-   ],
-   "yaw": 83.1,
-   "scale": 0.728,
-   "solid": false,
-   "night_only": false
-  },
-  {
    "model": "SM_L1_Trees_Bare_Large_B_Far",
    "id": "K06",
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
    "position": [
-    78.631,
+    63.091,
     -0.2,
-    13.606
+    23.391
    ],
-   "yaw": 276.1,
-   "scale": 0.719,
+   "yaw": 58.4,
+   "scale": 0.748,
    "solid": false,
    "night_only": false
   },
@@ -1007,12 +302,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
    "position": [
-    78.912,
+    62.707,
     -0.2,
-    13.949
+    22.317
    ],
-   "yaw": 27.9,
-   "scale": 0.446,
+   "yaw": 0.1,
+   "scale": 0.464,
    "solid": false,
    "night_only": false
   },
@@ -1022,27 +317,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
    "position": [
-    69.892,
+    80.017,
     -0.2,
-    27.821
+    2.377
    ],
-   "yaw": 350.1,
-   "scale": 0.703,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    84.356,
-    -0.2,
-    10.667
-   ],
-   "yaw": 112.2,
-   "scale": 0.776,
+   "yaw": 344.0,
+   "scale": 0.854,
    "solid": false,
    "night_only": false
   },
@@ -1052,102 +332,42 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
    "position": [
-    72.831,
+    61.355,
     -0.2,
-    33.2
+    33.544
    ],
-   "yaw": 139.3,
-   "scale": 0.677,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    73.831,
-    -0.2,
-    34.233
-   ],
-   "yaw": 26.9,
-   "scale": 0.513,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    81.124,
-    -0.2,
-    18.705
-   ],
-   "yaw": 319.3,
-   "scale": 0.808,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    87.145,
-    -0.2,
-    8.059
-   ],
-   "yaw": 342.0,
+   "yaw": 174.2,
    "scale": 0.822,
    "solid": false,
    "night_only": false
   },
   {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    60.361,
+    -0.2,
+    32.589
+   ],
+   "yaw": 123.3,
+   "scale": 0.51,
+   "solid": false,
+   "night_only": false
+  },
+  {
    "model": "SM_L1_Trees_Autumn_Medium_A_Far",
    "id": "K06",
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
    "position": [
-    75.81,
+    68.779,
     -0.2,
-    38.291
+    22.176
    ],
-   "yaw": 302.5,
-   "scale": 0.771,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    82.28,
-    -0.2,
-    29.795
-   ],
-   "yaw": 91.2,
-   "scale": 0.885,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    89.04,
-    -0.2,
-    14.481
-   ],
-   "yaw": 101.0,
-   "scale": 0.885,
+   "yaw": 248.4,
+   "scale": 0.938,
    "solid": false,
    "night_only": false
   },
@@ -1157,41 +377,11 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
    "position": [
-    83.597,
+    75.957,
     -0.2,
-    37.577
+    15.607
    ],
-   "yaw": 68.3,
-   "scale": 0.769,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    87.155,
-    -0.2,
-    26.755
-   ],
-   "yaw": 259.0,
-   "scale": 0.858,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    91.824,
-    -0.2,
-    11.185
-   ],
-   "yaw": 328.3,
+   "yaw": 186.6,
    "scale": 0.861,
    "solid": false,
    "night_only": false
@@ -1202,12 +392,57 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
    "position": [
-    84.712,
+    81.618,
     -0.2,
-    43.549
+    9.227
    ],
-   "yaw": 351.5,
-   "scale": 0.77,
+   "yaw": 80.3,
+   "scale": 0.835,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
+   "position": [
+    70.327,
+    -0.2,
+    34.49
+   ],
+   "yaw": 72.0,
+   "scale": 0.902,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    70.31,
+    -0.2,
+    35.045
+   ],
+   "yaw": 356.3,
+   "scale": 0.559,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    69.475,
+    -0.2,
+    30.246
+   ],
+   "yaw": 355.7,
+   "scale": 0.851,
    "solid": false,
    "night_only": false
   },
@@ -1217,12 +452,102 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
    "position": [
-    89.563,
+    72.936,
     -0.2,
-    29.487
+    23.944
    ],
-   "yaw": 27.1,
-   "scale": 0.799,
+   "yaw": 173.8,
+   "scale": 0.757,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    77.892,
+    -0.2,
+    19.216
+   ],
+   "yaw": 30.5,
+   "scale": 0.927,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
+   "position": [
+    87.02,
+    -0.2,
+    8.867
+   ],
+   "yaw": 156.2,
+   "scale": 0.888,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    70.88,
+    -0.2,
+    34.123
+   ],
+   "yaw": 340.8,
+   "scale": 0.88,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
+   "position": [
+    72.365,
+    -0.2,
+    32.575
+   ],
+   "yaw": 220.2,
+   "scale": 0.738,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    72.595,
+    -0.2,
+    32.514
+   ],
+   "yaw": 337.5,
+   "scale": 0.457,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    81.212,
+    -0.2,
+    15.699
+   ],
+   "yaw": 336.1,
+   "scale": 0.882,
    "solid": false,
    "night_only": false
   },
@@ -1232,12 +557,117 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
    "position": [
-    92.233,
+    87.428,
     -0.2,
-    21.936
+    8.752
    ],
-   "yaw": 153.9,
-   "scale": 0.813,
+   "yaw": 180.4,
+   "scale": 0.753,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    76.033,
+    -0.2,
+    39.617
+   ],
+   "yaw": 127.4,
+   "scale": 0.909,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
+   "position": [
+    79.966,
+    -0.2,
+    31.3
+   ],
+   "yaw": 191.5,
+   "scale": 0.805,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    80.022,
+    -0.2,
+    30.145
+   ],
+   "yaw": 158.4,
+   "scale": 0.499,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "position": [
+    88.979,
+    -0.2,
+    11.903
+   ],
+   "yaw": 245.6,
+   "scale": 0.837,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
+   "position": [
+    81.65,
+    -0.2,
+    40.317
+   ],
+   "yaw": 99.7,
+   "scale": 0.921,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "position": [
+    83.709,
+    -0.2,
+    34.988
+   ],
+   "yaw": 117.2,
+   "scale": 0.89,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    84.845,
+    -0.2,
+    35.243
+   ],
+   "yaw": 71.8,
+   "scale": 0.552,
    "solid": false,
    "night_only": false
   },
@@ -1247,87 +677,117 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
    "position": [
-    93.294,
+    90.327,
     -0.2,
-    15.26
+    21.766
    ],
-   "yaw": 93.0,
+   "yaw": 332.2,
+   "scale": 0.762,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
+   "position": [
+    89.807,
+    -0.2,
+    12.41
+   ],
+   "yaw": 26.1,
+   "scale": 0.804,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "position": [
+    90.794,
+    -0.2,
+    27.681
+   ],
+   "yaw": 51.5,
+   "scale": 0.702,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
+   "position": [
+    92.718,
+    -0.2,
+    24.076
+   ],
+   "yaw": 58.6,
+   "scale": 0.938,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
+   "position": [
+    94.057,
+    -0.2,
+    12.16
+   ],
+   "yaw": 70.5,
+   "scale": 0.949,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
+   "position": [
+    92.166,
+    -0.2,
+    47.531
+   ],
+   "yaw": 138.4,
    "scale": 0.839,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    93.82,
-    -0.2,
-    43.355
-   ],
-   "yaw": 75.6,
-   "scale": 0.731,
-   "solid": false,
-   "night_only": false
-  },
-  {
    "model": "SM_L1_Trees_Bare_Large_A_Far",
    "id": "K06",
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
    "position": [
-    93.507,
+    91.585,
     -0.2,
-    30.202
+    34.64
    ],
-   "yaw": 33.3,
-   "scale": 0.751,
+   "yaw": 349.8,
+   "scale": 0.728,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
    "id": "K06",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
    "position": [
-    94.132,
+    90.636,
     -0.2,
-    21.769
+    34.078
    ],
-   "yaw": 45.8,
-   "scale": 0.808,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    97.913,
-    -0.2,
-    12.287
-   ],
-   "yaw": 140.9,
-   "scale": 0.942,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    99.706,
-    -0.2,
-    43.417
-   ],
-   "yaw": 80.6,
-   "scale": 0.943,
+   "yaw": 14.3,
+   "scale": 0.451,
    "solid": false,
    "night_only": false
   },
@@ -1336,43 +796,73 @@
    "id": "K06",
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "position": [
+    91.746,
+    -0.2,
+    32.628
+   ],
+   "yaw": 146.1,
+   "scale": 0.806,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    91.834,
+    -0.2,
+    32.664
+   ],
+   "yaw": 178.1,
+   "scale": 0.499,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "position": [
+    93.649,
+    -0.2,
+    20.76
+   ],
+   "yaw": 337.8,
+   "scale": 0.746,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    93.972,
+    -0.2,
+    21.484
+   ],
+   "yaw": 30.1,
+   "scale": 0.462,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
    "position": [
     97.045,
     -0.2,
-    29.191
+    11.862
    ],
-   "yaw": 30.6,
-   "scale": 0.875,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    97.709,
-    -0.2,
-    27.994
-   ],
-   "yaw": 45.2,
-   "scale": 0.543,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    97.475,
-    -0.2,
-    21.853
-   ],
-   "yaw": 251.5,
-   "scale": 0.894,
+   "yaw": 150.4,
+   "scale": 0.813,
    "solid": false,
    "night_only": false
   },
@@ -1382,12 +872,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
    "position": [
-    105.7,
+    97.923,
     -0.2,
-    39.896
+    48.115
    ],
-   "yaw": 193.5,
-   "scale": 0.718,
+   "yaw": 94.3,
+   "scale": 0.877,
    "solid": false,
    "night_only": false
   },
@@ -1397,102 +887,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
    "position": [
-    104.652,
-    -0.2,
-    33.159
+    97.158,
+    0.013,
+    49.153
    ],
-   "yaw": 84.5,
-   "scale": 0.91,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    109.166,
-    -0.2,
-    16.625
-   ],
-   "yaw": 233.0,
-   "scale": 0.705,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    112.274,
-    -0.2,
-    32.986
-   ],
-   "yaw": 245.7,
-   "scale": 0.83,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    116.461,
-    -0.2,
-    16.288
-   ],
-   "yaw": 275.7,
-   "scale": 0.751,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    115.727,
-    -0.2,
-    16.205
-   ],
-   "yaw": 95.4,
-   "scale": 0.466,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    116.13,
-    -0.2,
-    46.745
-   ],
-   "yaw": 150.1,
-   "scale": 0.853,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K06",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    116.527,
-    -0.2,
-    47.822
-   ],
-   "yaw": 52.7,
-   "scale": 0.529,
+   "yaw": 226.3,
+   "scale": 0.544,
    "solid": false,
    "night_only": false
   },
@@ -1502,27 +902,87 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
    "position": [
-    117.81,
+    96.542,
     -0.2,
-    37.776
+    38.474
    ],
-   "yaw": 66.3,
-   "scale": 0.735,
+   "yaw": 358.0,
+   "scale": 0.868,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
    "id": "K06",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
    "position": [
-    121.138,
+    103.987,
     -0.2,
-    35.105
+    14.769
    ],
-   "yaw": 118.5,
-   "scale": 0.728,
+   "yaw": 294.8,
+   "scale": 0.761,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    104.673,
+    -0.2,
+    44.126
+   ],
+   "yaw": 77.5,
+   "scale": 0.798,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
+   "position": [
+    108.144,
+    -0.2,
+    26.58
+   ],
+   "yaw": 5.1,
+   "scale": 0.947,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    108.445,
+    -0.2,
+    27.492
+   ],
+   "yaw": 155.1,
+   "scale": 0.587,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "position": [
+    110.716,
+    -0.2,
+    46.82
+   ],
+   "yaw": 16.3,
+   "scale": 0.896,
    "solid": false,
    "night_only": false
   },
@@ -1532,12 +992,72 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
    "position": [
-    123.126,
+    114.352,
     -0.2,
-    19.927
+    13.141
    ],
-   "yaw": 354.6,
-   "scale": 0.866,
+   "yaw": 78.4,
+   "scale": 0.781,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
+   "position": [
+    116.555,
+    -0.2,
+    41.829
+   ],
+   "yaw": 32.7,
+   "scale": 0.864,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    117.943,
+    -0.2,
+    33.084
+   ],
+   "yaw": 83.8,
+   "scale": 0.798,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "position": [
+    121.286,
+    -0.2,
+    24.432
+   ],
+   "yaw": 275.2,
+   "scale": 0.821,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K06",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    121.8,
+    -0.2,
+    18.248
+   ],
+   "yaw": 321.1,
+   "scale": 0.855,
    "solid": false,
    "night_only": false
   },
@@ -1547,12 +1067,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B.fbx",
    "position": [
-    19.554,
-    5.554,
-    12.241
+    24.063,
+    4.622,
+    26.189
    ],
-   "yaw": 344.0,
-   "scale": 1.041,
+   "yaw": 210.3,
+   "scale": 1.231,
    "solid": false,
    "night_only": false
   },
@@ -1562,12 +1082,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C.fbx",
    "position": [
-    32.934,
-    5.271,
-    10.949
+    41.287,
+    5.434,
+    26.941
    ],
-   "yaw": 111.1,
-   "scale": 1.207,
+   "yaw": 135.6,
+   "scale": 1.284,
    "solid": false,
    "night_only": false
   },
@@ -1577,57 +1097,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B.fbx",
    "position": [
-    25.337,
-    5.297,
-    26.299
+    36.519,
+    4.562,
+    43.769
    ],
-   "yaw": 69.5,
-   "scale": 1.268,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C.fbx",
-   "position": [
-    36.891,
-    5.659,
-    20.737
-   ],
-   "yaw": 225.1,
-   "scale": 0.999,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B.fbx",
-   "position": [
-    28.879,
-    3.968,
-    35.859
-   ],
-   "yaw": 269.0,
-   "scale": 1.003,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C.fbx",
-   "position": [
-    37.846,
-    4.375,
-    45.628
-   ],
-   "yaw": 248.2,
-   "scale": 1.199,
+   "yaw": 1.2,
+   "scale": 1.096,
    "solid": false,
    "night_only": false
   },
@@ -1637,12 +1112,42 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
    "position": [
-    63.182,
-    5.49,
-    47.347
+    47.517,
+    4.283,
+    54.408
    ],
-   "yaw": 343.4,
-   "scale": 1.283,
+   "yaw": 170.6,
+   "scale": 1.198,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "position": [
+    60.518,
+    5.22,
+    60.994
+   ],
+   "yaw": 177.8,
+   "scale": 1.29,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "position": [
+    66.844,
+    4.229,
+    47.153
+   ],
+   "yaw": 231.4,
+   "scale": 1.147,
    "solid": false,
    "night_only": false
   },
@@ -1652,12 +1157,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
    "position": [
-    63.832,
-    4.646,
-    63.696
+    65.947,
+    4.099,
+    65.576
    ],
-   "yaw": 288.9,
-   "scale": 0.973,
+   "yaw": 48.0,
+   "scale": 1.148,
    "solid": false,
    "night_only": false
   },
@@ -1667,12 +1172,27 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
    "position": [
-    86.415,
-    4.014,
-    71.79
+    73.888,
+    3.598,
+    49.39
    ],
-   "yaw": 141.0,
-   "scale": 1.105,
+   "yaw": 243.3,
+   "scale": 1.177,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "position": [
+    76.907,
+    4.705,
+    68.485
+   ],
+   "yaw": 197.7,
+   "scale": 1.297,
    "solid": false,
    "night_only": false
   },
@@ -1682,12 +1202,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
    "position": [
-    89.217,
-    4.304,
-    55.01
+    79.67,
+    4.69,
+    53.373
    ],
-   "yaw": 117.3,
-   "scale": 1.121,
+   "yaw": 295.2,
+   "scale": 1.084,
    "solid": false,
    "night_only": false
   },
@@ -1697,11 +1217,266 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
    "position": [
-    107.86,
-    4.635,
-    73.449
+    89.761,
+    5.266,
+    70.284
    ],
-   "yaw": 62.3,
+   "yaw": 32.5,
+   "scale": 0.93,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
+   "position": [
+    100.414,
+    4.343,
+    73.045
+   ],
+   "yaw": 253.2,
+   "scale": 1.255,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "position": [
+    103.438,
+    4.662,
+    57.379
+   ],
+   "yaw": 342.0,
+   "scale": 0.964,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
+   "position": [
+    112.324,
+    4.815,
+    73.683
+   ],
+   "yaw": 302.5,
+   "scale": 1.026,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "position": [
+    114.328,
+    3.889,
+    57.412
+   ],
+   "yaw": 70.5,
+   "scale": 1.276,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "position": [
+    119.424,
+    4.872,
+    59.592
+   ],
+   "yaw": 333.1,
+   "scale": 0.931,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "position": [
+    131.18,
+    4.277,
+    60.013
+   ],
+   "yaw": 89.8,
+   "scale": 1.274,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
+   "position": [
+    139.174,
+    4.908,
+    76.681
+   ],
+   "yaw": 292.3,
+   "scale": 1.254,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "position": [
+    155.331,
+    5.617,
+    65.004
+   ],
+   "yaw": 221.4,
+   "scale": 1.064,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "position": [
+    164.932,
+    4.522,
+    64.366
+   ],
+   "yaw": 123.7,
+   "scale": 1.089,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "position": [
+    182.122,
+    4.862,
+    66.931
+   ],
+   "yaw": 27.1,
+   "scale": 1.157,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "position": [
+    201.818,
+    4.79,
+    84.22
+   ],
+   "yaw": 32.7,
+   "scale": 0.977,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
+   "position": [
+    200.833,
+    5.202,
+    69.673
+   ],
+   "yaw": 72.8,
+   "scale": 1.224,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
+   "position": [
+    211.468,
+    5.266,
+    71.023
+   ],
+   "yaw": 22.3,
+   "scale": 1.035,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "position": [
+    219.999,
+    4.348,
+    70.545
+   ],
+   "yaw": 322.8,
+   "scale": 0.937,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "position": [
+    229.169,
+    3.944,
+    70.97
+   ],
+   "yaw": 153.1,
+   "scale": 0.951,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "position": [
+    251.633,
+    3.695,
+    91.828
+   ],
+   "yaw": 350.0,
+   "scale": 1.242,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "id": "K10",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
+   "position": [
+    250.21,
+    5.387,
+    75.764
+   ],
+   "yaw": 39.2,
    "scale": 1.289,
    "solid": false,
    "night_only": false
@@ -1712,12 +1487,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
    "position": [
-    111.273,
-    3.775,
-    56.87
+    275.835,
+    5.722,
+    91.401
    ],
-   "yaw": 304.9,
-   "scale": 1.199,
+   "yaw": 331.2,
+   "scale": 0.993,
    "solid": false,
    "night_only": false
   },
@@ -1727,237 +1502,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
    "position": [
-    122.146,
-    5.082,
-    74.404
-   ],
-   "yaw": 91.5,
-   "scale": 1.007,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    122.144,
-    5.319,
-    60.631
-   ],
-   "yaw": 318.3,
-   "scale": 0.961,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    130.911,
-    3.554,
-    77.894
-   ],
-   "yaw": 233.9,
-   "scale": 1.111,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    132.998,
-    5.644,
-    62.429
-   ],
-   "yaw": 294.9,
-   "scale": 1.09,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    144.475,
-    5.464,
-    63.485
-   ],
-   "yaw": 298.1,
-   "scale": 1.14,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    152.736,
-    5.336,
-    77.583
-   ],
-   "yaw": 280.0,
-   "scale": 1.004,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C_Far",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
-   "position": [
-    168.747,
-    5.279,
-    79.553
-   ],
-   "yaw": 263.6,
-   "scale": 0.915,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    183.389,
-    4.367,
-    66.281
-   ],
-   "yaw": 286.3,
-   "scale": 0.981,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    191.169,
-    4.86,
-    82.858
-   ],
-   "yaw": 192.2,
-   "scale": 0.962,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C_Far",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
-   "position": [
-    204.502,
-    4.264,
-    85.382
-   ],
-   "yaw": 112.5,
-   "scale": 1.281,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C_Far",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
-   "position": [
-    213.595,
-    3.545,
-    87.607
-   ],
-   "yaw": 140.7,
-   "scale": 1.158,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    215.885,
-    4.775,
-    70.751
-   ],
-   "yaw": 295.3,
-   "scale": 1.07,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    222.58,
-    5.693,
-    73.015
-   ],
-   "yaw": 290.3,
-   "scale": 0.957,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    243.369,
-    5.371,
-    88.158
-   ],
-   "yaw": 39.2,
-   "scale": 1.27,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    247.042,
-    3.61,
-    72.529
-   ],
-   "yaw": 301.4,
-   "scale": 1.021,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    254.286,
+    282.945,
     4.333,
-    74.543
+    94.472
    ],
-   "yaw": 223.3,
-   "scale": 1.262,
+   "yaw": 35.8,
+   "scale": 1.206,
    "solid": false,
    "night_only": false
   },
@@ -1967,42 +1517,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
    "position": [
-    265.286,
-    5.239,
-    90.941
+    287.428,
+    5.306,
+    79.998
    ],
-   "yaw": 70.6,
-   "scale": 1.146,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_B_Far",
-   "id": "K10",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx",
-   "position": [
-    265.916,
-    5.634,
-    78.003
-   ],
-   "yaw": 129.3,
-   "scale": 0.963,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K01",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    248.643,
-    -34.47,
-    334.809
-   ],
-   "yaw": 215.8,
-   "scale": 0.834,
+   "yaw": 216.4,
+   "scale": 0.989,
    "solid": false,
    "night_only": false
   },
@@ -2012,57 +1532,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
    "position": [
-    251.643,
-    -35.972,
-    359.809
+    50.0,
+    -0.2,
+    223.0
    ],
-   "yaw": 233.7,
-   "scale": 0.682,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K01",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    282.643,
-    -35.893,
-    332.809
-   ],
-   "yaw": 237.2,
-   "scale": 0.762,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K01",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    264.643,
-    -36.866,
-    362.809
-   ],
-   "yaw": 1.3,
-   "scale": 0.789,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K01",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    286.643,
-    -37.195,
-    358.809
-   ],
-   "yaw": 274.9,
-   "scale": 0.682,
+   "yaw": 232.0,
+   "scale": 0.722,
    "solid": false,
    "night_only": false
   },
@@ -2072,27 +1547,102 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
    "position": [
-    274.643,
-    -35.536,
-    329.809
+    53.0,
+    -0.2,
+    248.0
    ],
-   "yaw": 291.8,
-   "scale": 0.7,
+   "yaw": 196.9,
+   "scale": 0.833,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_RowTree_Tall_C",
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K01",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    84.0,
+    -0.2,
+    221.0
+   ],
+   "yaw": 110.7,
+   "scale": 0.706,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "id": "K01",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "position": [
+    66.0,
+    -0.2,
+    251.0
+   ],
+   "yaw": 29.2,
+   "scale": 0.669,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "id": "K01",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
+   "position": [
+    88.0,
+    -0.2,
+    247.0
+   ],
+   "yaw": 81.6,
+   "scale": 0.746,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "id": "K01",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
+   "position": [
+    76.0,
+    -0.2,
+    218.0
+   ],
+   "yaw": 130.4,
+   "scale": 0.707,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B",
    "id": "K09",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_C.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B.fbx",
    "position": [
-    56.032,
+    52.99,
     -0.2,
-    17.857
+    16.099
    ],
-   "yaw": 283.8,
-   "scale": 0.908,
+   "yaw": 263.8,
+   "scale": 0.793,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
+   "position": [
+    114.467,
+    -0.2,
+    12.317
+   ],
+   "yaw": 151.3,
+   "scale": 0.701,
    "solid": false,
    "night_only": false
   },
@@ -2102,42 +1652,132 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
    "position": [
-    77.269,
+    150.385,
     -0.2,
-    9.655
+    16.687
    ],
-   "yaw": 99.0,
+   "yaw": 170.4,
+   "scale": 0.941,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
+   "position": [
+    165.485,
+    -0.2,
+    18.195
+   ],
+   "yaw": 227.4,
+   "scale": 0.809,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    164.88,
+    -0.2,
+    18.496
+   ],
+   "yaw": 145.7,
+   "scale": 0.502,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
+   "position": [
+    192.299,
+    -0.2,
+    10.949
+   ],
+   "yaw": 344.8,
+   "scale": 0.882,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
+   "position": [
+    224.567,
+    -0.2,
+    11.756
+   ],
+   "yaw": 8.7,
    "scale": 0.927,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
    "id": "K09",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
    "position": [
-    118.36,
+    223.928,
     -0.2,
-    11.083
+    11.697
    ],
-   "yaw": 71.6,
-   "scale": 0.852,
+   "yaw": 344.4,
+   "scale": 0.575,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
    "id": "K09",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
    "position": [
-    133.798,
+    246.06,
     -0.2,
-    15.366
+    12.865
    ],
-   "yaw": 41.4,
-   "scale": 0.798,
+   "yaw": 65.9,
+   "scale": 0.788,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    285.389,
+    -0.2,
+    15.073
+   ],
+   "yaw": 28.4,
+   "scale": 0.796,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    298.559,
+    -0.2,
+    16.529
+   ],
+   "yaw": 196.1,
+   "scale": 0.719,
    "solid": false,
    "night_only": false
   },
@@ -2147,102 +1787,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
    "position": [
-    150.636,
+    311.327,
     -0.2,
-    15.363
+    13.266
    ],
-   "yaw": 90.7,
-   "scale": 0.914,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    182.615,
-    -0.2,
-    12.757
-   ],
-   "yaw": 159.2,
-   "scale": 0.744,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    195.559,
-    -0.2,
-    16.436
-   ],
-   "yaw": 347.7,
-   "scale": 0.946,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    235.196,
-    -0.2,
-    16.471
-   ],
-   "yaw": 184.6,
-   "scale": 0.748,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    256.047,
-    -0.2,
-    10.32
-   ],
-   "yaw": 204.2,
-   "scale": 0.896,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    270.388,
-    -0.2,
-    14.231
-   ],
-   "yaw": 73.5,
-   "scale": 0.824,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    288.251,
-    -0.2,
-    13.749
-   ],
-   "yaw": 162.3,
-   "scale": 0.981,
+   "yaw": 34.7,
+   "scale": 0.686,
    "solid": false,
    "night_only": false
   },
@@ -2252,27 +1802,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
    "position": [
-    178.03,
+    245.688,
     -0.2,
-    55.028
+    55.176
    ],
-   "yaw": 118.3,
-   "scale": 0.974,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    250.041,
-    -0.2,
-    61.575
-   ],
-   "yaw": 284.1,
-   "scale": 0.872,
+   "yaw": 13.8,
+   "scale": 0.742,
    "solid": false,
    "night_only": false
   },
@@ -2282,12 +1817,147 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
    "position": [
-    265.348,
+    284.749,
     -0.2,
-    58.853
+    57.09
    ],
-   "yaw": 38.4,
-   "scale": 0.751,
+   "yaw": 286.3,
+   "scale": 0.886,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
+   "position": [
+    301.778,
+    -0.2,
+    53.633
+   ],
+   "yaw": 235.1,
+   "scale": 0.778,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_C_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_C_Far.fbx",
+   "position": [
+    -98.012,
+    -0.2,
+    101.141
+   ],
+   "yaw": 71.0,
+   "scale": 0.93,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
+   "position": [
+    -79.003,
+    -0.2,
+    99.037
+   ],
+   "yaw": 146.2,
+   "scale": 0.97,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "position": [
+    -58.292,
+    -0.2,
+    101.609
+   ],
+   "yaw": 32.1,
+   "scale": 0.669,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "position": [
+    110.794,
+    -0.2,
+    98.83
+   ],
+   "yaw": 129.3,
+   "scale": 0.779,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "position": [
+    154.952,
+    -0.2,
+    103.679
+   ],
+   "yaw": 233.7,
+   "scale": 0.776,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
+   "position": [
+    169.342,
+    -0.2,
+    99.493
+   ],
+   "yaw": 8.4,
+   "scale": 0.77,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_B_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_B_Far.fbx",
+   "position": [
+    187.15,
+    -0.2,
+    101.895
+   ],
+   "yaw": 301.2,
+   "scale": 0.929,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
+   "position": [
+    207.066,
+    -0.2,
+    101.003
+   ],
+   "yaw": 181.6,
+   "scale": 0.808,
    "solid": false,
    "night_only": false
   },
@@ -2297,12 +1967,207 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
    "position": [
-    286.567,
+    225.294,
     -0.2,
-    56.449
+    97.407
    ],
-   "yaw": 231.7,
-   "scale": 0.709,
+   "yaw": 184.1,
+   "scale": 0.977,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
+   "position": [
+    236.891,
+    -0.2,
+    102.039
+   ],
+   "yaw": 358.6,
+   "scale": 0.985,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
+   "position": [
+    255.944,
+    -0.2,
+    105.15
+   ],
+   "yaw": 247.0,
+   "scale": 0.945,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
+   "position": [
+    -103.677,
+    -0.2,
+    147.159
+   ],
+   "yaw": 58.0,
+   "scale": 0.812,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "position": [
+    -69.52,
+    -0.2,
+    148.849
+   ],
+   "yaw": 347.8,
+   "scale": 0.816,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
+   "position": [
+    -12.257,
+    -0.2,
+    148.379
+   ],
+   "yaw": 129.7,
+   "scale": 0.813,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    7.154,
+    -0.2,
+    145.423
+   ],
+   "yaw": 91.3,
+   "scale": 0.923,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    43.486,
+    -0.2,
+    144.126
+   ],
+   "yaw": 225.2,
+   "scale": 0.71,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
+   "position": [
+    59.081,
+    -0.2,
+    144.641
+   ],
+   "yaw": 8.0,
+   "scale": 0.804,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    70.11,
+    -0.2,
+    144.55
+   ],
+   "yaw": 108.4,
+   "scale": 0.807,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "position": [
+    114.108,
+    -0.2,
+    145.509
+   ],
+   "yaw": 144.7,
+   "scale": 0.706,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
+   "position": [
+    174.815,
+    -0.2,
+    150.035
+   ],
+   "yaw": 57.3,
+   "scale": 0.859,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    304.018,
+    -0.2,
+    147.555
+   ],
+   "yaw": 14.0,
+   "scale": 0.999,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    -112.32,
+    -0.2,
+    192.117
+   ],
+   "yaw": 349.9,
+   "scale": 0.866,
    "solid": false,
    "night_only": false
   },
@@ -2312,9 +2177,54 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_A_Far.fbx",
    "position": [
-    298.036,
+    -86.129,
     -0.2,
-    53.678
+    190.074
+   ],
+   "yaw": 340.1,
+   "scale": 0.971,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
+   "position": [
+    25.045,
+    -0.2,
+    190.703
+   ],
+   "yaw": 203.5,
+   "scale": 0.725,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
+   "position": [
+    37.932,
+    -0.2,
+    185.329
+   ],
+   "yaw": 252.3,
+   "scale": 0.887,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_A_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_A_Far.fbx",
+   "position": [
+    60.74,
+    -0.2,
+    185.678
    ],
    "yaw": 294.3,
    "scale": 0.957,
@@ -2327,9 +2237,9 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
    "position": [
-    318.051,
+    80.756,
     -0.2,
-    61.913
+    193.913
    ],
    "yaw": 38.6,
    "scale": 0.96,
@@ -2342,9 +2252,9 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
    "position": [
-    317.345,
+    80.049,
     -0.2,
-    60.982
+    192.982
    ],
    "yaw": 12.4,
    "scale": 0.595,
@@ -2352,1667 +2262,62 @@
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    -112.229,
-    -0.2,
-    103.183
-   ],
-   "yaw": 124.8,
-   "scale": 0.824,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    -93.478,
-    -0.2,
-    102.379
-   ],
-   "yaw": 61.3,
-   "scale": 0.959,
-   "solid": false,
-   "night_only": false
-  },
-  {
    "model": "SM_L1_Trees_Autumn_Medium_C_Far",
    "id": "K09",
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
    "position": [
-    -44.301,
+    121.156,
     -0.2,
-    104.968
+    191.315
    ],
-   "yaw": 93.8,
-   "scale": 0.848,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    -22.918,
-    -0.2,
-    99.837
-   ],
-   "yaw": 337.9,
-   "scale": 0.864,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    101.133,
-    -7.693,
-    101.281
-   ],
-   "yaw": 339.8,
-   "scale": 0.526,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    100.238,
-    -7.659,
-    101.506
-   ],
-   "yaw": 248.1,
-   "scale": 0.466,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_RowTree_Tall_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_B_Far.fbx",
-   "position": [
-    118.792,
-    -8.218,
-    97.339
-   ],
-   "yaw": 238.4,
-   "scale": 0.522,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    137.954,
-    -9.1,
-    98.696
-   ],
-   "yaw": 120.3,
-   "scale": 0.84,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_RowTree_Tall_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_C_Far.fbx",
-   "position": [
-    156.024,
-    -10.918,
-    103.966
-   ],
-   "yaw": 55.7,
-   "scale": 0.78,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    168.74,
-    -9.171,
-    99.476
-   ],
-   "yaw": 344.1,
-   "scale": 0.857,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    195.396,
-    -11.393,
-    103.579
-   ],
-   "yaw": 264.0,
-   "scale": 0.745,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    223.356,
-    -4.384,
-    99.064
-   ],
-   "yaw": 249.6,
-   "scale": 0.71,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    239.861,
-    -7.353,
-    103.324
-   ],
-   "yaw": 2.0,
-   "scale": 0.705,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    -111.583,
-    -0.2,
-    144.281
-   ],
-   "yaw": 13.7,
-   "scale": 0.95,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    -111.479,
-    -0.2,
-    143.467
-   ],
-   "yaw": 281.4,
-   "scale": 0.589,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    -90.236,
-    -0.2,
-    146.192
-   ],
-   "yaw": 184.4,
-   "scale": 0.829,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    -72.204,
-    -0.2,
-    149.29
-   ],
-   "yaw": 356.5,
-   "scale": 0.823,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    -72.963,
-    -0.2,
-    149.323
-   ],
-   "yaw": 335.8,
-   "scale": 0.51,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    -39.407,
-    -0.2,
-    144.818
-   ],
-   "yaw": 208.9,
-   "scale": 0.723,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    -40.345,
-    -0.2,
-    144.347
-   ],
-   "yaw": 144.2,
-   "scale": 0.448,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    3.652,
-    -0.471,
-    145.621
-   ],
-   "yaw": 69.5,
-   "scale": 0.979,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    89.595,
-    -10.187,
-    148.836
-   ],
-   "yaw": 244.4,
-   "scale": 0.682,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    143.879,
-    -12.394,
-    144.203
-   ],
-   "yaw": 55.0,
-   "scale": 0.84,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    158.214,
-    -13.171,
-    144.851
-   ],
-   "yaw": 191.0,
-   "scale": 0.808,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    186.317,
-    -14.479,
-    141.72
-   ],
-   "yaw": 66.8,
-   "scale": 0.838,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    202.289,
-    -15.665,
-    148.849
-   ],
-   "yaw": 240.6,
-   "scale": 0.78,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    236.293,
-    -17.496,
-    147.928
-   ],
-   "yaw": 199.8,
-   "scale": 0.923,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    250.203,
-    -18.097,
-    143.342
-   ],
-   "yaw": 326.0,
-   "scale": 0.848,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    268.907,
-    -19.195,
-    143.466
-   ],
-   "yaw": 302.7,
-   "scale": 0.836,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    305.301,
-    -21.155,
-    144.75
-   ],
-   "yaw": 129.7,
-   "scale": 0.988,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    323.413,
-    -20.403,
-    141.206
-   ],
-   "yaw": 183.8,
-   "scale": 0.921,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    323.376,
-    -20.588,
-    142.16
-   ],
-   "yaw": 12.2,
-   "scale": 0.571,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    342.313,
-    -20.759,
-    147.253
-   ],
-   "yaw": 280.3,
-   "scale": 0.959,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    359.408,
-    -20.334,
-    150.123
-   ],
-   "yaw": 297.6,
-   "scale": 0.803,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    373.63,
-    -18.934,
-    149.277
-   ],
-   "yaw": 124.1,
-   "scale": 0.851,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    386.869,
-    -16.646,
-    145.922
-   ],
-   "yaw": 211.1,
-   "scale": 0.72,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    404.852,
-    -15.637,
-    148.842
-   ],
-   "yaw": 143.5,
-   "scale": 0.917,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    403.912,
-    -15.397,
-    147.754
-   ],
-   "yaw": 295.9,
-   "scale": 0.568,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    421.077,
-    -13.749,
-    148.66
-   ],
-   "yaw": 222.0,
-   "scale": 0.808,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    438.972,
-    -11.509,
-    147.964
-   ],
-   "yaw": 228.1,
-   "scale": 0.904,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    -111.962,
-    -0.2,
-    189.216
-   ],
-   "yaw": 283.2,
-   "scale": 0.979,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    -94.779,
-    -0.2,
-    187.58
-   ],
-   "yaw": 203.9,
-   "scale": 0.827,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_RowTree_Tall_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_B_Far.fbx",
-   "position": [
-    -77.418,
-    -0.2,
-    194.138
-   ],
-   "yaw": 207.1,
-   "scale": 0.857,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    -56.313,
-    -0.2,
-    189.465
-   ],
-   "yaw": 171.2,
-   "scale": 0.775,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    -27.441,
-    -0.2,
-    186.518
-   ],
-   "yaw": 355.2,
-   "scale": 0.666,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    52.774,
-    -11.904,
-    192.593
-   ],
-   "yaw": 328.9,
-   "scale": 0.824,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    64.353,
-    -11.749,
-    185.32
-   ],
-   "yaw": 140.0,
-   "scale": 0.881,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    98.974,
-    -13.314,
-    191.089
-   ],
-   "yaw": 243.7,
-   "scale": 0.682,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    111.568,
-    -13.899,
-    192.974
-   ],
-   "yaw": 171.7,
-   "scale": 0.682,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    223.833,
-    -19.051,
-    194.764
-   ],
-   "yaw": 290.7,
-   "scale": 0.808,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    237.949,
-    -19.296,
-    185.017
-   ],
-   "yaw": 103.9,
-   "scale": 0.785,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    280.14,
-    -21.906,
-    192.77
-   ],
-   "yaw": 287.1,
-   "scale": 0.817,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_RowTree_Tall_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_B_Far.fbx",
-   "position": [
-    323.038,
-    -23.946,
-    187.066
-   ],
-   "yaw": 194.6,
-   "scale": 0.925,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    339.935,
-    -24.932,
-    188.551
-   ],
-   "yaw": 318.6,
-   "scale": 0.778,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    356.676,
-    -25.909,
-    189.766
-   ],
-   "yaw": 290.1,
-   "scale": 0.757,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_RowTree_Tall_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_A_Far.fbx",
-   "position": [
-    370.864,
-    -26.727,
-    190.779
-   ],
-   "yaw": 16.1,
-   "scale": 0.934,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_RowTree_Tall_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_A_Far.fbx",
-   "position": [
-    392.832,
-    -26.746,
-    188.74
-   ],
-   "yaw": 113.7,
-   "scale": 0.89,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    433.421,
-    -25.036,
-    190.867
-   ],
-   "yaw": 340.7,
-   "scale": 0.978,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    466.655,
-    -20.225,
-    185.379
-   ],
-   "yaw": 12.5,
-   "scale": 0.754,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    -72.43,
-    -0.2,
-    236.064
-   ],
-   "yaw": 344.3,
-   "scale": 0.796,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    -54.063,
-    -0.2,
-    232.931
-   ],
-   "yaw": 62.0,
-   "scale": 0.748,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    -53.003,
-    -0.2,
-    233.99
-   ],
-   "yaw": 21.3,
-   "scale": 0.464,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    29.958,
-    -2.095,
-    234.898
-   ],
-   "yaw": 92.5,
-   "scale": 0.851,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    42.324,
-    -6.91,
-    233.813
-   ],
-   "yaw": 321.2,
-   "scale": 0.772,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    71.197,
-    -15.474,
-    237.328
-   ],
-   "yaw": 50.3,
-   "scale": 0.886,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_RowTree_Tall_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_B_Far.fbx",
-   "position": [
-    107.382,
-    -16.387,
-    235.284
-   ],
-   "yaw": 41.6,
-   "scale": 0.719,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    151.219,
-    -17.689,
-    230.494
-   ],
-   "yaw": 302.2,
-   "scale": 0.774,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    243.351,
-    -22.226,
-    231.112
-   ],
-   "yaw": 349.5,
-   "scale": 0.786,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    259.103,
-    -23.063,
-    231.615
-   ],
-   "yaw": 322.6,
-   "scale": 0.771,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    270.736,
-    -23.98,
-    236.265
-   ],
-   "yaw": 122.7,
-   "scale": 0.994,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    300.07,
-    -24.943,
-    230.858
-   ],
-   "yaw": 65.0,
-   "scale": 0.974,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    320.347,
-    -26.052,
-    234.217
-   ],
-   "yaw": 320.2,
-   "scale": 0.715,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    339.386,
-    -27.033,
-    236.613
-   ],
-   "yaw": 209.9,
-   "scale": 0.704,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    368.101,
-    -28.319,
-    236.217
-   ],
-   "yaw": 311.2,
-   "scale": 0.943,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_RowTree_Tall_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_B_Far.fbx",
-   "position": [
-    400.767,
-    -29.952,
-    237.72
-   ],
-   "yaw": 13.2,
-   "scale": 0.756,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    446.194,
-    -31.937,
-    232.567
-   ],
-   "yaw": 207.5,
-   "scale": 0.949,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    447.149,
-    -31.914,
-    232.067
-   ],
-   "yaw": 38.8,
-   "scale": 0.588,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    -112.932,
-    -0.2,
-    274.344
-   ],
-   "yaw": 37.0,
-   "scale": 0.69,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    -99.177,
-    -0.2,
-    281.172
-   ],
-   "yaw": 94.1,
-   "scale": 0.692,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    -78.967,
-    -0.2,
-    279.368
-   ],
-   "yaw": 313.0,
-   "scale": 0.772,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    -60.079,
-    -0.2,
-    273.452
-   ],
-   "yaw": 39.6,
-   "scale": 0.806,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    -47.742,
-    -0.2,
-    281.844
-   ],
-   "yaw": 206.2,
-   "scale": 0.768,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    -7.216,
-    -0.2,
-    276.887
-   ],
-   "yaw": 349.4,
-   "scale": 0.904,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    4.356,
-    -0.2,
-    276.633
-   ],
-   "yaw": 293.4,
-   "scale": 0.904,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    24.68,
-    -0.2,
-    273.536
-   ],
-   "yaw": 313.4,
-   "scale": 0.987,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    25.071,
-    -0.2,
-    272.363
-   ],
-   "yaw": 39.2,
-   "scale": 0.612,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    37.742,
-    -1.734,
-    276.244
-   ],
-   "yaw": 349.1,
-   "scale": 0.901,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    88.564,
-    -18.71,
-    279.416
-   ],
-   "yaw": 290.3,
-   "scale": 0.904,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    99.958,
-    -18.664,
-    274.005
-   ],
-   "yaw": 103.5,
-   "scale": 0.704,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    114.318,
-    -19.451,
-    279.475
-   ],
-   "yaw": 30.4,
-   "scale": 0.855,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    114.534,
-    -19.525,
-    280.512
-   ],
-   "yaw": 158.4,
-   "scale": 0.545,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    167.441,
-    -21.35,
-    275.872
-   ],
-   "yaw": 72.4,
-   "scale": 0.84,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    186.255,
-    -22.545,
-    277.609
-   ],
-   "yaw": 11.1,
-   "scale": 0.682,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    260.64,
-    -27.665,
-    276.255
-   ],
-   "yaw": 278.0,
-   "scale": 0.808,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    289.224,
-    -28.444,
-    273.62
-   ],
-   "yaw": 187.5,
-   "scale": 0.7,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    326.691,
-    -29.619,
-    279.682
-   ],
-   "yaw": 295.6,
-   "scale": 0.723,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    381.537,
-    -30.897,
-    282.147
-   ],
-   "yaw": 210.9,
-   "scale": 0.961,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_RowTree_Tall_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_C_Far.fbx",
-   "position": [
-    398.013,
-    -31.565,
-    282.627
-   ],
-   "yaw": 218.6,
-   "scale": 0.825,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    413.189,
-    -32.041,
-    277.523
-   ],
-   "yaw": 189.4,
-   "scale": 0.917,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    -101.155,
-    -0.2,
-    320.77
-   ],
-   "yaw": 301.7,
-   "scale": 0.946,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    -79.608,
-    -0.2,
-    319.043
-   ],
-   "yaw": 92.4,
-   "scale": 0.973,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    -58.754,
-    -0.2,
-    319.998
-   ],
-   "yaw": 186.3,
-   "scale": 0.754,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    -42.064,
-    -0.2,
-    323.852
-   ],
-   "yaw": 163.1,
-   "scale": 0.767,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    -30.949,
-    -0.2,
-    317.683
-   ],
-   "yaw": 316.7,
-   "scale": 0.782,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    -9.34,
-    -0.2,
-    321.867
-   ],
-   "yaw": 249.0,
-   "scale": 0.887,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    -8.749,
-    -0.2,
-    320.889
-   ],
-   "yaw": 130.6,
-   "scale": 0.55,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    5.693,
-    -0.2,
-    317.751
-   ],
-   "yaw": 248.4,
-   "scale": 0.715,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    41.349,
-    -0.564,
-    318.564
-   ],
-   "yaw": 148.4,
-   "scale": 0.811,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    53.011,
-    -3.323,
-    322.65
-   ],
-   "yaw": 249.0,
-   "scale": 0.827,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    81.211,
-    -15.675,
-    326.17
-   ],
-   "yaw": 70.8,
+   "yaw": 73.8,
    "scale": 0.73,
    "solid": false,
    "night_only": false
   },
   {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    135.667,
+    -0.2,
+    189.238
+   ],
+   "yaw": 273.5,
+   "scale": 0.777,
+   "solid": false,
+   "night_only": false
+  },
+  {
    "model": "SM_L1_Trees_Bare_Large_A_Far",
    "id": "K09",
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
    "position": [
-    97.687,
-    -21.272,
-    322.532
+    204.678,
+    -0.2,
+    189.689
    ],
    "yaw": 206.8,
-   "scale": 0.836,
+   "scale": 0.826,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    233.008,
+    -0.2,
+    192.505
+   ],
+   "yaw": 286.8,
+   "scale": 0.804,
    "solid": false,
    "night_only": false
   },
@@ -4022,12 +2327,42 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
    "position": [
-    113.21,
-    -21.899,
-    318.215
+    246.038,
+    -0.2,
+    189.946
    ],
-   "yaw": 27.4,
-   "scale": 0.928,
+   "yaw": 102.1,
+   "scale": 0.95,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
+   "position": [
+    271.609,
+    -0.2,
+    191.365
+   ],
+   "yaw": 226.1,
+   "scale": 0.89,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    286.52,
+    -0.2,
+    189.013
+   ],
+   "yaw": 9.1,
+   "scale": 0.967,
    "solid": false,
    "night_only": false
   },
@@ -4037,12 +2372,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_C_Far.fbx",
    "position": [
-    134.636,
-    -22.841,
-    321.904
+    -76.784,
+    -0.2,
+    232.485
    ],
-   "yaw": 4.5,
-   "scale": 0.829,
+   "yaw": 199.3,
+   "scale": 0.747,
    "solid": false,
    "night_only": false
   },
@@ -4052,57 +2387,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
    "position": [
-    169.004,
-    -24.438,
-    318.694
+    -48.398,
+    -0.2,
+    231.31
    ],
-   "yaw": 125.6,
-   "scale": 0.7,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    168.884,
-    -24.41,
-    318.42
-   ],
-   "yaw": 19.7,
-   "scale": 0.452,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    205.636,
-    -28.256,
-    323.202
-   ],
-   "yaw": 113.3,
-   "scale": 0.7,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    206.594,
-    -28.435,
-    323.96
-   ],
-   "yaw": 109.3,
-   "scale": 0.442,
+   "yaw": 96.3,
+   "scale": 0.848,
    "solid": false,
    "night_only": false
   },
@@ -4112,42 +2402,27 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
    "position": [
-    223.265,
-    -30.747,
-    326.6
+    64.1,
+    -0.2,
+    230.51
    ],
-   "yaw": 243.0,
-   "scale": 0.84,
+   "yaw": 70.6,
+   "scale": 0.791,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
    "id": "K09",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
    "position": [
-    279.291,
-    -34.368,
-    318.699
+    82.118,
+    -0.2,
+    230.069
    ],
-   "yaw": 202.2,
-   "scale": 0.682,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    278.367,
-    -34.367,
-    318.78
-   ],
-   "yaw": 138.8,
-   "scale": 0.435,
+   "yaw": 307.6,
+   "scale": 0.817,
    "solid": false,
    "night_only": false
   },
@@ -4157,27 +2432,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
    "position": [
-    294.726,
-    -34.158,
-    317.654
+    112.178,
+    -0.2,
+    229.221
    ],
-   "yaw": 139.5,
-   "scale": 0.808,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    310.863,
-    -33.94,
-    320.445
-   ],
-   "yaw": 87.0,
-   "scale": 0.784,
+   "yaw": 326.9,
+   "scale": 0.921,
    "solid": false,
    "night_only": false
   },
@@ -4187,42 +2447,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
    "position": [
-    323.292,
-    -33.295,
-    318.963
+    231.513,
+    -0.2,
+    235.296
    ],
-   "yaw": 301.1,
-   "scale": 0.682,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    343.146,
-    -32.619,
-    318.592
-   ],
-   "yaw": 74.9,
-   "scale": 0.875,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    364.606,
-    -32.597,
-    322.048
-   ],
-   "yaw": 359.3,
-   "scale": 0.836,
+   "yaw": 186.6,
+   "scale": 0.786,
    "solid": false,
    "night_only": false
   },
@@ -4232,27 +2462,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
    "position": [
-    98.296,
-    -19.813,
-    362.764
+    -94.801,
+    -0.2,
+    280.926
    ],
-   "yaw": 9.1,
-   "scale": 0.539,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    132.444,
-    -25.723,
-    370.06
-   ],
-   "yaw": 264.3,
-   "scale": 0.787,
+   "yaw": 75.6,
+   "scale": 0.763,
    "solid": false,
    "night_only": false
   },
@@ -4262,176 +2477,11 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
    "position": [
-    151.282,
-    -26.005,
-    361.405
+    -63.927,
+    -0.2,
+    282.845
    ],
-   "yaw": 56.2,
-   "scale": 0.749,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    191.761,
-    -29.317,
-    366.645
-   ],
-   "yaw": 241.2,
-   "scale": 0.682,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    209.089,
-    -31.327,
-    370.357
-   ],
-   "yaw": 315.0,
-   "scale": 0.7,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    245.017,
-    -35.377,
-    361.371
-   ],
-   "yaw": 150.2,
-   "scale": 0.808,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    277.629,
-    -37.237,
-    366.273
-   ],
-   "yaw": 249.0,
-   "scale": 0.84,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_RowTree_Tall_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_B_Far.fbx",
-   "position": [
-    340.85,
-    -35.092,
-    368.619
-   ],
-   "yaw": 62.8,
-   "scale": 0.719,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    93.432,
-    -12.995,
-    406.613
-   ],
-   "yaw": 25.9,
-   "scale": 0.871,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    133.674,
-    -27.835,
-    406.088
-   ],
-   "yaw": 115.9,
-   "scale": 0.83,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    148.627,
-    -28.346,
-    405.91
-   ],
-   "yaw": 235.1,
-   "scale": 0.818,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    160.486,
-    -29.108,
-    412.474
-   ],
-   "yaw": 66.9,
-   "scale": 0.819,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    210.524,
-    -31.811,
-    408.267
-   ],
-   "yaw": 49.1,
-   "scale": 0.84,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    231.641,
-    -33.321,
-    413.378
-   ],
-   "yaw": 331.6,
+   "yaw": 22.1,
    "scale": 0.717,
    "solid": false,
    "night_only": false
@@ -4442,147 +2492,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
    "position": [
-    253.64,
-    -34.812,
-    409.032
+    -33.676,
+    -0.2,
+    278.802
    ],
-   "yaw": 56.7,
-   "scale": 0.765,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    267.935,
-    -35.384,
-    410.811
-   ],
-   "yaw": 229.2,
-   "scale": 0.84,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    299.624,
-    -35.975,
-    407.183
-   ],
-   "yaw": 51.5,
-   "scale": 0.674,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    113.995,
-    -17.574,
-    456.498
-   ],
-   "yaw": 191.1,
-   "scale": 0.904,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Garden_Small_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A_Far.fbx",
-   "position": [
-    127.762,
-    -24.4,
-    453.893
-   ],
-   "yaw": 264.8,
-   "scale": 1.181,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    167.238,
-    -31.582,
-    457.003
-   ],
-   "yaw": 225.6,
-   "scale": 0.792,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    188.803,
-    -32.078,
-    454.152
-   ],
-   "yaw": 202.7,
-   "scale": 0.796,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    219.96,
-    -33.096,
-    451.369
-   ],
-   "yaw": 165.5,
-   "scale": 0.669,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    464.484,
-    -23.699,
-    458.887
-   ],
-   "yaw": 288.2,
-   "scale": 0.7,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    383.019,
-    -27.792,
-    496.629
-   ],
-   "yaw": 245.3,
-   "scale": 0.7,
+   "yaw": 349.7,
+   "scale": 0.791,
    "solid": false,
    "night_only": false
   },
@@ -4592,12 +2507,27 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
    "position": [
-    382.548,
-    -27.755,
-    497.261
+    1.07,
+    -0.2,
+    282.294
    ],
-   "yaw": 266.2,
-   "scale": 0.582,
+   "yaw": 202.3,
+   "scale": 0.94,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_B_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_B_Far.fbx",
+   "position": [
+    14.556,
+    -0.2,
+    282.639
+   ],
+   "yaw": 168.5,
+   "scale": 0.892,
    "solid": false,
    "night_only": false
   },
@@ -4607,267 +2537,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
    "position": [
-    399.617,
-    -25.737,
-    499.352
+    28.794,
+    -0.2,
+    278.483
    ],
-   "yaw": 253.5,
-   "scale": 0.808,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    456.51,
-    -20.258,
-    494.508
-   ],
-   "yaw": 160.4,
-   "scale": 0.682,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    309.921,
-    -28.909,
-    537.574
-   ],
-   "yaw": 279.3,
-   "scale": 0.678,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    352.394,
-    -25.209,
-    537.257
-   ],
-   "yaw": 221.0,
-   "scale": 0.84,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    371.359,
-    -23.024,
-    540.292
-   ],
-   "yaw": 128.8,
-   "scale": 0.747,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    444.136,
-    -16.595,
-    541.776
-   ],
-   "yaw": 201.3,
-   "scale": 0.682,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    459.111,
-    -15.411,
-    542.296
-   ],
-   "yaw": 235.9,
-   "scale": 0.7,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
-   "position": [
-    217.962,
-    -28.801,
-    583.623
-   ],
-   "yaw": 231.4,
-   "scale": 0.6,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
-   "position": [
-    232.245,
-    -26.764,
-    590.943
-   ],
-   "yaw": 343.5,
-   "scale": 0.6,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
-   "position": [
-    244.747,
-    -26.995,
-    584.001
-   ],
-   "yaw": 58.2,
-   "scale": 0.6,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
-   "position": [
-    245.186,
-    -26.93,
-    584.235
-   ],
-   "yaw": 163.1,
-   "scale": 0.6,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
-   "position": [
-    262.119,
-    -24.908,
-    589.829
-   ],
-   "yaw": 65.6,
-   "scale": 0.6,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    282.622,
-    -23.252,
-    590.948
-   ],
-   "yaw": 48.0,
-   "scale": 0.707,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    296.952,
-    -22.895,
-    586.026
-   ],
-   "yaw": 32.5,
-   "scale": 0.682,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_RowTree_Tall_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_C_Far.fbx",
-   "position": [
-    332.388,
-    -19.354,
-    590.797
-   ],
-   "yaw": 5.5,
-   "scale": 0.77,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    344.872,
-    -18.952,
-    586.952
-   ],
-   "yaw": 356.7,
-   "scale": 0.7,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
-   "position": [
-    359.353,
-    -17.76,
-    589.786
-   ],
-   "yaw": 0.9,
-   "scale": 0.84,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
-   "position": [
-    389.817,
-    -15.676,
-    590.934
-   ],
-   "yaw": 125.8,
-   "scale": 0.7,
+   "yaw": 96.3,
+   "scale": 0.95,
    "solid": false,
    "night_only": false
   },
@@ -4877,57 +2552,42 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
    "position": [
-    389.133,
-    -15.609,
-    592.056
+    71.07,
+    -0.2,
+    275.45
    ],
-   "yaw": 317.9,
-   "scale": 0.59,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    408.862,
-    -15.106,
-    583.73
-   ],
-   "yaw": 70.7,
-   "scale": 0.779,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    147.056,
-    -8.22,
-    631.68
-   ],
-   "yaw": 183.6,
-   "scale": 0.83,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
-   "position": [
-    164.571,
-    -12.605,
-    634.947
-   ],
-   "yaw": 127.9,
+   "yaw": 30.8,
    "scale": 0.844,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "position": [
+    91.937,
+    -0.2,
+    274.528
+   ],
+   "yaw": 326.1,
+   "scale": 0.816,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "id": "K09",
+   "batch": "Batch35_L1_Trees",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "position": [
+    129.526,
+    -0.2,
+    273.15
+   ],
+   "yaw": 219.0,
+   "scale": 0.936,
    "solid": false,
    "night_only": false
   },
@@ -4937,72 +2597,42 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_A_Far.fbx",
    "position": [
-    176.276,
-    -15.596,
-    634.759
+    146.89,
+    -0.2,
+    281.542
    ],
-   "yaw": 226.4,
-   "scale": 0.898,
+   "yaw": 325.5,
+   "scale": 0.836,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Shrub_C_Far",
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
    "id": "K09",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
    "position": [
-    207.164,
-    -20.591,
-    634.087
+    -2.671,
+    -0.2,
+    326.315
    ],
-   "yaw": 205.5,
-   "scale": 0.6,
+   "yaw": 272.6,
+   "scale": 0.945,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Shrub_C_Far",
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
    "id": "K09",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
    "position": [
-    244.163,
-    -20.446,
-    627.048
+    58.104,
+    -0.2,
+    319.842
    ],
-   "yaw": 295.9,
-   "scale": 0.6,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
-   "position": [
-    281.06,
-    -17.58,
-    633.678
-   ],
-   "yaw": 44.3,
-   "scale": 0.6,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_RowTree_Tall_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_C_Far.fbx",
-   "position": [
-    293.753,
-    -17.592,
-    627.515
-   ],
-   "yaw": 108.9,
-   "scale": 0.789,
+   "yaw": 105.4,
+   "scale": 0.775,
    "solid": false,
    "night_only": false
   },
@@ -5012,57 +2642,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
    "position": [
-    312.037,
-    -16.583,
-    627.75
+    110.398,
+    -0.2,
+    324.92
    ],
-   "yaw": 172.2,
-   "scale": 0.834,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
-   "position": [
-    331.818,
-    -14.962,
-    632.588
-   ],
-   "yaw": 237.7,
-   "scale": 0.875,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
-   "position": [
-    165.71,
-    -6.83,
-    678.949
-   ],
-   "yaw": 184.2,
-   "scale": 0.72,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Shrub_C_Far",
-   "id": "K09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx",
-   "position": [
-    230.592,
-    -15.637,
-    671.207
-   ],
-   "yaw": 305.3,
-   "scale": 0.6,
+   "yaw": 350.2,
+   "scale": 0.795,
    "solid": false,
    "night_only": false
   },
@@ -5076,7 +2661,7 @@
     -0.2,
     49.0
    ],
-   "yaw": 74.7,
+   "yaw": 335.0,
    "scale": 1.0,
    "solid": false,
    "night_only": false
@@ -5091,53 +2676,38 @@
     -0.2,
     60.5
    ],
-   "yaw": 234.8,
+   "yaw": 4.8,
    "scale": 1.0,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Garden_Small_A",
-   "id": "X09",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A.fbx",
-   "position": [
-    7.6,
-    -0.2,
-    12.6
-   ],
-   "yaw": 335.7,
-   "scale": 0.8,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_RowTree_Tall_A_Far",
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
    "id": "K09",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_A_Far.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx",
    "position": [
     9.322,
-    -1.614,
+    -0.2,
     89.201
    ],
-   "yaw": 131.7,
-   "scale": 0.769,
+   "yaw": 202.4,
+   "scale": 0.924,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
    "id": "K09",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
    "position": [
     1.441,
-    -1.207,
+    -0.2,
     111.883
    ],
-   "yaw": 200.2,
-   "scale": 0.91,
+   "yaw": 12.3,
+   "scale": 0.762,
    "solid": false,
    "night_only": false
   },
@@ -5148,71 +2718,71 @@
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
    "position": [
     10.026,
-    -2.266,
+    -0.2,
     134.784
    ],
-   "yaw": 147.2,
-   "scale": 0.722,
+   "yaw": 179.2,
+   "scale": 0.716,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "model": "SM_L1_Trees_RowTree_Tall_B_Far",
    "id": "K09",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_B_Far.fbx",
    "position": [
     1.002,
     -0.2,
     155.618
    ],
-   "yaw": 79.1,
-   "scale": 0.82,
+   "yaw": 207.1,
+   "scale": 0.854,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
    "id": "K09",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
    "position": [
     8.772,
-    -0.308,
+    -0.2,
     177.285
    ],
-   "yaw": 288.9,
-   "scale": 0.838,
+   "yaw": 244.8,
+   "scale": 0.887,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "model": "SM_L1_Trees_RowTree_Tall_C_Far",
    "id": "K09",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_C_Far.fbx",
    "position": [
     -0.843,
     -0.2,
     198.199
    ],
-   "yaw": 73.4,
-   "scale": 0.825,
+   "yaw": 353.1,
+   "scale": 0.869,
    "solid": false,
    "night_only": false
   },
   {
-   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
    "id": "K09",
    "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx",
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx",
    "position": [
     6.506,
     -0.2,
     221.977
    ],
-   "yaw": 44.8,
-   "scale": 0.791,
+   "yaw": 29.9,
+   "scale": 0.803,
    "solid": false,
    "night_only": false
   },
@@ -5226,8 +2796,8 @@
     -0.2,
     242.746
    ],
-   "yaw": 179.0,
-   "scale": 0.777,
+   "yaw": 5.6,
+   "scale": 0.844,
    "solid": false,
    "night_only": false
   },
@@ -5237,12 +2807,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Hedge_Section.fbx",
    "position": [
-    9.895,
+    10.19,
     -0.2,
-    15.095
+    17.12
    ],
    "yaw": -81.7,
-   "scale": 1.177,
+   "scale": 1.0,
    "solid": false,
    "night_only": false
   },
@@ -5252,42 +2822,12 @@
    "batch": "Batch35_L1_Trees",
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Hedge_Section.fbx",
    "position": [
-    10.485,
+    11.767,
     -0.2,
-    19.145
-   ],
-   "yaw": -81.7,
-   "scale": 1.177,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Hedge_Section",
-   "id": "K07",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Hedge_Section.fbx",
-   "position": [
-    11.454,
-    -0.2,
-    22.35
+    23.913
    ],
    "yaw": -78.7,
-   "scale": 0.917,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Trees_Hedge_Section",
-   "id": "K07",
-   "batch": "Batch35_L1_Trees",
-   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Hedge_Section.fbx",
-   "position": [
-    12.079,
-    -0.2,
-    25.475
-   ],
-   "yaw": -78.7,
-   "scale": 0.917,
+   "scale": 1.0,
    "solid": false,
    "night_only": false
   },
@@ -5301,7 +2841,7 @@
     -0.2,
     21.784
    ],
-   "yaw": 148.0,
+   "yaw": 74.0,
    "scale": 0.8,
    "solid": false,
    "night_only": false
@@ -5317,7 +2857,7 @@
     29.438
    ],
    "yaw": -78.7,
-   "scale": 1.408,
+   "scale": 1.0,
    "solid": false,
    "night_only": false
   },
@@ -5332,7 +2872,7 @@
     34.438
    ],
    "yaw": -78.7,
-   "scale": 1.526,
+   "scale": 1.0,
    "solid": false,
    "night_only": false
   },
@@ -5347,7 +2887,7 @@
     56.507
    ],
    "yaw": -78.7,
-   "scale": 1.291,
+   "scale": 1.0,
    "solid": false,
    "night_only": false
   },
@@ -5361,7 +2901,7 @@
     -0.2,
     55.305
    ],
-   "yaw": 296.0,
+   "yaw": 222.0,
    "scale": 0.8,
    "solid": false,
    "night_only": false
@@ -5370,9 +2910,9 @@
    "model": "SM_L1_Backdrop_Terrain",
    "id": "K11,K09,X09",
    "position": [
-    277.5,
-    -37.2,
-    329.0
+    135.0,
+    -0.2,
+    189.0
    ],
    "yaw": 0.0,
    "scale": 1.0,
@@ -5398,7 +2938,7 @@
    "position": [
     137.2,
     -1.7,
-    53.1
+    53.2
    ],
    "yaw": 0.0,
    "scale": 1.0,
@@ -5435,9 +2975,9 @@
    "model": "SM_L1_Backdrop_Streets",
    "id": "K09,X09",
    "position": [
-    253.5,
-    -37.2,
-    312.0
+    85.5,
+    -2.4,
+    190.2
    ],
    "yaw": 0.0,
    "scale": 1.0,
@@ -5448,9 +2988,9 @@
    "model": "SM_L1_Backdrop_LitWindows",
    "id": "K09,X09",
    "position": [
-    276.3,
-    -35.9,
-    322.0
+    108.1,
+    0.7,
+    146.0
    ],
    "yaw": 0.0,
    "scale": 1.0,
@@ -5461,9 +3001,9 @@
    "model": "SM_L1_Backdrop_Terraces",
    "id": "K09",
    "position": [
-    276.5,
-    -37.5,
-    320.7
+    108.1,
+    -0.6,
+    144.7
    ],
    "yaw": 0.0,
    "scale": 1.0,
@@ -5487,7 +3027,7 @@
    "model": "SM_L1_Backdrop_Backs",
    "id": "X09,K07",
    "position": [
-    12.3,
+    15.3,
     -0.2,
     37.4
    ],
@@ -5513,9 +3053,9 @@
    "model": "SM_L1_Backdrop_Church",
    "id": "K01",
    "position": [
-    264.3,
-    -37.1,
-    346.3
+    59.2,
+    -0.7,
+    233.8
    ],
    "yaw": 0.0,
    "scale": 1.0,
@@ -5526,9 +3066,9 @@
    "model": "SM_L1_Backdrop_Horizon",
    "id": "K11",
    "position": [
-    177.6,
-    -38.7,
-    185.4
+    -10.6,
+    -3.2,
+    -3.7
    ],
    "yaw": 0.0,
    "scale": 1.0,
@@ -5540,7 +3080,7 @@
    "id": "K09",
    "position": [
     7.644,
-    -0.335,
+    -0.12,
     77.27
    ],
    "yaw": -73.3,
@@ -5553,7 +3093,7 @@
    "id": "K09",
    "position": [
     2.103,
-    -1.294,
+    -0.12,
     110.148
    ],
    "yaw": 92.3,
@@ -5566,7 +3106,7 @@
    "id": "K09",
    "position": [
     9.348,
-    -1.729,
+    -0.12,
     140.495
    ],
    "yaw": -90.3,
@@ -5747,6 +3287,32 @@
    "model": "SM_L1_Backdrop_StreetLamp",
    "id": "K09",
    "position": [
+    186.591,
+    -0.12,
+    -11.7
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Backdrop_StreetLamp",
+   "id": "K09",
+   "position": [
+    215.018,
+    -0.12,
+    -11.7
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Backdrop_StreetLamp",
+   "id": "K09",
+   "position": [
     68.881,
     -0.12,
     32.3
@@ -5791,6 +3357,19 @@
     39.7
    ],
    "yaw": 180.0,
+   "scale": 1.0,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Backdrop_StreetLamp",
+   "id": "K09",
+   "position": [
+    201.212,
+    -0.12,
+    32.3
+   ],
+   "yaw": 0.0,
    "scale": 1.0,
    "solid": false,
    "night_only": false
@@ -5851,6 +3430,32 @@
    "model": "SM_L1_Backdrop_StreetLamp",
    "id": "K09",
    "position": [
+    67.816,
+    -0.12,
+    76.3
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Backdrop_StreetLamp",
+   "id": "K09",
+   "position": [
+    -111.456,
+    -0.12,
+    120.3
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Backdrop_StreetLamp",
+   "id": "K09",
+   "position": [
     -80.322,
     -0.12,
     127.7
@@ -5891,7 +3496,7 @@
    "id": "K09",
    "position": [
     36.168,
-    -6.647,
+    -0.12,
     127.7
    ],
    "yaw": 180.0,
@@ -5904,7 +3509,7 @@
    "id": "K09",
    "position": [
     68.349,
-    -7.292,
+    -0.12,
     120.3
    ],
    "yaw": 0.0,
@@ -5917,7 +3522,7 @@
    "id": "K09",
    "position": [
     96.981,
-    -9.058,
+    -0.12,
     127.7
    ],
    "yaw": 180.0,
@@ -5930,7 +3535,7 @@
    "id": "K09",
    "position": [
     125.351,
-    -10.022,
+    -0.12,
     120.3
    ],
    "yaw": 0.0,
@@ -5943,7 +3548,7 @@
    "id": "K09",
    "position": [
     151.939,
-    -11.437,
+    -0.12,
     120.3
    ],
    "yaw": 0.0,
@@ -5956,7 +3561,7 @@
    "id": "K09",
    "position": [
     178.66,
-    -13.319,
+    -0.12,
     127.7
    ],
    "yaw": 180.0,
@@ -5968,9 +3573,9 @@
    "model": "SM_L1_Backdrop_StreetLamp",
    "id": "K09",
    "position": [
-    209.321,
-    -14.705,
-    120.3
+    -110.499,
+    -0.12,
+    164.3
    ],
    "yaw": 0.0,
    "scale": 1.0,
@@ -5981,9 +3586,9 @@
    "model": "SM_L1_Backdrop_StreetLamp",
    "id": "K09",
    "position": [
-    237.266,
-    -16.626,
-    127.7
+    -77.441,
+    -0.12,
+    171.7
    ],
    "yaw": 180.0,
    "scale": 1.0,
@@ -5994,9 +3599,9 @@
    "model": "SM_L1_Backdrop_StreetLamp",
    "id": "K09",
    "position": [
-    268.076,
-    -17.856,
-    120.3
+    -46.613,
+    -0.12,
+    164.3
    ],
    "yaw": 0.0,
    "scale": 1.0,
@@ -6007,50 +3612,11 @@
    "model": "SM_L1_Backdrop_StreetLamp",
    "id": "K09",
    "position": [
-    297.049,
-    -18.708,
-    127.7
+    -17.241,
+    -0.12,
+    171.7
    ],
    "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    326.675,
-    -13.779,
-    120.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    360.348,
-    -13.745,
-    127.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    390.218,
-    -3.49,
-    120.3
-   ],
-   "yaw": 0.0,
    "scale": 1.0,
    "solid": false,
    "night_only": false
@@ -6060,7 +3626,7 @@
    "id": "K09",
    "position": [
     35.899,
-    -8.516,
+    -0.12,
     171.7
    ],
    "yaw": 180.0,
@@ -6073,7 +3639,7 @@
    "id": "K09",
    "position": [
     69.601,
-    -10.39,
+    -0.12,
     164.3
    ],
    "yaw": 0.0,
@@ -6086,7 +3652,7 @@
    "id": "K09",
    "position": [
     97.508,
-    -11.903,
+    -0.12,
     171.7
    ],
    "yaw": 180.0,
@@ -6099,7 +3665,7 @@
    "id": "K09",
    "position": [
     129.144,
-    -12.782,
+    -0.12,
     164.3
    ],
    "yaw": 0.0,
@@ -6111,22 +3677,9 @@
    "model": "SM_L1_Backdrop_StreetLamp",
    "id": "K09",
    "position": [
-    157.2,
-    -14.488,
-    171.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    189.79,
-    -15.681,
-    164.3
+    -58.329,
+    -0.12,
+    208.3
    ],
    "yaw": 0.0,
    "scale": 1.0,
@@ -6137,126 +3690,9 @@
    "model": "SM_L1_Backdrop_StreetLamp",
    "id": "K09",
    "position": [
-    220.562,
-    -17.641,
-    171.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    248.909,
-    -18.843,
-    164.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    276.313,
-    -20.399,
-    164.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    308.076,
-    -22.444,
-    171.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    334.626,
-    -23.515,
-    164.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    362.453,
-    -24.552,
-    171.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    392.928,
-    -21.339,
-    164.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    425.747,
-    -20.33,
-    171.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    456.661,
-    -14.577,
-    164.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    484.903,
-    -13.692,
-    171.7
+    -25.201,
+    -0.12,
+    215.7
    ],
    "yaw": 180.0,
    "scale": 1.0,
@@ -6268,7 +3704,7 @@
    "id": "K09",
    "position": [
     39.898,
-    -7.384,
+    -0.12,
     215.7
    ],
    "yaw": 180.0,
@@ -6281,7 +3717,7 @@
    "id": "K09",
    "position": [
     71.428,
-    -13.486,
+    -0.12,
     208.3
    ],
    "yaw": 0.0,
@@ -6293,11 +3729,11 @@
    "model": "SM_L1_Backdrop_StreetLamp",
    "id": "K09",
    "position": [
-    102.104,
-    -14.896,
-    215.7
+    34.487,
+    0.736,
+    50.676
    ],
-   "yaw": 180.0,
+   "yaw": 101.3,
    "scale": 1.0,
    "solid": false,
    "night_only": false
@@ -6306,11 +3742,11 @@
    "model": "SM_L1_Backdrop_StreetLamp",
    "id": "K09",
    "position": [
-    129.226,
-    -15.407,
-    208.3
+    37.625,
+    -0.12,
+    66.366
    ],
-   "yaw": 0.0,
+   "yaw": 101.3,
    "scale": 1.0,
    "solid": false,
    "night_only": false
@@ -6319,1441 +3755,11 @@
    "model": "SM_L1_Backdrop_StreetLamp",
    "id": "K09",
    "position": [
-    155.507,
-    -16.901,
-    215.7
+    40.763,
+    -0.12,
+    82.055
    ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    181.65,
-    -18.057,
-    215.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    214.932,
-    -19.256,
-    208.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    246.54,
-    -21.316,
-    215.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    280.242,
-    -22.998,
-    215.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    306.412,
-    -24.286,
-    215.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    337.501,
-    -25.518,
-    208.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    367.359,
-    -27.406,
-    215.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    399.203,
-    -28.758,
-    208.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    427.755,
-    -29.966,
-    215.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    461.749,
-    -27.158,
-    208.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    75.744,
-    -16.481,
-    252.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    106.327,
-    -17.84,
-    259.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    137.326,
-    -18.419,
-    252.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    166.385,
-    -20.116,
-    259.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    197.047,
-    -21.197,
-    252.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    227.917,
-    -23.652,
-    259.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    254.559,
-    -24.496,
-    252.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    285.674,
-    -26.673,
-    259.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    319.621,
-    -27.145,
-    252.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    352.659,
-    -28.707,
-    259.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    384.485,
-    -29.644,
-    252.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    413.592,
-    -31.308,
-    259.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    597.023,
-    -18.086,
-    259.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    623.262,
-    -12.442,
-    252.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    654.072,
-    -8.966,
-    259.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    683.92,
-    -5.35,
-    252.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    63.786,
-    -10.484,
-    296.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    95.212,
-    -20.388,
-    303.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    122.832,
-    -21.207,
-    303.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    150.189,
-    -21.789,
-    296.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    183.435,
-    -24.334,
-    303.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    214.715,
-    -26.476,
-    296.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    244.25,
-    -30.272,
-    303.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    277.384,
-    -31.146,
-    296.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    306.0,
-    -32.194,
-    303.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    337.327,
-    -30.939,
-    296.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    364.915,
-    -31.501,
-    303.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    394.362,
-    -31.921,
-    296.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    552.906,
-    -28.379,
-    303.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    581.438,
-    -23.715,
-    296.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    608.527,
-    -18.788,
-    303.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    638.499,
-    -13.907,
-    296.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    91.111,
-    -18.568,
-    340.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    122.116,
-    -23.928,
-    347.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    152.067,
-    -24.704,
-    340.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    180.59,
-    -27.193,
-    347.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    213.303,
-    -30.482,
-    340.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    247.16,
-    -35.111,
-    347.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    276.78,
-    -36.378,
-    340.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    303.377,
-    -36.232,
-    347.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    329.629,
-    -34.449,
-    340.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    362.611,
-    -33.79,
-    347.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    538.134,
-    -26.388,
-    347.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    565.221,
-    -23.37,
-    340.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    594.86,
-    -18.72,
-    347.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    621.058,
-    -16.456,
-    340.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    100.957,
-    -18.292,
-    391.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    128.552,
-    -26.377,
-    384.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    158.353,
-    -27.939,
-    391.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    185.783,
-    -29.553,
-    391.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    211.869,
-    -31.729,
-    384.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    241.647,
-    -34.522,
-    391.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    273.36,
-    -36.621,
-    384.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    300.793,
-    -36.33,
-    391.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    511.593,
-    -26.221,
-    384.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    543.928,
-    -21.234,
-    391.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    577.178,
-    -17.986,
-    384.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    603.876,
-    -14.864,
-    391.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    107.773,
-    -16.78,
-    435.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    138.983,
-    -28.867,
-    428.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    166.622,
-    -30.382,
-    435.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    198.398,
-    -31.368,
-    428.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    230.945,
-    -33.157,
-    435.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    262.077,
-    -34.598,
-    428.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    452.683,
-    -28.631,
-    428.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    485.01,
-    -23.903,
-    435.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    513.573,
-    -21.227,
-    428.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    546.853,
-    -17.038,
-    435.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    117.977,
-    -16.771,
-    479.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    145.166,
-    -29.425,
-    472.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    422.881,
-    -25.729,
-    479.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    453.094,
-    -23.3,
-    472.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    481.416,
-    -19.163,
-    479.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    513.246,
-    -17.079,
-    472.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    344.986,
-    -27.698,
-    523.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    374.915,
-    -25.876,
-    516.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    406.443,
-    -21.751,
-    523.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    432.97,
-    -19.045,
-    523.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    463.279,
-    -17.384,
-    516.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    492.59,
-    -14.381,
-    523.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    268.971,
-    -28.76,
-    560.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    299.93,
-    -25.276,
-    567.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    326.769,
-    -24.136,
-    560.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    358.616,
-    -20.305,
-    567.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    385.598,
-    -18.927,
-    560.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    415.682,
-    -16.118,
-    567.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    443.686,
-    -14.806,
-    560.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    167.199,
-    -17.694,
-    611.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    195.719,
-    -25.472,
-    604.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    229.101,
-    -23.687,
-    611.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    256.847,
-    -23.003,
-    604.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    290.833,
-    -19.466,
-    611.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    323.934,
-    -18.316,
-    604.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    351.005,
-    -15.941,
-    611.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    378.92,
-    -14.959,
-    604.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    158.48,
-    -7.88,
-    655.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    185.329,
-    -13.499,
-    655.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    211.629,
-    -18.103,
-    648.3
-   ],
-   "yaw": 0.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    242.042,
-    -16.93,
-    655.7
-   ],
-   "yaw": 180.0,
-   "scale": 1.0,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_StreetLamp",
-   "id": "K09",
-   "position": [
-    272.161,
-    -16.346,
-    648.3
-   ],
-   "yaw": 0.0,
+   "yaw": 101.3,
    "scale": 1.0,
    "solid": false,
    "night_only": false
