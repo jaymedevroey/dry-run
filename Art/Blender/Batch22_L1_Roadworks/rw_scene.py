@@ -55,7 +55,7 @@ def build(scene):
         "brick": ("#7C4A3B", 0.8), "render": ("#C9C0AE", 0.8), "stone_pale": ("#B2A893", 0.8), "slate": ("#3B3F44", 0.45),
         "iron": ("#1E1F21", 0.5), "glass": ("#1B1E22", 0.08), "car": ("#2E3134", 0.3), "tree": ("#5E5232", 0.9),
         "shop": ("#2B3236", 0.5)}.items()}
-    lit = _mat("glass_lit", "#FFD9A0", 0.3, ("#FFC58A", 6.0))
+    lit = _mat("glass_lit", "#FFD9A0", 0.3, ("#FFC58A", 1.2))
     lamp = _mat("lamp", "#FFE2B8", 0.3, ("#FFC58A", 30.0))
     mats = list(M.values()) + [lit, lamp]
     idx = {m.name[4:]: i for i, m in enumerate(mats)}
@@ -164,7 +164,7 @@ def apply_key(scene, day, night, phase, lit_mat):
         bsdf.inputs["Emission Strength"].default_value = 0.0
     else:
         R.world(scene, "#151A26", 0.12)
-        bsdf.inputs["Emission Strength"].default_value = 6.0
+        bsdf.inputs["Emission Strength"].default_value = 1.2
     for m in bpy.data.materials:
         if m.name == "CTX_lamp":
             m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 30.0 if phase == "night" else 0.0

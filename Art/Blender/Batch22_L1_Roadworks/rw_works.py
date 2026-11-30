@@ -292,8 +292,44 @@ def ground(g):
         lvl = min(ring) - 0.006
         lvl = max(lvl, C.height(px, pz) + 0.012)
         m.cyl((px, pz, lvl - 0.03), (px, pz, lvl), 0.78 * r, C.WATER, segs=18)
+    rubble(m)
     xs = [p[0] for p in g["polygon"]]
     zs = [p[1] for p in g["polygon"]]
     m.core_min = Vector((min(xs), min(zs), -0.6))
     m.core_max = Vector((max(xs), max(zs), 0.3))
     return m
+
+def _clear(x, z):
+    """True where a loose chunk may lie: off the trench, the props, the fence lines and the puddles."""
+    if z < 19.6 or x < -9.3 or C.facade_x(z) - x < 1.6:
+        return False
+    for pos, yaw, hx, hz, margin, value in C._rects():
+        lx, lz = C.world_to_local(pos, yaw, x, z)
+        if abs(lx) < hx + 0.3 and abs(lz) < hz + 0.3:
+            return False
+    for px, pz, r in C.PUDDLES:
+        if math.hypot(x - px, z - pz) < r:
+            return False
+    return True
+
+
+def rubble(m):
+    """Broken asphalt, kerb and paver fragments scattered over the works ground (part of G14)."""
+    rnd = random.Random(14)
+    placed = 0
+    while placed < 48:
+        x, z = rnd.uniform(-9.2, 3.0), rnd.uniform(19.6, 49.0)
+        if not _clear(x, z):
+            continue
+        placed += 1
+        n = rnd.randint(4, 6)
+        r0 = rnd.uniform(0.07, 0.22)
+        outline = [(r0 * rnd.uniform(0.55, 1.0) * math.cos(2 * math.pi * i / n),
+                    r0 * rnd.uniform(0.55, 1.0) * math.sin(2 * math.pi * i / n)) for i in range(n)]
+        th = rnd.uniform(0.035, 0.07)
+        y = C.height(x, z)
+        tilt = Matrix.Rotation(math.radians(rnd.uniform(0, 14)), 4,
+                               Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), 0.001)).normalized())
+        at = Matrix.Translation((x, z, y + th * 0.3)) @ Matrix.Rotation(rnd.uniform(0, 6.28), 4, "Z") @ tilt
+        slot = C.ASPHALT if rnd.random() < 0.6 else (C.CONC if rnd.random() < 0.6 else C.KERB)
+        S.plate(m, outline, -th, 0.0, slot, side=C.EARTH if slot == C.ASPHALT else None, at=at)

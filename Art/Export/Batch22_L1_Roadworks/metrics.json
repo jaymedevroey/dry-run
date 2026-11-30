@@ -67,7 +67,7 @@
     "instance": "X01",
     "unity_position": [
      -10.475,
-     -0.12,
+     -0.1184,
      20.125
     ],
     "unity_yaw": 270.0,
@@ -77,7 +77,7 @@
     "instance": "X01",
     "unity_position": [
      -10.475,
-     -0.12,
+     -0.1154,
      22.425
     ],
     "unity_yaw": 270.0,
@@ -87,7 +87,7 @@
     "instance": "X01",
     "unity_position": [
      -10.475,
-     -0.12,
+     -0.1283,
      24.725
     ],
     "unity_yaw": 270.0,
@@ -191,7 +191,7 @@
     "instance": "X01",
     "unity_position": [
      -10.475,
-     -0.12,
+     -0.1211,
      21.275
     ],
     "unity_yaw": 270.0,
@@ -201,7 +201,7 @@
     "instance": "X01",
     "unity_position": [
      -10.475,
-     -0.12,
+     -0.1182,
      23.575
     ],
     "unity_yaw": 270.0,
@@ -486,6 +486,26 @@
     ],
     "unity_yaw": 270.0,
     "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     -0.12,
+     27.35
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     -0.12,
+     30.85
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
    }
   ],
   "grid": {
@@ -693,6 +713,26 @@
      -9.9,
      -0.12,
      25.6
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     -0.12,
+     29.1
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     -0.12,
+     32.6
     ],
     "unity_yaw": 270.0,
     "builder": "placement.json"
@@ -943,6 +983,46 @@
      -9.9,
      1.58,
      22.1
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     0.23,
+     25.6
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     1.58,
+     25.6
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     0.23,
+     29.1
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     1.58,
+     29.1
     ],
     "unity_yaw": 270.0,
     "builder": "placement.json"
@@ -1265,7 +1345,7 @@
   "bounds_unity": {
    "min": [
     -0.946,
-    -0.0844,
+    -0.0589,
     -4.5
    ],
    "max": [
@@ -1275,7 +1355,7 @@
    ],
    "size": [
     1.746,
-    0.5944,
+    0.5689,
     9.0
    ]
   },
@@ -1325,7 +1405,7 @@
    "core_bounds_unity": {
     "min": [
      -0.9464,
-     -0.0844,
+     -0.0589,
      -4.5
     ],
     "max": [
@@ -1335,7 +1415,7 @@
     ]
    },
    "core_max_deviation_mm": 300.0,
-   "beyond_footprint_mm": 84.4,
+   "beyond_footprint_mm": 58.89,
    "match": false
   }
  },
@@ -1537,7 +1617,7 @@
  "SM_L1_Roadworks_Ground": {
   "role": "G14 roadworks ground",
   "kind": "architecture",
-  "triangles": 12128,
+  "triangles": 12908,
   "budget": 40000,
   "within_budget": true,
   "material_slots": [
@@ -1546,7 +1626,8 @@
    "Asphalt",
    "Mud_Wet",
    "Spoil_Earth",
-   "Water_Muddy"
+   "Water_Muddy",
+   "Concrete_Slab"
   ],
   "unknown_slots": [
    "Granite_Kerb",
@@ -1554,7 +1635,8 @@
    "Asphalt",
    "Mud_Wet",
    "Spoil_Earth",
-   "Water_Muddy"
+   "Water_Muddy",
+   "Concrete_Slab"
   ],
   "bounds_unity": {
    "min": [
@@ -1597,7 +1679,7 @@
   "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_Ground.fbx",
   "degenerate_faces": 0,
   "open_edges": 0,
-  "parts": 10,
+  "parts": 58,
   "notes": [],
   "footprint": {
    "builder": "G14 polygon [[-11.2, 17.5], [0.011, 17.5], [6.081, 50.0], [-11.2, 50.0]]",

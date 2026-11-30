@@ -147,7 +147,7 @@
    ],
    "bounds_size": [
     1.746,
-    0.5944,
+    0.5689,
     9.0
    ],
    "role": "P46 Spoil and broken asphalt"
@@ -187,14 +187,15 @@
    "role": "P44 Excavator"
   },
   "SM_L1_Roadworks_Ground": {
-   "triangles": 12128,
+   "triangles": 12908,
    "slots": [
     "Granite_Kerb",
     "Stone_Flag",
     "Asphalt",
     "Mud_Wet",
     "Spoil_Earth",
-    "Water_Muddy"
+    "Water_Muddy",
+    "Concrete_Slab"
    ],
    "bounds_size": [
     17.281,
@@ -322,7 +323,7 @@
    "id": "X01",
    "position": [
     -10.475,
-    -0.12,
+    -0.1184,
     20.125
    ],
    "yaw": 270.0,
@@ -338,7 +339,7 @@
    "id": "X01",
    "position": [
     -10.475,
-    -0.12,
+    -0.1211,
     21.275
    ],
    "yaw": 270.0,
@@ -354,7 +355,7 @@
    "id": "X01",
    "position": [
     -10.475,
-    -0.12,
+    -0.1154,
     22.425
    ],
    "yaw": 270.0,
@@ -370,7 +371,7 @@
    "id": "X01",
    "position": [
     -10.475,
-    -0.12,
+    -0.1182,
     23.575
    ],
    "yaw": 270.0,
@@ -386,7 +387,7 @@
    "id": "X01",
    "position": [
     -10.475,
-    -0.12,
+    -0.1283,
     24.725
    ],
    "yaw": 270.0,
@@ -894,6 +895,38 @@
    "solid": true
   },
   {
+   "model": "SM_L1_Roadworks_MeshPanel_C",
+   "id": "X01",
+   "position": [
+    -9.9,
+    -0.12,
+    27.35
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_MeshPanel_C",
+   "id": "X01",
+   "position": [
+    -9.9,
+    -0.12,
+    30.85
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
    "model": "SM_L1_Roadworks_FenceClamp",
    "id": "X01",
    "position": [
@@ -916,6 +949,70 @@
     -9.9,
     1.58,
     22.1
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    -9.9,
+    0.23,
+    25.6
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    -9.9,
+    1.58,
+    25.6
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    -9.9,
+    0.23,
+    29.1
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    -9.9,
+    1.58,
+    29.1
    ],
    "yaw": 270.0,
    "scale": [
@@ -1182,6 +1279,38 @@
    "solid": true
   },
   {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    -9.9,
+    -0.12,
+    29.1
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    -9.9,
+    -0.12,
+    32.6
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
    "model": "SM_L1_Roadworks_Excavator",
    "id": "P44",
    "position": [
@@ -1299,13 +1428,13 @@
  },
  "slots_new": {
   "Mud_Wet": {
-   "albedo": "#4B4034",
+   "albedo": "#45372A",
    "metallic": 0.0,
-   "smooth": 0.55,
+   "smooth": 0.4,
    "what": "wet churned mud and sub-base of the works ground; wet patches glossier"
   },
   "Spoil_Earth": {
-   "albedo": "#5A4A3A",
+   "albedo": "#4A3C2E",
    "metallic": 0.0,
    "smooth": 0.3,
    "what": "dug clay and spoil: trench walls and the spoil heap"

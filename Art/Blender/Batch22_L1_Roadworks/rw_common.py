@@ -36,7 +36,7 @@ RED, WHITE, ORANGE = "Plastic_Barrier_Red", "Plastic_Barrier_White", "Mesh_Orang
 TIMBER, FILM, PIPE, SAND = "Timber_Rough", "Film_Wrap", "Plastic_Pipe_Terracotta", "Sand_Bedding"
 
 NEW_SLOTS = {
-    MUD:    dict(albedo="#46392C", metallic=0.0, smooth=0.45, kind="mud",
+    MUD:    dict(albedo="#45372A", metallic=0.0, smooth=0.40, kind="mud",
                  what="wet churned mud and sub-base of the works ground; wet patches glossier"),
     EARTH:  dict(albedo="#4A3C2E", metallic=0.0, smooth=0.30, kind="earth",
                  what="dug clay and spoil: trench walls and the spoil heap"),
@@ -131,7 +131,7 @@ def _review_material(name, spec):
         r = ramp(big.outputs["Fac"], sh(base, 0.72), sh(base, 1.22))
         nt.links.new(r.outputs["Color"], bsdf.inputs["Base Color"])
         if kind == "mud":
-            nt.links.new(maprange(big.outputs["Fac"], 0.42, 0.6, 0.18, 0.62), bsdf.inputs["Roughness"])
+            nt.links.new(maprange(big.outputs["Fac"], 0.42, 0.6, 0.25, 0.75), bsdf.inputs["Roughness"])
             bump(fine.outputs["Fac"], 0.35, 0.02)
         elif kind == "earth":
             bump(fine.outputs["Fac"], 0.6, 0.04)
