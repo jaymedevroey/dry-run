@@ -8,7 +8,7 @@ pipeline. ART_BIBLE sections 9.1 and the "Outside" columns are void under this d
 
 | Path | Content | In git |
 | --- | --- | --- |
-| `Tools/blender/drylib/` | Shared library: `geo` (parts, bevels, footprints), `materials` (surface classes), `export` (UVs, normals, FBX, metrics), `render` (Cycles rig, stats), `review` (contact sheet, model views, metrics.json), `level_l1` (L1 review set and light keys) | yes |
+| `Tools/blender/drylib/` | Shared library: `geo` (parts, bevels, footprints), `materials` (surface classes), `export` (UVs, normals, FBX, metrics), `render` (Cycles rig, stats), `review` (contact sheet, model views, metrics.json), `level_l1` (L1 review set and light keys), `kit_l1` (L1 building kit: walls, windows, doors, shopfront, roofs, chimneys, rainwater; batch 20) | yes |
 | `Art/Blender/<Batch>/build.py` | One build script per batch | yes |
 | `Art/Blender/<Batch>/<Batch>.blend` | Written by the build | no (`.gitignore`) |
 | `Art/Export/<Batch>/SM_*.fbx` | One FBX per model | yes |
@@ -106,6 +106,22 @@ Unity package maps the slot name to an existing art material:
 | `Paper_Band` | `#D6CDB2` | 0 | 0.12 | New `M_Paper_Band` (Paper): the strap round a bundle of notes, lighter than the notes so a bundle reads as one (batch 5) |
 | `Steel_Temper_Blue` | `#97A0B2` | 1 | 0.55 | New `M_Steel_Temper_Blue` (Stainless tint, plain Lit): the blue temper colour next to the drilled bore, low saturation (batch 5 round 3, review R2) |
 | `Steel_Temper_Straw` | `#BBAE8E` | 1 | 0.55 | New `M_Steel_Temper_Straw` (Stainless tint, plain Lit): the straw temper colour outside the blue, on the inner half of the drilled face's bare ring (batch 5 round 3) |
+| `Stone_Ashlar_Buff` | `#BFA98F` | 0 | 0.22 | New `M_Stone_Ashlar_Buff`: buff sandstone ashlar, 600 x 300 mm blocks on 6 mm joints, soot streaks (L1 kit, batch 20; all L1 kit albedos sampled from `concept_01.png` and lifted by one exposure gain) |
+| `Stone_Dressed` | `#CDBDA8` | 0 | 0.25 | New `M_Stone_Dressed`: tooled stone of heads, sills, copings, quoins, string courses, cornices (batch 20) |
+| `Render_Buff`, `Render_White` | `#BCAE98`, `#CEC7BD` | 0 | 0.18, 0.20 | New `M_Render_Buff`, `M_Render_White`: lime and painted render, run-off stains, flaking patches (batch 20) |
+| `Brick_RedBrown` | `#745A50` | 0 | 0.18 | New `M_Brick_RedBrown`: stock brick 215 x 65 mm on 10 mm joints, brick-to-brick variation, soot (batch 20) |
+| `Slate_Roof` | `#6E6D70` | 0 | 0.40 | New `M_Slate_Roof`: Welsh slate, 250 mm courses parallel to the eaves (surface coordinates, any roof orientation), staggered joints, moss and lichen patches (batch 20) |
+| `Clay_Ridge`, `Clay_Pot` | `#735044`, `#A6654B` | 0 | 0.30, 0.25 | New `M_Clay_Ridge` (ridge and hip tiles), `M_Clay_Pot` (terracotta chimney pots, sooted) (batch 20) |
+| `Lead_Sheet` | `#7C8184` | 0 | 0.32 | New `M_Lead_Sheet`: weathered lead with patina, dielectric: valleys, aprons, gutter linings, cornice tops (batch 20) |
+| `Timber_Painted_Dark`, `Timber_Painted_Light` | `#3B3F41`, `#D9D5CB` | 0 | 0.45 | New `M_Timber_Painted_Dark` (shopfronts, doors, soffits, dark room backs) and `M_Timber_Painted_Light` (sashes, casements, glazing bars, blind slats) (batch 20) |
+| `Glass_Window` | `#C9D3D0` | 0 | 0.94 | New variant of `M_Glass`: float glazing of sashes, doors and shop windows (batch 20) |
+| `Cast_Iron_Black` | `#2E3031` | 0 | 0.38 | New `M_Cast_Iron_Black`: gutters, downpipes, lamp brackets, rooflights, railings (batch 20) |
+| `Stone_Flag`, `Granite_Kerb`, `Stone_Quay` | `#968B7E`, `#7A797A`, `#7D7063` | 0 | 0.30, 0.35, 0.25 | New `M_Stone_Flag` (sandstone flags 600 x 450, joints on world x, y), `M_Granite_Kerb` (speckle), `M_Stone_Quay` (900 x 450 blocks, green towards the water) (batch 20) |
+| `Asphalt`, `Concrete_Slab`, `Boarding_Ply` | `#55524F`, `#8F887F`, `#A88C68` | 0 | 0.30, 0.28, 0.25 | New `M_Asphalt` (aggregate, patches), `M_Concrete_Slab` (1.2 m slabs), `M_Boarding_Ply` (grain) (batch 20) |
+| `Foliage_Autumn`, `Foliage_Green`, `Bark` | `#8C6A3C`, `#4F5B36`, `#4F463E` | 0 | 0.20, 0.20, 0.15 | New `M_Foliage_Autumn`, `M_Foliage_Green`, `M_Bark` (batch 20) |
+| `Water_Canal` | `#3D3F3A` | 0 | 0.95 | New `M_Water_Canal`: still canal water, ripple normal (batch 20) |
+| `Emit_Window_Warm` | `#5A5248` (off) | 0 | 0.30 | New emitter `M_Window_Warm`: the lit room box behind a window or shop window; lit `#FFC98A` x3 (batch 20) |
+| `Emit_Lamp_Warm` | `#D8CDB8` (off) | 0 | 0.50 | New emitter `M_Lamp_Warm`: street and wall lamp glass; lit `#FFD9A0` x6 (batch 20) |
 
 Batch 4 uses the same `Wear` mask and nested FBX (`drylib/rig.py`, the batch 8 scheme as a shared module): every part a
 state switches is its own mesh with one slot, because `Practical.Show` swaps a renderer's `sharedMaterial` and gives every

@@ -15,6 +15,9 @@ TEXEL_PX_PER_M = {"prop": 1024, "hero": 1024, "architecture": 512}
 TEXTURE_PX = 1024
 SHARP_ANGLE = 40.0
 BUDGET = {"prop": 3000, "hero": 8000}
+# Added for Batch20_L1_Kit: a whole building or facade model assembled from kit pieces (ART_BIBLE 7 gives 200 per
+# wall module; a terrace house is about 60 modules and fittings).
+BUDGET["architecture"] = 24000
 
 
 def finish(model, collection, materials):
