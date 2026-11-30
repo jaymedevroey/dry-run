@@ -333,6 +333,9 @@ def build_lights(scene, coll, lights, key):
                     angle=40, blend=0.4, radius=0.02)
     if key == "day":
         R.world(scene, "#9EADBD", 1.0)
+        # overcast sun: very soft (30 degree disc), low, from the south-west, so the street faces are lit
+        R.light(scene, coll, "overcast sun", "SUN", lvl2b((-20.0, 25.0, -30.0)), target=(0, 0, 0), power=1.6,
+                colour="#F3EDE2", angle=30)
         for name, loc, tgt, size, power in (("sky O03", (2.95, 1.9, -0.6), (2.95, 1.8, 2.0), (4.1, 1.9), 900),
                                             ("sky O12", (-1.9, 1.6, 4.55), (1.0, 1.4, 4.55), (2.1, 2.0), 500),
                                             ("sky door", (-1.0, 1.2, 0.3), (1.0, 1.0, 2.0), (1.1, 2.1), 250),
@@ -536,7 +539,7 @@ def main():
             for o in lcoll.objects:
                 if o.name.startswith("sky"):
                     o.hide_render = street
-            scene.view_settings.exposure = exposure[key] - (1.0 if street and key == "day" else 0.0)
+            scene.view_settings.exposure = exposure[key]
             R.render(scene, os.path.join(out, f"{v}_{key}.png"), log)
     with open(os.path.join(out, "exposure.json"), "w") as fh:
         json.dump(exposure, fh)
