@@ -6908,6 +6908,48 @@
     0.3,
     280.0
    ],
+   "route": [
+    [
+     22.72,
+     7,
+     0
+    ],
+    [
+     25.3,
+     7,
+     9.7
+    ],
+    [
+     29.0,
+     7,
+     18.9
+    ],
+    [
+     39.8,
+     7,
+     35.7
+    ],
+    [
+     54.5,
+     7,
+     49.3
+    ],
+    [
+     72.0,
+     7,
+     58.8
+    ],
+    [
+     91.3,
+     7,
+     63.7
+    ],
+    [
+     294.9,
+     7,
+     87.7
+    ]
+   ],
    "material": "two tracks on ballast, post-and-wire lineside fence, three overhead-line masts with catenary",
    "state": "wet, empty",
    "access": "see",
@@ -6916,7 +6958,7 @@
     2300,
     335
    ],
-   "note": "position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)",
+   "note": "route is the authority (centre line, level coordinates): off the viaduct on an 80 m curve, then east-north-east, as the concept shows; pos and size are the earlier straight stand-in the grey-box still uses. Position is for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)",
    "inferred": false,
    "source": "concept_01"
   },
