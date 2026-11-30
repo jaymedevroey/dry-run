@@ -457,10 +457,12 @@ VIEWS = [
     ("hall_from_stair_door", (8.2, 6.75), 0.0, (3.8, 1.0, 8.5), "back hall from the stair door"),
     ("hall_far_corner", (3.95, 9.0), 0.0, (8.0, 0.9, 6.4), "back hall from its north-west corner"),
     ("stair_ground", (8.6, 6.4), 0.0, (10.4, 1.5, 9.5), "ground stairwell from the stair door"),
+    ("stair_from_strong_door", (10.6, 6.75), 0.0, (8.5, 0.6, 7.6), "ground stairwell from the strong room door"),
     ("strong_from_door", (11.0, 6.75), 0.0, (12.0, 0.9, 8.9), "strong room from its door, the safe in view"),
     ("strong_shelf", (11.35, 7.3), 0.0, (12.5, 0.9, 7.5), "the shelving with the gold bar case and the watch boxes"),
     ("strong_far_corner", (12.1, 8.4), 0.0, (11.0, 0.8, 6.4), "strong room from beside the safe"),
     ("bstairs_from_cellar_door", (8.6, 6.75), -2.6, (10.3, -1.4, 9.3), "basement stairs from the cellar door"),
+    ("bstairs_far_corner", (10.3, 6.3), -2.6, (8.6, -1.6, 8.4), "basement stairs from the foot of the flight"),
     ("cellar_from_pane", (3.7, 0.75), -2.6, (5.2, -1.5, 7.5), "from the basement pane drop point, north through the "
                                                                "utility door"),
     ("cellar_from_utility_door", (4.95, 3.85), -2.6, (6.4, -1.7, 9.0), "cellar from the utility door"),
@@ -488,8 +490,16 @@ def render_views(scene, out, log, mats, made, imported, rigs, names=None):
                 continue
             cam = R.camera(scene, "Cam", B(ex, fy + EYE, ez), B(*tgt), fov=75.0)
             cam.data.clip_start = 0.05
+            torch = None
+            if phase == "night":
+                # the player's torch (Batch03 / Batch05 round 3: one 4 W torch at the right hand)
+                torch = R.light(scene, lc, "Player Torch", "SPOT", Vector(B(ex, fy + EYE, ez)) + Vector((0.06, 0.0, -0.12)),
+                                B(*tgt), power=4.0, colour="#FFF4E0", angle=40, blend=0.9, radius=0.01)
             st = R.render(scene, os.path.join(out, nm + ".png"), log)
-            results[nm] = dict(eye=[ex, fy + EYE, ez], target=list(tgt), note=note, stats=st)
+            results[nm] = dict(eye=[ex, fy + EYE, ez], target=list(tgt), note=note, stats=st,
+                               player_torch_w=4.0 if torch else 0.0)
+            if torch is not None:
+                bpy.data.objects.remove(torch, do_unlink=True)
         for o in objs:
             bpy.data.objects.remove(o, do_unlink=True)
         bpy.data.collections.remove(lc)

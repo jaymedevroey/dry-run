@@ -125,8 +125,8 @@ def coat_hooks():
             b.cyl((x, 0.06, 1.70), (x, 0.065, 1.73), 0.006, SS, segs=8, core=False)
     c = r.part("Coats")
     with Frame(c):
-        _coat(c, -0.4, 0.02, 1.70, 0.86, 0.46, 0.16, FN)
-        _coat(c, -0.2, 0.05, 1.69, 0.95, 0.42, 0.14, FF)
+        _coat(c, -0.4, 0.02, 1.70, 0.86, 0.46, 0.21, FN)
+        _coat(c, -0.2, 0.05, 1.69, 0.95, 0.42, 0.19, "Fabric_Lining")
         _coat(c, 0.2, 0.03, 1.70, 1.18, 0.40, 0.06, SY, sleeve=False)
         c.cyl((0.4, 0.06, 1.70), (0.36, 0.06, 1.25), 0.008, PD, segs=6, core=False)
         bx(c, (0.25, 0.03, 0.95), (0.47, 0.13, 1.25), PD, bev=0.02)
@@ -660,7 +660,7 @@ def boiler():
 
 def sump():
     r = new_rig("SM_L1_Back_Sump_A",
-                "Floor sump: a cast iron frame and galvanised bar grating flush-ish on the cellar floor (12 mm proud), "
+                "Floor sump: a cast iron frame and galvanised bar grating on the cellar floor (12 mm proud), a standing wet patch round it (1.5 mm, the canal water class), "
                 "wet dark stain round it, the pump's discharge hose rising out of the grating to the wall pipe. Pivot: "
                 "centre on the floor")
     p = r.part("Sump")
@@ -672,6 +672,9 @@ def sump():
             x = -i + 0.02 + k * (2 * i - 0.04) / 8
             bx(p, (x - 0.004, -i, 0.0), (x + 0.004, i, 0.01), GV, bev=0.0, skip=("-z",))
         p.cyl((0.0, 0.05, 0.01), (0.05, 0.05, 0.2), 0.02, PD, segs=8, core=False)
+        blob = [(0.42 * math.cos(a) * (1 + 0.18 * math.sin(3 * a + 1.0)) - 0.05,
+                 0.38 * math.sin(a) * (1 + 0.15 * math.cos(2 * a)) + 0.04) for a in [i * 2 * math.pi / 20 for i in range(20)]]
+        S.plate(p, blob, 0.0, 0.0015, "Water_Canal", core=False)
     r.wear = wear_rules([dict(box=((-0.3, -0.3, 0.0), (0.3, 0.3, 0.02)), soft=0.05, r=0.9, b=0.2)])
     r.lods = False
     inst(r, "Cellar", (7.9, -2.6, 4.1), 0.0, solid=False, note="south-east corner")
@@ -727,6 +730,7 @@ def crate():
     r.footprint = ((-W / 2, -D / 2, 0.0), (W / 2, D / 2, H))
     inst(r, "Utility", (2.8, -2.6, 0.5), 90.0, solid=True, note="under the pane's west end: the step up to it")
     inst(r, "Cellar", (7.8, -2.6, 5.45), 270.0, solid=True, note="south-east, by the sump")
+    inst(r, "Cellar", (7.8, -2.05, 5.5), 260.0, solid=True, note="stacked on the one below")
     return r
 
 

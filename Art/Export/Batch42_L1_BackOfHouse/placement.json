@@ -1,6 +1,6 @@
 {
  "batch": "Batch42_L1_BackOfHouse",
- "round": 1,
+ "round": 2,
  "coordinates": "level metres: x east, y up, z north (docs/level/L1_block.json); yaw in degrees about +y, a model's front (+z in Unity, +y in Blender) faces north at yaw 0 and east at yaw 90. Pivots: floor pieces on the floor at their footprint centre, wall pieces on the wall face (at floor level, or at the fitting's centre for lights), ceiling pieces on the ceiling, services models at their room's clear centre on the floor. Batch04/05 models keep their own frames (their batch's metrics.json).",
  "instances": [
   {
@@ -572,6 +572,21 @@
    "solid": true,
    "id": null,
    "note": "south-east, by the sump"
+  },
+  {
+   "model": "SM_L1_Back_Crate_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Crate_A.fbx",
+   "room": "Cellar",
+   "position": [
+    7.8,
+    -2.05,
+    5.5
+   ],
+   "yaw": 260.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "stacked on the one below"
   },
   {
    "model": "SM_L1_Back_Shelving_Cellar_A",

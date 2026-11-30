@@ -1,6 +1,6 @@
 {
  "batch": "Batch42_L1_BackOfHouse",
- "round": 1,
+ "round": 2,
  "models": {
   "SM_L1_Back_Bulkhead_A": {
    "role": "Maintained emergency bulkhead for the stairs: oval aged-white polycarbonate base, opal diffuser in a three-bar wire cage, green charge LED; lit day and night (battery-backed). Pivot: on the wall face at the fitting's centre (placement y is its mounting height)",
@@ -627,7 +627,7 @@
     ]
    },
    "material_slots": [
-    "Fabric_Felt",
+    "Fabric_Lining",
     "Fabric_Nylon",
     "Plastic_Dark",
     "Sign_Yellow",
@@ -1478,32 +1478,33 @@
    ]
   },
   "SM_L1_Back_Sump_A": {
-   "role": "Floor sump: a cast iron frame and galvanised bar grating flush-ish on the cellar floor (12 mm proud), wet dark stain round it, the pump's discharge hose rising out of the grating to the wall pipe. Pivot: centre on the floor",
+   "role": "Floor sump: a cast iron frame and galvanised bar grating on the cellar floor (12 mm proud), a standing wet patch round it (1.5 mm, the canal water class), wet dark stain round it, the pump's discharge hose rising out of the grating to the wall pipe. Pivot: centre on the floor",
    "kind": "prop",
-   "triangles": 238,
+   "triangles": 314,
    "budget": 3000,
    "within_budget": true,
    "bounds_unity": {
     "min": [
-     -0.28,
+     -0.4453,
      0.0,
-     -0.28
+     -0.283
     ],
     "max": [
-     0.28,
+     0.4336,
      0.2051,
-     0.28
+     0.363
     ],
     "size": [
-     0.56,
+     0.8789,
      0.2051,
-     0.56
+     0.646
     ]
    },
    "material_slots": [
     "Cast_Iron_Black",
     "Galvanised",
-    "Plastic_Dark"
+    "Plastic_Dark",
+    "Water_Canal"
    ],
    "unknown_slots": [],
    "open_edges": 68,
@@ -1553,7 +1554,7 @@
     }
    ],
    "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Crate_A.fbx",
-   "instances": 2,
+   "instances": 3,
    "footprint": {
     "unity_size": [
      0.7,
@@ -2005,6 +2006,16 @@
    "batch03_class": false,
    "unity": "M_Fabric_Cloth (variant)"
   },
+  "Fabric_Lining": {
+   "albedo": "#4E535A",
+   "metallic": 0.0,
+   "smoothness": 0.34,
+   "luma_srgb": 82.4,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Fabric_Lining (new: 210D coated lining, a step lighter than the shell so the inside reads at night)"
+  },
   "Fabric_Nylon": {
    "albedo": "#3A3D42",
    "metallic": 0.0,
@@ -2254,6 +2265,16 @@
    "new_in_batch42": false,
    "batch03_class": false,
    "unity": "M_Timber_Painted_Light (new: off-white paint on timber: sash frames, glazing bars, casements)"
+  },
+  "Water_Canal": {
+   "albedo": "#3D3F3A",
+   "metallic": 0.0,
+   "smoothness": 0.95,
+   "luma_srgb": 62.2,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Water_Canal (new: still canal water, dark olive, ripple normal)"
   },
   "Wood_Beech": {
    "albedo": "#B48A62",
