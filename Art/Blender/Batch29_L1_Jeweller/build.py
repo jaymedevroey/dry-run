@@ -501,6 +501,16 @@ def main():
             R.render(scene, os.path.join(out_dir, f"{name}_{key}.png"), log)
     if int_done:
         RI.contact_sheets(int_done, out_dir)
+    if "--final" in argv:                                  # the delivery pictures (l1-ref/show, JPEG <= 1600 px)
+        import shutil
+        show = os.path.normpath(os.path.join(REPO, "..", "..", "dry-run", "Builds", "l1-ref", "show"))
+        pairs = dict(RI.FINAL)
+        pairs["shell_outside_sbs_concept.jpg"] = "sbs_concept_day"
+        for dst, src in pairs.items():
+            p = os.path.join(out_dir, src + ".jpg")
+            if os.path.exists(p):
+                shutil.copyfile(p, os.path.join(show, dst))
+                log(f"final: {dst} <- {src}.jpg")
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out_dir, BATCH + ".blend"))
     log("done")
 

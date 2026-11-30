@@ -22,14 +22,27 @@ def world_bm(obj):
     return bm
 
 
+OWNERS = []
+
+
 def bvh_of(objs):
     verts, polys = [], []
+    OWNERS.clear()
     for o in objs:
         mw = o.matrix_world
         base = len(verts)
         verts += [mw @ v.co for v in o.data.vertices]
+        OWNERS.append((len(polys), o.name))
         polys += [[base + i for i in p.vertices] for p in o.data.polygons]
     return BVHTree.FromPolygons(verts, polys), None
+
+
+def owner(idx):
+    name = None
+    for start, n in OWNERS:
+        if idx >= start:
+            name = n
+    return name
 
 
 def P(x, y, z):
@@ -56,21 +69,30 @@ def walls(tree, plan, out):
                 d = (b - a) / L
                 inn = I.left(d)
                 cuts = I.edge_cuts(plan, f, poly[i], poly[(i + 1) % n])
-                h = y_f + 1.6
-                for t in (0.15, 0.3, 0.5, 0.7, 0.85):
+                for h, t in [(hh, tt) for hh in (y_f + 1.6, y_c - 0.3) for tt in (0.15, 0.3, 0.5, 0.7, 0.85)]:
+                    if f == "first" and r["name"] == "Office" and h > 5.5:
+                        continue                         # under the raking ceiling
                     u = t * L
+                    out["_n"] = out.get("_n", 0) + 1
                     if any(u0 - 0.05 < u < u1 + 0.05 and y0 < h < y1 for u0, u1, y0, y1 in cuts):
                         continue
                     p = a + d * u + inn * 0.3
-                    hit, nrm = cast(tree, P(p.x, h, p.y), Vector((-inn.x, -inn.y, 0.0)), 1.0)
-                    if hit is None:
+                    loc, nrm, idx, hit = tree.ray_cast(P(p.x, h, p.y), Vector((-inn.x, -inn.y, 0.0)), 1.0)
+                    if loc is None:
                         rows.append((f, r["name"], i, round(u, 2), "no wall within 0.7 m"))
                         continue
+                    who = owner(idx)
                     dev = hit - 0.3
+                    if "_Int_Stairs" in who or (f == "basement" and I.SHAFT[0] - 0.05 < p.x < I.SHAFT[1] + 0.05
+                                                and p.y < 0.7):
+                        out.setdefault("walls_designed", []).append(
+                            (f, r["name"], round(u, 2), f"{dev * 1000:+.0f} mm: " +
+                             ("stair string" if "Stairs" in who else "pier and pane of the O04 light shaft")))
+                        continue
                     worst = max(worst, abs(dev))
                     if abs(dev) > 0.02:
                         rows.append((f, r["name"], i, round(u, 2), f"face {dev * 1000:+.1f} mm off its line"))
-    out["walls"] = {"max_dev_mm": round(worst * 1000, 1), "problems": rows}
+    out["walls"] = {"samples": out.pop("_n", 0), "max_dev_mm": round(worst * 1000, 1), "problems": rows}
 
 
 def doors(tree, plan, out):
