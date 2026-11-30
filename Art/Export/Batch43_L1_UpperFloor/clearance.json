@@ -1,0 +1,194 @@
+{
+ "rule": "no footprint (base below 2.1 m, floor coverings excepted) inside a door zone (door width x 1.2 m on every side in this package's rooms, the leaf's swing included) or the stair window zone; every route at least 1.2 m clear (rays across the route to furniture and walls; samples within 0.6 m of a door centre skipped, the doors are the 1.1 m kit openings)",
+ "doors": [
+  {
+   "zone": "Office Door (+ side)",
+   "clear": true,
+   "blocked_by": []
+  },
+  {
+   "zone": "Office Door (- side)",
+   "clear": true,
+   "blocked_by": []
+  },
+  {
+   "zone": "Workshop Door (+ side)",
+   "clear": true,
+   "blocked_by": []
+  },
+  {
+   "zone": "Workshop Door (- side)",
+   "clear": true,
+   "blocked_by": []
+  },
+  {
+   "zone": "Upper Stair Door (+ side)",
+   "clear": true,
+   "blocked_by": []
+  },
+  {
+   "zone": "Upper Stair Door (- side)",
+   "clear": true,
+   "blocked_by": []
+  },
+  {
+   "zone": "Staff Room Door (+ side)",
+   "clear": true,
+   "blocked_by": []
+  },
+  {
+   "zone": "Staff Room Door (- side)",
+   "clear": true,
+   "blocked_by": []
+  },
+  {
+   "zone": "Fire Exit (+ side)",
+   "clear": true,
+   "blocked_by": []
+  },
+  {
+   "zone": "Stair window O10 (inside)",
+   "clear": true,
+   "blocked_by": []
+  }
+ ],
+ "routes": [
+  {
+   "route": "Office: door to the guard's office stop",
+   "min_clear_m": 2.081,
+   "at": [
+    2.594,
+    4.4082
+   ],
+   "between": [
+    "wall",
+    "Office_Bookcase"
+   ],
+   "ok": true
+  },
+  {
+   "route": "Office: guard stop to the knee-hole's mouth",
+   "min_clear_m": 2.186,
+   "at": [
+    2.2638,
+    2.4699
+   ],
+   "between": [
+    "Office_WallClock",
+    "Office_Desk"
+   ],
+   "ok": true
+  },
+  {
+   "route": "Office: door to the bookcase and filing cabinets",
+   "min_clear_m": 2.957,
+   "at": [
+    0.4168,
+    4.6868
+   ],
+   "between": [
+    "Office_Chair_Manager",
+    "Office_FilingCabinet"
+   ],
+   "ok": true
+  },
+  {
+   "route": "Workshop: door to the jeweller's place",
+   "min_clear_m": 1.886,
+   "at": [
+    4.6501,
+    1.5024
+   ],
+   "between": [
+    "Workshop_SideBench",
+    "Workshop_PartsDrawers"
+   ],
+   "ok": true
+  },
+  {
+   "route": "Upper Hall: stair door, guard round, office door",
+   "min_clear_m": 2.151,
+   "at": [
+    7.7491,
+    7.0076
+   ],
+   "between": [
+    "wall",
+    "Hall_Extinguisher"
+   ],
+   "ok": true
+  },
+  {
+   "route": "Upper Hall: guard round north",
+   "min_clear_m": 2.134,
+   "at": [
+    7.7337,
+    6.9977
+   ],
+   "between": [
+    "Hall_Extinguisher",
+    "wall"
+   ],
+   "ok": true
+  },
+  {
+   "route": "Upper Hall: workshop door",
+   "min_clear_m": 2.759,
+   "at": [
+    4.551,
+    4.5553
+   ],
+   "between": [
+    "Radiator",
+    "wall"
+   ],
+   "ok": true
+  },
+  {
+   "route": "Stairwell landing: stair door to staff room door",
+   "min_clear_m": 3.65,
+   "at": [
+    9.05,
+    6.75
+   ],
+   "between": [
+    "open",
+    "wall"
+   ],
+   "ok": true
+  },
+  {
+   "route": "Staff Room: door to the fire exit",
+   "min_clear_m": 9.0,
+   "at": null,
+   "between": null,
+   "ok": true
+  },
+  {
+   "route": "Staff Room: door to the counter, board and locker",
+   "min_clear_m": 1.241,
+   "at": [
+    11.8297,
+    8.1968
+   ],
+   "between": [
+    "Staff_Table",
+    "Intel_Rota"
+   ],
+   "ok": true
+  }
+ ],
+ "hiding": [
+  {
+   "zone": "Office Desk Knee-hole: crouch approach in front of the opening (x 2.0..2.6, z 1.68..2.3)",
+   "clear": true,
+   "blocked_by": []
+  },
+  {
+   "zone": "Staff Locker: standing approach in front of locker 07 (x 11.65..12.15, z 8.1..8.62; its door face is at z 8.695, the JSON opening z 8.7)",
+   "clear": true,
+   "blocked_by": []
+  }
+ ],
+ "problems": []
+}
