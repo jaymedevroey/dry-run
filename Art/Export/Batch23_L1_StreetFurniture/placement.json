@@ -1,0 +1,238 @@
+{
+  "batch": "Batch23_L1_StreetFurniture",
+  "units": "metres, degrees; Unity axes x east, y up, z north; yaw about +y, 0 looks along +z",
+  "pivot": "every model's pivot is the plan centre of its L1_block.json box, on its base",
+  "source": "docs/level/L1_block.json props",
+  "instances": [
+    {
+      "model": "SM_L1_Furniture_StreetLamp",
+      "inventory_id": "P01",
+      "name": "Street lamp, quay south",
+      "position": [
+        -10.8,
+        0.0,
+        0.1
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "solid": true,
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_StreetLamp.fbx"
+    },
+    {
+      "model": "SM_L1_Furniture_StreetLamp",
+      "inventory_id": "P02",
+      "name": "Street lamp, quay north",
+      "position": [
+        -9.5,
+        0.0,
+        14.5
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "solid": true,
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_StreetLamp.fbx"
+    },
+    {
+      "model": "SM_L1_Furniture_BusShelter",
+      "inventory_id": "P07",
+      "name": "Bus shelter",
+      "position": [
+        -10.15,
+        0.0,
+        -7.5
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "solid": true,
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_BusShelter.fbx"
+    },
+    {
+      "model": "SM_L1_Furniture_ShelterBench",
+      "inventory_id": "P08",
+      "name": "Bench in the bus shelter",
+      "position": [
+        -10.4,
+        0.0,
+        -8.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "solid": true,
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_ShelterBench.fbx"
+    },
+    {
+      "model": "SM_L1_Furniture_LitterBin",
+      "inventory_id": "P09",
+      "name": "Litter bin",
+      "position": [
+        -10.3,
+        0.0,
+        -3.3
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "solid": true,
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_LitterBin.fbx"
+    },
+    {
+      "model": "SM_L1_Furniture_Bollard",
+      "inventory_id": "P10",
+      "name": "Bollard 1",
+      "position": [
+        -0.4,
+        0.0,
+        -3.1
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "solid": true,
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_Bollard.fbx"
+    },
+    {
+      "model": "SM_L1_Furniture_Bollard",
+      "inventory_id": "P11",
+      "name": "Bollard 2",
+      "position": [
+        0.6,
+        0.0,
+        -3.1
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "solid": true,
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_Bollard.fbx"
+    },
+    {
+      "model": "SM_L1_Furniture_Bollard",
+      "inventory_id": null,
+      "name": "Bollard 3 (no id)",
+      "position": [
+        1.8,
+        0.0,
+        -3.1
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "solid": true,
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_Bollard.fbx",
+      "note": "no inventory id: the concept image shows a third bollard between P11 and the cycle hoop (image x 1433 px, pavement edge); placed at x 1.8 on the bollard line z -3.1"
+    },
+    {
+      "model": "SM_L1_Furniture_CycleHoop",
+      "inventory_id": "P12",
+      "name": "Cycle hoop",
+      "position": [
+        2.9,
+        0.0,
+        -3.1
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "solid": true,
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_CycleHoop.fbx"
+    },
+    {
+      "model": "SM_L1_Furniture_SignPole",
+      "inventory_id": "P13",
+      "name": "Sign pole",
+      "position": [
+        16.3,
+        0.0,
+        -3.0
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "solid": true,
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_SignPole.fbx"
+    }
+  ],
+  "lights": [
+    {
+      "instance": "P01",
+      "model": "SM_L1_Furniture_StreetLamp",
+      "position": [
+        -10.8,
+        3.47,
+        0.1
+      ],
+      "local_offset": [
+        0.0,
+        3.47,
+        0.0
+      ],
+      "type": "Point (or a 160 deg downward spot)",
+      "colour": "#FFC58A",
+      "palette_key": "street-light (ART_BIBLE 3.1, 2700 K)",
+      "range_m": 10.0,
+      "shadows": "soft",
+      "emitter_slot": "Emit_Lamp_Warm",
+      "emissive_hdr": 2.5,
+      "on": "day and night (lit in concept_01)",
+      "note": "inside the lantern glass; the cast iron tray and canopy cover the light below and above, so a light that ignores the lamp's own mesh is right"
+    },
+    {
+      "instance": "P02",
+      "model": "SM_L1_Furniture_StreetLamp",
+      "position": [
+        -9.5,
+        3.47,
+        14.5
+      ],
+      "local_offset": [
+        0.0,
+        3.47,
+        0.0
+      ],
+      "type": "Point (or a 160 deg downward spot)",
+      "colour": "#FFC58A",
+      "palette_key": "street-light (ART_BIBLE 3.1, 2700 K)",
+      "range_m": 10.0,
+      "shadows": "soft",
+      "emitter_slot": "Emit_Lamp_Warm",
+      "emissive_hdr": 2.5,
+      "on": "day and night (lit in concept_01)",
+      "note": "inside the lantern glass; the cast iron tray and canopy cover the light below and above, so a light that ignores the lamp's own mesh is right"
+    }
+  ],
+  "solid_note": "solid: a person bumps into it (lamp column, shelter posts and glass, bench, bin, bollards, hoop, pole); the shelter's open east side and its inside stay walkable"
+}
