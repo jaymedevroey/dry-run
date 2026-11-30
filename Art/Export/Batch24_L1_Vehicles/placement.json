@@ -16,6 +16,17 @@
       "yaw_deg": 90,
       "scale": 1.0,
       "solid": true,
+      "size_unity": [
+        1.97,
+        2.5,
+        5.0
+      ],
+      "json_size": [
+        1.97,
+        1.97,
+        5.0
+      ],
+      "size_note": "JSON 1.97 m was a grey-box placeholder; 2.5 m high roof as the concept image shows",
       "pivot": "plan centre of the vehicle on the ground under its tyres (the JSON box base centre)",
       "state": "parked, wet, nose east",
       "moving_parts": [
@@ -23,7 +34,7 @@
           "part": "SM_L1_Vehicles_PanelVan_Wheel_FR",
           "kind": "spin",
           "pivot_unity": [
-            0.8475,
+            0.8515,
             0.343,
             1.542
           ],
@@ -37,7 +48,7 @@
           "part": "SM_L1_Vehicles_PanelVan_Wheel_FL",
           "kind": "spin",
           "pivot_unity": [
-            -0.8475,
+            -0.8515,
             0.343,
             1.542
           ],
@@ -51,7 +62,7 @@
           "part": "SM_L1_Vehicles_PanelVan_Wheel_RR",
           "kind": "spin",
           "pivot_unity": [
-            0.8475,
+            0.8515,
             0.343,
             -1.458
           ],
@@ -65,7 +76,7 @@
           "part": "SM_L1_Vehicles_PanelVan_Wheel_RL",
           "kind": "spin",
           "pivot_unity": [
-            -0.8475,
+            -0.8515,
             0.343,
             -1.458
           ],
@@ -79,8 +90,8 @@
           "part": "SM_L1_Vehicles_PanelVan_Door_Slide",
           "kind": "slide",
           "pivot_unity": [
-            0.9591,
-            1.1252,
+            0.9691,
+            1.1152,
             -0.568
           ],
           "open_offset_unity": [
@@ -142,6 +153,17 @@
       "yaw_deg": 90,
       "scale": 1.0,
       "solid": true,
+      "size_unity": [
+        1.85,
+        1.48,
+        4.8
+      ],
+      "json_size": [
+        1.85,
+        1.48,
+        4.8
+      ],
+      "size_note": "as the JSON box",
       "pivot": "plan centre of the vehicle on the ground under its tyres (the JSON box base centre)",
       "state": "parked, wet, nose east",
       "moving_parts": [
@@ -149,7 +171,7 @@
           "part": "SM_L1_Vehicles_Estate_Wheel_FR",
           "kind": "spin",
           "pivot_unity": [
-            0.7875,
+            0.7915,
             0.33,
             1.442
           ],
@@ -163,7 +185,7 @@
           "part": "SM_L1_Vehicles_Estate_Wheel_FL",
           "kind": "spin",
           "pivot_unity": [
-            -0.7875,
+            -0.7915,
             0.33,
             1.442
           ],
@@ -177,7 +199,7 @@
           "part": "SM_L1_Vehicles_Estate_Wheel_RR",
           "kind": "spin",
           "pivot_unity": [
-            0.7875,
+            0.7915,
             0.33,
             -1.318
           ],
@@ -191,7 +213,7 @@
           "part": "SM_L1_Vehicles_Estate_Wheel_RL",
           "kind": "spin",
           "pivot_unity": [
-            -0.7875,
+            -0.7915,
             0.33,
             -1.318
           ],
@@ -221,6 +243,17 @@
       "yaw_deg": 90,
       "scale": 1.0,
       "solid": true,
+      "size_unity": [
+        1.8,
+        1.5,
+        4.35
+      ],
+      "json_size": [
+        1.8,
+        1.5,
+        4.35
+      ],
+      "size_note": "as the JSON box",
       "pivot": "plan centre of the vehicle on the ground under its tyres (the JSON box base centre)",
       "state": "parked, wet, nose east",
       "moving_parts": [
@@ -228,7 +261,7 @@
           "part": "SM_L1_Vehicles_Hatchback_Wheel_FR",
           "kind": "spin",
           "pivot_unity": [
-            0.7625,
+            0.7665,
             0.33,
             1.337
           ],
@@ -242,7 +275,7 @@
           "part": "SM_L1_Vehicles_Hatchback_Wheel_FL",
           "kind": "spin",
           "pivot_unity": [
-            -0.7625,
+            -0.7665,
             0.33,
             1.337
           ],
@@ -256,7 +289,7 @@
           "part": "SM_L1_Vehicles_Hatchback_Wheel_RR",
           "kind": "spin",
           "pivot_unity": [
-            0.7625,
+            0.7665,
             0.33,
             -1.333
           ],
@@ -270,7 +303,7 @@
           "part": "SM_L1_Vehicles_Hatchback_Wheel_RL",
           "kind": "spin",
           "pivot_unity": [
-            -0.7625,
+            -0.7665,
             0.33,
             -1.333
           ],
@@ -300,6 +333,17 @@
       "yaw_deg": 0,
       "scale": 1.0,
       "solid": true,
+      "size_unity": [
+        1.75,
+        1.45,
+        4.45
+      ],
+      "json_size": [
+        1.75,
+        1.45,
+        4.45
+      ],
+      "size_note": "as the JSON box",
       "pivot": "plan centre of the vehicle on the ground under its tyres (the JSON box base centre)",
       "state": "parked, wet, nose north",
       "moving_parts": [
@@ -307,7 +351,7 @@
           "part": "SM_L1_Vehicles_Saloon_Wheel_FR",
           "kind": "spin",
           "pivot_unity": [
-            0.7425,
+            0.7465,
             0.32,
             1.347
           ],
@@ -321,7 +365,7 @@
           "part": "SM_L1_Vehicles_Saloon_Wheel_FL",
           "kind": "spin",
           "pivot_unity": [
-            -0.7425,
+            -0.7465,
             0.32,
             1.347
           ],
@@ -335,7 +379,7 @@
           "part": "SM_L1_Vehicles_Saloon_Wheel_RR",
           "kind": "spin",
           "pivot_unity": [
-            0.7425,
+            0.7465,
             0.32,
             -1.293
           ],
@@ -349,7 +393,7 @@
           "part": "SM_L1_Vehicles_Saloon_Wheel_RL",
           "kind": "spin",
           "pivot_unity": [
-            -0.7425,
+            -0.7465,
             0.32,
             -1.293
           ],

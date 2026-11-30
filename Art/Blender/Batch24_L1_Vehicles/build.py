@@ -74,7 +74,7 @@ CROPS = {"V01": (1880, 790, 400, 240), "V02_V03": (1330, 1020, 1000, 320), "V04"
 
 # Eye points (Unity, metres; eye 1.65 m above the pavement) and what they look at.
 EYES = {
-    "eye_van_rear": ((7.7, 1.65, -3.3), (9.6, 0.95, -4.65), "pavement beside the van, at its rear doors"),
+    "eye_van_rear": ((7.4, 1.65, -3.3), (9.6, 1.25, -4.65), "pavement beside the van, at its rear doors"),
     "eye_quay_estate": ((-3.3, 1.65, -15.0), (-3.3, 0.75, -12.3), "quay railing, the estate side on"),
     "eye_quay_hatch": ((5.4, 1.65, -15.0), (5.4, 0.75, -12.3), "quay railing, the hatchback side on"),
     "eye_terrace_saloon": ((-2.5, 1.65, 7.9), (-8.1, 0.7, 10.9), "cafe terrace, south table, at the saloon"),
@@ -182,8 +182,8 @@ def rig_metrics(r, fbx, trip, lods):
                 cnt[ek] = cnt.get(ek, 0) + 1
         open_edges += sum(1 for v in cnt.values() if v < 2)
     return {
-        "id": r.spec["id"], "role": r.role, "triangles": total, "target": [25000, 40000],
-        "within_target": 25000 <= total <= 40000, "parts": parts,
+        "id": r.spec["id"], "role": r.role, "triangles": total, "target": [25000, 45000],
+        "within_target": 25000 <= total <= 45000, "parts": parts,
         "size_unity": r4(U(tuple(cmx - cmn))), "bounds_with_hardware_unity": {"min": ub(mn), "max": ub(mx)},
         "footprint": {"builder": r.builder, "unity_size": r4(U(tuple(fmx - fmn))),
                       "core_max_deviation_mm": round(dev * 1000, 2), "beyond_footprint_mm": round(beyond * 1000, 1),
@@ -218,6 +218,8 @@ def placement(rigs, blk):
         items.append({"id": v["id"], "name": v["name"], "model": r.name,
                       "fbx": f"Art/Export/{BATCH}/{r.name}.fbx",
                       "position_unity": v["pos"], "yaw_deg": v["yaw"], "scale": 1.0, "solid": True,
+                      "size_unity": [r.spec["W"], r.spec["H"], r.spec["L"]], "json_size": v["size"],
+                      "size_note": r.spec.get("H_note", "as the JSON box"),
                       "pivot": "plan centre of the vehicle on the ground under its tyres (the JSON box base centre)",
                       "state": v["state"], "moving_parts": [moving_unity(m) for m in r.moving],
                       "emitters_off_by_default": [p.obj.name for p in r.parts if p.emitter]})

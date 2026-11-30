@@ -123,24 +123,25 @@ class Body:
         we = max(0.08, min(self.we(s) - ins * 0.8, ws - 0.01))
         zf, zm, zs, ze, zt = self.heights(s)
         rb = sp["rb"]
+        tuck = sp.get("tuck", 0.015)
+        sh = sp.get("shoulder", 1.8)
         a = self.arch(s)
         if a is not None:
             za = a["zc"] + math.sqrt(max(0.0, a["R"] ** 2 - (s - a["s"]) ** 2))
             za = min(za, zm - 0.02)
-            x_in = min(w - a["xin"], w - rb - 0.01)
-            p1, p1b, p2 = (x_in, zf), (x_in, za), (w - 0.015, za)
+            x_in = min(w - a["xin"], w - tuck - rb - 0.01)
+            p1, p1b, p2 = (x_in, zf), (x_in, za), (w - tuck, za)
         else:
-            p1, p1b, p2 = (w - rb, zf), (w - rb * 0.29, zf + rb * 0.29), (w - 0.015, zf + rb)
+            p1, p1b, p2 = (w - tuck - rb, zf), (w - tuck - rb * 0.29, zf + rb * 0.29), (w - tuck, zf + rb)
         pts = []
         for t in (0.0, 0.5):
             pts.append((p1[0] * t, zf))
         pts += [p1, p1b]
-        for i in range(3):
-            t = i / 3
-            pts.append((w - 0.015 * (1 - t) ** 2, p2[1] + (zm - p2[1]) * t))
+        for t in (0.0, 0.4, 0.75):
+            pts.append((w - tuck * (1 - t) ** 1.5, p2[1] + (zm - p2[1]) * t))
         for i in range(4):
             t = i / 4
-            pts.append((w - (w - ws) * t ** 1.8, zm + (zs - zm) * t))
+            pts.append((w - (w - ws) * t ** sh, zm + (zs - zm) * t))
         for t in F_FRACS[:-1]:
             pts.append((ws + (we - ws) * t, zs + (ze - zs) * t))
         pts.append((we, ze))
