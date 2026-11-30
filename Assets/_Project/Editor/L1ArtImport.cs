@@ -411,8 +411,9 @@ namespace DryRun.EditorTools
             float smooth = spec.smooth, metallic = spec.metallic;
             if (WetSlots.Contains(slot))
             {
-                albedo = new Color(albedo.r * 0.72f, albedo.g * 0.72f, albedo.b * 0.72f);
-                smooth = slot == "Slate_Roof" || slot == "Roof_Felt" || slot == "Lead_Sheet" ? Mathf.Min(0.7f, smooth + 0.2f) : Mathf.Min(0.82f, smooth + 0.35f);
+                float dark = slot.StartsWith("Asphalt", StringComparison.Ordinal) ? 1f : 0.82f;     // the road reads lighter than its class: the wet sheen
+                albedo = new Color(albedo.r * dark, albedo.g * dark, albedo.b * dark);
+                smooth = slot == "Slate_Roof" || slot == "Roof_Felt" || slot == "Lead_Sheet" ? Mathf.Min(0.72f, smooth + 0.25f) : Mathf.Min(0.86f, smooth + 0.45f);
             }
 
             m.SetFloat("_WorkflowMode", 1f);
@@ -434,7 +435,7 @@ namespace DryRun.EditorTools
             bool water = slot.StartsWith("Water", StringComparison.Ordinal);
             // Glass reads dark and reflective (premultiplied: the reflection stays whole however clear the pane is), clear
             // enough to show a lit room, a display or blinds behind it; the class's pale albedo is the glass edge, not the face.
-            float alpha = slot == "Glass_Car_Tint" ? 0.85f : slot == "Film_Wrap" ? 0.7f : slot == "Glass_Laminated" ? 0.22f : 0.4f;
+            float alpha = slot == "Glass_Car_Tint" ? 0.85f : slot == "Film_Wrap" ? 0.7f : slot == "Glass_Laminated" ? 0.15f : 0.3f;
             if (glass && slot != "Film_Wrap")
             {
                 albedo = slot == "Glass_Car_Tint" ? Hex("#121516") : Hex("#1A1F21");
@@ -455,8 +456,8 @@ namespace DryRun.EditorTools
             if (water)
             {
                 m.SetTexture("_BumpMap", RippleMap());
-                m.SetTextureScale("_BaseMap", Vector2.one / 3f);
-                m.SetFloat("_BumpScale", 0.25f);
+                m.SetTextureScale("_BaseMap", Vector2.one / 8f);
+                m.SetFloat("_BumpScale", 0.07f);
                 m.EnableKeyword("_NORMALMAP");
             }
             if (card)
@@ -1047,7 +1048,9 @@ namespace DryRun.EditorTools
                 bool near = Vector2.Distance(new Vector2(pos.x, pos.z), BlockCentre) < 35f;
                 float intensity = street ? 0.75f * Mathf.Sqrt(spec.watts) : 0.6f * Mathf.Sqrt(spec.watts);
                 float range = street ? 16f : 1.4f * Mathf.Sqrt(spec.watts);
-                lights.Add(PointLight(group, "Lamp " + p.row.id, pos, LampColour, intensity, range, near && shadows++ < 8));
+                bool shadow = near && shadows < 8;
+                if (shadow) shadows++;
+                lights.Add(PointLight(group, "Lamp " + p.row.id, pos, LampColour, intensity, range, shadow));
             }
 
             int shared = replaced.Count;
@@ -1065,7 +1068,7 @@ namespace DryRun.EditorTools
                 Transform holder = LevelKit.Group($"Lights {p.row.model}", p.go.transform.parent);
                 for (int k = 0; k < p.row.lights.Count; k++)
                 {
-                    Light l = PointLight(holder, $"{p.row.id} {k}", p.row.lights[k], c, spot ? 0.35f : 0.6f, r, false);
+                    Light l = PointLight(holder, $"{p.row.id} {k}", p.row.lights[k], c, spot ? 0.6f : 0.6f, r, false);
                     if (spot)
                     {
                         l.type = LightType.Spot;
@@ -1117,15 +1120,15 @@ namespace DryRun.EditorTools
             // soft weak shadows, a grey cloud deck, cool grey haze from 25 m.
             art.day = new L1ArtLighting.Key
             {
-                sky = Hex("#7F858D"), equator = Hex("#8E8C87"), ground = Hex("#3E3D3B"), ambientIntensity = 0.95f,
+                sky = Hex("#83878C"), equator = Hex("#8F8C86"), ground = Hex("#3E3D3B"), ambientIntensity = 1.0f,
                 sunColor = Hex("#E9E1D6"), sunIntensity = 0.32f, sunShadowStrength = 0.45f, sunEuler = new Vector3(14f, 70f, 0f),
-                fogColor = Hex("#9EA2A6"), fogStart = 25f, fogEnd = 480f, background = Hex("#9EA2A6"),
+                fogColor = Hex("#A29F9A"), fogStart = 55f, fogEnd = 650f, background = Hex("#A29F9A"),
             };
             // Night: moonlit sky glow (blue, enough to keep silhouettes and the wet road readable), the town's warm glow
             // low on the clouds, lamps with fog round them.
             art.night = new L1ArtLighting.Key
             {
-                sky = Hex("#3A4766"), equator = Hex("#323A4E"), ground = Hex("#15171C"), ambientIntensity = 0.75f,
+                sky = Hex("#3A4766"), equator = Hex("#323A4E"), ground = Hex("#15171C"), ambientIntensity = 0.95f,
                 sunColor = Hex("#A9BBE0"), sunIntensity = 0.16f, sunShadowStrength = 0.55f, sunEuler = new Vector3(38f, -30f, 0f),
                 fogColor = Hex("#232A38"), fogStart = 8f, fogEnd = 230f, background = Hex("#1E2532"),
             };
@@ -1133,7 +1136,7 @@ namespace DryRun.EditorTools
             art.day.reflectionIntensity = 1f;
             art.night.reflection = SkyCube("Night", Hex("#1C2638"), Hex("#34384A"), Hex("#0C0D10"), 0.8f);
             art.night.reflectionIntensity = 1f;
-            art.day.skybox = SkyMaterial("Day", Hex("#7B8189"), Hex("#A3A6A8"), Hex("#5A5B5C"), Hex("#B4B5B6"), Hex("#6E727A"), Color.black, 1f);
+            art.day.skybox = SkyMaterial("Day", Hex("#7E7F83"), Hex("#A9A7A3"), Hex("#5A5958"), Hex("#B8B6B2"), Hex("#6F7073"), Color.black, 1f);
             art.night.skybox = SkyMaterial("Night", Hex("#0E1422"), Hex("#232A38"), Hex("#0B0C10"), Hex("#2A3040"), Hex("#121827"), Hex("#2A1E16"), 1f);
 
             Transform old = art.transform.Find("Volume");
@@ -1146,8 +1149,8 @@ namespace DryRun.EditorTools
             art.volume = volume;
             // The jeweller's VP_Day and VP_Night are keyed for its interiors; the exterior gets its own pair (same
             // components): ACES, desaturated and slightly cool grading, a little bloom on windows and lamps, faint vignette.
-            art.dayProfile = Profile("Day", exposure: 0.15f, saturation: -30f, contrast: 12f, filter: new Color(0.95f, 0.98f, 1f), temperature: -6f, bloom: 0.25f);
-            art.nightProfile = Profile("Night", exposure: 0.55f, saturation: -12f, contrast: 8f, filter: new Color(0.93f, 0.96f, 1f), temperature: -4f, bloom: 0.45f);
+            art.dayProfile = Profile("Day", exposure: 0.35f, saturation: -25f, contrast: 12f, filter: new Color(1f, 0.99f, 0.97f), temperature: -2f, bloom: 0.25f);
+            art.nightProfile = Profile("Night", exposure: 1.1f, saturation: -12f, contrast: 8f, filter: new Color(0.93f, 0.96f, 1f), temperature: -4f, bloom: 0.45f);
             if (phase != null)
             {
                 phase.volume = volume;
