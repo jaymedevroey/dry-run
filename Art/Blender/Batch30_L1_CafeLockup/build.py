@@ -116,6 +116,20 @@ def solid_grid(m, P, off, slot, core=True):
     m.parts += 1
 
 
+def smooth_path(pts, k):
+    """Catmull-Rom through pts with k segments per span (bent cane)."""
+    P = [Vector(p) for p in pts]
+    out = []
+    for i in range(len(P) - 1):
+        p0, p1, p2, p3 = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]
+        for s in range(k):
+            t = s / k
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+                              + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t))
+    out.append(P[-1])
+    return [tuple(v) for v in out]
+
+
 def loop_tube(m, pts, r, slot, segs=6):
     """A closed tube along a closed polyline (rattan rims, stretchers)."""
     path = list(pts) + [pts[0], pts[1]]
@@ -201,6 +215,8 @@ def cafe_interior(m, u0, u1, y0, y1, z_ceil, rng):
     """Behind the cafe glass: counter and back shelves at the north end (by the door), tables laid along the window,
     a menu board, pendant lamps over the window tables (their bulbs are Emit_Lamp_Warm)."""
     room_shell(m, u0, u1, y0, y1, z_ceil)
+    m.box((u0 + 0.03, y1 - 0.025, 0.05), (u1 - 0.03, y1, 1.05), DARK, core=False)          # panelled dado
+    m.box((u0 + 0.03, y1 - 0.045, 1.02), (u1 - 0.03, y1, 1.07), WOOD, core=False)
     # counter with a timber top, a coffee machine and a cake dome
     cu0, cu1, cy0, cy1 = u0 + 0.55, u0 + 3.0, y1 - 1.05, y1 - 0.50
     m.box((cu0, cy0, 0.05), (cu1, cy1, 1.02), DARK, bevel=0.006)
@@ -278,6 +294,9 @@ def lockup_interior(m, u0, u1, y0, y1, z_ceil, rng):
 # Chimney tops as the concept image draws them (JSON 8.4 and 8.2): the image's stacks stand about 0.5 to 1 m
 # above the slates, the JSON tops would put them 30 to 40 px higher in the concept view.
 CHIMNEY_TOP = {"B04": 7.75, "B05": 7.75}
+# The image shows no cafe stack at the JSON place (1.2, 8.6); moved along the ridge to its south end, where the lock-up
+# shop's stack hides it from the concept camera (the stack at the north end of the cafe ridge is B06's).
+CAFE_CHIMNEY = (0.98, 6.75)
 GF = 3.30           # top of the shopfront cornices: the dark timber ground storey of both fronts
 
 
@@ -407,7 +426,8 @@ def build_b05(b, ops, rng):
         with K.at(m, K.facade_frame(a_, b_)):
             K.wall(m, ln - 2 * K.WALL_T, eaves, [], "render_white", u0=K.WALL_T)
     ch = b["roof"]["chimneys"][0]
-    K.chimney(m, ch["pos"][0], ch["pos"][1], ridge - 0.6, CHIMNEY_TOP["B05"], width=ch["size"][0], depth=ch["size"][2],
+    cx, cz = CAFE_CHIMNEY
+    K.chimney(m, cx, cz, ridge - 0.6, CHIMNEY_TOP["B05"], width=ch["size"][0], depth=ch["size"][2],
               pots=ch["pots"])
     m.pop()
     return m, info
@@ -453,7 +473,7 @@ def build_chair():
     loop_tube(m, ring, 0.010, RATTAN)
     hoop = [(-0.17, -0.15, zs), (-0.19, -0.19, 0.60), (-0.18, -0.225, 0.74), (-0.12, -0.245, 0.82),
             (0.0, -0.25, 0.85), (0.12, -0.245, 0.82), (0.18, -0.225, 0.74), (0.19, -0.19, 0.60), (0.17, -0.15, zs)]
-    SH.sweep(m, hoop, SH.circle(0.017, 8), RATTAN, up=(0, 1, 0))
+    SH.sweep(m, smooth_path(hoop, 4), SH.circle(0.017, 8), RATTAN, up=(0, 1, 0))
     P = []
     for i in range(7):
         x = -0.15 + 0.30 * i / 6
@@ -478,11 +498,11 @@ def build_planter(rng):
             m.box((sx * 0.19 - 0.035, sy * 0.54 - 0.035, 0.0), (sx * 0.19 + 0.035, sy * 0.54 + 0.035, 0.03),
                   "Zinc_Weathered")
     m.box((-W / 2 + 0.02, -L / 2 + 0.02, H - 0.03), (W / 2 - 0.02, L / 2 - 0.02, H - 0.012), "Bark")   # soil
-    m.box((-0.215, -0.565, H - 0.03), (0.215, 0.565, 0.90), "Foliage_Green", bevel=0.07, seg=2)
-    for i in range(9):
-        y = -0.48 + 0.96 * i / 8 + rng.uniform(-0.04, 0.04)
-        sx, sy, sz = rng.uniform(0.15, 0.21), rng.uniform(0.14, 0.22), rng.uniform(0.12, 0.18)
-        x = rng.uniform(-0.03, 0.03)
+    m.box((-0.205, -0.555, H - 0.03), (0.205, 0.555, 0.84), "Foliage_Green", bevel=0.07, seg=2)
+    for i in range(14):
+        y = -0.50 + 1.00 * i / 13 + rng.uniform(-0.03, 0.03)
+        sx, sy, sz = rng.uniform(0.09, 0.15), rng.uniform(0.12, 0.20), rng.uniform(0.12, 0.20)
+        x = rng.choice((-1, 1)) * rng.uniform(0.04, 0.10)
         z = 0.95 - sz / 2 - rng.uniform(0.0, 0.03)
         m.box((x - sx, max(-0.59, y - sy / 2), z - sz / 2), (x + sx, min(0.59, y + sy / 2), z + sz / 2),
               "Foliage_Green", bevel=0.05, seg=2)
@@ -830,7 +850,7 @@ def main():
     ref = crop_ref(os.path.join(out, "ref_zone.png"))
     for key in ("day", "night"):
         lighting(scene, key)
-        MAT.set_l1_emission(mats, key, scale=0.22 if key == "day" else 0.6)
+        MAT.set_l1_emission(mats, key, scale=0.12 if key == "day" else 0.28)
         p = os.path.join(out, f"concept_crop_{key}.png")
         render_crop(scene, cam_json, p, log)
         side_by_side(p, ref, os.path.join(out, f"sbs_concept_{key}.png"))
