@@ -358,42 +358,43 @@ the hall, upper hall, cellar and stockroom doors went with the merged rooms, the
 2.1 m kit opening, with hinge side, swing and devices.
 ## 8. Day pass
 
-Zones as in section 4. Six people, as now:
+Zones as in section 4 (30-11 plan). Six people, from `jeweller.day` in the JSON:
 
 | Person | Stops |
 | --- | --- |
-| Shop Assistant | Till (4.9, 4.9) 60 s; west counter (2.0, 4.6) 40 s |
-| Jeweller | Bench in the workshop upstairs (4.8, 1.0) 90 s; stock shelves in the stockroom (11.8, 8.3) 20 s. His trip opens the workshop, stair and stockroom doors |
-| Manager | Office desk (2.0, 1.9) 120 s; showroom floor by the staff door (4.6, 3.0) 45 s. His trip opens the office, upper hall, both stair, hall and staff doors |
+| Shop Assistant | Till behind the sales counter (7.5, 3.1) 60 s; wall case (2.3, 4.8) 40 s |
+| Jeweller | Bench in the workshop upstairs (4.2, 1.0) 90 s; packing bench in the back hall (5.0, 8.7) 20 s. His trip opens the workshop, upper stair and stair doors |
+| Manager | Office desk (2.0, 1.9) 120 s; showroom floor by the staff door (6.2, 5.0) 45 s. His trip opens the office, both stair and staff doors |
 | Day Guard | Post inside the front door (0.9, 1.6): 25 s facing the door, 25 s facing the floor |
-| Customer A | Island, west counter, sales counter |
-| Customer B | Consultation table in the north-west corner 90 s; window display back 25 s |
+| Customer A | Display island (3.5, 1.9), canal window display (-0.2, 4.4), sales counter (5.6, 3.1) |
+| Customer B | Consultation table in the former lock-up (-0.1, 4.6) 90 s; window display back (3.0, 1.5) 25 s |
 
-The tailgate window is at the staff door when the manager walks back, as now; the corridor camera then looks straight
-down the corridor (sweep +- 20), so the first warning is as good as certain and the taught behaviour (walk on, read,
-leave inside 10 s) carries over. From the staff door to the staff room is 20 m with two flights of stairs, against 7 m
-in the old level: the day route to the rota and the checklist is longer and has to be re-timed in step 3.
+The tailgate window is at the staff door, in the showroom's north wall, when the manager walks back to the office. The
+back hall camera (sweep 115 +- 25) covers the staff door from the back hall's far corner, so the first warning is as good
+as certain and the taught behaviour (walk on, read, leave inside 10 s) carries over. From the staff door to the staff
+room is about 12 m: the back hall, the stair door, two flights up and the staff room door.
 
 Vantage points (`scouting` in the JSON):
 
 | Stand | Sees |
 | --- | --- |
 | Bus shelter on the quay (day start) | Front door, shop window, the Side Street bay; the showroom camera through the door glass at 10.8 m |
-| Cafe terrace, south table | Canal door, the canal window display, the showroom through the canal window, the Side Street bay. Not the front door: from the table it is behind the lock-up front (B04) on the canted corner (hook-up, 30-11; the bus shelter and the quay railing see it) |
+| Cafe terrace, south table | Canal door, the canal window display, the showroom through the canal window (island, sales counter, staff door), the Side Street bay. Not the front door: from the table it is behind the lock-up front (B04) on the canted corner |
+| Pavement at the canal window (30-11) | The canal window display, the canal door's lock facts, the canal glass-break sensor, the showroom through the open-backed display: island, sales counter, staff door, the showroom camera |
 | Pavement at the shop window | Display watch, glass-break sensor, shutter, basement grille and its padlock, the showroom through the clear glass beside the display |
 | Quay railing opposite the shop | The whole front, first-floor windows, side door, bell box, the Street and Yard Mouth spots |
 | Beside the van | Side door, stair gate, fire escape, fire exit, stair window, bins |
-| Yard mouth by the bins | Lock facts of the side door and the gate padlock (2.5 m) |
+| Yard mouth by the bins | Lock facts of the side door and the gate padlock (2.5 m), the alarm label on the side door |
 | Oskar's estate car across the street | Front door, shop window, the showroom through the door glass: the speaker's view, not a player stand |
 
-Observability, from `validate.py` (rules of `docs/LEVEL_JEWELLER.md`: legitimate from a public stand with doors shut;
-door open through doors that stand open by day; trespass from a staff or secure stand):
+Observability, from `validate.py` on the 30-11 plan (rules of `docs/LEVEL_JEWELLER.md`: legitimate from a public stand
+with doors shut; door open through doors that stand open by day; trespass from a staff or secure stand):
 
 | Seen | Assets |
 | --- | --- |
-| Legitimate | Camera Showroom; Front Door and its contact; Staff Door; Side Door; Fire Exit; every traversal link (basement grille, stair gate, fire escape, stair window, shop window); stair window contact (through the glass from the yard); glass-break sensor; bell box; the three getaway spots |
-| Legitimate, door open | Camera Corridor, Hall Door, Stair Door (from the showroom through the staff door) |
-| Trespass, staff | Office, Workshop, Upper Hall, Upper Stair, Staff Room, Stockroom and basement doors; Strong Room Door; fuse box; alarm panel; keypad; closing checklist; rota; level 1 card; safe code note; side door, fire exit, basement window and stockroom door contacts; stockroom break-glass |
+| Legitimate | Camera Showroom; Front, Canal, Side and Staff doors and the front, canal and side door contacts; the keypad (in the showroom since 30-11); Fire Exit; every traversal link (basement grille, stair gate, fire escape, stair window, shop window); stair window contact (through the glass from the yard); both glass-break sensors; bell box; the three getaway spots |
+| Legitimate, door open | Camera Back Hall, Stair Door and Strong Room Door (from the showroom through the staff door and the stairwell) |
+| Trespass, staff | Office, Workshop, Upper Stair, Staff Room, Basement Stair and Utility doors; fuse box; alarm panel; closing checklist; rota; level 1 card; safe code note; fire exit and basement window contacts |
 | Trespass, secure | Camera Strong Room, safe, seismic detector, strong room door contact, strong room break-glass |
 | Open points | Strong room camera, safe, seismic detector and strong room contact are seen only from inside the strong room, which nobody opens by day: night-only knowledge, as in the old level. The level 2 card is on a guard who is not there by day |
 
@@ -401,7 +402,8 @@ door open through doors that stand open by day; trespass from a staff or secure 
 
 | Entry | Night spawn | Yaw | Faces |
 | --- | --- | ---: | --- |
-| Front Door | -3.0, 3.6 (terrace pavement) | 135 | The door from 2.9 m, from the side: out of the lines through the door glass and the window |
+| Front Door | 0.9, -1.8 (Quay Road pavement, by the west end of the shop window) | 332 | The door from 2.9 m, from the side: out of the lines through the door glass, the canal glass and the window's clear strips (the terrace stand of 29-11 is in the canal window's view since 30-11) |
+| Canal Door (30-11) | -3.2, 7.4 (Canal Side, past the cafe's south table) | 160 | The canal door from 4.6 m, north of the canal window's lines |
 | Side Door | 7.15, -1.3 | 0 | The side door, 1.2 m |
 | Fire Escape | 11.4, -0.9 | 25 | The stair gate past the bins, 2 m |
 | Basement Window | 3.7, -1.2 | 0 | The grille, 1.2 m, in front of the closed back of the window display |
@@ -409,23 +411,23 @@ door open through doors that stand open by day; trespass from a staff or secure 
 | Spot | Cost | Van centre, yaw | Why there |
 | --- | ---: | --- | --- |
 | Street | 0 | 12.0, -4.65, 90 | The loading bay where the image parks the van: 4 m from the stair gate, 6 m from the side door, 14 m from the front door, in full view of Quay Road |
-| Side Street | 800 | -8.4, 5.6, 0 | The empty bay on Canal Side: 8 m from the front door, round the corner from Quay Road |
+| Side Street | 800 | -8.4, 5.6, 0 | The empty bay on Canal Side: 8 m from the front door, 7 m from the canal door, round the corner from Quay Road |
 | Yard Mouth | 1,500 | 10.3, -2.2, 90 | On the pavement in front of the bins: 2 m from the gate, 3 m from the side door; 1.2 m walkway left |
 
 | Hiding spot | Room | Stance |
 | --- | --- | --- |
 | Office desk knee-hole | Office | Crouch |
-| Staff locker | Staff Room (it fits here; the old level had moved it to the basement) | Stand |
-| Storage racking | Storage | Crouch |
+| Staff locker | Staff Room | Stand |
+| Cellar racking (was the storage racking) | Cellar | Crouch |
 | Bins | Yard, behind the two bins | Crouch |
 
-The consultation table spot goes: the table stands in the showroom, and GDD 13.7 allows no hiding spot there.
+No hiding spot in the showroom: the consultation table stands there, and GDD 13.7 allows none.
 
 | Police post | Stage | Position, yaw | Watches |
 | --- | ---: | --- | --- |
-| Front | 1 | -4.6, 2.4, 110 | Front door and the door face; not the shop-window face round the corner |
+| Front | 1 | -4.6, 2.4, 110 | Front door, the door face and the canal door; not the shop-window face round the corner |
 | Yard | 1 | 10.0, -2.6, 0 | Side door, stair gate, yard, fire escape |
-| Canal Side | 2 | -5.6, 10.0, 150 | The door face from the north |
+| Canal Side | 2 | -5.6, 10.0, 150 | The canal door and the door face from the north |
 | Quay Road | 2 | 15.5, -6.0, 285 | The shop-window face: shop window, basement grille; the loading bay |
 | Entry 1 to 3 | 3 | -1.6, 0.2, 45 | Front door |
 
@@ -433,18 +435,17 @@ At stage 1 the basement grille is the one exit no officer watches, as the light 
 
 ## 10. Night start
 
-Complaint about the current build: the player is caught straight away. Cause in the old layout: the spawn stood 1.2 m
-in front of the glazed front door while the guard's first waypoint was 2.6 m behind it, and guards see through glass
-since M4.15.
+Complaint about the first build: the player is caught straight away. Cause in the old layout: the spawn stood 1.2 m in
+front of the glazed front door while the guard's first waypoint was 2.6 m behind it, and guards see through glass since
+M4.15.
 
 | | |
 | --- | --- |
-| Default night start | (13.9, 0, -2.9), yaw 285: on the pavement in front of the cottages at the nose of the van, 8 m east of the shop front, with the side passage and the yard between it and every room |
-| Checked by `validate.py` | A sight line from 55 guard eye points (every waypoint, every 0.5 m between waypoints on one floor, every door centre on his route, eye 1.6 m, range 11 m, any facing) and from the 3 cameras (cone plus sweep, range 9 m) to the chest (0.95 m) and the eye (1.65 m) of a player standing on the start. Walls, floor slabs and other buildings block; the door glass, the transom, the clear strips of the shop window, the first-floor windows and every door on his route let it through |
-| Result | Unseen; nearest guard point 9.6 m |
-| Entry spawns | The same check on all four: unseen (nearest guard point 4.4 to 6.4 m). It failed the first basement-window spawn, which stood in the line through the clear glass east of the display; the spawn moved in front of the display back |
-| Not covered | Hearing (a start is silent), and the route as the NavMesh will walk it: the check uses straight lines between waypoints. The builder's audit must repeat it on the baked route |
-
+| Default night start | (13.9, 0, -2.9), yaw 285: on the pavement in front of the cottages at the nose of the van, 8 m east of the shop front, with the side passage, now the showroom's east end, and the yard between it and the guard |
+| Checked by `validate.py` | A sight line from 48 guard eye points (every waypoint, every 0.5 m between waypoints on one floor, every door centre on his route, eye 1.6 m, range 11 m, any facing) and from the 3 cameras (cone plus sweep, range 9 m) to the chest (0.95 m) and the eye (1.65 m) of a player standing on the start. Walls, floor slabs and other buildings block; the door glass, the canal door's glass, the transom, the clear strips of the shop window, the canal window, the first-floor windows and every door on his route let it through |
+| Result (30-11 plan) | Unseen; nearest guard point 10.1 m |
+| Entry spawns | The same check on all five: unseen (nearest guard point 4.2 to 6.9 m). The front door spawn moved on 30-11: its old stand on the terrace pavement is seen through the canal window by the showroom camera and from two of the guard's showroom points |
+| Not covered | Hearing (a start is silent), and the route as the NavMesh will walk it: the check uses straight lines between waypoints. The builder's audit walks the guard's legs on the baked NavMesh |
 ## 11. Boundaries
 
 The playable ground outdoors is one closed polygon of 134 m in 17 segments (`boundary.segments`, anticlockwise from the quay corner).
