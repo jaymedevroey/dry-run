@@ -85,7 +85,7 @@ def books(p, x0, x1, y_back, depth_max, z0, h_max, seed, slots, lean_end=True, g
         h = h_max * (0.72 + 0.28 * hsh(seed + i, 2))
         d = depth_max * (0.75 + 0.25 * hsh(seed + i, 3))
         sl = slots[int(hsh(seed + i, 4) * len(slots)) % len(slots)]
-        bx(p, (x, y_back, z0), (x + t, y_back + d, z0 + h), sl, bev=0.0012, core=core)
+        bx(p, (x, y_back, z0), (x + t, y_back + d, z0 + h), sl, bev=0.0, core=core)
         if hsh(seed + i, 5) > 0.55:      # a band on the spine (title label)
             bx(p, (x + 0.002, y_back + d, z0 + h * 0.62), (x + t - 0.002, y_back + d + 0.0004, z0 + h * 0.72), PAPER,
                bev=0.0, core=core)

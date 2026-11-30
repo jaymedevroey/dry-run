@@ -1,4 +1,4 @@
-"""Batch43 staff room, hall and stairwell models: the kitchen counter with sink and under-counter fridge (Batch03's
+﻿"""Batch43 staff room, hall and stairwell models: the kitchen counter with sink and under-counter fridge (Batch03's
 base unit, lengthened and given a sink), the wall cupboard, kettle (Batch03), microwave, wall table and stacking
 chairs, the locker pair (Batch03's locker, narrowed to the 30-11 room), the notice board (Batch03's, re-laid for the
 rota and the checklist), the three textured intel cards, coat hooks with coats, pedal bin; the hall runner, first-aid
@@ -13,17 +13,17 @@ from common43 import (AS, CARD, CER, ERED, FF, GL, INK, LAM, MELW, PAPER, PD, PE
 from kit43 import (BRASS, CORK, LEATHER, NYLON, RUG, WHITE, card_front, cord, hsh, ink_lines, label, paper, pin, rig,
                    socket_plate, wear_default)
 
-COUNTER_W, COUNTER_D, COUNTER_H = 1.50, 0.45, 0.916
-COUNTER_AT = (12.475, 6.85)      # level x, z; yaw 270 (front faces west; model +x is north)
+COUNTER_W, COUNTER_D, COUNTER_H = 1.50, 0.42, 0.916
+COUNTER_AT = (12.49, 6.85)      # level x, z; yaw 270 (front faces west; model +x is north)
 
 
 def counter():
     W, D, H = COUNTER_W, COUNTER_D, COUNTER_H
     r = rig("Staff_Counter", "Counter", "The staff room's kitchen counter on the east wall (Kitchen Counter, the level "
-            "1 key card on it): 1500 x 450 x 916, white melamine units, grey laminate worktop with an inset stainless "
+            "1 key card on it): 1500 x 420 x 916, white melamine units, grey laminate worktop with an inset stainless "
             "sink and a pillar tap at the north end, an under-counter fridge at the south end, a cutlery drawer, two "
-            "doors. Carcass, drawer and door code from Batch03 SM_Furn_Kitchen_BaseUnit_A; slimmed to 450 mm so 1.35 m "
-            "stays clear in the 1.8 m room", kind="hero")
+            "doors. Carcass, drawer and door code from Batch03 SM_Furn_Kitchen_BaseUnit_A; slimmed to 420 mm so the fire exit's "
+            "approach and 1.38 m of the 1.8 m room stay clear", kind="hero")
     top = r.part("Worktop", note="38 mm laminate worktop with the sink cut-out, an upstand at the wall")
     sx0, sx1, sy0, sy1 = 0.32, 0.70, -0.16, 0.17
     with Frame(top):
@@ -44,7 +44,7 @@ def counter():
         bx(top, (sx0, sy0, H - 0.174), (sx1, sy1, H - 0.17), SS, bev=0.0)
         top.cyl(((sx0 + sx1) / 2, 0.0, H - 0.1695), ((sx0 + sx1) / 2, 0.0, H - 0.169), 0.035, PD, segs=12, core=False)
         # pillar tap and a drainer mat
-        tx, ty = (sx0 + sx1) / 2, -0.19
+        tx, ty = (sx0 + sx1) / 2, -0.18
         S.lathe(top, [(0.0, H), (0.025, H), (0.02, H + 0.02), (0.012, H + 0.04), (0.012, H + 0.22), (0.0, H + 0.23)],
                 SS, segs=12, at=at(tx, ty, 0.0))
         S.sweep(top, [(tx, ty, H + 0.2), (tx, ty + 0.06, H + 0.24), (tx, ty + 0.15, H + 0.20), (tx, ty + 0.16, H + 0.16)],
@@ -68,16 +68,16 @@ def counter():
                             note="under-counter fridge door")
     with Frame(p):
         bx(p, (xa, yf - 0.02, 0.153), (xb, yf, H - 0.05), PW, bev=0.003)
-        bx(p, (xb - 0.04, yf, H - 0.12), (xb - 0.02, yf + 0.025, H - 0.06), PW, bev=0.004, core=False)
+        bx(p, (xb - 0.04, yf, H - 0.12), (xb - 0.02, yf + 0.02, H - 0.06), PW, bev=0.004, core=False)
         bx(p, (xa + 0.03, yf, 0.18), (xa + 0.18, yf + 0.0004, 0.2), INK, bev=0.0, core=False)
     drawer(r, "Drawer", None, -0.138, 0.288, H - 0.19, H - 0.045, yf, 0.38, MELW, 0.3,
-           pull=lambda p, cx, cz, y: bar_handle(p, cx, cz, y, 0.128, SS, d=0.010, stand=0.03), note="cutlery drawer")
+           pull=lambda p, cx, cz, y: bar_handle(p, cx, cz, y, 0.128, SS, d=0.010, stand=0.02), note="cutlery drawer")
     for name, hx, w in (("Door_Mid", -0.138, 0.424), ("Door_Sink", W / 2 - 0.02, 0.432)):
         p, (xa, xb), deg = door(r, name, hx, yf - 0.02, 0.153, w, max_deg=100.0)
         with Frame(p):
             bx(p, (xa, yf - 0.02, 0.153), (xb, yf, H - 0.195), MELW, bev=0.0015)
             free = xb - 0.045 if hx < 0 else xa + 0.045
-            bar_handle(p, free, H - 0.3, yf, 0.128, SS, d=0.010, stand=0.03, vertical=True)
+            bar_handle(p, free, H - 0.3, yf, 0.128, SS, d=0.010, stand=0.02, vertical=True)
     dr = r.part("Dressing", note="washing-up liquid, sponge, drainer with two plates and a mug, tea caddy, mug tree "
                                  "(clear of the key card's place)")
     with Frame(dr):
@@ -122,7 +122,7 @@ def wall_cupboard():
         with Frame(p):
             bx(p, (xa, D / 2 - 0.018, 0.002), (xb, D / 2, H - 0.002), MELW, bev=0.0015)
             free = xa + 0.04 if hx > 0 else xb - 0.04
-            bar_handle(p, free, 0.08, D / 2, 0.128, SS, d=0.010, stand=0.03, vertical=True)
+            bar_handle(p, free, 0.08, D / 2, 0.128, SS, d=0.010, stand=0.02, vertical=True)
     wear_default(r, [dict(box=((-0.2, D / 2 - 0.02, 0.0), (0.2, D / 2 + 0.03, 0.25)), soft=0.06, r=0.3, g=0.6)],
                  dust_top=H - 0.002, dust=0.6)
     r.solid = False
@@ -486,7 +486,7 @@ def cupboard_tall():
         with Frame(p):
             bx(p, (xa, D / 2 - 0.018, 0.04), (xb, D / 2, H - 0.003), MELW, bev=0.0015)
             free = xa + 0.04 if hx > 0 else xb - 0.04
-            bar_handle(p, free, 1.0, D / 2, 0.128, SS, d=0.010, stand=0.03, vertical=True)
+            bar_handle(p, free, 1.0, D / 2, 0.128, SS, d=0.010, stand=0.02, vertical=True)
             if hx < 0:
                 p.cyl((free, D / 2, 1.15), (free, D / 2 + 0.004, 1.15), 0.009, SS, segs=10, core=False)
     wear_default(r, [dict(box=((-0.1, D / 2 - 0.02, 0.85), (0.1, D / 2 + 0.03, 1.2)), soft=0.06, r=0.3, g=0.6)],

@@ -1,0 +1,3008 @@
+{
+ "batch": "Batch43_L1_UpperFloor",
+ "units": "metres, level (Unity) axes: x east, y up, z north; yaw about +y, clockwise seen from above; yaw 0 = the model's front (Blender +y) faces north",
+ "pivots": "every model of this batch: root at the plan centre of its base (wall items: the wall face; the pendant and the reused battens: the ceiling); the desk kit and bench kit share their furniture's transform",
+ "new_slots": {
+  "Leather_Brown": {
+   "albedo": "#5C3D2B",
+   "metallic": 0.0,
+   "smooth": 0.48,
+   "kind": "plain",
+   "unity": "M_Leather_Brown (new: aged brown hide of the manager's chair, the visitor chair's seat and the club armchair; wear mask: rubbed lighter and smoother on arms and seat fronts)"
+  },
+  "Leather_Green": {
+   "albedo": "#35503F",
+   "metallic": 0.0,
+   "smooth": 0.4,
+   "kind": "plain",
+   "unity": "M_Leather_Green (new: the tooled green leather inlay of the pedestal desk top)"
+  },
+  "Fabric_Rug": {
+   "albedo": "#7A3B31",
+   "metallic": 0.0,
+   "smooth": 0.06,
+   "kind": "fabric",
+   "unity": "M_Fabric_Rug (new: madder-red wool pile of the office rug and the hall runner's field; the border is Fabric_Felt)"
+  },
+  "Paint_White_Gloss": {
+   "albedo": "#DAD6CB",
+   "metallic": 0.0,
+   "smooth": 0.55,
+   "kind": "plain",
+   "unity": "M_Paint_White_Gloss (new: old white gloss on steel and timber: radiators, the first-aid box lid, the coat rail; wear mask: chips)"
+  },
+  "Brass_Aged": {
+   "albedo": "#9C8052",
+   "metallic": 1.0,
+   "smooth": 0.55,
+   "kind": "plain",
+   "unity": "M_Brass_Aged (Batch29_L1_Jeweller's class: aged lacquered brass; here the desk lamp, coat stand hooks, picture frames' hangers, the drinks tray)"
+  },
+  "Glass_Green_Shade": {
+   "albedo": "#2F5E40",
+   "metallic": 0.0,
+   "smooth": 0.9,
+   "kind": "plain",
+   "unity": "M_Glass_Green_Shade (new: cased green glass of the desk lamp's shade, opaque, white inside)"
+  },
+  "Glass_Clear": {
+   "albedo": "#C9D3D0",
+   "metallic": 0.0,
+   "smooth": 0.94,
+   "kind": "glass",
+   "unity": "M_Glass (existing key Glass, as Glass_Window): picture glass, drinking glasses, the decanter, the microwave window"
+  },
+  "Paper_Rota": {
+   "albedo": "#E9E5D8",
+   "metallic": 0.0,
+   "smooth": 0.12,
+   "kind": "plain",
+   "texture": "T_L1_Upper_Rota_BC.png",
+   "unity": "M_Paper_Rota (new, ART_BIBLE 4 Paper: the night rota sheet; base colour T_L1_Upper_Rota_BC on UV0 0..1 over the sheet's front)"
+  },
+  "Paper_Checklist": {
+   "albedo": "#E9E5D8",
+   "metallic": 0.0,
+   "smooth": 0.12,
+   "kind": "plain",
+   "texture": "T_L1_Upper_Checklist_BC.png",
+   "unity": "M_Paper_Checklist (new, ART_BIBLE 4 Paper: the closing checklist; T_L1_Upper_Checklist_BC on UV0 0..1)"
+  },
+  "Paper_SafeNote": {
+   "albedo": "#EFE3A6",
+   "metallic": 0.0,
+   "smooth": 0.12,
+   "kind": "plain",
+   "texture": "T_L1_Upper_SafeNote_BC.png",
+   "unity": "M_Paper_SafeNote (new, ART_BIBLE 4 Paper: the safe code note, a pale yellow index card; T_L1_Upper_SafeNote_BC on UV0 0..1)"
+  },
+  "Paper_Photo": {
+   "albedo": "#8A8478",
+   "metallic": 0.0,
+   "smooth": 0.35,
+   "kind": "plain",
+   "texture": "T_L1_Upper_Photos_BC.png",
+   "unity": "M_Paper_Photo (new: the framed photographs and the trade certificate; T_L1_Upper_Photos_BC, an atlas of four prints on UV0 quarters)"
+  },
+  "Book_Cloth": {
+   "albedo": "#5B4A3C",
+   "metallic": 0.0,
+   "smooth": 0.25,
+   "kind": "plain",
+   "unity": "M_Book_Cloth (new: cloth and card spines of catalogues, ledgers and box files; per-spine tone from the Wear vertex colour is not used: spines take Book_Cloth, Sign_Blue, Plastic_Red, Cardboard, Paper_Label)"
+  }
+ },
+ "textures": {
+  "Rota": "Art/Export/Batch43_L1_UpperFloor/T_L1_Upper_Rota_BC.png",
+  "Checklist": "Art/Export/Batch43_L1_UpperFloor/T_L1_Upper_Checklist_BC.png",
+  "SafeNote": "Art/Export/Batch43_L1_UpperFloor/T_L1_Upper_SafeNote_BC.png",
+  "Photos": "Art/Export/Batch43_L1_UpperFloor/T_L1_Upper_Photos_BC.png"
+ },
+ "night": "Lit at night: the office desk lamp and the workshop bench lamp (left on, as the closing checklist says: the warm light behind the half-down blinds of O05 to O07), the stairwell night light (the dim O10), the three exit signs, the standby LEDs of the monitor and the kettle. Off: the four pendants and the two battens. O13 and O14 (the former lock-up's windows) stay dark: no lamp in that half",
+ "instances": [
+  {
+   "model": "SM_L1_Upper_Office_Desk",
+   "room": "Office",
+   "position": [
+    1.975,
+    3.2,
+    1.26
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "id": "Office Desk Knee-hole",
+   "hiding": {
+    "stance": "crouch",
+    "json_opening": [
+     2.3,
+     3.2,
+     1.6
+    ]
+   },
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Desk.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     1.095,
+     0.86
+    ],
+    [
+     2.85,
+     0.86
+    ],
+    [
+     2.85,
+     1.6695
+    ],
+    [
+     1.095,
+     1.6695
+    ]
+   ],
+   "height_level": [
+    3.2,
+    3.941
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_DeskKit",
+   "room": "Office",
+   "position": [
+    1.975,
+    3.2,
+    1.26
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_DeskKit.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     1.11,
+     0.875
+    ],
+    [
+     2.8905,
+     0.875
+    ],
+    [
+     2.8905,
+     1.56
+    ],
+    [
+     1.11,
+     1.56
+    ]
+   ],
+   "height_level": [
+    3.209,
+    4.3405
+   ]
+  },
+  {
+   "model": "SM_Loot_CashBox_A",
+   "room": "Office",
+   "position": [
+    1.5,
+    3.94,
+    1.3
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "id": "Cash box",
+   "loot_value": 1500,
+   "batch": "Batch05_SafeLoot",
+   "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_CashBox_A.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     1.35,
+     1.1455
+    ],
+    [
+     1.65,
+     1.1455
+    ],
+    [
+     1.65,
+     1.455
+    ],
+    [
+     1.35,
+     1.455
+    ]
+   ],
+   "height_level": [
+    3.94,
+    4.09
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Intel_SafeNote",
+   "room": "Office",
+   "position": [
+    1.5,
+    3.9405,
+    1.6
+   ],
+   "yaw": 180,
+   "scale": 1.0,
+   "id": "Safe code note",
+   "note": "lies on the leather inlay (0.5 mm above the JSON's 0.74 m desk top); reads for a person north of the desk",
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Intel_SafeNote.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     1.5635,
+     1.638
+    ],
+    [
+     1.4365,
+     1.638
+    ],
+    [
+     1.4365,
+     1.562
+    ],
+    [
+     1.5635,
+     1.562
+    ]
+   ],
+   "height_level": [
+    3.9405,
+    3.9409
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_DeskLamp",
+   "room": "Office",
+   "position": [
+    2.675,
+    3.9405,
+    1.04
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_DeskLamp.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     2.535,
+     0.8385
+    ],
+    [
+     2.815,
+     0.8385
+    ],
+    [
+     2.815,
+     1.1498
+    ],
+    [
+     2.535,
+     1.1498
+    ]
+   ],
+   "height_level": [
+    3.9405,
+    4.2954
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_Chair_Manager",
+   "room": "Office",
+   "position": [
+    1.2,
+    3.2,
+    2.2
+   ],
+   "yaw": 200,
+   "scale": 1.0,
+   "note": "pushed back beside the pedestal at closing, so the knee-hole's mouth (JSON opening x 2.3) is free",
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Chair_Manager.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     1.6183,
+     2.3585
+    ],
+    [
+     0.9814,
+     2.5903
+    ],
+    [
+     0.7602,
+     1.9823
+    ],
+    [
+     1.397,
+     1.7505
+    ]
+   ],
+   "height_level": [
+    3.205,
+    4.3749
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_Chair_Visitor",
+   "room": "Office",
+   "position": [
+    0.62,
+    3.2,
+    1.3
+   ],
+   "yaw": 90,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Chair_Visitor.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     0.405,
+     1.53
+    ],
+    [
+     0.405,
+     1.07
+    ],
+    [
+     0.84,
+     1.07
+    ],
+    [
+     0.84,
+     1.53
+    ]
+   ],
+   "height_level": [
+    3.2,
+    4.1
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_Rug",
+   "room": "Office",
+   "position": [
+    1.55,
+    3.2,
+    1.8
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Rug.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     0.3,
+     0.95
+    ],
+    [
+     2.8,
+     0.95
+    ],
+    [
+     2.8,
+     2.65
+    ],
+    [
+     0.3,
+     2.65
+    ]
+   ],
+   "height_level": [
+    3.2,
+    3.2105
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_FilingCabinet",
+   "room": "Office",
+   "position": [
+    -0.385,
+    3.2,
+    5.59
+   ],
+   "yaw": 180,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_FilingCabinet.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     -0.15,
+     5.9
+    ],
+    [
+     -0.625,
+     5.9
+    ],
+    [
+     -0.625,
+     5.262
+    ],
+    [
+     -0.15,
+     5.262
+    ]
+   ],
+   "height_level": [
+    3.2,
+    4.9082
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_FilingCabinet",
+   "room": "Office",
+   "position": [
+    0.085,
+    3.2,
+    5.59
+   ],
+   "yaw": 180,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_FilingCabinet.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     0.32,
+     5.9
+    ],
+    [
+     -0.155,
+     5.9
+    ],
+    [
+     -0.155,
+     5.262
+    ],
+    [
+     0.32,
+     5.262
+    ]
+   ],
+   "height_level": [
+    3.2,
+    4.9082
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_Bookcase",
+   "room": "Office",
+   "position": [
+    1.35,
+    3.2,
+    5.725
+   ],
+   "yaw": 180,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Bookcase.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     2.27,
+     5.9
+    ],
+    [
+     0.43,
+     5.9
+    ],
+    [
+     0.43,
+     5.535
+    ],
+    [
+     2.27,
+     5.535
+    ]
+   ],
+   "height_level": [
+    3.2,
+    5.2
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_CoatStand",
+   "room": "Office",
+   "position": [
+    2.6,
+    3.2,
+    5.72
+   ],
+   "yaw": 180,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_CoatStand.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     2.9887,
+     6.1087
+    ],
+    [
+     2.4014,
+     6.1087
+    ],
+    [
+     2.4014,
+     5.5214
+    ],
+    [
+     2.9887,
+     5.5214
+    ]
+   ],
+   "height_level": [
+    3.2007,
+    5.06
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_Sideboard",
+   "room": "Office",
+   "position": [
+    -0.975,
+    3.2,
+    3.2
+   ],
+   "yaw": 90,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Sideboard.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     -1.2,
+     3.81
+    ],
+    [
+     -1.2,
+     2.59
+    ],
+    [
+     -0.7205,
+     2.59
+    ],
+    [
+     -0.7205,
+     3.81
+    ]
+   ],
+   "height_level": [
+    3.2,
+    4.184
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_Armchair",
+   "room": "Office",
+   "position": [
+    -0.5,
+    3.2,
+    4.85
+   ],
+   "yaw": 120,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Armchair.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     -0.6439,
+     5.4007
+    ],
+    [
+     -1.0489,
+     4.6993
+    ],
+    [
+     -0.3561,
+     4.2993
+    ],
+    [
+     0.0489,
+     5.0007
+    ]
+   ],
+   "height_level": [
+    3.2,
+    4.0
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_SideTable",
+   "room": "Office",
+   "position": [
+    -0.95,
+    3.2,
+    4.12
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_SideTable.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     -1.17,
+     3.9
+    ],
+    [
+     -0.73,
+     3.9
+    ],
+    [
+     -0.73,
+     4.34
+    ],
+    [
+     -1.17,
+     4.34
+    ]
+   ],
+   "height_level": [
+    3.1888,
+    3.765
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_Frame_Photo",
+   "room": "Office",
+   "position": [
+    2.9,
+    4.75,
+    2.55
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Frame_Photo.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     2.9,
+     2.42
+    ],
+    [
+     2.9,
+     2.68
+    ],
+    [
+     2.8762,
+     2.68
+    ],
+    [
+     2.8762,
+     2.42
+    ]
+   ],
+   "height_level": [
+    4.59,
+    4.91
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_Frame_Canal",
+   "room": "Office",
+   "position": [
+    2.9,
+    4.8,
+    3.15
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Frame_Canal.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     2.9,
+     2.94
+    ],
+    [
+     2.9,
+     3.36
+    ],
+    [
+     2.8762,
+     3.36
+    ],
+    [
+     2.8762,
+     2.94
+    ]
+   ],
+   "height_level": [
+    4.64,
+    4.96
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_WallClock",
+   "room": "Office",
+   "position": [
+    2.9,
+    5.35,
+    3.75
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_WallClock.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     2.9,
+     3.585
+    ],
+    [
+     2.9,
+     3.915
+    ],
+    [
+     2.855,
+     3.915
+    ],
+    [
+     2.855,
+     3.585
+    ]
+   ],
+   "height_level": [
+    5.185,
+    5.515
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_Frame_Certificate",
+   "room": "Office",
+   "position": [
+    -1.2,
+    4.75,
+    4.15
+   ],
+   "yaw": 90,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Frame_Certificate.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     -1.2,
+     4.32
+    ],
+    [
+     -1.2,
+     3.98
+    ],
+    [
+     -1.1762,
+     3.98
+    ],
+    [
+     -1.1762,
+     4.32
+    ]
+   ],
+   "height_level": [
+    4.53,
+    4.97
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Radiator",
+   "room": "Office",
+   "position": [
+    1.725,
+    3.2,
+    0.1
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "note": "under O06",
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Radiator.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     1.271,
+     0.1
+    ],
+    [
+     2.179,
+     0.1
+    ],
+    [
+     2.179,
+     0.199
+    ],
+    [
+     1.271,
+     0.199
+    ]
+   ],
+   "height_level": [
+    3.2,
+    3.954
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Radiator",
+   "room": "Office",
+   "position": [
+    -0.4859,
+    3.2,
+    1.0189
+   ],
+   "yaw": 59.42,
+   "scale": 1.0,
+   "note": "under O05 on the canted wall",
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Radiator.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     -0.7169,
+     1.4098
+    ],
+    [
+     -0.2549,
+     0.628
+    ],
+    [
+     -0.1697,
+     0.6784
+    ],
+    [
+     -0.6316,
+     1.4601
+    ]
+   ],
+   "height_level": [
+    3.2,
+    3.954
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Pendant",
+   "room": "Office",
+   "position": [
+    1.3,
+    6.2,
+    2.4
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "light_key": "pendant",
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Pendant.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     1.12,
+     2.22
+    ],
+    [
+     1.48,
+     2.22
+    ],
+    [
+     1.48,
+     2.58
+    ],
+    [
+     1.12,
+     2.58
+    ]
+   ],
+   "height_level": [
+    5.535,
+    6.2
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Pendant",
+   "room": "Office",
+   "position": [
+    -0.2,
+    6.2,
+    4.2
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "light_key": "pendant",
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Pendant.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     -0.38,
+     4.02
+    ],
+    [
+     -0.02,
+     4.02
+    ],
+    [
+     -0.02,
+     4.38
+    ],
+    [
+     -0.38,
+     4.38
+    ]
+   ],
+   "height_level": [
+    5.535,
+    6.2
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Socket_Double",
+   "room": "Office",
+   "position": [
+    2.9,
+    3.5,
+    1.29
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "note": "desk cables",
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Socket_Double.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     2.9,
+     1.217
+    ],
+    [
+     2.9,
+     1.363
+    ],
+    [
+     2.887,
+     1.363
+    ],
+    [
+     2.887,
+     1.217
+    ]
+   ],
+   "height_level": [
+    3.457,
+    3.543
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Socket_Double",
+   "room": "Office",
+   "position": [
+    -1.2,
+    3.5,
+    4.3
+   ],
+   "yaw": 90,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Socket_Double.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     -1.2,
+     4.373
+    ],
+    [
+     -1.2,
+     4.227
+    ],
+    [
+     -1.187,
+     4.227
+    ],
+    [
+     -1.187,
+     4.373
+    ]
+   ],
+   "height_level": [
+    3.457,
+    3.543
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_WasteBin",
+   "room": "Office",
+   "position": [
+    2.74,
+    3.2,
+    2.5
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_WasteBin.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     2.595,
+     2.3572
+    ],
+    [
+     2.885,
+     2.3572
+    ],
+    [
+     2.885,
+     2.6428
+    ],
+    [
+     2.595,
+     2.6428
+    ]
+   ],
+   "height_level": [
+    3.2,
+    3.505
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_Plant",
+   "room": "Office",
+   "position": [
+    -0.9,
+    3.2,
+    5.62
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Plant.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     -1.1562,
+     5.3658
+    ],
+    [
+     -0.638,
+     5.3658
+    ],
+    [
+     -0.638,
+     5.8818
+    ],
+    [
+     -1.1562,
+     5.8818
+    ]
+   ],
+   "height_level": [
+    3.2,
+    4.3599
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_Frame_Photo",
+   "room": "Office",
+   "position": [
+    -0.15,
+    4.95,
+    5.9
+   ],
+   "yaw": 180,
+   "scale": 1.0,
+   "note": "over the filing cabinets",
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Frame_Photo.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     -0.02,
+     5.9
+    ],
+    [
+     -0.28,
+     5.9
+    ],
+    [
+     -0.28,
+     5.8762
+    ],
+    [
+     -0.02,
+     5.8762
+    ]
+   ],
+   "height_level": [
+    4.79,
+    5.11
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Workshop_Bench",
+   "room": "Workshop",
+   "position": [
+    4.2,
+    3.2,
+    0.425
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_Bench.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     3.45,
+     0.1
+    ],
+    [
+     4.95,
+     0.1
+    ],
+    [
+     4.95,
+     0.76
+    ],
+    [
+     3.45,
+     0.76
+    ]
+   ],
+   "height_level": [
+    3.2,
+    4.1
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Workshop_BenchKit",
+   "room": "Workshop",
+   "position": [
+    4.2,
+    3.2,
+    0.425
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_BenchKit.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     3.5301,
+     0.125
+    ],
+    [
+     4.88,
+     0.125
+    ],
+    [
+     4.88,
+     0.729
+    ],
+    [
+     3.5301,
+     0.729
+    ]
+   ],
+   "height_level": [
+    3.92,
+    4.2411
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Workshop_BenchLamp",
+   "room": "Workshop",
+   "position": [
+    4.92,
+    4.1,
+    0.115
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_BenchLamp.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     4.473,
+     0.0622
+    ],
+    [
+     5.0525,
+     0.0622
+    ],
+    [
+     5.0525,
+     0.503
+    ],
+    [
+     4.473,
+     0.503
+    ]
+   ],
+   "height_level": [
+    3.4795,
+    4.5714
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Workshop_FlexShaftStand",
+   "room": "Workshop",
+   "position": [
+    5.15,
+    3.2,
+    0.4
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_FlexShaftStand.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     4.21,
+     0.295
+    ],
+    [
+     5.3209,
+     0.295
+    ],
+    [
+     5.3209,
+     0.93
+    ],
+    [
+     4.21,
+     0.93
+    ]
+   ],
+   "height_level": [
+    3.2,
+    4.95
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Workshop_Stool",
+   "room": "Workshop",
+   "position": [
+    4.2,
+    3.2,
+    1.05
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_Stool.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     3.9252,
+     0.8136
+    ],
+    [
+     4.4748,
+     0.8136
+    ],
+    [
+     4.4748,
+     1.338
+    ],
+    [
+     3.9252,
+     1.338
+    ]
+   ],
+   "height_level": [
+    3.2,
+    3.848
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Workshop_PartsDrawers",
+   "room": "Workshop",
+   "position": [
+    3.325,
+    3.2,
+    1.35
+   ],
+   "yaw": 90,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_PartsDrawers.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     3.1,
+     1.75
+    ],
+    [
+     3.1,
+     0.95
+    ],
+    [
+     3.566,
+     0.95
+    ],
+    [
+     3.566,
+     1.75
+    ]
+   ],
+   "height_level": [
+    3.2,
+    4.6004
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Workshop_PolishingUnit",
+   "room": "Workshop",
+   "position": [
+    3.325,
+    3.2,
+    2.45
+   ],
+   "yaw": 90,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_PolishingUnit.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     3.1,
+     2.9
+    ],
+    [
+     3.1,
+     2.0
+    ],
+    [
+     3.5537,
+     2.0
+    ],
+    [
+     3.5537,
+     2.9
+    ]
+   ],
+   "height_level": [
+    3.2,
+    4.45
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Workshop_SideBench",
+   "room": "Workshop",
+   "position": [
+    5.675,
+    3.2,
+    0.9
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_SideBench.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     5.9,
+     0.3
+    ],
+    [
+     5.9,
+     1.5
+    ],
+    [
+     5.45,
+     1.5
+    ],
+    [
+     5.45,
+     0.3
+    ]
+   ],
+   "height_level": [
+    3.2,
+    4.29
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Workshop_EnvelopeBoard",
+   "room": "Workshop",
+   "position": [
+    5.9,
+    4.7,
+    0.95
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_EnvelopeBoard.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     5.9,
+     0.5
+    ],
+    [
+     5.9,
+     1.4
+    ],
+    [
+     5.86,
+     1.4
+    ],
+    [
+     5.86,
+     0.5
+    ]
+   ],
+   "height_level": [
+    4.425,
+    4.975
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Workshop_Bin",
+   "room": "Workshop",
+   "position": [
+    3.3,
+    3.2,
+    0.75
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_Bin.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     3.155,
+     0.6072
+    ],
+    [
+     3.445,
+     0.6072
+    ],
+    [
+     3.445,
+     0.8928
+    ],
+    [
+     3.155,
+     0.8928
+    ]
+   ],
+   "height_level": [
+    3.2,
+    3.505
+   ]
+  },
+  {
+   "model": "SM_Fit_Batten_A",
+   "room": "Workshop",
+   "position": [
+    4.5,
+    6.2,
+    1.8
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "light_key": "batten",
+   "batch": "Batch04_SecurityFittings",
+   "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_Batten_A.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     4.465,
+     1.185
+    ],
+    [
+     4.535,
+     1.185
+    ],
+    [
+     4.535,
+     2.5375
+    ],
+    [
+     4.465,
+     2.5375
+    ]
+   ],
+   "height_level": [
+    6.118,
+    6.2
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Socket_Double",
+   "room": "Workshop",
+   "position": [
+    5.15,
+    3.5,
+    0.1
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Socket_Double.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     5.077,
+     0.1
+    ],
+    [
+     5.223,
+     0.1
+    ],
+    [
+     5.223,
+     0.113
+    ],
+    [
+     5.077,
+     0.113
+    ]
+   ],
+   "height_level": [
+    3.457,
+    3.543
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Socket_Double",
+   "room": "Workshop",
+   "position": [
+    5.9,
+    4.25,
+    0.5
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Socket_Double.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     5.9,
+     0.427
+    ],
+    [
+     5.9,
+     0.573
+    ],
+    [
+     5.887,
+     0.573
+    ],
+    [
+     5.887,
+     0.427
+    ]
+   ],
+   "height_level": [
+    4.207,
+    4.293
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Socket_Double",
+   "room": "Workshop",
+   "position": [
+    3.1,
+    3.5,
+    2.95
+   ],
+   "yaw": 90,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Socket_Double.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     3.1,
+     3.023
+    ],
+    [
+     3.1,
+     2.877
+    ],
+    [
+     3.113,
+     2.877
+    ],
+    [
+     3.113,
+     3.023
+    ]
+   ],
+   "height_level": [
+    3.457,
+    3.543
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Hall_Runner",
+   "room": "Upper Hall",
+   "position": [
+    4.5,
+    3.2,
+    5.15
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_Runner.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     4.1,
+     3.75
+    ],
+    [
+     4.9,
+     3.75
+    ],
+    [
+     4.9,
+     6.55
+    ],
+    [
+     4.1,
+     6.55
+    ]
+   ],
+   "height_level": [
+    3.2,
+    3.2085
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Hall_Runner",
+   "room": "Upper Hall",
+   "position": [
+    6.55,
+    3.2,
+    7.65
+   ],
+   "yaw": 90,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_Runner.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     5.15,
+     8.05
+    ],
+    [
+     5.15,
+     7.25
+    ],
+    [
+     7.95,
+     7.25
+    ],
+    [
+     7.95,
+     8.05
+    ]
+   ],
+   "height_level": [
+    3.2,
+    3.2085
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Radiator",
+   "room": "Upper Hall",
+   "position": [
+    5.9,
+    3.2,
+    5.0
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Radiator.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     5.9,
+     4.546
+    ],
+    [
+     5.9,
+     5.454
+    ],
+    [
+     5.801,
+     5.454
+    ],
+    [
+     5.801,
+     4.546
+    ]
+   ],
+   "height_level": [
+    3.2,
+    3.954
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Hall_FirstAid",
+   "room": "Upper Hall",
+   "position": [
+    7.9,
+    4.65,
+    9.3
+   ],
+   "yaw": 180,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_FirstAid.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     8.07,
+     9.3
+    ],
+    [
+     7.55,
+     9.3
+    ],
+    [
+     7.55,
+     9.18
+    ],
+    [
+     8.07,
+     9.18
+    ]
+   ],
+   "height_level": [
+    4.5,
+    4.78
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Hall_Extinguisher",
+   "room": "Upper Hall",
+   "position": [
+    8.3,
+    3.2,
+    8.2
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_Extinguisher.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     8.3,
+     8.1
+    ],
+    [
+     8.3,
+     8.3
+    ],
+    [
+     8.1128,
+     8.3
+    ],
+    [
+     8.1128,
+     8.1
+    ]
+   ],
+   "height_level": [
+    3.32,
+    4.6
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Hall_Cupboard",
+   "room": "Upper Hall",
+   "position": [
+    4.25,
+    3.2,
+    9.075
+   ],
+   "yaw": 180,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_Cupboard.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     4.7,
+     9.3
+    ],
+    [
+     3.8,
+     9.3
+    ],
+    [
+     3.8,
+     8.825
+    ],
+    [
+     4.7,
+     8.825
+    ]
+   ],
+   "height_level": [
+    3.2,
+    5.36
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Hall_Printer",
+   "room": "Upper Hall",
+   "position": [
+    5.6,
+    3.2,
+    9.075
+   ],
+   "yaw": 180,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_Printer.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     5.9,
+     9.3179
+    ],
+    [
+     5.3,
+     9.3179
+    ],
+    [
+     5.3,
+     8.85
+    ],
+    [
+     5.9,
+     8.85
+    ]
+   ],
+   "height_level": [
+    3.2,
+    4.14
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Socket_Double",
+   "room": "Upper Hall",
+   "position": [
+    5.95,
+    3.5,
+    9.3
+   ],
+   "yaw": 180,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Socket_Double.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     6.023,
+     9.3
+    ],
+    [
+     5.877,
+     9.3
+    ],
+    [
+     5.877,
+     9.287
+    ],
+    [
+     6.023,
+     9.287
+    ]
+   ],
+   "height_level": [
+    3.457,
+    3.543
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Pendant",
+   "room": "Upper Hall",
+   "position": [
+    4.5,
+    6.2,
+    5.0
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "light_key": "pendant",
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Pendant.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     4.32,
+     4.82
+    ],
+    [
+     4.68,
+     4.82
+    ],
+    [
+     4.68,
+     5.18
+    ],
+    [
+     4.32,
+     5.18
+    ]
+   ],
+   "height_level": [
+    5.535,
+    6.2
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Pendant",
+   "room": "Upper Hall",
+   "position": [
+    6.3,
+    6.2,
+    7.7
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "light_key": "pendant",
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Pendant.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     6.12,
+     7.52
+    ],
+    [
+     6.48,
+     7.52
+    ],
+    [
+     6.48,
+     7.88
+    ],
+    [
+     6.12,
+     7.88
+    ]
+   ],
+   "height_level": [
+    5.535,
+    6.2
+   ]
+  },
+  {
+   "model": "SM_Fit_ExitSign_A",
+   "room": "Upper Hall",
+   "position": [
+    8.3,
+    5.525,
+    6.75
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "light_key": "exit",
+   "note": "over the Upper Stair Door",
+   "batch": "Batch04_SecurityFittings",
+   "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_ExitSign_A.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     8.3,
+     6.5527
+    ],
+    [
+     8.3,
+     6.9589
+    ],
+    [
+     8.2381,
+     6.9589
+    ],
+    [
+     8.2381,
+     6.5527
+    ]
+   ],
+   "height_level": [
+    5.4245,
+    6.2
+   ]
+  },
+  {
+   "model": "SM_L1_Jeweller_Bulkhead",
+   "room": "Stairwell",
+   "position": [
+    8.85,
+    5.55,
+    6.17
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "light_key": "bulkhead",
+   "note": "maintained night light on the south wall west of O10 (the dim glow in O10)",
+   "batch": "Batch29_L1_Jeweller",
+   "fbx": "Art/Export/Batch29_L1_Jeweller/SM_L1_Jeweller_Bulkhead.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     8.73,
+     6.09
+    ],
+    [
+     8.97,
+     6.09
+    ],
+    [
+     8.97,
+     6.25
+    ],
+    [
+     8.73,
+     6.25
+    ]
+   ],
+   "height_level": [
+    5.43,
+    5.67
+   ]
+  },
+  {
+   "model": "SM_Fit_ExitSign_A",
+   "room": "Stairwell",
+   "position": [
+    10.7,
+    5.525,
+    6.75
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "light_key": "exit",
+   "note": "over the Staff Room Door, stair side",
+   "batch": "Batch04_SecurityFittings",
+   "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_ExitSign_A.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     10.7,
+     6.5527
+    ],
+    [
+     10.7,
+     6.9589
+    ],
+    [
+     10.6381,
+     6.9589
+    ],
+    [
+     10.6381,
+     6.5527
+    ]
+   ],
+   "height_level": [
+    5.4245,
+    6.2
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Staff_Counter",
+   "room": "Staff Room",
+   "position": [
+    12.49,
+    3.2,
+    6.85
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Counter.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     12.7388,
+     6.1
+    ],
+    [
+     12.7388,
+     7.61
+    ],
+    [
+     12.255,
+     7.61
+    ],
+    [
+     12.255,
+     6.1
+    ]
+   ],
+   "height_level": [
+    3.2,
+    4.3996
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Staff_WallCupboard",
+   "room": "Staff Room",
+   "position": [
+    12.55,
+    4.65,
+    6.85
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_WallCupboard.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     12.7,
+     6.15
+    ],
+    [
+     12.7,
+     7.55
+    ],
+    [
+     12.375,
+     7.55
+    ],
+    [
+     12.375,
+     6.15
+    ]
+   ],
+   "height_level": [
+    4.648,
+    5.35
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Staff_Microwave",
+   "room": "Staff Room",
+   "position": [
+    12.505,
+    4.116,
+    6.345
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Microwave.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     12.738,
+     6.12
+    ],
+    [
+     12.738,
+     6.57
+    ],
+    [
+     12.305,
+     6.57
+    ],
+    [
+     12.305,
+     6.12
+    ]
+   ],
+   "height_level": [
+    4.116,
+    4.376
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Staff_Kettle",
+   "room": "Staff Room",
+   "position": [
+    12.49,
+    4.116,
+    7.12
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Kettle.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     12.598,
+     7.035
+    ],
+    [
+     12.598,
+     7.205
+    ],
+    [
+     12.362,
+     7.205
+    ],
+    [
+     12.362,
+     7.035
+    ]
+   ],
+   "height_level": [
+    4.116,
+    4.368
+   ]
+  },
+  {
+   "model": "SM_Tool_KeyCard_L1",
+   "room": "Staff Room",
+   "position": [
+    12.5,
+    4.12,
+    6.6
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "id": "Key card L1",
+   "batch": "Batch08_ToolsGear",
+   "fbx": "Art/Export/Batch08_ToolsGear/SM_Tool_KeyCard_L1.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     12.3873,
+     6.573
+    ],
+    [
+     12.6108,
+     6.573
+    ],
+    [
+     12.6108,
+     6.9894
+    ],
+    [
+     12.3873,
+     6.9894
+    ]
+   ],
+   "height_level": [
+    4.1161,
+    4.126
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Staff_Table",
+   "room": "Staff Room",
+   "position": [
+    11.15,
+    3.2,
+    8.55
+   ],
+   "yaw": 90,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Table.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     10.9,
+     8.9
+    ],
+    [
+     10.9,
+     8.2
+    ],
+    [
+     11.4,
+     8.2
+    ],
+    [
+     11.4,
+     8.9
+    ]
+   ],
+   "height_level": [
+    3.2,
+    4.03
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Staff_Chair",
+   "room": "Staff Room",
+   "position": [
+    11.15,
+    3.2,
+    7.95
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Chair.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     10.939,
+     7.7314
+    ],
+    [
+     11.361,
+     7.7314
+    ],
+    [
+     11.361,
+     8.16
+    ],
+    [
+     10.939,
+     8.16
+    ]
+   ],
+   "height_level": [
+    3.1996,
+    4.0209
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Staff_Chair",
+   "room": "Staff Room",
+   "position": [
+    11.15,
+    3.2,
+    9.08
+   ],
+   "yaw": 180,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Chair.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     11.361,
+     9.2986
+    ],
+    [
+     10.939,
+     9.2986
+    ],
+    [
+     10.939,
+     8.87
+    ],
+    [
+     11.361,
+     8.87
+    ]
+   ],
+   "height_level": [
+    3.1996,
+    4.0209
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Staff_Lockers",
+   "room": "Staff Room",
+   "position": [
+    12.165,
+    3.2,
+    9.01
+   ],
+   "yaw": 180,
+   "scale": 1.0,
+   "id": "Staff Locker",
+   "hiding": {
+    "stance": "stand",
+    "json_opening": [
+     11.9,
+     3.2,
+     8.7
+    ],
+    "door": "Door_07"
+   },
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Lockers.fbx",
+   "solid": true,
+   "footprint_level_xz": [
+    [
+     12.695,
+     9.3
+    ],
+    [
+     11.635,
+     9.3
+    ],
+    [
+     11.635,
+     8.663
+    ],
+    [
+     12.695,
+     8.663
+    ]
+   ],
+   "height_level": [
+    3.2,
+    5.39
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Staff_NoticeBoard",
+   "room": "Staff Room",
+   "position": [
+    12.7,
+    4.35,
+    8.1
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_NoticeBoard.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     12.7,
+     7.6
+    ],
+    [
+     12.7,
+     8.6
+    ],
+    [
+     12.6375,
+     8.6
+    ],
+    [
+     12.6375,
+     7.6
+    ]
+   ],
+   "height_level": [
+    4.35,
+    5.05
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Intel_Rota",
+   "room": "Staff Room",
+   "position": [
+    12.65,
+    4.7,
+    8.0
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "id": "Rota",
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Intel_Rota.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     12.65,
+     7.8515
+    ],
+    [
+     12.65,
+     8.1485
+    ],
+    [
+     12.6374,
+     8.1485
+    ],
+    [
+     12.6374,
+     7.8515
+    ]
+   ],
+   "height_level": [
+    4.595,
+    4.805
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Intel_Checklist",
+   "room": "Staff Room",
+   "position": [
+    12.65,
+    4.68,
+    8.3
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "id": "Closing Checklist",
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Intel_Checklist.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     12.65,
+     8.195
+    ],
+    [
+     12.65,
+     8.405
+    ],
+    [
+     12.6374,
+     8.405
+    ],
+    [
+     12.6374,
+     8.195
+    ]
+   ],
+   "height_level": [
+    4.5315,
+    4.8285
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Staff_CoatHooks",
+   "room": "Staff Room",
+   "position": [
+    11.25,
+    3.2,
+    9.3
+   ],
+   "yaw": 180,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_CoatHooks.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     11.6754,
+     9.3
+    ],
+    [
+     10.95,
+     9.3
+    ],
+    [
+     10.95,
+     9.1
+    ],
+    [
+     11.6754,
+     9.1
+    ]
+   ],
+   "height_level": [
+    4.18,
+    4.97
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Staff_PedalBin",
+   "room": "Staff Room",
+   "position": [
+    11.06,
+    3.2,
+    8.55
+   ],
+   "yaw": 90,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_PedalBin.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     10.925,
+     8.685
+    ],
+    [
+     10.925,
+     8.415
+    ],
+    [
+     11.26,
+     8.415
+    ],
+    [
+     11.26,
+     8.685
+    ]
+   ],
+   "height_level": [
+    3.2,
+    3.6121
+   ]
+  },
+  {
+   "model": "SM_Fit_Batten_A",
+   "room": "Staff Room",
+   "position": [
+    11.8,
+    6.2,
+    7.7
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "light_key": "batten",
+   "batch": "Batch04_SecurityFittings",
+   "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_Batten_A.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     11.765,
+     7.085
+    ],
+    [
+     11.835,
+     7.085
+    ],
+    [
+     11.835,
+     8.4375
+    ],
+    [
+     11.765,
+     8.4375
+    ]
+   ],
+   "height_level": [
+    6.118,
+    6.2
+   ]
+  },
+  {
+   "model": "SM_Fit_ExitSign_A",
+   "room": "Staff Room",
+   "position": [
+    11.7,
+    5.525,
+    6.1
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "light_key": "exit",
+   "note": "over the Fire Exit",
+   "batch": "Batch04_SecurityFittings",
+   "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_ExitSign_A.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     11.5027,
+     6.1
+    ],
+    [
+     11.9089,
+     6.1
+    ],
+    [
+     11.9089,
+     6.1619
+    ],
+    [
+     11.5027,
+     6.1619
+    ]
+   ],
+   "height_level": [
+    5.4245,
+    6.2
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Socket_Double",
+   "room": "Staff Room",
+   "position": [
+    12.7,
+    4.32,
+    6.55
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Socket_Double.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     12.7,
+     6.477
+    ],
+    [
+     12.7,
+     6.623
+    ],
+    [
+     12.687,
+     6.623
+    ],
+    [
+     12.687,
+     6.477
+    ]
+   ],
+   "height_level": [
+    4.277,
+    4.363
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Socket_Double",
+   "room": "Staff Room",
+   "position": [
+    12.7,
+    4.32,
+    7.35
+   ],
+   "yaw": 270,
+   "scale": 1.0,
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Socket_Double.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     12.7,
+     7.277
+    ],
+    [
+     12.7,
+     7.423
+    ],
+    [
+     12.687,
+     7.423
+    ],
+    [
+     12.687,
+     7.277
+    ]
+   ],
+   "height_level": [
+    4.277,
+    4.363
+   ]
+  }
+ ],
+ "lights": [
+  {
+   "instance": 4,
+   "model": "SM_L1_Upper_Office_DeskLamp",
+   "room": "Office",
+   "position": [
+    2.675,
+    4.2205,
+    1.075
+   ],
+   "type": "spot",
+   "spot_angle_deg": 110,
+   "direction": "down",
+   "colour": "#FFC98A",
+   "intensity_lm": 450,
+   "range_m": 3.5,
+   "on_at_night": true,
+   "on_by_day": true,
+   "why": "left on at night: the closing checklist says the manager's desk lamp stays on (an occupied look from the street); it is the warm glow behind O05 and O06"
+  },
+  {
+   "instance": 21,
+   "model": "SM_L1_Upper_Pendant",
+   "room": "Office",
+   "position": [
+    1.3,
+    5.58,
+    2.4
+   ],
+   "type": "point",
+   "spot_angle_deg": null,
+   "direction": null,
+   "colour": "#FFD7A8",
+   "intensity_lm": 800,
+   "range_m": 5.0,
+   "on_at_night": false,
+   "on_by_day": true,
+   "why": "room light, switched off at closing"
+  },
+  {
+   "instance": 22,
+   "model": "SM_L1_Upper_Pendant",
+   "room": "Office",
+   "position": [
+    -0.2,
+    5.58,
+    4.2
+   ],
+   "type": "point",
+   "spot_angle_deg": null,
+   "direction": null,
+   "colour": "#FFD7A8",
+   "intensity_lm": 800,
+   "range_m": 5.0,
+   "on_at_night": false,
+   "on_by_day": true,
+   "why": "room light, switched off at closing"
+  },
+  {
+   "instance": 30,
+   "model": "SM_L1_Upper_Workshop_BenchLamp",
+   "room": "Workshop",
+   "position": [
+    4.54,
+    4.49,
+    0.435
+   ],
+   "type": "spot",
+   "spot_angle_deg": 80,
+   "direction": "down",
+   "colour": "#FFD9A0",
+   "intensity_lm": 500,
+   "range_m": 3.0,
+   "on_at_night": true,
+   "on_by_day": true,
+   "why": "left on at night: the jeweller leaves his bench lamp on (the checklist's second 'leave on' line); it is the warm light behind O07's half-down blind"
+  },
+  {
+   "instance": 38,
+   "model": "SM_Fit_Batten_A",
+   "room": "Workshop",
+   "position": [
+    4.5,
+    6.14,
+    1.8
+   ],
+   "type": "point",
+   "spot_angle_deg": null,
+   "direction": null,
+   "colour": "#F4F7FF",
+   "intensity_lm": 2400,
+   "range_m": 5.0,
+   "on_at_night": false,
+   "on_by_day": true,
+   "why": "fluorescent batten, switched off at closing"
+  },
+  {
+   "instance": 50,
+   "model": "SM_L1_Upper_Pendant",
+   "room": "Upper Hall",
+   "position": [
+    4.5,
+    5.58,
+    5.0
+   ],
+   "type": "point",
+   "spot_angle_deg": null,
+   "direction": null,
+   "colour": "#FFD7A8",
+   "intensity_lm": 800,
+   "range_m": 5.0,
+   "on_at_night": false,
+   "on_by_day": true,
+   "why": "room light, switched off at closing"
+  },
+  {
+   "instance": 51,
+   "model": "SM_L1_Upper_Pendant",
+   "room": "Upper Hall",
+   "position": [
+    6.3,
+    5.58,
+    7.7
+   ],
+   "type": "point",
+   "spot_angle_deg": null,
+   "direction": null,
+   "colour": "#FFD7A8",
+   "intensity_lm": 800,
+   "range_m": 5.0,
+   "on_at_night": false,
+   "on_by_day": true,
+   "why": "room light, switched off at closing"
+  },
+  {
+   "instance": 52,
+   "model": "SM_Fit_ExitSign_A",
+   "room": "Upper Hall",
+   "position": [
+    8.25,
+    5.575,
+    6.75
+   ],
+   "type": "point",
+   "spot_angle_deg": null,
+   "direction": null,
+   "colour": "#3DDC84",
+   "intensity_lm": 15,
+   "range_m": 1.5,
+   "on_at_night": true,
+   "on_by_day": true,
+   "why": "maintained exit sign, always lit"
+  },
+  {
+   "instance": 53,
+   "model": "SM_L1_Jeweller_Bulkhead",
+   "room": "Stairwell",
+   "position": [
+    8.85,
+    5.43,
+    6.17
+   ],
+   "type": "point",
+   "spot_angle_deg": null,
+   "direction": null,
+   "colour": "#FFE6C2",
+   "intensity_lm": 120,
+   "range_m": 3.0,
+   "on_at_night": true,
+   "on_by_day": true,
+   "why": "maintained night light on the landing (the guard's route): the dim light in O10"
+  },
+  {
+   "instance": 54,
+   "model": "SM_Fit_ExitSign_A",
+   "room": "Stairwell",
+   "position": [
+    10.65,
+    5.575,
+    6.75
+   ],
+   "type": "point",
+   "spot_angle_deg": null,
+   "direction": null,
+   "colour": "#3DDC84",
+   "intensity_lm": 15,
+   "range_m": 1.5,
+   "on_at_night": true,
+   "on_by_day": true,
+   "why": "maintained exit sign, always lit"
+  },
+  {
+   "instance": 69,
+   "model": "SM_Fit_Batten_A",
+   "room": "Staff Room",
+   "position": [
+    11.8,
+    6.14,
+    7.7
+   ],
+   "type": "point",
+   "spot_angle_deg": null,
+   "direction": null,
+   "colour": "#F4F7FF",
+   "intensity_lm": 2400,
+   "range_m": 5.0,
+   "on_at_night": false,
+   "on_by_day": true,
+   "why": "fluorescent batten, switched off at closing"
+  },
+  {
+   "instance": 70,
+   "model": "SM_Fit_ExitSign_A",
+   "room": "Staff Room",
+   "position": [
+    11.7,
+    5.575,
+    6.15
+   ],
+   "type": "point",
+   "spot_angle_deg": null,
+   "direction": null,
+   "colour": "#3DDC84",
+   "intensity_lm": 15,
+   "range_m": 1.5,
+   "on_at_night": true,
+   "on_by_day": true,
+   "why": "maintained exit sign, always lit"
+  }
+ ],
+ "clearance": "clearance.json"
+}

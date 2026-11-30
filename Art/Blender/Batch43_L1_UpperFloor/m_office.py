@@ -583,7 +583,7 @@ def socket():
 
 
 def waste_bin(name="Office_WasteBin", slot=SP):
-    r = rig(name, "Bin", "Open steel waste-paper basket with crumpled paper and an envelope inside", lods=False)
+    r = rig(name, name.split("_")[0] + "Bin", "Open steel waste-paper basket with crumpled paper and an envelope inside", lods=False)
     r.solid = False
     b = r.part("Bin")
     with Frame(b):
@@ -598,8 +598,33 @@ def waste_bin(name="Office_WasteBin", slot=SP):
     return r
 
 
+def plant():
+    r = rig("Office_Plant", "Plant", "A rubber plant in a glazed pot on a saucer in the former lock-up's corner: "
+            "thick stems, broad leaves as bent plates")
+    b = r.part("Plant")
+    with Frame(b):
+        S.lathe(b, [(0.0, 0.0), (0.17, 0.0), (0.18, 0.012), (0.17, 0.016), (0.0, 0.016)], "Clay_Pot", segs=16)
+        S.lathe(b, [(0.0, 0.016), (0.12, 0.016), (0.16, 0.33), (0.172, 0.34), (0.162, 0.345), (0.15, 0.31),
+                    (0.0, 0.31)], "Sign_Blue", segs=18)
+        for i in range(5):
+            a = i * 2.4
+            top = (0.12 * math.cos(a), 0.12 * math.sin(a), 0.9 + 0.35 * hsh(i, 1))
+            cord(b, [(0.02 * math.cos(a), 0.02 * math.sin(a), 0.3), (top[0] * 0.5, top[1] * 0.5, top[2] * 0.6), top],
+                 r=0.008, slot="Bark")
+            for j in range(4):
+                h = 0.45 + j * (top[2] - 0.45) / 4
+                ang = a + j * 1.7
+                c, s = math.cos(ang), math.sin(ang)
+                base = (top[0] * h / top[2], top[1] * h / top[2], h)
+                b.push(Matrix.Translation(base) @ Matrix.Rotation(ang, 4, "Z") @ Matrix.Rotation(math.radians(-35), 4, "Y"))
+                S.plate(b, [(0.0, 0.0), (0.06, -0.04), (0.17, -0.045), (0.25, 0.0), (0.17, 0.045), (0.06, 0.04)],
+                        -0.002, 0.002, "Foliage_Green", core=False)
+                b.pop()
+    return r
+
+
 def registry():
-    return [desk(), desk_kit(), desk_lamp(), chair_manager(), chair_visitor(), armchair(), filing_cabinet(),
+    return [plant(), desk(), desk_kit(), desk_lamp(), chair_manager(), chair_visitor(), armchair(), filing_cabinet(),
             bookcase(), sideboard(), side_table(), coat_stand(), rug(),
             picture("Office_Frame_Photo", 0.26, 0.32, 1, "Framed photograph: the shop's founders outside the original "
                     "premises (invented, sepia print)"),
