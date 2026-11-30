@@ -218,9 +218,10 @@ B_L = building("Lock-up shop (brick, dormer)", [J3, [-1.3, 6.0], [1.0, 6.0], [1.
                {"shape": "mono-pitch, the west slope of the corner roof", "ridge": [[1.0, 2.2], [1.0, 6.0]],
                 "material": SLATE, "dormers": [{"pos": [-0.4, 3.9], "width": 1.1, "height": 1.2, "cheeks": "slate-hung"}],
                 "chimneys": [{"pos": [0.3, 5.8], "size": [1.6, 1.3, 0.6], "pots": 4, "top": 8.4}]},
-               "red-brown brick, stone window heads and sills; dark painted timber shopfront", "see",
+               "red-brown brick, stone window heads and sills; dark painted timber shopfront", "enter",
                "Canal Side, between the jeweller's door face and the cafe", state="shop window lit warm", px=[960, 505],
-               note="depth 2.3 m: a facade shell in front of the jeweller's showroom, not enterable")
+               note="depth 2.3 m. Since 30-11 part of the jeweller on both floors: its ground floor is the west end of the showroom, "
+                    "its upper floor the office; its shop door is the jeweller's Canal Door, its shop window the second display")
 CAFE_A, CAFE_B = [-1.3, 6.0], row(14.4)
 B_C = building("Cafe", [CAFE_A, CAFE_B, [3.9, 13.9], [3.3, 6.0]], 2, 5.4, 6.8,
                {"shape": "gabled, ridge parallel to the street", "ridge": [[0.9, 6.0], [1.8, 14.1]], "material": SLATE,
@@ -313,7 +314,7 @@ O_STAIRWIN = opening(B_R, "Stair window, first floor", "window, sash 2 over 2", 
 # lock-up shop: Canal Side face runs from J3 north to (-1.3, 6.0)
 LA, LB = J3, [-1.3, 6.0]
 facade_run(B_L, LA, LB, [
-    ("Lock-up shop door", "door, part glazed", 0.65, 0.9, 0.0, 2.1, "dark painted timber", "shut", "see"),
+    ("Lock-up shop door", "door, part glazed", 0.7, 1.1, 0.0, 2.1, "dark painted timber, glazed upper panel", "shut", "enter"),
     ("Lock-up shop window", "shop window", 2.35, 2.1, 0.6, 2.6, "four large panes in dark painted timber, stall riser below",
      "lit warm; goods on low tables", "see"),
     ("Lock-up shop, first-floor window south", "window, sash 2 over 2", 1.15, 0.9, 3.9, 5.3, "white painted sash, stone head and sill", "dark", "see"),
@@ -591,10 +592,38 @@ FAR_BANK = {"towpath_y": FAR_Y, "canal_width": {"south_arm": round(QUAY_S - FAR_
 
 # --------------------------------------------------------------------------------------------------------------
 # 5. The jeweller: rooms on wall centre lines (walls 0.2 m), per floor
+def poly_area(p):
+    return abs(sum(p[i][0] * p[(i + 1) % len(p)][1] - p[(i + 1) % len(p)][0] * p[i][1] for i in range(len(p)))) / 2
+
+
+def inset(p, d):
+    """The polygon p (wall centre lines) moved inwards by d on every edge: the clear outline inside 0.2 m walls."""
+    n = len(p)
+    if sum(p[i][0] * p[(i + 1) % n][1] - p[(i + 1) % n][0] * p[i][1] for i in range(n)) < 0:
+        p = p[::-1]
+    out = []
+    for i in range(n):
+        a, b, c = p[i - 1], p[i], p[(i + 1) % n]
+        d1, d2 = (b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1])
+        l1, l2 = math.hypot(*d1), math.hypot(*d2)
+        p1 = (a[0] - d1[1] / l1 * d, a[1] + d1[0] / l1 * d)
+        p2 = (b[0] - d2[1] / l2 * d, b[1] + d2[0] / l2 * d)
+        den = d1[0] * d2[1] - d1[1] * d2[0]
+        if abs(den) < 1e-9:              # a corner on a straight wall
+            out.append(p2)
+            continue
+        t = ((p2[0] - p1[0]) * d2[1] - (p2[1] - p1[1]) * d2[0]) / den
+        out.append((p1[0] + d1[0] * t, p1[1] + d1[1] * t))
+    return out
+
+
 def room(name, zone, rect, inferred=True, polygon=None, note=""):
     r = {"name": name, "zone": zone, "rect": rect, "inferred": inferred}
     if polygon:
         r["polygon"] = polygon
+    clear = inset(polygon or [[rect[0], rect[1]], [rect[2], rect[1]], [rect[2], rect[3]], [rect[0], rect[3]]], T)
+    r["clear"] = {"size": [round(max(q[0] for q in clear) - min(q[0] for q in clear), 2), round(max(q[1] for q in clear) - min(q[1] for q in clear), 2)],
+                  "area_m2": round(poly_area(clear), 1)}
     if note:
         r["note"] = note
     return r
@@ -607,68 +636,91 @@ def door(name, a, b, frm, to, leaf, frame, iron, tier, key, hand_from, hinge, op
             "hinge_at": hinge, "opens_into": opens_into, "devices": devices, "exterior": exterior, "model_note": model_note}
 
 
-SHOW_POLY = [[0.0, 0.0], [6.0, 0.0], [6.0, 6.0], [1.0, 6.0], [1.0, 2.2], [-1.3, 2.2]]
+# 30-11 enlargement (Jayme walked the grey-box: "far too small, I can barely walk around on the ground floor"). The
+# jeweller takes over the lock-up shop B04 on both floors and folds the side passage B02 into the showroom; inside the
+# unchanged outer walls the rooms are re-partitioned (docs/LEVEL_L1.md 4 and 20.5). The old showroom stays on record for
+# the drawings (dashed).
+SHOW_POLY_2911 = [[0.0, 0.0], [6.0, 0.0], [6.0, 6.0], [1.0, 6.0], [1.0, 2.2], [-1.3, 2.2]]
+# (6.0, 0.0) and (6.0, 6.0) stay as corners on the straight walls: they mark where the side passage's flat roof starts,
+# so the builder gives that part its parapet and roof slab.
+SHOW_POLY = [[0.0, 0.0], [6.0, 0.0], [8.3, 0.0], [8.3, 6.0], [6.0, 6.0], [-1.3, 6.0], [-1.3, 2.2]]
+O_CANAL_DOOR, O_CANAL_WIN = "O11", "O12"          # the lock-up's shopfront, now the jeweller's (facade_run order)
 GROUND = {"id": "ground", "y": FFL0, "clear": CLEAR, "rooms": [
-    room("Showroom", "public", [1.0, 0.0, 6.0, 6.0], polygon=SHOW_POLY,
-         note="seen through the door and the window: display, counters, warm light. Its plan is inferred"),
-    room("Corridor", "staff", [6.0, 0.0, 8.3, 6.0], note="the side passage"),
-    room("Hall", "staff", [6.0, 6.0, 8.4, 9.4]),
-    room("Strong Room", "secure", [3.6, 6.0, 6.0, 9.4]),
+    room("Showroom", "public", [-1.3, 0.0, 8.3, 6.0], polygon=SHOW_POLY,
+         note="corner block, the former lock-up B04 and the former side passage B02 in one room: no party wall to B04 (a beam "
+              "over the opening), none to B02. Front door, canal door and side door open into it; the staff door leads to the back"),
+    room("Back Hall", "staff", [3.6, 6.0, 8.4, 9.4], note="the rear range west of the stair: the former hall and strong room in one room; packing bench"),
     room("Stairwell", "staff", [8.4, 6.0, 10.8, 10.4]),
-    room("Stockroom", "secure", [10.8, 6.0, 12.8, 9.4])],
+    room("Strong Room", "secure", [10.8, 6.0, 12.8, 9.4], note="the former stockroom bay: safe, gold case and watch boxes in one secure room")],
     "doors": [
     door("Front Door", along(J1, J3, 0.4), along(J1, J3, 1.5), "Street", "Showroom", "Front pair (new, glazed)", "Front_A", "Front", 2, 0, "Showroom",
          "south end", "Showroom", FFL0, "Z1 contact on the head", True, "SM_Door_Frame_Front_A fits the 1.1 m opening; the single SM_Door_Leaf_Front_A does not match the image's pair"),
-    door("Staff Door", [6.0, 3.4], [6.0, 4.5], "Showroom", "Corridor", "Veneer", "Timber", "Card", 1, 1, None, "south", "Showroom", FFL0,
+    door("Canal Door", [-1.3, 2.35], [-1.3, 3.45], "Street", "Showroom", "Lock-up door (part glazed, new)", "Timber", "Front", 2, 0, "Showroom",
+         "south", "Showroom", FFL0, "Z1 contact on the head; thumb turn inside", True, "the lock-up shop's door O11, widened to the 1.1 m kit opening (was 0.9 m)"),
+    door("Side Door", [6.6, 0.0], [7.7, 0.0], "Street", "Showroom", "Security", "Security", "Exit", 2, 0, "Showroom", "west", "Showroom", FFL0,
+         "Z2 contact under the head, showroom side; keypad on the east wall beside it; alarm label outside", True),
+    door("Staff Door", [6.6, 6.0], [7.7, 6.0], "Showroom", "Back Hall", "Veneer", "Timber", "Card", 1, 1, None, "west", "Showroom", FFL0,
          "Reader A both faces; STAFF ONLY on the showroom face"),
-    door("Side Door", [6.6, 0.0], [7.7, 0.0], "Street", "Corridor", "Security", "Security", "Exit", 2, 0, "Corridor", "west", "Corridor", FFL0,
-         "Z2 contact under the head, corridor side; keypad on the east wall beside it; alarm label outside", True),
-    door("Hall Door", [6.6, 6.0], [7.7, 6.0], "Corridor", "Hall", "Steel", "Steel", "Push", 0, 0, None, "west", "Corridor", FFL0, "fire-door sign both faces"),
-    door("Strong Room Door", [6.0, 6.5], [6.0, 7.6], "Hall", "Strong Room", "Security", "Security", "Secure", 2, 2, None, "south", "Hall", FFL0,
-         "Reader B both faces; SECURE AREA sign; maglock, Z6 contact, break-glass on the strong room side"),
-    door("Stair Door", [8.4, 6.2], [8.4, 7.3], "Hall", "Stairwell", "Steel", "Steel", "Push", 0, 0, None, "south", "Stairwell", FFL0, "fire-door sign both faces"),
-    door("Stockroom Door", [10.8, 6.2], [10.8, 7.3], "Stairwell", "Stockroom", "Security", "Security", "Secure", 2, 2, None, "south", "Stairwell", FFL0,
-         "Reader B both faces; SECURE AREA sign; maglock, Z6 contact, break-glass on the stockroom side")],
-    "windows": [{"name": "Shop window", "opening": O_SHOP, "display": {"x0": 1.3, "x1": 4.5, "bed_y": 0.9, "depth": 0.8},
-                 "note": "closed-back display behind it (SM_Case_Window_East, 3.2 m, x 1.3 to 4.5); 0.45 m of clear glass either side"}],
+    door("Stair Door", [8.4, 6.2], [8.4, 7.3], "Back Hall", "Stairwell", "Steel", "Steel", "Push", 0, 0, None, "south", "Stairwell", FFL0, "fire-door sign both faces"),
+    door("Strong Room Door", [10.8, 6.2], [10.8, 7.3], "Stairwell", "Strong Room", "Security", "Security", "Secure", 2, 2, None, "south", "Stairwell", FFL0,
+         "Reader B both faces; SECURE AREA sign; maglock, Z6 contact, break-glass on the strong room side")],
+    "windows": [{"name": "Shop window", "opening": O_SHOP, "display": {"a": [1.3, 0.0], "b": [4.5, 0.0], "bed_y": 0.9, "depth": 0.8, "back": True},
+                 "note": "closed-back display behind it (SM_Case_Window_East, 3.2 m, x 1.3 to 4.5); 0.45 m of clear glass either side"},
+                {"name": "Canal window", "opening": O_CANAL_WIN, "display": {"a": [-1.3, 3.6], "b": [-1.3, 5.5], "bed_y": 0.6, "depth": 0.5, "back": False},
+                 "note": "the jeweller's second display, in the lock-up's shopfront: a low open-backed bed, so the showroom is seen through it from Canal Side"}],
     "stairs": [{"name": "Stair up, first flight", "from": [10.2, FFL0, 7.3], "to": [10.2, 1.6, 9.2], "width": 1.0},
                {"name": "Half landing", "rect": [8.5, 9.2, 10.7, 10.3], "y": 1.6},
                {"name": "Stair up, second flight", "from": [9.0, 1.6, 9.2], "to": [9.0, FFL1, 7.3], "width": 1.0}]}
+UPPER_HALL = [[3.0, 3.6], [6.0, 3.6], [6.0, 6.0], [8.4, 6.0], [8.4, 9.4], [3.6, 9.4], [3.6, 6.0], [3.0, 6.0]]
 FIRST = {"id": "first", "y": FFL1, "clear": CLEAR, "rooms": [
-    room("Office", "staff", [1.0, 0.0, 3.6, 6.0], polygon=[[0.0, 0.0], [3.6, 0.0], [3.6, 6.0], [1.0, 6.0], [1.0, 2.2], [-1.3, 2.2]],
-         note="windows O05 (door face) and O06: lit with blinds in the image"),
-    room("Workshop", "staff", [3.6, 0.0, 6.0, 4.2], note="window O07: lit with a blind in the image"),
-    room("Upper Hall", "staff", [3.6, 4.2, 6.0, 9.4]),
-    room("Upper Landing", "staff", [6.0, 6.0, 8.4, 9.4]),
+    room("Office", "staff", [-1.3, 0.0, 3.0, 6.0], polygon=[[0.0, 0.0], [3.0, 0.0], [3.0, 6.0], [-1.3, 6.0], [-1.3, 2.2]],
+         note="the manager's office with the lock-up's upper floor: windows O05 (door face), O06, O13 and O14"),
+    room("Workshop", "staff", [3.0, 0.0, 6.0, 3.6], note="window O07: lit with a blind in the image; bench under it"),
+    room("Upper Hall", "staff", [3.0, 3.6, 8.4, 9.4], polygon=UPPER_HALL, note="the former upper hall and upper landing in one room"),
     room("Stairwell", "staff", [8.4, 6.0, 10.8, 10.4], note="stair window O10 in its south wall"),
     room("Staff Room", "staff", [10.8, 6.0, 12.8, 9.4], note="fire exit O09 in its south wall")],
     "doors": [
-    door("Office Door", [3.6, 4.5], [3.6, 5.6], "Upper Hall", "Office", "Veneer", "Timber", "Card", 1, 2, None, "south", "Upper Hall", FFL1,
+    door("Office Door", [3.0, 4.3], [3.0, 5.4], "Upper Hall", "Office", "Veneer", "Timber", "Card", 1, 2, None, "south", "Upper Hall", FFL1,
          "Reader B both faces; PRIVATE on the hall face"),
-    door("Workshop Door", [4.2, 4.2], [5.3, 4.2], "Upper Hall", "Workshop", "Steel", "Steel", "Card", 1, 1, None, "west", "Workshop", FFL1,
+    door("Workshop Door", [4.2, 3.6], [5.3, 3.6], "Upper Hall", "Workshop", "Steel", "Steel", "Card", 1, 1, None, "west", "Workshop", FFL1,
          "Reader A both faces; WORKSHOP on the hall face"),
-    door("Upper Hall Door", [6.0, 6.5], [6.0, 7.6], "Upper Landing", "Upper Hall", "Steel", "Steel", "Push", 0, 0, None, "south", "Upper Hall", FFL1, "fire-door sign"),
-    door("Upper Stair Door", [8.4, 6.2], [8.4, 7.3], "Upper Landing", "Stairwell", "Steel", "Steel", "Push", 0, 0, None, "south", "Stairwell", FFL1, "fire-door sign both faces"),
+    door("Upper Stair Door", [8.4, 6.2], [8.4, 7.3], "Upper Hall", "Stairwell", "Steel", "Steel", "Push", 0, 0, None, "south", "Stairwell", FFL1, "fire-door sign both faces"),
     door("Staff Room Door", [10.8, 6.2], [10.8, 7.3], "Stairwell", "Staff Room", "Steel", "Steel", "Push", 0, 0, None, "south", "Staff Room", FFL1,
          "push plate on the stair face, pull bar in the staff room"),
     door("Fire Exit", [11.15, 6.0], [12.25, 6.0], "Fire Escape", "Staff Room", "Security", "Security", "Exit", 2, 0, "Staff Room", "west", "Fire Escape", FFL1,
          "Z3 contact under the head, staff room side; push bar inside; relatches when it shuts", True)],
     "windows": [{"name": "Stair window", "opening": O_STAIRWIN}],
     "stairs": []}
+CELLAR = [[3.6, 3.6], [8.3, 3.6], [8.3, 6.0], [8.4, 6.0], [8.4, 9.4], [3.6, 9.4]]
 BASEMENT = {"id": "basement", "y": FFLB, "clear": 2.4, "rooms": [
     room("Basement Stairs", "staff", [8.4, 6.0, 10.8, 10.4]),
-    room("Storage", "staff", [6.0, 6.0, 8.4, 9.4]),
-    room("Cellar Passage", "staff", [6.0, 0.0, 8.3, 6.0]),
+    room("Cellar", "staff", [3.6, 3.6, 8.4, 9.4], polygon=CELLAR, note="the former storage and cellar passage in one room, under the back hall and the showroom's back half; racking"),
     room("Utility", "staff", [2.4, 0.0, 6.0, 3.6], note="the basement grille O04 is in its south wall, above a light shaft")],
     "doors": [
-    door("Basement Stair Door", [8.4, 6.2], [8.4, 7.3], "Basement Stairs", "Storage", "Steel", "Steel", "Push", 0, 0, None, "south", "Storage", FFLB, "fire-door sign both faces"),
-    door("Cellar Door", [6.6, 6.0], [7.7, 6.0], "Storage", "Cellar Passage", "Steel", "Steel", "Push", 0, 0, None, "west", "Cellar Passage", FFLB, ""),
-    door("Utility Door", [6.0, 1.2], [6.0, 2.3], "Cellar Passage", "Utility", "Steel", "Steel", "Push", 0, 0, None, "south", "Cellar Passage", FFLB, "fire-door sign both faces")],
+    door("Basement Stair Door", [8.4, 6.2], [8.4, 7.3], "Basement Stairs", "Cellar", "Steel", "Steel", "Push", 0, 0, None, "south", "Cellar", FFLB, "fire-door sign both faces"),
+    door("Utility Door", [4.4, 3.6], [5.5, 3.6], "Cellar", "Utility", "Steel", "Steel", "Push", 0, 0, None, "west", "Cellar", FFLB, "fire-door sign both faces")],
     "windows": [{"name": "Basement window", "opening": O_GRATE, "pane": {"a": [2.9, 0.2], "b": [4.5, 0.2], "sill": FFLB + 1.5, "head": FFLB + 2.3},
                  "note": "pane at the foot of a 0.2 m light shaft behind the grille"}],
     "stairs": [{"name": "Stair down, first flight", "from": [9.0, FFL0, 7.3], "to": [9.0, -1.3, 8.85], "width": 1.0},
                {"name": "Half landing", "rect": [8.5, 8.85, 10.7, 10.3], "y": -1.3},
                {"name": "Stair down, second flight", "from": [10.2, -1.3, 8.85], "to": [10.2, FFLB, 7.3], "width": 1.0}]}
+# Showroom fit-out (30-11): fewer pieces, placed for a walking loop. rect = [x0, z0, x1, z1] on the floor, clear of the
+# walls' inner faces; height from the floor. Built as grey-box boxes with collision; the art wave dresses them.
+FURNITURE = [
+    {"name": "Display Island", "kind": "island case", "room": "Showroom", "floor": "ground", "rect": [2.4, 2.5, 4.6, 3.5], "height": 0.95,
+     "note": "glass-topped island in the middle of the floor; the walking loop runs round it"},
+    {"name": "Sales Counter", "kind": "counter", "room": "Showroom", "floor": "ground", "rect": [6.2, 2.0, 6.8, 4.2], "height": 0.95,
+     "note": "till on the staff side (east), 1.4 m behind it to the east wall, open at both ends"},
+    {"name": "Wall Case", "kind": "wall case", "room": "Showroom", "floor": "ground", "rect": [1.1, 5.35, 3.5, 5.9], "height": 0.95,
+     "note": "glazed counter case against the north wall (the former west counter)"},
+    {"name": "Tower Case", "kind": "tower case", "room": "Showroom", "floor": "ground", "rect": [0.5, 5.3, 1.1, 5.9], "height": 1.9,
+     "note": "against the north wall, where the party wall to the lock-up stood"},
+    {"name": "Consultation Table", "kind": "table", "room": "Showroom", "floor": "ground", "rect": [-0.7, 5.0, 0.5, 5.9], "height": 0.75,
+     "note": "in the former lock-up, against its north wall beside the canal window display; chairs on its south side; no hiding spot (GDD 13.7)"}]
+# The walking loops the 1.4 m aisle rule is measured on (centre lines of the aisles, closed polygons).
+SHOWROOM_FLOOR = {"area_min_m2": 50.0, "aisle_min": 1.4, "pocket_min": 1.2, "loops": [
+    {"name": "Round the island", "points": [[1.5, 1.7], [5.4, 1.7], [5.4, 4.4], [1.5, 4.4]]},
+    {"name": "Round the sales counter", "points": [[5.4, 1.3], [7.5, 1.3], [7.5, 5.05], [5.4, 5.05]]}]}
 ROOF = {"id": "roof", "y": EAVES, "clear": 0, "rooms": [], "doors": [], "windows": [], "stairs": [],
         "note": "No roof access. The slate hip is not walkable; the image shows no hatch, ladder or rooflight on the jeweller. The flat roofs "
                 "(side passage 3.6 m, rear range 6.4 m) are not reached from the fire escape: its landing serves the fire exit and the stair window only."}
@@ -685,103 +737,107 @@ TRAVERSALS = [
     {"name": "Stair Window", "kind": "window link", "from": "Fire Escape", "to": "Stairwell", "start": [9.75, FFL1, 5.4], "end": [9.75, FFL1, 6.6],
      "lock": None, "glazing": {"cutter_s": 8, "crowbar_s": 1.5, "by_hand_from": "Stairwell"},
      "note": "sash window over the west end of the landing (the landing runs on to x 9.1 for it); latched by hand from inside; not checked at closing"},
-    {"name": "Shop Window (smash)", "kind": "reach only", "from": "Street", "to": "Showroom", "start": [2.9, 0.0, -0.6], "end": [2.9, 1.0, 0.5],
+    {"name": "Shop Window (smash)", "kind": "reach only", "opening": O_SHOP, "from": "Street", "to": "Showroom", "start": [2.9, 0.0, -0.6], "end": [2.9, 1.0, 0.5],
      "lock": None, "note": "crowbar smashes the laminated pane: reach to the display bed, never a way in (GDD 13.3)"}]
 
 CAM = {"fov": 55, "range": 9, "sweep_period_s": 9}
 SECURITY = {
     "cameras": [
-        dict(CAM, name="Showroom", room="Showroom", pos=[3.5, 2.7, 5.8], yaw=183, sweep=38, pitch=22, covers="front door and staff door at the two ends of its sweep, the floor between"),
-        dict(CAM, name="Corridor", room="Corridor", pos=[7.15, 2.7, 5.8], yaw=180, sweep=20, pitch=20, covers="side door, staff door, the keypad; blind under its bracket at the hall door"),
-        dict(CAM, name="Strong Room", room="Strong Room", pos=[3.9, 2.7, 9.1], yaw=135, sweep=30, pitch=30, covers="strong room door and the safe front")],
+        dict(CAM, name="Showroom", room="Showroom", pos=[3.0, 2.7, 5.8], yaw=195, sweep=35, pitch=22,
+             covers="side door, front door and canal door across its sweep, the island and the counter between; not the staff door behind it"),
+        dict(CAM, name="Back Hall", room="Back Hall", pos=[3.8, 2.7, 9.2], yaw=115, sweep=25, pitch=22,
+             covers="staff door and stair door; blind under its bracket at the west end of the back hall"),
+        dict(CAM, name="Strong Room", room="Strong Room", pos=[11.0, 2.7, 9.2], yaw=160, sweep=20, pitch=35, covers="strong room door and the safe front")],
     "alarm": {"panel": {"room": "Utility", "pos": [5.85, FFLB + 1.25, 2.9], "code": 2481, "standbyBattery": False, "where": "east wall beside the fuse box"},
-              "keypad": {"room": "Corridor", "pos": [8.15, 1.4, 0.75], "where": "east wall, latch side of the side door"},
+              "keypad": {"room": "Showroom", "pos": [8.15, 1.4, 0.75], "where": "east wall, latch side of the side door"},
               "bell_box": {"pos": [6.35, 2.9, -0.08], "prop": "Service box (alarm bell box)"},
-              "checklist": {"room": "Staff Room", "pos": [12.65, FFL1 + 1.48, 8.3], "text": "alarm code 2481; checked at closing: front door, side door, fire exit", "day_only": True},
+              "checklist": {"room": "Staff Room", "pos": [12.65, FFL1 + 1.48, 8.3], "text": "alarm code 2481; checked at closing: front door, canal door, side door, fire exit", "day_only": True},
               "zones": [
-                  {"zone": "Z1 Front door", "device": "Front Door Contact", "target": "Front Door", "mode": "instant", "kind": "loud", "pos": [-0.4, 2.16, 0.92]},
+                  {"zone": "Z1 Front doors", "device": "Front Door Contact", "target": "Front Door", "mode": "instant", "kind": "loud", "pos": [-0.4, 2.16, 0.92]},
+                  {"zone": "Z1 Front doors", "device": "Canal Door Contact", "target": "Canal Door", "mode": "instant", "kind": "loud", "pos": [-1.24, 2.16, 2.9]},
                   {"zone": "Z2 Side door", "device": "Side Door Contact", "target": "Side Door", "mode": "entry route 30 s", "kind": "loud", "pos": [7.15, 2.08, 0.06]},
                   {"zone": "Z3 Fire exit", "device": "Fire Exit Contact", "target": "Fire Exit", "mode": "instant", "kind": "loud", "pos": [11.7, FFL1 + 2.08, 6.06]},
                   {"zone": "Z4 Windows", "device": "Stair Window Contact", "target": "Stair Window", "mode": "instant", "kind": "loud", "pos": [10.25, FFL1 + 1.6, 6.08]},
                   {"zone": "Z4 Windows", "device": "Basement Window Contact", "target": "Basement Window", "mode": "instant", "kind": "loud", "pos": [4.55, FFLB + 1.9, 0.3]},
-                  {"zone": "Z5 Shop window", "device": "Glass Break", "target": "Shop Window pane", "mode": "instant", "kind": "loud", "pos": [4.56, 1.76, 0.84]},
-                  {"zone": "Z6 Secure doors", "device": "Strong Room Door Contact", "target": "Strong Room Door", "mode": "instant, tool-opened only", "kind": "loud", "pos": [5.94, 2.05, 7.05]},
-                  {"zone": "Z6 Secure doors", "device": "Stockroom Door Contact", "target": "Stockroom Door", "mode": "instant, tool-opened only", "kind": "loud", "pos": [10.86, 2.05, 6.75]},
-                  {"zone": "Z7 Safe", "device": "Safe Seismic Detector", "target": "Safe", "mode": "3 s drilling", "kind": "silent", "pos": [4.3, 0.56, 9.0]},
+                  {"zone": "Z5 Shop windows", "device": "Glass Break", "target": "Shop Window pane", "mode": "instant", "kind": "loud", "pos": [4.56, 1.76, 0.84]},
+                  {"zone": "Z5 Shop windows", "device": "Glass Break Canal", "target": "Canal window pane", "mode": "instant", "kind": "loud", "pos": [-0.9, 2.4, 5.85]},
+                  {"zone": "Z6 Secure doors", "device": "Strong Room Door Contact", "target": "Strong Room Door", "mode": "instant, tool-opened only", "kind": "loud", "pos": [10.86, 2.05, 6.75]},
+                  {"zone": "Z7 Safe", "device": "Safe Seismic Detector", "target": "Safe", "mode": "3 s drilling", "kind": "silent", "pos": [12.0, 0.56, 9.0]},
                   {"zone": "Z8 Pendant", "device": "Panic Pendant", "target": "Night guard", "mode": "radio, always", "kind": "silent", "pos": None}]},
     "fuse_box": {"room": "Utility", "pos": [5.85, FFLB + 1.35, 2.2], "where": "east wall, south of the alarm panel"},
-    "safe": {"room": "Strong Room", "pos": [4.1, 0.0, 8.95], "size": [0.75, 1.6, 0.63], "yaw": 180, "model": "SM_Safe_A", "tier": 3, "where": "against the north wall, door facing south"},
-    "maglocks": [{"door": "Strong Room Door", "break_glass": [5.86, 1.18, 7.75], "egress_side": "Strong Room"},
-                 {"door": "Stockroom Door", "break_glass": [10.94, 1.18, 7.45], "egress_side": "Stockroom"}],
+    "safe": {"room": "Strong Room", "pos": [11.8, 0.0, 8.95], "size": [0.75, 1.6, 0.63], "yaw": 180, "model": "SM_Safe_A", "tier": 3, "where": "against the north wall, door facing south"},
+    "maglocks": [{"door": "Strong Room Door", "break_glass": [10.94, 1.18, 7.45], "egress_side": "Strong Room"}],
     "shutter": {"name": "Shop window roller shutter", "opening": O_SHOP, "day_night_bottom_y": 2.15, "down_bottom_y": 1.0, "drop_s": 3,
-                "note": "external, as in the image; it is the lockdown grille of GDD 13.4: half raised day and night, down in 3 s on a loud alarm while powered"},
+                "note": "external, as in the image; it is the lockdown grille of GDD 13.4: half raised day and night, down in 3 s on a loud alarm while powered. The canal window has none (the image shows none)"},
     "showcase": {"name": "Showcase", "pos": [4.5, 0.0, 0.9], "tier": 1, "keyLevel": 1, "note": "access door of the closed-back window display, showroom side"},
     "key_cards": [{"name": "Key card L1", "level": 1, "room": "Staff Room", "pos": [12.5, FFL1 + 0.92, 6.6], "where": "kitchen counter"},
                   {"name": "Key card L2", "level": 2, "room": None, "pos": None, "where": "on the night guard's belt, at his back (Pickpocket)"}],
     "notes": [{"name": "Safe code note", "room": "Office", "pos": [1.5, FFL1 + 0.74, 1.6], "where": "office desk, next to the cash box"},
               {"name": "Rota", "room": "Staff Room", "pos": [12.65, FFL1 + 1.5, 8.0], "where": "notice board on the east wall; night guard, his route and belt card"}]}
 LOOT = [
-    {"name": "Jewellery trays (3)", "value": 36000, "each": 12000, "room": "Strong Room", "pos": [4.1, 0.8, 8.95], "where": "in the safe, middle shelf"},
-    {"name": "Gold bar case", "value": 8000, "room": "Strong Room", "pos": [5.6, 0.9, 9.0], "where": "strong room shelf, 0.9 m board"},
-    {"name": "Watch boxes (2)", "value": 8000, "each": 4000, "room": "Stockroom", "pos": [12.5, 0.9, 8.6], "where": "stockroom shelf, 0.9 m board"},
+    {"name": "Jewellery trays (3)", "value": 36000, "each": 12000, "room": "Strong Room", "pos": [11.8, 0.8, 8.95], "where": "in the safe, middle shelf"},
+    {"name": "Gold bar case", "value": 8000, "room": "Strong Room", "pos": [12.5, 0.9, 8.0], "where": "strong room shelf on the east wall, 0.9 m board"},
+    {"name": "Watch boxes (2)", "value": 8000, "each": 4000, "room": "Strong Room", "pos": [12.5, 0.9, 7.0], "where": "strong room shelf on the east wall, 0.9 m board (the stockroom's stock since 30-11)"},
     {"name": "Cash box", "value": 1500, "room": "Office", "pos": [1.5, FFL1 + 0.74, 1.3], "where": "office desk"},
     {"name": "Display watch", "value": 1500, "room": "Showroom", "pos": [3.4, 0.94, 0.5], "where": "window display bed, behind the laminated pane, the shutter and the showcase lock"}]
 GUARD = {"sight": {"fov": 90, "range": 11, "eye": 1.6}, "speed": 1.4, "dwell_s": 3,
          "night_route": [
-             {"room": "Showroom", "pos": [3.4, FFL0, 3.2]}, {"room": "Showroom", "pos": [2.2, FFL0, 4.9]},
-             {"room": "Corridor", "pos": [7.15, FFL0, 3.9]}, {"room": "Hall", "pos": [7.2, FFL0, 8.3]},
-             {"room": "Upper Landing", "pos": [7.2, FFL1, 8.3]}, {"room": "Upper Hall", "pos": [4.8, FFL1, 5.0]},
-             {"room": "Office", "pos": [2.4, FFL1, 3.0]}, {"room": "Upper Hall", "pos": [4.8, FFL1, 8.2]}],
-         "legs_through": ["Staff Door", "Hall Door", "Stair Door", "Upper Stair Door", "Upper Hall Door", "Office Door"],
-         "note": "a loop on both floors: showroom, corridor, hall, up, office, back down. Never an exterior door (GDD 13.13 #16). Lap about 60 m: 43 s walking plus eight 3 s stops, an estimate until the builder walks it. "
+             {"room": "Showroom", "pos": [5.4, FFL0, 2.6]}, {"room": "Showroom", "pos": [2.0, FFL0, 4.4]},
+             {"room": "Back Hall", "pos": [6.0, FFL0, 7.7]}, {"room": "Upper Hall", "pos": [6.0, FFL1, 7.7]},
+             {"room": "Upper Hall", "pos": [4.5, FFL1, 4.8]}, {"room": "Office", "pos": [1.3, FFL1, 3.0]},
+             {"room": "Upper Hall", "pos": [4.5, FFL1, 8.2]}],
+         "legs_through": ["Staff Door", "Stair Door", "Upper Stair Door", "Office Door"],
+         "note": "a loop on both floors: showroom (round the island), staff door, back hall, up, office, back down. Never an exterior door (GDD 13.13 #16). Lap about 52 m: 37 s walking plus seven 3 s stops, an estimate until the builder walks it. "
                  "Every waypoint is at least 2.4 m from glazing that faces the street or the yard."}
 DAY = {"people": [
-    {"name": "Shop Assistant", "role": "staff", "stops": [{"room": "Showroom", "pos": [4.9, 0, 4.9], "facing": 225, "hold_s": 60, "what": "till"},
-                                                            {"room": "Showroom", "pos": [2.0, 0, 4.6], "facing": 270, "hold_s": 40, "what": "west counter"}]},
-    {"name": "Jeweller", "role": "staff", "stops": [{"room": "Workshop", "pos": [4.8, FFL1, 1.0], "facing": 180, "hold_s": 90, "what": "bench under the window"},
-                                                      {"room": "Stockroom", "pos": [11.8, 0, 8.3], "facing": 90, "hold_s": 20, "what": "stock shelves"}]},
+    {"name": "Shop Assistant", "role": "staff", "stops": [{"room": "Showroom", "pos": [7.5, 0, 3.1], "facing": 270, "hold_s": 60, "what": "till, behind the sales counter"},
+                                                            {"room": "Showroom", "pos": [2.3, 0, 4.8], "facing": 0, "hold_s": 40, "what": "wall case"}]},
+    {"name": "Jeweller", "role": "staff", "stops": [{"room": "Workshop", "pos": [4.2, FFL1, 1.0], "facing": 180, "hold_s": 90, "what": "bench under the window"},
+                                                      {"room": "Back Hall", "pos": [5.0, 0, 8.7], "facing": 0, "hold_s": 20, "what": "packing bench"}]},
     {"name": "Manager", "role": "staff", "stops": [{"room": "Office", "pos": [2.0, FFL1, 1.9], "facing": 180, "hold_s": 120, "what": "desk"},
-                                                     {"room": "Showroom", "pos": [4.6, 0, 3.0], "facing": 250, "hold_s": 45, "what": "floor, by the staff door"}]},
+                                                     {"room": "Showroom", "pos": [6.2, 0, 5.0], "facing": 200, "hold_s": 45, "what": "floor, by the staff door"}]},
     {"name": "Day Guard", "role": "guard", "stops": [{"room": "Showroom", "pos": [0.9, 0, 1.6], "facing": 225, "hold_s": 25, "what": "post, facing the door"},
                                                        {"room": "Showroom", "pos": [0.9, 0, 1.6], "facing": 60, "hold_s": 25, "what": "post, facing the floor"}]},
-    {"name": "Customer A", "role": "customer", "stops": [{"room": "Showroom", "pos": [3.4, 0, 2.0], "facing": 0, "hold_s": 25, "what": "display island"},
-                                                           {"room": "Showroom", "pos": [1.9, 0, 3.6], "facing": 270, "hold_s": 20, "what": "west counter"},
-                                                           {"room": "Showroom", "pos": [4.2, 0, 4.2], "facing": 45, "hold_s": 20, "what": "sales counter"}]},
-    {"name": "Customer B", "role": "customer", "stops": [{"room": "Showroom", "pos": [1.9, 0, 5.3], "facing": 270, "hold_s": 90, "what": "consultation table, north-west corner"},
+    {"name": "Customer A", "role": "customer", "stops": [{"room": "Showroom", "pos": [3.5, 0, 1.9], "facing": 0, "hold_s": 25, "what": "display island"},
+                                                           {"room": "Showroom", "pos": [-0.2, 0, 4.4], "facing": 270, "hold_s": 20, "what": "canal window display"},
+                                                           {"room": "Showroom", "pos": [5.6, 0, 3.1], "facing": 90, "hold_s": 20, "what": "sales counter"}]},
+    {"name": "Customer B", "role": "customer", "stops": [{"room": "Showroom", "pos": [-0.1, 0, 4.6], "facing": 0, "hold_s": 90, "what": "consultation table, former lock-up"},
                                                            {"room": "Showroom", "pos": [3.0, 0, 1.5], "facing": 180, "hold_s": 25, "what": "window display back"}]}],
     "sight": {"fov": 100, "range": 9, "eye": 1.6},
-    "note": "Six people as in the old level. The manager's trip to the floor crosses the office door, the stair doors, the hall door and the staff door: "
+    "note": "Six people as in the old level. The manager's trip to the floor crosses the office door, the stair doors and the staff door: "
             "the tailgate window is at the staff door when he walks back."}
 HIDING = [
     {"name": "Office Desk Knee-hole", "room": "Office", "stance": "crouch", "opening": [2.3, FFL1, 1.6]},
     {"name": "Staff Locker", "room": "Staff Room", "stance": "stand", "opening": [11.9, FFL1, 8.7]},
-    {"name": "Storage Racking", "room": "Storage", "stance": "crouch", "opening": [7.2, FFLB, 8.0]},
+    {"name": "Cellar Racking", "room": "Cellar", "stance": "crouch", "opening": [5.0, FFLB, 8.6]},
     {"name": "Bins", "room": "Yard", "stance": "crouch", "opening": [10.4, 0.0, 2.1], "volume": [8.4, 1.55, 10.85, 2.3]}]
 POLICE = {"posts": [
-    {"name": "Front", "stage": 1, "pos": [-4.6, 0, 2.4], "yaw": 110, "sweep": 45, "watches": "front door and the door face, Canal Side; not the shop-window face round the corner"},
+    {"name": "Front", "stage": 1, "pos": [-4.6, 0, 2.4], "yaw": 110, "sweep": 45, "watches": "front door, the door face and the canal door, Canal Side; not the shop-window face round the corner"},
     {"name": "Yard", "stage": 1, "pos": [10.0, 0, -2.6], "yaw": 0, "sweep": 45, "watches": "side door, stair gate, the yard and the fire escape"},
-    {"name": "Canal Side", "stage": 2, "pos": [-5.6, 0, 10.0], "yaw": 150, "sweep": 45, "watches": "the door face from the north, Canal Side"},
+    {"name": "Canal Side", "stage": 2, "pos": [-5.6, 0, 10.0], "yaw": 150, "sweep": 45, "watches": "the canal door and the door face from the north, Canal Side"},
     {"name": "Quay Road", "stage": 2, "pos": [15.5, 0, -6.0], "yaw": 285, "sweep": 45, "watches": "the shop-window face with the shop window and the basement grille, the loading bay, the yard mouth"},
     {"name": "Entry 1-3", "stage": 3, "pos": [-1.6, 0, 0.2], "yaw": 45, "sweep": 30, "watches": "front door"}],
     "cars": [{"name": "Stage 1 Patrol Car", "pos": [1.0, 0, -6.4], "yaw": 90}, {"name": "Stage 2 Patrol Car", "pos": [-5.6, 0, 4.0], "yaw": 0},
              {"name": "Stage 3 Van", "pos": [5.5, 0, -8.6], "yaw": 270}]}
-
 ENTRIES = [
-    {"name": "Front Door", "on": "Front Door", "from": "Street (door face)", "into": "Showroom", "spawn": [-3.0, 0, 3.6], "yaw": 135,
-     "faces": "the door from 2.9 m, from the terrace side: out of the glazed door's and the window's lines"},
-    {"name": "Side Door", "on": "Side Door", "from": "Street", "into": "Corridor", "spawn": [7.15, 0, -1.3], "yaw": 0, "faces": "the side door, 1.2 m"},
+    {"name": "Front Door", "on": "Front Door", "from": "Street (door face)", "into": "Showroom", "spawn": [0.9, 0, -1.8], "yaw": 332,
+     "faces": "the door from 2.9 m, from the Quay Road side by the west end of the shop window: out of the lines through the door glass, the canal glass and the window's clear strips"},
+    {"name": "Canal Door", "on": "Canal Door", "from": "Street (Canal Side)", "into": "Showroom", "spawn": [-3.2, 0, 7.4], "yaw": 160,
+     "faces": "the canal door from 4.6 m, past the cafe's south table: north of the canal window's lines"},
+    {"name": "Side Door", "on": "Side Door", "from": "Street", "into": "Showroom", "spawn": [7.15, 0, -1.3], "yaw": 0, "faces": "the side door, 1.2 m"},
     {"name": "Fire Escape", "on": "Stair Gate", "from": "Street", "into": "Staff Room (fire exit) or Stairwell (stair window)", "spawn": [11.4, 0, -0.9], "yaw": 25,
      "faces": "the stair gate past the bins, 2 m"},
     {"name": "Basement Window", "on": "Basement Window", "from": "Street", "into": "Utility", "spawn": [3.7, 0, -1.2], "yaw": 0,
      "faces": "the grille, 1.2 m, in front of the closed back of the window display"}]
 SCOUTING = [
     {"name": "Bus shelter", "pos": [-9.7, 0, -5.2], "sees": ["Front Door", "Shop window", "Display watch (too far to read)", "Getaway: Side Street", "Showroom camera through the door glass at 10.8 m"]},
-    {"name": "Cafe terrace, south table", "pos": [-2.5, 0, 7.9], "sees": ["Front Door", "Day guard through the door glass", "Getaway: Side Street", "Staff door (door glass, when the guard is off the line)"]},
+    {"name": "Cafe terrace, south table", "pos": [-2.5, 0, 7.9], "sees": ["Front Door", "Canal Door", "Day guard through the door glass", "Getaway: Side Street", "Showroom through the canal window"]},
     {"name": "Pavement at the shop window", "pos": [2.9, 0, -1.2], "sees": ["Shop window", "Display watch", "Glass Break sensor", "Shutter", "Basement grille and its padlock", "Showroom through the clear glass either side of the display"]},
     {"name": "Quay railing opposite the shop", "pos": [2.9, 0, -14.6], "sees": ["Whole front", "First-floor windows", "Side door (door only)", "Bell box", "Getaway: Street, Yard Mouth"]},
     {"name": "Beside the parked van", "pos": [11.0, 0, -3.0], "sees": ["Side Door", "Stair Gate", "Fire escape", "Fire Exit", "Stair Window", "Bins", "Getaway: Street, Yard Mouth"]},
     {"name": "Yard mouth, by the bins", "pos": [8.9, 0, -0.6], "sees": ["Side Door lock facts (2.5 m)", "Stair Gate padlock (2.5 m)", "Alarm label on the side door"]},
-    {"name": "Oskar's car (the estate)", "pos": [-3.3, 0, -11.3], "sees": ["Front Door", "Shop window", "Showroom through the door glass", "Police arriving at night"], "note": "the speaker's view (TUTORIAL_L1 2), not a player stand"}]
+    {"name": "Oskar's car (the estate)", "pos": [-3.3, 0, -11.3], "sees": ["Front Door", "Shop window", "Showroom through the door glass", "Police arriving at night"], "note": "the speaker's view (TUTORIAL_L1 2), not a player stand"},
+    {"name": "Pavement at the canal window", "pos": [-2.4, 0, 4.5], "sees": ["Canal window display", "Canal Door lock facts", "Glass Break Canal sensor", "Showroom through the canal window: island, sales counter, staff door, showroom camera"]}]
 GETAWAY = [
     {"name": "Street", "cost": 0, "van_centre": [12.0, -4.65], "yaw": 90, "bay": "Loading bay", "why": "where the image parks the van: 4 m from the stair gate, 6 m from the side door, 14 m from the front door, in full view of Quay Road"},
     {"name": "Side Street", "cost": 800, "van_centre": [-8.4, 5.6], "yaw": 0, "bay": "Canal Side bay south", "why": "the empty bay on Canal Side: 8 m from the front door, round the corner from Quay Road and out of the yard post's view"},
@@ -794,7 +850,7 @@ B = [([RAIL_W, RAIL_S], X_CW, "railing 1.1 m on the quay edge, canal beyond", 1.
      ([RAIL_W, RW_Z], X_RW, "water-filled barriers 1.0 m with mesh panels 2.0 m behind", 2.0),
      ([KERB_E, RW_Z], X_RW, "mesh panel 2.0 m with orange mesh across the pavement", 2.0),
      (row(RW_Z), X_ROW, "house and shop fronts (terrace house 1, cafe)", 5.3),
-     ([-1.3, 6.0], X_ROW, "lock-up shop front", 5.8),
+     ([-1.3, 6.0], None, "jeweller, Canal Side front of the former lock-up (Canal Door)", 5.8),
      (J3, None, "jeweller, door face (Front Door)", EAVES),
      (J1, None, "jeweller, shop-window face", EAVES),
      (J2, None, "side passage, street face (Side Door)", 3.6),
@@ -884,19 +940,22 @@ doc = {
                 "row_facade": {"from": J3, "via": ROW_A, "bearing_deg_from_via": 6.5}},
     "ground": items["ground"], "buildings": items["buildings"], "openings": items["openings"], "props": items["props"],
     "vehicles": items["vehicles"], "boundaries": items["boundaries"], "backdrop": items["backdrop"],
-    "jeweller": {"parts": [B_J, B_P, B_R], "floors": [BASEMENT, GROUND, FIRST, ROOF], "traversals": TRAVERSALS, "security": SECURITY,
+    "jeweller": {"parts": [B_J, B_P, B_R, B_L], "floors": [BASEMENT, GROUND, FIRST, ROOF], "traversals": TRAVERSALS, "security": SECURITY,
                  "loot": LOOT, "guard": GUARD, "day": DAY, "hiding": HIDING, "police": POLICE,
+                 "furniture": FURNITURE, "showroom_floor": SHOWROOM_FLOOR,
+                 "history": [{"date": "2026-11-30", "what": "enlargement: the lock-up shop B04 taken over on both floors, the side passage B02 folded into the showroom, the rear range, first floor and basement re-partitioned (docs/LEVEL_L1.md 20.5)",
+                              "old_showroom": SHOW_POLY_2911}],
                  "links": [{"from": "Stairwell", "to": "Basement Stairs", "by": "stair down"}, {"from": "Street", "to": "Yard", "by": "open yard mouth, past the bins"}],
-                 "glazed_doors": ["Front Door"],
-                 "day_open_doors": ["Front Door", "Staff Door", "Hall Door", "Stair Door", "Upper Stair Door", "Upper Hall Door", "Office Door", "Workshop Door",
-                                    "Staff Room Door", "Stockroom Door", "Basement Stair Door", "Cellar Door", "Utility Door"],
+                 "glazed_doors": ["Front Door", "Canal Door"],
+                 "day_open_doors": ["Front Door", "Staff Door", "Stair Door", "Upper Stair Door", "Office Door", "Workshop Door",
+                                    "Staff Room Door", "Basement Stair Door", "Utility Door"],
                  "open_points": [
                      {"asset": "Camera Strong Room, Safe, Safe Seismic Detector, Strong Room Door Contact", "why": "nobody opens the strong room by day: seen only from inside the secure room, in practice night-only knowledge (as in the old level)"},
                      {"asset": "Key card L2", "why": "on the night guard, who is not in the building by day; the rota names it"}],
                  "zones": {"public": ["Street", "Yard", "Showroom"],
-                           "staff": ["Corridor", "Hall", "Stairwell", "Upper Landing", "Upper Hall", "Office", "Workshop", "Staff Room",
-                                     "Basement Stairs", "Storage", "Cellar Passage", "Utility", "Fire Escape"],
-                           "secure": ["Strong Room", "Stockroom"]}},
+                           "staff": ["Back Hall", "Stairwell", "Upper Hall", "Office", "Workshop", "Staff Room",
+                                     "Basement Stairs", "Cellar", "Utility", "Fire Escape"],
+                           "secure": ["Strong Room"]}},
     "entries": ENTRIES, "scouting": SCOUTING, "getaway": GETAWAY, "starts": STARTS,
     "boundary": {"segments": BOUNDARY, "note": "closed polygon of the ground a player can stand on outdoors; the jeweller is entered through its doors and links"},
     "far_bank": FAR_BANK,

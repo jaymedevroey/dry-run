@@ -47,7 +47,7 @@
 <text x="722.1" y="914.0" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">B02</text>
 <polygon points="773.2,810.4 739.6,810.4 739.6,824.4 672.4,824.4 672.4,872.0 801.2,872.0 801.2,824.4 773.2,824.4" fill="#d8cfbb" stroke="#1c2530" stroke-width="2.0"/>
 <text x="746.6" y="832.8" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">B03</text>
-<polygon points="603.8,925.2 603.8,872.0 636.0,872.0 636.0,925.2" fill="#b9b3a6" stroke="#1c2530" stroke-width="1.2"/>
+<polygon points="603.8,925.2 603.8,872.0 636.0,872.0 636.0,925.2" fill="#d8cfbb" stroke="#1c2530" stroke-width="2.0"/>
 <polygon points="615.0,879.0 637.4,879.0 637.4,870.6 615.0,870.6" fill="none" stroke="#6b665c" stroke-width="0.8"/>
 <polyline points="636.0,925.2 636.0,872.0" fill="none" stroke="#6b665c" stroke-width="0.8" stroke-dasharray="6,3"/>
 <text x="619.9" y="898.6" font-size="11" fill="#1c2530" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">B04</text>
@@ -114,7 +114,7 @@
 <polyline points="633.9,956.0 691.3,956.0" fill="none" stroke="#3aa0c8" stroke-width="4.0"/>
 <polyline points="662.6,956.0 685.0,956.0" fill="none" stroke="#3aa0c8" stroke-width="4.0"/>
 <polyline points="714.4,956.0 729.8,956.0" fill="none" stroke="#1f5fa8" stroke-width="4.0"/>
-<polyline points="603.8,922.4 603.8,909.8" fill="none" stroke="#1f5fa8" stroke-width="4.0"/>
+<polyline points="603.8,923.1 603.8,907.7" fill="none" stroke="#1f5fa8" stroke-width="4.0"/>
 <polyline points="603.8,907.0 603.8,877.6" fill="none" stroke="#3aa0c8" stroke-width="4.0"/>
 <polyline points="604.9,862.2 613.7,784.4" fill="none" stroke="#3aa0c8" stroke-width="4.0"/>
 <polyline points="614.6,777.4 616.1,763.5" fill="none" stroke="#1f5fa8" stroke-width="4.0"/>
@@ -234,8 +234,7 @@
 <text x="595.5" y="706.0" font-size="10" fill="#b3261e" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">X01</text>
 <polyline points="622.1,711.0 603.8,872.0" fill="none" stroke="#b3261e" stroke-width="3.0" stroke-dasharray="9,4"/>
 <text x="613.0" y="786.5" font-size="10" fill="#b3261e" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">X06</text>
-<polyline points="603.8,872.0 603.8,925.2" fill="none" stroke="#b3261e" stroke-width="3.0" stroke-dasharray="9,4"/>
-<text x="603.8" y="893.6" font-size="10" fill="#b3261e" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">X06</text>
+<polyline points="603.8,872.0 603.8,925.2" fill="none" stroke="#b3261e" stroke-width="3.0"/>
 <polyline points="603.8,925.2 622.0,956.0" fill="none" stroke="#b3261e" stroke-width="3.0"/>
 <polyline points="622.0,956.0 706.0,956.0" fill="none" stroke="#b3261e" stroke-width="3.0"/>
 <polyline points="706.0,956.0 738.2,956.0" fill="none" stroke="#b3261e" stroke-width="3.0"/>
@@ -295,6 +294,7 @@
 <circle cx="776.0" cy="998.0" r="4.0" fill="#1f5fa8" stroke="#1c2530" stroke-width="1.0"/>
 <circle cx="746.6" cy="964.4" r="4.0" fill="#1f5fa8" stroke="#1c2530" stroke-width="1.0"/>
 <circle cx="575.8" cy="1114.2" r="4.0" fill="#1f5fa8" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="588.4" cy="893.0" r="4.0" fill="#1f5fa8" stroke="#1c2530" stroke-width="1.0"/>
 <polyline points="465.2,1191.2 834.0,1191.2" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
 <polyline points="465.2,1194.7 465.2,1187.7" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
 <polyline points="834.0,1194.7 834.0,1187.7" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
@@ -368,7 +368,7 @@
 <text x="1060.0" y="373.0" font-size="10" fill="#1c2530" text-anchor="start"> 2  X01    7.2 m  water-filled barriers 1.0 m with mesh panels 2.0 m behind</text>
 <text x="1060.0" y="388.0" font-size="10" fill="#1c2530" text-anchor="start"> 3  X01    3.8 m  mesh panel 2.0 m with orange mesh across the pavement</text>
 <text x="1060.0" y="403.0" font-size="10" fill="#1c2530" text-anchor="start"> 4  X06   11.6 m  house and shop fronts (terrace house 1, cafe)</text>
-<text x="1060.0" y="418.0" font-size="10" fill="#1c2530" text-anchor="start"> 5  X06    3.8 m  lock-up shop front</text>
+<text x="1060.0" y="418.0" font-size="10" fill="#1c2530" text-anchor="start"> 5  B01    3.8 m  jeweller, Canal Side front of the former lock-up (Canal Door)</text>
 <text x="1060.0" y="433.0" font-size="10" fill="#1c2530" text-anchor="start"> 6  B01    2.6 m  jeweller, door face (Front Door)</text>
 <text x="1060.0" y="448.0" font-size="10" fill="#1c2530" text-anchor="start"> 7  B01    6.0 m  jeweller, shop-window face</text>
 <text x="1060.0" y="463.0" font-size="10" fill="#1c2530" text-anchor="start"> 8  B01    2.3 m  side passage, street face (Side Door)</text>
@@ -433,4 +433,5 @@
 <text x="1060.0" y="1393.0" font-size="10" fill="#1c2530" text-anchor="start">(11.0, -3.0)  Beside the parked van</text>
 <text x="1060.0" y="1408.0" font-size="10" fill="#1c2530" text-anchor="start">(8.9, -0.6)  Yard mouth, by the bins</text>
 <text x="1060.0" y="1423.0" font-size="10" fill="#1c2530" text-anchor="start">(-3.3, -11.3)  Oskar's car (the estate)</text>
+<text x="1060.0" y="1438.0" font-size="10" fill="#1c2530" text-anchor="start">(-2.4, 4.5)  Pavement at the canal window</text>
 </svg>

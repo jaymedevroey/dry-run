@@ -67,7 +67,7 @@ namespace DryRun.EditorTools
         // A hole in a wall: a door, a window, a grille. fill: "none" (a door or a link's own leaf fills it), "glass".
         sealed class Cut
         {
-            public string name, fill;
+            public string name, fill, id;
             public Vector2 a, b;
             public float y0, y1;
             public Storey storey;
@@ -123,6 +123,7 @@ namespace DryRun.EditorTools
             BuildDoors();
             BuildTraversals();
             BuildDisplay();
+            BuildFurniture();
             foreach (Cut c in cuts)
                 if (!c.placed) problems.Add($"Opening {c.name}: no jeweller wall on its line");
             BuildInteriorVolumes();
@@ -245,6 +246,7 @@ namespace DryRun.EditorTools
         static Material ShopPanel => M("ShopPanel", new Color(0.62f, 0.55f, 0.36f), 0.5f);
         static Material DoorPanel => M("DoorPanel", new Color(0.32f, 0.22f, 0.16f));
         static Material Prop => M("Prop", new Color(0.44f, 0.5f, 0.46f));
+        static Material FurnitureMat => M("Furniture", new Color(0.62f, 0.57f, 0.48f));
         static Material Vehicle => M("Vehicle", new Color(0.5f, 0.52f, 0.56f), 0.5f);
         static Material Barrier => M("Barrier", new Color(0.78f, 0.2f, 0.18f));
         static Material MeshFence => M("Mesh", new Color(0.62f, 0.64f, 0.62f));
@@ -346,24 +348,24 @@ namespace DryRun.EditorTools
                     cuts.Add(new Cut { name = d["name"].S, a = d["a"].XZ, b = d["b"].XZ, y0 = d["y"].F, y1 = d["y"].F + d["height"].F, fill = "none", storey = s });
 
             var jewellerParts = new HashSet<string>(J["jeweller"]["parts"].Items.Select(p => p.S));
+            // A shop window is smashed for reach only where a reach-only traversal names it (the shop window O03); the
+            // lock-up's window (O12, the second display since 30-11) is plain glass.
+            var reach = new Dictionary<string, string>();
+            foreach (L1Json t in J["jeweller"]["traversals"].Items)
+                if (t["kind"].S == "reach only") reach[t.Get("opening").Str("")] = t["name"].S;
             foreach (L1Json o in J["openings"].Items)
             {
                 if (!jewellerParts.Contains(o["building"].S)) continue;
                 string kind = o["kind"].S;
                 if (kind.StartsWith("door")) continue;      // the doors come with their door rows
                 float y0 = o["sill"].F, y1 = o["head"].F;
-                var cut = new Cut { name = o["name"].S, a = o["a"].XZ, b = o["b"].XZ, y0 = y0, y1 = y1, storey = StoreyAt(y0 + 0.01f) };
+                Storey storey = StoreyAt(y0 + 0.01f);
+                if (y0 >= storey.WallTop - Eps) continue;   // a dormer window (O15) sits in the roof, above every storey's wall
+                var cut = new Cut { name = o["name"].S, id = o["id"].S, a = o["a"].XZ, b = o["b"].XZ, y0 = y0, y1 = y1, storey = storey };
                 cut.fill = kind.Contains("barred") ? "none" : o["access"].S == "enter" ? "none" : "glass";
-                if (kind == "shop window") cut.glassParent = Group(TraversalName("reach only"), traversals);
+                if (kind == "shop window" && reach.TryGetValue(cut.id, out string traversal)) cut.glassParent = Group(traversal, traversals);
                 cuts.Add(cut);
             }
-        }
-
-        static string TraversalName(string kind)
-        {
-            foreach (L1Json t in J["jeweller"]["traversals"].Items)
-                if (t["kind"].S == kind) return t["name"].S;
-            throw new InvalidOperationException("L1 JSON: no traversal of kind " + kind);
         }
 
         // ================================================================ walls
@@ -471,7 +473,9 @@ namespace DryRun.EditorTools
             }
 
             // Bands and parapets per post-to-post interval of the outer side.
-            var runs = new List<(float from, float to, float side, RoomDef inner)>();
+            // Decided per run by a point just inside it: a room under two buildings (the showroom under the corner block and
+            // the side passage, since 30-11) gets the side passage's parapet where the side passage's flat roof is.
+            var runs = new List<(float from, float to, float side, RoomDef inner, bool nothingAbove, float eaves)>();
             for (int i = 0; i + 1 < stops.Count; i++)
             {
                 float mid = (stops[i] + stops[i + 1]) * 0.5f;
@@ -479,21 +483,28 @@ namespace DryRun.EditorTools
                 Vector2 m = line.At(mid);
                 RoomDef left = RoomAt(s, m + n * 0.15f), right = RoomAt(s, m - n * 0.15f);
                 if ((left == null) == (right == null)) continue;
-                runs.Add((stops[i], stops[i + 1], left == null ? 1f : -1f, left ?? right));
+                Vector2 probe = m + n * (left == null ? -0.3f : 0.3f);
+                bool above = s.index + 1 < storeys.Count && RoomAt(storeys[s.index + 1], probe) != null;
+                runs.Add((stops[i], stops[i + 1], left == null ? 1f : -1f, left ?? right, !above, EavesAt(probe, s)));
             }
 
             for (int i = 0; i < runs.Count; i++)
             {
                 float from = runs[i].from, to = runs[i].to, side = runs[i].side;
                 RoomDef inner = runs[i].inner;
-                while (i + 1 < runs.Count && Mathf.Abs(runs[i + 1].from - to) < Eps && runs[i + 1].side == side && runs[i + 1].inner == inner)
+                bool nothingAbove = runs[i].nothingAbove;
+                float eaves = runs[i].eaves;
+                while (i + 1 < runs.Count && Mathf.Abs(runs[i + 1].from - to) < Eps && runs[i + 1].side == side && runs[i + 1].inner == inner
+                       && runs[i + 1].nothingAbove == nothingAbove && Mathf.Abs(runs[i + 1].eaves - eaves) < Eps)
                     to = runs[++i].to;
                 float ext = line.axisX ? half : 0f;
                 float n0 = side > 0f ? 0f : -half, n1 = side > 0f ? half : 0f;
-                OBox("Band", walls, line.At(from - ext), line.At(to + ext), s.WallTop, s.top, n0, n1, Wall);
+                // Under a room of the storey above (a cellar wall under the showroom) the band stops 1 cm under that room's
+                // floor, so its top does not flicker through the floor.
+                Vector2 outer = line.At((from + to) * 0.5f) + new Vector2(-line.dir.y, line.dir.x) * (side * 0.05f);
+                float bandTop = s.index + 1 < storeys.Count && RoomAt(storeys[s.index + 1], outer) != null ? s.top - 0.01f : s.top;
+                OBox("Band", walls, line.At(from - ext), line.At(to + ext), s.WallTop, bandTop, n0, n1, Wall);
 
-                float eaves = EavesOf(inner);
-                bool nothingAbove = s.index + 1 >= storeys.Count || RoomAt(storeys[s.index + 1], Centroid(inner.poly)) == null;
                 if (nothingAbove && eaves > s.top + Eps)
                 {
                     Storey next = s.index + 1 < storeys.Count ? storeys[s.index + 1] : null;
@@ -547,16 +558,16 @@ namespace DryRun.EditorTools
             }
         }
 
-        static float EavesOf(RoomDef room)
+        // The wall head of the jeweller's part that stands at p (plan): a flat roof's top, else the eaves.
+        static float EavesAt(Vector2 p, Storey s)
         {
-            Vector2 c = Centroid(room.poly);
             foreach (L1Json b in J["buildings"].Items)
             {
-                if (!J["jeweller"]["parts"].Items.Any(p => p.S == b["id"].S)) continue;
-                if (InPolygon(CCW(b["footprint"].Polygon), c)) return b["roof"].Num("top", b["eaves"].F);
+                if (!J["jeweller"]["parts"].Items.Any(q => q.S == b["id"].S)) continue;
+                if (InPolygon(CCW(b["footprint"].Polygon), p)) return b["roof"].Num("top", b["eaves"].F);
             }
 
-            return room.storey.top;
+            return s.top;
         }
 
         // ================================================================ floors, ceilings, roof
@@ -574,8 +585,16 @@ namespace DryRun.EditorTools
                     Rect? h = hole.HasValue && r.isRect && r.rect.Overlaps(hole.Value) ? hole : null;
                     r.hole = h;
                     Floor("Floor " + r.name, floors, r, s.y - slab, s.y, FloorFor(r), h);
-                    bool nothingAbove = s.index + 1 >= storeys.Count || RoomAt(storeys[s.index + 1], Centroid(r.poly)) == null;
-                    if (nothingAbove) Floor("Roof " + r.name, floors, r, s.WallTop, s.top, Ceiling, null);
+                    // A roof slab over the part of the room that no room of the storey above covers: all of it, none of it,
+                    // or (the showroom under the side passage's flat roof, since 30-11) the strips left over.
+                    if (s.index + 1 >= storeys.Count) { Floor("Roof " + r.name, floors, r, s.WallTop, s.top, Ceiling, null); continue; }
+                    var covered = new List<Rect>();
+                    foreach (RoomDef u in storeys[s.index + 1].rooms) covered.AddRange(Strips(u.poly, null, 0.25f));
+                    List<Rect> open = Strips(r.poly, covered, 0.25f);
+                    float openArea = open.Sum(o => o.width * o.height), allArea = Strips(r.poly, null, 0.25f).Sum(o => o.width * o.height);
+                    if (openArea < 0.05f) continue;
+                    if (openArea > allArea - 0.05f) Floor("Roof " + r.name, floors, r, s.WallTop, s.top, Ceiling, null);
+                    else foreach (Rect o in open) Slab("Roof " + r.name, floors, o.xMin, o.yMin, o.xMax, o.yMax, s.WallTop, s.top, null, Ceiling);
                 }
             }
         }
@@ -624,14 +643,19 @@ namespace DryRun.EditorTools
         static Rect Union(Rect a, Rect b) => Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
 
         // The corner block's slate roof on its footprint, from the JSON's ridge; the rear range and the side passage are
-        // flat (their roof slabs and parapets come with the rooms).
+        // flat (their roof slabs and parapets come with the rooms). A part whose eaves are lower than the wall head of the
+        // storey under its roof (the lock-up B04 since 30-11: eaves 5.8 m over the kit storey's 6.4 m) gets its grey-box roof
+        // and chimneys from that wall head, so neither hangs into the room below; the art keeps the image's roof line.
         static void BuildJewellerRoof()
         {
             Transform roof = Group("Roof", jeweller);
+            float head = storeys[storeys.Count - 1].top;
             foreach (L1Json b in J["buildings"].Items)
             {
                 if (!J["jeweller"]["parts"].Items.Any(p => p.S == b["id"].S)) continue;
-                BuildRoofOf(b, roof, CCW(b["footprint"].Polygon), b["eaves"].F);
+                float eaves = b["eaves"].F;
+                if (b["storeys"].I == storeys.Count(s => s.y >= 0f) && eaves < head - Eps) eaves = head;
+                BuildRoofOf(b, roof, CCW(b["footprint"].Polygon), eaves);
             }
         }
 
@@ -1008,9 +1032,10 @@ namespace DryRun.EditorTools
         // The shop window: laminated, smashed by the crowbar for reach (GlassPane); never a way in.
         static void ShopWindow(L1Json t)
         {
+            string opening = t.Get("opening").Str("");
             foreach (Cut c in cuts)
             {
-                if (c.glassParent == null || c.glass == null) continue;
+                if (c.glassParent == null || c.glass == null || c.id != opening) continue;
                 c.glass.name = "Pane";
                 c.glass.AddComponent<GlassPane>().pane = c.glass.GetComponent<Collider>();
                 return;
@@ -1019,7 +1044,9 @@ namespace DryRun.EditorTools
             problems.Add($"Traversal {t["name"].S}: no shop window glass was built");
         }
 
-        // The closed-back window display behind the shop window (floors' window row): bed, back, and the reach target.
+        // The window displays behind the shop windows (floors' window rows): a bed from a to b on the window's line, depth
+        // into the room from the wall's inner face, and a back up to the window head where the display is closed-backed
+        // (the shop window O03); the canal window's display (O12, since 30-11) is open-backed, so the showroom is seen.
         static void BuildDisplay()
         {
             foreach (Storey s in storeys)
@@ -1027,13 +1054,34 @@ namespace DryRun.EditorTools
             {
                 if (!w.Has("display")) continue;
                 L1Json d = w["display"];
-                Cut window = cuts.Find(c => c.glassParent != null);
-                if (window == null) { problems.Add("Display: no shop window"); continue; }
-                float x0 = d["x0"].F, x1 = d["x1"].F, bed = d["bed_y"].F, depth = d["depth"].F;
-                float z0 = window.a.y + half, z1 = z0 + depth;
-                Transform group = Group("Window Display", s.parent);
-                Box("Display Bed", group, new Vector3(x0, s.y, z0), new Vector3(x1, s.y + bed, z1), Prop);
-                Box("Display Back", group, new Vector3(x0, s.y + bed, z1 - 0.05f), new Vector3(x1, window.y1, z1), Prop);
+                L1Json opening = J["openings"].Items.FirstOrDefault(o => o["id"].S == w["opening"].S);
+                if (opening == null) { problems.Add($"Display {w["name"].S}: no opening {w["opening"].S}"); continue; }
+                Vector2 a = d["a"].XZ, b = d["b"].XZ, u = (b - a).normalized, left = new Vector2(-u.y, u.x);
+                float side = RoomAt(s, (a + b) * 0.5f + left * 0.5f) != null ? 1f : -1f;
+                float bed = d["bed_y"].F, n0 = half, n1 = half + d["depth"].F;
+                Transform group = Group(w["name"].S == "Shop window" ? "Window Display" : w["name"].S + " Display", s.parent);
+                OBox("Display Bed", group, a, b, s.y, s.y + bed, side > 0f ? n0 : -n1, side > 0f ? n1 : -n0, Prop);
+                if (d.Get("back").IsNull || d["back"].B)
+                    OBox("Display Back", group, a, b, s.y + bed, opening["head"].F, side > 0f ? n1 - 0.05f : -n1, side > 0f ? n1 : 0.05f - n1, Prop);
+            }
+        }
+
+        // The showroom fit-out of 30-11 (jeweller.furniture): one grey-box box with collision per piece, so the NavMesh, the
+        // aisle tests and a walk feel the furniture; the art wave dresses them.
+        static void BuildFurniture()
+        {
+            if (!J["jeweller"].Has("furniture")) return;
+            foreach (L1Json f in J["jeweller"]["furniture"].Items)
+            {
+                string name = f["name"].S;
+                Storey s = storeys.FirstOrDefault(o => o.id == f["floor"].S);
+                if (s == null) { problems.Add($"Furniture {name}: no storey {f["floor"].S}"); continue; }
+                L1Json r = f["rect"];
+                Rect rect = Rect.MinMaxRect(r[0].F, r[1].F, r[2].F, r[3].F);
+                RoomDef room = RoomAt(s, rect.center);
+                if (room == null || room.name != f["room"].S) problems.Add($"Furniture {name}: its middle is not in {f["room"].S}");
+                Transform group = s.parent.Find("Furniture") ?? Group("Furniture", s.parent);
+                Box(name, group, new Vector3(rect.xMin, s.y, rect.yMin), new Vector3(rect.xMax, s.y + f["height"].F, rect.yMax), FurnitureMat);
             }
         }
 
@@ -1584,6 +1632,17 @@ namespace DryRun.EditorTools
             foreach (Storey s in storeys) foreach (RoomDef r in s.rooms) if (!names.Contains(r.name)) names.Add(r.name);
             layout.rooms = names.ToArray();
             layout.outsideAreas = new[] { "Street", "Yard", "Fire Escape" };
+
+            L1Json floor = J["jeweller"].Get("showroom_floor");
+            if (!floor.IsNull)
+            {
+                layout.showroomAreaMin = floor["area_min_m2"].F;
+                layout.aisleMin = floor["aisle_min"].F;
+                layout.pocketMin = floor["pocket_min"].F;
+                layout.showroomLoops = floor["loops"].Items
+                    .Select(l => new L1Layout.Loop { name = l["name"].S, points = l["points"].Items.Select(p => p.XZ).ToArray() }).ToArray();
+            }
+
             return layout;
         }
 

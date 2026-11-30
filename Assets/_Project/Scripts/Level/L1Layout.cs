@@ -39,6 +39,13 @@ namespace DryRun.Level
             public float yaw;
         }
 
+        [Serializable]
+        public struct Loop
+        {
+            public string name;
+            public Vector2[] points;  // plan (x, z): a closed walking loop on the centre lines of the showroom's aisles
+        }
+
         public string sourceHash;
         public Segment[] boundary = new Segment[0];
         public Stand dayStart, nightStart;
@@ -46,6 +53,10 @@ namespace DryRun.Level
         public Stand[] scouting = new Stand[0];
         public string[] rooms = new string[0];          // every room of the jeweller, as the JSON names them
         public string[] outsideAreas = new string[0];   // Street, Yard, Fire Escape
+        // The showroom's floor rules of the 30-11 enlargement (LEVEL_L1 4): clear floor, aisle width on the loops, the
+        // narrowest dead-end pocket.
+        public float showroomAreaMin, aisleMin, pocketMin;
+        public Loop[] showroomLoops = new Loop[0];
 
         // The JSON text's hash, line ends ignored: the same on every checkout.
         public static string Hash(string text)
