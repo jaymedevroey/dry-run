@@ -840,12 +840,15 @@ ENTRIES = [
     {"name": "Basement Window", "on": "Basement Window", "from": "Street", "into": "Utility", "spawn": [3.7, 0, -1.2], "yaw": 0,
      "faces": "the grille, 1.2 m, in front of the closed back of the window display"}]
 SCOUTING = [
-    {"name": "Bus shelter", "pos": [-9.7, 0, -5.2], "sees": ["Front Door", "Shop window", "Display watch (too far to read)", "Getaway: Side Street", "Showroom camera through the door glass at 10.8 m"]},
-    {"name": "Cafe terrace, south table", "pos": [-2.5, 0, 7.9], "sees": ["Canal Door", "Canal window display", "Showroom through the canal window: island, sales counter, staff door", "Getaway: Side Street"], "note": "the front door on the canted corner is out of sight from this table behind the lock-up front (B04); the bus shelter and the quay railing see it"},
-    {"name": "Pavement at the shop window", "pos": [2.9, 0, -1.2], "sees": ["Shop window", "Display watch", "Glass Break sensor", "Shutter", "Basement grille and its padlock", "Showroom through the clear glass either side of the display"]},
-    {"name": "Quay railing opposite the shop", "pos": [2.9, 0, -14.6], "sees": ["Whole front", "First-floor windows", "Side door (door only)", "Bell box", "Getaway: Street, Yard Mouth"]},
-    {"name": "Beside the parked van", "pos": [11.0, 0, -3.0], "sees": ["Side Door", "Stair Gate", "Fire escape", "Fire Exit", "Stair Window", "Bins", "Getaway: Street, Yard Mouth"]},
-    {"name": "Yard mouth, by the bins", "pos": [8.9, 0, -0.6], "sees": ["Side Door lock facts (2.5 m)", "Stair Gate padlock (2.5 m)", "Alarm label on the side door"]},
+    {"name": "Bus shelter", "pos": [-9.7, 0, -5.2], "sees": ["Front Door", "Canal Door", "Shop window", "Display watch (too far to read)", "Getaway: Side Street"],
+     "note": "the showroom camera is 16.8 m off since 30-11, past the 12 m a player makes out a camera at (L1ProofTests)"},
+    {"name": "Cafe terrace, south table", "pos": [-2.5, 0, 7.9], "sees": ["Canal Door", "Canal window display (at a grazing angle)", "Getaway: Side Street"], "note": "the front door on the canted corner is out of sight from this table behind the lock-up front (B04); the bus shelter sees it. The canal window is met at a grazing angle: nothing inside the showroom is made out from here (L1ProofTests); the canal window pavement sees it"},
+    {"name": "Pavement at the shop window", "pos": [2.9, 0, -1.2], "sees": ["Shop window", "Display watch", "Glass Break sensor", "Shutter", "Basement grille and its padlock", "Showcase", "Front Door Contact through the clear glass beside the display", "Side Door"]},
+    {"name": "Quay railing opposite the shop", "pos": [2.9, 0, -14.6], "sees": ["Whole front", "First-floor windows", "Bell box", "Getaway: Street, Yard Mouth"],
+     "note": "the side door is 15 m off, past the 12 m a player makes out a door at (L1ProofTests); the van and the yard mouth see it"},
+    {"name": "Beside the parked van", "pos": [11.0, 0, -3.0], "sees": ["Side Door", "Stair Gate", "Fire escape", "Stair Window", "Bins", "Getaway: Street, Yard Mouth"],
+     "note": "the fire exit's leaf is behind the landing's balustrade from here; it is seen from under the landing in the yard"},
+    {"name": "Yard mouth, by the bins", "pos": [8.9, 0, -0.6], "sees": ["Side Door lock facts (2.5 m)", "Stair Gate (its padlock is read from 2.5 m, a step further in)", "Alarm label on the side door"]},
     {"name": "Oskar's car (the estate)", "pos": [-3.3, 0, -11.3], "sees": ["Front Door", "Shop window", "Showroom through the door glass", "Police arriving at night"], "note": "the speaker's view (TUTORIAL_L1 2), not a player stand"},
     {"name": "Pavement at the canal window", "pos": [-2.4, 0, 4.5], "sees": ["Canal window display", "Canal Door lock facts", "Glass Break Canal sensor", "Showroom through the canal window: island, sales counter, staff door, showroom camera"]}]
 GETAWAY = [
