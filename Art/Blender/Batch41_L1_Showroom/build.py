@@ -341,9 +341,9 @@ def build_lights(scene, coll, lights, key):
             o.data.shape = "RECTANGLE"
             o.data.size, o.data.size_y = size
     else:
-        R.world(scene, "#0A0D16", 0.06)
-        R.light(scene, coll, "street lamp", "POINT", lvl2b((-3.0, 5.0, -7.2)), power=600, colour="#FFC58A", radius=0.2)
-        R.light(scene, coll, "street lamp 2", "POINT", lvl2b((-4.5, 5.0, 8.0)), power=500, colour="#FFC58A", radius=0.2)
+        R.world(scene, "#1A2030", 0.12)      # stands in for the baked night fill (LightingPass NightFill)
+        R.light(scene, coll, "street lamp", "POINT", lvl2b((-3.0, 5.0, -7.2)), power=120, colour="#FFC58A", radius=0.2)
+        R.light(scene, coll, "street lamp 2", "POINT", lvl2b((-4.5, 5.0, 8.0)), power=100, colour="#FFC58A", radius=0.2)
 
 
 def set_key(mats, key):
@@ -516,7 +516,17 @@ def main():
         eye, tgt = VIEWS["from_front_door"]
         R.camera(scene, "Cam", lvl2b(eye), lvl2b(tgt), fov=R.PLAYER_FOV)
         scene.view_settings.exposure = 0.0
-        exposure[key] = R.calibrate(scene, os.path.join(out, "_probe.png"), 0.20 if key == "day" else 0.06, log)
+        if key == "day":
+            exposure[key] = R.calibrate(scene, os.path.join(out, "_probe.png"), 0.20, log)
+        else:
+            # ART_BIBLE 5 / Batch01: night = the day exposure + 2 stops (fixed, not re-calibrated to a brightness)
+            if "day" not in exposure:
+                build_lights(scene, lcoll, lights, "day")
+                set_key(mats, "day")
+                exposure["day"] = R.calibrate(scene, os.path.join(out, "_probe.png"), 0.20, log)
+                build_lights(scene, lcoll, lights, "night")
+                set_key(mats, "night")
+            exposure[key] = round(exposure["day"] + 2.0, 2)
         for v, _ in ks:
             eye, tgt = VIEWS[v]
             R.camera(scene, "Cam", lvl2b(eye), lvl2b(tgt), fov=R.PLAYER_FOV)

@@ -79,6 +79,10 @@ def dressing():
            note="on the canted wall over the transom (head 2.7)"),
         _i(P + "BrollyStand", (-0.78, 0, 1.77), 0, True, "Front Door", note="against the canted wall north of the door"),
         _i(P + "Pendant", (-0.1, 3.0, 5.45), 0, False, "Consultation Table"),
+        _i(P + "O03_BackFacing", (2.44, 0, 0.96), 0, False, "O03",
+           note="fixed to the showroom face of Batch29's display back (z 0.96), west of the showcase door; 34 mm "
+                "deep at most, the island loop's body starts at z 1.01",
+           printed_text=["FINE JEWELLERY & WATCHES (gilt, geometry)"]),
     ]
     return out
 
@@ -163,17 +167,27 @@ def stock():
             add("PriceTicket", x, y, z, yaw, 1.0, case)
 
     d = 0.632
-    # island (customers south, staff north)
-    for m, x, z in (("RingTray", 2.72, 2.85), ("RingTray", 3.18, 2.85), ("ChainPad", 2.7, 3.25),
-                    ("RingBox", 2.98, 3.27), ("EarringStand", 3.28, 3.27), ("WatchTray", 3.86, 2.85),
-                    ("BangleStand", 4.3, 2.85), ("RingCones", 3.82, 3.27), ("ChainPad", 4.28, 3.25)):
+    # island (customers south, staff north): three rows per bay, packed as a working jeweller's counter
+    rows = [("RingTray", 2.63, 2.66), ("RingTray", 2.965, 2.66), ("RingTray", 3.30, 2.66),
+            ("WatchTray", 3.69, 2.66), ("WatchTray", 4.035, 2.66), ("WatchTray", 4.38, 2.66),
+            ("ChainPad", 2.58, 2.93), ("ChainPad", 2.84, 2.93), ("ChainPad", 3.10, 2.93), ("ChainPad", 3.36, 2.93),
+            ("RingTray", 3.69, 2.93), ("RingTray", 4.035, 2.93), ("RingTray", 4.38, 2.93),
+            ("EarringStand", 2.6, 3.26), ("RingBox", 2.8, 3.26), ("RingBox", 2.92, 3.28), ("BangleStand", 3.14, 3.26),
+            ("RingCones", 3.39, 3.26), ("PendantBar", 3.65, 3.27), ("RingCones", 3.88, 3.26),
+            ("EarringStand", 4.13, 3.27), ("ChainPad", 4.42, 3.25)]
+    for m, x, z in rows:
         add(m, x, d, z, 0, 1, "Display Island")
-    tickets("Display Island", d, [(2.72, 2.68), (3.18, 2.68), (3.86, 2.7), (4.3, 2.68), (2.98, 3.13)])
-    # wall case (customers south)
-    for m, x, z in (("ChainPad", 1.42, 5.62), ("RingTray", 1.86, 5.6), ("EarringStand", 2.16, 5.66),
-                    ("WatchTray", 2.66, 5.6), ("RingCones", 3.05, 5.56), ("RingBox", 3.32, 5.66)):
+    tickets("Display Island", d, [(2.63, 2.555), (3.30, 2.555), (3.69, 2.555), (4.38, 2.555), (2.84, 2.85),
+                                   (4.035, 2.85), (3.14, 3.16), (3.88, 3.17)])
+    # wall case (customers south): two rows per bay
+    rows = [("RingTray", 1.33, 5.5), ("RingTray", 1.715, 5.5), ("RingTray", 2.10, 5.5),
+            ("WatchTray", 2.50, 5.5), ("WatchTray", 2.885, 5.5), ("WatchTray", 3.27, 5.5),
+            ("ChainPad", 1.3, 5.76), ("ChainPad", 1.55, 5.76), ("ChainPad", 1.8, 5.76), ("EarringStand", 2.1, 5.77),
+            ("BangleStand", 2.45, 5.77), ("RingCones", 2.7, 5.76), ("PendantBar", 2.95, 5.77),
+            ("EarringStand", 3.2, 5.77), ("RingBox", 3.4, 5.76)]
+    for m, x, z in rows:
         add(m, x, d, z, 0, 1, "Wall Case")
-    tickets("Wall Case", d, [(1.86, 5.46), (2.66, 5.46), (3.05, 5.45), (1.42, 5.48)])
+    tickets("Wall Case", d, [(1.33, 5.405), (2.10, 5.405), (2.50, 5.405), (3.27, 5.405), (1.55, 5.68)])
     # upper wall case: floor of the case 1.36, shelves 1.608 and 1.848
     for m, x, y, z, s in (("Bust", 1.48, 1.36, 5.78, 0.45), ("Bust", 1.98, 1.36, 5.78, 0.45),
                           ("EarringStand", 2.62, 1.36, 5.77, 1), ("Bust", 3.1, 1.36, 5.78, 0.45),
@@ -185,7 +199,9 @@ def stock():
         add(m, x, y, z, 0, s, "Wall Case (upper)")
     tickets("Wall Case (upper)", 1.608, [(2.42, 5.7), (3.32, 5.7)])
     # watch case: deck 0.832, shelves 1.068 and 1.298
-    for m, x, y, z, yw in (("WatchTray", 3.86, 0.832, 5.67, 0), ("WatchTray", 4.34, 0.832, 5.67, 0),
+    for m, x, y, z, yw in (("WatchTray", 3.79, 0.832, 5.62, 0), ("WatchTray", 4.41, 0.832, 5.62, 0),
+                           ("WatchPillow", 3.8, 0.832, 5.78, 0), ("WatchPillow", 4.1, 0.832, 5.76, 0),
+                           ("WatchPillow", 4.4, 0.832, 5.78, 0),
                            ("WatchTray", 3.86, 1.068, 5.67, 3), ("WatchPillow", 4.25, 1.068, 5.67, 0),
                            ("WatchPillow", 4.43, 1.068, 5.67, 0), ("WatchTray", 4.1, 1.298, 5.67, -2),
                            ("WatchPillow", 4.45, 1.298, 5.67, 0), ("WatchPillow", 3.74, 1.298, 5.67, 0)):
@@ -197,10 +213,12 @@ def stock():
     add("EarringStand", 0.96, 0.832, 5.45, 0, 1, "Tower Case")
     tickets("Tower Case", 0.832, [(0.8, 5.38)])
     # sales counter showcase (north section, customers west)
-    for m, x, z in (("RingTray", 6.45, 3.45), ("RingTray", 6.45, 3.92), ("RingBox", 6.68, 3.5),
-                    ("RingBox", 6.68, 3.86), ("RingBox", 6.68, 4.08)):
+    for m, x, z in (("RingTray", 6.33, 3.38), ("RingTray", 6.33, 3.70), ("RingTray", 6.33, 4.02),
+                    ("ChainPad", 6.53, 3.33), ("ChainPad", 6.53, 3.55), ("ChainPad", 6.53, 3.77),
+                    ("ChainPad", 6.53, 3.99), ("RingBox", 6.7, 3.35), ("RingBox", 6.7, 3.6), ("RingBox", 6.7, 3.85),
+                    ("RingBox", 6.7, 4.1)):
         add(m, x, d, z, 90, 1, "Sales Counter")
-    tickets("Sales Counter", d, [(6.28, 3.45), (6.28, 3.92)], 90)
+    tickets("Sales Counter", d, [(6.24, 3.38), (6.24, 4.02)], 90)
     # O12 (faces the street, west): busts on the risers, pieces on the blocks, boxes on the bed
     for yc, blocks in ((3.95, ("WatchPillow", "RingCones")), (4.55, ("WatchPillow", "WatchPillow")),
                        (5.15, ("BangleStand", "WatchPillow"))):

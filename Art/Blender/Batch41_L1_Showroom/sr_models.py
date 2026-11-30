@@ -363,7 +363,7 @@ def till():
     for r in range(5):
         for c in range(7):
             x, y = -0.13 + c * 0.043, -0.1 + r * 0.038
-            m.box((x - 0.016, y - 0.013, 0.06), (x + 0.016, y + 0.013, 0.068), PD if (r + c) % 5 else "Plastic_Red")
+            m.box((x - 0.016, y - 0.013, 0.06), (x + 0.016, y + 0.013, 0.068), "Plastic_Red" if (r, c) == (0, 6) else (CREAM if r == 4 else PD))
     m.box((-0.15, 0.1, 0.06), (0.05, 0.13, 0.065), GL)
     m.pop()
     m.box((0.06, 0.06, 0.1), (0.17, 0.18, 0.2), CREAM, bevel=0.004)                         # printer
@@ -371,7 +371,7 @@ def till():
     m.box((0.08, 0.118, 0.2), (0.15, 0.123, 0.26), LABEL)                                   # receipt paper
     m.cyl((-0.12, 0.16, 0.1), (-0.12, 0.16, 0.3), 0.012, CREAM, segs=8)
     m.box((-0.18, 0.13, 0.3), (-0.06, 0.19, 0.36), PD, bevel=0.004)
-    m.box((-0.17, 0.129, 0.31), (-0.07, 0.13, 0.35), "Emit_Red")                            # customer display (standby)
+    m.box((-0.17, 0.19, 0.31), (-0.07, 0.191, 0.35), "Emit_Red")                            # customer display (standby)
     return m
 
 
@@ -394,7 +394,7 @@ def counter_set():
     m.pop()
     # repairs sign: acrylic A5 stand facing the customer
     m.box((-0.27, -0.62, top), (-0.22, -0.48, top + 0.008), GL)
-    m.push(tr(-0.245, -0.55, top + 0.008) @ rz(90) @ rx(80))
+    m.push(tr(-0.245, -0.55, top + 0.008) @ rz(-90) @ rx(80) @ tr(0, 0.1, 0))
     SH.label(m, "REPAIRS", 0.03, CREAM, INK, 0.15, 0.2, 0.004, at=None, width=0.12)
     m.pop()
     # felt pad with a service tray, loupe, ring sizers, cloth
@@ -558,10 +558,10 @@ def plant():
     rnd = random.Random(41)
     for k in range(22):
         a = 2 * math.pi * k / 22 + rnd.uniform(-0.15, 0.15)
-        tilt = rnd.uniform(4, 15)
-        length = rnd.uniform(0.35, 0.65)
+        tilt = rnd.uniform(8, 20)          # from the vertical
+        length = rnd.uniform(0.35, 0.6)
         base = Vector((0.03 * math.cos(a), 0.03 * math.sin(a), 0.27))
-        m.push(Matrix.Translation(base) @ rz(math.degrees(a) - 90) @ rx(-tilt))
+        m.push(Matrix.Translation(base) @ rz(math.degrees(a) - 90) @ rx(90 - tilt))
         pts = [(0.0, 0.0), (0.02, length * 0.3), (0.016, length * 0.8), (0.0, length)]
         for (w0, y0), (w1, y1) in zip(pts[:-1], pts[1:]):
             bend = 0.0
@@ -624,8 +624,27 @@ def pendant():
     return m
 
 
+def o03_facing():
+    m = geo.Model(PRE + "O03_BackFacing", kind="prop",
+                  role="Panelled facing on the showroom face of Batch29's O03 display back (west of the showcase door): "
+                       "three veneer panels on 4 mm reveals, dark skirting, brass dado rail, a gilt-lettered shop board; "
+                       "authored in level orientation, pivot at (2.44, 0, 0.96), faces north (+y)")
+    cols = [(-1.16, -0.38), (-0.38, 0.40), (0.40, 1.18)]
+    for a, b in cols:
+        m.box((a + 0.002, 0.0, 0.1), (b - 0.002, 0.012, 2.85), WV, bevel=0.0015, skip=("-y",))
+    m.box((-1.16, 0.0, 0.0), (1.18, 0.015, 0.1), "Timber_Painted_Dark", skip=("-y", "-z"))
+    m.box((-1.16, 0.012, 0.9), (1.18, 0.022, 0.92), BR, bevel=0.002)
+    m.box((-0.78, 0.012, 2.0), (0.78, 0.034, 2.36), "Timber_Painted_Dark", bevel=0.004)
+    m.box((-0.8, 0.012, 1.98), (0.8, 0.03, 2.0), BR)
+    m.box((-0.8, 0.012, 2.36), (0.8, 0.03, 2.38), BR)
+    m.push(tr(0, 0.034, 2.18) @ rz(180) @ rx(90))
+    SH.label(m, "FINE JEWELLERY  &  WATCHES", 0.07, "Timber_Painted_Dark", GOLD, 1.5, 0.3, 0.001, width=1.4)
+    m.pop()
+    return m
+
+
 def all_models():
-    return [case_island(), case_wall(), case_wall_upper(), case_watch(), counter_sales(), o12_display(),
+    return [case_island(), case_wall(), case_wall_upper(), case_watch(), counter_sales(), o12_display(), o03_facing(),
             stock_bust(), stock_ring_tray(), stock_watch_tray(), stock_watch_pillow(), stock_earrings(), stock_ring_cones(), stock_bangles(),
             stock_pendants(), stock_ring_box(), stock_chain_pad(), stock_ticket(),
             till(), counter_set(), stool(), bin_(), clock(), mirror(), certificate(), sign_hanging(), door_mat(),
