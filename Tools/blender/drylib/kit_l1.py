@@ -412,6 +412,9 @@ def dormer(m, u, depth, eaves_z, ridge_z, width=1.10, height=1.25, setback=0.35,
             m.box((0.0, 0.0, -0.05), (ln, run + 0.40, 0.0), SLATE)
             m.pop()
         m.cyl((x_c, y - 0.17, top + rise + 0.02), (x_c, y + run + 0.2, top + rise + 0.02), 0.07, "Clay_Ridge", segs=8)
+        # the dormer's front gable: a dark timber triangle over the head, under the two slopes
+        tri = [(u, top - 0.02), (u + width, top - 0.02), (x_c, top + rise - 0.02)]
+        SH.plate(m, tri, 0.0, 0.08, DARK, at=Matrix(((1, 0, 0, 0), (0, 0, -1, y + 0.04), (0, 1, 0, 0), (0, 0, 0, 1))))
     return {"slots": _slots(m), "lit": lit}
 
 
@@ -643,8 +646,8 @@ def gable_roof(m, length, depth, eaves_z, ridge_z, overhang=0.20, verge=0.08, t=
             continue
         u = 0.0 if i == 0 else length
         inward = i == 0
-        if kind == "gable":
-            gable_wall(m, depth, eaves_z, ridge_z, wall_material, wall_t, u, inward)
+        if kind == "gable":     # under the slates: the triangle stops 5 mm below the sheet's underside
+            gable_wall(m, depth, eaves_z - tv - 0.005, ridge_z - tv - 0.005, wall_material, wall_t, u, inward)
         else:
             coped_gable(m, depth, eaves_z, ridge_z, u, inward, wall_material, wall_t)
     return {"slots": _slots(m), "pitch_deg": math.degrees(p)}
