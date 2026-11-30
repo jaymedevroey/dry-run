@@ -1,6 +1,6 @@
 {
  "batch": "Batch25_L1_Streets",
- "round": 1,
+ "round": 3,
  "models": {
   "SM_L1_Streets_G01_QuayRoad": {
    "triangles": 6670,
@@ -42,7 +42,9 @@
     "pinned_edge_y_min": -0.1334,
     "pinned_edge_y_max": -0.12,
     "count": 128
-   }
+   },
+   "top_area_m2": 170.453,
+   "polygon_area_less_holes_m2": 170.423
   },
   "SM_L1_Streets_G02_CanalSide": {
    "triangles": 3238,
@@ -84,7 +86,9 @@
     "pinned_edge_y_min": -0.1597,
     "pinned_edge_y_max": -0.12,
     "count": 104
-   }
+   },
+   "top_area_m2": 75.407,
+   "polygon_area_less_holes_m2": 75.367
   },
   "SM_L1_Streets_G03_Junction": {
    "triangles": 1050,
@@ -126,7 +130,9 @@
     "pinned_edge_y_min": -0.1361,
     "pinned_edge_y_max": -0.12,
     "count": 54
-   }
+   },
+   "top_area_m2": 19.216,
+   "polygon_area_less_holes_m2": 19.205
   },
   "SM_L1_Streets_G04_QuayBays": {
    "triangles": 2404,
@@ -168,7 +174,9 @@
     "pinned_edge_y_min": -0.1362,
     "pinned_edge_y_max": -0.12,
     "count": 108
-   }
+   },
+   "top_area_m2": 49.217,
+   "polygon_area_less_holes_m2": 49.193
   },
   "SM_L1_Streets_G05_CanalBays": {
    "triangles": 1004,
@@ -210,7 +218,9 @@
     "pinned_edge_y_min": -0.12,
     "pinned_edge_y_max": -0.12,
     "count": 45
-   }
+   },
+   "top_area_m2": 21.611,
+   "polygon_area_less_holes_m2": 21.6
   },
   "SM_L1_Streets_G06_QuayStripSouth": {
    "triangles": 740,
@@ -252,7 +262,9 @@
     "pinned_edge_y_min": -0.1343,
     "pinned_edge_y_max": -0.12,
     "count": 32
-   }
+   },
+   "top_area_m2": 12.81,
+   "polygon_area_less_holes_m2": 12.802
   },
   "SM_L1_Streets_G07_QuayStripNorth": {
    "triangles": 454,
@@ -294,7 +306,9 @@
     "pinned_edge_y_min": -0.1575,
     "pinned_edge_y_max": -0.12,
     "count": 28
-   }
+   },
+   "top_area_m2": 7.407,
+   "polygon_area_less_holes_m2": 7.402
   },
   "SM_L1_Streets_G08_LoadingBay": {
    "triangles": 616,
@@ -336,7 +350,9 @@
     "pinned_edge_y_min": -0.12,
     "pinned_edge_y_max": -0.12,
     "count": 25
-   }
+   },
+   "top_area_m2": 12.767,
+   "polygon_area_less_holes_m2": 12.76
   },
   "SM_L1_Streets_G09_NorthPavement": {
    "triangles": 4842,
@@ -380,7 +396,9 @@
     "pinned_edge_y_min": -0.095,
     "pinned_edge_y_max": 0.0,
     "count": 381
-   }
+   },
+   "top_area_m2": 77.38,
+   "polygon_area_less_holes_m2": 77.363
   },
   "SM_L1_Streets_G10_TerracePavement": {
    "triangles": 2591,
@@ -424,7 +442,9 @@
     "pinned_edge_y_min": -0.0,
     "pinned_edge_y_max": 0.0,
     "count": 217
-   }
+   },
+   "top_area_m2": 43.494,
+   "polygon_area_less_holes_m2": 43.493
   },
   "SM_L1_Streets_Markings": {
    "triangles": 2653,

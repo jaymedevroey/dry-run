@@ -61,12 +61,12 @@ def log(*a):
 # ---------------------------------------------------------------- materials (review node trees; the slot is the contract)
 # Kit stand-ins (feature/M6-art-l1-kit owns these names), and the new slots of this batch.
 SLOTS = {
-    "Asphalt":           dict(albedo="#3C3B3A", smooth=0.25, kind="asphalt", kit=True),
-    "Stone_Flag":        dict(albedo="#6F675B", smooth=0.30, kind="flag", kit=True),
+    "Asphalt":           dict(albedo="#44413D", smooth=0.25, kind="asphalt", kit=True),
+    "Stone_Flag":        dict(albedo="#706453", smooth=0.30, kind="flag", kit=True),
     "Granite_Kerb":      dict(albedo="#77746F", smooth=0.40, kind="granite", kit=True),
     "Cast_Iron_Black":   dict(albedo="#2B2B2C", smooth=0.45, kind="iron", kit=True, metallic=0.4),
     "Concrete_Slab":     dict(albedo="#6E6C68", smooth=0.25, kind="plain", kit=True),
-    "Asphalt_Patch":     dict(albedo="#2B2A29", smooth=0.32, kind="asphalt", kit=False),
+    "Asphalt_Patch":     dict(albedo="#2A2928", smooth=0.32, kind="asphalt", kit=False),
     "Bitumen_Seal":      dict(albedo="#252423", smooth=0.45, kind="plain", kit=False),
     "Paint_Road_White":  dict(albedo="#D2D0C8", smooth=0.45, kind="paint", kit=False),
     "Paint_Road_Yellow": dict(albedo="#D2A93C", smooth=0.45, kind="paint", kit=False),
@@ -159,26 +159,29 @@ def make_material(name, spec):
         nt.links.new(vec, vor.inputs["Vector"])
         light = _range(nt, vor.outputs["Distance"], 0.0, 0.25)
         c0 = _mix(nt, hex_lin(spec["albedo"]), [x * 1.35 for x in base[:3]] + [1.0], _range(nt, fine.outputs["Fac"], 0.35, 0.7))
-        c1 = _mix(nt, c0, [x * 0.8 for x in base[:3]] + [1.0], _range(nt, mot.outputs["Fac"], 0.45, 0.65))
+        c1 = _mix(nt, c0, [x * 0.72 for x in base[:3]] + [1.0], _range(nt, mot.outputs["Fac"], 0.4, 0.66))
+        big = _n(nt, "ShaderNodeTexNoise", Scale=0.15, Detail=2.0, Roughness=0.5)
+        nt.links.new(vec, big.inputs["Vector"])
+        c1 = _mix(nt, c1, [x * 1.25 for x in base[:3]] + [1.0], _range(nt, big.outputs["Fac"], 0.5, 0.7))
         col = _mix(nt, [x * 1.6 for x in base[:3]] + [1.0], c1, light)
         mid = _n(nt, "ShaderNodeTexNoise", Scale=2.5, Detail=3.0, Roughness=0.5)
         nt.links.new(vec, mid.inputs["Vector"])
-        height = _math(nt, "ADD", fine.outputs["Fac"], _math(nt, "MULTIPLY", mid.outputs["Fac"], 1.5))
-        hstr = 0.35
+        height = _math(nt, "ADD", fine.outputs["Fac"], _math(nt, "MULTIPLY", mid.outputs["Fac"], 0.6))
+        hstr = 0.25
     elif kind == "flag":
         br = _n(nt, "ShaderNodeTexBrick", Scale=1.0, **{"Mortar Size": 0.008, "Mortar Smooth": 0.3, "Bias": 0.0,
-                                                         "Brick Width": 0.92, "Row Height": 0.6})
+                                                         "Brick Width": 0.78, "Row Height": 0.55})
         br.offset = 0.41
         br.offset_frequency = 2
         br.squash = 0.72
         br.squash_frequency = 3
         br.inputs["Color1"].default_value = hex_lin(spec["albedo"])
-        br.inputs["Color2"].default_value = hex_lin("#625B51")
+        br.inputs["Color2"].default_value = hex_lin("#5C5246")
         br.inputs["Mortar"].default_value = hex_lin("#3E362E")
         nt.links.new(vec, br.inputs["Vector"])
         grain = _n(nt, "ShaderNodeTexNoise", Scale=9.0, Detail=6.0, Roughness=0.65)
         nt.links.new(vec, grain.inputs["Vector"])
-        col = _mix(nt, br.outputs["Color"], hex_lin("#8C8576"), _math(nt, "MULTIPLY", _range(nt, grain.outputs["Fac"], 0.45, 0.75), 0.5))
+        col = _mix(nt, br.outputs["Color"], hex_lin("#877A66"), _math(nt, "MULTIPLY", _range(nt, grain.outputs["Fac"], 0.45, 0.75), 0.5))
         joint = _math(nt, "SUBTRACT", 1.0, br.outputs["Fac"])
         height = _math(nt, "ADD", _math(nt, "MULTIPLY", grain.outputs["Fac"], 0.3), _math(nt, "MULTIPLY", joint, 0.7))
         hstr = 0.5
@@ -211,19 +214,26 @@ def make_material(name, spec):
         col = _mix(nt, col, hex_lin("#4E3F2E"), _math(nt, "MULTIPLY", g, 0.85))
     damp = _range(nt, wet, 0.0, 0.6)
     pud = _range(nt, wet, 0.8, 0.95)
-    col = _mix(nt, col, hex_lin("#000000"), _math(nt, "MULTIPLY", damp, 0.42))
+    col = _mix(nt, col, hex_lin("#000000"), _math(nt, "MULTIPLY", damp, 0.3 if kind == "asphalt" else 0.4))
     col = _mix(nt, col, hex_lin("#000000"), _math(nt, "MULTIPLY", pud, 0.15))
     if not isinstance(col, (tuple, list)):
         nt.links.new(col, bsdf.inputs["Base Color"])
     else:
         bsdf.inputs["Base Color"].default_value = col
-    r1 = _lerp(nt, rough0, 0.09 if kind in ("asphalt", "flag", "paint") else 0.2, damp)
+    if kind in ("asphalt", "flag"):
+        rn = _n(nt, "ShaderNodeTexNoise", Scale=0.9, Detail=4.0, Roughness=0.6)
+        nt.links.new(vec, rn.inputs["Vector"])
+        rd = _math(nt, "ADD", _math(nt, "MULTIPLY", _range(nt, rn.outputs["Fac"], 0.38, 0.68), 0.26), 0.04)
+    else:
+        rd = 0.12 if kind == "paint" else 0.2
+    r1 = _lerp(nt, rough0, rd, damp)
     r2 = _lerp(nt, r1, 0.01, pud)
     nt.links.new(r2, bsdf.inputs["Roughness"])
     if height is not None and hstr > 0:
         bump = _n(nt, "ShaderNodeBump", Distance=0.004)
         nt.links.new(height, bump.inputs["Height"])
-        nt.links.new(_math(nt, "MULTIPLY", _math(nt, "SUBTRACT", 1.0, pud), hstr), bump.inputs["Strength"])
+        flat = _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", 1.0, pud), _math(nt, "SUBTRACT", 1.0, _math(nt, "MULTIPLY", damp, 0.5)))
+        nt.links.new(_math(nt, "MULTIPLY", flat, hstr), bump.inputs["Strength"])
         nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return m
 
@@ -651,7 +661,7 @@ CONCEPT = BLOCK["camera"]
 EYES = {
     "eye_start": ((-9.7, 1.65, -4.0), 94.0, 8.0),
     "eye_corner": ((1.6, 1.65, -1.0), 232.0, 24.0),
-    "eye_terrace": ((-3.0, 1.65, 12.2), 190.0, 10.0),
+    "eye_terrace": ((-2.6, 1.65, 14.9), 196.0, 11.0),
     "detail_corner": ((-0.6, 1.3, -6.2), 300.0, 22.0),
     "eye_shop": ((-3.4, 1.65, -9.0), 30.0, 9.0),
 }
@@ -678,7 +688,7 @@ def build_keys(scene, mats):
     scene.collection.children.link(day)
     scene.collection.children.link(night)
     # night: the shop window (O03) as a warm area light facing the street, the two quay lamps, the door lamp
-    R.light(scene, night, "Shop Window", "AREA", (2.9, -0.25, 1.6), (2.9, -3.0, 0.4), power=420.0, colour="#FFC98E", size=4.0)
+    R.light(scene, night, "Shop Window", "AREA", (2.9, -0.25, 1.6), (2.9, -3.0, 0.4), power=70.0, colour="#FFC98E", size=4.0)
     R.light(scene, night, "Shop Door", "AREA", (-0.55, 0.65, 1.3), (-2.0, -0.4, 0.4), power=90.0, colour="#FFC98E", size=1.0)
     for p in BLOCK["props"]:
         if p["id"] in ("P01", "P02"):
@@ -701,7 +711,7 @@ def apply_key(scene, key, day, night, mats):
         lan.inputs["Emission Strength"].default_value = 0.0
     else:
         R.world(scene, "#1B2232", 0.06)
-        win.inputs["Emission Strength"].default_value = 4.0
+        win.inputs["Emission Strength"].default_value = 14.0
         lan.inputs["Emission Strength"].default_value = 30.0
 
 
@@ -715,12 +725,30 @@ def sky_gradient(scene):
     nt.links.new(tc.outputs["Generated"], sep.inputs[0])
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.45
-    ramp.color_ramp.elements[0].color = hex_lin("#B9BEC4")
+    ramp.color_ramp.elements[0].color = hex_lin("#D2D5D9")
     ramp.color_ramp.elements[1].position = 0.9
     ramp.color_ramp.elements[1].color = hex_lin("#8E98A4")
     nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
-    return ramp
+    cl = nt.nodes.new("ShaderNodeTexNoise")
+    cl.inputs["Scale"].default_value = 3.0
+    cl.inputs["Detail"].default_value = 6.0
+    nt.links.new(tc.outputs["Generated"], cl.inputs["Vector"])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    mix.inputs[0].default_value = 0.55
+    nt.links.new(ramp.outputs["Color"], mix.inputs[6])
+    nt.links.new(cl.outputs["Fac"], mix.inputs[7])
+    out = nt.nodes.new("ShaderNodeMath")
+    gain = nt.nodes.new("ShaderNodeMix")
+    gain.data_type = "RGBA"
+    gain.blend_type = "MIX"
+    gain.inputs[0].default_value = 1.0
+    nt.links.new(mix.outputs[2], gain.inputs[7])
+    nt.nodes.remove(out)
+    ramp.name = "Sky Ramp"
+    gain.name = "Sky Out"
+    return gain
 
 
 # ---------------------------------------------------------------- main
@@ -747,7 +775,10 @@ def main():
         obj, pivot, stones = build_ground(gid, exp, mats)
         fbx = export_obj(obj)
         obj.location = (pivot[0], pivot[2], pivot[1])
-        extra = {"id": gid, "kerb_stones": stones, "seams": edge_heights(gid, obj, pivot)}
+        top = sum(pl.area for pl in obj.data.polygons if pl.normal.z > 0.5 and obj.data.materials[pl.material_index].name != "Granite_Kerb")
+        want = abs(S.signed_area(S.POLYS[gid])) - sum(abs(S.signed_area(h)) for h in ground_holes(gid))
+        extra = {"id": gid, "kerb_stones": stones, "seams": edge_heights(gid, obj, pivot),
+                 "top_area_m2": round(top, 3), "polygon_area_less_holes_m2": round(want, 3)}
         models[obj.name] = mesh_metrics(obj, pivot, fbx, extra)
         instances.append({"model": obj.name, "id": gid, "position": list(pivot), "yaw": 0.0, "scale": [1, 1, 1],
                           "solid": False, "walkable": True})
@@ -808,7 +839,7 @@ def main():
     scene.cycles.max_bounces = 6
     scene.render.use_persistent_data = True
     only = arg("--views")
-    exposure = {"day": float(arg("--exp-day", "1.0")), "night": float(arg("--exp-night", "1.0"))}
+    exposure = {"day": float(arg("--exp-day", "1.0")), "night": float(arg("--exp-night", "2.0"))}
     for view, key in VIEWS:
         tag = f"{view}_{key}"
         if only and tag not in only.split(","):
@@ -819,11 +850,10 @@ def main():
         for l in list(bg.inputs["Color"].links):
             nt.links.remove(l)
         if key == "day":
-            ramp = nt.nodes.get("Sky Ramp")
-            if ramp is None:
-                ramp = sky_gradient(scene)
-                ramp.name = "Sky Ramp"
-            nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
+            sky = nt.nodes.get("Sky Out")
+            if sky is None:
+                sky = sky_gradient(scene)
+            nt.links.new(sky.outputs[2], bg.inputs["Color"])
         if view == "concept":
             hfov = 2 * math.degrees(math.atan(CONCEPT["width"] / 2 / CONCEPT["focal_px"]))
             unity_camera(scene, "Cam " + view, CONCEPT["pos"], CONCEPT["yaw_deg"], CONCEPT["pitch_deg"], hfov=hfov)
