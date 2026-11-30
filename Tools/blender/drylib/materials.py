@@ -736,3 +736,276 @@ def build_loot_details(mats):
         if m is not None:
             m.node_tree.nodes["Principled BSDF"].inputs["Specular Tint"].default_value = hex_lin(LOOT_CLASSES[name]["albedo"])
     return mats
+
+
+# ---------------------------------------------------------------- Batch20_L1_Kit (added; nothing above changes)
+# The exterior kit of level L1 (BRIEF section 5, LEVEL_L1 17.1). Albedo targets were sampled from
+# docs/reference/tutorial-surroundings/concept_01.png (mean of a patch, then lifted by one exposure gain, x2.86 linear,
+# that maps the image's white render to albedo luma 200, and checked against the 40 to 235 rule of ART_BIBLE 3.2).
+# Wet and dark surfaces (slate, asphalt, water) carry sky reflections in the image, so their albedo is the dry value
+# below the reflection. Surface detail (brick courses, slate courses, ashlar and paving joints, soot, moss) is
+# procedural colour and bump in build_l1_details(), never geometry. The kit (drylib/kit_l1.py) uses only these slots.
+L1_CLASSES = {
+    "Stone_Ashlar_Buff":    dict(albedo="#BFA98F", metallic=0.0, smooth=0.22, kind="ashlar",   unity="M_Stone_Ashlar_Buff (new: buff sandstone ashlar of the jeweller's front, 600 x 300 mm blocks on 6 mm joints, soot below the cornice and sills)"),
+    "Stone_Dressed":        dict(albedo="#CDBDA8", metallic=0.0, smooth=0.25, kind="dressed",  unity="M_Stone_Dressed (new: tooled stone of heads, sills, copings, quoins, string courses and cornices; lighter than the ashlar, weathered)"),
+    "Render_Buff":          dict(albedo="#BCAE98", metallic=0.0, smooth=0.18, kind="render",   unity="M_Render_Buff (new: buff lime render, stained under sills and at the foot, flaking patches)"),
+    "Render_White":         dict(albedo="#CEC7BD", metallic=0.0, smooth=0.20, kind="render",   unity="M_Render_White (new: white painted render, dirty grey-white, stained and flaking)"),
+    "Brick_RedBrown":       dict(albedo="#875E4D", metallic=0.0, smooth=0.18, kind="brick",    unity="M_Brick_RedBrown (new: red-brown stock brick, Flemish-look stretcher courses 215 x 65 mm on 10 mm mortar joints, brick-to-brick variation, soot)"),
+    "Slate_Roof":           dict(albedo="#5B5B60", metallic=0.0, smooth=0.40, kind="slate",    unity="M_Slate_Roof (new: Welsh slate, 250 mm gauge courses parallel to the eaves, staggered joints, moss towards the eaves)"),
+    "Clay_Ridge":           dict(albedo="#9A5844", metallic=0.0, smooth=0.30, kind="clay",     unity="M_Clay_Ridge (new: red clay ridge and hip tiles)"),
+    "Clay_Pot":             dict(albedo="#A6654B", metallic=0.0, smooth=0.25, kind="clay",     unity="M_Clay_Pot (new: terracotta chimney pots, sooted at the rim)"),
+    "Lead_Sheet":           dict(albedo="#7C8184", metallic=0.0, smooth=0.32, kind="lead",     unity="M_Lead_Sheet (new: weathered lead with white-grey patina: valleys, flashings, dormer cheeks' aprons; dielectric, the patina is the surface)"),
+    "Timber_Painted_Dark":  dict(albedo="#3B3F41", metallic=0.0, smooth=0.45, kind="timber",   unity="M_Timber_Painted_Dark (new: charcoal gloss paint on timber: shopfronts, fascias, doors)"),
+    "Timber_Painted_Light": dict(albedo="#D9D5CB", metallic=0.0, smooth=0.45, kind="timber",   unity="M_Timber_Painted_Light (new: off-white paint on timber: sash frames, glazing bars, casements)"),
+    "Glass_Window":         dict(albedo="#C9D3D0", metallic=0.0, smooth=0.94, kind="glass",    unity="M_Glass_Window (new variant of M_Glass: single float glazing of sashes and shop windows, a little dirt)"),
+    "Cast_Iron_Black":      dict(albedo="#2E3031", metallic=0.0, smooth=0.38, kind="iron",     unity="M_Cast_Iron_Black (new: black-painted cast iron: gutters, downpipes, railings, lamp posts; rust bloom at joints)"),
+    "Stone_Flag":           dict(albedo="#9C8A75", metallic=0.0, smooth=0.30, kind="flags",    unity="M_Stone_Flag (new: sandstone paving flags 600 x 450 mm, joints, tone per flag)"),
+    "Granite_Kerb":         dict(albedo="#7A797A", metallic=0.0, smooth=0.35, kind="granite",  unity="M_Granite_Kerb (new: grey granite kerb and coping, speckle)"),
+    "Stone_Quay":           dict(albedo="#7D7063", metallic=0.0, smooth=0.25, kind="quay",     unity="M_Stone_Quay (new: quay wall blocks 900 x 450 mm, darker and greener towards the water)"),
+    "Asphalt":              dict(albedo="#55524F", metallic=0.0, smooth=0.30, kind="asphalt",  unity="M_Asphalt (new: worn asphalt, aggregate speckle, patched)"),
+    "Concrete_Slab":        dict(albedo="#8F887F", metallic=0.0, smooth=0.28, kind="concrete", unity="M_Concrete_Slab (new: yard slabs 1.2 m on joints, stained)"),
+    "Boarding_Ply":         dict(albedo="#A88C68", metallic=0.0, smooth=0.25, kind="ply",      unity="M_Boarding_Ply (new: weathered exterior plywood boarding, grain)"),
+    "Foliage_Autumn":       dict(albedo="#8C6A3C", metallic=0.0, smooth=0.20, kind="foliage",  unity="M_Foliage_Autumn (new: autumn leaf mass, ochre to rust)"),
+    "Foliage_Green":        dict(albedo="#4F5B36", metallic=0.0, smooth=0.20, kind="foliage",  unity="M_Foliage_Green (new: ivy, hedge and evergreen leaf mass)"),
+    "Bark":                 dict(albedo="#4F463E", metallic=0.0, smooth=0.15, kind="bark",     unity="M_Bark (new: tree bark, furrowed)"),
+    "Water_Canal":          dict(albedo="#3D3F3A", metallic=0.0, smooth=0.95, kind="water",    unity="M_Water_Canal (new: still canal water, dark olive, ripple normal)"),
+    "Emit_Window_Warm":     dict(albedo="#5A5248", metallic=0.0, smooth=0.30, kind="plain",    unity="M_Window_Warm (new emitter: the lit room or blind behind a window; off: a dim warm grey; lit #FFC98A HDR 3)"),
+    "Emit_Lamp_Warm":       dict(albedo="#D8CDB8", metallic=0.0, smooth=0.50, kind="plain",    unity="M_Lamp_Warm (new emitter: street and wall lamp glass; off: opal; lit #FFD9A0 HDR 6)"),
+}
+CLASSES.update(L1_CLASSES)
+L1_EMIT_ON = {"Emit_Window_Warm": ("#FFC98A", 3.0), "Emit_Lamp_Warm": ("#FFD9A0", 6.0)}
+# Review renders: the emitters' strength by key (the Unity HDR value of L1_EMIT_ON is for the game's exposure).
+L1_EMIT_REVIEW = {"day": 0.0, "night": 1.0}
+
+
+def _node(nt, kind, **inputs):
+    n = nt.nodes.new(kind)
+    for k, v in inputs.items():
+        n.inputs[k].default_value = v
+    return n
+
+
+def _vec(nt, op, a, b=None):
+    n = nt.nodes.new("ShaderNodeVectorMath")
+    n.operation = op
+    for i, v in enumerate((a, b)):
+        if v is None:
+            continue
+        if isinstance(v, (tuple, list)):
+            n.inputs[i].default_value = v
+        else:
+            nt.links.new(v, n.inputs[i])
+    return n.outputs["Vector"] if op not in ("DOT_PRODUCT", "LENGTH", "DISTANCE") else n.outputs["Value"]
+
+
+def _combine(nt, x, y, z=0.0):
+    n = nt.nodes.new("ShaderNodeCombineXYZ")
+    for i, v in enumerate((x, y, z)):
+        if isinstance(v, (int, float)):
+            n.inputs[i].default_value = v
+        else:
+            nt.links.new(v, n.inputs[i])
+    return n.outputs["Vector"]
+
+
+def surface_coords(nt):
+    """Object-space coordinates that follow the surface, for any wall or roof orientation (no UVs needed):
+    H runs horizontally along the face, S runs up the face (z on a wall, the slope length on a roof plane), so
+    courses stay level on every wall and parallel to the eaves on every roof. Returns (H, S, P, N, Nz)."""
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    P, N = tc.outputs["Object"], tc.outputs["Normal"]
+    t = _vec(nt, "NORMALIZE", _vec(nt, "CROSS_PRODUCT", N, (0.0, 0.0, 1.0)))
+    H = _vec(nt, "DOT_PRODUCT", P, t)
+    sp = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(N, sp.inputs["Vector"])
+    nz = sp.outputs["Z"]
+    sinp = _math(nt, "SQRT", _math(nt, "MAXIMUM", _math(nt, "SUBTRACT", 1.0, _math(nt, "MULTIPLY", nz, nz)), 0.04))
+    pp = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(P, pp.inputs["Vector"])
+    S = _math(nt, "DIVIDE", pp.outputs["Z"], sinp)
+    return H, S, P, N, nz
+
+
+def _noise(nt, vec, scale, detail=2.0, rough=0.5):
+    n = _node(nt, "ShaderNodeTexNoise", Scale=scale, Detail=detail, Roughness=rough)
+    nt.links.new(vec, n.inputs["Vector"])
+    return n.outputs["Fac"]
+
+
+def _bump(nt, bsdf, height, strength, distance):
+    b = _node(nt, "ShaderNodeBump", Strength=strength, Distance=distance)
+    nt.links.new(height, b.inputs["Height"])
+    nt.links.new(b.outputs["Normal"], bsdf.inputs["Normal"])
+    return b
+
+
+def _blocks(nt, H, S, width, row, mortar, offset=0.5, c1=None, c2=None, mortar_col=None):
+    """A Brick texture on surface coordinates in metres: returns (colour, mortar mask)."""
+    br = nt.nodes.new("ShaderNodeTexBrick")
+    br.offset = offset
+    br.offset_frequency = 2
+    br.inputs["Scale"].default_value = 1.0
+    br.inputs["Brick Width"].default_value = width
+    br.inputs["Row Height"].default_value = row
+    br.inputs["Mortar Size"].default_value = mortar
+    br.inputs["Mortar Smooth"].default_value = 0.2
+    br.inputs["Bias"].default_value = 0.0
+    if c1 is not None:
+        br.inputs["Color1"].default_value = c1
+    if c2 is not None:
+        br.inputs["Color2"].default_value = c2
+    if mortar_col is not None:
+        br.inputs["Mortar"].default_value = mortar_col
+    nt.links.new(_combine(nt, H, S), br.inputs["Vector"])
+    return br.outputs["Color"], br.outputs["Fac"]
+
+def _l1_detail(m, name, spec):
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    base = hex_lin(spec["albedo"])
+    kind = spec["kind"]
+    rough0 = 1.0 - spec["smooth"]
+    if kind in ("plain", "glass"):
+        return
+    H, S, P, N, nz = surface_coords(nt)
+    big = _noise(nt, P, 0.45, 3.0, 0.55)       # metre-scale weathering
+    mid = _noise(nt, P, 3.0, 3.0, 0.5)
+    fine = _noise(nt, P, 40.0, 2.0, 0.5)
+    col = base
+    rough = None
+    height = None
+    if kind == "brick":
+        col, mortar = _blocks(nt, H, S, 0.225, 0.075, 0.010, c1=_shade(base, 0.80), c2=_shade(base, 1.18),
+                              mortar_col=hex_lin("#8F867C"))
+        tint = _mix_rgb(nt, col, _shade(base, 0.62), _map(nt, mid, 0.45, 0.75, 0.0, 0.45))
+        col = _mix_rgb(nt, tint, hex_lin("#3B3430"), _map(nt, big, 0.5, 0.72, 0.0, 0.55))      # soot
+        height = _math(nt, "ADD", _math(nt, "MULTIPLY", mortar, -1.0), _math(nt, "MULTIPLY", fine, 0.15))
+        _bump(nt, bsdf, height, 0.55, 0.006)
+        rough = _math(nt, "ADD", rough0, _math(nt, "MULTIPLY", mortar, 0.08))
+    elif kind == "ashlar":
+        col, mortar = _blocks(nt, H, S, 0.60, 0.30, 0.006, c1=_shade(base, 0.93), c2=_shade(base, 1.07),
+                              mortar_col=hex_lin("#A89A86"))
+        streak = _noise(nt, _combine(nt, _math(nt, "MULTIPLY", H, 6.0), _math(nt, "MULTIPLY", S, 0.4)), 1.0, 4.0, 0.6)
+        col = _mix_rgb(nt, col, _shade(base, 0.72), _map(nt, mid, 0.4, 0.8, 0.0, 0.35))
+        col = _mix_rgb(nt, col, hex_lin("#5A5048"), _map(nt, streak, 0.52, 0.75, 0.0, 0.5))   # soot streaks
+        height = _math(nt, "ADD", _math(nt, "MULTIPLY", mortar, -1.0), _math(nt, "MULTIPLY", fine, 0.25))
+        _bump(nt, bsdf, height, 0.45, 0.004)
+    elif kind == "dressed":
+        col = _mix_rgb(nt, base, _shade(base, 0.74), _map(nt, mid, 0.42, 0.8, 0.0, 0.4))
+        col = _mix_rgb(nt, col, hex_lin("#5E554C"), _map(nt, big, 0.55, 0.75, 0.0, 0.35))
+        _bump(nt, bsdf, fine, 0.25, 0.002)
+    elif kind == "render":
+        streak = _noise(nt, _combine(nt, _math(nt, "MULTIPLY", H, 5.0), _math(nt, "MULTIPLY", S, 0.5)), 1.0, 4.0, 0.6)
+        flake = _map(nt, _noise(nt, P, 1.6, 4.0, 0.65), 0.66, 0.68)
+        col = _mix_rgb(nt, base, _shade(base, 0.78), _map(nt, mid, 0.4, 0.8, 0.0, 0.4))
+        col = _mix_rgb(nt, col, hex_lin("#6B6258"), _map(nt, streak, 0.5, 0.78, 0.0, 0.55))
+        col = _mix_rgb(nt, col, hex_lin("#8C6E5C"), flake)                               # flaked to the brick
+        height = _math(nt, "ADD", _math(nt, "MULTIPLY", flake, -1.0), _math(nt, "MULTIPLY", fine, 0.2))
+        _bump(nt, bsdf, height, 0.5, 0.004)
+    elif kind == "slate":
+        col, joint = _blocks(nt, H, S, 0.30, 0.25, 0.006, c1=_shade(base, 0.82), c2=_shade(base, 1.14),
+                             mortar_col=hex_lin("#26262A"))
+        frac = _math(nt, "FRACT", _math(nt, "DIVIDE", S, 0.25))
+        moss = _math(nt, "MULTIPLY", _map(nt, mid, 0.55, 0.72), _map(nt, frac, 0.35, 0.0))
+        moss = _math(nt, "MAXIMUM", moss, _map(nt, _noise(nt, P, 7.0, 3.0, 0.6), 0.68, 0.76))
+        col = _mix_rgb(nt, col, hex_lin("#626339"), _math(nt, "MULTIPLY", moss, 0.85))
+        col = _mix_rgb(nt, col, hex_lin("#8E8C86"), _map(nt, big, 0.6, 0.8, 0.0, 0.25))     # lichen bloom
+        height = _math(nt, "ADD", _math(nt, "MULTIPLY", frac, 1.0), _math(nt, "MULTIPLY", joint, -0.6))
+        _bump(nt, bsdf, height, 0.6, 0.008)
+        rough = _math(nt, "ADD", rough0, _math(nt, "MULTIPLY", moss, 0.3))
+    elif kind == "clay":
+        col = _mix_rgb(nt, base, _shade(base, 0.7), _map(nt, mid, 0.4, 0.8, 0.0, 0.5))
+        col = _mix_rgb(nt, col, hex_lin("#3A302C"), _map(nt, big, 0.55, 0.75, 0.0, 0.4))
+        _bump(nt, bsdf, fine, 0.2, 0.002)
+    elif kind == "lead":
+        col = _mix_rgb(nt, base, hex_lin("#A9AEAD"), _map(nt, mid, 0.45, 0.75, 0.0, 0.6))
+        _bump(nt, bsdf, mid, 0.2, 0.004)
+    elif kind == "timber":
+        col = _mix_rgb(nt, base, _shade(base, 0.85), _map(nt, mid, 0.4, 0.8, 0.0, 0.4))
+        rough = _math(nt, "ADD", rough0, _math(nt, "MULTIPLY", big, 0.15))
+    elif kind == "iron":
+        col = _mix_rgb(nt, base, hex_lin("#5B3B2B"), _map(nt, mid, 0.62, 0.75, 0.0, 0.6))
+        _bump(nt, bsdf, fine, 0.25, 0.002)
+    elif kind == "flags":
+        pp = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(P, pp.inputs["Vector"])
+        col, joint = _blocks(nt, pp.outputs["X"], pp.outputs["Y"], 0.60, 0.45, 0.008, c1=_shade(base, 0.84),
+                             c2=_shade(base, 1.12), mortar_col=hex_lin("#4A423B"))
+        col = _mix_rgb(nt, col, _shade(base, 0.6), _map(nt, mid, 0.5, 0.8, 0.0, 0.45))
+        height = _math(nt, "ADD", _math(nt, "MULTIPLY", joint, -1.0), _math(nt, "MULTIPLY", fine, 0.2))
+        _bump(nt, bsdf, height, 0.5, 0.005)
+    elif kind == "granite":
+        vor = _node(nt, "ShaderNodeTexVoronoi", Scale=180.0)
+        nt.links.new(P, vor.inputs["Vector"])
+        col = _mix_rgb(nt, _shade(base, 0.8), _shade(base, 1.25), _map(nt, vor.outputs["Distance"], 0.1, 0.6))
+        _bump(nt, bsdf, fine, 0.2, 0.002)
+    elif kind == "quay":
+        col, joint = _blocks(nt, H, S, 0.90, 0.45, 0.012, c1=_shade(base, 0.86), c2=_shade(base, 1.1),
+                             mortar_col=hex_lin("#5C564E"))
+        col = _mix_rgb(nt, col, hex_lin("#4C5038"), _map(nt, big, 0.5, 0.75, 0.0, 0.5))
+        height = _math(nt, "ADD", _math(nt, "MULTIPLY", joint, -1.0), _math(nt, "MULTIPLY", fine, 0.3))
+        _bump(nt, bsdf, height, 0.5, 0.008)
+    elif kind == "asphalt":
+        col = _mix_rgb(nt, base, _shade(base, 1.35), _map(nt, _noise(nt, P, 300.0, 1.0), 0.6, 0.7))
+        col = _mix_rgb(nt, col, _shade(base, 0.72), _map(nt, big, 0.55, 0.6))                # patches
+        _bump(nt, bsdf, _noise(nt, P, 300.0, 1.0), 0.25, 0.002)
+    elif kind == "concrete":
+        pp = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(P, pp.inputs["Vector"])
+        col, joint = _blocks(nt, pp.outputs["X"], pp.outputs["Y"], 1.2, 1.2, 0.01, offset=0.0, c1=_shade(base, 0.92),
+                             c2=_shade(base, 1.06), mortar_col=hex_lin("#4E4A45"))
+        col = _mix_rgb(nt, col, _shade(base, 0.65), _map(nt, mid, 0.5, 0.8, 0.0, 0.5))
+        _bump(nt, bsdf, _math(nt, "MULTIPLY", joint, -1.0), 0.4, 0.006)
+    elif kind == "ply":
+        wave = nt.nodes.new("ShaderNodeTexWave")
+        wave.wave_type = "BANDS"
+        wave.inputs["Scale"].default_value = 3.0
+        wave.inputs["Distortion"].default_value = 8.0
+        wave.inputs["Detail"].default_value = 3.0
+        nt.links.new(_combine(nt, S, H), wave.inputs["Vector"])
+        col = _mix_rgb(nt, _shade(base, 0.85), _shade(base, 1.08), wave.outputs["Fac"])
+        col = _mix_rgb(nt, col, hex_lin("#55504A"), _map(nt, big, 0.5, 0.75, 0.0, 0.5))
+    elif kind == "foliage":
+        col = _mix_rgb(nt, _shade(base, 0.7), _shade(base, 1.25), _map(nt, _noise(nt, P, 6.0, 4.0, 0.6), 0.3, 0.7))
+        _bump(nt, bsdf, _noise(nt, P, 18.0, 3.0, 0.6), 0.8, 0.05)
+    elif kind == "bark":
+        col = _mix_rgb(nt, _shade(base, 0.7), _shade(base, 1.2), mid)
+        _bump(nt, bsdf, _noise(nt, _combine(nt, _math(nt, "MULTIPLY", H, 12.0), S), 2.0, 4.0, 0.6), 0.8, 0.01)
+    elif kind == "water":
+        _bump(nt, bsdf, _noise(nt, _combine(nt, _vec(nt, "DOT_PRODUCT", P, (1.0, 0.0, 0.0)),
+                                            _math(nt, "MULTIPLY", _vec(nt, "DOT_PRODUCT", P, (0.0, 1.0, 0.0)), 3.0)),
+                                   1.5, 3.0, 0.5), 0.12, 0.02)
+    if not isinstance(col, tuple):
+        nt.links.new(col, bsdf.inputs["Base Color"])
+    if rough is not None:
+        nt.links.new(rough, bsdf.inputs["Roughness"])
+
+
+def build_l1_details(mats):
+    """Review-only detail on the L1 kit classes (after build_all()): coursing, joints, soot and moss as procedural
+    colour and bump on surface coordinates; emitter colours for the two Emit_* classes (strength by set_l1_emission)."""
+    for name, spec in L1_CLASSES.items():
+        if name in mats:
+            _l1_detail(mats[name], name, spec)
+    for name, (hexc, strength) in L1_EMIT_ON.items():
+        b = mats[name].node_tree.nodes["Principled BSDF"]
+        b.inputs["Emission Color"].default_value = hex_lin(hexc)
+        b.inputs["Emission Strength"].default_value = 0.0
+    return mats
+
+
+def set_l1_emission(mats, key="night", scale=None):
+    """Review renders: the L1 emitters at L1_EMIT_ON strength x L1_EMIT_REVIEW[key] (or x scale)."""
+    k = L1_EMIT_REVIEW.get(key, 1.0) if scale is None else scale
+    for name, (hexc, strength) in L1_EMIT_ON.items():
+        if name in mats:
+            mats[name].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = strength * k
+
+
+def build_l1(mats=None):
+    """Every class (build_all) plus the L1 kit detail: the one call a zone or building batch needs."""
+    mats = mats if mats is not None else build_all()
+    for name, spec in L1_CLASSES.items():
+        if name not in mats:
+            mats[name] = build(name, spec)
+    return build_l1_details(mats)
