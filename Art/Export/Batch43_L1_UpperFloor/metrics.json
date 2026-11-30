@@ -1,6 +1,6 @@
 {
  "batch": "Batch43_L1_UpperFloor",
- "round": 1,
+ "round": 2,
  "models": {
   "SM_L1_Upper_Office_Plant": {
    "role": "A rubber plant in a glazed pot on a saucer in the former lock-up's corner: thick stems, broad leaves as bent plates",
@@ -1373,7 +1373,7 @@
   "SM_L1_Upper_Office_Rug": {
    "role": "Wool rug, madder red field with a navy border and fringes, under the desk and the manager's chair (10 mm, no collision)",
    "kind": "prop",
-   "triangles": 774,
+   "triangles": 786,
    "budget": 3000,
    "within_budget": true,
    "material_slots": [
@@ -1391,12 +1391,12 @@
     "max": [
      1.25,
      0.85,
-     0.0105
+     0.0112
     ]
    },
    "size_unity": [
     2.5,
-    0.0105,
+    0.0112,
     1.7
    ],
    "open_edges": 8,
@@ -1430,19 +1430,19 @@
     {
      "lod": 1,
      "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Rug_LOD1.fbx",
-     "triangles": 386,
+     "triangles": 392,
      "ratio_of_lod0": 0.499,
      "parts": {
-      "Rug": 386
+      "Rug": 392
      }
     },
     {
      "lod": 2,
      "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Rug_LOD2.fbx",
-     "triangles": 192,
-     "ratio_of_lod0": 0.248,
+     "triangles": 196,
+     "ratio_of_lod0": 0.249,
      "parts": {
-      "Rug": 192
+      "Rug": 196
      }
     }
    ],

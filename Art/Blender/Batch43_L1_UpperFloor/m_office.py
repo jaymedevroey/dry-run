@@ -1,4 +1,4 @@
-"""Batch43 office models: the manager's pedestal desk (Batch03's desk, re-proportioned and re-skinned in walnut with
+﻿"""Batch43 office models: the manager's pedestal desk (Batch03's desk, re-proportioned and re-skinned in walnut with
 a leather inlay), what is on it, the desk lamp, the chairs, filing cabinets, bookcase, sideboard and drinks tray, club
 armchair and side table, coat stand, rug, picture frames, wall clock, radiator, pendant, socket, waste bin.
 
@@ -474,7 +474,8 @@ def rug():
     with Frame(b):
         bx(b, (-W / 2, -D / 2, 0.0), (W / 2, D / 2, 0.008), "Fabric_Felt", bev=0.002, skip=("-z",))
         bx(b, (-W / 2 + 0.12, -D / 2 + 0.12, 0.008), (W / 2 - 0.12, D / 2 - 0.12, 0.0095), RUG, bev=0.0)
-        bx(b, (-0.35, -0.25, 0.0095), (0.35, 0.25, 0.0105), "Fabric_Felt", bev=0.0)
+        S.plate(b, [(-0.42, 0.0), (0.0, -0.3), (0.42, 0.0), (0.0, 0.3)], 0.0095, 0.0105, "Fabric_Felt")
+        S.plate(b, [(-0.3, 0.0), (0.0, -0.2), (0.3, 0.0), (0.0, 0.2)], 0.0105, 0.0112, RUG)
         for s in (-1, 1):
             xa, xb = (W / 2, W / 2 + 0.05) if s > 0 else (-W / 2 - 0.05, -W / 2)
             for i in range(30):

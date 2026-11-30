@@ -399,7 +399,7 @@
    ],
    "height_level": [
     3.2,
-    3.2105
+    3.2112
    ]
   },
   {
@@ -1486,6 +1486,43 @@
    "height_level": [
     3.2,
     3.505
+   ]
+  },
+  {
+   "model": "SM_L1_Upper_Office_WallClock",
+   "room": "Workshop",
+   "position": [
+    3.65,
+    5.4,
+    3.5
+   ],
+   "yaw": 180,
+   "scale": 1.0,
+   "note": "over the bench room door, inside",
+   "batch": "Batch43_L1_UpperFloor",
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_WallClock.fbx",
+   "solid": false,
+   "footprint_level_xz": [
+    [
+     3.815,
+     3.5
+    ],
+    [
+     3.485,
+     3.5
+    ],
+    [
+     3.485,
+     3.455
+    ],
+    [
+     3.815,
+     3.455
+    ]
+   ],
+   "height_level": [
+    5.235,
+    5.565
    ]
   },
   {
@@ -2852,7 +2889,7 @@
    "why": "left on at night: the jeweller leaves his bench lamp on (the checklist's second 'leave on' line); it is the warm light behind O07's half-down blind"
   },
   {
-   "instance": 38,
+   "instance": 39,
    "model": "SM_Fit_Batten_A",
    "room": "Workshop",
    "position": [
@@ -2871,7 +2908,7 @@
    "why": "fluorescent batten, switched off at closing"
   },
   {
-   "instance": 50,
+   "instance": 51,
    "model": "SM_L1_Upper_Pendant",
    "room": "Upper Hall",
    "position": [
@@ -2890,7 +2927,7 @@
    "why": "room light, switched off at closing"
   },
   {
-   "instance": 51,
+   "instance": 52,
    "model": "SM_L1_Upper_Pendant",
    "room": "Upper Hall",
    "position": [
@@ -2909,7 +2946,7 @@
    "why": "room light, switched off at closing"
   },
   {
-   "instance": 52,
+   "instance": 53,
    "model": "SM_Fit_ExitSign_A",
    "room": "Upper Hall",
    "position": [
@@ -2921,14 +2958,14 @@
    "spot_angle_deg": null,
    "direction": null,
    "colour": "#3DDC84",
-   "intensity_lm": 15,
+   "intensity_lm": 4,
    "range_m": 1.5,
    "on_at_night": true,
    "on_by_day": true,
    "why": "maintained exit sign, always lit"
   },
   {
-   "instance": 53,
+   "instance": 54,
    "model": "SM_L1_Jeweller_Bulkhead",
    "room": "Stairwell",
    "position": [
@@ -2940,14 +2977,14 @@
    "spot_angle_deg": null,
    "direction": null,
    "colour": "#FFE6C2",
-   "intensity_lm": 120,
+   "intensity_lm": 60,
    "range_m": 3.0,
    "on_at_night": true,
    "on_by_day": true,
    "why": "maintained night light on the landing (the guard's route): the dim light in O10"
   },
   {
-   "instance": 54,
+   "instance": 55,
    "model": "SM_Fit_ExitSign_A",
    "room": "Stairwell",
    "position": [
@@ -2959,14 +2996,14 @@
    "spot_angle_deg": null,
    "direction": null,
    "colour": "#3DDC84",
-   "intensity_lm": 15,
+   "intensity_lm": 4,
    "range_m": 1.5,
    "on_at_night": true,
    "on_by_day": true,
    "why": "maintained exit sign, always lit"
   },
   {
-   "instance": 69,
+   "instance": 70,
    "model": "SM_Fit_Batten_A",
    "room": "Staff Room",
    "position": [
@@ -2985,7 +3022,7 @@
    "why": "fluorescent batten, switched off at closing"
   },
   {
-   "instance": 70,
+   "instance": 71,
    "model": "SM_Fit_ExitSign_A",
    "room": "Staff Room",
    "position": [
@@ -2997,7 +3034,7 @@
    "spot_angle_deg": null,
    "direction": null,
    "colour": "#3DDC84",
-   "intensity_lm": 15,
+   "intensity_lm": 4,
    "range_m": 1.5,
    "on_at_night": true,
    "on_by_day": true,

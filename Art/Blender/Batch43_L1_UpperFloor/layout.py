@@ -1,4 +1,4 @@
-"""Batch43 layout: every instance of the first-floor fit-out in level coordinates (x east, y up, z north; yaw about
+﻿"""Batch43 layout: every instance of the first-floor fit-out in level coordinates (x east, y up, z north; yaw about
 +y, clockwise seen from above, 0 = the model's front faces north), the reused models of other batches, the lights,
 and the routes and door zones the clearance check tests. Positions of gameplay items come from docs/level/L1_block.json
 (read at build time, never typed here)."""
@@ -93,6 +93,7 @@ def instances(J):
     add("Workshop_SideBench", "Workshop", 5.675, F, 0.9, 270)
     add("Workshop_EnvelopeBoard", "Workshop", 5.9, F + 1.5, 0.95, 270)
     add("Workshop_Bin", "Workshop", 3.3, F, 0.75, 0)
+    add("Office_WallClock", "Workshop", 3.65, F + 2.2, 3.5, 180, note="over the bench room door, inside")
     add("SM_Fit_Batten_A", "Workshop", 4.5, C, 1.8, 0, light_key="batten")
     add("Socket_Double", "Workshop", 5.15, F + 0.3, 0.1, 0)
     add("Socket_Double", "Workshop", 5.9, F + 1.05, 0.5, 270)
@@ -146,9 +147,9 @@ def instances(J):
 REUSED_LIGHTS = {
     "batten": dict(local=(0.0, -0.06, 0.0), type="point", colour="#F4F7FF", intensity_lm=2400, range=5.0, night=False,
                    why="fluorescent batten, switched off at closing"),
-    "exit": dict(local=(0.0, 0.05, 0.05), type="point", colour="#3DDC84", intensity_lm=15, range=1.5, night=True,
+    "exit": dict(local=(0.0, 0.05, 0.05), type="point", colour="#3DDC84", intensity_lm=4, range=1.5, night=True,
                  why="maintained exit sign, always lit"),
-    "bulkhead": dict(local=(0.0, -0.12, 0.0), type="point", colour="#FFE6C2", intensity_lm=120, range=3.0,
+    "bulkhead": dict(local=(0.0, -0.12, 0.0), type="point", colour="#FFE6C2", intensity_lm=60, range=3.0,
                      night=True, why="maintained night light on the landing (the guard's route): the dim light in O10"),
 }
 
