@@ -59,6 +59,8 @@ namespace DryRun.Tests
         [UnityTest]
         public IEnumerator Capture_Stands()
         {
+            string standsFile = Environment.GetEnvironmentVariable("DRYRUN_CAP_STANDS") ?? StandsPath;
+            if (!File.Exists(standsFile)) Assert.Ignore($"No stand file {standsFile}: nothing to capture");
             List<Stand> stands = ReadStands();
             string tag = Environment.GetEnvironmentVariable("DRYRUN_CAP_TAG") ?? "cap";
             string aa = Environment.GetEnvironmentVariable("DRYRUN_AA") ?? "";

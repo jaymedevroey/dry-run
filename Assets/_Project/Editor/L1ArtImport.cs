@@ -1381,6 +1381,23 @@ namespace DryRun.EditorTools
 
             report.Add($"jeweller: art glass hidden on a smash: {string.Join(", ", panes)}");
 
+            // The glazing locks (the stair window's sash, the basement pane): the art riding their leaf's pivot that is a
+            // pane (role pane) or a Glass child goes when a tool defeats the lock (Lock.glassArt).
+            var glazed = new List<string>();
+            foreach (DryRun.Heist.Lock l in level.GetComponentsInChildren<DryRun.Heist.Lock>(true).Where(l => l.glazing))
+            {
+                Door leaf = l.GetComponent<Door>();
+                if (leaf == null || leaf.pivot == null) continue;
+                var art = new List<Renderer>();
+                foreach (Placed p in placed.Where(q => q.go.transform.IsChildOf(leaf.pivot)))
+                    foreach (Renderer r in p.go.GetComponentsInChildren<Renderer>(true))
+                        if (p.row.role == "pane" || r.name.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0) art.Add(r);
+                l.glassArt = art.ToArray();
+                glazed.Add($"{l.name}: {art.Count}");
+            }
+
+            report.Add($"jeweller: art glass hidden when a glazing lock is cut or broken: {string.Join(", ", glazed)}");
+
             // The crew's van model rides the Getaway van, so a plan that parks it on another bay moves the model too.
             DryRun.Heist.Getaway getaway = level.GetComponentInChildren<DryRun.Heist.Getaway>(true);
             Placed vanArt = placed.FirstOrDefault(q => q.row.model.Contains("PanelVan"));
