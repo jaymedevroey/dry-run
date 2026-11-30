@@ -691,3 +691,78 @@ check of `validate.py` are unverified. The camera pose was fitted in Python; it 
 the mapping of pitch, yaw and vertical field of view to `Transform.eulerAngles` and `Camera.fieldOfView` follows
 Unity's conventions as documented, not a test. Pixel coordinates of the reference points were read by eye from
 enlarged crops with a 20 px grid: about 3 to 8 px each. The far bank was laid out from three views that are not metrically consistent; its positions and sizes are design choices checked only by the plan-level closure test at eye height (prisms from footprints: the humpback of the bridge, the roof shapes and the lower ends of the bridge parapets are not in the test). Nothing was checked from first-floor windows or from the fire escape landing, where the player stands 3.2 m higher. The reuse map and the removal list come from a search of the code for the old place names and for coordinate literals, and from the member lists of the editor passes; the files were not read line by line. No image was generated for this work package.
+
+## 20. Grey-box build (M6-L1-greybox)
+
+Built by `DryRun.EditorTools.L1Builder.Build` (menu Dry Run > Rebuild L1) into `Assets/_Project/Scenes/L1.unity` and
+`L1_NavMesh.asset`, beside the Jeweller, which is untouched. The builder reads `docs/level/L1_block.json` at every
+build, so no layout number is typed in C#; the scene carries the JSON's hash (`Level/Layout`, `L1Layout.sourceHash`)
+and `L1ShellTests` fails when the scene is older than the JSON. Problems (door swings, openings off a wall, rooms or
+ways in off the NavMesh, room volumes the plan board would misfile) fail the build and are listed in
+`Builds/L1/audit.txt`. Pictures: `DryRun.EditorTools.L1Snapshots.Capture` (menu Dry Run > Capture L1 Snapshots) to
+`Builds/L1`. Materials are flat grey-box colours generated into `Assets/_Project/Generated/L1` (not committed).
+
+### 20.1 What is in the scene
+
+| Object path | What |
+| --- | --- |
+| `Level/Jeweller/Basement`, `Ground`, `First` | Walls (centre lines, 0.2 m, posts at every corner, the canted door face as one oblique wall), floor slabs, roof slabs where nothing is above, the outer band of exterior walls through each slab, the side passage's parapet to 3.6 m |
+| `Level/Jeweller/Stairs` | Both dog-legs: each flight a smooth ramp collider with visual steps, half landings, a spine wall between the flights, a rail where the first floor meets the void |
+| `Level/Jeweller/Roof` | The corner block's hipped roof and chimneys |
+| `Level/Jeweller/Ground/Window Display` | The closed-back display behind the shop window (bed and back) |
+| `Level/Doors/<name>` | The 16 doors of `jeweller.floors[].doors`, named as the JSON names them: one-way leaves hinged where the JSON says, opening into the room it says; locks with tier, card level, one-sided side, `openByDay` from `day_open_doors`, `checkedAtClosing` on the three one-sided exterior doors. The front door's leaf is glass (one leaf, not the image's pair) |
+| `Level/Traversals/Stair Gate` | The gate as a door (label "gate"), padlocked tier 1, opens by hand from the stair side; `EntryPoint` (Fire Escape) |
+| `Level/Traversals/Fire Escape` | The walkable steel stair (ramp collider across the clear width between the cage panel and the wall), the landing, its balustrade and the yard-side handrail. Plain geometry, not a `TraversalLink` |
+| `Level/Traversals/Basement Window` | `TraversalLink` with two barriers (`TraversalLink.barriers`): the padlocked grille on the facade (tier 1, the link's own `Lock`), then `Basement Pane` (glazing, by hand from the utility). `EntryPoint` (Basement Window) |
+| `Level/Traversals/Stair Window` | `TraversalLink` with one barrier: the sash (glazing, by hand from the stairwell) |
+| `Level/Traversals/Shop Window (smash)/Pane` | The laminated shop window as a `GlassPane` (crowbar only, reach, never a way in) |
+| `Level/Rooms` | `RoomVolume`s for the 16 rooms (the stairwell is one volume over two storeys; the showroom and office are cut into strips along the canted wall), Street, Yard and Fire Escape (foot and landing, one anchor on each floor) |
+| `Level/Outside/Ground`, `Quay`, `Canal` | Every walkable ground polygon as a slab with its kerb, a ground fill under the playable polygon, the quay wall and railing, water 2.2 m down |
+| `Level/Outside/Buildings` | B04 to B06, B13 to B15 as shells with roofs, colliders on their faces and their openings as flat panels; the viaduct cut at its two arches |
+| `Level/Outside/Props`, `Vehicles` | Props and vehicles as boxes at their real sizes; colliders on everything a person would bump into |
+| `Level/Outside/Boundary` | One collider per non-own segment of `boundary.segments`, on its line, outside the polygon, at its height; the water-filled barriers, mesh panels and the underpass boom on them |
+| `Level/Backdrop/FarBank` | Every JSON entry in `far_bank.ids` or with a `source` of view_B, view_C, view_D or "carried round" (B16 included: it is in `far_bank.ids`); no collision |
+| `Level/Backdrop/Ring` | The rest of the backdrop: K01 to K11, the far terrace B07 to B12, the roadworks set, the underpass floor and its lights; no collision |
+| `Level/Scouting/<stand>` | The seven stands as empty objects at their positions |
+| `Level/Starts` | Day Start and Night Start, and `L1Walk` (places the player at the phase's start; dev keys F2 day and night light, F3 back to the start) |
+| `Level/Getaway Spots/<name>` | `GetawaySpot` with cost and van position, painted bay |
+| `Level/Lighting` | `PhaseLighting`: overcast day (soft sun, bright flat ambient); night with a raised ambient, the street, wall and tunnel lamps and one showroom security downlight; linear fog from 60 m |
+| `Level/NavMesh` | Agent 0.35 m, climb 0.3 m, slope 45 degrees; doors, the gate and the window links left out of the bake |
+
+The scene has no `HeistState`: no visit timer, loadout, plan board or end screen runs, so a walk never ends.
+
+### 20.2 Changes to the JSON (through `Tools/level/build_block.py`)
+
+| What | Before | After | Why |
+| --- | --- | --- | --- |
+| Fire escape landing P40 | centre (11.7, 3.2, 5.5), 2.2 x 1.0 m | centre (10.95, 3.2, 5.4), 3.7 x 1.2 m (x 9.1 to 12.8, z 4.8 to 6.0) | The stair window (x 9.3 to 10.2) was 0.4 m beyond the landing's end, so nobody could stand at it; and the fire exit's leaf (1.06 m, opening outwards) hit the landing's balustrade at 1.0 m |
+| Fire escape stair P39 and traversal Fire Escape | foot z 1.2, head z 5.0 | foot z 1.0, head z 4.8 | The deeper landing; still 40 degrees, still behind the gate at z 0.9 |
+| Traversal Stair Window start | (10.75, 3.2, 5.5) | (9.75, 3.2, 5.4) | On the landing, in front of the window |
+| Hall Door `opens_into` | Hall | Corridor | Its leaf and the strong room door's leaf swept the same corner of the hall; it now opens in the direction of escape |
+| Overlay check points "Fire escape, head / foot of the stair" | z 5.0 / 1.2 | z 4.8 / 1.0 | Follow the stair (check points only; the camera fit is unchanged) |
+
+`validate.py` passes (9 checks); the three SVGs are regenerated.
+
+### 20.3 Deviations from this document
+
+- The basement light shaft is the JSON's 0.1 m between the facade's inner face and the pane: the climb is a scripted
+  link, so it works, but no body fits it. The pane hangs on a ledge proud of the utility's south wall; the shaft is not
+  cut through the ground slab or under the display. A real shaft needs about 0.6 m: open point for the layout.
+- The grille hangs on the facade's outer face, not in the wall's middle, so it can be reached from the pavement.
+- Arches (road arch, canal arch) are rectangular openings to their crowns; the roofs are prisms from the eaves to the
+  ridge (hip and gable ends as they fall), not modelled slopes.
+- The night ambient is raised above ART_BIBLE 3.1 (#2B3040 instead of #1A2030) so the grey-box reads at night.
+- The fire escape ramp collider spans the clear width between the cage panel and the wall (0.9 m), the treads 0.8 m.
+
+### 20.4 For the hook-up wave
+
+- Security, loot, keys, the guard and his route, day people, police posts, hiding spots, the shutter, `SecurityPass`,
+  `EscapePass`, `LightingPass` (and the bake), `EncounterAudit` and `RouteSolver` data, the room graph
+  (`RoomGraph`), the tutorial and the art models are not in the scene.
+- Doors, links, rooms and starts carry the JSON's names; `L1Layout` holds the boundary, the starts, the six ways in
+  with their outside points and the scouting stands.
+- The two dog-leg stairs and the fire escape stair are plain walkable geometry: the plan board shows them as rooms only;
+  a link on both sheets needs an `IntelSubject` record added by the hook-up wave.
+- `TraversalLink.barriers` (new): barriers in order from the start end; `BarrierFacing(position)` is the first locked
+  one from the player's side. A link without barriers works as before through its own `Lock`.
+- Doors whose hand needs it lie along -x from the hinge with a negative `openAngle`; `Door` handles both hands.
