@@ -13,6 +13,9 @@ namespace DryRun.Heist
     public sealed class GlassPane : MonoBehaviour, IHoldInteractable
     {
         public Collider pane;
+        // M6-L1: the art's glass in front of this pane (wired by the L1 art import); hidden when the pane is smashed, so the
+        // hole is seen in the art as well.
+        public Renderer[] art = new Renderer[0];
 
         public bool Broken { get; private set; }
 
@@ -63,6 +66,9 @@ namespace DryRun.Heist
             Collider body = Body;
             Vector3 centre = body != null ? body.bounds.center : transform.position;
             if (body != null) body.enabled = false;
+            if (art != null)
+                foreach (Renderer r in art)
+                    if (r != null) r.enabled = false;
             Noise.Emit(new NoiseEvent(centre, noiseRadius, NoiseSource.Glass, this, true));
             Smashed?.Invoke(this);
         }

@@ -42,6 +42,7 @@ namespace DryRun.Tests
             SceneManager.LoadScene("L1");
 #endif
             yield return null;
+            L1Quiet.Mission();
             art = UnityEngine.Object.FindAnyObjectByType<L1ArtLighting>(FindObjectsInactive.Include);
             Assert.IsNotNull(art, "No L1_Art in the L1 scene: run Dry Run > L1 Art > Import and Place (or Rebuild L1)");
         }

@@ -1271,24 +1271,93 @@ namespace DryRun.EditorTools
                 walls++;
             }
 
-            var doors = level.GetComponentsInChildren<Door>(true).Where(d => d.pivot != null).ToList();
+            // M6-L1 hook-up: a moving part rides the nearest moving grey-box part: a door's hinge pivot, the second leaf of a
+            // pair (the front door, Door.pairPivot) or the shutter's leaf (Shutter.leaf), and turns or drops with it.
+            var movers = new List<(Transform pivot, string name)>();
+            foreach (Door d in level.GetComponentsInChildren<Door>(true).Where(d => d.pivot != null))
+            {
+                movers.Add((d.pivot, d.name));
+                if (d.pairPivot != null) movers.Add((d.pairPivot, d.name + " (pair leaf)"));
+            }
+
+            foreach (DryRun.Heist.Shutter s in level.GetComponentsInChildren<DryRun.Heist.Shutter>(true).Where(s => s.leaf != null))
+                movers.Add((s.leaf, s.name));
             var dressed = new List<string>();
             foreach (Placed p in placed.Where(q => q.zone.name == "jeweller" && q.row.moving || q.zone.name == "yard" && q.row.model.Contains("Gate")))
             {
-                Door door = doors.OrderBy(d => (d.pivot.position - p.go.transform.position).magnitude).FirstOrDefault();
-                if (door == null || (door.pivot.position - p.go.transform.position).magnitude > 1.5f)
+                Vector3 at = ArtCentre(p.go);
+                var mover = movers.OrderBy(m => (MoverCentre(m.pivot) - at).magnitude).FirstOrDefault();
+                if (mover.pivot == null || (MoverCentre(mover.pivot) - at).magnitude > 1.5f)
                 {
                     dressed.Add($"{p.row.Name} (no grey-box leaf within 1.5 m: static)");
                     continue;
                 }
 
-                HideAll(door.pivot, hidden);
-                p.go.transform.SetParent(door.pivot, true);
+                HideAll(mover.pivot, hidden);
+                p.go.transform.SetParent(mover.pivot, true);
                 attached.Add(p.go);
-                dressed.Add($"{p.row.Name} on {door.name}");
+                dressed.Add($"{p.row.Name} on {mover.name}");
             }
 
             report.Add($"jeweller: {walls} outer wall and roof renderers hidden; moving parts: {string.Join(", ", dressed)}");
+
+            // M6-L1 hook-up: the art's glass in front of a laminated pane goes with the pane when it is smashed.
+            var panes = new List<string>();
+            Physics.SyncTransforms();
+            foreach (DryRun.Heist.GlassPane pane in level.GetComponentsInChildren<DryRun.Heist.GlassPane>(true))
+            {
+                Collider body = pane.pane != null ? pane.pane : pane.GetComponent<Collider>();
+                if (body == null) continue;
+                Bounds near = body.bounds;
+                near.Expand(new Vector3(0.25f, 0.05f, 0.25f));
+                var glass = new List<Renderer>();
+                foreach (Placed p in placed.Where(q => q.zone.name == "jeweller" || q.zone.name == "cafe"))
+                    foreach (Renderer r in p.go.GetComponentsInChildren<Renderer>(true))
+                    {
+                        bool isGlass = r.name.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                       r.sharedMaterials.Any(m => m != null && m.name.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0);
+                        if (isGlass && r.sharedMaterials.Length == 1 && near.Contains(r.bounds.center) && !glass.Contains(r)) glass.Add(r);
+                    }
+
+                pane.art = glass.ToArray();
+                panes.Add($"{pane.name}: {glass.Count}");
+            }
+
+            report.Add($"jeweller: art glass hidden on a smash: {string.Join(", ", panes)}");
+
+            // The crew's van model rides the Getaway van, so a plan that parks it on another bay moves the model too.
+            DryRun.Heist.Getaway getaway = level.GetComponentInChildren<DryRun.Heist.Getaway>(true);
+            Placed vanArt = placed.FirstOrDefault(q => q.row.model.Contains("PanelVan"));
+            if (getaway != null && vanArt != null && (ArtCentre(vanArt.go) - getaway.transform.position).magnitude < 2.5f)
+            {
+                HideAll(getaway.transform, hidden);
+                vanArt.go.transform.SetParent(getaway.transform, true);
+                foreach (Transform t in vanArt.go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
+                attached.Add(vanArt.go);
+                report.Add($"jeweller: {vanArt.row.Name} rides the Getaway van");
+            }
+        }
+
+        // The middle of what a moving part shows, and of what a grey-box mover moves: matched by these, a pair's two leaves
+        // each find their own hinge (their origins can share the opening's middle).
+        static Vector3 ArtCentre(GameObject go)
+        {
+            Renderer[] rs = go.GetComponentsInChildren<Renderer>(true);
+            if (rs.Length == 0) return go.transform.position;
+            Bounds b = rs[0].bounds;
+            foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+            return b.center;
+        }
+
+        // By the leaf's collider: the grey-box glass leaves' renderers are already hidden here.
+        static Vector3 MoverCentre(Transform pivot)
+        {
+            Collider[] cs = pivot.GetComponentsInChildren<Collider>(true);
+            if (cs.Length == 0) return pivot.position;
+            Physics.SyncTransforms();
+            Bounds b = cs[0].bounds;
+            foreach (Collider c in cs) b.Encapsulate(c.bounds);
+            return b.center;
         }
 
         static bool UnderPitchedRoof(L1Json json, HashSet<string> parts, Vector2 p)

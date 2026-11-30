@@ -19,8 +19,9 @@ namespace DryRun.EditorTools
     // Jeweller, which stays as it is until the layout is approved. The JSON is read at every build, so it stays the only
     // place a layout number is typed; what is typed here is rule (wall thickness from the kit, how a flight, a rail or
     // a band is made, colours, light levels). Problems fail the build and are written to Builds/L1/audit.txt.
-    // Not here (the hook-up wave): security, loot, people, the mission (no HeistState), art models, the light bake.
-    public static class L1Builder
+    // The hook-up (L1BuilderHeist.cs) adds the mission: HeistState, security, loot, the guard, the day people, hiding,
+    // police and the room graph, from the same JSON. Not here: art models (L1ArtImport), the light bake.
+    public static partial class L1Builder
     {
         public const string ScenePath = Root + "/Scenes/L1.unity";
         public const string NavMeshPath = Root + "/Scenes/L1_NavMesh.asset";
@@ -143,6 +144,7 @@ namespace DryRun.EditorTools
             PhaseLighting lighting = BuildLighting();
             BuildStarts(layout, lighting);
             AddEntryPoints();
+            BuildHeist();
 
             FirstPersonController player = PlayerFactory.Create(layout.nightStart.position + Vector3.up * 0.02f, layout.nightStart.yaw);
             player.GetComponentInChildren<Camera>().backgroundColor = JewellerBuilder.NightSky;
@@ -153,6 +155,7 @@ namespace DryRun.EditorTools
             AuditDoorSwings();
             NavMeshData navMesh = BakeNavMesh(player.transform);
             CheckReachability(navMesh, layout);
+            CheckHeistReachability(navMesh);
 
             Directory.CreateDirectory(Path.GetDirectoryName(AuditPath));
             File.WriteAllLines(AuditPath, problems);
@@ -161,6 +164,7 @@ namespace DryRun.EditorTools
 
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             EditorSceneManager.SaveScene(scene, ScenePath);
+            SetBuildScenes();
             AssetDatabase.SaveAssets();
             Debug.Log($"[DryRun] L1 built: {storeys.Sum(s => s.rooms.Count)} rooms on {storeys.Count} storeys, {builtDoors.Count} doors, " +
                       $"{layout.waysIn.Length} ways in, {layout.boundary.Length} boundary segments, audit clean. Source {layout.sourceHash}.");
@@ -1855,6 +1859,7 @@ namespace DryRun.EditorTools
                 new NavMeshBuildMarkup { root = level.Find("Backdrop"), ignoreFromBuild = true },
                 new NavMeshBuildMarkup { root = player, ignoreFromBuild = true },
             };
+            foreach (Transform t in HeistBakeIgnored()) markups.Add(new NavMeshBuildMarkup { root = t, ignoreFromBuild = true });
             foreach (Transform t in traversals)
                 if (t.GetComponent<Door>() != null || t.GetComponent<TraversalLink>() != null)
                     markups.Add(new NavMeshBuildMarkup { root = t, ignoreFromBuild = true });

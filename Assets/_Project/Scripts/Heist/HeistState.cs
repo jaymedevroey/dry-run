@@ -115,6 +115,10 @@ namespace DryRun.Heist
         void Awake()
         {
             Instance = this;
+            // M6-L1: the next phase loads this level, not the default one. Only a scene the build can load by name counts
+            // (a test world built in an empty scene does not).
+            string scene = gameObject.scene.name;
+            if (!string.IsNullOrEmpty(scene) && Application.CanStreamedLevelBeLoaded(scene)) Session.Level = scene;
             HeatAtStart = Session.Heat;
             if (Session.Phase == LevelPhase.Night)
             {

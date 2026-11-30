@@ -217,7 +217,10 @@ namespace DryRun.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             EditorSceneManager.SaveScene(scene, ScenePath);
             LightingPass.AfterSave(scene, problems);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            // M6-L1: L1 is the game's level and stays first in the build; the Jeweller follows it.
+            EditorBuildSettings.scenes = File.Exists(L1Builder.ScenePath)
+                ? new[] { new EditorBuildSettingsScene(L1Builder.ScenePath, true), new EditorBuildSettingsScene(ScenePath, true) }
+                : new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log($"[DryRun] Jeweller built: {rooms.Count} rooms, {openings.Count} openings, audit clean.");
         }

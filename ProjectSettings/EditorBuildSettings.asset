@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Project/Scenes/L1.unity
+    guid: cdbaf7b120d800f4984fc041bdf03a6d
+  - enabled: 1
     path: Assets/_Project/Scenes/Jeweller.unity
     guid: fa53087cf04e25046aaa59ea97852a28
   m_configObjects: {}

@@ -6916,9 +6916,51 @@
     2300,
     335
    ],
-   "note": "position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)",
+   "note": "route is the authority (centre line, level coordinates): off the viaduct on an 80 m curve, then east-north-east, as the concept shows; pos and size are the earlier straight stand-in the grey-box still uses. Position is for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)",
    "inferred": false,
-   "source": "concept_01"
+   "source": "concept_01",
+   "route": [
+    [
+     22.72,
+     7,
+     0
+    ],
+    [
+     25.3,
+     7,
+     9.7
+    ],
+    [
+     29.0,
+     7,
+     18.9
+    ],
+    [
+     39.8,
+     7,
+     35.7
+    ],
+    [
+     54.5,
+     7,
+     49.3
+    ],
+    [
+     72.0,
+     7,
+     58.8
+    ],
+    [
+     91.3,
+     7,
+     63.7
+    ],
+    [
+     294.9,
+     7,
+     87.7
+    ]
+   ]
   },
   {
    "id": "K11",
@@ -6993,7 +7035,7 @@
   },
   {
    "id": "K14",
-   "name": "Underpass end",
+   "name": "Underpass and the street beyond",
    "pos": [
     28.0,
     0,
@@ -7004,10 +7046,11 @@
     6.0,
     44.0
    ],
-   "material": "the road bends under the railway: a dark stone wall with one more tunnel light",
-   "state": "dark",
+   "material": "the road runs on under the railway to a street beyond: a second road-closed barrier at the far mouth, yard walls, a cross street, two house fronts, one more street lamp",
+   "state": "dark, barriered",
    "access": "see",
-   "where": "east of the underpass, seen through the road arch",
+   "where": "east of the underpass, seen through the road arch past the boundary barrier X04; never walked",
+   "note": "no end wall since the viaduct rebuild (Batch34: Beyond, BarrierFar, StreetLamp are filed under this id). The player is held at the near mouth by X04's collider; pos and size are the volume of the street beyond, the grey-box's stand-in",
    "source": "view_D",
    "inferred": false,
    "px": null
@@ -9138,12 +9181,12 @@
     7.9
    ],
    "sees": [
-    "Front Door",
     "Canal Door",
-    "Day guard through the door glass",
-    "Getaway: Side Street",
-    "Showroom through the canal window"
-   ]
+    "Canal window display",
+    "Showroom through the canal window: island, sales counter, staff door",
+    "Getaway: Side Street"
+   ],
+   "note": "the front door on the canted corner is out of sight from this table behind the lock-up front (B04); the bus shelter and the quay railing see it"
   },
   {
    "name": "Pavement at the shop window",
