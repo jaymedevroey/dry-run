@@ -1,0 +1,501 @@
+{
+ "batch": "Batch25_L1_Streets",
+ "units": "metres, degrees",
+ "axes": "Unity: x east, y up, z north; position is the model pivot in level coordinates; yaw about +y",
+ "vertex_colour": "colour attribute 'Wet' (FBX vertex colour, linear): R wetness 0 dry .. 1 standing water; G dirt (ground) or paint wear (markings); B unused; A 1",
+ "uv": "UV0 world-locked, 0.5 UV per metre on top faces (u along the kerb: x for Quay Road ids, z for Canal Side ids); box projection elsewhere. No second UV: markings and patches are thin geometry.",
+ "instances": [
+  {
+   "model": "SM_L1_Streets_G01_QuayRoad",
+   "id": "G01",
+   "position": [
+    5.0,
+    -0.12,
+    -6.8
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_G02_CanalSide",
+   "id": "G02",
+   "position": [
+    -5.6,
+    -0.12,
+    7.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_G03_Junction",
+   "id": "G03",
+   "position": [
+    -8.4,
+    -0.12,
+    -8.5
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_G04_QuayBays",
+   "id": "G04",
+   "position": [
+    3.9,
+    -0.12,
+    -12.3
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_G05_CanalBays",
+   "id": "G05",
+   "position": [
+    -8.4,
+    -0.12,
+    8.3
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_G06_QuayStripSouth",
+   "id": "G06",
+   "position": [
+    -8.4,
+    -0.12,
+    -0.4
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_G07_QuayStripNorth",
+   "id": "G07",
+   "position": [
+    -8.4,
+    -0.12,
+    15.6
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_G08_LoadingBay",
+   "id": "G08",
+   "position": [
+    12.1,
+    -0.12,
+    -4.7
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_G09_NorthPavement",
+   "id": "G09",
+   "position": [
+    7.2,
+    0.0,
+    -0.6
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_G10_TerracePavement",
+   "id": "G10",
+   "position": [
+    -1.8,
+    0.0,
+    9.8
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Markings",
+   "id": "G01,G02,G04,G05,G07,G08",
+   "position": [
+    2.8,
+    -0.12,
+    0.5
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Patches",
+   "id": "?,G01,G02,G04",
+   "position": [
+    3.7,
+    -0.12,
+    2.1
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Gully",
+   "id": "G01",
+   "instance": "Gully 01",
+   "position": [
+    1.5,
+    -0.1334,
+    -3.8
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Gully",
+   "id": "G01",
+   "instance": "Gully 02",
+   "position": [
+    8.4,
+    -0.1292,
+    -3.8
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Gully",
+   "id": "G01",
+   "instance": "Gully 03",
+   "position": [
+    16.2,
+    -0.1328,
+    -3.8
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Gully",
+   "id": "G02",
+   "instance": "Gully 04",
+   "position": [
+    -4.0,
+    -0.1362,
+    -0.6
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Gully",
+   "id": "G02",
+   "instance": "Gully 05",
+   "position": [
+    -4.0,
+    -0.1358,
+    7.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Gully",
+   "id": "G02",
+   "instance": "Gully 06",
+   "position": [
+    -4.0,
+    -0.1311,
+    15.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Gully",
+   "id": "G03",
+   "instance": "Gully 07",
+   "position": [
+    -9.2,
+    -0.1361,
+    -6.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Gully",
+   "id": "G06",
+   "instance": "Gully 08",
+   "position": [
+    -9.2,
+    -0.1343,
+    1.5
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Gully",
+   "id": "G07",
+   "instance": "Gully 09",
+   "position": [
+    -9.2,
+    -0.1358,
+    15.2
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Gully",
+   "id": "G03",
+   "instance": "Gully 10",
+   "position": [
+    -8.0,
+    -0.1318,
+    -13.2
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Gully",
+   "id": "G04",
+   "instance": "Gully 11",
+   "position": [
+    3.0,
+    -0.1298,
+    -13.2
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Gully",
+   "id": "G04",
+   "instance": "Gully 12",
+   "position": [
+    11.0,
+    -0.1362,
+    -13.2
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Manhole",
+   "id": "G01",
+   "instance": "Manhole 01",
+   "position": [
+    4.0,
+    -0.0607,
+    -8.3
+   ],
+   "yaw": 3.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Manhole",
+   "id": "G01",
+   "instance": "Manhole 02",
+   "position": [
+    12.5,
+    -0.0597,
+    -6.9
+   ],
+   "yaw": -2.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Manhole",
+   "id": "G02",
+   "instance": "Manhole 03",
+   "position": [
+    -6.4,
+    -0.0654,
+    8.0
+   ],
+   "yaw": 88.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  },
+  {
+   "model": "SM_L1_Streets_Manhole",
+   "id": "G01",
+   "instance": "Manhole 04",
+   "position": [
+    -6.0,
+    -0.0622,
+    -7.2
+   ],
+   "yaw": 15.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true
+  }
+ ]
+}
