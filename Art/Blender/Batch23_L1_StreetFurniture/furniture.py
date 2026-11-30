@@ -12,6 +12,7 @@ from drylib import shapes as S
 
 IRON = "Cast_Iron_Black"
 LAMP = "Emit_Lamp_Warm"
+LANTERN_GLASS = "Glass_Window"
 STEEL = "Steel_Painted"
 GLASS = "Glass_Laminated"
 CLAMP = "Stainless_Brushed"
@@ -136,11 +137,11 @@ def street_lamp():
     zm = 3.43
     for ang in (0, 90, 180, 270):
         m.push(rotz(ang))
-        # Pane (the emitter): frosted glass set 4 mm in from the bars' outer faces.
+        # Pane: clear glass set 4 mm in from the bars' outer faces (the lamp inside is the emitter).
         a0, a1 = hz(z0) - 0.004, hz(z1) - 0.004
         hexa(m, [(a0 - 0.004, -(a0 - 0.004), z0), (a0, -(a0 - 0.004), z0), (a0, a0 - 0.004, z0),
                  (a0 - 0.004, a0 - 0.004, z0), (a1 - 0.004, -(a1 - 0.004), z1), (a1, -(a1 - 0.004), z1),
-                 (a1, a1 - 0.004, z1), (a1 - 0.004, a1 - 0.004, z1)], LAMP)
+                 (a1, a1 - 0.004, z1), (a1 - 0.004, a1 - 0.004, z1)], LANTERN_GLASS)
         # Horizontal glazing bar across the face.
         b0, b1 = hz(zm - 0.008), hz(zm + 0.008)
         hexa(m, [(b0 - 0.006, -b0, zm - 0.008), (b0 + 0.005, -b0, zm - 0.008), (b0 + 0.005, b0, zm - 0.008),
@@ -153,6 +154,12 @@ def street_lamp():
         m.pop()
     # Lamp holder seen through the glass (dark), and the top frame.
     S.lathe(m, [(0.0, z0), (0.03, z0), (0.03, 3.30), (0.022, 3.32), (0.0, 3.32)], IRON, segs=12)
+    # the lamp: a frosted lantern-shaped bulb on the holder, the only emitter
+    S.lathe(m, [(0.0, 3.32), (0.024, 3.32), (0.028, 3.345), (0.052, 3.40), (0.058, 3.46), (0.052, 3.53),
+                (0.034, 3.585), (0.012, 3.605), (0.0, 3.61)], LAMP, segs=16)
+    # four slim gas-style mantle stays from the tray to the top frame, seen through the glass
+    for sx, sy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        m.cyl((sx * 0.07, sy * 0.07, 3.24), (sx * 0.10, sy * 0.10, 3.70), 0.004, IRON, segs=4)
     frustum(m, 0.170, z1, 0.170, 3.73, IRON)
     # Canopy: brim, hipped roof, vent crown and finial.
     frustum(m, 0.175, 3.73, 0.175, 3.75, IRON)
@@ -161,7 +168,8 @@ def street_lamp():
     S.lathe(m, [(0.0, 3.945), (0.034, 3.945), (0.034, 3.96), (0.02, 3.972), (0.012, 3.99), (0.022, 4.008),
                 (0.026, 4.024), (0.022, 4.04), (0.01, 4.056), (0.006, 4.08), (0.0, 4.1)], IRON, segs=16)
     m.notes.append("ladder bar and its ball ends project 0.086 m beyond the 0.35 m footprint on x (hardware)")
-    m.notes.append("light source: lantern centre, local Unity (0, 3.47, 0); the four panes are the Emit_Lamp_Warm emitter")
+    m.notes.append("light source: lantern centre, local Unity (0, 3.47, 0); clear panes (Glass_Window), the frosted "
+                   "bulb inside is the Emit_Lamp_Warm emitter")
     return m
 
 # ---------------------------------------------------------------- P07 bus shelter
@@ -173,71 +181,117 @@ def _clamp(m, x0, x1, y0, y1, zc, bolt_axis, bolt_at):
 
 
 def bus_shelter():
+    """P07 at arm's length (smallfixes): a light glass shelter, not a box. Dark steel frame of 100 x 60 hollow posts on
+    bolted base plates; three 10 mm laminated back panes and the north end pane, each standing in a bottom and a top
+    channel and held by stainless edge clamps, with a row of frit dots at eye height (the manifestation that makes
+    clear glass read); a mono-pitch roof falling to the back: fascia frame, rafters over the posts, three 12 mm glass
+    panes with cover strips; a head rail over the open front; a stainless perch rail in the north bay; a timetable case
+    on the back pane above it."""
     m = geo.Model("SM_L1_Furniture_BusShelter", kind="hero",
                   footprint=((-0.7, -2.6, 0.0), (0.7, 2.6, 2.3)),
                   builder="docs/level/L1_block.json P07: 1.4 x 2.3 x 5.2, open east side",
-                  role="Bus shelter on the quay: dark grey steel frame, glass back and north end, flat roof of three glass panels")
-    # Roof: fascia frame, rafters over the posts, three glass panes, cover strips over the joints.
-    zf0, zf1 = 2.21, 2.30
-    m.box((-0.70, -2.60, zf0), (-0.65, 2.60, zf1), STEEL, bevel=0.002)
-    m.box((0.65, -2.60, zf0), (0.70, 2.60, zf1), STEEL, bevel=0.002)
-    m.box((-0.65, -2.60, zf0), (0.65, -2.55, zf1), STEEL, bevel=0.002)
-    m.box((-0.65, 2.55, zf0), (0.65, 2.60, zf1), STEEL, bevel=0.002)
-    ys = (-2.50, -0.82, 0.82, 2.50)
-    for y in ys:
-        m.box((-0.65, y - 0.04, 2.20), (0.65, y + 0.04, 2.27), STEEL, bevel=0.002)
-    for y0, y1 in ((-2.55, -0.835), (-0.805, 0.805), (0.835, 2.55)):
-        m.box((-0.65, y0, 2.27), (0.65, y1, 2.282), GLASS)
-    for y in (-0.82, 0.82):
-        m.box((-0.65, y - 0.03, 2.282), (0.65, y + 0.03, 2.294), STEEL, bevel=0.002)
-    # Posts on base plates with anchor nuts.
-    posts = [(-0.58, y) for y in ys] + [(0.58, -2.50), (0.58, 2.50)]
+                  role="Bus shelter on the quay: dark steel frame, clear laminated glass back and north end in "
+                       "channels, glazed mono-pitch roof, perch rail, timetable case")
+    F = IRON
+    xb, xf = -0.60, 0.56
+    ys = (-2.50, -0.835, 0.835, 2.50)
+    rise = 0.07
+    zc = 2.160
+
+    def roof_under(x):
+        """Underside of the roof frame (the fascia's bottom) at x: it falls 70 mm from the front to the back."""
+        return zc + rise * x / 1.4
+
+    # ---- posts on base plates
+    posts = [(xb, y) for y in ys] + [(xf, -2.50), (xf, 2.50)]
     for x, y in posts:
-        m.box((x - 0.04, y - 0.04, 0.012), (x + 0.04, y + 0.04, 2.20), STEEL, bevel=0.003)
-        m.box((x - 0.09, y - 0.09, 0.0), (x + 0.09, y + 0.09, 0.012), STEEL, bevel=0.002, skip=("-z",))
-        for dx, dy in ((-0.06, -0.06), (0.06, -0.06), (0.06, 0.06), (-0.06, 0.06)):
-            m.cyl((x + dx, y + dy, 0.012), (x + dx, y + dy, 0.026), 0.011, STEEL, segs=6)
-            m.cyl((x + dx, y + dy, 0.026), (x + dx, y + dy, 0.034), 0.006, STEEL, segs=6)
-    # Head rails between the back posts, the front posts and across the glazed north end.
-    m.box((-0.61, -2.46, 2.13), (-0.55, 2.46, 2.20), STEEL, bevel=0.002)
-    m.box((0.55, -2.46, 2.14), (0.61, 2.46, 2.20), STEEL, bevel=0.002)
-    m.box((-0.54, 2.47, 2.14), (0.54, 2.53, 2.20), STEEL, bevel=0.002)
-    # Glazing: three 10 mm laminated back panes and the north end pane, two clamps on each vertical edge.
-    zg0, zg1 = 0.10, 2.05
-    for y0, y1 in ((-2.445, -0.875), (-0.765, 0.765), (0.875, 2.445)):
-        m.box((-0.585, y0, zg0), (-0.575, y1, zg1), GLASS)
-        for zc in (0.32, 1.85):
-            _clamp(m, -0.598, -0.562, y0 - 0.025, y0 + 0.035, zc, (1, 0, 0), (-0.562, y0 + 0.012, zc))
-            _clamp(m, -0.598, -0.562, y1 - 0.035, y1 + 0.025, zc, (1, 0, 0), (-0.562, y1 - 0.012, zc))
-    m.box((-0.525, 2.495, zg0), (0.525, 2.505, zg1), GLASS)
-    for zc in (0.32, 1.85):
-        _clamp(m, -0.55, -0.49, 2.482, 2.518, zc, (0, -1, 0), (-0.513, 2.482, zc))
-        _clamp(m, 0.49, 0.55, 2.482, 2.518, zc, (0, -1, 0), (0.513, 2.482, zc))
-    # Timetable case on the inside of the north back pane (generic text, no operator's name).
-    ty0, ty1, tz0, tz1 = 1.30, 1.98, 1.02, 1.82
-    xb = -0.575
-    m.box((xb, ty0, tz0), (xb + 0.010, ty1, tz1), STEEL)
-    for a, b in (((xb, ty0, tz0), (xb + 0.034, ty0 + 0.03, tz1)), ((xb, ty1 - 0.03, tz0), (xb + 0.034, ty1, tz1)),
-                 ((xb, ty0 + 0.03, tz0), (xb + 0.034, ty1 - 0.03, tz0 + 0.03)),
-                 ((xb, ty0 + 0.03, tz1 - 0.03), (xb + 0.034, ty1 - 0.03, tz1))):
+        m.box((x - 0.05, y - 0.03, 0.012), (x + 0.05, y + 0.03, roof_under(x) + 0.01), F, bevel=0.004)
+        m.box((x - 0.10, y - 0.08, 0.0), (x + 0.10, y + 0.08, 0.012), F, bevel=0.002, skip=("-z",))
+        for dx, dy in ((-0.075, -0.055), (0.075, -0.055), (0.075, 0.055), (-0.075, 0.055)):
+            m.cyl((x + dx, y + dy, 0.012), (x + dx, y + dy, 0.024), 0.011, F, segs=6)
+            m.cyl((x + dx, y + dy, 0.024), (x + dx, y + dy, 0.034), 0.006, CLAMP, segs=6)
+        m.box((x - 0.052, y - 0.032, roof_under(x) - 0.004), (x + 0.052, y + 0.032, roof_under(x) + 0.01), F)
+    # ---- roof, in its own tilted frame (local z up from the fascia's bottom, x towards the open front)
+    th = math.atan2(rise, 1.4)
+    m.push(Matrix.Translation((0.0, 0.0, zc)) @ Matrix.Rotation(-th, 4, "Y"))
+    m.box((-0.70, -2.60, 0.0), (-0.64, 2.60, 0.10), F, bevel=0.003)            # back fascia
+    m.box((0.64, -2.60, 0.0), (0.70, 2.60, 0.10), F, bevel=0.003)              # front fascia
+    m.box((-0.64, -2.60, 0.0), (0.64, -2.54, 0.10), F, bevel=0.003)
+    m.box((-0.64, 2.54, 0.0), (0.64, 2.60, 0.10), F, bevel=0.003)
+    for y in ys[1:3]:
+        m.box((-0.64, y - 0.03, 0.01), (0.64, y + 0.03, 0.085), F, bevel=0.002)
+    m.box((-0.64, -0.02, 0.03), (0.64, 0.02, 0.085), F)                        # purlin under the middle pane
+    for y0, y1 in ((-2.54, -0.865), (-0.805, 0.805), (0.865, 2.54)):
+        m.box((-0.64, y0, 0.085), (0.64, y1, 0.097), GLASS)                     # 12 mm laminated
+    for y in ys[1:3]:
+        m.box((-0.66, y - 0.035, 0.097), (0.66, y + 0.035, 0.106), F, bevel=0.002)   # cover strips
+    m.box((-0.70, -2.60, 0.10), (-0.64, 2.60, 0.106), F)                       # drip edge over the back fascia
+    m.pop()
+    # ---- head rail over the open front
+    top_f = roof_under(xf)
+    m.box((xf - 0.03, -2.47, top_f - 0.09), (xf + 0.03, 2.47, top_f), F, bevel=0.003)
+    # ---- glazing: back panes and the north end pane in channels, clamps, frit dots
+    zg0 = 0.17
+    bays = [(ys[i] + 0.042, ys[i + 1] - 0.042) for i in range(3)]
+    zt_b = roof_under(xb) - 0.09
+    for y0, y1 in bays:
+        m.box((xb - 0.005, y0, zg0), (xb + 0.005, y1, zt_b), GLASS)
+        m.box((xb - 0.025, y0 - 0.01, 0.10), (xb + 0.025, y1 + 0.01, zg0 + 0.02), F, bevel=0.002)   # bottom channel
+        m.box((xb - 0.025, y0 - 0.01, zt_b - 0.02), (xb + 0.025, y1 + 0.01, zt_b + 0.05), F, bevel=0.002)
+        for zc_ in (0.55, 1.55):
+            _clamp(m, xb - 0.018, xb + 0.018, y0 - 0.03, y0 + 0.035, zc_, (1, 0, 0), (xb + 0.018, y0 + 0.012, zc_))
+            _clamp(m, xb - 0.018, xb + 0.018, y1 - 0.035, y1 + 0.03, zc_, (1, 0, 0), (xb + 0.018, y1 - 0.012, zc_))
+        y = y0 + 0.06
+        while y < y1 - 0.05:                                                    # frit dots, inner face
+            m.box((xb + 0.0052, y - 0.014, 1.47), (xb + 0.0064, y + 0.014, 1.498), "Plastic_White")
+            y += 0.07
+    xa, xz = xb + 0.055, xf - 0.055
+    yn = ys[3]
+    zt_n = roof_under(xz) - 0.09
+    m.box((xa, yn - 0.005, zg0), (xz, yn + 0.005, roof_under(xa) - 0.09), GLASS)
+    m.box((xa - 0.01, yn - 0.025, 0.10), (xz + 0.01, yn + 0.025, zg0 + 0.02), F, bevel=0.002)
+    m.box((xa - 0.01, yn - 0.025, roof_under(xa) - 0.11), (xz + 0.01, yn + 0.025, roof_under(xa) - 0.04), F,
+          bevel=0.002)
+    for zc_ in (0.55, 1.55):
+        _clamp(m, xa - 0.03, xa + 0.035, yn - 0.018, yn + 0.018, zc_, (0, -1, 0), (xa + 0.012, yn - 0.018, zc_))
+        _clamp(m, xz - 0.035, xz + 0.03, yn - 0.018, yn + 0.018, zc_, (0, -1, 0), (xz - 0.012, yn - 0.018, zc_))
+    x = xa + 0.06
+    while x < xz - 0.05:
+        m.box((x - 0.014, yn - 0.0064, 1.47), (x + 0.014, yn - 0.0052, 1.498), "Plastic_White")
+        x += 0.07
+    # ---- perch rail in the north bay (the bench P08 stands in the middle and south bays)
+    for y in (ys[2] + 0.04, ys[3] - 0.04):
+        m.box((xb + 0.05, y - 0.015, 0.66), (xb + 0.21, y + 0.015, 0.71), F, bevel=0.003)
+        m.box((xb + 0.05, y - 0.015, 0.50), (xb + 0.07, y + 0.015, 0.71), F, bevel=0.002)
+    m.cyl((xb + 0.17, ys[2] + 0.02, 0.745), (xb + 0.17, ys[3] - 0.02, 0.745), 0.038, CLAMP, segs=16)
+    m.cyl((xb + 0.17, ys[2] + 0.02, 0.745), (xb + 0.17, ys[2] + 0.005, 0.745), 0.041, F, segs=16)
+    m.cyl((xb + 0.17, ys[3] - 0.02, 0.745), (xb + 0.17, ys[3] - 0.005, 0.745), 0.041, F, segs=16)
+    # ---- timetable case on the inside of the north back pane, above the perch (invented names only)
+    ty0, ty1, tz0, tz1 = 1.18, 1.86, 1.05, 1.90
+    xg = xb + 0.005
+    for a, b in (((xg, ty0, tz0), (xg + 0.034, ty0 + 0.03, tz1)), ((xg, ty1 - 0.03, tz0), (xg + 0.034, ty1, tz1)),
+                 ((xg, ty0 + 0.03, tz0), (xg + 0.034, ty1 - 0.03, tz0 + 0.03)),
+                 ((xg, ty0 + 0.03, tz1 - 0.03), (xg + 0.034, ty1 - 0.03, tz1))):
         m.box(a, b, STEEL, bevel=0.002)
-    m.box((xb + 0.010, ty0 + 0.03, tz0 + 0.03), (xb + 0.013, ty1 - 0.03, tz1 - 0.03), PAPER)
-    m.box((xb + 0.026, ty0 + 0.03, tz0 + 0.03), (xb + 0.030, ty1 - 0.03, tz1 - 0.03), GLASS)
-    xp = xb + 0.013
-    m.box((xp, ty0 + 0.05, tz1 - 0.12), (xp + 0.0008, ty1 - 0.05, tz1 - 0.05), INK)
-    S.text(m, "BUS TIMES", 0.042, PAPER, depth=0.0006, width=0.42,
-           at=S.frame((xp + 0.0008, (ty0 + ty1) / 2, tz1 - 0.085), (0, 1, 0), (0, 0, 1)))
+    m.box((xg, ty0 + 0.03, tz0 + 0.03), (xg + 0.004, ty1 - 0.03, tz1 - 0.03), PAPER)
+    m.box((xg + 0.026, ty0 + 0.03, tz0 + 0.03), (xg + 0.030, ty1 - 0.03, tz1 - 0.03), GLASS)
+    xp = xg + 0.004
+    m.box((xp, ty0 + 0.05, tz1 - 0.15), (xp + 0.0008, ty1 - 0.05, tz1 - 0.05), INK)
+    S.text(m, "QUAY ROAD", 0.045, PAPER, depth=0.0006, width=0.42,
+           at=S.frame((xp + 0.0008, (ty0 + ty1) / 2, tz1 - 0.10), (0, 1, 0), (0, 0, 1)))
     S.text(m, "4   12   31", 0.03, INK, depth=0.0006, width=0.3,
-           at=S.frame((xp, (ty0 + ty1) / 2, tz1 - 0.16), (0, 1, 0), (0, 0, 1)))
+           at=S.frame((xp, (ty0 + ty1) / 2, tz1 - 0.19), (0, 1, 0), (0, 0, 1)))
     for i in range(14):
-        z = tz1 - 0.21 - i * 0.036
+        z = tz1 - 0.24 - i * 0.036
         m.box((xp, ty0 + 0.06, z - 0.006), (xp + 0.0006, ty0 + 0.17, z + 0.006), INK)
         for j in range(4):
             y = ty0 + 0.21 + j * 0.10
             m.box((xp, y, z - 0.005), (xp + 0.0006, y + 0.06, z + 0.005), INK)
     m.notes.append("open side faces east (+x, the road); glass back on the west (canal) side and at the north end")
-    m.notes.append("timetable case on the inside of the north back pane: 'BUS TIMES', route numbers and ink rows only")
+    m.notes.append("roof falls 70 mm to the back; frit dots (Plastic_White) at 1.47 to 1.50 m on the inner faces")
+    m.notes.append("timetable case: 'QUAY ROAD', route numbers and ink rows only (invented, no operator)")
     return m
+
 
 # ---------------------------------------------------------------- P08 bench
 
@@ -303,8 +357,10 @@ def bollard():
                   footprint=((-0.06, -0.06, 0.0), (0.06, 0.06, 0.6)),
                   builder="docs/level/L1_block.json P10, P11: 0.12 x 0.6 x 0.12",
                   role="Black steel bollard at the pavement edge")
-    S.lathe(m, [(0.0, 0.0), (0.06, 0.0), (0.06, 0.495), (0.056, 0.5), (0.056, 0.512), (0.06, 0.517),
-                (0.06, 0.572), (0.056, 0.586), (0.046, 0.595), (0.03, 0.599), (0.0, 0.6)],
+    # cast bollard: a flared foot that meets the paving, a plain shaft, a raised band, a domed cap
+    S.lathe(m, [(0.0, 0.0), (0.060, 0.0), (0.060, 0.006), (0.055, 0.03), (0.052, 0.06), (0.052, 0.44),
+                (0.056, 0.446), (0.056, 0.47), (0.052, 0.476), (0.052, 0.5), (0.058, 0.506), (0.058, 0.53),
+                (0.054, 0.536), (0.054, 0.56), (0.050, 0.575), (0.040, 0.590), (0.024, 0.598), (0.0, 0.6)],
             IRON, segs=24)
     return m
 
