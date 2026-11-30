@@ -49,6 +49,7 @@ half _SlopeTile;
 half _TintVariation;
 half _Saturation;
 half _FootGrime;
+half _WaterFlow;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -332,18 +333,38 @@ float L1Value(float3 p)
 float4 _L1EnclosureMin;
 float4 _L1EnclosureMax;
 float4 _L1EnclosurePlane;
+float4 _L1EnclosurePlane2;   // a second mouth (xyz 0: none); the depth is the nearer mouth's
 float4 _L1EnclosureParams;
 
 // 0 outside the enclosure or at its mouth, 1 at full depth
 half L1EnclosureDepth(float3 p)
 {
     if (_L1EnclosureParams.x <= 0.0 || any(p < _L1EnclosureMin.xyz) || any(p > _L1EnclosureMax.xyz)) return 0.0h;
-    return (half)saturate((dot(_L1EnclosurePlane.xyz, p) + _L1EnclosurePlane.w) / _L1EnclosureParams.x);
+    float d = dot(_L1EnclosurePlane.xyz, p) + _L1EnclosurePlane.w;
+    if (dot(_L1EnclosurePlane2.xyz, _L1EnclosurePlane2.xyz) > 0.0) d = min(d, dot(_L1EnclosurePlane2.xyz, p) + _L1EnclosurePlane2.w);
+    return (half)saturate(d / _L1EnclosureParams.x);
 }
 
 void ApplyWeather(half4 vertexColour, float2 uv, float3 positionWS, half3 normalWS, inout SurfaceData surface)
 {
     half wetMask = SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, uv).b;
+
+#if defined(_NORMALMAP)
+    // calm canal water: the ripple map twice in world metres, a long swell (about 9 m) drifting one way and finer cat's
+    // paws (about 2.7 m) at 37 degrees to it, faster; a slow gust field (about 16 m) lets the fine layer come and go
+    if (_WaterFlow > 0.0h)
+    {
+        float2 wp = positionWS.xz;
+        float wt = _Time.y;
+        float2 uvA = wp * 0.11 + float2(0.021, 0.013) * wt;
+        float2 uvB = float2(wp.x * 0.8 - wp.y * 0.6, wp.x * 0.6 + wp.y * 0.8) * 0.37 + float2(-0.045, 0.024) * wt;
+        half3 na = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uvA), 1.0h);
+        half3 nb = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uvB), 1.0h);
+        half gust = (half)(0.35 + 1.1 * L1Value(float3(wp * 0.06 + wt * 0.02, wt * 0.03)));
+        half2 slope = (na.xy * 0.7h + nb.xy * 0.5h * gust) * _WaterFlow;
+        surface.normalTS = normalize(half3(slope, 1.0h));
+    }
+#endif
 
     // saturation as authored (1) or towards the albedo's luminance
     half luma = dot(surface.albedo, half3(0.2126h, 0.7152h, 0.0722h));
@@ -357,9 +378,6 @@ void ApplyWeather(half4 vertexColour, float2 uv, float3 positionWS, half3 normal
         foot *= lerp(0.55h, 1.0h, (half)L1Value(positionWS * 1.7 + 5.0));
         surface.albedo *= 1.0h - _FootGrime * foot;
     }
-
-    // inside an enclosure the sky ambient and the reflections fade out with depth
-    surface.occlusion *= lerp(1.0h, (half)_L1EnclosureParams.y, L1EnclosureDepth(positionWS));
 
     // low-frequency variation in world space (about 7 m and 2.5 m), against the repeat of a tile on big walls and grounds
     if (_TintVariation > 0.0h)
@@ -415,6 +433,10 @@ void ApplyWeather(half4 vertexColour, float2 uv, float3 positionWS, half3 normal
         surface.normalTS = normalize(lerp(surface.normalTS, half3(0, 0, 1), p));
         surface.occlusion = lerp(surface.occlusion, 1.0h, p);
     }
+
+    // inside an enclosure the sky ambient and the reflections fade out with depth (last: the puddles above reset the
+    // occlusion, and the underpass's puddles mirrored the open sky as pale blobs in the dark by day)
+    surface.occlusion *= lerp(1.0h, (half)_L1EnclosureParams.y, L1EnclosureDepth(positionWS));
 }
 
 #endif

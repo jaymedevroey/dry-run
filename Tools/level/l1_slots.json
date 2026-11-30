@@ -25,6 +25,12 @@
    "smooth": 0.22,
    "source": "Batch34_L1_Viaduct/build.py"
   },
+  "Ashlar_Tunnel": {
+   "albedo": "#5F5A52",
+   "metallic": 0.0,
+   "smooth": 0.25,
+   "source": "Batch34_L1_Viaduct/build.py"
+  },
   "Asphalt": {
    "albedo": "#55524F",
    "metallic": 0.0,
@@ -396,6 +402,12 @@
    "metallic": 0.0,
    "smooth": 0.3,
    "source": "Batch28_L1_Backdrop/lib.py"
+  },
+  "Ivy_Shade": {
+   "albedo": "#262B1C",
+   "metallic": 0.0,
+   "smooth": 0.15,
+   "source": "Batch34_L1_Viaduct/build.py"
   },
   "Lead_Sheet": {
    "albedo": "#7C8184",
@@ -792,6 +804,12 @@
    "metallic": 0.0,
    "smooth": 0.4,
    "source": "drylib.materials"
+  },
+  "Soot_Black": {
+   "albedo": "#2E2A27",
+   "metallic": 0.0,
+   "smooth": 0.2,
+   "source": "Batch34_L1_Viaduct/build.py"
   },
   "Spoil_Earth": {
    "albedo": "#4A3C2E",

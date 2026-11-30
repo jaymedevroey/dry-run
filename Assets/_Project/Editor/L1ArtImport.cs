@@ -86,7 +86,27 @@ namespace DryRun.EditorTools
 
         // Kept as modelled: the far silhouette and potted plants (assemble.py TREE_KEEP).
         static readonly string[] TreeKeep = { "Backdrop_Horizon", "CafeLockup_Planter", "CafeLockup_TerraceTable" };
-        public static bool KeepsFoliage(string model) => TreeKeep.Any(model.Contains);
+        public static bool KeepsFoliage(string model) => TreeKeep.Any(model.Contains) || KeptByPlacement.Contains(model);
+
+        // A zone's placement.json row marked "keep": true is finished foliage (the viaduct's leaf-card ivy), not a stand-in.
+        static HashSet<string> keptByPlacement;
+        static HashSet<string> KeptByPlacement
+        {
+            get
+            {
+                if (keptByPlacement != null) return keptByPlacement;
+                keptByPlacement = new HashSet<string>();
+                foreach (Zone z in Zones)
+                {
+                    string path = PlacementPath(z);
+                    if (!File.Exists(path)) continue;
+                    foreach (L1Json i in L1Json.Parse(File.ReadAllText(path))["instances"].Items)
+                        if (i.Has("keep") && i["keep"].Value is bool k && k) keptByPlacement.Add(i["model"].S);
+                }
+
+                return keptByPlacement;
+            }
+        }
 
         // ---------------------------------------------------------------- placement rows
         public sealed class Row
@@ -166,6 +186,7 @@ namespace DryRun.EditorTools
         {
             var report = new List<string>();
             var problems = new List<string>();
+            keptByPlacement = null;
             DateTime t0 = DateTime.Now;
             int copied = CopyArt(report);
             report.Add($"copy: {copied} files written ({(DateTime.Now - t0).TotalSeconds:0} s)");
@@ -390,7 +411,7 @@ namespace DryRun.EditorTools
         {
             bool emitter = Emitters.ContainsKey(slot);
             if (!emitter) night = false;
-            float dim = emitter ? dimEmitters : 1f;
+            float dim = emitter ? dimEmitters * (slot == "Emit_Window_Warm" ? seenWindowEmit : 1f) : 1f;
             if (!emitter || night) dayOff = false;
             bool shutterSteel = shutter && slot == "Galvanised";
             bool textured = Kit.ContainsKey(slot) || DetailOf.ContainsKey(slot);
@@ -454,6 +475,7 @@ namespace DryRun.EditorTools
             m.SetFloat("_AlphaClip", 0f);
             m.SetTexture("_BaseMap", null);
             m.SetTexture("_BumpMap", null);
+            m.SetFloat("_WaterFlow", 0f);
             m.SetTextureScale("_BaseMap", Vector2.one);
             m.SetColor("_EmissionColor", Color.black);
             m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
@@ -500,6 +522,9 @@ namespace DryRun.EditorTools
                 m.SetTextureScale("_BaseMap", Vector2.one / 8f);
                 m.SetFloat("_BumpScale", 0.02f);
                 m.EnableKeyword("_NORMALMAP");
+                // the ripple moves (polish round: it was a still map, the canal stood like glass): two layers scrolled
+                // by time in the shader, at a strength that breaks the lamps' and windows' reflections into soft streaks
+                m.SetFloat("_WaterFlow", WaterFlow);
                 // a stronger reflectance than clean water's 2 %: the concept's canal is a grey-green mirror of the
                 // buildings and the sky (specular set-up, F0 9 %), a calmer ripple so the reflections hold together
                 m.SetFloat("_WorkflowMode", 0f);
@@ -873,6 +898,7 @@ namespace DryRun.EditorTools
             return slats;
         }
 
+        public const float WaterFlow = 0.16f;
         static Texture2D ripple;
 
         // A tileable ripple normal map for still water (a few long low swells and fine wind ripples), written once.
@@ -909,10 +935,12 @@ namespace DryRun.EditorTools
                 AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
             }
 
-            if (AssetImporter.GetAtPath(path) is TextureImporter ti && ti.textureType != TextureImporterType.NormalMap)
+            if (AssetImporter.GetAtPath(path) is TextureImporter ti && (ti.textureType != TextureImporterType.NormalMap || ti.anisoLevel != 8 || !ti.mipmapEnabled))
             {
                 ti.textureType = TextureImporterType.NormalMap;
                 ti.wrapMode = TextureWrapMode.Repeat;
+                ti.mipmapEnabled = true;
+                ti.anisoLevel = 8;
                 ti.SaveAndReimport();
             }
 
@@ -1025,7 +1053,9 @@ namespace DryRun.EditorTools
                     // The shop shutter stands half down over the window, as in the concept (placement.json gives its
                     // raised pose and a 1.15 m drop; the game's shutter hook-up drives it later).
                     if (row.model.EndsWith("_ShutterCurtain", StringComparison.Ordinal)) go.transform.localPosition += Vector3.down * 0.4f;
+                    seenWindowEmit = L1WindowInteriors.SeenOnly(z.name, row.id) ? SeenWindowEmit : 1f;
                     Dress(go, z.wetMask ? 1 : 2, swaps, coloured, problems, report, UvPerMetre(go, z.name));
+                    seenWindowEmit = 1f;
                     if (row.model.EndsWith("_Far", StringComparison.Ordinal))
                         foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
                     if (row.nightOnly) nightOnly.Add(go);
@@ -1043,12 +1073,16 @@ namespace DryRun.EditorTools
             Trees(root.transform, placed, swaps, farBank, report, problems);
             Colliders(level, placed, report);
             List<Light> lights = NightLights(root.transform, level, placed, report);
+            L1WindowInteriors.Build(placed.Select(p => (p.zone.name, p.go)), swaps, report);
             Statics(root);
 
             art.swaps = swaps.ToArray();
             art.nightOnly = nightOnly.ToArray();
             art.farBank = farBank.ToArray();
-            art.nightLights = lights.ToArray();
+            // the underpass's lamps burn day and night (polish round: by day its emitters glowed and lit nothing, the
+            // tunnel a black hole past its mouth)
+            art.nightLights = lights.Where(l => !l.name.StartsWith(TunnelLamp, StringComparison.Ordinal)).ToArray();
+            art.allDayLights = lights.Where(l => l.name.StartsWith(TunnelLamp, StringComparison.Ordinal)).ToArray();
             art.hiddenGreybox = greyboxHidden.ToArray();
             art.attached = attached.ToArray();
             art.replacedGreyboxLights = replaced.ToArray();
@@ -1076,6 +1110,12 @@ namespace DryRun.EditorTools
         }
 
         static float dimEmitters = 1f;
+        // The warm window emitters of the buildings the player only sees (polish round): at full strength (3.5 at night,
+        // through the post's +1.1 exposure) the shopfronts' interior boxes burnt to flat cream panels with black
+        // silhouettes. L1WindowInteriors now puts a room with depth on the back card; what stays in view of the box
+        // (its sides and top) glows as a dim warm wall at this share.
+        const float SeenWindowEmit = 0.14f;
+        static float seenWindowEmit = 1f;
         static bool shutter;
 
         static void Dress(GameObject go, int weatherOfZone, List<L1ArtLighting.Swap> swaps, SortedSet<string> coloured, List<string> problems, List<string> report, float uvPerMetre = 0.5f)
@@ -1208,8 +1248,11 @@ namespace DryRun.EditorTools
                     bool roof = r.transform.IsChildOf(jeweller.Find("Roof") ?? jeweller);
                     bool outer = (n == "Wall" || n == "Post" || n == "Band" || n == "Parapet" || n == "Pane") &&
                                  Dist(new Vector2(r.bounds.center.x, r.bounds.center.z)) < 0.3f;
-                    // the roof slabs of the flat-roofed parts (Floors/Roof *) lie on top of the art's own flat roofs
-                    outer |= n.StartsWith("Roof", StringComparison.Ordinal) && r.transform.parent != null && r.transform.parent.name == "Floors";
+                    // the roof slabs of the flat-roofed parts (Floors/Roof *) lie on top of the art's own flat roofs; under
+                    // the corner block's hip roof the slab is the first floor's ceiling and stays (hidden, the rooms
+                    // under it looked up into the underside of the slates: polish round)
+                    outer |= n.StartsWith("Roof", StringComparison.Ordinal) && r.transform.parent != null && r.transform.parent.name == "Floors" &&
+                             !UnderPitchedRoof(json, parts, new Vector2(r.bounds.center.x, r.bounds.center.z));
                     if (!(outer || roof && jeweller.Find("Roof") != null) || !r.enabled || hidden.Contains(r)) continue;
                     r.enabled = false;
                     hidden.Add(r);
@@ -1317,6 +1360,27 @@ namespace DryRun.EditorTools
             return b.center;
         }
 
+        static bool UnderPitchedRoof(L1Json json, HashSet<string> parts, Vector2 p)
+        {
+            foreach (L1Json b in json["buildings"].Items)
+            {
+                if (!parts.Contains(b["id"].S) || !Inside(b["footprint"].Polygon, p)) continue;
+                string shape = b["roof"]["shape"].S;
+                return !(shape == "flat" || b["ridge"].F <= b["eaves"].F + 0.01f);
+            }
+
+            return false;
+        }
+
+        static bool Inside(List<Vector2> poly, Vector2 p)
+        {
+            bool inside = false;
+            for (int i = 0, j = poly.Count - 1; i < poly.Count; j = i++)
+                if ((poly[i].y > p.y) != (poly[j].y > p.y) && p.x < (poly[j].x - poly[i].x) * (p.y - poly[i].y) / (poly[j].y - poly[i].y) + poly[i].x)
+                    inside = !inside;
+            return inside;
+        }
+
         static void HideAll(Transform t, List<Renderer> hidden)
         {
             foreach (Renderer r in t.GetComponentsInChildren<Renderer>(true))
@@ -1394,13 +1458,15 @@ namespace DryRun.EditorTools
         // assemble.py LAMP_LIGHTS: model, level offset of the light from the pivot (turned with the model), watts.
         static readonly Dictionary<string, (Vector3 offset, float watts)> LampLights = new Dictionary<string, (Vector3, float)>
         {
-            ["SM_L1_Furniture_StreetLamp"] = (new Vector3(0f, 3.75f, 0f), 120f),
+            // at the bulb inside the lantern glass (Batch23 lights: local 0, 3.47, 0); at 3.75 it sat in the canopy
+            ["SM_L1_Furniture_StreetLamp"] = (new Vector3(0f, 3.47f, 0f), 120f),
             ["SM_L1_TerraceRow_WallLamp"] = (new Vector3(-0.2f, -0.2f, 0f), 25f),
             // the underpass reads as a dark receding tunnel with a few warm pools (look round 4): its bulkheads lower than
             // the 40 W of assemble.py, whose 9 m range washed the whole barrel and its end wall; the end wall's own light
             // (K14, in the underpass model) a small pool at the dead end
-            ["SM_L1_Viaduct_TunnelLight"] = (new Vector3(0f, -0.1f, 0f), 12f),
-            ["SM_L1_Viaduct_Underpass"] = (new Vector3(4.1f, 2.75f, -1.1f), 9f),
+            ["SM_L1_Viaduct_TunnelLight"] = (new Vector3(0f, -0.1f, 0f), 25f),     // polish: 12 W left the barrel's south wall black
+            // the street lamp of the cross street beyond the underpass (smallfixes; Batch34 lights: 39.77, 5.24, -0.6)
+            ["SM_L1_Viaduct_StreetLamp"] = (new Vector3(-0.78f, 5.24f, 0f), 60f),
             ["SM_L1_FarBankSouth_WallLamp"] = (new Vector3(0f, 0.1f, 0.25f), 25f),
             ["SM_L1_FarBankWest_P84_WallLamp"] = (new Vector3(0f, 0f, -0.3f), 25f),
             ["SM_L1_FarBankWest_B22_Lamp"] = (new Vector3(0f, 3.4f, 0f), 60f),
@@ -1409,6 +1475,7 @@ namespace DryRun.EditorTools
         };
 
         static readonly Color LampColour = new Color(1f, 0.784f, 0.541f);    // #FFC88A
+        const string TunnelLamp = "Tunnel Lamp ";
         static readonly List<Light> replaced = new List<Light>();
 
         static List<Light> NightLights(Transform root, Transform level, List<Placed> placed, List<string> report)
@@ -1432,7 +1499,8 @@ namespace DryRun.EditorTools
                 float range = street ? 16f : 1.4f * Mathf.Sqrt(spec.watts);
                 bool shadow = near && shadows < 8;
                 if (shadow) shadows++;
-                lights.Add(PointLight(group, "Lamp " + p.row.id, pos, LampColour, intensity, range, shadow));
+                bool tunnel = p.row.model == "SM_L1_Viaduct_TunnelLight";
+                lights.Add(PointLight(group, (tunnel ? TunnelLamp : "Lamp ") + p.row.id, pos, LampColour, intensity, range, shadow));
             }
 
             int shared = replaced.Count;
@@ -1543,10 +1611,14 @@ namespace DryRun.EditorTools
             // its inside as brightly as the street. Indirect light fades past its mouth (the viaduct's west face,
             // x = 18.22 + 0.2 z) to 8 % over 2.5 m, the main light with it (it stands for the sky); its own lamps still light it.
             Vector3 mouth = new Vector3(1f, 0f, -0.2f).normalized;
+            // Since the smallfixes round the underpass runs through to a street beyond (K14's end wall gone): its far
+            // mouth is the viaduct's east face, 9 m on (x = 27.22 + 0.2 z); the depth is the nearer mouth's, so the
+            // barrel is darkest in its middle and the far mouth opens onto the lit street.
             art.enclosureMin = new Vector4(16.5f, -1f, -9.8f, 0f);
-            art.enclosureMax = new Vector4(26.3f, 6.2f, 0.8f, 0f);
+            art.enclosureMax = new Vector4(27.6f, 6.2f, 0.8f, 0f);
             art.enclosurePlane = new Vector4(mouth.x, mouth.y, mouth.z, -18.22f / new Vector3(1f, 0f, -0.2f).magnitude);
-            art.enclosureParams = new Vector4(2.5f, 0.08f, 0f, 0f);
+            art.enclosurePlane2 = new Vector4(-mouth.x, -mouth.y, -mouth.z, 27.22f / new Vector3(1f, 0f, -0.2f).magnitude);
+            art.enclosureParams = new Vector4(2.5f, 0.14f, 0f, 0f);
             art.day.reflection = SkyCube("Day", Hex("#8A8F96"), Hex("#A7A9AA"), Hex("#3E3E3E"), 1.0f);
             art.day.reflectionIntensity = 1f;
             art.night.reflection = SkyCube("Night", Hex("#1C2638"), Hex("#34384A"), Hex("#0C0D10"), 0.8f);
