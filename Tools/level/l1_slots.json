@@ -229,6 +229,12 @@
    "smooth": 0.1,
    "source": "drylib.materials"
   },
+  "Fabric_Linen": {
+   "albedo": "#D3C7AD",
+   "metallic": 0.0,
+   "smooth": 0.2,
+   "source": "Batch29_L1_Jeweller/build.py"
+  },
   "Fabric_Lining": {
    "albedo": "#4E535A",
    "metallic": 0.0,
@@ -270,6 +276,12 @@
    "metallic": 0.0,
    "smooth": 0.85,
    "source": "Batch22_L1_Roadworks/placement.json"
+  },
+  "Floor_Terrazzo": {
+   "albedo": "#C8C0B1",
+   "metallic": 0.0,
+   "smooth": 0.55,
+   "source": "Batch29_L1_Jeweller/build.py"
   },
   "Foliage_Autumn": {
    "albedo": "#8C6A3C",
@@ -390,6 +402,12 @@
    "metallic": 1.0,
    "smooth": 0.95,
    "source": "Batch24_L1_Vehicles/build.py"
+  },
+  "Moss_Roof": {
+   "albedo": "#5B6034",
+   "metallic": 0.0,
+   "smooth": 0.12,
+   "source": "Batch29_L1_Jeweller/build.py"
   },
   "Mud_Wet": {
    "albedo": "#45372A",
@@ -632,10 +650,16 @@
    "source": "drylib.materials"
   },
   "Roof_Felt": {
-   "albedo": "#2F3133",
+   "albedo": "#3E3F40",
    "metallic": 0.0,
-   "smooth": 0.3,
-   "source": "Batch28_L1_Backdrop/lib.py"
+   "smooth": 0.35,
+   "source": "Batch29_L1_Jeweller/build.py"
+  },
+  "Roof_Felt_Mineral": {
+   "albedo": "#6E6C66",
+   "metallic": 0.0,
+   "smooth": 0.18,
+   "source": "Batch29_L1_Jeweller/build.py"
   },
   "Rubber_Grip": {
    "albedo": "#303134",

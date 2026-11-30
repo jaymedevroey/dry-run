@@ -103,12 +103,20 @@ def scan_json(path):
     return out
 
 
+# One slot name, one material. Where two zones define the same name differently, the zone named here wins over the
+# batch order, with the reason:
+#   Roof_Felt: Batch28 (backdrop, #2F3133, near black, far roofs) and Batch29 (jeweller, #3E3F40, the block's own flat
+#   roofs seen from the fire escape and the high views): the jeweller's, the one the player sees up close.
+PREFER = {"Roof_Felt": "Batch29_L1_Jeweller"}
+
+
 def main():
     slots = {}
 
     def add(table, source):
         for n, s in table.items():
-            if n not in slots:
+            if n not in slots or (n in PREFER and source.startswith(PREFER[n] + "/")
+                                   and not slots[n]["source"].startswith(PREFER[n] + "/")):
                 slots[n] = dict(s, source=source)
 
     add(scan_py(os.path.join(REPO, "Tools", "blender", "drylib", "materials.py")), "drylib.materials")

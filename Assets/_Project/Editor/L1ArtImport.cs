@@ -47,6 +47,7 @@ namespace DryRun.EditorTools
         public const string RootName = "L1_Art";
         public const string TreeBatch = "Batch35_L1_Trees";
         public const string TreeZone = "trees";
+        public const string DressingGroup = "ExteriorViewDressing";
         const float NearM = 60f;
         static readonly Vector2 BlockCentre = new Vector2(3f, 3f);
 
@@ -95,6 +96,9 @@ namespace DryRun.EditorTools
             public Vector3 position, scale;
             public float yaw;
             public bool solid, nightOnly, farBank, moving;
+            public string role;
+            public string lightType;                       // lights_unity.type: the zone's suggested night lights
+            public List<Vector3> lights = new List<Vector3>();
             public string Name => $"{model}|{id}|{index}";
         }
 
@@ -125,6 +129,13 @@ namespace DryRun.EditorTools
                 row.nightOnly = i.Has("night_only") && i["night_only"].Value is bool n && n;
                 row.farBank = z.farBank || i.Get("layer").Str() == "FarBank";
                 row.moving = i.Has("motion");
+                row.role = i.Get("role").Str();
+                if (i.Has("lights_unity"))
+                {
+                    row.lightType = i["lights_unity"].Get("type").Str();
+                    foreach (L1Json p in i["lights_unity"]["positions"].Items) row.lights.Add(p.V3);
+                }
+
                 rows.Add(row);
             }
 
@@ -483,8 +494,8 @@ namespace DryRun.EditorTools
         static readonly Dictionary<string, (string surface, float tile, float bump)> DetailOf = new Dictionary<string, (string, float, float)>
         {
             ["Brick_RedBrown"] = ("Brick", 2.25f, 0.8f), ["Facade_Brick_Windowed"] = ("Brick", 2.25f, 0.6f),
-            ["Stone_Flag"] = ("Paving", 2.4f, 0.8f), ["Concrete_Slab"] = ("Paving", 4.8f, 0.6f),
-            ["Asphalt"] = ("Asphalt", 2f, 0.6f), ["Asphalt_Patch"] = ("Asphalt", 2f, 0.6f), ["Bitumen_Seal"] = ("Asphalt", 2f, 0.4f),
+            ["Stone_Flag"] = ("Paving", 2.4f, 0.45f), ["Concrete_Slab"] = ("Paving", 4.8f, 0.35f),
+            ["Asphalt"] = ("Asphalt", 2f, 0.2f), ["Asphalt_Patch"] = ("Asphalt", 2f, 0.2f), ["Bitumen_Seal"] = ("Asphalt", 2f, 0.15f),
             ["Render_Buff"] = ("PlasterFront", 2f, 0.6f), ["Render_White"] = ("PlasterFront", 2f, 0.6f), ["Facade_Render_Windowed"] = ("PlasterFront", 2f, 0.4f),
             ["Stone_Ashlar_Buff"] = ("Concrete", 2f, 0.6f), ["Stone_Dressed"] = ("Concrete", 2f, 0.4f), ["Stone_Quay"] = ("Concrete", 1.5f, 0.8f),
             ["Ashlar_Sooted"] = ("Concrete", 2f, 0.6f), ["Stone_Sooted"] = ("Concrete", 2f, 0.6f), ["Granite_Kerb"] = ("Concrete", 1f, 0.5f),
@@ -641,7 +652,12 @@ namespace DryRun.EditorTools
                         continue;
                     }
 
-                    var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
+                    // Exterior view dressing (the showroom seen through the shop window) stands under a child of its own,
+                    // to be switched off or removed when the playable interior replaces it.
+                    Transform parent = group;
+                    if (row.role == "exterior_view_dressing")
+                        parent = group.Find(DressingGroup) ?? LevelKit.Group(DressingGroup, group);
+                    var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
                     go.name = row.Name;
                     go.transform.SetLocalPositionAndRotation(row.position, Quaternion.Euler(0f, row.yaw, 0f));
                     go.transform.localScale = row.scale;
@@ -802,6 +818,8 @@ namespace DryRun.EditorTools
                     bool roof = r.transform.IsChildOf(jeweller.Find("Roof") ?? jeweller);
                     bool outer = (n == "Wall" || n == "Post" || n == "Band" || n == "Parapet" || n == "Pane") &&
                                  Dist(new Vector2(r.bounds.center.x, r.bounds.center.z)) < 0.3f;
+                    // the roof slabs of the flat-roofed parts (Floors/Roof *) lie on top of the art's own flat roofs
+                    outer |= n.StartsWith("Roof", StringComparison.Ordinal) && r.transform.parent != null && r.transform.parent.name == "Floors";
                     if (!(outer || roof && jeweller.Find("Roof") != null) || !r.enabled || hidden.Contains(r)) continue;
                     r.enabled = false;
                     hidden.Add(r);
@@ -937,8 +955,36 @@ namespace DryRun.EditorTools
                     street && near && shadows++ < 6));
             }
 
-            // The lit shop window: the display lighting behind the jeweller's window (O03) stays on at night.
-            lights.Add(PointLight(group, "Shop Window O03", new Vector3(2.9f, 2.3f, 0.9f), new Color(1f, 0.93f, 0.82f), 2.2f, 4.5f, false));
+            // The zones' own suggested lights (placement.json lights_unity: the window display's downlights, the showroom
+            // backdrop's ceiling lights), under the model's parent so they go with it when the dressing is switched off.
+            int suggested = 0;
+            foreach (Placed p in placed.Where(q => q.row.lights.Count > 0))
+            {
+                string type = p.row.lightType ?? "";
+                Match colour = Regex.Match(type, "#[0-9A-Fa-f]{6}"), range = Regex.Match(type, @"range ([\d.]+) m"), cone = Regex.Match(type, @"(\d+) deg");
+                Color c = colour.Success ? Hex(colour.Value) : LampColour;
+                float r = range.Success ? float.Parse(range.Groups[1].Value, CultureInfo.InvariantCulture) : 4f;
+                bool spot = type.StartsWith("spot", StringComparison.Ordinal);
+                Transform holder = LevelKit.Group($"Lights {p.row.model}", p.go.transform.parent);
+                for (int k = 0; k < p.row.lights.Count; k++)
+                {
+                    Light l = PointLight(holder, $"{p.row.id} {k}", p.row.lights[k], c, spot ? 0.8f : 0.9f, r, false);
+                    if (spot)
+                    {
+                        l.type = LightType.Spot;
+                        l.spotAngle = cone.Success ? float.Parse(cone.Groups[1].Value, CultureInfo.InvariantCulture) : 40f;
+                        l.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+                    }
+
+                    lights.Add(l);
+                    suggested++;
+                }
+            }
+
+            // No suggestion from the jeweller: one light for the lit shop window (O03).
+            if (!placed.Any(q => q.zone.name == "jeweller" && q.row.lights.Count > 0))
+                lights.Add(PointLight(group, "Shop Window O03", new Vector3(2.9f, 2.3f, 0.9f), new Color(1f, 0.93f, 0.82f), 2.2f, 4.5f, false));
+            report.Add($"night lights: {suggested} from the zones' lights_unity");
             report.Add($"night lights: {lights.Count} ({shadows} with shadows); {shared} lamps lit by the grey-box's own light");
             return lights;
         }

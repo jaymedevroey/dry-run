@@ -305,6 +305,11 @@ void ApplyWeather(half4 vertexColour, inout SurfaceData surface)
     half g = saturate(vertexColour.g) * _WeatherStrengthG;
     if (_WeatherMode > 1.5h)
     {
+        // the 'Weather' layer is a byte colour, stored sRGB-encoded by Blender: decoded to the values the builder wrote
+        half3 c = saturate(vertexColour.rgb);
+        half3 lin = c * (c * (c * 0.305306011h + 0.682171111h) + 0.012522878h);
+        r = lin.r * _WeatherStrengthR;
+        g = lin.g * _WeatherStrengthG;
         // soot and run-off (R), then moss and algae (G), as tints over the class colour
         surface.albedo = lerp(surface.albedo, _WeatherColorR.rgb, r);
         surface.albedo = lerp(surface.albedo, _WeatherColorG.rgb, g);
