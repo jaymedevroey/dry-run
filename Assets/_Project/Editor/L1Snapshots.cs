@@ -269,6 +269,20 @@ namespace DryRun.EditorTools
                 ("cellar", new Vector3(7.9f, eb, 4.0f), new Vector3(4.2f, -1.9f, 9.1f), true),
                 ("street_shopwindow", new Vector3(2.9f, e0, -3.2f), new Vector3(2.9f, 1.3f, 1.0f), false),
                 ("street_canalwindow", new Vector3(-4.2f, e0, 4.5f), new Vector3(0.5f, 1.2f, 4.5f), false),
+                ("upperhall", new Vector3(8.0f, e1, 8.8f), new Vector3(3.6f, 3.6f, 4.4f), true),
+                // close views by day only, to check the texture sets' scale and direction against known sizes
+                ("detail_boards", new Vector3(6.0f, 4.2f, 7.4f), new Vector3(6.0f, 3.2f, 6.7f), true),
+                ("detail_terrazzo", new Vector3(3.6f, 0.55f, 2.3f), new Vector3(3.6f, 0f, 2.75f), true),
+                ("detail_dado", new Vector3(2.0f, 0.8f, 5.2f), new Vector3(2.0f, 0.6f, 6.0f), true),
+                ("detail_case", new Vector3(2.6f, 1.0f, 1.6f), new Vector3(4.0f, 0.5f, 2.6f), true),
+                ("detail_wallcase", new Vector3(0.2f, 1.3f, 3.0f), new Vector3(-1.2f, 0.9f, 3.0f), true),
+                ("detail_officechair", new Vector3(2.4f, 4.3f, 3.8f), new Vector3(1.4f, 3.6f, 2.4f), true),
+                // straight down from a known height (60 degrees vertical, 1600 x 900: 780 px per metre at 1 m)
+                ("detail_top_terrazzo", new Vector3(3.6f, 1.0f, 2.6f), new Vector3(3.6f, 0f, 2.65f), true),
+                ("detail_top_boards", new Vector3(6.0f, 4.2f, 7.0f), new Vector3(6.0f, 3.2f, 7.05f), true),
+                ("detail_top_office", new Vector3(0.9f, 5.9f, 3.0f), new Vector3(0.9f, 3.2f, 3.1f), true),
+                ("detail_top_veneer", new Vector3(2.75f, 0.45f, 1.85f), new Vector3(3.6f, 0.45f, 2.4f), true),
+                ("detail_canalshopfront", new Vector3(-3.2f, e0, 4.5f), new Vector3(-0.2f, 0.8f, 4.5f), true),
             };
 
             var written = new List<string>();
@@ -282,6 +296,7 @@ namespace DryRun.EditorTools
                 foreach (var v in views)
                 {
                     if (day && !v.dayToo) continue;
+                    if (!day && v.name.StartsWith("detail_", System.StringComparison.Ordinal)) continue;
                     string png = Shot("int_" + v.name, v.from, LookAt(v.from, v.to), PlayerFovV, 1600, 900, 0f, 600f);
                     var image = new Texture2D(2, 2);
                     image.LoadImage(File.ReadAllBytes(png));

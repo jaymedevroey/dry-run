@@ -63,7 +63,8 @@ namespace DryRun.EditorTools
 
         static void Dressed(GameObject go, List<L1ArtLighting.Swap> swaps, List<string> problems, List<string> report)
         {
-            Dress(go, 0, swaps, new SortedSet<string>(), problems, report, 1f);
+            Dress(go, 0, swaps, new SortedSet<string>(), problems, report, 1f, true);
+            dressIndoor = false;
             foreach (Transform t in go.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
             attached.Add(go);
         }

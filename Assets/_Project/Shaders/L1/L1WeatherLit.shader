@@ -78,6 +78,7 @@ Shader "DryRun/L1 Weather Lit"
         _MossScale("Moss UV scale", Float) = 1
         _SlopeProject("Slope projection (roof slates)", Float) = 0
         _SlopeTile("Slope projection metres per tile", Float) = 2
+        _UVSwap("Swap U and V (texture V along mesh U)", Float) = 0
         _TintVariation("World tint variation", Range(0, 0.5)) = 0
         _Saturation("Albedo saturation", Range(0, 1.5)) = 1
         _FootGrime("Grime at the foot of walls", Range(0, 1)) = 0
