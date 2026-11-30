@@ -97,6 +97,7 @@ namespace DryRun.EditorTools
             public float yaw;
             public bool solid, nightOnly, farBank, moving;
             public string role;
+            public string allIds;                          // id and every entry of 'ids' (the underpass also stands for K14)
             public string batch;                           // a row naming a model of another batch (the backdrop's library trees)
             public string lightType;                       // lights_unity.type: the zone's suggested night lights
             public List<Vector3> lights = new List<Vector3>();
@@ -116,6 +117,10 @@ namespace DryRun.EditorTools
             {
                 var row = new Row { model = i["model"].S, index = k++ };
                 row.id = IdOf(i);
+                row.allIds = row.id;
+                if (i.Has("ids"))
+                    foreach (L1Json e in i["ids"].Items)
+                        if (e.Value is string s) row.allIds += " " + s;
                 L1Json pos = i.Has("position") ? i["position"] : i["position_unity"];
                 row.position = pos.V3;
                 row.yaw = i.Num("yaw", i.Num("yaw_deg", 0f));
@@ -380,17 +385,19 @@ namespace DryRun.EditorTools
 
         // weather: 0 none, 1 'Wet' (R wet, G dirt), 2 'Weather' (R soot, G moss). night: the emitter's night state.
         // uvPerMetre: the mesh's box projection (0.5 architecture and ground, 1.0 props; Textures/manifest.json uv).
-        // dayOff: an emitter dark by day (the jeweller's blinds: the upper windows read dark by day, warm at night).
+        // dayOff: an emitter low by day (the jeweller's blinds: a faint warm glow behind dark glass by day, warm at night).
         public static Material MaterialFor(string slot, int weather, bool night, List<string> problems, List<string> report, float uvPerMetre = 0.5f, bool dayOff = false)
         {
             bool emitter = Emitters.ContainsKey(slot);
             if (!emitter) night = false;
-            bool dim = emitter && dimEmitters;
+            float dim = emitter ? dimEmitters : 1f;
             if (!emitter || night) dayOff = false;
+            bool shutterSteel = shutter && slot == "Galvanised";
             bool textured = Kit.ContainsKey(slot) || DetailOf.ContainsKey(slot);
             if (!textured) uvPerMetre = 0.5f;
             string key = slot + (weather == 1 ? "_Wet" : weather == 2 ? "_Weather" : "") + (uvPerMetre > 0.75f ? "_Prop" : "") +
-                         (emitter ? night ? "_Night" : dayOff ? "_DayOff" : "_Day" : "") + (dim ? "_Dim" : "");
+                         (emitter ? night ? "_Night" : dayOff ? "_DayLow" : "_Day" : "") + (dim < 1f ? $"_Dim{Mathf.RoundToInt(dim * 100f)}" : "") +
+                         (shutterSteel ? "_Shutter" : "");
             if (made.TryGetValue(key, out Material done) && done != null) return done;
 
             if (ReuseLibrary && weather == 0 && !emitter && Reused.Contains(slot) && !reuseFailed.Contains(slot))
@@ -463,23 +470,49 @@ namespace DryRun.EditorTools
                 smooth = 0.96f;
             }
 
-            // Still canal water: dark green-brown, near mirror smooth, a slow ripple normal; it reflects the quay probes.
+            // Still canal water: grey-green, near mirror smooth, a slow ripple normal; it reflects the quay probes.
             if (water)
             {
-                albedo = slot == "Water_Muddy" ? Hex("#2C281F") : Hex("#20241C");
+                albedo = slot == "Water_Muddy" ? Hex("#2C281F") : Hex("#3A423B");
                 smooth = 0.97f;
+            }
+
+            // The roller shutter's curtain (look round 4): weathered galvanised laths, mid-dark and dull. The class's bright
+            // polished value (metallic 1, albedo #A7ABAE, smoothness 0.42) turned the whole curtain into a broad specular
+            // mirror of the night key (the moon) and read as a pale blue-grey panel, the brightest thing on the facade.
+            if (shutterSteel)
+            {
+                albedo = Hex("#5C6064");
+                metallic = 0.45f;
+                smooth = 0.3f;
             }
 
             m.SetColor("_BaseColor", new Color(albedo.r, albedo.g, albedo.b, glass ? alpha : 1f));
             m.SetFloat("_Smoothness", smooth);
+            m.SetFloat("_Metallic", metallic);
+            m.SetFloat("_WorkflowMode", 1f);
+            m.DisableKeyword("_SPECULAR_SETUP");
             Opaque(m);
             if (glass) Transparent(m, slot != "Film_Wrap");
             if (water)
             {
                 m.SetTexture("_BumpMap", RippleMap());
                 m.SetTextureScale("_BaseMap", Vector2.one / 8f);
-                m.SetFloat("_BumpScale", 0.07f);
+                m.SetFloat("_BumpScale", 0.02f);
                 m.EnableKeyword("_NORMALMAP");
+                // a stronger reflectance than clean water's 2 %: the concept's canal is a grey-green mirror of the
+                // buildings and the sky (specular set-up, F0 9 %), a calmer ripple so the reflections hold together
+                m.SetFloat("_WorkflowMode", 0f);
+                m.EnableKeyword("_SPECULAR_SETUP");
+                m.SetColor("_SpecColor", new Color(0.09f, 0.095f, 0.09f));
+            }
+
+            if (shutterSteel)
+            {
+                m.SetTexture("_BumpMap", SlatMap());
+                m.SetFloat("_BumpScale", 1f);
+                m.EnableKeyword("_NORMALMAP");
+                m.SetTextureScale("_BaseMap", new Vector2(1f, 1f / (SlatPitch * uvPerMetre)));
             }
             if (card)
             {
@@ -500,6 +533,8 @@ namespace DryRun.EditorTools
             m.SetFloat("_PuddleStrength", 0f);
             m.SetFloat("_SlopeProject", 0f);
             m.SetFloat("_TintVariation", 0f);
+            m.SetFloat("_Saturation", 1f);
+            m.SetFloat("_FootGrime", 0f);
             m.SetTexture("_MetallicGlossMap", null);
             m.SetTexture("_OcclusionMap", null);
             m.SetTexture("_GrimeMap", null);
@@ -528,7 +563,7 @@ namespace DryRun.EditorTools
             {
                 var e = Emitters[slot];
                 ColorUtility.TryParseHtmlString(e.colour, out Color ec);
-                float strength = (night ? e.night : dayOff ? 0f : e.day) * EmissionScale * (dim ? 0.35f : 1f);
+                float strength = (night ? e.night : dayOff ? e.day * BlindsDay : e.day) * EmissionScale * dim;
                 if (strength > 0f)
                 {
                     m.EnableKeyword("_EMISSION");
@@ -646,10 +681,24 @@ namespace DryRun.EditorTools
 
         // Weak sets compensated in the material (integrator, look round 3): brick a little flat and red, ashlar a little
         // yellow and clean; flags, render and sooted ashlar repeat visibly on big surfaces (world tint variation).
+        // Look round 4: both brick sets read more saturated and orange than the concept's sooty brown-red (worst on the
+        // brick block right of the jeweller and the far-bank mill): lower in value and towards their luminance.
         static readonly Dictionary<string, Color> KitTint = new Dictionary<string, Color>
         {
-            ["Brick_RedBrown"] = new Color(0.9f, 0.86f, 0.86f), ["Stone_Ashlar_Buff"] = new Color(0.92f, 0.92f, 0.96f),
-            ["Stone_Dressed"] = new Color(0.94f, 0.94f, 0.97f),
+            ["Brick_RedBrown"] = new Color(0.86f, 0.82f, 0.82f), ["Facade_Brick_Windowed"] = new Color(0.88f, 0.85f, 0.85f),
+            ["Stone_Ashlar_Buff"] = new Color(0.92f, 0.92f, 0.96f), ["Stone_Dressed"] = new Color(0.94f, 0.94f, 0.97f),
+        };
+
+        static readonly Dictionary<string, float> KitSaturation = new Dictionary<string, float>
+        {
+            ["Brick_RedBrown"] = 0.74f, ["Facade_Brick_Windowed"] = 0.74f,
+        };
+
+        // Splash-back and soot at the foot of the walls (the kit's wall sets; vertical faces only, see the shader).
+        static readonly Dictionary<string, float> KitFootGrime = new Dictionary<string, float>
+        {
+            ["Brick_RedBrown"] = 0.45f, ["Facade_Brick_Windowed"] = 0.45f, ["Render_White"] = 0.4f, ["Render_Buff"] = 0.4f,
+            ["Facade_Render_Windowed"] = 0.4f, ["Stone_Ashlar_Buff"] = 0.35f, ["Ashlar_Sooted"] = 0.3f, ["Stone_Dressed"] = 0.3f,
         };
 
         static readonly Dictionary<string, float> KitVariation = new Dictionary<string, float>
@@ -690,6 +739,8 @@ namespace DryRun.EditorTools
             m.SetFloat("_Wetness", ground ? 0.85f : roof ? 0.7f : 0.3f);
             m.SetFloat("_PuddleStrength", ground && !roof ? 1f : 0f);
             m.SetFloat("_TintVariation", KitVariation.TryGetValue(slot, out float v) ? v : 0.06f);
+            m.SetFloat("_Saturation", KitSaturation.TryGetValue(slot, out float sat) ? sat : 1f);
+            m.SetFloat("_FootGrime", KitFootGrime.TryGetValue(slot, out float foot) ? foot : 0f);
             if (slot == "Slate_Roof")
             {
                 m.SetFloat("_SlopeProject", 1f);
@@ -772,6 +823,54 @@ namespace DryRun.EditorTools
             m.renderQueue = (int)RenderQueue.Geometry;
             m.SetShaderPassEnabled("ShadowCaster", true);
             m.SetShaderPassEnabled("DepthOnly", true);
+        }
+
+        // The jeweller's first-floor blinds by day: a faint glow of the rooms behind them (the concept), not off.
+        const float BlindsDay = 0.3f;
+
+        // Roller shutter laths: 77 mm pitch, a shallow convex face and the hinge groove between laths.
+        const float SlatPitch = 0.077f;
+        static Texture2D slats;
+
+        static Texture2D SlatMap()
+        {
+            if (slats != null) return slats;
+            const int w = 8, h = 64;
+            string path = $"{MaterialFolder}/T_L1_ShutterSlat_N.png";
+            if (!File.Exists(path))
+            {
+                var height = new float[h];
+                for (int y = 0; y < h; y++)
+                {
+                    float t = (y + 0.5f) / h;
+                    height[y] = t < 0.82f ? Mathf.Sin(t / 0.82f * Mathf.PI) * 0.6f : -0.35f * Mathf.Sin((t - 0.82f) / 0.18f * Mathf.PI);
+                }
+
+                var px = new Color32[w * h];
+                for (int y = 0; y < h; y++)
+                {
+                    float dy = (height[(y + 1) % h] - height[(y + h - 1) % h]) * 0.5f * h * 0.12f;
+                    var nn = new Vector3(0f, -dy, 1f).normalized;
+                    for (int x = 0; x < w; x++)
+                        px[y * w + x] = new Color32((byte)(nn.x * 127.5f + 127.5f), (byte)(nn.y * 127.5f + 127.5f), (byte)(nn.z * 127.5f + 127.5f), 255);
+                }
+
+                var tex = new Texture2D(w, h, TextureFormat.RGBA32, false, true);
+                tex.SetPixels32(px);
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            }
+
+            if (AssetImporter.GetAtPath(path) is TextureImporter ti && ti.textureType != TextureImporterType.NormalMap)
+            {
+                ti.textureType = TextureImporterType.NormalMap;
+                ti.wrapMode = TextureWrapMode.Repeat;
+                ti.SaveAndReimport();
+            }
+
+            slats = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            return slats;
         }
 
         static Texture2D ripple;
@@ -976,13 +1075,17 @@ namespace DryRun.EditorTools
             return Mathf.Max(size.x, Mathf.Max(size.y, size.z)) <= 2.6f ? 1f : 0.5f;
         }
 
-        static bool dimEmitters;
+        static float dimEmitters = 1f;
+        static bool shutter;
 
         static void Dress(GameObject go, int weatherOfZone, List<L1ArtLighting.Swap> swaps, SortedSet<string> coloured, List<string> problems, List<string> report, float uvPerMetre = 0.5f)
         {
             bool dayOff = go.name.Contains("_Blinds");
-            // the shop window's display and the showroom behind it: lit panels at a third, so the display reads, not burns
-            dimEmitters = go.name.Contains("_WindowDisplay") || go.name.Contains("_ShopBackdrop");
+            // The shop window's display panels at a third, so the display reads, not burns; the showroom behind it lower
+            // still (its lit wall cases, seen past the display's sides, read as two bright cream rectangles): the
+            // display's own downlights carry the window (look round 4).
+            dimEmitters = go.name.Contains("_WindowDisplay") ? 0.35f : go.name.Contains("_ShopBackdrop") ? 0.12f : 1f;
+            shutter = go.name.Contains("_ShutterCurtain");
             foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
             {
                 Mesh mesh = r.GetComponent<MeshFilter>() != null ? r.GetComponent<MeshFilter>().sharedMesh : null;
@@ -1010,6 +1113,9 @@ namespace DryRun.EditorTools
                 r.sharedMaterials = night;
                 if (differs) swaps.Add(new L1ArtLighting.Swap { renderer = r, day = day, night = night });
             }
+
+            dimEmitters = 1f;
+            shutter = false;
         }
 
         // ---------------------------------------------------------------- grey-box visuals the art replaces
@@ -1026,7 +1132,7 @@ namespace DryRun.EditorTools
 
             var ids = new SortedSet<string>(StringComparer.Ordinal);
             foreach (Placed p in placed)
-                foreach (Match m in Regex.Matches(p.row.id, @"\b([A-Z]\d{2,3})\b"))
+                foreach (Match m in Regex.Matches(p.row.allIds ?? p.row.id, @"\b([A-Z]\d{2,3})\b"))
                 {
                     ids.Add(m.Groups[1].Value);
                     if (openingsOf.TryGetValue(m.Groups[1].Value, out var os)) foreach (string o in os) ids.Add(o);
@@ -1221,7 +1327,11 @@ namespace DryRun.EditorTools
         {
             ["SM_L1_Furniture_StreetLamp"] = (new Vector3(0f, 3.75f, 0f), 120f),
             ["SM_L1_TerraceRow_WallLamp"] = (new Vector3(-0.2f, -0.2f, 0f), 25f),
-            ["SM_L1_Viaduct_TunnelLight"] = (new Vector3(0f, -0.1f, 0f), 40f),
+            // the underpass reads as a dark receding tunnel with a few warm pools (look round 4): its bulkheads lower than
+            // the 40 W of assemble.py, whose 9 m range washed the whole barrel and its end wall; the end wall's own light
+            // (K14, in the underpass model) a small pool at the dead end
+            ["SM_L1_Viaduct_TunnelLight"] = (new Vector3(0f, -0.1f, 0f), 12f),
+            ["SM_L1_Viaduct_Underpass"] = (new Vector3(4.1f, 2.75f, -1.1f), 9f),
             ["SM_L1_FarBankSouth_WallLamp"] = (new Vector3(0f, 0.1f, 0.25f), 25f),
             ["SM_L1_FarBankWest_P84_WallLamp"] = (new Vector3(0f, 0f, -0.3f), 25f),
             ["SM_L1_FarBankWest_B22_Lamp"] = (new Vector3(0f, 3.4f, 0f), 60f),
@@ -1271,7 +1381,11 @@ namespace DryRun.EditorTools
                 Transform holder = LevelKit.Group($"Lights {p.row.model}", p.go.transform.parent);
                 for (int k = 0; k < p.row.lights.Count; k++)
                 {
-                    Light l = PointLight(holder, $"{p.row.id} {k}", p.row.lights[k], c, spot ? 0.6f : 0.6f, r, false);
+                    // The display's downlights carry the shop window: the jewellery and busts lit warm, the showroom's
+                    // ceiling lights behind them low (look round 4). The suggested 1.8 m is the throw to the display
+                    // bed; URP's range is where the light reaches zero, so it gets 2.6 m to keep the busts in the pool.
+                    float intensity = spot ? 3.4f : 0.15f;
+                    Light l = PointLight(holder, $"{p.row.id} {k}", p.row.lights[k], c, intensity, spot ? Mathf.Max(r, 2.6f) : r, false);
                     if (spot)
                     {
                         l.type = LightType.Spot;
@@ -1287,9 +1401,27 @@ namespace DryRun.EditorTools
             // No suggestion from the jeweller: one light for the lit shop window (O03).
             if (!placed.Any(q => q.zone.name == "jeweller" && q.row.lights.Count > 0))
                 lights.Add(PointLight(group, "Shop Window O03", new Vector3(2.9f, 2.3f, 0.9f), new Color(1f, 0.93f, 0.82f), 2.2f, 4.5f, false));
+            // The lit window's spill out onto the pavement and up the shutter's bottom laths (the display lights face down
+            // into the window and cannot reach out through it).
+            // Both are spots aimed away from the pane: a point light in front of the glass put its own highlight on it.
+            if (placed.Any(q => q.row.model.EndsWith("_O03_WindowDisplay", StringComparison.Ordinal)))
+            {
+                lights.Add(SpotAt(PointLight(group, "Shop Window Spill O03", new Vector3(2.9f, 1.85f, 0.15f), Hex("#FFC98A"), 0.9f, 4f, false),
+                                  new Vector3(2.9f, 0f, -1.4f), 110f));
+                lights.Add(SpotAt(PointLight(group, "Shutter Spill O03", new Vector3(2.9f, 1.1f, -0.4f), Hex("#FFC98A"), 0.35f, 1.8f, false),
+                                  new Vector3(2.9f, 2.5f, 0f), 70f));
+            }
             report.Add($"night lights: {suggested} from the zones' lights_unity");
             report.Add($"night lights: {lights.Count} ({shadows} with shadows); {shared} grey-box lamp lights stood in for at night");
             return lights;
+        }
+
+        static Light SpotAt(Light l, Vector3 target, float angle)
+        {
+            l.type = LightType.Spot;
+            l.spotAngle = angle;
+            l.transform.rotation = Quaternion.LookRotation(target - l.transform.position);
+            return l;
         }
 
         static Light PointLight(Transform parent, string name, Vector3 pos, Color colour, float intensity, float range, bool shadows)
@@ -1320,21 +1452,32 @@ namespace DryRun.EditorTools
             PhaseLighting phase = level.GetComponentInChildren<PhaseLighting>(true);
             art.sun = phase != null ? phase.sun : null;
             // Overcast wet late afternoon (concept_01): a dim diffuse key from a low veiled sun at azimuth 250, elevation 14,
-            // soft weak shadows, a grey cloud deck, cool grey haze from 25 m.
+            // soft weak shadows, a grey cloud deck, cool grey haze from 110 m (look round 4: from 55 m it washed out the
+            // first rows of the backdrop town, which keep their colour in the concept).
             art.day = new L1ArtLighting.Key
             {
                 sky = Hex("#878B90"), equator = Hex("#94918B"), ground = Hex("#4A4946"), ambientIntensity = 1.15f,
                 sunColor = Hex("#E9E1D6"), sunIntensity = 0.32f, sunShadowStrength = 0.45f, sunEuler = new Vector3(14f, 70f, 0f),
-                fogColor = Hex("#A29F9A"), fogStart = 55f, fogEnd = 650f, background = Hex("#A29F9A"),
+                fogColor = Hex("#A29F9A"), fogStart = 110f, fogEnd = 760f, background = Hex("#A29F9A"),
             };
             // Night: moonlit sky glow (blue, enough to keep silhouettes and the wet road readable), the town's warm glow
-            // low on the clouds, lamps with fog round them.
+            // low on the clouds, lamps with fog round them. The moon stands high behind the overcast (elevation 64): low
+            // (38) its mirror direction off the south-facing facades came straight back to eye level, a broad pale-blue
+            // specular sheet on every metal face (the shop shutter, look round 4).
             art.night = new L1ArtLighting.Key
             {
                 sky = Hex("#3A4766"), equator = Hex("#323A4E"), ground = Hex("#15171C"), ambientIntensity = 0.95f,
-                sunColor = Hex("#A9BBE0"), sunIntensity = 0.16f, sunShadowStrength = 0.55f, sunEuler = new Vector3(38f, -30f, 0f),
+                sunColor = Hex("#A9BBE0"), sunIntensity = 0.16f, sunShadowStrength = 0.55f, sunEuler = new Vector3(64f, -30f, 0f),
                 fogColor = Hex("#232A38"), fogStart = 8f, fogEnd = 230f, background = Hex("#1E2532"),
             };
+            // The viaduct underpass (G17, its end wall K14 at x 26): no baked GI, so the open-sky ambient and the probes lit
+            // its inside as brightly as the street. Indirect light fades past its mouth (the viaduct's west face,
+            // x = 18.22 + 0.2 z) to 8 % over 2.5 m, the main light with it (it stands for the sky); its own lamps still light it.
+            Vector3 mouth = new Vector3(1f, 0f, -0.2f).normalized;
+            art.enclosureMin = new Vector4(16.5f, -1f, -9.8f, 0f);
+            art.enclosureMax = new Vector4(26.3f, 6.2f, 0.8f, 0f);
+            art.enclosurePlane = new Vector4(mouth.x, mouth.y, mouth.z, -18.22f / new Vector3(1f, 0f, -0.2f).magnitude);
+            art.enclosureParams = new Vector4(2.5f, 0.08f, 0f, 0f);
             art.day.reflection = SkyCube("Day", Hex("#8A8F96"), Hex("#A7A9AA"), Hex("#3E3E3E"), 1.0f);
             art.day.reflectionIntensity = 1f;
             art.night.reflection = SkyCube("Night", Hex("#1C2638"), Hex("#34384A"), Hex("#0C0D10"), 0.8f);
@@ -1420,12 +1563,14 @@ namespace DryRun.EditorTools
         // ---------------------------------------------------------------- reflection probes
         // Wet ground, glass and water reflect their surroundings: a box-projected probe over the street in front of the
         // jeweller, two over the canal arms and one in the yard, baked by the import for each state (Materials/L1/Probes)
-        // and swapped by L1ArtLighting, as PhaseLighting swaps the jeweller's room probes.
+        // and swapped by L1ArtLighting, as PhaseLighting swaps the jeweller's room probes. The canal boxes reach 20 m up
+        // (look round 4): 10 m tall, the water's reflected rays met the box's sides and the canal mirrored the dark feet
+        // of the quay buildings, not the sky above them.
         static readonly (string name, Vector3 centre, Vector3 size)[] ProbeBoxes =
         {
             ("Street", new Vector3(2f, 3f, -7f), new Vector3(34f, 10f, 18f)),
-            ("QuayWest", new Vector3(-15.5f, 1f, 2f), new Vector3(10f, 10f, 50f)),
-            ("QuaySouth", new Vector3(3f, 1f, -22f), new Vector3(34f, 10f, 14f)),
+            ("QuayWest", new Vector3(-15.5f, 8f, 2f), new Vector3(10f, 24f, 50f)),
+            ("QuaySouth", new Vector3(3f, 8f, -22f), new Vector3(34f, 24f, 14f)),
             ("Yard", new Vector3(10.5f, 3f, 3f), new Vector3(7f, 8f, 8f)),
             ("CanalSide", new Vector3(-5f, 3f, 9f), new Vector3(12f, 10f, 18f)),
         };
@@ -1454,6 +1599,15 @@ namespace DryRun.EditorTools
 
             art.probes = probes.ToArray();
             Directory.CreateDirectory($"{MaterialFolder}/Probes");
+            // The first face of the first bake after a shader change came out as noise (black, white and red texels: the
+            // street probe's +X face by day, look round 4): shaders compile synchronously, and one throw-away bake first.
+            bool async = ShaderUtil.allowAsyncCompilation;
+            ShaderUtil.allowAsyncCompilation = false;
+            SetState(art, true);
+            foreach (ReflectionProbe q in probes) q.enabled = q == probes[0];
+            string warm = $"{MaterialFolder}/Probes/P_L1_Warmup.exr";
+            Lightmapping.BakeReflectionProbe(probes[0], warm);
+            AssetDatabase.DeleteAsset(warm);
             foreach (bool day in new[] { true, false })
             {
                 SetState(art, day);
@@ -1482,6 +1636,7 @@ namespace DryRun.EditorTools
             }
 
             foreach (ReflectionProbe q in probes) q.enabled = true;
+            ShaderUtil.allowAsyncCompilation = async;
 
             report.Add($"probes: {probes.Count} baked for day and night");
         }
