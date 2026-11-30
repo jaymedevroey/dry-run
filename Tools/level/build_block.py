@@ -390,7 +390,7 @@ for i, p in enumerate(tables):
              "rattan bistro chair, woven seat", "wet", "reach", "cafe terrace, at table %d" % (i + 1))
 for i, (s, ln) in enumerate(((1.0, 2.0), (4.3, 2.4), (7.9, 1.2))):
     p = along(CAFE_A, CAFE_B, s)
-    prop("Terrace planter %d" % (i + 1), "planter", [-3.45, 0, p[1]], [0.5, 0.55, ln], 6, "dark zinc trough, clipped box hedging to 0.95 m", "wet", "reach",
+    prop("Terrace planter %d" % (i + 1), "planter", [-3.45, 0, p[1]], [0.5, 0.55, ln], 0, "dark zinc trough, clipped box hedging to 0.95 m", "wet", "reach",
          "kerb edge of the cafe terrace")
 prop("Cafe awning", "awning", [-2.25, 2.7, 9.5], [1.9, 0.6, 5.9], 6, "taupe canvas with a scalloped valance, folding arms", "extended, wet", "see",
      "over the cafe terrace; front edge at 2.1 m")
