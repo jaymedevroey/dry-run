@@ -32,7 +32,7 @@ namespace DryRun.EditorTools
             "SM_Door_Sign_StaffOnly_A", "SM_Door_Sign_Workshop_A",
         };
 
-        static readonly string[] DeviceModels = { "SM_Sec_Camera_A", "SM_Sec_GlassBreak_A", "SM_Sec_Contact_Window_A", "SM_Sec_BellBox_A" };
+        static readonly string[] DeviceModels = { "SM_Sec_Camera_A", "SM_Sec_GlassBreak_A", "SM_Sec_Contact_Window_A", "SM_Sec_BellBox_A", "SM_Sec_Contact_HeavyDuty_A" };
 
         // Added to ReferencedModels: the kits are copied like any reused model.
         static void KitModels(Dictionary<string, HashSet<string>> refs)
@@ -189,7 +189,9 @@ namespace DryRun.EditorTools
             {
                 if (s.kind == SensorKind.GlassBreak) OnBox(s.transform, DeviceBatch, "SM_Sec_GlassBreak_A");
                 else if (s.kind == SensorKind.Contact && s.door != null && s.door.GetComponentInParent<TraversalLink>() != null) OnBox(s.transform, DeviceBatch, "SM_Sec_Contact_Window_A");
-                else if (s.kind == SensorKind.Seismic) HideRenderers(s.transform, hidden);   // inside the safe's art (Batch05)
+                // The seismic detector now sits on the safe's west side (proof package): the kit has no seismic model, so
+                // the heavy-duty surface contact (a small cast box with conduit) stands in, fixed to the safe's side.
+                else if (s.kind == SensorKind.Seismic) OnBox(s.transform, DeviceBatch, "SM_Sec_Contact_HeavyDuty_A");
             }
 
             Transform bell = level.Find("Security/Alarm/Bell Box");
@@ -273,7 +275,20 @@ namespace DryRun.EditorTools
                 if (r != null && r.enabled && !hidden.Contains(r)) { r.enabled = false; hidden.Add(r); }
             }
 
-            placedList.Add($"SM_Sec_Camera_A on {camera.name}");
+            // No camera body in a wall or a ceiling: the model's renderers (the swept head included) against the level's
+            // solid colliders, 1 cm in from the surface.
+            Physics.SyncTransforms();
+            var into = new SortedSet<string>();
+            foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true).Concat(part != null ? part.GetComponentsInChildren<Renderer>(true) : new Renderer[0]))
+            {
+                Bounds b = r.bounds;
+                foreach (Collider c in Physics.OverlapBox(b.center, Vector3.Max(b.extents - Vector3.one * 0.01f, Vector3.one * 0.001f), Quaternion.identity, ~(1 << PlayerFactory.PlayerLayer), QueryTriggerInteraction.Ignore))
+                    if (!c.transform.IsChildOf(camera.transform)) into.Add(c.name);
+            }
+
+            if (into.Count > 0) problems.Add($"Camera art on {camera.name}: the model's bounds reach into {string.Join(", ", into)}");
+            Vector3 p = camera.transform.position;
+            placedList.Add(FormattableString.Invariant($"SM_Sec_Camera_A on {camera.name} at ({p.x:0.00}, {p.y:0.00}, {p.z:0.00}), facing ({n.x:0.0}, {n.z:0.0})"));
         }
     }
 }

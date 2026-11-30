@@ -270,6 +270,11 @@ namespace DryRun.EditorTools
                 ("street_shopwindow", new Vector3(2.9f, e0, -3.2f), new Vector3(2.9f, 1.3f, 1.0f), false),
                 ("street_canalwindow", new Vector3(-4.2f, e0, 4.5f), new Vector3(0.5f, 1.2f, 4.5f), false),
                 ("upperhall", new Vector3(8.0f, e1, 8.8f), new Vector3(3.6f, 3.6f, 4.4f), true),
+                // the cameras on their gameplay brackets (build_block.py cameras), and the strong room's safe detector
+                ("camera_showroom", new Vector3(4.6f, e0, 3.6f), new Vector3(3.0f, 2.6f, 5.75f), true),
+                ("camera_backhall", new Vector3(6.4f, e0, 7.2f), new Vector3(3.85f, 2.6f, 9.15f), true),
+                ("camera_strongroom", new Vector3(12.3f, e0, 8.9f), new Vector3(11.05f, 2.4f, 6.25f), true),
+                ("strongroom_safe", new Vector3(11.3f, 1.5f, 7.4f), new Vector3(11.38f, 0.56f, 9.05f), true),
                 // close views by day only, to check the texture sets' scale and direction against known sizes
                 ("detail_boards", new Vector3(6.0f, 4.2f, 7.4f), new Vector3(6.0f, 3.2f, 6.7f), true),
                 ("detail_terrazzo", new Vector3(3.6f, 0.55f, 2.3f), new Vector3(3.6f, 0f, 2.75f), true),
