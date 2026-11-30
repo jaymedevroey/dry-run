@@ -81,7 +81,7 @@ ZONES = {
     "trees":         dict(batch="Batch35_L1_Trees", mats=None),
 }
 DEFAULT_ZONES = ["quay", "roadworks", "furniture", "vehicles", "streets", "farbank-south", "farbank-west", "backdrop",
-                 "cafe", "terrace", "yard", "cottages", "viaduct"]
+                 "jeweller", "cafe", "terrace", "yard", "cottages", "viaduct"]
 
 # Zones not built yet: plain volumes at their JSON size so the block has no hole (removed when the zone is listed).
 PLACEHOLDERS = {
@@ -184,7 +184,12 @@ def zone_materials(key):
     if key == "roadworks":
         return load_module("Batch22_L1_Roadworks", "rw_common.py").build_materials()
     if key == "furniture":
-        return load_module("Batch23_L1_StreetFurniture", "mats.py").build({})
+        # the kit now owns Emit_Lamp_Warm, so the zone builder no longer makes its stand-in: hand it a scratch copy
+        lamp = MAT.build("SCRATCH_Emit_Lamp_Warm", MAT.CLASSES["Emit_Lamp_Warm"])
+        zm = load_module("Batch23_L1_StreetFurniture", "mats.py").build({"Emit_Lamp_Warm": lamp})
+        zm.pop("Emit_Lamp_Warm", None)
+        bpy.data.materials.remove(lamp)
+        return zm
     if key == "vehicles":
         mats = load_module("Batch24_L1_Vehicles", "build.py").build_materials()
         return {k: v for k, v in mats.items() if not k.endswith("__on")}
@@ -418,6 +423,8 @@ def stage_build(zones):
         for s, m in pm.items():
             m["slot"] = s
         counts["placeholder " + z] = placeholder_meshes(z, coll, pm)
+    if "--no-trees" not in argv:
+        counts.update(place_trees(final))
     for c, n in counts.items():
         log(f"instances {c}: {n}")
     for s in settled:
@@ -430,16 +437,360 @@ def stage_build(zones):
     bpy.ops.wm.save_as_mainfile(filepath=BLEND)
     log("saved", BLEND)
 
+# ---------------------------------------------------------------- trees: library models for every stand-in mass
+# Every zone dressed its trees, hedges, shrubs and ivy with blob stand-ins (Bark and Foliage_* faces). The assembly
+# takes those faces out (the whole object when it is nothing else, else the faces from this assembly's copy of the mesh)
+# and puts Batch35 library models in their place: same kind, height and position; near model within NEAR_M of the
+# block, the _Far model beyond. The zones are not edited.
+TREES = "Batch35_L1_Trees"
+NEAR_M = 60.0
+BLOCK_CENTRE = (3.0, 3.0)                       # level (x, z) of the middle of the jeweller's block
+TREE_KEEP = ("Backdrop_Horizon", "CafeLockup_Planter", "CafeLockup_TerraceTable")   # far silhouette; potted plants
+TREE_HINTS = [("Oak", ["Oak_Large_Autumn"]), ("Bare", ["Bare_Large_A", "Bare_Large_B"]),
+              ("Tall", ["RowTree_Tall_A", "RowTree_Tall_B", "RowTree_Tall_C"]),
+              ("P81_Tree", ["RowTree_Tall_A", "RowTree_Tall_B", "RowTree_Tall_C"]),
+              ("Yellow", ["Autumn_Medium_B", "Garden_Small_B"]), ("Rust", ["Autumn_Medium_A"]),
+              ("K05", ["Autumn_Medium_B", "Autumn_Medium_C"]), ("K04", ["Autumn_Medium_A"]),
+              ("Scrub", ["Autumn_Medium_C", "Garden_Small_A"]), ("Belt", ["Autumn_Medium_A", "Autumn_Medium_B",
+                                                                       "Autumn_Medium_C"])]
+# stand-ins that are a belt or a carpet of plants (several library models); every other one with a trunk is one tree
+SCATTER_SRC = ("Belt", "Undergrowth", "GapTrees", "Embankment", "Backs", "Viaduct_Scrub", "Bush", "Wall", "Cottages")
+COVER_ONLY = ("Embankment", "Wall", "Cottages", "Backs", "Undergrowth", "Viaduct_Scrub", "Bush")
+KIND_MODELS = {
+    "tree": ["Autumn_Medium_A", "Autumn_Medium_B", "Autumn_Medium_C"],
+    "small": ["Garden_Small_A", "Garden_Small_B"],
+    "shrub": ["Shrub_A", "Shrub_B", "Shrub_C"],
+    "hedge": ["Hedge_Section"],
+    "ivy": ["Ivy_Patch"],
+}
+
+
+def _h(*a):
+    """Stable pseudo-random number in [0, 1) from any values (no random module: the build must repeat)."""
+    s = repr(a).encode()
+    x = 2166136261
+    for c in s:
+        x = ((x ^ c) * 16777619) & 0xFFFFFFFF
+    return x / 4294967296.0
+
+
+def leaf_material(slot, png, smooth):
+    m = bpy.data.materials.new(slot)
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    nt = m.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(png, check_existing=True)
+    tex.interpolation = "Closest" if False else "Linear"
+    cut = nt.nodes.new("ShaderNodeMath")
+    cut.operation, cut.inputs[1].default_value = "GREATER_THAN", 0.5
+    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(tex.outputs["Alpha"], cut.inputs[0])
+    nt.links.new(cut.outputs[0], bsdf.inputs["Alpha"])
+    bsdf.inputs["Roughness"].default_value = 1.0 - smooth
+    # thin leaves let some light through (review only; Unity uses the slot's own two-sided foliage shader)
+    try:
+        bsdf.inputs["Subsurface Weight"].default_value = 0.0
+        bsdf.inputs["Transmission Weight"].default_value = 0.0
+    except KeyError:
+        pass
+    m.use_backface_culling = False
+    m["slot"] = slot
+    return m
+
+
+def _is_fol(m):
+    if m is None:
+        return False
+    s = m.get("slot") or slot_of(m.name)
+    return s == "Bark" or s.startswith("Foliage")
+
+
+def _masses(ob):
+    """World-space stand-in faces of one object, grouped into masses (islands whose footprints touch)."""
+    import bmesh
+    me, mw = ob.data, ob.matrix_world
+    fol = {i for i, m in enumerate(me.materials) if _is_fol(m)}
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    faces = [f for f in bm.faces if f.material_index in fol]
+    rot = mw.to_3x3()
+    data = {}
+    for f in faces:
+        bark = (me.materials[f.material_index].get("slot") or slot_of(me.materials[f.material_index].name)) == "Bark"
+        n = (rot @ f.normal).normalized()
+        vs = [mw @ v.co for v in f.verts]
+        data[f.index] = (mw @ f.calc_center_median(), n, f.calc_area(), bark, vs)
+    # islands by shared vertices
+    seen, islands = set(), []
+    for f in faces:
+        if f.index in seen:
+            continue
+        stack, isl = [f], []
+        seen.add(f.index)
+        while stack:
+            g = stack.pop()
+            isl.append(g.index)
+            for v in g.verts:
+                for h in v.link_faces:
+                    if h.material_index in fol and h.index not in seen:
+                        seen.add(h.index)
+                        stack.append(h)
+        islands.append(isl)
+    bm.free()
+
+    def box(isl):
+        vs = [v for i in isl for v in data[i][4]]
+        return (Vector((min(v.x for v in vs), min(v.y for v in vs), min(v.z for v in vs))),
+                Vector((max(v.x for v in vs), max(v.y for v in vs), max(v.z for v in vs))))
+    boxes = [box(isl) for isl in islands]
+    par = list(range(len(islands)))
+
+    def root(i):
+        while par[i] != i:
+            par[i] = par[par[i]]
+            i = par[i]
+        return i
+    small = [min(hi.x - lo.x, hi.y - lo.y) < 25 for lo, hi in boxes]
+    order = sorted(range(len(boxes)), key=lambda i: boxes[i][0].x)
+    for a_i, i in enumerate(order):    # a trunk island and its crown islands make one mass (footprints touch)
+        lo, hi = boxes[i]
+        for j in order[a_i + 1:]:
+            lo2, hi2 = boxes[j]
+            if lo2.x > hi.x:
+                break
+            if small[i] and small[j] and lo.y <= hi2.y and lo2.y <= hi.y:
+                par[root(j)] = root(i)
+    groups = {}
+    for i, isl in enumerate(islands):
+        groups.setdefault(root(i), []).extend(isl)
+    out = []
+    for isl in groups.values():
+        lo, hi = box(isl)
+        out.append(dict(faces=[data[i] for i in isl], lo=lo, hi=hi, bark=any(data[i][3] for i in isl)))
+    return out, fol
+
+
+def _ground(x, y, top, ref):
+    """Height of the ground under (x, y): of every upward face the ray down meets (roofs, walls, terrain), the one
+    nearest the stand-in's own base ref, so a tree beside a house is not set on its roof. ref if nothing is met."""
+    sc = bpy.context.scene
+    dg = bpy.context.evaluated_depsgraph_get()
+    o = Vector((x, y, top + 0.5))
+    hits = []
+    for _ in range(12):
+        hit, loc, nrm, idx, ob, mtx = sc.ray_cast(dg, o, Vector((0, 0, -1)), distance=120.0)
+        if not hit:
+            break
+        if ob.get("zone") != "trees" and nrm.z >= 0.3:
+            hits.append(loc.z)
+        o = loc - Vector((0, 0, 0.01))
+    if not hits:
+        return ref
+    return min(hits, key=lambda z: abs(z - ref) + (0.0 if z <= ref + 0.5 else 2.0))
+
+
+def _thin(pts, spacing):
+    keep = []
+    for p in sorted(pts, key=lambda q: (round(q[0].x / spacing), round(q[0].y / spacing), -q[0].z)):
+        if all((p[0].xy - k[0].xy).length >= spacing for k in keep):
+            keep.append(p)
+    return keep
+
+
+def _kind(src, m):
+    """tree / small / shrub / hedge / ivy for one stand-in mass."""
+    lo, hi = m["lo"], m["hi"]
+    h = hi.z - lo.z
+    w, d = max(hi.x - lo.x, hi.y - lo.y), min(hi.x - lo.x, hi.y - lo.y)
+    if "Ivy" in src and "Bush" not in src:
+        return "ivy"
+    nz = sum(abs(f[1].z) * f[2] for f in m["faces"]) / max(1e-6, sum(f[2] for f in m["faces"]))
+    if not m["bark"] and d < 0.7 and h > 0.8 and nz < 0.45:
+        return "ivy"
+    if not m["bark"] and any(k in src for k in COVER_ONLY):
+        return "shrub"             # green cover on a slope or a wall: never a tree, however tall the mass
+    if m["bark"] and h > 6.0:
+        return "tree"
+    if h > 6.0 and "Scrub" not in src and "Undergrowth" not in src:
+        return "tree"
+    if h > 3.2:
+        return "small"
+    if ("Backs" in src or "Garden" in src) and w / max(d, 0.3) > 2.5 and h > 1.0:
+        return "hedge"
+    return "shrub"
+
+
+def place_trees(final):
+    cat = json.load(open(os.path.join(EX, TREES, "catalogue.json"), encoding="utf-8"))
+    models = {m["name"]: m for m in cat["models"]}
+    bark = final.get("Bark") or MAT.build_l1()["Bark"]
+    leaf = {"Foliage_Card_Autumn": leaf_material("Foliage_Card_Autumn", os.path.join(EX, TREES, "T_L1_LeafAtlas_Autumn.png"),
+                                                 0.18),
+            "Foliage_Card_Green": leaf_material("Foliage_Card_Green", os.path.join(EX, TREES, "T_L1_LeafAtlas_Green.png"),
+                                                0.22)}
+    lib = {}
+
+    def mesh_of(name, far):
+        key = name + ("_Far" if far else "")
+        if key not in lib:
+            parts = import_model(os.path.join(EX, TREES, "SM_L1_Trees_" + key + ".fbx"))
+            for me in parts:
+                for i, m in enumerate(me.materials):
+                    s = slot_of(m.name) if m else ""
+                    if s == "Bark":
+                        me.materials[i] = bark
+                    elif s in leaf:
+                        me.materials[i] = leaf[s]
+            lib[key] = parts
+        return lib[key]
+
+    def pick(kind, src, iid, salt):
+        cands = None
+        if kind in ("tree", "small"):
+            for hint, names in TREE_HINTS:
+                if hint in src:
+                    cands = names
+                    break
+            if cands is None:
+                toks = set(re.split(r"[ ,]+", iid or ""))
+                cands = [n for n in KIND_MODELS[kind] if toks & set(models[n]["level_ids"])] or KIND_MODELS[kind]
+            if kind == "small":
+                cands = [n for n in cands if models[n]["height_m"] < 13.5] or KIND_MODELS["small"]
+        elif kind == "shrub" and ("Viaduct" in src or "Embankment" in src or "Bush" in src):
+            cands = ["Shrub_A", "Shrub_B"]     # bramble and ivy cover on the railway: low, dense, no tall scrub
+        else:
+            cands = KIND_MODELS[kind]
+        return cands[int(_h(src, iid, salt) * len(cands)) % len(cands)]
+
+    # 1. collect the stand-in masses and take them out of the scene
+    jobs, removed, cut = [], 0, 0
+    for ob in list(bpy.data.objects):
+        if ob.type != "MESH" or not ob.get("zone") or ob.get("zone") == "trees":
+            continue
+        src = ob.get("model", "")
+        if any(k in src for k in TREE_KEEP):
+            continue
+        if not any(_is_fol(m) for m in ob.data.materials):
+            continue
+        masses, fol = _masses(ob)
+        for m in masses:
+            jobs.append((src, ob.get("iid"), bool(ob.get("farbank")), m))
+        if all(p.material_index in fol for p in ob.data.polygons):
+            bpy.data.objects.remove(ob, do_unlink=True)
+            removed += 1
+        else:
+            import bmesh
+            me = ob.data.copy()
+            bm = bmesh.new()
+            bm.from_mesh(me)
+            bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in fol], context="FACES")
+            bm.to_mesh(me)
+            bm.free()
+            ob.data = me
+            cut += 1
+    log(f"trees: {len(jobs)} stand-in masses from {removed} removed and {cut} cut objects")
+    # 2. one library model (or a row or scatter of them) per mass
+    coll = bpy.data.collections.new("Z_trees")
+    bpy.context.scene.collection.children.link(coll)
+    plan = []
+    summary = {}
+    for src, iid, farbank, m in jobs:
+        kind = _kind(src, m)
+        summary.setdefault(src, {}).setdefault(kind, 0)
+        summary[src][kind] += 1
+        lo, hi = m["lo"], m["hi"]
+        name0 = pick(kind, src, iid, (round(lo.x), round(lo.y)))
+        mod = models[name0]
+        cw = mod["crown_width_m"]
+        if kind == "ivy":
+            pts = _thin([(f[0], f[1]) for f in m["faces"]], 2.6)
+            for c, _ in pts:
+                near = [f for f in m["faces"] if (f[0] - c).length < 2.0]
+                n = sum((f[1] * f[2] for f in near), Vector()).xy
+                if n.length < 1e-4:
+                    n = Vector((0.0, -1.0))
+                n.normalize()
+                zs = [v.z for f in near for v in f[4]]
+                foot, top = min(zs), max(zs)
+                rot = math.atan2(n.x, -n.y)       # the patch faces -y: turn it to face out along n
+                if "Viaduct_Ivy" in src:
+                    # ivy over the parapet, hanging down the face: pivot at the front edge of the wall top
+                    plan.append((src, iid, farbank, "Ivy_Hanging", Vector((c.x, c.y, top)), rot, (0.85, 1.0, 1.0)))
+                    continue
+                sz = max(0.5, min(1.4, (top - foot) / mod["height_m"]))
+                plan.append((src, iid, farbank, name0, Vector((c.x, c.y, foot)), rot, (1.0, 1.0, sz)))
+            continue
+        if kind == "hedge":
+            ax = 0 if hi.x - lo.x >= hi.y - lo.y else 1
+            length = hi[ax] - lo[ax]
+            n = max(1, round(length / 3.0))
+            sx = length / (3.0 * n)
+            cx, cy = (lo.x + hi.x) / 2, (lo.y + hi.y) / 2
+            g = _ground(cx, cy, hi.z, lo.z)
+            sz = max(0.4, min(1.3, (hi.z - g) / mod["height_m"]))
+            for k in range(n):
+                t = lo[ax] + (k + 0.5) * length / n
+                p = Vector((t, cy, g)) if ax == 0 else Vector((cx, t, g))
+                plan.append((src, iid, farbank, name0, p, 0.0 if ax == 0 else math.pi / 2, (sx, 1.0, sz)))
+            continue
+        span = max(hi.x - lo.x, hi.y - lo.y)
+        single = m["bark"] and not any(k in src for k in SCATTER_SRC)
+        if kind in ("tree", "small") and (single or span <= max(1.25 * cw, 4.0)):
+            barkv = [v for f in m["faces"] if f[3] for v in f[4]]
+            if barkv:
+                zb = min(v.z for v in barkv)
+                base = [v for v in barkv if v.z < zb + 0.6]
+                cx, cy = sum(v.x for v in base) / len(base), sum(v.y for v in base) / len(base)
+            else:
+                cx, cy = (lo.x + hi.x) / 2, (lo.y + hi.y) / 2
+            pts = [(Vector((cx, cy, hi.z)), None)]
+        else:
+            spacing = max(1.4, cw * (0.65 if kind in ("tree", "small") else 0.9))
+            pts = _thin([(f[0], f[1]) for f in m["faces"] if f[1].z > -0.2], spacing)
+            pts = [(Vector((c.x, c.y, max([f[0].z for f in m["faces"] if (f[0].xy - c.xy).length < spacing]
+                                          + [c.z]))), None) for c, _ in pts]
+        for k, (c, _) in enumerate(pts):
+            name = name0 if k == 0 else pick(kind, src, iid, (round(c.x), round(c.y)))
+            mod = models[name]
+            g = _ground(c.x, c.y, c.z, lo.z)
+            hgt = c.z - g
+            s = max(0.55, min(1.35, hgt / mod["height_m"])) if hgt > 0.3 else 1.0
+            plan.append((src, iid, farbank, name, Vector((c.x, c.y, g)), _h(src, k, c.x) * 2 * math.pi, (s, s, s)))
+    for src, ks in sorted(summary.items()):
+        n = sum(1 for r in plan if r[0] == src)
+        log(f"trees: {src}: masses {ks} -> {n} library instances")
+    counts = {}
+    for k, (src, iid, farbank, name, p, rot, s) in enumerate(plan):
+        far = math.hypot(p.x - BLOCK_CENTRE[0], p.y - BLOCK_CENTRE[1]) > NEAR_M
+        mw = Matrix.Translation(p) @ Matrix.Rotation(rot, 4, "Z") @ Matrix.Diagonal((s[0], s[1], s[2], 1.0))
+        for j, me in enumerate(mesh_of(name, far)):
+            ob = bpy.data.objects.new(f"trees|{name}{'_Far' if far else ''}|{iid}|{k}" + (f"|{j}" if j else ""), me)
+            ob.matrix_world = mw
+            ob["zone"], ob["model"], ob["iid"] = "trees", "SM_L1_Trees_" + name + ("_Far" if far else ""), str(iid)
+            ob["replaces"] = src
+            ob["night_only"] = False
+            ob["farbank"] = farbank
+            coll.objects.link(ob)
+        key = "trees " + name + ("_Far" if far else "")
+        counts[key] = counts.get(key, 0) + 1
+    return counts
+
+
 # ---------------------------------------------------------------- render: one lighting set-up for all views
 KEYS = {
-    # overcast late afternoon: soft, low contrast, a slightly warm horizon; haze starts beyond 80 m
-    "day": dict(zenith="#7F8996", horizon="#C9BFB2", ground="#4A4842", sky=1.15, sun="#FFE2C4", sun_power=1.6,
-                sun_elev=14.0, sun_azim=250.0, sun_angle=40.0, haze="#B3AEA6", haze_start=80.0, haze_scale=420.0,
-                haze_max=0.72, exposure=0.0),
+    # overcast late afternoon: soft, low contrast, a slightly warm horizon; haze starts beyond 150 m (the concept camera is 85 m from the jeweller)
+    "day": dict(zenith="#7A8089", horizon="#B9B7B2", ground="#45464A", sky=1.3, sun="#F4E8D8", sun_power=0.9,
+                sun_elev=14.0, sun_azim=250.0, sun_angle=40.0, haze="#B3AEA6", haze_start=150.0, haze_scale=520.0,
+                haze_max=0.6, exposure=0.0, clouds=0.75),
     # night: dark blue ambient, every emitter on, a lamp light in every street and wall lamp
-    "night": dict(zenith="#0A0F1C", horizon="#1A2132", ground="#07080A", sky=0.55, sun="#9DB0D8", sun_power=0.04,
-                  sun_elev=35.0, sun_azim=150.0, sun_angle=2.0, haze="#141A26", haze_start=80.0, haze_scale=300.0,
-                  haze_max=0.75, exposure=0.6),
+    "night": dict(zenith="#111A2E", horizon="#28324A", ground="#0A0B0E", sky=1.5, sun="#9DB0D8", sun_power=0.12,
+                  sun_elev=35.0, sun_azim=150.0, sun_angle=2.0, haze="#141A26", haze_start=150.0, haze_scale=400.0,
+                  haze_max=0.75, exposure=1.0, clouds=0.5),
 }
 
 
@@ -474,7 +825,35 @@ def world(key):
     mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = -1.0, 1.0
     nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
     nt.links.new(mr.outputs["Result"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
+    # overcast cloud deck: darker and lighter patches above the horizon only
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 2.4
+    nz.inputs["Detail"].default_value = 8.0
+    nz.inputs["Roughness"].default_value = 0.62
+    sq = nt.nodes.new("ShaderNodeVectorMath")
+    sq.operation = "MULTIPLY"
+    sq.inputs[1].default_value = (1.0, 1.0, 4.0)
+    nt.links.new(tc.outputs["Generated"], sq.inputs[0])
+    nt.links.new(sq.outputs["Vector"], nz.inputs["Vector"])
+    cm = nt.nodes.new("ShaderNodeMapRange")
+    cm.inputs["From Min"].default_value, cm.inputs["From Max"].default_value = 0.38, 0.72
+    nt.links.new(nz.outputs["Fac"], cm.inputs["Value"])
+    up = nt.nodes.new("ShaderNodeMapRange")
+    up.inputs["From Min"].default_value, up.inputs["From Max"].default_value = 0.02, 0.25
+    nt.links.new(sep.outputs["Z"], up.inputs["Value"])
+    fm = nt.nodes.new("ShaderNodeMath")
+    fm.operation = "MULTIPLY"
+    nt.links.new(cm.outputs["Result"], fm.inputs[0])
+    nt.links.new(up.outputs["Result"], fm.inputs[1])
+    fm2 = nt.nodes.new("ShaderNodeMath")
+    fm2.operation, fm2.inputs[1].default_value = "MULTIPLY", k.get("clouds", 0.0)
+    nt.links.new(fm.outputs[0], fm2.inputs[0])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
+    nt.links.new(fm2.outputs[0], mix.inputs[0])
+    nt.links.new(ramp.outputs["Color"], mix.inputs[6])
+    mix.inputs[7].default_value = (0.62, 0.63, 0.66, 1.0)
+    nt.links.new(mix.outputs[2], bg.inputs["Color"])
     bg.inputs["Strength"].default_value = k["sky"]
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
     bpy.context.scene.world = w
@@ -489,6 +868,54 @@ def world(key):
     d = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))
     sun.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
     bpy.context.scene.view_settings.exposure = k["exposure"]
+
+
+WET_SLOTS = {"Asphalt", "Asphalt_Patch", "Bitumen_Seal", "Stone_Flag", "Granite_Kerb", "Concrete_Slab", "Stone_Quay",
+             "Setts_Gravel", "Gravel_Towpath", "Paint_Road_White", "Paint_Road_Yellow", "Slate_Roof", "Mud_Wet"}
+WET_TAG = "L1_Wet"
+
+
+def wet():
+    """Review only: the concept is wet; ground and roof slots get darker, glossier, with puddle patches. Unity's
+    materials are the slots' own; this pass only changes the assembly's review copies."""
+    for m in bpy.data.materials:
+        if m.get("slot") not in WET_SLOTS or not m.node_tree or m.node_tree.nodes.get(WET_TAG):
+            continue
+        nt = m.node_tree
+        bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is None:
+            continue
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        nz = nt.nodes.new("ShaderNodeTexNoise")
+        nz.name = WET_TAG
+        nz.inputs["Scale"].default_value = 0.22
+        nz.inputs["Detail"].default_value = 5.0
+        nt.links.new(geo.outputs["Position"], nz.inputs["Vector"])
+        mr = nt.nodes.new("ShaderNodeMapRange")
+        roof = m["slot"] == "Slate_Roof"
+        mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = 0.42, 0.58
+        mr.inputs["To Min"].default_value = 0.55 if roof else 0.12
+        mr.inputs["To Max"].default_value = 0.75 if roof else 0.6
+        nt.links.new(nz.outputs["Fac"], mr.inputs["Value"])
+        mul = nt.nodes.new("ShaderNodeMath")
+        mul.operation = "MULTIPLY"
+        r = bsdf.inputs["Roughness"]
+        if r.is_linked:
+            nt.links.new(r.links[0].from_socket, mul.inputs[0])
+        else:
+            mul.inputs[0].default_value = r.default_value
+        nt.links.new(mr.outputs["Result"], mul.inputs[1])
+        nt.links.new(mul.outputs[0], r)
+        c = bsdf.inputs["Base Color"]
+        dk = nt.nodes.new("ShaderNodeMix")
+        dk.data_type, dk.blend_type = "RGBA", "MULTIPLY"
+        dk.inputs[0].default_value = 1.0
+        if c.is_linked:
+            nt.links.new(c.links[0].from_socket, dk.inputs[6])
+        else:
+            dk.inputs[6].default_value = c.default_value
+        dk.inputs[7].default_value = (0.8, 0.8, 0.8, 1.0)
+        nt.links.new(dk.outputs[2], c)
 
 
 HAZE_TAG = "L1_Haze"
@@ -547,6 +974,8 @@ LAMP_LIGHTS = {   # model: (level offset of the light from the pivot, watts, rad
     "SM_L1_FarBankSouth_WallLamp": ((0.0, 0.1, 0.25), 25.0, 0.05),
     "SM_L1_FarBankWest_P84_WallLamp": ((0.0, 0.0, -0.3), 25.0, 0.05),
     "SM_L1_FarBankWest_B22_Lamp": ((0.0, 3.4, 0.0), 60.0, 0.1),
+    "SM_L1_Jeweller_P03_WallLantern": ((0.0, -0.1, 0.2), 30.0, 0.05),
+    "SM_L1_Jeweller_Bulkhead": ((0.0, -0.12, 0.0), 15.0, 0.05),
 }
 
 
@@ -653,8 +1082,15 @@ VIEWS = {
     "high_E":         ("high", HIGH, 90.0, -12.0, None),
     "high_S":         ("high", HIGH, 180.0, -12.0, None),
     "high_W":         ("high", HIGH, 270.0, -12.0, None),
+    # the review set of the whole (round 2 on): front door from across Quay Road, along the canal to the viaduct,
+    # across the water from the shop window, and over the block from above the jeweller's corner
+    "ground_front":   ("look", (-8.9, EYE, -14.5), (-0.45, 1.9, 0.75), None, None),
+    "ground_quay":    ("eye", (-10.2, EYE, -15.0), 97.0, 2.0, None),
+    "ground_far":     ("eye", (2.9, EYE, -1.2), 180.0, 3.0, "view_B_1600.jpg"),
+    "high_corner":    ("high", (-1.5, 6.4 + 5.0, -1.5), 32.0, -9.0, None),
 }
 NIGHT_SET = ["concept", "e_nightstart", "e_shopwindow_B", "e_shelter_C", "e_quayend_D", "e_railing"]
+REVIEW_SET = ["concept", "ground_front", "ground_quay", "ground_far", "high_corner"]
 
 
 def set_view(name):
@@ -671,9 +1107,11 @@ def set_view(name):
         c = BLOCK["camera"]
         y, p = math.radians(c["yaw_deg"]), math.radians(c["pitch_deg"])
         f = Vector((math.sin(y) * math.cos(p), math.cos(y) * math.cos(p), -math.sin(p)))
-        res_x = 1600
+        res_x = 1280
         return cam_from("Cam", B(c["pos"]), f, 2 * math.atan(c["height"] / 2 / c["focal_px"]), res_x,
                         round(res_x * c["height"] / c["width"]), clip=1.0)
+    if kind == "look":
+        return cam_from("Cam", B(pos), B(yaw) - B(pos), math.radians(PLAYER_FOV_V), 1280, 720)
     if kind == "high":
         return cam_from("Cam", B(pos), fwd_yaw(yaw, pitch), math.radians(62.0), 1280, 720)
     return cam_from("Cam", B(pos), fwd_yaw(yaw, pitch), math.radians(PLAYER_FOV_V), 1280, 720)
@@ -684,10 +1122,11 @@ def stage_render(views, key, samples):
     sc["key"] = key
     dev = setup_render(1280, samples)
     world(key)
+    wet()
     haze(key)
     set_emission(key)
     night_lights(key == "night")
-    out = os.path.join(OUT, "round1")
+    out = os.path.join(OUT, "round" + arg("--round", "1"))
     os.makedirs(out, exist_ok=True)
     for v in views:
         set_view(v)
@@ -787,8 +1226,19 @@ def stage_check():
         low = low[:: max(1, len(low) // 12)]
         gaps = []
         for v in low:
-            hit, loc, *_ = sc.ray_cast(dg, v - Vector((0, 0, 0.005)), Vector((0, 0, -1)), distance=50.0)
-            gaps.append((loc.z if hit else None, v))
+            # from 0.3 m above the vertex, so a foot sunk into a paving slab finds the slab's top, not its underside;
+            # the object's own faces and other parts of the same instance are passed through
+            o, g = v + Vector((0, 0, 0.3)), None
+            for _ in range(8):
+                hit, loc, nrm, idx, hob, mtx = sc.ray_cast(dg, o, Vector((0, 0, -1)), distance=50.0)
+                if not hit:
+                    break
+                if hob.name == ob.name or hob.name.split("|")[:4] == ob.name.split("|")[:4] or nrm.z < 0.2:
+                    o = loc - Vector((0, 0, 0.002))
+                    continue
+                g = loc.z
+                break
+            gaps.append((g, v))
         bad = [(g, v) for g, v in gaps if g is None or v.z - g > 0.15]
         if len(bad) >= max(1, len(gaps) // 2):
             key = (ob.get("zone"), m, ob.get("iid"))
@@ -838,7 +1288,7 @@ def stage_check():
     for n, a, b, lo, hi in hits:
         rep.append(f"- {n:5d}  {a['zone']} {a['model']} {a['iid']}  x  {b['zone']} {b['model']} {b['iid']}  in level "
                    f"x {lo.x:.1f}..{hi.x:.1f}, y {lo.z:.1f}..{hi.z:.1f}, z {lo.y:.1f}..{hi.y:.1f}")
-    path = os.path.join(OUT, "round1", "checks.md")
+    path = os.path.join(OUT, "round" + arg("--round", "1"), "checks.md")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, "w", encoding="utf-8").write("\n".join(rep) + "\n")
     log(f"checks: {len(escapes)} points with open bearings, {len(seen)} floating, {len(hits)} intersections -> {path}")
@@ -857,7 +1307,7 @@ def main():
     elif stage == "render":
         views = arg("--views")
         key = "night" if "--night" in argv else "day"
-        views = views.split(",") if views else (NIGHT_SET if key == "night" else list(VIEWS))
+        views = views.split(",") if views else REVIEW_SET
         stage_render(views, key, int(arg("--samples", "48")))
     elif stage == "check":
         stage_check()
