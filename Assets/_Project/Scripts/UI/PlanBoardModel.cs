@@ -117,6 +117,10 @@ namespace DryRun.UI
 
         public static float FloorHeight(BoardStorey storey) => FloorHeights[(int)storey];
 
+        // The sheet above the ground floor starts at 3.2 m: the Jeweller's roof, L1's first floor (LEVEL_L1 4).
+        public static string SheetName(BoardStorey storey) =>
+            storey == BoardStorey.Roof && Session.Level == DryRun.Level.L1Walk.SceneName ? "First floor" : storey.ToString();
+
         // ---- mapping: plan view, world +x to the right, world +z up the board, one scale for both axes ----
 
         public void SetBoardRect(Rect rect)

@@ -6,9 +6,10 @@ using UnityEngine.SceneManagement;
 
 namespace DryRun.Level
 {
-    // M6-L1 grey-box walk (dev only). The L1 scene has no mission: no HeistState, so no visit timer, loadout, plan
-    // board or end screen runs. This puts the player on the day or night start of the JSON at load and gives two dev
-    // keys: F2 switches day and night light where he stands, F3 puts him back on the start of the current phase.
+    // M6-L1: puts the player on the day or night start of the JSON at load (the night start when the plan names no
+    // entry; HeistState puts him at the planned entry). Dev keys: F2 switches day and night light where he stands (light
+    // only, and off while a mission runs), F3 puts him back on the start of the current phase. In a scene without a
+    // HeistState (an older build) it is the plain grey-box walk.
     [DefaultExecutionOrder(-1100)]
     public sealed class L1Walk : MonoBehaviour
     {
@@ -19,10 +20,13 @@ namespace DryRun.Level
         public float farClip = 450f;
         public PhaseLighting lighting;
 
+        bool mission;
+
         void Awake()
         {
-            // The plan board phase has no meaning here: the walk is by day or by night.
-            if (Session.Phase == LevelPhase.Planning) Session.Phase = LevelPhase.Night;
+            mission = FindAnyObjectByType<DryRun.Heist.HeistState>(FindObjectsInactive.Include) != null;
+            // Without a mission the plan board phase has no meaning: the walk is by day or by night.
+            if (!mission && Session.Phase == LevelPhase.Planning) Session.Phase = LevelPhase.Night;
         }
 
         void Start()
@@ -30,7 +34,8 @@ namespace DryRun.Level
             ApplyFog();
             FirstPersonController player = FindAnyObjectByType<FirstPersonController>();
             if (player == null) return;
-            PlaceAtStart(player);
+            bool planned = Session.Phase == LevelPhase.Night && Session.Plan != null && !string.IsNullOrEmpty(Session.Plan.entryId);
+            if (!(mission && planned)) PlaceAtStart(player);
             foreach (Camera view in player.GetComponentsInChildren<Camera>(true)) view.farClipPlane = Mathf.Max(view.farClipPlane, farClip);
         }
 
@@ -55,6 +60,9 @@ namespace DryRun.Level
         // Day and night light without a reload: nothing else in the grey-box depends on the phase.
         public void SwitchPhase()
         {
+            // With a mission the phase is the mission's (people, guard, alarm): F2 is off.
+            if (mission) return;
+
             Session.Phase = Session.Phase == LevelPhase.Day ? LevelPhase.Night : LevelPhase.Day;
             if (lighting != null)
             {

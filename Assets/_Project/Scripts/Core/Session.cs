@@ -11,7 +11,10 @@ namespace DryRun
     // What survives a scene load: which phase to load, what was learned, what was planned.
     public static class Session
     {
-        public static string Level = "Jeweller";
+        // The scene Load loads. A level's HeistState sets it to its own scene when it wakes (M6-L1), so the day visit, the
+        // plan board and the night stay in the level they started in; Begin puts back the default for a fresh run.
+        public const string DefaultLevel = "Jeweller";
+        public static string Level = DefaultLevel;
         public static LevelPhase Phase = LevelPhase.Day;
         public static Intel Intel = new Intel();
         public static Plan Plan;     // null: the night run uses the level's own spawn, van and the loadout screen
@@ -37,6 +40,7 @@ namespace DryRun
         public static void Begin(LevelPhase phase)
         {
             Phase = phase;
+            Level = DefaultLevel;
             Intel = new Intel();
             Plan = null;
             Heat = 0;

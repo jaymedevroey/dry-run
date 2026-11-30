@@ -37,6 +37,7 @@ namespace DryRun.Tests
 #endif
             yield return null;
             yield return null;
+            L1Quiet.Mission();
             layout = L1Layout.Find();
             Assert.IsNotNull(layout, "No L1Layout in the scene: rebuild with Dry Run > Rebuild L1");
             bot = new Bot(GameObject.Find("Player").GetComponent<FirstPersonController>());

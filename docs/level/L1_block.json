@@ -9138,12 +9138,12 @@
     7.9
    ],
    "sees": [
-    "Front Door",
     "Canal Door",
-    "Day guard through the door glass",
-    "Getaway: Side Street",
-    "Showroom through the canal window"
-   ]
+    "Canal window display",
+    "Showroom through the canal window: island, sales counter, staff door",
+    "Getaway: Side Street"
+   ],
+   "note": "the front door on the canted corner is out of sight from this table behind the lock-up front (B04); the bus shelter and the quay railing see it"
   },
   {
    "name": "Pavement at the shop window",

@@ -34,6 +34,7 @@ namespace DryRun.Tests
 #endif
             yield return null;
             yield return null;
+            L1Quiet.Mission();
             layout = L1Layout.Find();
             Assert.IsNotNull(layout, "No L1Layout in the scene: rebuild with Dry Run > Rebuild L1");
             bot = new Bot(GameObject.Find("Player").GetComponent<FirstPersonController>());
@@ -66,7 +67,7 @@ namespace DryRun.Tests
             Assert.IsEmpty(GameObject.Find("Level/Backdrop").GetComponentsInChildren<Collider>(true), "The backdrop has no collision");
             Assert.AreEqual(layout.scouting.Length, GameObject.Find("Level/Scouting").transform.childCount);
             Assert.AreEqual(7, layout.waysIn.Length, "Seven ways in (LEVEL_L1 5; the canal door since 30-11)");
-            Assert.IsNull(HeistState.Instance, "The grey-box runs no mission");
+            Assert.IsNotNull(HeistState.Instance, "L1 runs the mission (M6-L1 hook-up)");
         }
 
         [UnityTest]

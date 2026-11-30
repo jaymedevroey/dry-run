@@ -105,7 +105,7 @@ namespace DryRun.UI
             {
                 BoardStorey s = storey;
                 Button tab = Ui.Btn("plan-tab-" + s, "", "dr-tab", () => { Model.Tab = s; Model.HoveredId = null; }, tabRow);
-                Ui.Text("plan-tab__name", s.ToString(), null, tab);
+                Ui.Text("plan-tab__name", PlanBoardModel.SheetName(s), null, tab);
                 tabCounts[s] = Ui.Text("dr-mono-s plan-tab__count", "", null, tab);
                 tabs[s] = tab;
             }

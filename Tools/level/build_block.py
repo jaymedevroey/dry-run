@@ -831,7 +831,7 @@ ENTRIES = [
      "faces": "the grille, 1.2 m, in front of the closed back of the window display"}]
 SCOUTING = [
     {"name": "Bus shelter", "pos": [-9.7, 0, -5.2], "sees": ["Front Door", "Shop window", "Display watch (too far to read)", "Getaway: Side Street", "Showroom camera through the door glass at 10.8 m"]},
-    {"name": "Cafe terrace, south table", "pos": [-2.5, 0, 7.9], "sees": ["Front Door", "Canal Door", "Day guard through the door glass", "Getaway: Side Street", "Showroom through the canal window"]},
+    {"name": "Cafe terrace, south table", "pos": [-2.5, 0, 7.9], "sees": ["Canal Door", "Canal window display", "Showroom through the canal window: island, sales counter, staff door", "Getaway: Side Street"], "note": "the front door on the canted corner is out of sight from this table behind the lock-up front (B04); the bus shelter and the quay railing see it"},
     {"name": "Pavement at the shop window", "pos": [2.9, 0, -1.2], "sees": ["Shop window", "Display watch", "Glass Break sensor", "Shutter", "Basement grille and its padlock", "Showroom through the clear glass either side of the display"]},
     {"name": "Quay railing opposite the shop", "pos": [2.9, 0, -14.6], "sees": ["Whole front", "First-floor windows", "Side door (door only)", "Bell box", "Getaway: Street, Yard Mouth"]},
     {"name": "Beside the parked van", "pos": [11.0, 0, -3.0], "sees": ["Side Door", "Stair Gate", "Fire escape", "Fire Exit", "Stair Window", "Bins", "Getaway: Street, Yard Mouth"]},

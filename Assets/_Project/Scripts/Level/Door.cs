@@ -30,6 +30,10 @@ namespace DryRun.Level
         public bool doorway = true;
         public float duration = 0.35f;
         public string label = "door";
+        // M6-L1: the second leaf of a pair (the jeweller's front door) hangs on the far jamb and turns with this one,
+        // mirrored, so both open into the same room. Optional; the lock, contact and intel stay on this leaf.
+        public Transform pairPivot;
+        public Collider pairLeaf;
 
         public bool IsOpen { get; private set; }
         public bool IsMoving { get; private set; }
@@ -139,6 +143,7 @@ namespace DryRun.Level
             IsOpen = true;
             IsMoving = true;
             leaf.isTrigger = true;
+            if (pairLeaf != null) pairLeaf.isTrigger = true;
             Changed?.Invoke(this, true);
         }
 
@@ -159,12 +164,18 @@ namespace DryRun.Level
             {
                 if (!IsMoving) return;
                 IsMoving = false;
-                if (!IsOpen) leaf.isTrigger = false;
+                if (!IsOpen)
+                {
+                    leaf.isTrigger = false;
+                    if (pairLeaf != null) pairLeaf.isTrigger = false;
+                }
+
                 return;
             }
 
             angle = Mathf.MoveTowards(angle, target, Mathf.Abs(openAngle) / duration * Time.deltaTime);
             pivot.localRotation = Quaternion.AngleAxis(angle, axis);
+            if (pairPivot != null) pairPivot.localRotation = Quaternion.AngleAxis(-angle, axis);
             if (IsOpen) StepAside();
         }
 
