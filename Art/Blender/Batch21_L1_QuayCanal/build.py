@@ -288,7 +288,7 @@ def lights(scene, phase, lamps, sm):
         MT.set_emission(sm, False)
     else:
         bg.inputs["Color"].default_value = MT.hex_lin("#141A26")
-        bg.inputs["Strength"].default_value = 0.2
+        bg.inputs["Strength"].default_value = 0.35
         MT.set_emission(sm, True)
         for i, p in enumerate(lamps):
             d = bpy.data.lights.new(f"LGT_lamp{i}", "POINT")
@@ -299,7 +299,7 @@ def lights(scene, phase, lamps, sm):
             scene.collection.objects.link(o)
             o.location = B(p)
         d = bpy.data.lights.new("LGT_shop", "AREA")
-        d.energy = 260.0
+        d.energy = 120.0
         d.size = 4.0
         d.color = MT.hex_lin("#FFCF94")[:3]
         o = bpy.data.objects.new("LGT_shop", d)
@@ -334,7 +334,7 @@ def new_cam(scene, name, loc, target):
 
 EYES = {   # level coordinates: eye, target (eye height 1.65 m)
     "quay_east": ((1.0, 1.65, -14.35), (14.0, 0.7, -15.35)),
-    "bend_down": ((-10.95, 1.65, -15.1), (-12.6, -2.2, -11.2)),
+    "bend_down": ((-10.9, 1.65, -15.0), (-12.3, -1.4, -9.5)),
     "shelter_bend": ((-10.0, 1.65, -7.4), (-11.0, 0.5, -15.4)),
     "post_detail": ((-10.2, 1.65, -11.7), (-11.0, 0.7, -10.7)),
 }

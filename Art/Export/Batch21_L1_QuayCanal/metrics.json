@@ -28,7 +28,7 @@
   "Cast_Iron_Black": {
    "albedo": "#232426",
    "metallic": 0.0,
-   "smoothness": 0.55,
+   "smoothness": 0.42,
    "what": "painted cast iron and black steel (railing, ladder, rings, outlet)"
   },
   "Water_Canal": {

@@ -133,7 +133,7 @@ def wall_colour(arm):
         drip = 0.0
         if k > 0.45:                                    # green run-off under some coping joints
             dx = abs(s - (col * 0.9 + 0.9 * hash1(col, 9)))
-            drip = (1.0 - smooth(0.04, 0.22, dx)) * (0.45 + 0.5 * k) * (1.0 - smooth(-2.0, -0.4, z) * 0.35)
+            drip = (1.0 - smooth(0.05, 0.28, dx)) * (0.55 + 0.45 * k) * (1.0 - smooth(-2.0, -0.4, z) * 0.35)
         soot = 0.0
         for p in outlets:
             if z < -1.0:
@@ -207,8 +207,7 @@ def coping(arm):
         v = co.y if arm == "W" else co.x
         for a, b, t, g in tones:
             if a - 0.01 <= v <= b + 0.01:
-                end = min(abs(v - a), abs(v - b))
-                return (0.15 + 0.3 * t, 0.12 * g + (0.35 if end < 0.03 else 0.0), 0.0)
+                return (0.1 + 0.3 * t, 0.06 + 0.16 * g, 0.0)
         return (0.3, 0.1, 0.0)
     m.colfn = fn
     return m

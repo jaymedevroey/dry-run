@@ -15,7 +15,7 @@ SLOTS = {
     "Stone_Dressed":   ("#958C7C", 0.0, 0.45, "coping stones (dressed granite-sandstone), wet"),
     "Stone_Flag":      ("#867A68", 0.0, 0.50, "sandstone paving flags, wet"),
     "Granite_Kerb":    ("#7A7874", 0.0, 0.45, "granite kerb"),
-    "Cast_Iron_Black": ("#232426", 0.0, 0.55, "painted cast iron and black steel (railing, ladder, rings, outlet)"),
+    "Cast_Iron_Black": ("#232426", 0.0, 0.42, "painted cast iron and black steel (railing, ladder, rings, outlet)"),
     "Water_Canal":     ("#38413B", 0.0, 0.93, "canal water stand-in: dark, still, reflective"),
 }
 
@@ -128,7 +128,7 @@ def _masonry(name, albedo, smooth, brick, mortar_col, tones, wet_col, algae_col,
     _link(nt, vec, n2.inputs["Vector"])
     blot = _ramp(nt, n1.outputs["Fac"], [(0.38, "#000000"), (0.68, "#FFFFFF")])
     col = _mix(nt, bt.outputs["Color"], _shade(tones[1], 0.78), blot.outputs["Color"], "MIX")
-    grain = _ramp(nt, n2.outputs["Fac"], [(0.3, (0.82, 0.82, 0.82, 1)), (0.7, (1.08, 1.08, 1.08, 1))])
+    grain = _ramp(nt, n2.outputs["Fac"], [(0.3, (0.74, 0.74, 0.74, 1)), (0.7, (1.12, 1.12, 1.12, 1))])
     col = _mix(nt, col, grain.outputs["Color"], 1.0, "MULTIPLY")
     sep = _vcol(nt)
     col = _mix(nt, col, hex_lin(algae_col), sep.outputs["Green"], "MIX")
@@ -162,14 +162,14 @@ def _shade(h, k):
 def build_all():
     mats = {}
     mats["Stone_Quay"] = _masonry("Stone_Quay", SLOTS["Stone_Quay"][0], SLOTS["Stone_Quay"][2],
-                                  dict(w=0.39, h=0.17, mortar=0.006, offset=0.5, squash=0.8, squash_freq=3),
+                                  dict(w=0.25, h=0.12, mortar=0.005, offset=0.5, squash=0.7, squash_freq=3),
                                   "#66625A", ("#978F80", "#857D6D"), "#55534A", "#46522F")
     mats["Stone_Dressed"] = _masonry("Stone_Dressed", SLOTS["Stone_Dressed"][0], SLOTS["Stone_Dressed"][2],
                                      dict(w=20.0, h=20.0, mortar=0.0), "#5A564C", ("#A59D8D", "#978F7F"),
                                      "#6C665A", "#4E5A38", bump=0.25)
     mats["Stone_Flag"] = _masonry("Stone_Flag", SLOTS["Stone_Flag"][0], SLOTS["Stone_Flag"][2],
-                                  dict(w=0.31, h=0.23, mortar=0.005, offset=0.37, squash=0.75, squash_freq=3),
-                                  "#4E4840", ("#928878", "#837A6A"), "#6A6255", "#4E5A38", bump=0.35, puddles=True)
+                                  dict(w=0.26, h=0.21, mortar=0.004, offset=0.37, squash=0.7, squash_freq=3),
+                                  "#4A443C", ("#877D6E", "#786F61"), "#5E574B", "#4E5A38", bump=0.35, puddles=True)
     m, nt, b = _base("Granite_Kerb", SLOTS["Granite_Kerb"][0], SLOTS["Granite_Kerb"][2])
     n = _n(nt, "ShaderNodeTexNoise", Scale=180.0, Detail=2.0)
     r = _ramp(nt, n.outputs["Fac"], [(0.35, "#6A6966"), (0.65, "#8A8884")])
@@ -177,7 +177,7 @@ def build_all():
     mats["Granite_Kerb"] = m
     m, nt, b = _base("Cast_Iron_Black", SLOTS["Cast_Iron_Black"][0], SLOTS["Cast_Iron_Black"][2])
     n = _n(nt, "ShaderNodeTexNoise", Scale=60.0, Detail=3.0)
-    r = _ramp(nt, n.outputs["Fac"], [(0.4, (0.32, 0, 0, 1)), (0.7, (0.55, 0, 0, 1))])
+    r = _ramp(nt, n.outputs["Fac"], [(0.4, (0.45, 0, 0, 1)), (0.7, (0.68, 0, 0, 1))])
     _link(nt, r.outputs["Color"], b.inputs["Roughness"])
     mats["Cast_Iron_Black"] = m
     m, nt, b = _base("Water_Canal", SLOTS["Water_Canal"][0], SLOTS["Water_Canal"][2])
@@ -206,6 +206,8 @@ def build_set():
     for k, h in SET.items():
         sm = 0.62 if k in ("SET_Asphalt", "SET_Paving") else (0.8 if k in ("SET_Car", "SET_Glass") else 0.25)
         mats[k] = _base(k, h, sm)[0]
+        if k == "SET_Glass":
+            mats[k].node_tree.nodes.get("Principled BSDF").inputs["Transmission Weight"].default_value = 0.92
     for k, (h, s) in {"SET_EmitLamp": ("#FFD9A0", 30.0), "SET_EmitWindow": ("#FFC98A", 6.0)}.items():
         m, nt, b = _base(k, h, 0.5)
         b.inputs["Emission Color"].default_value = hex_lin(h)
