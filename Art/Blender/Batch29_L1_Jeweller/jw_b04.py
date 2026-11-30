@@ -173,7 +173,7 @@ def door_frame(m, d):
     m.box((d.u + 0.05, y0 - 0.012, d.head - 0.005), (d.u1 - 0.05, y0, d.head + 0.01), DARK)
     m.box((d.u + 0.05, y0, top - 0.05), (d.u1 - 0.05, y1, top), DARK, bevel=0.003)
     glass_box(m, "O11 fanlight", (d.u + 0.05, 0.050, d.head + 0.06), (d.u1 - 0.05, 0.056, top - 0.05))
-    m.box((d.u - 0.03, -0.20, -0.02), (d.u1 + 0.03, J.T, 0.012), STONE, bevel=0.008)
+    m.box((d.u - 0.03, -0.20, -0.02), (d.u1 + 0.03, J.TW, 0.012), STONE, bevel=0.008)
 
 
 def leaf(m, d):

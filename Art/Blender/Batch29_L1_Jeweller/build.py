@@ -67,6 +67,15 @@ NEW_SLOTS = {
     "Floor_Vinyl": dict(albedo="#8A8578", metallic=0.0, smooth=0.38, kind="plain",
                         unity="M_Floor_Vinyl (new: worn grey-beige sheet vinyl of the staff rooms, the stair treads "
                               "and landings; scuffed in the walking lines)"),
+    "Plaster_Int_White": dict(albedo="#E9E4D8", metallic=0.0, smooth=0.18, kind="plain",
+                              unity="M_Plaster_Int_White (new: clean painted interior plaster, walls above the dado and "
+                                    "ceilings of the showroom, office and upper hall)"),
+    "Plaster_Int_Staff": dict(albedo="#D8D3C4", metallic=0.0, smooth=0.15, kind="plain",
+                              unity="M_Plaster_Int_Staff (new: plainer painted plaster, a little scuffed: back hall, "
+                                    "strong room, stairwells, workshop, staff room)"),
+    "Floor_Boards": dict(albedo="#6E4E33", metallic=0.0, smooth=0.35, kind="plain",
+                         unity="M_Floor_Boards (new: timber floorboards, boards along UV u, laid the long way of the "
+                               "room: office, workshop, upper hall; hardwood door sills)"),
     "Fabric_Linen": dict(albedo="#D3C7AD", metallic=0.0, smooth=0.20, kind="plain",
                          unity="M_Fabric_Linen (new: ivory linen of the window display's neck busts and bed cloth)"),
 }
@@ -402,6 +411,67 @@ def weather(shell, roof, o, b01):
     return {"ashlar_cuts": n1, "slate_cuts": n2, "drips": len(drips)}
 
 
+EXTERIOR_SLOTS = ("Render_White", "Render_Buff", "Stone_", "Slate_")
+
+
+def boards_long_way(m, obj, plan):
+    """Floor_Boards (boards along UV u, 0.5 UV per metre): u along the room's longer side (north in the office and
+    the workshop, east in the upper hall's main part)."""
+    if "Floor_Boards" not in m.slots:
+        return 0
+    k = m.slots.index("Floor_Boards")
+    uv = obj.data.uv_layers["UVMap"].data
+    n = 0
+    for p in obj.data.polygons:
+        if p.material_index != k or p.normal.z < 0.9:
+            continue
+        r = plan.room_at("first", p.center.x, p.center.y)
+        along_z = r is None or r["name"] in ("Office", "Workshop")
+        for li in p.loop_indices:
+            co = obj.data.vertices[obj.data.loops[li].vertex_index].co
+            uv[li].uv = (co.y * 0.5, -co.x * 0.5) if along_z else (co.x * 0.5, co.y * 0.5)
+        n += 1
+    return n
+
+
+def slot_audit(models, objs, plan):
+    """Faces per slot of the interior models, and the shells' faces seen from inside a room (their centre, nudged
+    6 mm along the normal, falls in a room's inner polygon at that floor's height) by slot."""
+    import jw_int as I
+    out = {"int": {}, "shell_inside": {}, "exterior_slot_faces": []}
+    for m in models:
+        obj = objs.get(m.name)
+        if obj is None:
+            continue
+        is_int = "_Int_" in m.name
+        if not is_int and "_Shell" not in m.name:
+            continue
+        for p in obj.data.polygons:
+            s = m.slots[p.material_index]
+            if is_int:
+                out["int"].setdefault(m.name[len(PRE):], {})
+                out["int"][m.name[len(PRE):]][s] = out["int"][m.name[len(PRE):]].get(s, 0) + 1
+                inside = True
+            else:
+                c, nrm = p.center, p.normal
+                q = (c.x + nrm.x * 0.006, c.y + nrm.y * 0.006)
+                inside = False
+                for f, (y_f, y_c) in I.LEVELS.items():
+                    top = J.b04_ceil(q[0]) if f == "first" and q[0] < J.B04_XS and q[1] > 2.1 else y_c
+                    if y_f + 0.004 <= c.z + nrm.z * 0.006 <= top - 0.004 and plan.room_at(f, *q):   # faces in the room's air
+                        inside = True
+                        break
+                if not inside:
+                    continue
+                out["shell_inside"].setdefault(m.name[len(PRE):], {})
+                d = out["shell_inside"][m.name[len(PRE):]]
+                d[s] = d.get(s, 0) + 1
+            if inside and s.startswith(EXTERIOR_SLOTS):
+                out["exterior_slot_faces"].append([m.name[len(PRE):], s, [round(v, 3) for v in
+                                                                         (p.center.x, p.center.z, p.center.y)]])
+    return out
+
+
 def split_glass(m, obj, coll):
     """Move the glass faces of a leaf into a child mesh object named 'Glass' (same pivot), so the engine can hide
     the broken glass without hiding the leaf."""
@@ -544,6 +614,8 @@ def main():
     objs = {}
     for m in built["models"]:
         obj = K.realize(m, coll, mats)
+        if m.name.endswith("Int_First"):
+            boards_long_way(m, obj, built["plan"])
         if m.name[len(PRE):] in LEAF_GLASS:
             child = split_glass(m, obj, coll)
             fbx = export_with_children(obj, [child], export_dir)
@@ -587,6 +659,9 @@ def main():
         allo = [o for o in coll.objects if o.type == "MESH"]
         res = CHK.run(allo, mine, built["plan"], data)
         res["glass_left"] = glass_left(mine)
+        res["slots"] = slot_audit(built["models"], objs, built["plan"])
+        log(f"slots: {json.dumps(res['slots']['int'])}; shells seen from inside: "
+            f"{json.dumps(res['slots']['shell_inside'])}; on exterior slots: {len(res['slots']['exterior_slot_faces'])}")
         res["glass_children"] = {o.parent.name: o.name for o in coll.objects if o.parent is not None}
         log(f"glass left in shells/interiors at the breakable openings: {res['glass_left']}")
         with open(os.path.join(out_dir, "check.json"), "w", encoding="utf-8") as fh:

@@ -30,19 +30,19 @@ CONDUIT = "Paint_Enclosure_Grey"
 DOOR_A, DOOR_B = (-1.3, 2.2), (0.0, 0.0)
 
 FINISH = {                      # floor, walls, ceiling, trim set
-    "Showroom":        ("Floor_Terrazzo", "Render_White", "Render_White", "public"),
-    "Back Hall":       ("Floor_Vinyl", "Render_Buff", "Render_White", "staff"),
-    "Stairwell":       ("Floor_Vinyl", "Render_Buff", "Render_White", None),
-    "Strong Room":     ("Concrete_Slab", "Concrete_Slab", "Concrete_Slab", None),
-    "Office":          ("Wood_Veneer", "Render_White", "Render_White", "office"),
-    "Workshop":        ("Floor_Vinyl", "Render_Buff", "Render_White", "staff"),
-    "Upper Hall":      ("Floor_Vinyl", "Render_Buff", "Render_White", "staff"),
-    "Staff Room":      ("Floor_Vinyl", "Render_Buff", "Render_White", "staff"),
+    "Showroom":        ("Floor_Terrazzo", "Plaster_Int_White", "Plaster_Int_White", "public"),
+    "Back Hall":       ("Floor_Vinyl", "Plaster_Int_Staff", "Plaster_Int_Staff", "staff"),
+    "Stairwell":       ("Floor_Vinyl", "Plaster_Int_Staff", "Plaster_Int_Staff", None),
+    "Strong Room":     ("Concrete_Slab", "Plaster_Int_Staff", "Plaster_Int_Staff", None),
+    "Office":          ("Floor_Boards", "Plaster_Int_White", "Plaster_Int_White", "office"),
+    "Workshop":        ("Floor_Boards", "Plaster_Int_Staff", "Plaster_Int_Staff", "staff"),
+    "Upper Hall":      ("Floor_Boards", "Plaster_Int_White", "Plaster_Int_White", "staff"),
+    "Staff Room":      ("Floor_Vinyl", "Plaster_Int_Staff", "Plaster_Int_Staff", "staff"),
     "Cellar":          ("Concrete_Slab", "Brick_RedBrown", "Concrete_Slab", None),
     "Basement Stairs": ("Concrete_Slab", "Brick_RedBrown", "Concrete_Slab", None),
-    "Utility":         ("Concrete_Slab", "Render_White", "Concrete_Slab", None),
+    "Utility":         ("Concrete_Slab", "Brick_RedBrown", "Concrete_Slab", None),
 }
-FALLBACK = {"basement": "Brick_RedBrown", "ground": "Render_Buff", "first": "Render_Buff"}
+FALLBACK = {"basement": "Brick_RedBrown", "ground": "Plaster_Int_Staff", "first": "Plaster_Int_Staff"}
 
 # Shell walls: (a, b) outer face on the JSON line, masonry to the left of a -> b (inwards), y0, y1 (level y).
 SHELLS = [
@@ -504,7 +504,7 @@ def floor_finishes(m, plan, floor):
         dd = (B - A).normalized()
         nn = left(dd) * HW
         pts = [tuple(A - nn), tuple(B - nn), tuple(B + nn), tuple(A + nn)]
-        solid(m, pts, y_f - FIN, y_f + 0.004, VENEER if floor != "basement" else "Galvanised")
+        solid(m, pts, y_f - FIN, y_f + 0.004, "Floor_Boards" if floor != "basement" else "Galvanised")
         n += 1
     return n
 
@@ -539,13 +539,13 @@ def raking_ceiling(m, plan):
     xs = J.B04_XS
     x0, z0, z1 = -1.3 + TW, 2.1 + LIN, 6.0 - TW
     pts = [(x0, z0, J.b04_ceil(x0)), (xs, z0, 6.2), (xs, z1, 6.2), (x0, z1, J.b04_ceil(x0))]
-    J.slab(m, pts, 0.02, "Concrete_Slab", bottom_slot="Render_White")
+    J.slab(m, pts, 0.02, "Concrete_Slab", bottom_slot="Plaster_Int_White")
     xc = DOOR_A[0] + (DOOR_A[1] - 2.1) / DOOR_A[1] * (DOOR_B[0] - DOOR_A[0])
     n = 6
     foot = [xc + (xs - xc) * i / n for i in range(n + 1)]
     poly = [(x, J.b04_ceil(x)) for x in foot] + [(xc, 6.2)]
     with K.at(m, J.XZ_FRAME @ Matrix.Translation((0.0, 0.0, -(2.1 + LIN)))):
-        J.prism(m, poly, 0.0, LIN, "Render_White")
+        J.prism(m, poly, 0.0, LIN, "Plaster_Int_White")
     return {"xs": round(xs, 4), "west_wall_head": round(J.b04_ceil(-1.2), 3)}
 
 
@@ -750,6 +750,10 @@ def windows(m, plan, floor):
         window_lining(m, *B2, o, VENEER, board=False)
         o = K.opening_from_json(ops["O01"], DOOR_A, DOOR_B)
         window_lining(m, DOOR_A, DOOR_B, K.Opening(o.u, o.width, 0.0, 2.7), VENEER, board=False)
+        for k, (a, b) in (("O01", (DOOR_A, DOOR_B)), ("O11", Wf), ("O08", B2)):   # hardwood sills over the lining
+            o = K.opening_from_json(ops[k], a, b)
+            with K.at(m, K.facade_frame(a, b)):
+                m.box((o.u, TW, -FIN), (o.u1, HW, 0.012), "Floor_Boards")
         out += ["O12", "O11", "O08", "O01"]
     else:
         for k in ("O06", "O07"):
@@ -775,9 +779,9 @@ def beams(m, plan):
         return p0.x + (p0.y - z) / -plan.cant_d.y * plan.cant_d.x
 
     pw = plan.cant_inner(plan.cant_u[0])
-    solid(m, [(cant_x(za), za), (5.875, za), (5.875, zb), (-1.2, zb), (-1.2, pw.y)], yb, yt, "Render_White")
-    solid(m, rect(0.875, zb, 1.125, 5.9), yb, yt, "Render_White")
-    solid(m, rect(5.875, 0.1, 6.125, 5.9), yb, yt, "Render_White")
+    solid(m, [(cant_x(za), za), (5.875, za), (5.875, zb), (-1.2, zb), (-1.2, pw.y)], yb, yt, "Plaster_Int_White")
+    solid(m, rect(0.875, zb, 1.125, 5.9), yb, yt, "Plaster_Int_White")
+    solid(m, rect(5.875, 0.1, 6.125, 5.9), yb, yt, "Plaster_Int_White")
     return [("z 2.2", round(cant_x(za), 3), 5.875), ("x 1.0", zb, 5.9), ("x 6.0", 0.1, 5.9)]
 
 

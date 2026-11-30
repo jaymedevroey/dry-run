@@ -64,7 +64,7 @@ def build_b02(m, ops):
             m.box((o8.u - 0.002, -p, o8.head + 0.002), (o8.u1 + 0.002, 0.02, o8.head + bb), STONE, bevel=0.006)
         c = o8.u + o8.width / 2
         m.box((c - 0.07, -0.07, o8.head - 0.02), (c + 0.07, -0.02, o8.head + bnd + 0.04), STONE, bevel=0.006)
-        m.box((o8.u - 0.03, -0.06, -0.02), (o8.u1 + 0.03, T, 0.012), STONE, bevel=0.006)
+        m.box((o8.u - 0.03, -0.06, -0.02), (o8.u1 + 0.03, J.TW, 0.012), STONE, bevel=0.006)
         steel_frame(m, o8, stop="out", sill=0.012)
         # conduits: junction box P36 up to the bell box P34, meter box P35 down into the ground and up to the head
         conduit(m, [(0.2, 0.68), (0.2, 1.6), (0.35, 1.75), (0.35, 2.675)])
