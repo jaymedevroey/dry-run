@@ -171,7 +171,13 @@ namespace DryRun.EditorTools
             Debug.Log($"[DryRun] L1 built: {storeys.Sum(s => s.rooms.Count)} rooms on {storeys.Count} storeys, {builtDoors.Count} doors, " +
                       $"{layout.waysIn.Length} ways in, {layout.boundary.Length} boundary segments, audit clean. Source {layout.sourceHash}.");
             // The Blender art of L1 goes back in on every rebuild (DRYRUN_L1_NO_ART=1: the grey-box alone).
-            if (Environment.GetEnvironmentVariable("DRYRUN_L1_NO_ART") != "1") L1ArtImport.Run();
+            if (Environment.GetEnvironmentVariable("DRYRUN_L1_NO_ART") == "1") return;
+            L1ArtImport.Run();
+            // The baked bounce light is generated data of this scene (not in git): baked on every rebuild, so the level is
+            // never left on the flat fallback ambient without anyone saying so. DRYRUN_L1_NO_BAKE=1 skips it, loudly.
+            if (Environment.GetEnvironmentVariable("DRYRUN_L1_NO_BAKE") == "1")
+                Debug.LogWarning("[DryRun] L1 lighting NOT baked (DRYRUN_L1_NO_BAKE=1): the level has no bounce light until Dry Run > L1 Art > Bake Lighting runs");
+            else L1Lighting.Bake();
         }
 
         // ================================================================ materials

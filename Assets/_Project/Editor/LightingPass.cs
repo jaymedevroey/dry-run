@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -878,7 +878,7 @@ namespace DryRun.EditorTools
         // with the set re-attached, and by then the per-scene data names the set, so a second reset recovers by itself.
         const int BakeAttempts = 3;
 
-        static bool BakeProbes(ProbeVolumeBakingSet set, string scenario, List<string> problems)
+        internal static bool BakeProbes(ProbeVolumeBakingSet set, string scenario, List<string> problems)
         {
             for (int attempt = 1; attempt <= BakeAttempts; attempt++)
             {
@@ -932,7 +932,7 @@ namespace DryRun.EditorTools
         }
 
         // A batch-mode editor has no render pipeline until something renders, and the reference volume starts with it.
-        static bool StartProbeSystem()
+        internal static bool StartProbeSystem()
         {
             if (!ProbeReferenceVolume.instance.isInitialized) RenderOnce();
             return ProbeReferenceVolume.instance.isInitialized;
@@ -961,7 +961,7 @@ namespace DryRun.EditorTools
         // The build proves its own result: both scenarios' files are on disk, and the set loads each scenario the way a
         // phase load does (PhaseLighting: release the set, select the scenario, attach), resolving the cells of every
         // scenario as the player does. Any error logged on the way is a build problem. Ends on Night, the saved state.
-        static void VerifyLoad(ProbeVolumeBakingSet set, List<string> problems)
+        internal static void VerifyLoad(ProbeVolumeBakingSet set, List<string> problems)
         {
             foreach (string missing in ScenarioDataProblems(set, PhaseLighting.NightScenario, PhaseLighting.DayScenario))
                 problems.Add($"Lighting bake: {missing}; the probe data of this build does not load at run time");
@@ -1067,7 +1067,7 @@ namespace DryRun.EditorTools
 
         // The switch the Lighting window uses: the baking set and the loaded probe data both follow. (A scenario that has
         // never been baked logs one error on the first build.)
-        static bool SetScenario(ProbeVolumeBakingSet set, string scenario)
+        internal static bool SetScenario(ProbeVolumeBakingSet set, string scenario)
         {
             // The baking set's own field decides where a bake writes; the reference volume's decides what is loaded.
             MethodInfo own = typeof(ProbeVolumeBakingSet).GetMethod("SetActiveScenario", BindingFlags.Instance | BindingFlags.NonPublic,

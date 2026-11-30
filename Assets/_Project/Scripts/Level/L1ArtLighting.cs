@@ -75,9 +75,20 @@ namespace DryRun.Level
 
         void Start() => ApplyCameras();
 
+        void OnDestroy()
+        {
+            if (Application.isPlaying) PhaseLighting.ForcedDay = null;
+        }
+
         public void Apply(bool isDay)
         {
             IsDay = isDay;
+            // The baked bounce light (L1Lighting: one probe scenario per state) follows the state.
+            if (Application.isPlaying) PhaseLighting.ForcedDay = isDay;
+            string scenario = isDay ? PhaseLighting.DayScenario : PhaseLighting.NightScenario;
+            ProbeVolumeBakingSet set = ProbeReferenceVolume.instance.currentBakingSet;
+            if (set != null && set.HasBakedData(scenario) && ProbeReferenceVolume.instance.lightingScenario != scenario)
+                ProbeReferenceVolume.instance.lightingScenario = scenario;
             foreach (Swap s in swaps)
                 if (s.renderer != null) s.renderer.sharedMaterials = isDay ? s.day : s.night;
             foreach (GameObject g in nightOnly)

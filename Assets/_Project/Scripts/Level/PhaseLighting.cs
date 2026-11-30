@@ -23,7 +23,11 @@ namespace DryRun.Level
         public ReflectionProbe[] reflectionProbes;     // one per room, baked per scenario
         public Texture[] dayReflections, nightReflections;
 
-        public bool IsDay => Session.Phase == LevelPhase.Day;
+        // A scene that switches its state itself (L1ArtLighting: the dev walk's F2, a forced mode) says so here; the probe
+        // scenario then follows that state, not the phase.
+        public static bool? ForcedDay;
+
+        public bool IsDay => ForcedDay ?? Session.Phase == LevelPhase.Day;
         public Color Sky => IsDay ? daySky : nightSky;
         public string Scenario => IsDay ? DayScenario : NightScenario;
         public VolumeProfile ActiveProfile => volume != null ? volume.sharedProfile : null;
