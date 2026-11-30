@@ -333,13 +333,16 @@ float L1Value(float3 p)
 float4 _L1EnclosureMin;
 float4 _L1EnclosureMax;
 float4 _L1EnclosurePlane;
+float4 _L1EnclosurePlane2;   // a second mouth (xyz 0: none); the depth is the nearer mouth's
 float4 _L1EnclosureParams;
 
 // 0 outside the enclosure or at its mouth, 1 at full depth
 half L1EnclosureDepth(float3 p)
 {
     if (_L1EnclosureParams.x <= 0.0 || any(p < _L1EnclosureMin.xyz) || any(p > _L1EnclosureMax.xyz)) return 0.0h;
-    return (half)saturate((dot(_L1EnclosurePlane.xyz, p) + _L1EnclosurePlane.w) / _L1EnclosureParams.x);
+    float d = dot(_L1EnclosurePlane.xyz, p) + _L1EnclosurePlane.w;
+    if (dot(_L1EnclosurePlane2.xyz, _L1EnclosurePlane2.xyz) > 0.0) d = min(d, dot(_L1EnclosurePlane2.xyz, p) + _L1EnclosurePlane2.w);
+    return (half)saturate(d / _L1EnclosureParams.x);
 }
 
 void ApplyWeather(half4 vertexColour, float2 uv, float3 positionWS, half3 normalWS, inout SurfaceData surface)

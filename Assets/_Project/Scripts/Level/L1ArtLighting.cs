@@ -59,6 +59,7 @@ namespace DryRun.Level
         // The viaduct underpass: the open-sky ambient and the probes reach no further than its mouth (DryRun/L1 Weather
         // Lit fades indirect light with depth past the plane, inside the box); x of params 0: no enclosure.
         public Vector4 enclosureMin, enclosureMax, enclosurePlane, enclosureParams;
+        public Vector4 enclosurePlane2;     // a second mouth (the underpass runs through to a street beyond); xyz 0: none
 
         public bool IsDay { get; private set; }
 
@@ -116,6 +117,7 @@ namespace DryRun.Level
             Shader.SetGlobalVector("_L1EnclosureMin", enclosureMin);
             Shader.SetGlobalVector("_L1EnclosureMax", enclosureMax);
             Shader.SetGlobalVector("_L1EnclosurePlane", enclosurePlane);
+            Shader.SetGlobalVector("_L1EnclosurePlane2", enclosurePlane2);
             Shader.SetGlobalVector("_L1EnclosureParams", enclosureParams);
             for (int i = 0; i < probes.Length; i++)
                 if (probes[i] != null && k.probeTextures != null && i < k.probeTextures.Length && k.probeTextures[i] != null)

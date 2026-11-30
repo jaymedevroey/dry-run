@@ -99,6 +99,8 @@ namespace DryRun.EditorTools
                 foreach (MeshRenderer r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
                 {
                     if (!r.enabled || r.GetComponent<ReflectionProbe>() != null) continue;
+                    // DRYRUN_VC_NO_INTERIORS=1: as if the window interiors were not there (the state before them)
+                    if (r.name == L1WindowInteriors.GroupName && System.Environment.GetEnvironmentVariable("DRYRUN_VC_NO_INTERIORS") == "1") continue;
                     MeshFilter f = r.GetComponent<MeshFilter>();
                     if (f == null || f.sharedMesh == null) continue;
                     string owner = Owner(r.transform);

@@ -86,7 +86,27 @@ namespace DryRun.EditorTools
 
         // Kept as modelled: the far silhouette and potted plants (assemble.py TREE_KEEP).
         static readonly string[] TreeKeep = { "Backdrop_Horizon", "CafeLockup_Planter", "CafeLockup_TerraceTable" };
-        public static bool KeepsFoliage(string model) => TreeKeep.Any(model.Contains);
+        public static bool KeepsFoliage(string model) => TreeKeep.Any(model.Contains) || KeptByPlacement.Contains(model);
+
+        // A zone's placement.json row marked "keep": true is finished foliage (the viaduct's leaf-card ivy), not a stand-in.
+        static HashSet<string> keptByPlacement;
+        static HashSet<string> KeptByPlacement
+        {
+            get
+            {
+                if (keptByPlacement != null) return keptByPlacement;
+                keptByPlacement = new HashSet<string>();
+                foreach (Zone z in Zones)
+                {
+                    string path = PlacementPath(z);
+                    if (!File.Exists(path)) continue;
+                    foreach (L1Json i in L1Json.Parse(File.ReadAllText(path))["instances"].Items)
+                        if (i.Has("keep") && i["keep"].Value is bool k && k) keptByPlacement.Add(i["model"].S);
+                }
+
+                return keptByPlacement;
+            }
+        }
 
         // ---------------------------------------------------------------- placement rows
         public sealed class Row
@@ -166,6 +186,7 @@ namespace DryRun.EditorTools
         {
             var report = new List<string>();
             var problems = new List<string>();
+            keptByPlacement = null;
             DateTime t0 = DateTime.Now;
             int copied = CopyArt(report);
             report.Add($"copy: {copied} files written ({(DateTime.Now - t0).TotalSeconds:0} s)");
@@ -1032,7 +1053,7 @@ namespace DryRun.EditorTools
                     // The shop shutter stands half down over the window, as in the concept (placement.json gives its
                     // raised pose and a 1.15 m drop; the game's shutter hook-up drives it later).
                     if (row.model.EndsWith("_ShutterCurtain", StringComparison.Ordinal)) go.transform.localPosition += Vector3.down * 0.4f;
-                    seenWindowEmit = L1WindowInteriors.SeenOnly(z.name) ? SeenWindowEmit : 1f;
+                    seenWindowEmit = L1WindowInteriors.SeenOnly(z.name, row.id) ? SeenWindowEmit : 1f;
                     Dress(go, z.wetMask ? 1 : 2, swaps, coloured, problems, report, UvPerMetre(go, z.name));
                     seenWindowEmit = 1f;
                     if (row.model.EndsWith("_Far", StringComparison.Ordinal))
@@ -1368,13 +1389,15 @@ namespace DryRun.EditorTools
         // assemble.py LAMP_LIGHTS: model, level offset of the light from the pivot (turned with the model), watts.
         static readonly Dictionary<string, (Vector3 offset, float watts)> LampLights = new Dictionary<string, (Vector3, float)>
         {
-            ["SM_L1_Furniture_StreetLamp"] = (new Vector3(0f, 3.75f, 0f), 120f),
+            // at the bulb inside the lantern glass (Batch23 lights: local 0, 3.47, 0); at 3.75 it sat in the canopy
+            ["SM_L1_Furniture_StreetLamp"] = (new Vector3(0f, 3.47f, 0f), 120f),
             ["SM_L1_TerraceRow_WallLamp"] = (new Vector3(-0.2f, -0.2f, 0f), 25f),
             // the underpass reads as a dark receding tunnel with a few warm pools (look round 4): its bulkheads lower than
             // the 40 W of assemble.py, whose 9 m range washed the whole barrel and its end wall; the end wall's own light
             // (K14, in the underpass model) a small pool at the dead end
-            ["SM_L1_Viaduct_TunnelLight"] = (new Vector3(0f, -0.1f, 0f), 12f),
-            ["SM_L1_Viaduct_Underpass"] = (new Vector3(4.1f, 2.75f, -1.1f), 9f),
+            ["SM_L1_Viaduct_TunnelLight"] = (new Vector3(0f, -0.1f, 0f), 25f),     // polish: 12 W left the barrel's south wall black
+            // the street lamp of the cross street beyond the underpass (smallfixes; Batch34 lights: 39.77, 5.24, -0.6)
+            ["SM_L1_Viaduct_StreetLamp"] = (new Vector3(-0.78f, 5.24f, 0f), 60f),
             ["SM_L1_FarBankSouth_WallLamp"] = (new Vector3(0f, 0.1f, 0.25f), 25f),
             ["SM_L1_FarBankWest_P84_WallLamp"] = (new Vector3(0f, 0f, -0.3f), 25f),
             ["SM_L1_FarBankWest_B22_Lamp"] = (new Vector3(0f, 3.4f, 0f), 60f),
@@ -1407,7 +1430,7 @@ namespace DryRun.EditorTools
                 float range = street ? 16f : 1.4f * Mathf.Sqrt(spec.watts);
                 bool shadow = near && shadows < 8;
                 if (shadow) shadows++;
-                bool tunnel = p.row.model.StartsWith("SM_L1_Viaduct_", StringComparison.Ordinal);
+                bool tunnel = p.row.model == "SM_L1_Viaduct_TunnelLight";
                 lights.Add(PointLight(group, (tunnel ? TunnelLamp : "Lamp ") + p.row.id, pos, LampColour, intensity, range, shadow));
             }
 
@@ -1519,10 +1542,14 @@ namespace DryRun.EditorTools
             // its inside as brightly as the street. Indirect light fades past its mouth (the viaduct's west face,
             // x = 18.22 + 0.2 z) to 8 % over 2.5 m, the main light with it (it stands for the sky); its own lamps still light it.
             Vector3 mouth = new Vector3(1f, 0f, -0.2f).normalized;
+            // Since the smallfixes round the underpass runs through to a street beyond (K14's end wall gone): its far
+            // mouth is the viaduct's east face, 9 m on (x = 27.22 + 0.2 z); the depth is the nearer mouth's, so the
+            // barrel is darkest in its middle and the far mouth opens onto the lit street.
             art.enclosureMin = new Vector4(16.5f, -1f, -9.8f, 0f);
-            art.enclosureMax = new Vector4(26.3f, 6.2f, 0.8f, 0f);
+            art.enclosureMax = new Vector4(27.6f, 6.2f, 0.8f, 0f);
             art.enclosurePlane = new Vector4(mouth.x, mouth.y, mouth.z, -18.22f / new Vector3(1f, 0f, -0.2f).magnitude);
-            art.enclosureParams = new Vector4(2.5f, 0.08f, 0f, 0f);
+            art.enclosurePlane2 = new Vector4(-mouth.x, -mouth.y, -mouth.z, 27.22f / new Vector3(1f, 0f, -0.2f).magnitude);
+            art.enclosureParams = new Vector4(2.5f, 0.14f, 0f, 0f);
             art.day.reflection = SkyCube("Day", Hex("#8A8F96"), Hex("#A7A9AA"), Hex("#3E3E3E"), 1.0f);
             art.day.reflectionIntensity = 1f;
             art.night.reflection = SkyCube("Night", Hex("#1C2638"), Hex("#34384A"), Hex("#0C0D10"), 0.8f);

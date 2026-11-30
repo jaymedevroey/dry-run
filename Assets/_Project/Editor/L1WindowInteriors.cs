@@ -27,7 +27,13 @@ namespace DryRun.EditorTools
         // Zones whose buildings are seen, never entered (LEVEL_L1: access "see").
         static readonly HashSet<string> Zones = new HashSet<string> { "cafe", "terrace", "cottages", "farbank-south", "farbank-west", "backdrop", "yard", "viaduct", "quay" };
 
-        public static bool SeenOnly(string zone) => Zones.Contains(zone);
+        // Seen, never entered: a seen-only zone, and not a part of the jeweller (its plan of 30-11 took over the lock-up
+        // shop B04, whose windows now look into real rooms).
+        public static bool SeenOnly(string zone, string id) => Zones.Contains(zone) && !JewellerParts.Contains(id);
+
+        static HashSet<string> jewellerParts;
+        static HashSet<string> JewellerParts => jewellerParts ??= new HashSet<string>(
+            L1Json.Parse(File.ReadAllText(L1Layout.SourcePath))["jeweller"]["parts"].Items.Select(p => p.S));
 
         static Material day, night;
 
@@ -196,13 +202,16 @@ namespace DryRun.EditorTools
 
         public static int Build(IEnumerable<(string zone, GameObject go)> placed, List<L1ArtLighting.Swap> swaps, List<string> report)
         {
+            jewellerParts = null;
             day = Mat(false);
             night = Mat(true);
+            AssetDatabase.DeleteAsset(MeshFolder);           // no stale room of a model that lost its interiors
             Directory.CreateDirectory(MeshFolder);
+            AssetDatabase.Refresh();
             int panes = 0, models = 0, litPanes = 0;
             foreach (var (zone, go) in placed)
             {
-                if (!Zones.Contains(zone)) continue;
+                if (!SeenOnly(zone, go.name.Split('|')[1])) continue;
                 MeshRenderer[] glass = go.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.sharedMaterials.Any(IsGlass)).ToArray();
                 if (glass.Length == 0) continue;
                 Bounds b = new Bounds(go.transform.position, Vector3.zero);
