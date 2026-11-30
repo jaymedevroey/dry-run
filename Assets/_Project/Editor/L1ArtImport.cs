@@ -1100,7 +1100,10 @@ namespace DryRun.EditorTools
                     seenWindowEmit = L1WindowInteriors.SeenOnly(z.name, row.id) ? SeenWindowEmit : 1f;
                     slotOverride = row.overrides;
                     fixtureOn = z.interior && row.fixtureNight;
-                    Dress(go, z.wetMask ? 1 : 2, swaps, coloured, problems, report, UvPerMetre(go, z.name));
+                    // Inside the jeweller nothing weathers: no wetness, puddles, moss or soot blend (weather 0), whatever the
+                    // mesh's vertex colours say.
+                    bool indoors = z.interior || row.role == "interior_shell";
+                    Dress(go, indoors ? 0 : z.wetMask ? 1 : 2, swaps, coloured, problems, report, UvPerMetre(go, z.name));
                     slotOverride = null;
                     fixtureOn = false;
                     seenWindowEmit = 1f;
@@ -1120,12 +1123,15 @@ namespace DryRun.EditorTools
 
             var greyboxHidden = HideGreybox(level, placed, report);
             InteriorResult interiorArt = Interior(level, root.transform, placed, greyboxHidden, report, problems);
+            DoorsAndDevices(level, greyboxHidden, swaps, report, problems);
+            FitOutColliders(level, placed, report, problems);
             Trees(root.transform, placed, swaps, farBank, report, problems);
             Colliders(level, placed, report);
             List<Light> lights = NightLights(root.transform, level, placed, report);
             L1WindowInteriors.Build(placed.Select(p => (p.zone.name, p.go)), swaps, report);
             Statics(root);
 
+            L1Builder.Rebake(problems, report);
             art.swaps = swaps.ToArray();
             art.nightOnly = nightOnly.ToArray();
             art.farBank = farBank.ToArray();

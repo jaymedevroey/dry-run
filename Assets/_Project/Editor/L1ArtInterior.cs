@@ -132,6 +132,7 @@ namespace DryRun.EditorTools
                     set.Add(r.model + ".fbx");
                 }
 
+            KitModels(refs);
             return refs;
         }
 
@@ -226,6 +227,45 @@ namespace DryRun.EditorTools
 
             foreach (string w in wrong) problems.Add("Model height: " + w + " (lying on its side? check the batch's axis export and ArtImport.Nested)");
             report.Add($"interior: heights checked on {checkedCount} placed models against their batch's measures: {(wrong.Count == 0 ? "all match" : wrong.Count + " differ")}");
+        }
+
+        // Solid fit-out with no grey-box collider under it (the cases, chairs, plant and crates the JSON has no box for)
+        // gets a box collider of its model's own bounds, so the player stops at it, and the NavMesh is baked again with
+        // them (L1Builder.Rebake, at the end of the import) so the guard and the people walk round it.
+        static void FitOutColliders(Transform level, List<Placed> placed, List<string> report, List<string> problems)
+        {
+            Physics.SyncTransforms();
+            var added = new List<string>();
+            foreach (Placed p in placed)
+            {
+                if (!p.zone.interior || !p.row.solid || p.row.stock || p.row.moving || attached.Contains(p.go) || GreyboxUnder(level, p.go)) continue;
+                Bounds local = new Bounds();
+                bool first = true;
+                LODGroup g = p.go.GetComponent<LODGroup>();
+                IEnumerable<MeshFilter> filters = g != null
+                    ? g.GetLODs()[0].renderers.Where(r => r != null).Select(r => r.GetComponent<MeshFilter>()).Where(f => f != null)
+                    : p.go.GetComponentsInChildren<MeshFilter>(true);
+                foreach (MeshFilter f in filters)
+                {
+                    if (f.sharedMesh == null) continue;
+                    Matrix4x4 m = p.go.transform.worldToLocalMatrix * f.transform.localToWorldMatrix;
+                    Bounds mb = f.sharedMesh.bounds;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        Vector3 q = m.MultiplyPoint3x4(new Vector3((i & 1) == 0 ? mb.min.x : mb.max.x, (i & 2) == 0 ? mb.min.y : mb.max.y, (i & 4) == 0 ? mb.min.z : mb.max.z));
+                        if (first) { local = new Bounds(q, Vector3.zero); first = false; }
+                        else local.Encapsulate(q);
+                    }
+                }
+
+                if (first) continue;
+                var box = p.go.AddComponent<BoxCollider>();
+                box.center = local.center;
+                box.size = local.size;
+                added.Add(p.row.Name);
+            }
+
+            report.Add($"interior colliders: {added.Count} solid pieces with no grey-box collider got a box: {string.Join(", ", added)}");
         }
 
         static bool GreyboxUnder(Transform level, GameObject go)
@@ -471,10 +511,81 @@ namespace DryRun.EditorTools
                 }
             }
 
-            // A leaf that runs into a piece is a problem; one that passes it closer than the clearance is a correction for the
-            // batch owner (the import reports it every run, or a PositionOverrides row moves it meanwhile).
-            foreach (string t in tight.Where(t => t.Contains(" 0 mm "))) problems.Add($"Door swing: {t}");
-            report.Add($"interior: door swings checked against the fit-out: {(tight.Count == 0 ? "all clear by " + SwingClearance * 1000f + " mm" : "below " + SwingClearance * 1000f + " mm (for the batch owners): " + string.Join("; ", tight))}");
+            // A piece a leaf passes closer than the clearance moves the least distance (1 cm steps along x or z, at most
+            // 0.6 m) that clears every door by SwingClearance without entering a wall or another solid piece: a computed
+            // placement override, reported for the batch owner. A piece nothing frees is a problem.
+            var moved = new List<string>();
+            foreach (Placed p in inside.Where(q => tight.Any(t => t.StartsWith(q.row.Name + " ", StringComparison.Ordinal))).ToList())
+            {
+                Bounds b = PieceBounds(p.go);
+                Vector3 best = Vector3.zero;
+                float bestD = float.MaxValue;
+                foreach (Vector3 dir in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back })
+                    for (float s = 0.01f; s <= 0.6f && s < bestD; s += 0.01f)
+                    {
+                        var c = new Bounds(b.center + dir * s, b.size);
+                        if (SwingClear(level, c) < SwingClearance || Blocked(level, inside, p, c)) continue;
+                        best = dir * s;
+                        bestD = s;
+                        break;
+                    }
+
+                if (bestD == float.MaxValue) { problems.Add($"Door swing: {p.row.Name} cannot be moved clear of a door by {SwingClearance * 1000f:0} mm within 0.6 m"); continue; }
+                p.go.transform.position += best;
+                moved.Add($"{p.row.Name} by ({best.x:0.00}, {best.z:0.00}) to {p.go.transform.position}");
+            }
+
+            report.Add($"interior: door swings checked against the fit-out: {(tight.Count == 0 ? "all clear by " + SwingClearance * 1000f + " mm" : "below " + SwingClearance * 1000f + " mm before the overrides: " + string.Join("; ", tight))}");
+            if (moved.Count > 0) report.Add($"placement override (computed, for the batch owners): {string.Join("; ", moved)}");
+        }
+
+        static Bounds PieceBounds(GameObject go)
+        {
+            LODGroup g = go.GetComponent<LODGroup>();
+            Renderer[] rs = g != null ? g.GetLODs()[0].renderers.Where(r => r != null).ToArray() : go.GetComponentsInChildren<Renderer>(true);
+            Bounds b = rs.Length > 0 ? rs[0].bounds : new Bounds(go.transform.position, Vector3.zero);
+            foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+            return b;
+        }
+
+        // The least plan distance from a box to any door leaf swept from shut to open.
+        static float SwingClear(Transform level, Bounds b)
+        {
+            float nearest = float.MaxValue;
+            foreach (Door door in level.GetComponentsInChildren<Door>(true))
+            {
+                if (door.pivot == null || door.leaf == null || !door.doorway) continue;
+                Vector3 hinge = door.pivot.position;
+                if (b.min.y > hinge.y + 2.1f || b.max.y < hinge.y + 0.05f) continue;
+                Vector3 local = door.transform.InverseTransformPoint(door.leaf.transform.position);
+                float reach = Mathf.Abs(local.x) + door.leaf.transform.lossyScale.x * 0.5f, hand = local.x < 0f ? -1f : 1f;
+                if ((new Vector2(b.center.x, b.center.z) - new Vector2(hinge.x, hinge.z)).magnitude > reach + 3f) continue;
+                foreach (float sign in door.swingAway ? new[] { 1f, -1f } : new[] { 1f })
+                    for (float a = 0f; a <= Mathf.Abs(door.openAngle) + 0.01f; a += 5f)
+                    {
+                        Vector3 tip = hinge + door.transform.rotation * Quaternion.AngleAxis(a * Mathf.Sign(door.openAngle) * sign, door.axis) * new Vector3(hand * reach, 0f, 0f);
+                        nearest = Mathf.Min(nearest, PlanDistance(b, new Vector2(hinge.x, hinge.z), new Vector2(tip.x, tip.z)));
+                    }
+            }
+
+            return nearest;
+        }
+
+        // A moved piece may not enter a wall, a door's frame or another solid piece of the fit-out.
+        static bool Blocked(Transform level, List<Placed> inside, Placed self, Bounds c)
+        {
+            var probe = new Bounds(new Vector3(c.center.x, c.min.y + 0.1f + (c.size.y - 0.15f) * 0.5f, c.center.z), new Vector3(c.size.x - 0.04f, Mathf.Max(0.05f, c.size.y - 0.15f), c.size.z - 0.04f));
+            foreach (Collider col in Physics.OverlapBox(probe.center, probe.extents, Quaternion.identity, ~(1 << PlayerFactory.PlayerLayer), QueryTriggerInteraction.Ignore))
+                if (col.transform.IsChildOf(level) && !col.transform.IsChildOf(level.Find("Rooms") ?? level)) return true;
+            foreach (Placed o in inside)
+            {
+                if (o == self || !o.row.solid || o.row.stock || o.row.role == "interior_shell") continue;
+                Bounds ob = PieceBounds(o.go);
+                ob.Expand(-0.04f);
+                if (ob.Intersects(probe)) return true;
+            }
+
+            return false;
         }
 
         // Plan distance from a box to a segment (0 when they cross).
@@ -498,6 +609,7 @@ namespace DryRun.EditorTools
         // unity_intensity | intensity_lm (lumen / 150), range | range_m, spot_angle | spot_angle_deg, rotation_euler_unity |
         // direction "down" (a spot points down by default), day | on_by_day (default on), night | on_at_night (default off).
         public const float LumenPerUnit = 150f;
+        public const float ExitSignIntensity = 0.15f, ExitSignRange = 0.8f;
 
         static void Lights(Transform root, InteriorResult result, List<string> report, List<string> problems)
         {
@@ -533,6 +645,12 @@ namespace DryRun.EditorTools
 
                     light.shadows = LightShadows.None;
                     light.lightmapBakeType = LightmapBakeType.Realtime;
+                    // An exit sign glows; it does not light the room: a faint local glow at most.
+                    if (name.IndexOf("Exit", StringComparison.OrdinalIgnoreCase) >= 0 || light.color.g > 1.4f * Mathf.Max(light.color.r, 0.01f))
+                    {
+                        light.intensity = Mathf.Min(light.intensity, ExitSignIntensity);
+                        light.range = Mathf.Min(light.range, ExitSignRange);
+                    }
                     bool on = Flag(l, "day", Flag(l, "on_by_day", true));
                     bool atNight = Flag(l, "night", Flag(l, "on_at_night", false));
                     if (on && atNight) { result.both.Add(light); both++; }
