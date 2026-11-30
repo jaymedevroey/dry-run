@@ -42,6 +42,7 @@ SLANT = 0.2                             # the east walls: x grows 0.2 m per metr
 # eye points, level (x, y, z): eye and target
 EYES = {
     "eye_nightstart": ((13.9, 1.65, -2.9), (3.0, 2.3, -0.6)),
+    "eye_nightstart_wall": ((13.9, 1.65, -2.9), (17.6, 2.3, -0.6)),
     "eye_yard": ((9.4, 1.65, 0.4), (12.8, 4.6, 5.6)),
     "eye_van": ((8.2, 1.65, -6.6), (15.4, 2.8, 0.8)),
     "eye_above_rear": ((8.0, 11.4, 6.5), (19.0, 6.0, 2.0)),
@@ -133,8 +134,14 @@ def build_b13(b, ops):
     with K.at(m, K.facade_frame(sw, se)):
         # front: brick through, openings cut; a 20 mm render skin over the west part with flaked patches
         K.wall(m, L, eaves, list(o.values()), "brick")
-        flakes = [K.Opening(2.30, 0.42, 2.62, 3.02), K.Opening(0.12, 0.26, 3.85, 4.45), K.Opening(1.42, 0.20, 1.05, 1.45),
-                  K.Opening(0.55, 0.55, 2.56, 2.74), K.Opening(2.48, 0.30, 4.70, 5.05), K.Opening(0.05, 0.30, 0.40, 0.95)]
+        # flaked render: each patch a cluster of rectangles so its edge is ragged
+        flakes = [K.Opening(*r) for r in (
+            (2.30, 0.42, 2.66, 2.98), (2.38, 0.22, 2.58, 2.66), (2.55, 0.12, 2.98, 3.10), (2.24, 0.08, 2.74, 2.90),
+            (0.12, 0.26, 3.90, 4.40), (0.18, 0.14, 3.80, 3.90), (0.38, 0.06, 4.05, 4.25),
+            (1.42, 0.20, 1.05, 1.45), (1.48, 0.10, 0.96, 1.05), (1.38, 0.05, 1.20, 1.36),
+            (0.60, 0.40, 2.58, 2.70), (0.75, 0.18, 2.70, 2.80),
+            (2.48, 0.30, 4.72, 5.02), (2.40, 0.08, 4.80, 4.95),
+            (0.05, 0.26, 0.42, 0.90), (0.12, 0.10, 0.90, 1.02), (0.31, 0.05, 0.55, 0.75))]
         skin = [o[k] for k in ("O45", "O46", "O47", "O48")] + flakes
         with K.at(m, Matrix.Translation((0.0, -0.02, 0.0))):
             K.wall(m, split, eaves, skin, "render_white", t=0.02)
@@ -168,14 +175,14 @@ def build_b13(b, ops):
         K.plinth(m, 0.0, dr.u - 0.20, height=0.38, proj=0.035)
         K.plinth(m, dr.u1 + 0.20, L, height=0.38, proj=0.035)
         K.string_course(m, 0.0, L, 2.36, height=0.17, proj=0.06, returns=(False, False))
-        patches(m, [(3.05, 2.70, 0.42, 0.30), (4.55, 0.45, 0.55, 0.38), (2.95, 4.78, 0.30, 0.22), (4.95, 3.0, 0.3, 0.5)])
+        patches(m, [(4.62, 0.52, 0.26, 0.16), (2.98, 2.62, 0.18, 0.12)])
         # roof: coped gable to the yard, brick gable at the viaduct (slid onto the slant), rooflight, rainwater
         rf = K.gable_roof(m, L, D, eaves, ridge, overhang=ov, verge=0.08, ends=("coped", "gable"))
         p = math.radians(rf["pitch_deg"])
         info["pitch_deg"] = round(rf["pitch_deg"], 2)
         e_hi = eaves - ov * math.tan(p) - 0.06 / math.cos(p)
         g = K.gutter(m, 0.24, L + 0.04, e_hi - 0.01, proj=ov - 0.12)
-        K.downpipe(m, split, e_hi - 0.02, 0.0, gutter_y=g["outlet_y"])
+        K.downpipe(m, split, e_hi - 0.02, 0.0, off=0.075, gutter_y=g["outlet_y"])
         K.downpipe(m, L - 0.18, e_hi - 0.02, 0.0, gutter_y=g["outlet_y"])
         K.rooflight(m, D, eaves, ridge, 3.25, 1.35, width=0.55, height=0.80, side="front", length=L)
         # lead flashing where the back slope meets the brick block's south face
@@ -225,7 +232,7 @@ def build_b14(b, ops):
     ov = 0.25
     with K.at(m, K.facade_frame(sw, se)):
         K.wall(m, L, eaves, [], "brick")
-        patches(m, [(0.9, 6.3, 0.55, 0.35), (3.4, 7.05, 0.40, 0.28), (4.9, 5.9, 0.35, 0.45)])
+        patches(m, [(3.4, 7.15, 0.22, 0.14)])
         tie_plate(m, 1.6, 7.25)
         tie_plate(m, 4.6, 7.25)
         rf = K.gable_roof(m, L, D, eaves, ridge, overhang=ov, verge=0.10, ends=("gable", "gable"))
@@ -241,7 +248,7 @@ def build_b14(b, ops):
         K.wall(m, L, eaves, [], "brick")
         g = K.gutter(m, -0.06, L + 0.06, e_hi - 0.01, proj=ov - 0.12)
         K.downpipe(m, L - 0.30, e_hi - 0.02, 0.0, gutter_y=g["outlet_y"])
-        patches(m, [(2.0, 1.2, 0.6, 0.4), (4.4, 4.6, 0.4, 0.3)])
+        patches(m, [(2.0, 1.2, 0.3, 0.18)])
         moss(m, [(2.4, g["outlet_y"], e_hi - 0.06, 0.40, 0.10, 0.08)])
     # west gable: the yard's east wall. Openings from the JSON; nothing proud between the landing (+3.2 m) and
     # 2 m above it where the landing runs (level z 4.8 to 6.0): O52's sill is flush (timber sill only).
@@ -254,7 +261,7 @@ def build_b14(b, ops):
         for k, w in sorted(o.items()):
             K.sash_window(m, w.u, w.sill, width=w.width, height=w.height, lit=False, dress=dress[k], head="stone",
                           head_depth=0.18, sill_stone=(k != "O52"))
-        patches(m, [(0.4, 7.0, 0.6, 0.4), (4.1, 6.7, 0.5, 0.35), (0.9, 1.6, 0.45, 0.3), (2.6, 8.3, 0.4, 0.3)])
+        patches(m, [(0.9, 1.6, 0.24, 0.15), (4.1, 6.9, 0.2, 0.14)])
         tie_plate(m, 1.2, 5.25)
         tie_plate(m, 3.6, 7.05)
         tie_plate(m, 6.2, 7.05)
@@ -286,9 +293,11 @@ def review_set(scene, mats, data):
     slots = {"B01": "Stone_Ashlar_Buff", "B02": "Render_Buff", "B03": "Render_Buff", "B05": "Render_White",
              "B15": "Brick_RedBrown"}
     for nb in data["buildings"]:
-        if nb["id"] in ("B13", "B14"):
+        if nb["id"] not in ("B01", "B02", "B03", "B04", "B05", "B06", "B07", "B15"):
             continue
         fp = [tuple(p) for p in nb["footprint"]]
+        if nb["id"] == "B15":       # the viaduct's stretch beside the zone only (its west foot x = 6.22 + 0.2 (z + 60))
+            fp = [(6.22 + 0.2 * (z + 60.0) + dx, z) for z, dx in ((-12.0, 0.0), (-12.0, 9.0), (14.0, 9.0), (14.0, 0.0))]
         area = sum(fp[i][0] * fp[(i + 1) % len(fp)][1] - fp[(i + 1) % len(fp)][0] * fp[i][1] for i in range(len(fp)))
         if area < 0:
             fp = fp[::-1]
@@ -465,7 +474,7 @@ def main():
             if os.path.exists(ref_full):
                 side_by_side(pf, ref_full, os.path.join(out, "sbs_concept_full_day.png"))
         for name, (eye, tgt) in EYES.items():
-            if key == "night" and name not in ("eye_nightstart", "eye_van"):
+            if key == "night" and name not in ("eye_nightstart", "eye_nightstart_wall", "eye_van"):
                 continue
             R.camera(scene, "EyeCam", (eye[0], eye[2], eye[1]), (tgt[0], tgt[2], tgt[1]), fov=R.PLAYER_FOV)
             scene.render.resolution_x, scene.render.resolution_y = 1280, 720
