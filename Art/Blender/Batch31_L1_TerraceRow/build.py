@@ -80,7 +80,8 @@ LAMP_NAME = "SM_L1_TerraceRow_WallLamp"
 EYES = {   # level (x, y, z) eye and target
     "eye_pavement": ((-2.9, 1.65, 13.0), (3.5, 3.4, 45.0)),
     "eye_shelter": ((-10.2, 1.65, -7.6), (2.0, 3.6, 26.0)),
-    "eye_above_corner": ((-0.4, 11.4, -0.4), (5.0, 5.0, 36.0)),
+    "eye_above_corner": ((-0.4, 11.4, -0.4), (9.0, 4.0, 30.0)),
+    "eye_rear_check": ((14.0, 8.0, 14.0), (3.0, 4.5, 32.0)),
 }
 
 
@@ -264,6 +265,8 @@ def build_house(hid, b, ops, spec, notes):
         # party walls (interior; half thickness each, the neighbour builds the other half), B12's north end whole
         for u0, u1 in ((0.0, 0.30 if hid == "B12" else 0.15), (flen - 0.15, flen)):
             m.box((u0, K.WALL_T, 0.0), (u1, depth - K.WALL_T, eaves), wslot, skip=("-z",))
+        fz = min(v.sill for _, v in firsts) - 0.55          # first floor: closes the house so no window sees the shop glow
+        m.box((0.15, 1.10, fz), (flen - 0.15, depth - 1.10, fz + 0.05), DARK, core=False)
         rf = K.gable_roof(m, flen, depth, eaves, ridge, overhang=OVERHANG, verge=0.0, t=SLATE_T,
                           ends=("plain", "plain"), wall_material=wall)
         parapet_gable(m, depth, eaves, ridge, "brick")        # party walls are brick in every house (image)
@@ -559,7 +562,7 @@ def main():
             concept_camera(scene, cam_json, 1280)
             R.render(scene, os.path.join(out, f"concept_full_{key}.png"), log)
         for name, (eye, tgt) in EYES.items():
-            if key == "night" and name == "eye_above_corner":
+            if key == "night" and name in ("eye_above_corner", "eye_rear_check"):
                 continue
             eye_render(scene, name, eye, tgt, os.path.join(out, f"{name}_{key}.png"), log)
     log("done")
