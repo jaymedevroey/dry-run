@@ -752,11 +752,12 @@ TRAVERSALS = [
 CAM = {"fov": 55, "range": 9, "sweep_period_s": 9}
 SECURITY = {
     "cameras": [
-        dict(CAM, name="Showroom", room="Showroom", pos=[3.0, 2.7, 5.8], yaw=195, sweep=35, pitch=22,
+        dict(CAM, name="Showroom", room="Showroom", pos=[3.0, 2.7, 5.75], yaw=195, sweep=35, pitch=22,
              covers="side door, front door and canal door across its sweep, the island and the counter between; not the staff door behind it"),
-        dict(CAM, name="Back Hall", room="Back Hall", pos=[3.8, 2.7, 9.2], yaw=115, sweep=25, pitch=22,
-             covers="staff door and stair door; blind under its bracket at the west end of the back hall"),
-        dict(CAM, name="Strong Room", room="Strong Room", pos=[11.0, 2.7, 9.2], yaw=160, sweep=20, pitch=35, covers="strong room door and the safe front")],
+        dict(CAM, name="Back Hall", room="Back Hall", pos=[3.85, 2.7, 9.15], yaw=125, sweep=35, pitch=22,
+             covers="staff door and stair door, each for part of its sweep (never one of them all the time: EncounterAudit); blind under its bracket at the west end of the back hall"),
+        dict(CAM, name="Strong Room", room="Strong Room", pos=[11.05, 2.7, 6.25], yaw=25, sweep=25, pitch=30,
+             covers="the safe front and the shelf, from above the door: the doorway is under its bracket, the safe in its sweep (no doorway covered all the time: EncounterAudit)")],
     "alarm": {"panel": {"room": "Utility", "pos": [5.85, FFLB + 1.25, 2.9], "code": 2481, "standbyBattery": False, "where": "east wall beside the fuse box"},
               "keypad": {"room": "Showroom", "pos": [8.15, 1.4, 0.75], "where": "east wall, latch side of the side door"},
               "bell_box": {"pos": [6.35, 2.9, -0.08], "prop": "Service box (alarm bell box)"},
@@ -771,7 +772,7 @@ SECURITY = {
                   {"zone": "Z5 Shop windows", "device": "Glass Break", "target": "Shop Window pane", "mode": "instant", "kind": "loud", "pos": [4.56, 1.76, 0.84]},
                   {"zone": "Z5 Shop windows", "device": "Glass Break Canal", "target": "Canal window pane", "mode": "instant", "kind": "loud", "pos": [-0.9, 2.4, 5.85]},
                   {"zone": "Z6 Secure doors", "device": "Strong Room Door Contact", "target": "Strong Room Door", "mode": "instant, tool-opened only", "kind": "loud", "pos": [10.86, 2.05, 6.75]},
-                  {"zone": "Z7 Safe", "device": "Safe Seismic Detector", "target": "Safe", "mode": "3 s drilling", "kind": "silent", "pos": [12.0, 0.56, 9.0]},
+                  {"zone": "Z7 Safe", "device": "Safe Seismic Detector", "target": "Safe", "mode": "3 s drilling", "kind": "silent", "pos": [11.38, 0.56, 9.05]},
                   {"zone": "Z8 Pendant", "device": "Panic Pendant", "target": "Night guard", "mode": "radio, always", "kind": "silent", "pos": None}]},
     "fuse_box": {"room": "Utility", "pos": [5.85, FFLB + 1.35, 2.2], "where": "east wall, south of the alarm panel"},
     "safe": {"room": "Strong Room", "pos": [11.8, 0.0, 8.95], "size": [0.75, 1.6, 0.63], "yaw": 0, "model": "SM_Safe_A", "tier": 3, "where": "against the north wall, door facing south",

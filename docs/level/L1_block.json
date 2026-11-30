@@ -8105,7 +8105,7 @@
      "pos": [
       3.0,
       2.7,
-      5.8
+      5.75
      ],
      "yaw": 195,
      "sweep": 35,
@@ -8119,14 +8119,14 @@
      "name": "Back Hall",
      "room": "Back Hall",
      "pos": [
-      3.8,
+      3.85,
       2.7,
-      9.2
+      9.15
      ],
-     "yaw": 115,
-     "sweep": 25,
+     "yaw": 125,
+     "sweep": 35,
      "pitch": 22,
-     "covers": "staff door and stair door; blind under its bracket at the west end of the back hall"
+     "covers": "staff door and stair door, each for part of its sweep (never one of them all the time: EncounterAudit); blind under its bracket at the west end of the back hall"
     },
     {
      "fov": 55,
@@ -8135,14 +8135,14 @@
      "name": "Strong Room",
      "room": "Strong Room",
      "pos": [
-      11.0,
+      11.05,
       2.7,
-      9.2
+      6.25
      ],
-     "yaw": 160,
-     "sweep": 20,
-     "pitch": 35,
-     "covers": "strong room door and the safe front"
+     "yaw": 25,
+     "sweep": 25,
+     "pitch": 30,
+     "covers": "the safe front and the shelf, from above the door: the doorway is under its bracket, the safe in its sweep (no doorway covered all the time: EncounterAudit)"
     }
    ],
    "alarm": {
@@ -8300,9 +8300,9 @@
       "mode": "3 s drilling",
       "kind": "silent",
       "pos": [
-       12.0,
+       11.38,
        0.56,
-       9.0
+       9.05
       ]
      },
      {
