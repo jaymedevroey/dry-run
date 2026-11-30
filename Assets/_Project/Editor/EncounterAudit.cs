@@ -137,6 +137,77 @@ namespace DryRun.EditorTools
             File.WriteAllLines("Builds/encounter.txt", report);
         }
 
+        // M6-L1 proof: the same audit on L1 (L1Builder, after the bake), from its own doorway and link tables. The parts
+        // that read the Jeweller's own props or coordinates (cover in the shop, the tailgate points, the day people's
+        // sightlines and vantages, the glass sightlines from the Jeweller's spawn, the escape pass) are left out; the
+        // guard's route against armed doors, loot and pickup reach, camera coverage of every doorway with its access
+        // check (no room with loot behind a doorway covered at every sweep angle) and the observability of every
+        // security asset from stand points on the NavMesh run as they do for the Jeweller.
+        public static void RunL1(NavMeshData data, Transform level, List<Doorway> doorways, List<Link> links,
+            Func<Vector3, string> roomOf, Vector3 spawn, Vector3[] route, Rect area, float[] floors, string reportPath, List<string> problems)
+        {
+            System.Threading.Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
+            Physics.SyncTransforms();
+            var report = new List<string> { "L1 ENCOUNTER AUDIT (EncounterAudit.RunL1)", "" };
+            NavMeshDataInstance instance = NavMesh.AddNavMeshData(data);
+            try
+            {
+                NavMesh.SamplePosition(spawn, out NavMeshHit start, 1f, NavMesh.AllAreas);
+                var cameras = level.Find("Security").GetComponentsInChildren<SecurityCamera>(true);
+                var loot = level.Find("Loot").GetComponentsInChildren<Loot>(true);
+
+                AuditRoute(route, start.position, report, problems);
+                AuditRouteAgainstArmedDoors(level, route, report, problems);
+                var lootRooms = AuditLoot(loot, start.position, roomOf, report, problems);
+                AuditPickups(level, start.position, roomOf, report, problems);
+                var permanent = AuditCameras(cameras, doorways, report, problems);
+                AuditAccess(doorways, links, permanent, lootRooms, report, problems);
+
+                RoomVolume[] volumes = level.Find("Rooms").GetComponentsInChildren<RoomVolume>(true);
+                HashSet<string> openable = DayOpenable(level, new HashSet<string>());
+                var stands = new List<Stand>();
+                var seen = new HashSet<Vector3Int>();
+                foreach (float y in floors)
+                    for (float x = area.xMin; x <= area.xMax; x += Cell)
+                    for (float z = area.yMin; z <= area.yMax; z += Cell)
+                    {
+                        if (!NavMesh.SamplePosition(V(x, y, z), out NavMeshHit hit, 0.3f, NavMesh.AllAreas)) continue;
+                        if (new Vector2(hit.position.x - x, hit.position.z - z).magnitude > 0.05f || Mathf.Abs(hit.position.y - y) > 0.35f) continue;
+                        var key = new Vector3Int(Mathf.RoundToInt(hit.position.x * 8f), Mathf.RoundToInt(hit.position.y * 4f), Mathf.RoundToInt(hit.position.z * 8f));
+                        if (!seen.Add(key)) continue;
+                        string room = RoomOfVolumes(volumes, hit.position, out ZoneAccess access);
+                        if (room == null || InClosedDoor(hit.position)) continue;
+                        stands.Add(new Stand { feet = hit.position, room = room, access = access });
+                    }
+
+                // SecurityPoints puts the rota's focus 1 cm in front of a board that faces -z (the Jeweller's); L1's board
+                // hangs on the staff room's east wall, so its focus is moved 1 cm towards the room instead.
+                List<AuditPoint> points = SecurityPoints(level);
+                foreach (AuditPoint point in points)
+                {
+                    if (point.kind != "rota") continue;
+                    foreach (IntelSubject note in level.GetComponentsInChildren<IntelSubject>(true))
+                    {
+                        if (note.kind != IntelKind.Note || note.name != "Rota") continue;
+                        Vector3 middle = note.Focus;
+                        foreach (RoomVolume v in volumes)
+                            if (v.bounds.Contains(note.Focus)) { middle = v.bounds.center; break; }
+                        Vector3 towards = new Vector3(middle.x - note.Focus.x, 0f, middle.z - note.Focus.z).normalized;
+                        point.focus = note.Focus + towards * 0.01f;
+                    }
+                }
+
+                AuditObservability(points, stands, level, openable, report, problems);
+            }
+            finally
+            {
+                instance.Remove();
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(reportPath));
+            File.WriteAllLines(reportPath, report);
+        }
+
         static void AuditRoute(Vector3[] route, Vector3 start, List<string> report, List<string> problems)
         {
             report.Add("GUARD ROUTE");
@@ -250,7 +321,8 @@ namespace DryRun.EditorTools
             for (float dx = -Reach; dx <= Reach; dx += 0.2f)
             for (float dz = -Reach; dz <= Reach; dz += 0.2f)
             {
-                var want = V(b.center.x + dx, b.center.y < -1f ? -2.6f : 0f, b.center.z + dz);
+                // The floor under it: the basement, the ground floor, or (L1) the first floor at 3.2 m.
+                var want = V(b.center.x + dx, b.center.y < -1f ? -2.6f : b.center.y > 3.4f ? 3.2f : 0f, b.center.z + dz);
                 if (!NavMesh.SamplePosition(want, out NavMeshHit hit, 0.3f, NavMesh.AllAreas)) continue;
                 if (new Vector2(hit.position.x - want.x, hit.position.z - want.z).magnitude > 0.05f) continue;
 

@@ -8105,7 +8105,7 @@
      "pos": [
       3.0,
       2.7,
-      5.8
+      5.75
      ],
      "yaw": 195,
      "sweep": 35,
@@ -8119,14 +8119,14 @@
      "name": "Back Hall",
      "room": "Back Hall",
      "pos": [
-      3.8,
+      3.85,
       2.7,
-      9.2
+      9.15
      ],
-     "yaw": 115,
-     "sweep": 25,
+     "yaw": 125,
+     "sweep": 35,
      "pitch": 22,
-     "covers": "staff door and stair door; blind under its bracket at the west end of the back hall"
+     "covers": "staff door and stair door, each for part of its sweep (never one of them all the time: EncounterAudit); blind under its bracket at the west end of the back hall"
     },
     {
      "fov": 55,
@@ -8135,14 +8135,14 @@
      "name": "Strong Room",
      "room": "Strong Room",
      "pos": [
-      11.0,
+      11.05,
       2.7,
-      9.2
+      6.25
      ],
-     "yaw": 160,
-     "sweep": 20,
-     "pitch": 35,
-     "covers": "strong room door and the safe front"
+     "yaw": 25,
+     "sweep": 25,
+     "pitch": 30,
+     "covers": "the safe front and the shelf, from above the door: the doorway is under its bracket, the safe in its sweep (no doorway covered all the time: EncounterAudit)"
     }
    ],
    "alarm": {
@@ -8300,9 +8300,9 @@
       "mode": "3 s drilling",
       "kind": "silent",
       "pos": [
-       12.0,
+       11.38,
        0.56,
-       9.0
+       9.05
       ]
      },
      {
@@ -9168,11 +9168,12 @@
    ],
    "sees": [
     "Front Door",
+    "Canal Door",
     "Shop window",
     "Display watch (too far to read)",
-    "Getaway: Side Street",
-    "Showroom camera through the door glass at 10.8 m"
-   ]
+    "Getaway: Side Street"
+   ],
+   "note": "the showroom camera is 16.8 m off since 30-11, past the 12 m a player makes out a camera at (L1ProofTests)"
   },
   {
    "name": "Cafe terrace, south table",
@@ -9183,11 +9184,10 @@
    ],
    "sees": [
     "Canal Door",
-    "Canal window display",
-    "Showroom through the canal window: island, sales counter, staff door",
+    "Canal window display (at a grazing angle)",
     "Getaway: Side Street"
    ],
-   "note": "the front door on the canted corner is out of sight from this table behind the lock-up front (B04); the bus shelter and the quay railing see it"
+   "note": "the front door on the canted corner is out of sight from this table behind the lock-up front (B04); the bus shelter sees it. The canal window is met at a grazing angle: nothing inside the showroom is made out from here (L1ProofTests); the canal window pavement sees it"
   },
   {
    "name": "Pavement at the shop window",
@@ -9202,7 +9202,9 @@
     "Glass Break sensor",
     "Shutter",
     "Basement grille and its padlock",
-    "Showroom through the clear glass either side of the display"
+    "Showcase",
+    "Front Door Contact through the clear glass beside the display",
+    "Side Door"
    ]
   },
   {
@@ -9215,10 +9217,10 @@
    "sees": [
     "Whole front",
     "First-floor windows",
-    "Side door (door only)",
     "Bell box",
     "Getaway: Street, Yard Mouth"
-   ]
+   ],
+   "note": "the side door is 15 m off, past the 12 m a player makes out a door at (L1ProofTests); the van and the yard mouth see it"
   },
   {
    "name": "Beside the parked van",
@@ -9231,11 +9233,11 @@
     "Side Door",
     "Stair Gate",
     "Fire escape",
-    "Fire Exit",
     "Stair Window",
     "Bins",
     "Getaway: Street, Yard Mouth"
-   ]
+   ],
+   "note": "the fire exit's leaf is behind the landing's balustrade from here; it is seen from under the landing in the yard"
   },
   {
    "name": "Yard mouth, by the bins",
@@ -9246,7 +9248,7 @@
    ],
    "sees": [
     "Side Door lock facts (2.5 m)",
-    "Stair Gate padlock (2.5 m)",
+    "Stair Gate (its padlock is read from 2.5 m, a step further in)",
     "Alarm label on the side door"
    ]
   },

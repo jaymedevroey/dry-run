@@ -70,6 +70,8 @@ namespace DryRun.EditorTools
             public List<Target> targets = new List<Target>();
             public string fuseBoxRoom;
             public bool approachChecks;   // M4.13: fail on fewer than MinClasses per target and on a quiet blind full take
+            // The level's prepared routes (GDD 13.12): null for the Jeweller's own (PreparedRoutes); L1 names its gates.
+            public List<(string name, string entry, ToolId[] kit, Func<Pickup, bool> day)> prepared;
         }
 
         public sealed class Solution
@@ -140,13 +142,16 @@ namespace DryRun.EditorTools
             public int fuseBox = -1;
         }
 
-        public static void Run(Layout layout, List<string> problems)
+        public static void Run(Layout layout, List<string> problems) => Run(layout, problems, "Builds/routes.txt");
+
+        // M6-L1 proof: L1 writes its report beside its own audit (Builds/L1/routes.txt).
+        public static void Run(Layout layout, List<string> problems, string reportPath)
         {
             System.Threading.Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
             Analysis analysis = Analyse(layout);
             problems.AddRange(analysis.failures);
-            Directory.CreateDirectory("Builds");
-            File.WriteAllLines("Builds/routes.txt", Report(layout, analysis));
+            Directory.CreateDirectory(Path.GetDirectoryName(reportPath));
+            File.WriteAllLines(reportPath, Report(layout, analysis));
         }
 
         public static Analysis Analyse(Layout layout)
@@ -278,7 +283,7 @@ namespace DryRun.EditorTools
             }
 
             // The prepared routes of GDD 13.12, as the solver sees them: quiet and complete with their day resources.
-            foreach ((string name, string entryName, ToolId[] kit, Func<Pickup, bool> day) route in PreparedRoutes)
+            foreach ((string name, string entryName, ToolId[] kit, Func<Pickup, bool> day) route in (IEnumerable<(string, string, ToolId[], Func<Pickup, bool>)>)layout.prepared ?? PreparedRoutes)
             {
                 int entry = Array.FindIndex(g.gates, x => x.name == route.entryName);
                 int kit = 0;

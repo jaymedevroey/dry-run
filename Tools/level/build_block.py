@@ -752,11 +752,12 @@ TRAVERSALS = [
 CAM = {"fov": 55, "range": 9, "sweep_period_s": 9}
 SECURITY = {
     "cameras": [
-        dict(CAM, name="Showroom", room="Showroom", pos=[3.0, 2.7, 5.8], yaw=195, sweep=35, pitch=22,
+        dict(CAM, name="Showroom", room="Showroom", pos=[3.0, 2.7, 5.75], yaw=195, sweep=35, pitch=22,
              covers="side door, front door and canal door across its sweep, the island and the counter between; not the staff door behind it"),
-        dict(CAM, name="Back Hall", room="Back Hall", pos=[3.8, 2.7, 9.2], yaw=115, sweep=25, pitch=22,
-             covers="staff door and stair door; blind under its bracket at the west end of the back hall"),
-        dict(CAM, name="Strong Room", room="Strong Room", pos=[11.0, 2.7, 9.2], yaw=160, sweep=20, pitch=35, covers="strong room door and the safe front")],
+        dict(CAM, name="Back Hall", room="Back Hall", pos=[3.85, 2.7, 9.15], yaw=125, sweep=35, pitch=22,
+             covers="staff door and stair door, each for part of its sweep (never one of them all the time: EncounterAudit); blind under its bracket at the west end of the back hall"),
+        dict(CAM, name="Strong Room", room="Strong Room", pos=[11.05, 2.7, 6.25], yaw=25, sweep=25, pitch=30,
+             covers="the safe front and the shelf, from above the door: the doorway is under its bracket, the safe in its sweep (no doorway covered all the time: EncounterAudit)")],
     "alarm": {"panel": {"room": "Utility", "pos": [5.85, FFLB + 1.25, 2.9], "code": 2481, "standbyBattery": False, "where": "east wall beside the fuse box"},
               "keypad": {"room": "Showroom", "pos": [8.15, 1.4, 0.75], "where": "east wall, latch side of the side door"},
               "bell_box": {"pos": [6.35, 2.9, -0.08], "prop": "Service box (alarm bell box)"},
@@ -771,7 +772,7 @@ SECURITY = {
                   {"zone": "Z5 Shop windows", "device": "Glass Break", "target": "Shop Window pane", "mode": "instant", "kind": "loud", "pos": [4.56, 1.76, 0.84]},
                   {"zone": "Z5 Shop windows", "device": "Glass Break Canal", "target": "Canal window pane", "mode": "instant", "kind": "loud", "pos": [-0.9, 2.4, 5.85]},
                   {"zone": "Z6 Secure doors", "device": "Strong Room Door Contact", "target": "Strong Room Door", "mode": "instant, tool-opened only", "kind": "loud", "pos": [10.86, 2.05, 6.75]},
-                  {"zone": "Z7 Safe", "device": "Safe Seismic Detector", "target": "Safe", "mode": "3 s drilling", "kind": "silent", "pos": [12.0, 0.56, 9.0]},
+                  {"zone": "Z7 Safe", "device": "Safe Seismic Detector", "target": "Safe", "mode": "3 s drilling", "kind": "silent", "pos": [11.38, 0.56, 9.05]},
                   {"zone": "Z8 Pendant", "device": "Panic Pendant", "target": "Night guard", "mode": "radio, always", "kind": "silent", "pos": None}]},
     "fuse_box": {"room": "Utility", "pos": [5.85, FFLB + 1.35, 2.2], "where": "east wall, south of the alarm panel"},
     "safe": {"room": "Strong Room", "pos": [11.8, 0.0, 8.95], "size": [0.75, 1.6, 0.63], "yaw": 0, "model": "SM_Safe_A", "tier": 3, "where": "against the north wall, door facing south",
@@ -840,12 +841,15 @@ ENTRIES = [
     {"name": "Basement Window", "on": "Basement Window", "from": "Street", "into": "Utility", "spawn": [3.7, 0, -1.2], "yaw": 0,
      "faces": "the grille, 1.2 m, in front of the closed back of the window display"}]
 SCOUTING = [
-    {"name": "Bus shelter", "pos": [-9.7, 0, -5.2], "sees": ["Front Door", "Shop window", "Display watch (too far to read)", "Getaway: Side Street", "Showroom camera through the door glass at 10.8 m"]},
-    {"name": "Cafe terrace, south table", "pos": [-2.5, 0, 7.9], "sees": ["Canal Door", "Canal window display", "Showroom through the canal window: island, sales counter, staff door", "Getaway: Side Street"], "note": "the front door on the canted corner is out of sight from this table behind the lock-up front (B04); the bus shelter and the quay railing see it"},
-    {"name": "Pavement at the shop window", "pos": [2.9, 0, -1.2], "sees": ["Shop window", "Display watch", "Glass Break sensor", "Shutter", "Basement grille and its padlock", "Showroom through the clear glass either side of the display"]},
-    {"name": "Quay railing opposite the shop", "pos": [2.9, 0, -14.6], "sees": ["Whole front", "First-floor windows", "Side door (door only)", "Bell box", "Getaway: Street, Yard Mouth"]},
-    {"name": "Beside the parked van", "pos": [11.0, 0, -3.0], "sees": ["Side Door", "Stair Gate", "Fire escape", "Fire Exit", "Stair Window", "Bins", "Getaway: Street, Yard Mouth"]},
-    {"name": "Yard mouth, by the bins", "pos": [8.9, 0, -0.6], "sees": ["Side Door lock facts (2.5 m)", "Stair Gate padlock (2.5 m)", "Alarm label on the side door"]},
+    {"name": "Bus shelter", "pos": [-9.7, 0, -5.2], "sees": ["Front Door", "Canal Door", "Shop window", "Display watch (too far to read)", "Getaway: Side Street"],
+     "note": "the showroom camera is 16.8 m off since 30-11, past the 12 m a player makes out a camera at (L1ProofTests)"},
+    {"name": "Cafe terrace, south table", "pos": [-2.5, 0, 7.9], "sees": ["Canal Door", "Canal window display (at a grazing angle)", "Getaway: Side Street"], "note": "the front door on the canted corner is out of sight from this table behind the lock-up front (B04); the bus shelter sees it. The canal window is met at a grazing angle: nothing inside the showroom is made out from here (L1ProofTests); the canal window pavement sees it"},
+    {"name": "Pavement at the shop window", "pos": [2.9, 0, -1.2], "sees": ["Shop window", "Display watch", "Glass Break sensor", "Shutter", "Basement grille and its padlock", "Showcase", "Front Door Contact through the clear glass beside the display", "Side Door"]},
+    {"name": "Quay railing opposite the shop", "pos": [2.9, 0, -14.6], "sees": ["Whole front", "First-floor windows", "Bell box", "Getaway: Street, Yard Mouth"],
+     "note": "the side door is 15 m off, past the 12 m a player makes out a door at (L1ProofTests); the van and the yard mouth see it"},
+    {"name": "Beside the parked van", "pos": [11.0, 0, -3.0], "sees": ["Side Door", "Stair Gate", "Fire escape", "Stair Window", "Bins", "Getaway: Street, Yard Mouth"],
+     "note": "the fire exit's leaf is behind the landing's balustrade from here; it is seen from under the landing in the yard"},
+    {"name": "Yard mouth, by the bins", "pos": [8.9, 0, -0.6], "sees": ["Side Door lock facts (2.5 m)", "Stair Gate (its padlock is read from 2.5 m, a step further in)", "Alarm label on the side door"]},
     {"name": "Oskar's car (the estate)", "pos": [-3.3, 0, -11.3], "sees": ["Front Door", "Shop window", "Showroom through the door glass", "Police arriving at night"], "note": "the speaker's view (TUTORIAL_L1 2), not a player stand"},
     {"name": "Pavement at the canal window", "pos": [-2.4, 0, 4.5], "sees": ["Canal window display", "Canal Door lock facts", "Glass Break Canal sensor", "Showroom through the canal window: island, sales counter, staff door, showroom camera"]}]
 GETAWAY = [

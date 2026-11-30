@@ -196,9 +196,13 @@ namespace DryRun.Heist
             return FocusAt(volume.transform, new Vector3(bounds.center.x, y, bounds.center.z));
         }
 
-        // The leaf a link passes through nearest the middle of its route: the pane of a window, the lid of a hatch.
+        // The leaf a link passes through nearest the middle of its route: the pane of a window, the lid of a hatch. A link
+        // with several barriers (L1's basement window: the grille on the facade, then the pane at the foot of the light
+        // shaft) is scouted at the first one met from its start: the grille, which stands where the street sees it.
         static Vector3 Barrier(TraversalLink link)
         {
+            if (link.barriers != null && link.barriers.Length > 1 && link.opens != null && link.opens.Length > 0 && link.opens[0] != null && link.opens[0].leaf != null)
+                return link.opens[0].leaf.transform.position;
             Vector3 middle = link.waypoints != null && link.waypoints.Length > 0
                 ? (link.StartPoint + link.EndPoint) * 0.5f
                 : link.transform.position;

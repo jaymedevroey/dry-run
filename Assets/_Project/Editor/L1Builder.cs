@@ -157,6 +157,7 @@ namespace DryRun.EditorTools
             NavMeshData navMesh = BakeNavMesh(player.transform);
             CheckReachability(navMesh, layout);
             CheckHeistReachability(navMesh);
+            RunAudits(navMesh, layout);
 
             Directory.CreateDirectory(Path.GetDirectoryName(AuditPath));
             File.WriteAllLines(AuditPath, problems);
