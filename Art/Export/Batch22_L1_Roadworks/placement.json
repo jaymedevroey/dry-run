@@ -1,0 +1,1381 @@
+{
+ "batch": "Batch22_L1_Roadworks",
+ "zone": "Roadworks",
+ "frame": "level coordinates (docs/level/L1_block.json): x east, y up, z north, metres; yaw degrees about +y as Unity (local +z turns towards +x); FBX read by Unity as (x, z, y) of Blender, scale 1",
+ "models": {
+  "SM_L1_Roadworks_WaterBarrier_Red": {
+   "triangles": 738,
+   "slots": [
+    "Plastic_Barrier_Red",
+    "Mud_Wet",
+    "Plastic_Dark"
+   ],
+   "bounds_size": [
+    1.2451,
+    1.032,
+    0.478
+   ],
+   "role": "X01 roadworks boundary, water-filled barrier unit"
+  },
+  "SM_L1_Roadworks_WaterBarrier_White": {
+   "triangles": 738,
+   "slots": [
+    "Plastic_Barrier_White",
+    "Mud_Wet",
+    "Plastic_Dark"
+   ],
+   "bounds_size": [
+    1.2451,
+    1.032,
+    0.478
+   ],
+   "role": "X01 roadworks boundary, water-filled barrier unit"
+  },
+  "SM_L1_Roadworks_MeshPanel_A": {
+   "triangles": 568,
+   "slots": [
+    "Galvanised"
+   ],
+   "bounds_size": [
+    2.2067,
+    1.97,
+    0.044
+   ],
+   "role": "X01 roadworks boundary, fence panel"
+  },
+  "SM_L1_Roadworks_MeshPanel_B_Orange": {
+   "triangles": 2164,
+   "slots": [
+    "Galvanised",
+    "Mesh_Orange",
+    "Plastic_Dark"
+   ],
+   "bounds_size": [
+    1.5,
+    1.97,
+    0.0556
+   ],
+   "role": "X01 roadworks boundary, fence panel"
+  },
+  "SM_L1_Roadworks_MeshPanel_C": {
+   "triangles": 760,
+   "slots": [
+    "Galvanised"
+   ],
+   "bounds_size": [
+    3.39,
+    1.97,
+    0.044
+   ],
+   "role": "X01 roadworks boundary, fence panel"
+  },
+  "SM_L1_Roadworks_FenceFoot": {
+   "triangles": 264,
+   "slots": [
+    "Rubber_Smooth",
+    "Plastic_Dark"
+   ],
+   "bounds_size": [
+    0.65,
+    0.14,
+    0.21
+   ],
+   "role": "X01 roadworks boundary, panel foot at every joint"
+  },
+  "SM_L1_Roadworks_FenceClamp": {
+   "triangles": 300,
+   "slots": [
+    "Galvanised",
+    "Stainless_Brushed"
+   ],
+   "bounds_size": [
+    0.24,
+    0.07,
+    0.08
+   ],
+   "role": "X01 roadworks boundary, coupler at every joint (two heights)"
+  },
+  "SM_L1_Roadworks_PalletPavers_A": {
+   "triangles": 794,
+   "slots": [
+    "Timber_Rough",
+    "Concrete_Slab",
+    "Film_Wrap",
+    "Plastic_Dark"
+   ],
+   "bounds_size": [
+    1.2,
+    1.001,
+    1.006
+   ],
+   "role": "P47 Pallet of pavers 1"
+  },
+  "SM_L1_Roadworks_PalletPavers_B": {
+   "triangles": 838,
+   "slots": [
+    "Timber_Rough",
+    "Concrete_Slab",
+    "Film_Wrap",
+    "Plastic_Dark"
+   ],
+   "bounds_size": [
+    1.2,
+    1.101,
+    1.006
+   ],
+   "role": "P48 Pallet of pavers 2"
+  },
+  "SM_L1_Roadworks_RoadPlate": {
+   "triangles": 164,
+   "slots": [
+    "Timber_Rough",
+    "Mud_Wet"
+   ],
+   "bounds_size": [
+    0.794,
+    0.081,
+    1.4
+   ],
+   "role": "P49 Timber road plate"
+  },
+  "SM_L1_Roadworks_Spoil": {
+   "triangles": 1592,
+   "slots": [
+    "Spoil_Earth",
+    "Asphalt",
+    "Granite_Kerb"
+   ],
+   "bounds_size": [
+    1.746,
+    0.5944,
+    9.0
+   ],
+   "role": "P46 Spoil and broken asphalt"
+  },
+  "SM_L1_Roadworks_Trench": {
+   "triangles": 2750,
+   "slots": [
+    "Timber_Rough",
+    "Galvanised",
+    "Stainless_Brushed",
+    "Sand_Bedding",
+    "Plastic_Pipe_Terracotta",
+    "Water_Muddy"
+   ],
+   "bounds_size": [
+    1.584,
+    2.705,
+    10.484
+   ],
+   "role": "P45 Trench"
+  },
+  "SM_L1_Roadworks_Excavator": {
+   "triangles": 4920,
+   "slots": [
+    "Paint_Plant_Black",
+    "Mud_Wet",
+    "Paint_Plant_Yellow",
+    "Stainless_Brushed",
+    "Plastic_Dark",
+    "Glass_Window"
+   ],
+   "bounds_size": [
+    2.4,
+    2.8622,
+    5.5259
+   ],
+   "role": "P44 Excavator"
+  },
+  "SM_L1_Roadworks_Ground": {
+   "triangles": 12128,
+   "slots": [
+    "Granite_Kerb",
+    "Stone_Flag",
+    "Asphalt",
+    "Mud_Wet",
+    "Spoil_Earth",
+    "Water_Muddy"
+   ],
+   "bounds_size": [
+    17.281,
+    2.262,
+    32.5
+   ],
+   "role": "G14 roadworks ground"
+  }
+ },
+ "instances": [
+  {
+   "model": "SM_L1_Roadworks_WaterBarrier_Red",
+   "id": "X01",
+   "position": [
+    -10.125,
+    -0.12,
+    17.725
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_WaterBarrier_White",
+   "id": "X01",
+   "position": [
+    -8.975,
+    -0.12,
+    17.725
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_WaterBarrier_Red",
+   "id": "X01",
+   "position": [
+    -7.825,
+    -0.12,
+    17.725
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_WaterBarrier_White",
+   "id": "X01",
+   "position": [
+    -6.675,
+    -0.12,
+    17.725
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_WaterBarrier_Red",
+   "id": "X01",
+   "position": [
+    -5.525,
+    -0.12,
+    17.725
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_WaterBarrier_White",
+   "id": "X01",
+   "position": [
+    -4.375,
+    -0.12,
+    17.725
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_WaterBarrier_White",
+   "id": "X01",
+   "position": [
+    -10.475,
+    -0.12,
+    18.975
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_WaterBarrier_Red",
+   "id": "X01",
+   "position": [
+    -10.475,
+    -0.12,
+    20.125
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_WaterBarrier_White",
+   "id": "X01",
+   "position": [
+    -10.475,
+    -0.12,
+    21.275
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_WaterBarrier_Red",
+   "id": "X01",
+   "position": [
+    -10.475,
+    -0.12,
+    22.425
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_WaterBarrier_White",
+   "id": "X01",
+   "position": [
+    -10.475,
+    -0.12,
+    23.575
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_WaterBarrier_Red",
+   "id": "X01",
+   "position": [
+    -10.475,
+    -0.12,
+    24.725
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_MeshPanel_A",
+   "id": "X01",
+   "position": [
+    -9.2417,
+    -0.12,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_MeshPanel_A",
+   "id": "X01",
+   "position": [
+    -6.925,
+    -0.12,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_MeshPanel_A",
+   "id": "X01",
+   "position": [
+    -4.6083,
+    -0.12,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    -8.0833,
+    0.23,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    -8.0833,
+    1.58,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    -5.7667,
+    0.23,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    -5.7667,
+    1.58,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_MeshPanel_B_Orange",
+   "id": "X01",
+   "position": [
+    -2.65,
+    -0.12,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_MeshPanel_B_Orange",
+   "id": "X01",
+   "position": [
+    -1.05,
+    -0.12,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    -3.45,
+    0.23,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    -3.45,
+    1.58,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    -1.85,
+    0.23,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    -1.85,
+    1.58,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_MeshPanel_C",
+   "id": "X01",
+   "position": [
+    -0.7155,
+    -0.15,
+    20.3388
+   ],
+   "yaw": 276.48,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_MeshPanel_C",
+   "id": "X01",
+   "position": [
+    -0.1923,
+    -0.15,
+    23.7971
+   ],
+   "yaw": 280.724,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_MeshPanel_C",
+   "id": "X01",
+   "position": [
+    0.4765,
+    -0.15,
+    27.2325
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_MeshPanel_C",
+   "id": "X01",
+   "position": [
+    1.1629,
+    -0.15,
+    30.6646
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_MeshPanel_C",
+   "id": "X01",
+   "position": [
+    1.8493,
+    -0.15,
+    34.0966
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_MeshPanel_C",
+   "id": "X01",
+   "position": [
+    2.5357,
+    -0.15,
+    37.5286
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    -0.518,
+    0.2,
+    22.0776
+   ],
+   "yaw": 280.724,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    -0.518,
+    1.55,
+    22.0776
+   ],
+   "yaw": 280.724,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    0.1333,
+    0.2,
+    25.5165
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    0.1333,
+    1.55,
+    25.5165
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    0.8197,
+    0.2,
+    28.9485
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    0.8197,
+    1.55,
+    28.9485
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    1.5061,
+    0.2,
+    32.3806
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    1.5061,
+    1.55,
+    32.3806
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    2.1925,
+    0.2,
+    35.8126
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    2.1925,
+    1.55,
+    35.8126
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_MeshPanel_C",
+   "id": "X01",
+   "position": [
+    -9.9,
+    -0.12,
+    20.35
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_MeshPanel_C",
+   "id": "X01",
+   "position": [
+    -9.9,
+    -0.12,
+    23.85
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    -9.9,
+    0.23,
+    22.1
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceClamp",
+   "id": "X01",
+   "position": [
+    -9.9,
+    1.58,
+    22.1
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    -10.4,
+    -0.12,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    -8.083,
+    -0.12,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    -5.767,
+    -0.12,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    -3.45,
+    -0.12,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    -1.85,
+    -0.12,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    -0.25,
+    0.0,
+    18.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    -0.913,
+    -0.12,
+    18.6
+   ],
+   "yaw": 276.48,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    -0.518,
+    -0.15,
+    22.078
+   ],
+   "yaw": 280.724,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    0.133,
+    -0.15,
+    25.517
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    0.82,
+    -0.15,
+    28.949
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    1.506,
+    -0.15,
+    32.381
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    2.193,
+    -0.15,
+    35.813
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    2.879,
+    -0.15,
+    39.245
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    -9.9,
+    -0.12,
+    18.6
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    -9.9,
+    -0.12,
+    22.1
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_FenceFoot",
+   "id": "X01",
+   "position": [
+    -9.9,
+    -0.12,
+    25.6
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_Excavator",
+   "id": "P44",
+   "position": [
+    0.5,
+    -0.15,
+    33.5
+   ],
+   "yaw": 190.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_Trench",
+   "id": "P45",
+   "position": [
+    -2.6,
+    -0.15,
+    26.3
+   ],
+   "yaw": 6.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_Spoil",
+   "id": "P46",
+   "position": [
+    -4.8,
+    -0.15,
+    27.0
+   ],
+   "yaw": 8.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_PalletPavers_A",
+   "id": "P47",
+   "position": [
+    -0.5,
+    -0.15,
+    26.4
+   ],
+   "yaw": 10.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_PalletPavers_B",
+   "id": "P48",
+   "position": [
+    -6.6,
+    -0.15,
+    21.4
+   ],
+   "yaw": 10.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_RoadPlate",
+   "id": "P49",
+   "position": [
+    -1.0,
+    -0.1,
+    29.6
+   ],
+   "yaw": 10.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "model": "SM_L1_Roadworks_Ground",
+   "id": "G14",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  }
+ ],
+ "colliders": {
+  "X01": "box wall 2.0 m on the barrier line z 17.5 from x -11.0 to the house front at x 0.01 (L1_block boundary.segments); the instances marked solid are what a person would bump into"
+ },
+ "slots_new": {
+  "Mud_Wet": {
+   "albedo": "#4B4034",
+   "metallic": 0.0,
+   "smooth": 0.55,
+   "what": "wet churned mud and sub-base of the works ground; wet patches glossier"
+  },
+  "Spoil_Earth": {
+   "albedo": "#5A4A3A",
+   "metallic": 0.0,
+   "smooth": 0.3,
+   "what": "dug clay and spoil: trench walls and the spoil heap"
+  },
+  "Water_Muddy": {
+   "albedo": "#3A352C",
+   "metallic": 0.0,
+   "smooth": 0.95,
+   "what": "standing muddy water: puddles, water in the trench bottom"
+  },
+  "Paint_Plant_Yellow": {
+   "albedo": "#D29E1E",
+   "metallic": 0.0,
+   "smooth": 0.45,
+   "what": "construction-plant yellow enamel (excavator)"
+  },
+  "Paint_Plant_Black": {
+   "albedo": "#2C2D2F",
+   "metallic": 0.0,
+   "smooth": 0.35,
+   "what": "black plant paint and steel track: undercarriage, cab frame, cutting edges"
+  },
+  "Plastic_Barrier_Red": {
+   "albedo": "#B02B26",
+   "metallic": 0.0,
+   "smooth": 0.5,
+   "what": "red HDPE of the water-filled barriers"
+  },
+  "Plastic_Barrier_White": {
+   "albedo": "#DAD9D1",
+   "metallic": 0.0,
+   "smooth": 0.5,
+   "what": "white HDPE of the water-filled barriers (weathered off-white)"
+  },
+  "Mesh_Orange": {
+   "albedo": "#D9601E",
+   "metallic": 0.0,
+   "smooth": 0.35,
+   "what": "orange polypropylene barrier mesh, modelled as real strands"
+  },
+  "Timber_Rough": {
+   "albedo": "#8A6240",
+   "metallic": 0.0,
+   "smooth": 0.2,
+   "what": "rough sawn site timber: trench sheets and walings, pallets, the road plate"
+  },
+  "Film_Wrap": {
+   "albedo": "#D7DBD8",
+   "metallic": 0.0,
+   "smooth": 0.85,
+   "what": "clear shrink-wrap film round the paver pallets; transparent (alpha about 0.45) in Unity"
+  },
+  "Plastic_Pipe_Terracotta": {
+   "albedo": "#A85A2E",
+   "metallic": 0.0,
+   "smooth": 0.45,
+   "what": "terracotta PVC sewer pipe in the trench bottom"
+  },
+  "Sand_Bedding": {
+   "albedo": "#9C8A66",
+   "metallic": 0.0,
+   "smooth": 0.15,
+   "what": "pipe bedding sand in the trench bottom"
+  }
+ },
+ "slots_kit_standin": [
+  "Asphalt",
+  "Granite_Kerb",
+  "Stone_Flag",
+  "Concrete_Slab",
+  "Glass_Window"
+ ]
+}
