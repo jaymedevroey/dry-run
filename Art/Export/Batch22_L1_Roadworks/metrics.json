@@ -1,0 +1,1663 @@
+{
+ "SM_L1_Roadworks_WaterBarrier_Red": {
+  "role": "X01 roadworks boundary, water-filled barrier unit",
+  "kind": "prop",
+  "triangles": 738,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Plastic_Barrier_Red",
+   "Mud_Wet",
+   "Plastic_Dark"
+  ],
+  "unknown_slots": [
+   "Plastic_Barrier_Red",
+   "Mud_Wet"
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.6226,
+    0.0,
+    -0.245
+   ],
+   "max": [
+    0.6226,
+    1.032,
+    0.233
+   ],
+   "size": [
+    1.2451,
+    1.032,
+    0.478
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [
+   {
+    "instance": "X01",
+    "unity_position": [
+     -10.125,
+     -0.12,
+     17.725
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -7.825,
+     -0.12,
+     17.725
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -5.525,
+     -0.12,
+     17.725
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -10.475,
+     -0.1184,
+     20.125
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -10.475,
+     -0.1154,
+     22.425
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -10.475,
+     -0.1283,
+     24.725
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   }
+  ],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "x",
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": false
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_WaterBarrier_Red.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 24,
+  "parts": 25,
+  "notes": [],
+  "footprint": {
+   "builder": "X01 elements: water barriers, 1.0 m",
+   "match": null
+  }
+ },
+ "SM_L1_Roadworks_WaterBarrier_White": {
+  "role": "X01 roadworks boundary, water-filled barrier unit",
+  "kind": "prop",
+  "triangles": 738,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Plastic_Barrier_White",
+   "Mud_Wet",
+   "Plastic_Dark"
+  ],
+  "unknown_slots": [
+   "Plastic_Barrier_White",
+   "Mud_Wet"
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.6226,
+    0.0,
+    -0.245
+   ],
+   "max": [
+    0.6226,
+    1.032,
+    0.233
+   ],
+   "size": [
+    1.2451,
+    1.032,
+    0.478
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [
+   {
+    "instance": "X01",
+    "unity_position": [
+     -8.975,
+     -0.12,
+     17.725
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -6.675,
+     -0.12,
+     17.725
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -4.375,
+     -0.12,
+     17.725
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -10.475,
+     -0.12,
+     18.975
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -10.475,
+     -0.1211,
+     21.275
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -10.475,
+     -0.1182,
+     23.575
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   }
+  ],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "x",
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": false
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_WaterBarrier_White.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 24,
+  "parts": 25,
+  "notes": [],
+  "footprint": {
+   "builder": "X01 elements: water barriers, 1.0 m",
+   "match": null
+  }
+ },
+ "SM_L1_Roadworks_MeshPanel_A": {
+  "role": "X01 roadworks boundary, fence panel",
+  "kind": "prop",
+  "triangles": 568,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Galvanised"
+  ],
+  "unknown_slots": [],
+  "bounds_unity": {
+   "min": [
+    -1.1033,
+    0.03,
+    -0.025
+   ],
+   "max": [
+    1.1033,
+    2.0,
+    0.019
+   ],
+   "size": [
+    2.2067,
+    1.97,
+    0.044
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.2417,
+     -0.12,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -6.925,
+     -0.12,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -4.6083,
+     -0.12,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   }
+  ],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "x",
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": false
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_MeshPanel_A.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 0,
+  "parts": 42,
+  "notes": [],
+  "footprint": {
+   "builder": "X01 mesh panel at a 2.317 m joint pitch",
+   "match": null
+  }
+ },
+ "SM_L1_Roadworks_MeshPanel_B_Orange": {
+  "role": "X01 roadworks boundary, fence panel",
+  "kind": "prop",
+  "triangles": 2164,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Galvanised",
+   "Mesh_Orange",
+   "Plastic_Dark"
+  ],
+  "unknown_slots": [
+   "Mesh_Orange"
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.75,
+    0.03,
+    -0.0316
+   ],
+   "max": [
+    0.75,
+    2.0,
+    0.024
+   ],
+   "size": [
+    1.5,
+    1.97,
+    0.0556
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [
+   {
+    "instance": "X01",
+    "unity_position": [
+     -2.65,
+     -0.12,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -1.05,
+     -0.12,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   }
+  ],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": false
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_MeshPanel_B_Orange.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 0,
+  "parts": 175,
+  "notes": [],
+  "footprint": {
+   "builder": "X01 mesh panel at a 1.600 m joint pitch",
+   "match": null
+  }
+ },
+ "SM_L1_Roadworks_MeshPanel_C": {
+  "role": "X01 roadworks boundary, fence panel",
+  "kind": "prop",
+  "triangles": 760,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Galvanised"
+  ],
+  "unknown_slots": [],
+  "bounds_unity": {
+   "min": [
+    -1.695,
+    0.03,
+    -0.025
+   ],
+   "max": [
+    1.695,
+    2.0,
+    0.019
+   ],
+   "size": [
+    3.39,
+    1.97,
+    0.044
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [
+   {
+    "instance": "X01",
+    "unity_position": [
+     -0.3984,
+     0.0,
+     20.4888
+    ],
+    "unity_yaw": 276.48,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     0.1309,
+     0.0,
+     23.9459
+    ],
+    "unity_yaw": 280.932,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     0.806,
+     0.0,
+     27.3801
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     1.4924,
+     0.0,
+     30.8122
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     2.1788,
+     0.0,
+     34.2442
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     2.8652,
+     0.0,
+     37.6762
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     -0.12,
+     20.35
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     -0.12,
+     23.85
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     -0.12,
+     27.35
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     -0.12,
+     30.85
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   }
+  ],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "x",
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": false
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_MeshPanel_C.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 0,
+  "parts": 58,
+  "notes": [],
+  "footprint": {
+   "builder": "X01 mesh panel at a 3.500 m joint pitch",
+   "match": null
+  }
+ },
+ "SM_L1_Roadworks_FenceFoot": {
+  "role": "X01 roadworks boundary, panel foot at every joint",
+  "kind": "prop",
+  "triangles": 264,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Rubber_Smooth",
+   "Plastic_Dark"
+  ],
+  "unknown_slots": [],
+  "bounds_unity": {
+   "min": [
+    -0.325,
+    0.0,
+    -0.105
+   ],
+   "max": [
+    0.325,
+    0.14,
+    0.105
+   ],
+   "size": [
+    0.65,
+    0.14,
+    0.21
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [
+   {
+    "instance": "X01",
+    "unity_position": [
+     -10.4,
+     -0.12,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -8.083,
+     -0.12,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -5.767,
+     -0.12,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -3.45,
+     -0.12,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -1.85,
+     -0.12,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -0.25,
+     0.0,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -0.596,
+     0.0,
+     18.75
+    ],
+    "unity_yaw": 276.48,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -0.201,
+     0.0,
+     22.228
+    ],
+    "unity_yaw": 280.932,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     0.463,
+     0.0,
+     25.664
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     1.149,
+     0.0,
+     29.096
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     1.836,
+     0.0,
+     32.528
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     2.522,
+     0.0,
+     35.96
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     3.208,
+     0.0,
+     39.392
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     -0.12,
+     18.6
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     -0.12,
+     22.1
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     -0.12,
+     25.6
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     -0.12,
+     29.1
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     -0.12,
+     32.6
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   }
+  ],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "x",
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": false
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_FenceFoot.fbx",
+  "degenerate_faces": 1,
+  "open_edges": 0,
+  "parts": 1,
+  "notes": [],
+  "footprint": {
+   "builder": "X01 fence foot",
+   "match": null
+  }
+ },
+ "SM_L1_Roadworks_FenceClamp": {
+  "role": "X01 roadworks boundary, coupler at every joint (two heights)",
+  "kind": "prop",
+  "triangles": 300,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Galvanised",
+   "Stainless_Brushed"
+  ],
+  "unknown_slots": [],
+  "bounds_unity": {
+   "min": [
+    -0.12,
+    0.0,
+    -0.04
+   ],
+   "max": [
+    0.12,
+    0.07,
+    0.04
+   ],
+   "size": [
+    0.24,
+    0.07,
+    0.08
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [
+   {
+    "instance": "X01",
+    "unity_position": [
+     -8.0833,
+     0.23,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -8.0833,
+     1.58,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -5.7667,
+     0.23,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -5.7667,
+     1.58,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -3.45,
+     0.23,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -3.45,
+     1.58,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -1.85,
+     0.23,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -1.85,
+     1.58,
+     18.25
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -0.2009,
+     0.35,
+     22.2276
+    ],
+    "unity_yaw": 280.932,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -0.2009,
+     1.7,
+     22.2276
+    ],
+    "unity_yaw": 280.932,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     0.4628,
+     0.35,
+     25.6641
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     0.4628,
+     1.7,
+     25.6641
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     1.1492,
+     0.35,
+     29.0962
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     1.1492,
+     1.7,
+     29.0962
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     1.8356,
+     0.35,
+     32.5282
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     1.8356,
+     1.7,
+     32.5282
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     2.522,
+     0.35,
+     35.9602
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     2.522,
+     1.7,
+     35.9602
+    ],
+    "unity_yaw": 281.31,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     0.23,
+     22.1
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     1.58,
+     22.1
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     0.23,
+     25.6
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     1.58,
+     25.6
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     0.23,
+     29.1
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   },
+   {
+    "instance": "X01",
+    "unity_position": [
+     -9.9,
+     1.58,
+     29.1
+    ],
+    "unity_yaw": 270.0,
+    "builder": "placement.json"
+   }
+  ],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "x",
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": false
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_FenceClamp.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 0,
+  "parts": 9,
+  "notes": [],
+  "footprint": {
+   "builder": "X01 fence clamp",
+   "match": null
+  }
+ },
+ "SM_L1_Roadworks_PalletPavers_A": {
+  "role": "P47 Pallet of pavers 1",
+  "kind": "prop",
+  "triangles": 794,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Timber_Rough",
+   "Concrete_Slab",
+   "Film_Wrap",
+   "Plastic_Dark"
+  ],
+  "unknown_slots": [
+   "Timber_Rough",
+   "Concrete_Slab",
+   "Film_Wrap"
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.6,
+    0.0,
+    -0.503
+   ],
+   "max": [
+    0.6,
+    1.001,
+    0.503
+   ],
+   "size": [
+    1.2,
+    1.001,
+    1.006
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [
+   {
+    "instance": "P47",
+    "unity_position": [
+     -0.5,
+     -0.15,
+     26.4
+    ],
+    "unity_yaw": 10.0,
+    "builder": "placement.json"
+   }
+  ],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": false
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_PalletPavers_A.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 12,
+  "parts": 40,
+  "notes": [],
+  "footprint": {
+   "builder": "P47 size [1.2, 1.0, 1.0]",
+   "unity_min": [
+    -0.6,
+    0.0,
+    -0.5
+   ],
+   "unity_max": [
+    0.6,
+    1.0,
+    0.5
+   ],
+   "unity_size": [
+    1.2,
+    1.0,
+    1.0
+   ],
+   "core_bounds_unity": {
+    "min": [
+     -0.6,
+     0.0,
+     -0.503
+    ],
+    "max": [
+     0.6,
+     1.001,
+     0.503
+    ]
+   },
+   "core_max_deviation_mm": 3.0,
+   "beyond_footprint_mm": 3.0,
+   "match": false
+  }
+ },
+ "SM_L1_Roadworks_PalletPavers_B": {
+  "role": "P48 Pallet of pavers 2",
+  "kind": "prop",
+  "triangles": 838,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Timber_Rough",
+   "Concrete_Slab",
+   "Film_Wrap",
+   "Plastic_Dark"
+  ],
+  "unknown_slots": [
+   "Timber_Rough",
+   "Concrete_Slab",
+   "Film_Wrap"
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.6,
+    0.0,
+    -0.503
+   ],
+   "max": [
+    0.6,
+    1.101,
+    0.503
+   ],
+   "size": [
+    1.2,
+    1.101,
+    1.006
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [
+   {
+    "instance": "P48",
+    "unity_position": [
+     -6.6,
+     -0.15,
+     21.4
+    ],
+    "unity_yaw": 10.0,
+    "builder": "placement.json"
+   }
+  ],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": false
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_PalletPavers_B.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 12,
+  "parts": 41,
+  "notes": [],
+  "footprint": {
+   "builder": "P48 size [1.2, 1.1, 1.0]",
+   "unity_min": [
+    -0.6,
+    0.0,
+    -0.5
+   ],
+   "unity_max": [
+    0.6,
+    1.1,
+    0.5
+   ],
+   "unity_size": [
+    1.2,
+    1.1,
+    1.0
+   ],
+   "core_bounds_unity": {
+    "min": [
+     -0.6,
+     0.0,
+     -0.503
+    ],
+    "max": [
+     0.6,
+     1.101,
+     0.503
+    ]
+   },
+   "core_max_deviation_mm": 3.0,
+   "beyond_footprint_mm": 3.0,
+   "match": false
+  }
+ },
+ "SM_L1_Roadworks_RoadPlate": {
+  "role": "P49 Timber road plate",
+  "kind": "prop",
+  "triangles": 164,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Timber_Rough",
+   "Mud_Wet"
+  ],
+  "unknown_slots": [
+   "Timber_Rough",
+   "Mud_Wet"
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.397,
+    0.0,
+    -0.7
+   ],
+   "max": [
+    0.397,
+    0.081,
+    0.7
+   ],
+   "size": [
+    0.794,
+    0.081,
+    1.4
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [
+   {
+    "instance": "P49",
+    "unity_position": [
+     -1.0,
+     -0.1,
+     29.6
+    ],
+    "unity_yaw": 10.0,
+    "builder": "placement.json"
+   }
+  ],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "x",
+    "y"
+   ],
+   "pivot_on_grid": true
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_RoadPlate.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 8,
+  "parts": 6,
+  "notes": [],
+  "footprint": {
+   "builder": "P49 size [0.8, 0.08, 1.4]",
+   "unity_min": [
+    -0.4,
+    0.0,
+    -0.7
+   ],
+   "unity_max": [
+    0.4,
+    0.08,
+    0.7
+   ],
+   "unity_size": [
+    0.8,
+    0.08,
+    1.4
+   ],
+   "core_bounds_unity": {
+    "min": [
+     -0.397,
+     0.0,
+     -0.7
+    ],
+    "max": [
+     0.397,
+     0.081,
+     0.7
+    ]
+   },
+   "core_max_deviation_mm": 3.0,
+   "beyond_footprint_mm": 1.0,
+   "match": false
+  }
+ },
+ "SM_L1_Roadworks_Spoil": {
+  "role": "P46 Spoil and broken asphalt",
+  "kind": "prop",
+  "triangles": 1592,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Spoil_Earth",
+   "Asphalt",
+   "Granite_Kerb"
+  ],
+  "unknown_slots": [
+   "Spoil_Earth",
+   "Asphalt",
+   "Granite_Kerb"
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.946,
+    -0.0589,
+    -4.5
+   ],
+   "max": [
+    0.8,
+    0.51,
+    4.5
+   ],
+   "size": [
+    1.746,
+    0.5689,
+    9.0
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [
+   {
+    "instance": "P46",
+    "unity_position": [
+     -4.8,
+     -0.15,
+     27.0
+    ],
+    "unity_yaw": 8.0,
+    "builder": "placement.json"
+   }
+  ],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "x",
+    "y"
+   ],
+   "pivot_on_grid": false
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_Spoil.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 148,
+  "parts": 15,
+  "notes": [],
+  "footprint": {
+   "builder": "P46 size [2.2, 0.6, 9.0]",
+   "unity_min": [
+    -1.1,
+    0.0,
+    -4.5
+   ],
+   "unity_max": [
+    1.1,
+    0.6,
+    4.5
+   ],
+   "unity_size": [
+    2.2,
+    0.6,
+    9.0
+   ],
+   "core_bounds_unity": {
+    "min": [
+     -0.9464,
+     -0.0589,
+     -4.5
+    ],
+    "max": [
+     0.8,
+     0.51,
+     4.5
+    ]
+   },
+   "core_max_deviation_mm": 300.0,
+   "beyond_footprint_mm": 58.89,
+   "match": false
+  }
+ },
+ "SM_L1_Roadworks_Trench": {
+  "role": "P45 Trench",
+  "kind": "prop",
+  "triangles": 2750,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Timber_Rough",
+   "Galvanised",
+   "Stainless_Brushed",
+   "Sand_Bedding",
+   "Plastic_Pipe_Terracotta",
+   "Water_Muddy"
+  ],
+  "unknown_slots": [
+   "Timber_Rough",
+   "Sand_Bedding",
+   "Plastic_Pipe_Terracotta",
+   "Water_Muddy"
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.792,
+    -1.8,
+    -5.242
+   ],
+   "max": [
+    0.792,
+    0.905,
+    5.242
+   ],
+   "size": [
+    1.584,
+    2.705,
+    10.484
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [
+   {
+    "instance": "P45",
+    "unity_position": [
+     -2.6,
+     -0.15,
+     26.3
+    ],
+    "unity_yaw": 6.0,
+    "builder": "placement.json"
+   }
+  ],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "x",
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": false
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_Trench.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 412,
+  "parts": 171,
+  "notes": [],
+  "footprint": {
+   "builder": "P45 size [1.6, -1.8, 10.5]",
+   "unity_min": [
+    -0.8,
+    -1.8,
+    -5.25
+   ],
+   "unity_max": [
+    0.8,
+    0.3,
+    5.25
+   ],
+   "unity_size": [
+    1.6,
+    2.1,
+    10.5
+   ],
+   "core_bounds_unity": {
+    "min": [
+     -0.792,
+     -1.8,
+     -5.242
+    ],
+    "max": [
+     0.792,
+     0.905,
+     5.242
+    ]
+   },
+   "core_max_deviation_mm": 604.95,
+   "beyond_footprint_mm": 604.95,
+   "match": false
+  }
+ },
+ "SM_L1_Roadworks_Excavator": {
+  "role": "P44 Excavator",
+  "kind": "plant",
+  "triangles": 5408,
+  "budget": 20000,
+  "within_budget": true,
+  "material_slots": [
+   "Paint_Plant_Black",
+   "Mud_Wet",
+   "Paint_Plant_Yellow",
+   "Plastic_Dark",
+   "Glass_Window",
+   "Stainless_Brushed"
+  ],
+  "unknown_slots": [
+   "Paint_Plant_Black",
+   "Mud_Wet",
+   "Paint_Plant_Yellow",
+   "Glass_Window"
+  ],
+  "bounds_unity": {
+   "min": [
+    -1.2594,
+    -0.035,
+    -1.8282
+   ],
+   "max": [
+    3.952,
+    4.8923,
+    2.4589
+   ],
+   "size": [
+    5.2114,
+    4.9273,
+    4.287
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [
+   {
+    "instance": "P44",
+    "unity_position": [
+     0.5,
+     -0.15,
+     33.5
+    ],
+    "unity_yaw": 190.0,
+    "builder": "placement.json"
+   }
+  ],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "x",
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": false
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_Excavator.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 0,
+  "parts": 215,
+  "notes": [
+   "slew -61.1 deg (Blender, about +Z; target bearing needs -61.1); bucket centre at level (-3.00, 32.30), reach 3.70 m, resting 0.02 m above the track base; clearance to the terrace fence line 0.24 m"
+  ],
+  "footprint": {
+   "builder": "P44 JSON box [2.5, 2.9, 6.5] (grey-box placeholder; image wins, round 5)",
+   "match": null
+  }
+ },
+ "SM_L1_Roadworks_Ground": {
+  "role": "G14 roadworks ground",
+  "kind": "architecture",
+  "triangles": 12906,
+  "budget": 40000,
+  "within_budget": true,
+  "material_slots": [
+   "Granite_Kerb",
+   "Stone_Flag",
+   "Asphalt",
+   "Mud_Wet",
+   "Spoil_Earth",
+   "Water_Muddy",
+   "Concrete_Slab"
+  ],
+  "unknown_slots": [
+   "Granite_Kerb",
+   "Stone_Flag",
+   "Asphalt",
+   "Mud_Wet",
+   "Spoil_Earth",
+   "Water_Muddy",
+   "Concrete_Slab"
+  ],
+  "bounds_unity": {
+   "min": [
+    -11.2,
+    -2.25,
+    17.5
+   ],
+   "max": [
+    6.081,
+    0.012,
+    50.0
+   ],
+   "size": [
+    17.281,
+    2.262,
+    32.5
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [
+   {
+    "instance": "G14",
+    "unity_position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unity_yaw": 0.0,
+    "builder": "placement.json"
+   }
+  ],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "x",
+    "y"
+   ],
+   "pivot_on_grid": true
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_Ground.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 0,
+  "parts": 58,
+  "notes": [],
+  "footprint": {
+   "builder": "G14 polygon [[-11.2, 17.5], [0.011, 17.5], [6.081, 50.0], [-11.2, 50.0]]",
+   "match": null
+  }
+ }
+}
