@@ -138,6 +138,7 @@ namespace DryRun.EditorTools
             {
                 L1ArtImport.SetState(art, day);
                 sky = art.Background;
+                skybox = art.Sky != null;
                 Shot("warmup", views[0].pos, views[0].euler, views[0].fov, 640, 360);
                 File.Delete($"{Folder}/warmup.png");
                 foreach (var v in views)
@@ -157,11 +158,14 @@ namespace DryRun.EditorTools
                 if (!day) art.Apply(false);      // the night-only objects back as the scene keeps them
             }
 
+            skybox = false;
             L1ArtImport.SetState(art, false);
             art.mode = L1ArtLighting.Mode.FollowPhase;
             File.WriteAllLines($"{ArtFolder}/views.txt", written);
             Debug.Log($"[DryRun] L1 art views: {written.Count} pictures in {ArtFolder}");
         }
+
+        static bool skybox;
 
         static Vector3 LookAt(Vector3 from, Vector3 to) => Quaternion.LookRotation(to - from, Vector3.up).eulerAngles;
 
@@ -213,7 +217,7 @@ namespace DryRun.EditorTools
             camera.fieldOfView = fov;
             camera.nearClipPlane = 0.05f;
             camera.farClipPlane = far;
-            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.clearFlags = skybox ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
             camera.backgroundColor = sky;
             CameraRig.Configure(camera);
             if (orthographicSize > 0f)

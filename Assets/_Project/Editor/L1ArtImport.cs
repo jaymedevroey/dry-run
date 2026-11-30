@@ -342,7 +342,7 @@ namespace DryRun.EditorTools
         // Emitters (assemble.py EMIT_DAY, EMIT_NIGHT, EMIT_COLOUR; ART_PIPELINE 3): colour and day and night strength.
         static readonly Dictionary<string, (string colour, float day, float night)> Emitters = new Dictionary<string, (string, float, float)>
         {
-            ["Emit_Window_Warm"] = ("#FFC98A", 0.9f, 3.0f),
+            ["Emit_Window_Warm"] = ("#FFC98A", 1.5f, 5.0f),
             ["Emit_Lamp_Warm"] = ("#FFD9A0", 0.0f, 6.0f),
             ["Emit_Tunnel_Warm"] = ("#FFD8A8", 0.6f, 5.0f),
             ["Emit_Signal_Red"] = ("#FF2A1A", 3.0f, 4.0f),
@@ -411,7 +411,7 @@ namespace DryRun.EditorTools
             float smooth = spec.smooth, metallic = spec.metallic;
             if (WetSlots.Contains(slot))
             {
-                albedo = new Color(albedo.r * 0.8f, albedo.g * 0.8f, albedo.b * 0.8f);
+                albedo = new Color(albedo.r * 0.72f, albedo.g * 0.72f, albedo.b * 0.72f);
                 smooth = slot == "Slate_Roof" || slot == "Roof_Felt" || slot == "Lead_Sheet" ? Mathf.Min(0.7f, smooth + 0.2f) : Mathf.Min(0.82f, smooth + 0.35f);
             }
 
@@ -431,10 +431,34 @@ namespace DryRun.EditorTools
 
             bool glass = slot.StartsWith("Glass", StringComparison.Ordinal) || slot == "Film_Wrap";
             bool card = slot.StartsWith("Foliage_Card", StringComparison.Ordinal);
-            float alpha = slot == "Glass_Car_Tint" ? 0.75f : slot == "Film_Wrap" ? 0.7f : slot == "Glass_Laminated" ? 0.25f : 0.3f;
+            bool water = slot.StartsWith("Water", StringComparison.Ordinal);
+            // Glass reads dark and reflective (premultiplied: the reflection stays whole however clear the pane is), clear
+            // enough to show a lit room, a display or blinds behind it; the class's pale albedo is the glass edge, not the face.
+            float alpha = slot == "Glass_Car_Tint" ? 0.85f : slot == "Film_Wrap" ? 0.7f : slot == "Glass_Laminated" ? 0.22f : 0.4f;
+            if (glass && slot != "Film_Wrap")
+            {
+                albedo = slot == "Glass_Car_Tint" ? Hex("#121516") : Hex("#1A1F21");
+                smooth = 0.96f;
+            }
+
+            // Still canal water: dark green-brown, near mirror smooth, a slow ripple normal; it reflects the quay probes.
+            if (water)
+            {
+                albedo = slot == "Water_Muddy" ? Hex("#2C281F") : Hex("#20241C");
+                smooth = 0.97f;
+            }
+
             m.SetColor("_BaseColor", new Color(albedo.r, albedo.g, albedo.b, glass ? alpha : 1f));
+            m.SetFloat("_Smoothness", smooth);
             Opaque(m);
-            if (glass) Transparent(m);
+            if (glass) Transparent(m, slot != "Film_Wrap");
+            if (water)
+            {
+                m.SetTexture("_BumpMap", RippleMap());
+                m.SetTextureScale("_BaseMap", Vector2.one / 3f);
+                m.SetFloat("_BumpScale", 0.25f);
+                m.EnableKeyword("_NORMALMAP");
+            }
             if (card)
             {
                 string atlas = slot.EndsWith("Autumn", StringComparison.Ordinal) ? "T_L1_LeafAtlas_Autumn.png" : "T_L1_LeafAtlas_Green.png";
@@ -576,10 +600,73 @@ namespace DryRun.EditorTools
             m.SetShaderPassEnabled("DepthOnly", true);
         }
 
-        static void Transparent(Material m)
+        static Texture2D ripple;
+
+        // A tileable ripple normal map for still water (a few long low swells and fine wind ripples), written once.
+        static Texture2D RippleMap()
+        {
+            if (ripple != null) return ripple;
+            const int n = 256;
+            string path = $"{MaterialFolder}/T_L1_Ripple_N.png";
+            if (!File.Exists(path))
+            {
+                var h = new float[n * n];
+                for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float u = x * 2f * Mathf.PI / n, v = y * 2f * Mathf.PI / n;
+                    h[y * n + x] = 0.5f * Mathf.Sin(u * 2 + v) + 0.35f * Mathf.Sin(u * 3 - v * 2 + 1.3f) + 0.25f * Mathf.Sin(v * 5 + u + 0.7f)
+                                   + 0.12f * Mathf.Sin(u * 11 + v * 7 + 2.1f) + 0.1f * Mathf.Sin(u * 9 - v * 13 + 0.4f) + 0.08f * Mathf.Sin(u * 17 + v * 3);
+                }
+
+                var px = new Color32[n * n];
+                for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = (h[y * n + (x + 1) % n] - h[y * n + (x + n - 1) % n]) * 0.5f * 6f;
+                    float dy = (h[(y + 1) % n * n + x] - h[(y + n - 1) % n * n + x]) * 0.5f * 6f;
+                    var nn = new Vector3(-dx, -dy, 1f).normalized;
+                    px[y * n + x] = new Color32((byte)(nn.x * 127.5f + 127.5f), (byte)(nn.y * 127.5f + 127.5f), (byte)(nn.z * 127.5f + 127.5f), 255);
+                }
+
+                var tex = new Texture2D(n, n, TextureFormat.RGBA32, false, true);
+                tex.SetPixels32(px);
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            }
+
+            if (AssetImporter.GetAtPath(path) is TextureImporter ti && ti.textureType != TextureImporterType.NormalMap)
+            {
+                ti.textureType = TextureImporterType.NormalMap;
+                ti.wrapMode = TextureWrapMode.Repeat;
+                ti.SaveAndReimport();
+            }
+
+            ripple = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            return ripple;
+        }
+
+        static void Transparent(Material m, bool premultiply = false)
         {
             m.SetFloat("_Surface", 1f);
-            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_Blend", premultiply ? 1f : 0f);
+            if (premultiply)
+            {
+                m.SetFloat("_SrcBlend", (float)BlendMode.One);
+                m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+                m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_ZWrite", 0f);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+                m.renderQueue = (int)RenderQueue.Transparent;
+                m.SetShaderPassEnabled("ShadowCaster", false);
+                m.SetShaderPassEnabled("DepthOnly", false);
+                return;
+            }
+
             m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
             m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
             m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
@@ -661,6 +748,9 @@ namespace DryRun.EditorTools
                     go.name = row.Name;
                     go.transform.SetLocalPositionAndRotation(row.position, Quaternion.Euler(0f, row.yaw, 0f));
                     go.transform.localScale = row.scale;
+                    // The shop shutter stands half down over the window, as in the concept (placement.json gives its
+                    // raised pose and a 1.15 m drop; the game's shutter hook-up drives it later).
+                    if (row.model.EndsWith("_ShutterCurtain", StringComparison.Ordinal)) go.transform.localPosition += Vector3.down * 0.55f;
                     Dress(go, z.wetMask ? 1 : 2, swaps, coloured, problems, report);
                     if (row.nightOnly) nightOnly.Add(go);
                     if (row.farBank && row.model != "SM_L1_FarBankSouth_Terrace") farBank.Add(go);
@@ -685,8 +775,10 @@ namespace DryRun.EditorTools
             art.nightLights = lights.ToArray();
             art.hiddenGreybox = greyboxHidden.ToArray();
             art.attached = attached.ToArray();
+            art.replacedGreyboxLights = replaced.ToArray();
             Keys(art, level);
             report.Add($"materials: {made.Count} ({made.Values.Distinct().Count()} distinct assets)");
+            Probes(art, report);
             SetState(art, false);
             art.mode = L1ArtLighting.Mode.FollowPhase;
             int errors = root.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials)
@@ -934,26 +1026,31 @@ namespace DryRun.EditorTools
         };
 
         static readonly Color LampColour = new Color(1f, 0.784f, 0.541f);    // #FFC88A
+        static readonly List<Light> replaced = new List<Light>();
 
         static List<Light> NightLights(Transform root, Transform level, List<Placed> placed, List<string> report)
         {
             Transform group = LevelKit.Group("Night Lights", root);
             var lights = new List<Light>();
             int shadows = 0;
-            // The grey-box's own night lights stay (PhaseLighting owns them): an art lamp within 1.5 m of one adds none.
+            // An art lamp's light stands in at night for the grey-box lamp light within 1.5 m of it (PhaseLighting still
+            // owns that one; L1ArtLighting switches it off at night): at the lamp head, brighter, a pool on the pavement.
             PhaseLighting phase = level.GetComponentInChildren<PhaseLighting>(true);
-            var greybox = phase != null && phase.nightOnly != null ? phase.nightOnly.Where(l => l != null).Select(l => l.transform.position).ToList() : new List<Vector3>();
-            int shared = 0;
+            var greybox = phase != null && phase.nightOnly != null ? phase.nightOnly.Where(l => l != null && l.type == LightType.Point).ToList() : new List<Light>();
+            replaced.Clear();
             foreach (Placed p in placed)
             {
                 if (!LampLights.TryGetValue(p.row.model, out var spec)) continue;
                 Vector3 pos = p.go.transform.TransformPoint(spec.offset);
-                if (greybox.Any(g => (g - pos).magnitude < 1.5f)) { shared++; continue; }
+                replaced.AddRange(greybox.Where(g => (g.transform.position - pos).magnitude < 1.5f && !replaced.Contains(g)));
                 bool street = spec.watts >= 60f;
                 bool near = Vector2.Distance(new Vector2(pos.x, pos.z), BlockCentre) < 35f;
-                lights.Add(PointLight(group, "Lamp " + p.row.id, pos, LampColour, 0.3f * Mathf.Sqrt(spec.watts), 1.1f * Mathf.Sqrt(spec.watts),
-                    street && near && shadows++ < 6));
+                float intensity = street ? 0.75f * Mathf.Sqrt(spec.watts) : 0.6f * Mathf.Sqrt(spec.watts);
+                float range = street ? 16f : 1.4f * Mathf.Sqrt(spec.watts);
+                lights.Add(PointLight(group, "Lamp " + p.row.id, pos, LampColour, intensity, range, near && shadows++ < 8));
             }
+
+            int shared = replaced.Count;
 
             // The zones' own suggested lights (placement.json lights_unity: the window display's downlights, the showroom
             // backdrop's ceiling lights), under the model's parent so they go with it when the dressing is switched off.
@@ -968,7 +1065,7 @@ namespace DryRun.EditorTools
                 Transform holder = LevelKit.Group($"Lights {p.row.model}", p.go.transform.parent);
                 for (int k = 0; k < p.row.lights.Count; k++)
                 {
-                    Light l = PointLight(holder, $"{p.row.id} {k}", p.row.lights[k], c, spot ? 0.8f : 0.9f, r, false);
+                    Light l = PointLight(holder, $"{p.row.id} {k}", p.row.lights[k], c, spot ? 0.35f : 0.6f, r, false);
                     if (spot)
                     {
                         l.type = LightType.Spot;
@@ -985,7 +1082,7 @@ namespace DryRun.EditorTools
             if (!placed.Any(q => q.zone.name == "jeweller" && q.row.lights.Count > 0))
                 lights.Add(PointLight(group, "Shop Window O03", new Vector3(2.9f, 2.3f, 0.9f), new Color(1f, 0.93f, 0.82f), 2.2f, 4.5f, false));
             report.Add($"night lights: {suggested} from the zones' lights_unity");
-            report.Add($"night lights: {lights.Count} ({shadows} with shadows); {shared} lamps lit by the grey-box's own light");
+            report.Add($"night lights: {lights.Count} ({shadows} with shadows); {shared} grey-box lamp lights stood in for at night");
             return lights;
         }
 
@@ -1016,24 +1113,28 @@ namespace DryRun.EditorTools
         {
             PhaseLighting phase = level.GetComponentInChildren<PhaseLighting>(true);
             art.sun = phase != null ? phase.sun : null;
-            // Overcast late afternoon (assemble.py KEYS day): a weak low sun at azimuth 250, elevation 14, haze from 150 m.
+            // Overcast wet late afternoon (concept_01): a dim diffuse key from a low veiled sun at azimuth 250, elevation 14,
+            // soft weak shadows, a grey cloud deck, cool grey haze from 25 m.
             art.day = new L1ArtLighting.Key
             {
-                sky = Hex("#8A909A"), equator = Hex("#B9B7B2"), ground = Hex("#55565A"), ambientIntensity = 1.2f,
-                sunColor = Hex("#F4E8D8"), sunIntensity = 0.4f, sunShadowStrength = 0.4f, sunEuler = new Vector3(14f, 70f, 0f),
-                fogColor = Hex("#B3AEA6"), fogStart = 90f, fogEnd = 850f, background = Hex("#B4B3AF"),
+                sky = Hex("#7F858D"), equator = Hex("#8E8C87"), ground = Hex("#3E3D3B"), ambientIntensity = 0.95f,
+                sunColor = Hex("#E9E1D6"), sunIntensity = 0.32f, sunShadowStrength = 0.45f, sunEuler = new Vector3(14f, 70f, 0f),
+                fogColor = Hex("#9EA2A6"), fogStart = 25f, fogEnd = 480f, background = Hex("#9EA2A6"),
             };
-            // Night: dark blue ambient, a faint moon, light fog.
+            // Night: moonlit sky glow (blue, enough to keep silhouettes and the wet road readable), the town's warm glow
+            // low on the clouds, lamps with fog round them.
             art.night = new L1ArtLighting.Key
             {
-                sky = Hex("#1A2640"), equator = Hex("#28324A"), ground = Hex("#0A0B0E"), ambientIntensity = 0.55f,
-                sunColor = Hex("#9DB0D8"), sunIntensity = 0.08f, sunShadowStrength = 0.6f, sunEuler = new Vector3(35f, -30f, 0f),
-                fogColor = Hex("#141A26"), fogStart = 30f, fogEnd = 420f, background = Hex("#121827"),
+                sky = Hex("#3A4766"), equator = Hex("#323A4E"), ground = Hex("#15171C"), ambientIntensity = 0.75f,
+                sunColor = Hex("#A9BBE0"), sunIntensity = 0.16f, sunShadowStrength = 0.55f, sunEuler = new Vector3(38f, -30f, 0f),
+                fogColor = Hex("#232A38"), fogStart = 8f, fogEnd = 230f, background = Hex("#1E2532"),
             };
-            art.day.reflection = SkyCube("Day", Hex("#8A909A"), Hex("#B9B7B2"), Hex("#45464A"), 1.1f);
+            art.day.reflection = SkyCube("Day", Hex("#8A8F96"), Hex("#A7A9AA"), Hex("#3E3E3E"), 1.0f);
             art.day.reflectionIntensity = 1f;
-            art.night.reflection = SkyCube("Night", Hex("#111A2E"), Hex("#28324A"), Hex("#0A0B0E"), 0.6f);
+            art.night.reflection = SkyCube("Night", Hex("#1C2638"), Hex("#34384A"), Hex("#0C0D10"), 0.8f);
             art.night.reflectionIntensity = 1f;
+            art.day.skybox = SkyMaterial("Day", Hex("#7B8189"), Hex("#A3A6A8"), Hex("#5A5B5C"), Hex("#B4B5B6"), Hex("#6E727A"), Color.black, 1f);
+            art.night.skybox = SkyMaterial("Night", Hex("#0E1422"), Hex("#232A38"), Hex("#0B0C10"), Hex("#2A3040"), Hex("#121827"), Hex("#2A1E16"), 1f);
 
             Transform old = art.transform.Find("Volume");
             if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
@@ -1043,8 +1144,10 @@ namespace DryRun.EditorTools
             volume.isGlobal = true;
             volume.priority = 1f;
             art.volume = volume;
-            art.dayProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(LevelKit.Root + "/Lighting/Profiles/VP_Day.asset");
-            art.nightProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(LevelKit.Root + "/Lighting/Profiles/VP_Night.asset");
+            // The jeweller's VP_Day and VP_Night are keyed for its interiors; the exterior gets its own pair (same
+            // components): ACES, desaturated and slightly cool grading, a little bloom on windows and lamps, faint vignette.
+            art.dayProfile = Profile("Day", exposure: 0.15f, saturation: -30f, contrast: 12f, filter: new Color(0.95f, 0.98f, 1f), temperature: -6f, bloom: 0.25f);
+            art.nightProfile = Profile("Night", exposure: 0.55f, saturation: -12f, contrast: 8f, filter: new Color(0.93f, 0.96f, 1f), temperature: -4f, bloom: 0.45f);
             if (phase != null)
             {
                 phase.volume = volume;
@@ -1056,7 +1159,116 @@ namespace DryRun.EditorTools
             }
         }
 
-        // The level has no skybox: wet ground, glass and water reflect this sky (zenith, horizon, ground, as the review
+        static Material SkyMaterial(string name, Color zenith, Color horizon, Color ground, Color cloudLight, Color cloudDark, Color glow, float exposure)
+        {
+            string path = $"{MaterialFolder}/M_L1_Sky_{name}.mat";
+            Shader shader = Shader.Find("DryRun/L1 Overcast Sky");
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(shader);
+                AssetDatabase.CreateAsset(m, path);
+            }
+
+            m.shader = shader;
+            m.SetColor("_Zenith", zenith);
+            m.SetColor("_Horizon", horizon);
+            m.SetColor("_Ground", ground);
+            m.SetColor("_CloudLight", cloudLight);
+            m.SetColor("_CloudDark", cloudDark);
+            m.SetColor("_Glow", glow);
+            m.SetFloat("_Cover", 0.8f);
+            m.SetFloat("_Scale", 1.4f);
+            m.SetFloat("_Exposure", exposure);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static VolumeProfile Profile(string name, float exposure, float saturation, float contrast, Color filter, float temperature, float bloom)
+        {
+            string path = $"{MaterialFolder}/VP_L1_{name}.asset";
+            var old = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (old != null) AssetDatabase.DeleteAsset(path);
+            var p = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(p, path);
+            var tone = p.Add<UnityEngine.Rendering.Universal.Tonemapping>(true);
+            tone.mode.Override(UnityEngine.Rendering.Universal.TonemappingMode.ACES);
+            var grade = p.Add<UnityEngine.Rendering.Universal.ColorAdjustments>(true);
+            grade.postExposure.Override(exposure);
+            grade.saturation.Override(saturation);
+            grade.contrast.Override(contrast);
+            grade.colorFilter.Override(filter);
+            var wb = p.Add<UnityEngine.Rendering.Universal.WhiteBalance>(true);
+            wb.temperature.Override(temperature);
+            var b = p.Add<UnityEngine.Rendering.Universal.Bloom>(true);
+            b.threshold.Override(1.0f);
+            b.intensity.Override(bloom);
+            b.scatter.Override(0.65f);
+            var v = p.Add<UnityEngine.Rendering.Universal.Vignette>(true);
+            v.intensity.Override(0.12f);
+            foreach (VolumeComponent c in p.components) AssetDatabase.AddObjectToAsset(c, p);
+            EditorUtility.SetDirty(p);
+            return p;
+        }
+
+        // ---------------------------------------------------------------- reflection probes
+        // Wet ground, glass and water reflect their surroundings: a box-projected probe over the street in front of the
+        // jeweller, two over the canal arms and one in the yard, baked by the import for each state (Materials/L1/Probes)
+        // and swapped by L1ArtLighting, as PhaseLighting swaps the jeweller's room probes.
+        static readonly (string name, Vector3 centre, Vector3 size)[] ProbeBoxes =
+        {
+            ("Street", new Vector3(2f, 3f, -7f), new Vector3(34f, 10f, 18f)),
+            ("QuayWest", new Vector3(-15.5f, 1f, 2f), new Vector3(10f, 10f, 50f)),
+            ("QuaySouth", new Vector3(3f, 1f, -22f), new Vector3(34f, 10f, 14f)),
+            ("Yard", new Vector3(10.5f, 3f, 3f), new Vector3(7f, 8f, 8f)),
+            ("CanalSide", new Vector3(-5f, 3f, 9f), new Vector3(12f, 10f, 18f)),
+        };
+
+        static void Probes(L1ArtLighting art, List<string> report)
+        {
+            Transform group = LevelKit.Group("Reflection Probes", art.transform);
+            var probes = new List<ReflectionProbe>();
+            foreach (var b in ProbeBoxes)
+            {
+                var probe = new GameObject("Probe " + b.name).AddComponent<ReflectionProbe>();
+                probe.transform.SetParent(group, false);
+                probe.transform.position = new Vector3(b.centre.x, 1.6f, b.centre.z);
+                probe.center = new Vector3(0f, b.centre.y - 1.6f, 0f);
+                probe.size = b.size;
+                probe.mode = ReflectionProbeMode.Custom;
+                probe.boxProjection = true;
+                probe.blendDistance = 2f;
+                probe.resolution = 256;
+                probe.hdr = true;
+                probe.clearFlags = ReflectionProbeClearFlags.Skybox;
+                probe.importance = 2;
+                probe.farClipPlane = 600f;
+                probes.Add(probe);
+            }
+
+            art.probes = probes.ToArray();
+            Directory.CreateDirectory($"{MaterialFolder}/Probes");
+            foreach (bool day in new[] { true, false })
+            {
+                SetState(art, day);
+                var textures = new Texture[probes.Count];
+                for (int i = 0; i < probes.Count; i++)
+                {
+                    string path = $"{MaterialFolder}/Probes/P_L1_{ProbeBoxes[i].name}_{(day ? "Day" : "Night")}.exr";
+                    bool ok = Lightmapping.BakeReflectionProbe(probes[i], path);
+                    AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                    textures[i] = AssetDatabase.LoadAssetAtPath<Texture>(path);
+                    if (!ok || textures[i] == null) report.Add($"probes: {path} did not bake");
+                }
+
+                if (day) art.day.probeTextures = textures;
+                else art.night.probeTextures = textures;
+            }
+
+            report.Add($"probes: {probes.Count} baked for day and night");
+        }
+
+        // The fallback sky outside every probe: wet ground, glass and water reflect this sky (zenith, horizon, ground, as the review
         // renders' world), a small HDR cubemap written once per state.
         static Cubemap SkyCube(string name, Color zenith, Color horizon, Color ground, float gain)
         {

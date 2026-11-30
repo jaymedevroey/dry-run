@@ -35,8 +35,10 @@ namespace DryRun.Level
             public Color fogColor;
             public float fogStart, fogEnd;
             public Color background;
-            public Cubemap reflection;     // the sky the wet ground, glass and water reflect (no skybox in the level)
+            public Cubemap reflection;     // the fallback sky the wet ground, glass and water reflect outside every probe
             public float reflectionIntensity;
+            public Material skybox;        // the overcast sky (DryRun/L1 Overcast Sky)
+            public Texture[] probeTextures;   // one baked cubemap per probe, in probes order
         }
 
         public Mode mode = Mode.FollowPhase;
@@ -50,6 +52,8 @@ namespace DryRun.Level
         public Light[] nightLights = new Light[0];
         public Renderer[] hiddenGreybox = new Renderer[0];     // grey-box visuals the art replaces (bookkeeping for re-runs)
         public GameObject[] attached = new GameObject[0];      // art moving parts riding on grey-box door and link pivots
+        public ReflectionProbe[] probes = new ReflectionProbe[0];   // street, quay and yard: wet ground and glass reflect them
+        public Light[] replacedGreyboxLights = new Light[0];   // grey-box lamp lights an art lamp light stands in for at night
 
         public bool IsDay { get; private set; }
 
@@ -72,6 +76,8 @@ namespace DryRun.Level
                 if (g != null) g.SetActive(!isDay);
             foreach (Light l in nightLights)
                 if (l != null) l.enabled = !isDay;
+            foreach (Light l in replacedGreyboxLights)
+                if (l != null) l.enabled = false;
 
             Key k = isDay ? day : night;
             RenderSettings.ambientMode = AmbientMode.Trilight;
@@ -99,16 +105,22 @@ namespace DryRun.Level
             }
 
             if (volume != null) volume.sharedProfile = isDay ? dayProfile : nightProfile;
+            RenderSettings.skybox = k.skybox;
+            for (int i = 0; i < probes.Length; i++)
+                if (probes[i] != null && k.probeTextures != null && i < k.probeTextures.Length && k.probeTextures[i] != null)
+                    probes[i].customBakedTexture = k.probeTextures[i];
             ApplyCameras();
         }
 
         public Color Background => IsDay ? day.background : night.background;
+        public Material Sky => IsDay ? day.skybox : night.skybox;
 
         void ApplyCameras()
         {
             foreach (Camera view in FindObjectsByType<Camera>(FindObjectsInactive.Include))
             {
-                view.clearFlags = CameraClearFlags.SolidColor;
+                if (view.GetComponent<ReflectionProbe>() != null) continue;
+                view.clearFlags = Sky != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
                 view.backgroundColor = Background;
             }
         }
