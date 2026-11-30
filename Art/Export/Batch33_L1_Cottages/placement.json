@@ -1,0 +1,51 @@
+{
+  "batch": "Batch33_L1_Cottages",
+  "units": "metres, level (Unity) axes: x east, y up, z north; yaw about +y",
+  "boundary": "X07: the facades of both models are its collider (solid)",
+  "instances": [
+    {
+      "model": "SM_L1_Cottages_RailwayCottage",
+      "id": "B13",
+      "position": [
+        15.7,
+        0.0,
+        1.9
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "lit": [
+        "Emit_Window_Warm (O51, first floor, behind a blind)"
+      ],
+      "openings": [
+        "O45",
+        "O46",
+        "O47",
+        "O48",
+        "O49",
+        "O50",
+        "O51"
+      ]
+    },
+    {
+      "model": "SM_L1_Cottages_BrickBlock",
+      "id": "B14",
+      "position": [
+        16.305,
+        0.0,
+        7.95
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "lit": [],
+      "openings": [
+        "O52",
+        "O53",
+        "O54",
+        "O55",
+        "O56"
+      ]
+    }
+  ]
+}
