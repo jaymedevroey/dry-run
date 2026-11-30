@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-BLOCK = os.path.join(ROOT, "docs", "level", "L1_block.json")
+BLOCK = os.environ.get("L1_BLOCK") or os.path.join(ROOT, "docs", "level", "L1_block.json")
 PREVIEW = os.path.join(ROOT, "Builds", "map-scratch", "preview")
 
 INK, PAPER, GREY = "#1c2530", "#f4f1e8", "#8a8f96"
@@ -357,10 +357,52 @@ def site(L):
     return cv.save("L1_site")
 
 
+# Where a room's name goes when its rectangle's centre is a poor place (on furniture, in a corner of an L).
+LABEL_AT = {"Showroom": (3.6, 4.55), "Upper Hall": (5.3, 8.6), "Cellar": (5.3, 8.4), "Office": (0.9, 3.6), "Back Hall": (5.4, 8.6),
+            "Staff Room": (11.8, 8.45), "Strong Room": (11.8, 8.1)}
+
+
+def lock_tag(d):
+    lock = d["lock"]
+    if lock["keyLevel"]:
+        return "card %d%s" % (lock["keyLevel"], ", maglock" if "maglock" in d["devices"] else "")
+    if lock["tier"]:
+        return "lock tier %d%s" % (lock["tier"], ", one-sided" if lock["by_hand_from"] else "")
+    return "no lock"
+
+
+def display_rect(dd, rooms):
+    """The bed of a window display: from a to b on the window's line, depth into the room (0.1 m wall half first)."""
+    a, b = dd["a"], dd["b"]
+    ln = math.dist(a, b)
+    n = (-(b[1] - a[1]) / ln, (b[0] - a[0]) / ln)
+    mid = ((a[0] + b[0]) / 2 + n[0] * 0.5, (a[1] + b[1]) / 2 + n[1] * 0.5)
+    if not any(point_in(mid, room_poly(r)) for r in rooms):
+        n = (-n[0], -n[1])
+    k0, k1 = 0.1, 0.1 + dd["depth"]
+    return [(a[0] + n[0] * k0, a[1] + n[1] * k0), (b[0] + n[0] * k0, b[1] + n[1] * k0), (b[0] + n[0] * k1, b[1] + n[1] * k1), (a[0] + n[0] * k1, a[1] + n[1] * k1)]
+
+
+def point_in(pt, poly):
+    c = False
+    for i in range(len(poly)):
+        a, b = poly[i], poly[i - 1]
+        if (a[1] > pt[1]) != (b[1] > pt[1]) and pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]:
+            c = not c
+    return c
+
+
 def draw_floor(v, L, f, fittings=True, names=True, ids=True):
     J = L["jeweller"]
     for r in f["rooms"]:
         v.poly(room_poly(r), fill=FILL[r["zone"]], stroke=INK, width=5)
+    if f["id"] == "ground":
+        for fu in J.get("furniture", []):
+            x0, z0, x1, z1 = fu["rect"]
+            v.poly([(x0, z0), (x1, z0), (x1, z1), (x0, z1)], fill="#c9c2b2", stroke=INK, width=1)
+        for w in f["windows"]:
+            if "display" in w:
+                v.poly(display_rect(w["display"], f["rooms"]), fill="#c8b48a" if w["display"].get("back", True) else "#e2d5b5", stroke=INK, width=1)
     for st in f["stairs"]:
         if "rect" in st:
             x0, z0, x1, z1 = st["rect"]
@@ -406,14 +448,20 @@ def draw_floor(v, L, f, fittings=True, names=True, ids=True):
         v.line([hinge, arc[-1]], stroke=col, width=2.5)
         if names:
             m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-            off = {"Front Door": (-30, 22), "Side Door": (0, 24), "Staff Door": (-34, 3), "Fire Exit": (30, 22)}.get(d["name"], (0, -6 if a[1] == b[1] else 3))
+            # Labels sit in open floor next to their door: (dx, dy) in pixels from the door's middle.
+            off = {"Front Door": (-40, 30), "Canal Door": (34, -42), "Side Door": (44, 24), "Staff Door": (-44, 14), "Stair Door": (-42, -6),
+                   "Strong Room Door": (22, 46), "Office Door": (-48, -6), "Workshop Door": (0, 22), "Upper Stair Door": (-46, -6),
+                   "Staff Room Door": (26, -14), "Fire Exit": (0, 52), "Basement Stair Door": (-50, -6), "Utility Door": (0, -10)}.get(d["name"], (0, -6 if a[1] == b[1] else 3))
             v.label(m, d["name"], size=9, bold=True, fill=col, anchor="middle", dx=off[0], dy=off[1], halo=True)
+            v.label(m, lock_tag(d), size=9, fill=col, anchor="middle", dx=off[0], dy=off[1] + 11, halo=True)
     if names:
         for r in f["rooms"]:
             x0, z0, x1, z1 = r["rect"]
-            c = ((x0 + x1) / 2, (z0 + z1) / 2)
-            v.label(c, r["name"], size=11, bold=True, anchor="middle", dy=-2)
-            v.label(c, "%.1f x %.1f clear" % (x1 - x0 - 0.2, z1 - z0 - 0.2), size=9, anchor="middle", dy=11, fill="#5a6068")
+            c = LABEL_AT.get(r["name"], ((x0 + x1) / 2, (z0 + z1) / 2))
+            cl = r.get("clear") or {"size": [x1 - x0 - 0.2, z1 - z0 - 0.2], "area_m2": (x1 - x0 - 0.2) * (z1 - z0 - 0.2)}
+            v.label(c, r["name"], size=12, bold=True, anchor="middle", dy=-4, halo=True)
+            v.label(c, "%.1f x %.1f m" % tuple(cl["size"]), size=10, anchor="middle", dy=9, fill="#3d434b", halo=True)
+            v.label(c, "%.1f m2 clear" % cl["area_m2"], size=10, anchor="middle", dy=21, fill="#3d434b", halo=True)
     if fittings:
         S = J["security"]
         on = {r["name"] for r in f["rooms"]}
@@ -427,10 +475,6 @@ def draw_floor(v, L, f, fittings=True, names=True, ids=True):
             fit += [("keypad", S["alarm"]["keypad"]["pos"]), ("safe", S["safe"]["pos"])]
             sp, ss = S["safe"]["pos"], S["safe"]["size"]
             v.poly([(sp[0] - ss[0] / 2, sp[2] - ss[2] / 2), (sp[0] + ss[0] / 2, sp[2] - ss[2] / 2), (sp[0] + ss[0] / 2, sp[2] + ss[2] / 2), (sp[0] - ss[0] / 2, sp[2] + ss[2] / 2)], fill="#4a4f57", stroke=INK)
-            for w in f["windows"]:
-                if "display" in w:
-                    dd = w["display"]
-                    v.poly([(dd["x0"], 0.1), (dd["x1"], 0.1), (dd["x1"], 0.1 + dd["depth"]), (dd["x0"], 0.1 + dd["depth"])], fill="#c8b48a", stroke=INK, width=1)
         if f["id"] == "first":
             fit += [("checklist, rota", S["alarm"]["checklist"]["pos"])] + [(k["name"], k["pos"]) for k in S["key_cards"] if k["pos"]] + [(n["name"], n["pos"]) for n in S["notes"] if n["room"] == "Office"]
         for name, pos in fit:
@@ -459,22 +503,29 @@ def floors(L):
                 v.poly(b["footprint"], stroke=GREY, width=1, dash="4,3")
         draw_floor(v, L, fl[fid])
         if fid == "ground":
+            for h in J.get("history", []):
+                if h.get("old_showroom"):
+                    v.poly(h["old_showroom"], stroke="#7b1fa2", width=2, dash="6,4")
+                    v.label((5.9, 0.35), "showroom before %s-%s (dashed)" % (h["date"][8:10], h["date"][5:7]), size=8, fill="#7b1fa2", anchor="end", halo=True)
+            for fu in J.get("furniture", []):
+                x0, z0, x1, z1 = fu["rect"]
+                if fu["name"] in ("Display Island", "Sales Counter"):
+                    v.label(((x0 + x1) / 2, (z0 + z1) / 2), fu["name"].split(" ")[-1].lower(), size=8, anchor="middle", dy=3, fill="#3d434b")
             for p in L["props"]:
                 if p["kind"] in ("bin 1100 l", "stair", "gate", "fence", "landing"):
                     v.poly(v.box_of(p["pos"], p["size"], p["yaw"]), stroke=GREY, width=1)
-            v.dim((0.0, 0.0), (6.0, 0.0), -1.0)
-            v.dim((6.0, 0.0), (8.3, 0.0), -1.0)
+            v.dim((0.0, 0.0), (6.0, 0.0), -1.4)
+            v.dim((6.0, 0.0), (8.3, 0.0), -1.4)
             v.dim((3.6, 9.4), (12.8, 9.4), 1.7)
             v.dim((12.8, 6.0), (12.8, 9.4), -0.6)
             v.dim((-1.3, 0.0), (-1.3, 6.0), 0.5)
             v.label((10.4, 3.0), "yard (open)", size=10, anchor="middle", fill="#5a6068")
-            v.label((-0.2, 4.2), "B04", size=9, anchor="middle", fill="#5a6068")
         if fid == "first":
             for p in L["props"]:
                 if p["kind"] in ("stair", "landing"):
                     v.poly(v.box_of(p["pos"], p["size"], p["yaw"]), stroke=GREY, width=1)
             v.label((11.7, 4.6), "fire escape", size=9, anchor="middle", fill="#5a6068")
-            v.label((7.15, 3.0), "side passage roof, 3.6 m", size=9, anchor="middle", fill="#5a6068")
+            v.label((7.15, 1.2), "side passage roof, 3.6 m", size=9, anchor="middle", fill="#5a6068")
         v.furniture(north=(i == 2))
     y = 80 + 13.6 * s + 34
     cv.text((20, y), "Doors", size=14, bold=True)
@@ -488,7 +539,10 @@ def floors(L):
             k += 1
     y2 = y + 48 + k * 14
     cv.text((20, y2), "Colours: blue public, tan staff, red secure. Door colour: grey no lock, blue mechanical, ochre card level 1, red card level 2. Dots: ochre fittings, yellow loot, green hiding spots, red cameras.", size=10)
+    cv.text((20, y2 + 30), "Grey boxes: showroom furniture (30-11 fit-out); tan: window display beds (dark: closed back). Purple dashes: the showroom before the 30-11 enlargement.", size=10)
     cv.text((20, y2 + 15), J["floors"][3]["note"], size=10, fill="#5a6068")
+    os.makedirs(PREVIEW, exist_ok=True)
+    cv.im.save(os.path.join(PREVIEW, "L1_jeweller_floors.png"))
     return cv.save("L1_jeweller_floors")
 
 
@@ -563,7 +617,7 @@ def security(L):
         cv.text((w.left + 6, w.top + 16), title, size=14, bold=True)
         draw_floor(w, L, fl[fid], fittings=True, names=True, ids=False)
         w.furniture(north=False, bar=2)
-    cam_label = {"Showroom": (-9, 15, "end"), "Corridor": (9, 15, "start"), "Strong Room": (10, 24, "start")}
+    cam_label = {"Showroom": (-9, -8, "end"), "Back Hall": (9, 15, "start"), "Strong Room": (-10, -8, "end")}
     for c in S["cameras"]:
         room = [r for r in fl["ground"]["rooms"] if r["name"] == c["room"]][0]
         cone(views["ground"], c, RED, room_poly(room))

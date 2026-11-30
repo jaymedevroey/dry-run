@@ -14,6 +14,9 @@
                 scouting stand and both starts a level line at eye height (1.65 m) is stopped in all 360 directions,
                 within 150 m, by a building, a wall, trees or a backdrop volume (the road arch is looked through, into
                 the underpass); the far edges of both canal arms are bounded all the way (no open water)
+ 10 showroom    (30-11 enlargement) the showroom has at least showroom_floor.area_min_m2 of clear floor, and along every
+                walking loop of showroom_floor the clear aisle to the walls' inner faces, the furniture and the window
+                display beds is at least showroom_floor.aisle_min wide
 
 Sight in 7 and 8: a line from the eye to the target, blocked by walls (0.2 m, floor to floor), floor slabs and other
 buildings; glass and doors that stand open let it through. Vehicles and props never block (the cautious side for 7).
@@ -28,7 +31,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-BLOCK = os.path.join(ROOT, "docs", "level", "L1_block.json")
+BLOCK = os.environ.get("L1_BLOCK") or os.path.join(ROOT, "docs", "level", "L1_block.json")
 INVENTORY = os.path.join(ROOT, "docs", "level", "L1_INVENTORY.md")
 EPS = 0.02
 fails, notes = [], []
@@ -286,7 +289,7 @@ for o in L["openings"]:
     if o["building"] in part and ("window" in o["kind"] or "glazed" in o["kind"]) and "barred" not in o["kind"]:
         glass.append((o["a"], o["b"], o["sill"], o["head"]))
 disp = [w["display"] for w in floors["ground"]["windows"] if "display" in w]
-blocks = [([d["x0"], 0.0], [d["x1"], 0.0], 0.0, 3.0) for d in disp]      # the closed-back display behind the shop window
+blocks = [(d["a"], d["b"], 0.0, 3.0) for d in disp if d.get("back", True)]      # a closed-back display behind a shop window
 
 
 def door_portals(open_names):
@@ -540,6 +543,53 @@ for g in L["ground"]:
                         fail("far bank", "%s %s: open water edge at (%.1f, %.1f), nothing bounds it within 3.5 m" % (g["id"], g["name"], pt[0], pt[1]))
 notes.append("canal edges: %d open points on the water polygons of both arms; far-bank ids %d" % (open_water, len(far_ids)))
 
+# 10 showroom (30-11 enlargement)
+def dist_rect(pt, r):
+    dx = max(r[0] - pt[0], 0.0, pt[0] - r[2])
+    dz = max(r[1] - pt[1], 0.0, pt[1] - r[3])
+    return math.hypot(dx, dz)
+
+
+SF = J.get("showroom_floor")
+if SF:
+    show = [r for r in floors["ground"]["rooms"] if r["name"] == "Showroom"][0]
+    if show["clear"]["area_m2"] < SF["area_min_m2"] - 1e-9:
+        fail("showroom", "Showroom has %.1f m2 of clear floor, the minimum is %.1f" % (show["clear"]["area_m2"], SF["area_min_m2"]))
+    sp = room_poly(show)
+    obstacles = [f["rect"] for f in J.get("furniture", []) if f["room"] == "Showroom"]
+    for w in floors["ground"]["windows"]:
+        if "display" not in w:
+            continue
+        d = w["display"]
+        a, b = d["a"], d["b"]
+        ln = math.dist(a, b)
+        n = (-(b[1] - a[1]) / ln, (b[0] - a[0]) / ln)
+        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        if not inside((mid[0] + n[0] * 0.5, mid[1] + n[1] * 0.5), sp):
+            n = (-n[0], -n[1])
+        pts = [a, b, (a[0] + n[0] * (0.1 + d["depth"]), a[1] + n[1] * (0.1 + d["depth"])), (b[0] + n[0] * (0.1 + d["depth"]), b[1] + n[1] * (0.1 + d["depth"]))]
+        obstacles.append([min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)])
+    narrowest = None
+    for loop in SF["loops"]:
+        lp = loop["points"]
+        for k in range(len(lp)):
+            p, q = lp[k], lp[(k + 1) % len(lp)]
+            n = max(1, int(math.dist(p, q) / 0.05))
+            for j in range(n + 1):
+                pt = (p[0] + (q[0] - p[0]) * j / n, p[1] + (q[1] - p[1]) * j / n)
+                if not inside(pt, sp):
+                    fail("showroom", "loop %s leaves the showroom at (%.2f, %.2f)" % (loop["name"], pt[0], pt[1]))
+                    continue
+                c = min([dist_poly(pt, sp) - 0.1] + [dist_rect(pt, r) for r in obstacles])
+                if narrowest is None or c < narrowest[0]:
+                    narrowest = (c, loop["name"], pt)
+    if narrowest and 2 * narrowest[0] < SF["aisle_min"] - 1e-6:
+        fail("showroom", "loop %s: aisle %.2f m at (%.2f, %.2f), the minimum is %.2f" % (narrowest[1], 2 * narrowest[0], narrowest[2][0], narrowest[2][1], SF["aisle_min"]))
+    if narrowest:
+        notes.append("showroom: %.1f m2 clear (minimum %.0f); %d furniture pieces and %d display beds; narrowest loop aisle %.2f m at (%.2f, %.2f) on '%s'" %
+                     (show["clear"]["area_m2"], SF["area_min_m2"], len(obstacles) - len([w for w in floors["ground"]["windows"] if "display" in w]),
+                      len([w for w in floors["ground"]["windows"] if "display" in w]), 2 * narrowest[0], narrowest[2][0], narrowest[2][1], narrowest[1]))
+
 print("L1 layout checks: %s" % os.path.relpath(BLOCK, ROOT))
 print("ids: " + ", ".join("%s %d" % (c, len(L[c])) for c in CATS))
 for n in notes:
@@ -553,4 +603,4 @@ if fails:
     for f in fails:
         print("  " + f)
     sys.exit(1)
-print("OK: 9 checks passed")
+print("OK: %d checks passed" % (10 if SF else 9))
