@@ -800,11 +800,10 @@ def main():
             instances.append(row)
         return objs
 
-    # buildings
-    m4, info4 = build_b04(blds["B04"], ops, rng)
-    finish(m4, [{"id": "B04", "position": info4["pivot_level"], "yaw": 0.0, "scale": 1.0, "solid": True,
-                 "lit": ["Emit_Window_Warm (shop interior behind O12, O11)", "Emit_Lamp_Warm (table lamp)"],
-                 "builder": "L1_block.json B04 footprint centroid"}], info4)
+    # buildings. 30-11: the lock-up shop B04 is the jeweller's (LEVEL_L1 4.1); its model moved to Batch29_L1_Jeweller
+    # (SM_L1_Jeweller_B04_Shell). build_b04 still runs, unexported, only so the random stream reaches the cafe as
+    # before and the cafe rebuilds unchanged.
+    build_b04(blds["B04"], ops, rng)
     m5, info5 = build_b05(blds["B05"], ops, rng)
     finish(m5, [{"id": "B05", "position": info5["pivot_level"], "yaw": 0.0, "scale": 1.0, "solid": True,
                  "lit": ["Emit_Window_Warm (cafe interior behind O16, O17)", "Emit_Lamp_Warm (pendant bulbs)"],
