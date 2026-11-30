@@ -65,7 +65,7 @@ namespace DryRun.Tests
                 Assert.IsNotNull(GameObject.Find(root), "Missing " + root);
             Assert.IsEmpty(GameObject.Find("Level/Backdrop").GetComponentsInChildren<Collider>(true), "The backdrop has no collision");
             Assert.AreEqual(layout.scouting.Length, GameObject.Find("Level/Scouting").transform.childCount);
-            Assert.AreEqual(6, layout.waysIn.Length, "Six ways in (LEVEL_L1 5)");
+            Assert.AreEqual(7, layout.waysIn.Length, "Seven ways in (LEVEL_L1 5; the canal door since 30-11)");
             Assert.IsNull(HeistState.Instance, "The grey-box runs no mission");
         }
 
@@ -96,7 +96,7 @@ namespace DryRun.Tests
         }
 
         [UnityTest]
-        public IEnumerator Night_Start_Reaches_The_Outside_Of_All_Six_Ways_In()
+        public IEnumerator Night_Start_Reaches_The_Outside_Of_All_Seven_Ways_In()
         {
             yield return Load(LevelPhase.Night);
             TestWorld.UnlockAll(false);     // the stair gate: the fire exit and the stair window are on the landing behind it
@@ -155,14 +155,14 @@ namespace DryRun.Tests
         {
             yield return Load(LevelPhase.Night);
             Vector3 basement = RoomVolume.Find("Basement Stairs").anchor;
-            Vector3 upper = RoomVolume.Find("Upper Landing").anchor;
+            Vector3 upper = RoomVolume.Find("Upper Hall").anchor;
             bot.Player.Teleport(basement + Vector3.up * 0.02f, 0f);
             yield return bot.Wait(0.3f);
             Assert.AreEqual("Basement Stairs", bot.Room);
 
             bot.Frames = bot.AirborneFrames = 0;
             yield return bot.WalkTo(upper, 40f);
-            Assert.AreEqual("Upper Landing", bot.Room);
+            Assert.AreEqual("Upper Hall", bot.Room);
             Assert.Greater(bot.Player.transform.position.y, 3.1f);
             Assert.Less(bot.AirborneFrames, bot.Frames * 0.05f, "Player bounced on the way up");
 
@@ -210,7 +210,7 @@ namespace DryRun.Tests
             yield return Load(LevelPhase.Night);
             var doors = new List<Door>(GameObject.Find("Level/Doors").GetComponentsInChildren<Door>());
             doors.Add(GameObject.Find("Level/Traversals/Stair Gate").GetComponent<Door>());
-            Assert.AreEqual(17, doors.Count, "16 doors and the stair gate");
+            Assert.AreEqual(14, doors.Count, "13 doors and the stair gate (LEVEL_L1 7, 30-11)");
             foreach (Door door in doors)
             {
                 Lock padlock = door.Lock;

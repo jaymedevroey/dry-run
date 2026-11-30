@@ -1623,6 +1623,17 @@ namespace DryRun.EditorTools
             foreach (Storey s in storeys) foreach (RoomDef r in s.rooms) if (!names.Contains(r.name)) names.Add(r.name);
             layout.rooms = names.ToArray();
             layout.outsideAreas = new[] { "Street", "Yard", "Fire Escape" };
+
+            L1Json floor = J["jeweller"].Get("showroom_floor");
+            if (!floor.IsNull)
+            {
+                layout.showroomAreaMin = floor["area_min_m2"].F;
+                layout.aisleMin = floor["aisle_min"].F;
+                layout.pocketMin = floor["pocket_min"].F;
+                layout.showroomLoops = floor["loops"].Items
+                    .Select(l => new L1Layout.Loop { name = l["name"].S, points = l["points"].Items.Select(p => p.XZ).ToArray() }).ToArray();
+            }
+
             return layout;
         }
 
