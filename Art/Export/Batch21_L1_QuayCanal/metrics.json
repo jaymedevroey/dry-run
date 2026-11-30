@@ -1,0 +1,1642 @@
+{
+ "batch": "Batch21_L1_QuayCanal",
+ "slots": {
+  "Stone_Quay": {
+   "albedo": "#857E70",
+   "metallic": 0.0,
+   "smoothness": 0.4,
+   "what": "quay wall blocks, coursed rubble ashlar, weathered grey-buff"
+  },
+  "Stone_Dressed": {
+   "albedo": "#958C7C",
+   "metallic": 0.0,
+   "smoothness": 0.45,
+   "what": "coping stones (dressed granite-sandstone), wet"
+  },
+  "Stone_Flag": {
+   "albedo": "#867A68",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "what": "sandstone paving flags, wet"
+  },
+  "Granite_Kerb": {
+   "albedo": "#7A7874",
+   "metallic": 0.0,
+   "smoothness": 0.45,
+   "what": "granite kerb"
+  },
+  "Cast_Iron_Black": {
+   "albedo": "#232426",
+   "metallic": 0.0,
+   "smoothness": 0.55,
+   "what": "painted cast iron and black steel (railing, ladder, rings, outlet)"
+  },
+  "Water_Canal": {
+   "albedo": "#38413B",
+   "metallic": 0.0,
+   "smoothness": 0.93,
+   "what": "canal water stand-in: dark, still, reflective"
+  }
+ },
+ "models": {
+  "SM_L1_Quay_Wall_West": {
+   "role": "quay wall, west arm, canal bed to the coping bed",
+   "kind": "architecture",
+   "triangles": 4838,
+   "budget": "architecture: no prop budget (ART_BIBLE 7), 512 px/m UVs",
+   "within_budget": null,
+   "material_slots": [
+    "Stone_Quay",
+    "Stone_Dressed",
+    "Cast_Iron_Black"
+   ],
+   "unknown_slots": [],
+   "bounds_unity": {
+    "min": [
+     -0.447,
+     -4.0,
+     -36.8
+    ],
+    "max": [
+     0.3,
+     -0.3,
+     36.8
+    ],
+    "size": [
+     0.747,
+     3.7,
+     73.6
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "SM_L1_Quay_Wall_West",
+     "unity_position": [
+      -10.9,
+      0.0,
+      21.2
+     ],
+     "unity_yaw": 0,
+     "builder": "X02"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": false,
+    "extents_off_grid_axes": [
+     "x"
+    ],
+    "pivot_on_grid": true
+   },
+   "fbx": "Art/Export/Batch21_L1_QuayCanal/SM_L1_Quay_Wall_West.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 0,
+   "parts": 9,
+   "notes": [],
+   "footprint": {
+    "builder": "none: render only, no builder box",
+    "match": null
+   },
+   "vertex_colour": "Col: R wet and dark, G algae and moss, B soot streak"
+  },
+  "SM_L1_Quay_Wall_South": {
+   "role": "quay wall, south arm, canal bed to the coping bed",
+   "kind": "architecture",
+   "triangles": 1836,
+   "budget": "architecture: no prop budget (ART_BIBLE 7), 512 px/m UVs",
+   "within_budget": null,
+   "material_slots": [
+    "Stone_Quay",
+    "Stone_Dressed",
+    "Cast_Iron_Black"
+   ],
+   "unknown_slots": [],
+   "bounds_unity": {
+    "min": [
+     -13.17,
+     -4.0,
+     -0.447
+    ],
+    "max": [
+     13.17,
+     -0.3,
+     0.3
+    ],
+    "size": [
+     26.34,
+     3.7,
+     0.747
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "SM_L1_Quay_Wall_South",
+     "unity_position": [
+      1.97,
+      0.0,
+      -15.3
+     ],
+     "unity_yaw": 0,
+     "builder": "X03"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": false,
+    "extents_off_grid_axes": [
+     "x",
+     "z"
+    ],
+    "pivot_on_grid": false
+   },
+   "fbx": "Art/Export/Batch21_L1_QuayCanal/SM_L1_Quay_Wall_South.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 0,
+   "parts": 5,
+   "notes": [],
+   "footprint": {
+    "builder": "none: render only, no builder box",
+    "match": null
+   },
+   "vertex_colour": "Col: R wet and dark, G algae and moss, B soot streak"
+  },
+  "SM_L1_Quay_Coping_West": {
+   "role": "coping course, west arm, with the corner stone",
+   "kind": "architecture",
+   "triangles": 7668,
+   "budget": "architecture: no prop budget (ART_BIBLE 7), 512 px/m UVs",
+   "within_budget": null,
+   "material_slots": [
+    "Stone_Dressed"
+   ],
+   "unknown_slots": [],
+   "bounds_unity": {
+    "min": [
+     -0.265,
+     -0.3,
+     -32.84
+    ],
+    "max": [
+     0.225,
+     0.002,
+     32.794
+    ],
+    "size": [
+     0.49,
+     0.302,
+     65.634
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "SM_L1_Quay_Coping_West",
+     "unity_position": [
+      -10.975,
+      0.0,
+      17.2
+     ],
+     "unity_yaw": 0,
+     "builder": "X02+G11"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": false,
+    "extents_off_grid_axes": [
+     "x",
+     "y",
+     "z"
+    ],
+    "pivot_on_grid": false
+   },
+   "fbx": "Art/Export/Batch21_L1_QuayCanal/SM_L1_Quay_Coping_West.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 0,
+   "parts": 71,
+   "notes": [],
+   "footprint": {
+    "builder": "none: render only, no builder box",
+    "match": null
+   },
+   "vertex_colour": "Col: R wet and dark, G algae and moss, B soot streak"
+  },
+  "SM_L1_Quay_Coping_South": {
+   "role": "coping course, south arm",
+   "kind": "architecture",
+   "triangles": 2916,
+   "budget": "architecture: no prop budget (ART_BIBLE 7), 512 px/m UVs",
+   "within_budget": null,
+   "material_slots": [
+    "Stone_Dressed"
+   ],
+   "unknown_slots": [],
+   "bounds_unity": {
+    "min": [
+     -12.714,
+     -0.3,
+     -0.265
+    ],
+    "max": [
+     13.164,
+     0.0016,
+     0.225
+    ],
+    "size": [
+     25.878,
+     0.3016,
+     0.49
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "SM_L1_Quay_Coping_South",
+     "unity_position": [
+      1.97,
+      0.0,
+      -15.375
+     ],
+     "unity_yaw": 0,
+     "builder": "X03+G12"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": false,
+    "extents_off_grid_axes": [
+     "x",
+     "y",
+     "z"
+    ],
+    "pivot_on_grid": false
+   },
+   "fbx": "Art/Export/Batch21_L1_QuayCanal/SM_L1_Quay_Coping_South.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 0,
+   "parts": 27,
+   "notes": [],
+   "footprint": {
+    "builder": "none: render only, no builder box",
+    "match": null
+   },
+   "vertex_colour": "Col: R wet and dark, G algae and moss, B soot streak"
+  },
+  "SM_L1_Quay_Walkway_West": {
+   "role": "G11 quay walkway, west arm: flags and kerb (the coping is its own model)",
+   "kind": "architecture",
+   "triangles": 192,
+   "budget": "architecture: no prop budget (ART_BIBLE 7), 512 px/m UVs",
+   "within_budget": null,
+   "material_slots": [
+    "Stone_Flag",
+    "Granite_Kerb"
+   ],
+   "unknown_slots": [],
+   "bounds_unity": {
+    "min": [
+     -0.45,
+     -0.3,
+     -16.1
+    ],
+    "max": [
+     0.9,
+     0.0,
+     16.55
+    ],
+    "size": [
+     1.35,
+     0.3,
+     32.65
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "SM_L1_Quay_Walkway_West",
+     "unity_position": [
+      -10.3,
+      0.0,
+      0.95
+     ],
+     "unity_yaw": 0,
+     "builder": "G11"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": false,
+    "extents_off_grid_axes": [
+     "x",
+     "z"
+    ],
+    "pivot_on_grid": false
+   },
+   "fbx": "Art/Export/Batch21_L1_QuayCanal/SM_L1_Quay_Walkway_West.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 0,
+   "parts": 3,
+   "notes": [],
+   "footprint": {
+    "builder": "none: render only, no builder box",
+    "match": null
+   },
+   "vertex_colour": "Col: R wet and dark, G algae and moss, B soot streak"
+  },
+  "SM_L1_Quay_Walkway_South": {
+   "role": "G12 quay walkway, south arm: flags and kerb (the coping is its own model)",
+   "kind": "architecture",
+   "triangles": 204,
+   "budget": "architecture: no prop budget (ART_BIBLE 7), 512 px/m UVs",
+   "within_budget": null,
+   "material_slots": [
+    "Stone_Flag",
+    "Granite_Kerb"
+   ],
+   "unknown_slots": [],
+   "bounds_unity": {
+    "min": [
+     -12.27,
+     -0.3,
+     -0.65
+    ],
+    "max": [
+     12.27,
+     0.0,
+     1.1
+    ],
+    "size": [
+     24.54,
+     0.3,
+     1.75
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "SM_L1_Quay_Walkway_South",
+     "unity_position": [
+      2.87,
+      0.0,
+      -14.5
+     ],
+     "unity_yaw": 0,
+     "builder": "G12"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": false,
+    "extents_off_grid_axes": [
+     "x",
+     "z"
+    ],
+    "pivot_on_grid": false
+   },
+   "fbx": "Art/Export/Batch21_L1_QuayCanal/SM_L1_Quay_Walkway_South.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 0,
+   "parts": 2,
+   "notes": [],
+   "footprint": {
+    "builder": "none: render only, no builder box",
+    "match": null
+   },
+   "vertex_colour": "Col: R wet and dark, G algae and moss, B soot streak"
+  },
+  "SM_L1_Quay_Water_West": {
+   "role": "G15 canal water surface at y -2.2 on the JSON polygon; slot Water_Canal",
+   "kind": "architecture",
+   "triangles": 180,
+   "budget": "architecture: no prop budget (ART_BIBLE 7), 512 px/m UVs",
+   "within_budget": null,
+   "material_slots": [
+    "Water_Canal"
+   ],
+   "unknown_slots": [],
+   "bounds_unity": {
+    "min": [
+     -6.4,
+     -0.1,
+     -42.5
+    ],
+    "max": [
+     6.4,
+     0.0,
+     42.5
+    ],
+    "size": [
+     12.8,
+     0.1,
+     85.0
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "SM_L1_Quay_Water_West",
+     "unity_position": [
+      -17.6,
+      -2.2,
+      15.5
+     ],
+     "unity_yaw": 0,
+     "builder": "G15"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": true,
+    "extents_off_grid_axes": [],
+    "pivot_on_grid": true
+   },
+   "fbx": "Art/Export/Batch21_L1_QuayCanal/SM_L1_Quay_Water_West.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 0,
+   "parts": 1,
+   "notes": [],
+   "footprint": {
+    "builder": "none: render only, no builder box",
+    "match": null
+   },
+   "vertex_colour": null
+  },
+  "SM_L1_Quay_Water_South": {
+   "role": "G16 canal water surface at y -2.2 on the JSON polygon; slot Water_Canal",
+   "kind": "architecture",
+   "triangles": 68,
+   "budget": "architecture: no prop budget (ART_BIBLE 7), 512 px/m UVs",
+   "within_budget": null,
+   "material_slots": [
+    "Water_Canal"
+   ],
+   "unknown_slots": [],
+   "bounds_unity": {
+    "min": [
+     -13.17,
+     -0.1,
+     -5.7
+    ],
+    "max": [
+     13.17,
+     0.0,
+     5.7
+    ],
+    "size": [
+     26.34,
+     0.1,
+     11.4
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "SM_L1_Quay_Water_South",
+     "unity_position": [
+      1.97,
+      -2.2,
+      -21.3
+     ],
+     "unity_yaw": 0,
+     "builder": "G16"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": false,
+    "extents_off_grid_axes": [
+     "x"
+    ],
+    "pivot_on_grid": false
+   },
+   "fbx": "Art/Export/Batch21_L1_QuayCanal/SM_L1_Quay_Water_South.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 0,
+   "parts": 1,
+   "notes": [],
+   "footprint": {
+    "builder": "none: render only, no builder box",
+    "match": null
+   },
+   "vertex_colour": null
+  },
+  "SM_L1_Quay_CanalBed": {
+   "role": "canal bed under both arms and the far quay wall base, bed to towpath level",
+   "kind": "architecture",
+   "triangles": 1492,
+   "budget": "architecture: no prop budget (ART_BIBLE 7), 512 px/m UVs",
+   "within_budget": null,
+   "material_slots": [
+    "Stone_Quay"
+   ],
+   "unknown_slots": [],
+   "bounds_unity": {
+    "min": [
+     -20.17,
+     -0.3,
+     -43.1
+    ],
+    "max": [
+     22.57,
+     2.2,
+     44.5
+    ],
+    "size": [
+     42.74,
+     2.5,
+     87.6
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "SM_L1_Quay_CanalBed",
+     "unity_position": [
+      -4.43,
+      -3.7,
+      15.5
+     ],
+     "unity_yaw": 0,
+     "builder": "G15+G16"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": false,
+    "extents_off_grid_axes": [
+     "x"
+    ],
+    "pivot_on_grid": false
+   },
+   "fbx": "Art/Export/Batch21_L1_QuayCanal/SM_L1_Quay_CanalBed.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 0,
+   "parts": 4,
+   "notes": [],
+   "footprint": {
+    "builder": "none: render only, no builder box",
+    "match": null
+   },
+   "vertex_colour": "Col: R wet and dark, G algae and moss, B soot streak"
+  },
+  "SM_L1_Quay_RailPost": {
+   "role": "cast-iron railing post: bolted base plate, moulded plinth with ribs, rail bosses, ball finial",
+   "kind": "prop",
+   "triangles": 1230,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Cast_Iron_Black"
+   ],
+   "unknown_slots": [],
+   "bounds_unity": {
+    "min": [
+     -0.05,
+     0.0,
+     -0.05
+    ],
+    "max": [
+     0.05,
+     1.1,
+     0.05
+    ],
+    "size": [
+     0.1,
+     1.1,
+     0.1
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "SM_L1_Quay_RailPost_P51",
+     "unity_position": [
+      -11.0,
+      0,
+      -13.05
+     ],
+     "unity_yaw": 0,
+     "builder": "P51"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P52",
+     "unity_position": [
+      -11.0,
+      0,
+      -10.7
+     ],
+     "unity_yaw": 0,
+     "builder": "P52"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P53",
+     "unity_position": [
+      -11.0,
+      0,
+      -8.35
+     ],
+     "unity_yaw": 0,
+     "builder": "P53"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P54",
+     "unity_position": [
+      -11.0,
+      0,
+      -6.0
+     ],
+     "unity_yaw": 0,
+     "builder": "P54"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P55",
+     "unity_position": [
+      -11.0,
+      0,
+      -3.65
+     ],
+     "unity_yaw": 0,
+     "builder": "P55"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P56",
+     "unity_position": [
+      -11.0,
+      0,
+      -1.3
+     ],
+     "unity_yaw": 0,
+     "builder": "P56"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P57",
+     "unity_position": [
+      -11.0,
+      0,
+      1.05
+     ],
+     "unity_yaw": 0,
+     "builder": "P57"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P58",
+     "unity_position": [
+      -11.0,
+      0,
+      3.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P58"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P59",
+     "unity_position": [
+      -11.0,
+      0,
+      5.75
+     ],
+     "unity_yaw": 0,
+     "builder": "P59"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P60",
+     "unity_position": [
+      -11.0,
+      0,
+      8.1
+     ],
+     "unity_yaw": 0,
+     "builder": "P60"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P61",
+     "unity_position": [
+      -11.0,
+      0,
+      10.45
+     ],
+     "unity_yaw": 0,
+     "builder": "P61"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P62",
+     "unity_position": [
+      -11.0,
+      0,
+      12.8
+     ],
+     "unity_yaw": 0,
+     "builder": "P62"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P63",
+     "unity_position": [
+      -11.0,
+      0,
+      15.15
+     ],
+     "unity_yaw": 0,
+     "builder": "P63"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P64",
+     "unity_position": [
+      -11.0,
+      0,
+      17.5
+     ],
+     "unity_yaw": 0,
+     "builder": "P64"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P65",
+     "unity_position": [
+      -8.57,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P65"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P66",
+     "unity_position": [
+      -6.15,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P66"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P67",
+     "unity_position": [
+      -3.73,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P67"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P68",
+     "unity_position": [
+      -1.3,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P68"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P69",
+     "unity_position": [
+      1.12,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P69"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P70",
+     "unity_position": [
+      3.55,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P70"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P71",
+     "unity_position": [
+      5.97,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P71"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P72",
+     "unity_position": [
+      8.4,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P72"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P85",
+     "unity_position": [
+      10.65,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P85"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P86",
+     "unity_position": [
+      12.9,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P86"
+    },
+    {
+     "instance": "SM_L1_Quay_RailPost_P87",
+     "unity_position": [
+      15.14,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P87"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": true,
+    "extents_off_grid_axes": [],
+    "pivot_on_grid": false
+   },
+   "fbx": "Art/Export/Batch21_L1_QuayCanal/SM_L1_Quay_RailPost.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 8,
+   "parts": 14,
+   "notes": [],
+   "footprint": {
+    "builder": "L1_block.json props size [0.1, 1.1, 0.1]",
+    "unity_min": [
+     -0.05,
+     0.0,
+     -0.05
+    ],
+    "unity_max": [
+     0.05,
+     1.1,
+     0.05
+    ],
+    "unity_size": [
+     0.1,
+     1.1,
+     0.1
+    ],
+    "core_bounds_unity": {
+     "min": [
+      -0.05,
+      0.0,
+      -0.05
+     ],
+     "max": [
+      0.05,
+      1.1,
+      0.05
+     ]
+    },
+    "core_max_deviation_mm": 0.0,
+    "beyond_footprint_mm": 0.0,
+    "match": true
+   },
+   "vertex_colour": null
+  },
+  "SM_L1_Quay_RailPost_Corner": {
+   "role": "cast-iron railing post: bolted base plate, moulded plinth with ribs, rail bosses, ball finial, the corner at the bend",
+   "kind": "prop",
+   "triangles": 1230,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Cast_Iron_Black"
+   ],
+   "unknown_slots": [],
+   "bounds_unity": {
+    "min": [
+     -0.05,
+     0.0,
+     -0.05
+    ],
+    "max": [
+     0.05,
+     1.1,
+     0.05
+    ],
+    "size": [
+     0.1,
+     1.1,
+     0.1
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "SM_L1_Quay_RailPost_Corner_P50",
+     "unity_position": [
+      -11.0,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P50"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": true,
+    "extents_off_grid_axes": [],
+    "pivot_on_grid": true
+   },
+   "fbx": "Art/Export/Batch21_L1_QuayCanal/SM_L1_Quay_RailPost_Corner.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 8,
+   "parts": 14,
+   "notes": [],
+   "footprint": {
+    "builder": "L1_block.json props size [0.1, 1.1, 0.1]",
+    "unity_min": [
+     -0.05,
+     0.0,
+     -0.05
+    ],
+    "unity_max": [
+     0.05,
+     1.1,
+     0.05
+    ],
+    "unity_size": [
+     0.1,
+     1.1,
+     0.1
+    ],
+    "core_bounds_unity": {
+     "min": [
+      -0.05,
+      0.0,
+      -0.05
+     ],
+     "max": [
+      0.05,
+      1.1,
+      0.05
+     ]
+    },
+    "core_max_deviation_mm": 0.0,
+    "beyond_footprint_mm": 0.0,
+    "match": true
+   },
+   "vertex_colour": null
+  },
+  "SM_L1_Quay_RailRun_2247": {
+   "role": "two round rails of one bay with their joint ferrules; the ends sit in the post bosses",
+   "kind": "prop",
+   "triangles": 264,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Cast_Iron_Black"
+   ],
+   "unknown_slots": [],
+   "bounds_unity": {
+    "min": [
+     0.02,
+     0.476,
+     -0.024
+    ],
+    "max": [
+     2.2267,
+     1.024,
+     0.024
+    ],
+    "size": [
+     2.2067,
+     0.548,
+     0.048
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "SM_L1_Quay_RailRun_2247_P72_P85",
+     "unity_position": [
+      8.4,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P72+P85+X03"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2247_P85_P86",
+     "unity_position": [
+      10.65,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P85+P86+X03"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2247_P86_P87",
+     "unity_position": [
+      12.9,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P86+P87+X03"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": false,
+    "extents_off_grid_axes": [
+     "x",
+     "y",
+     "z"
+    ],
+    "pivot_on_grid": false
+   },
+   "fbx": "Art/Export/Batch21_L1_QuayCanal/SM_L1_Quay_RailRun_2247.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 0,
+   "parts": 6,
+   "notes": [],
+   "footprint": {
+    "builder": "one bay between post centres, 2.247 m (streets.quay.railing)",
+    "unity_min": [
+     0.0,
+     0.48,
+     -0.02
+    ],
+    "unity_max": [
+     2.2467,
+     1.02,
+     0.02
+    ],
+    "unity_size": [
+     2.2467,
+     0.54,
+     0.04
+    ],
+    "core_bounds_unity": {
+     "min": [
+      0.02,
+      0.476,
+      -0.024
+     ],
+     "max": [
+      2.2267,
+      1.024,
+      0.024
+     ]
+    },
+    "core_max_deviation_mm": 20.0,
+    "beyond_footprint_mm": 4.0,
+    "match": false
+   },
+   "vertex_colour": null
+  },
+  "SM_L1_Quay_RailRun_2350": {
+   "role": "two round rails of one bay with their joint ferrules; the ends sit in the post bosses",
+   "kind": "prop",
+   "triangles": 264,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Cast_Iron_Black"
+   ],
+   "unknown_slots": [],
+   "bounds_unity": {
+    "min": [
+     0.02,
+     0.476,
+     -0.024
+    ],
+    "max": [
+     2.33,
+     1.024,
+     0.024
+    ],
+    "size": [
+     2.31,
+     0.548,
+     0.048
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "SM_L1_Quay_RailRun_2350_P50_P51",
+     "unity_position": [
+      -11.0,
+      0,
+      -15.4
+     ],
+     "unity_yaw": -90,
+     "builder": "P50+P51+X02"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2350_P51_P52",
+     "unity_position": [
+      -11.0,
+      0,
+      -13.05
+     ],
+     "unity_yaw": -90,
+     "builder": "P51+P52+X02"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2350_P52_P53",
+     "unity_position": [
+      -11.0,
+      0,
+      -10.7
+     ],
+     "unity_yaw": -90,
+     "builder": "P52+P53+X02"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2350_P53_P54",
+     "unity_position": [
+      -11.0,
+      0,
+      -8.35
+     ],
+     "unity_yaw": -90,
+     "builder": "P53+P54+X02"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2350_P54_P55",
+     "unity_position": [
+      -11.0,
+      0,
+      -6.0
+     ],
+     "unity_yaw": -90,
+     "builder": "P54+P55+X02"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2350_P55_P56",
+     "unity_position": [
+      -11.0,
+      0,
+      -3.65
+     ],
+     "unity_yaw": -90,
+     "builder": "P55+P56+X02"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2350_P56_P57",
+     "unity_position": [
+      -11.0,
+      0,
+      -1.3
+     ],
+     "unity_yaw": -90,
+     "builder": "P56+P57+X02"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2350_P57_P58",
+     "unity_position": [
+      -11.0,
+      0,
+      1.05
+     ],
+     "unity_yaw": -90,
+     "builder": "P57+P58+X02"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2350_P58_P59",
+     "unity_position": [
+      -11.0,
+      0,
+      3.4
+     ],
+     "unity_yaw": -90,
+     "builder": "P58+P59+X02"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2350_P59_P60",
+     "unity_position": [
+      -11.0,
+      0,
+      5.75
+     ],
+     "unity_yaw": -90,
+     "builder": "P59+P60+X02"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2350_P60_P61",
+     "unity_position": [
+      -11.0,
+      0,
+      8.1
+     ],
+     "unity_yaw": -90,
+     "builder": "P60+P61+X02"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2350_P61_P62",
+     "unity_position": [
+      -11.0,
+      0,
+      10.45
+     ],
+     "unity_yaw": -90,
+     "builder": "P61+P62+X02"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2350_P62_P63",
+     "unity_position": [
+      -11.0,
+      0,
+      12.8
+     ],
+     "unity_yaw": -90,
+     "builder": "P62+P63+X02"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2350_P63_P64",
+     "unity_position": [
+      -11.0,
+      0,
+      15.15
+     ],
+     "unity_yaw": -90,
+     "builder": "P63+P64+X02"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": false,
+    "extents_off_grid_axes": [
+     "x",
+     "y",
+     "z"
+    ],
+    "pivot_on_grid": false
+   },
+   "fbx": "Art/Export/Batch21_L1_QuayCanal/SM_L1_Quay_RailRun_2350.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 0,
+   "parts": 6,
+   "notes": [],
+   "footprint": {
+    "builder": "one bay between post centres, 2.350 m (streets.quay.railing)",
+    "unity_min": [
+     0.0,
+     0.48,
+     -0.02
+    ],
+    "unity_max": [
+     2.35,
+     1.02,
+     0.02
+    ],
+    "unity_size": [
+     2.35,
+     0.54,
+     0.04
+    ],
+    "core_bounds_unity": {
+     "min": [
+      0.02,
+      0.476,
+      -0.024
+     ],
+     "max": [
+      2.33,
+      1.024,
+      0.024
+     ]
+    },
+    "core_max_deviation_mm": 20.0,
+    "beyond_footprint_mm": 4.0,
+    "match": false
+   },
+   "vertex_colour": null
+  },
+  "SM_L1_Quay_RailRun_2425": {
+   "role": "two round rails of one bay with their joint ferrules; the ends sit in the post bosses",
+   "kind": "prop",
+   "triangles": 264,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Cast_Iron_Black"
+   ],
+   "unknown_slots": [],
+   "bounds_unity": {
+    "min": [
+     0.02,
+     0.476,
+     -0.024
+    ],
+    "max": [
+     2.405,
+     1.024,
+     0.024
+    ],
+    "size": [
+     2.385,
+     0.548,
+     0.048
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "SM_L1_Quay_RailRun_2425_P50_P65",
+     "unity_position": [
+      -11.0,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P50+P65+X03"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2425_P65_P66",
+     "unity_position": [
+      -8.57,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P65+P66+X03"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2425_P66_P67",
+     "unity_position": [
+      -6.15,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P66+P67+X03"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2425_P67_P68",
+     "unity_position": [
+      -3.73,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P67+P68+X03"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2425_P68_P69",
+     "unity_position": [
+      -1.3,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P68+P69+X03"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2425_P69_P70",
+     "unity_position": [
+      1.12,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P69+P70+X03"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2425_P70_P71",
+     "unity_position": [
+      3.55,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P70+P71+X03"
+    },
+    {
+     "instance": "SM_L1_Quay_RailRun_2425_P71_P72",
+     "unity_position": [
+      5.97,
+      0,
+      -15.4
+     ],
+     "unity_yaw": 0,
+     "builder": "P71+P72+X03"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": false,
+    "extents_off_grid_axes": [
+     "x",
+     "y",
+     "z"
+    ],
+    "pivot_on_grid": false
+   },
+   "fbx": "Art/Export/Batch21_L1_QuayCanal/SM_L1_Quay_RailRun_2425.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 0,
+   "parts": 6,
+   "notes": [],
+   "footprint": {
+    "builder": "one bay between post centres, 2.425 m (streets.quay.railing)",
+    "unity_min": [
+     0.0,
+     0.48,
+     -0.02
+    ],
+    "unity_max": [
+     2.425,
+     1.02,
+     0.02
+    ],
+    "unity_size": [
+     2.425,
+     0.54,
+     0.04
+    ],
+    "core_bounds_unity": {
+     "min": [
+      0.02,
+      0.476,
+      -0.024
+     ],
+     "max": [
+      2.405,
+      1.024,
+      0.024
+     ]
+    },
+    "core_max_deviation_mm": 20.0,
+    "beyond_footprint_mm": 4.0,
+    "match": false
+   },
+   "vertex_colour": null
+  },
+  "SM_L1_Quay_Ladder": {
+   "role": "black steel quay ladder from the coping into the water",
+   "kind": "prop",
+   "triangles": 1608,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Cast_Iron_Black"
+   ],
+   "unknown_slots": [],
+   "bounds_unity": {
+    "min": [
+     -0.25,
+     -3.0,
+     -0.19
+    ],
+    "max": [
+     0.25,
+     0.012,
+     0.145
+    ],
+    "size": [
+     0.5,
+     3.012,
+     0.335
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "SM_L1_Quay_Ladder_W",
+     "unity_position": [
+      -11.2,
+      0.0,
+      4.575
+     ],
+     "unity_yaw": 90,
+     "builder": "X02"
+    },
+    {
+     "instance": "SM_L1_Quay_Ladder_S",
+     "unity_position": [
+      4.76,
+      0.0,
+      -15.6
+     ],
+     "unity_yaw": 0,
+     "builder": "X03"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": false,
+    "extents_off_grid_axes": [
+     "y",
+     "z"
+    ],
+    "pivot_on_grid": false
+   },
+   "fbx": "Art/Export/Batch21_L1_QuayCanal/SM_L1_Quay_Ladder.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 64,
+   "parts": 54,
+   "notes": [],
+   "footprint": {
+    "builder": "none: render only, no builder box",
+    "match": null
+   },
+   "vertex_colour": null
+  },
+  "SM_L1_Quay_MooringRing": {
+   "role": "iron mooring ring on an eye bolt and plate, on the wall face under the coping",
+   "kind": "prop",
+   "triangles": 762,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Cast_Iron_Black"
+   ],
+   "unknown_slots": [],
+   "bounds_unity": {
+    "min": [
+     -0.086,
+     -0.638,
+     -0.073
+    ],
+    "max": [
+     0.086,
+     -0.43,
+     0.0
+    ],
+    "size": [
+     0.172,
+     0.208,
+     0.073
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "SM_L1_Quay_MooringRing_W0",
+     "unity_position": [
+      -11.2,
+      0.0,
+      -9.525
+     ],
+     "unity_yaw": 90,
+     "builder": "X02"
+    },
+    {
+     "instance": "SM_L1_Quay_MooringRing_W1",
+     "unity_position": [
+      -11.2,
+      0.0,
+      6.925
+     ],
+     "unity_yaw": 90,
+     "builder": "X02"
+    },
+    {
+     "instance": "SM_L1_Quay_MooringRing_W2",
+     "unity_position": [
+      -11.2,
+      0.0,
+      13.975
+     ],
+     "unity_yaw": 90,
+     "builder": "X02"
+    },
+    {
+     "instance": "SM_L1_Quay_MooringRing_S3",
+     "unity_position": [
+      -2.515,
+      0.0,
+      -15.6
+     ],
+     "unity_yaw": 0,
+     "builder": "X03"
+    },
+    {
+     "instance": "SM_L1_Quay_MooringRing_S4",
+     "unity_position": [
+      7.185,
+      0.0,
+      -15.6
+     ],
+     "unity_yaw": 0,
+     "builder": "X03"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": false,
+    "extents_off_grid_axes": [
+     "x",
+     "y",
+     "z"
+    ],
+    "pivot_on_grid": false
+   },
+   "fbx": "Art/Export/Batch21_L1_QuayCanal/SM_L1_Quay_MooringRing.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 8,
+   "parts": 8,
+   "notes": [],
+   "footprint": {
+    "builder": "none: render only, no builder box",
+    "match": null
+   },
+   "vertex_colour": null
+  }
+ }
+}
