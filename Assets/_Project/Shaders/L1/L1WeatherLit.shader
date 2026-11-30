@@ -1,5 +1,5 @@
 // Dry Run L1 weathered lit shader. Generated from URP 17.4 Shaders/Lit.shader by Tools/shaders/make_l1_shader.py:
-// URP Lit with the L1 vertex colour weathering (_WeatherMode 1 'Wet': R wet, G dirt; 2 'Weather': R soot, G moss).
+// URP Lit with the L1 weathering, wetness, puddles, slope-projected slates and world tint variation.
 // Regenerate it, do not edit it by hand.
 Shader "DryRun/L1 Weather Lit"
 {
@@ -62,14 +62,23 @@ Shader "DryRun/L1 Weather Lit"
         [HideInInspector] _AddPrecomputedVelocity("_AddPrecomputedVelocity", Float) = 0.0
         [HideInInspector] _XRMotionVectorsPass("_XRMotionVectorsPass", Float) = 1.0
 
-        // L1 vertex colour weathering (L1ArtImport sets them per slot variant)
+        // L1 weathering (L1ArtImport sets them per slot variant)
         _WeatherMode("Weather mode (0 off, 1 wet, 2 weather)", Float) = 0
         _WeatherColorR("Weather R colour (soot; wet: a = darkening)", Color) = (0.17, 0.15, 0.13, 0.35)
         _WeatherColorG("Weather G colour (moss; wet: dirt)", Color) = (0.29, 0.3, 0.2, 1)
         _WeatherStrengthR("Weather R strength", Range(0, 1)) = 0.75
         _WeatherStrengthG("Weather G strength", Range(0, 1)) = 0.8
-        _WetSmoothness("Smoothness of standing water", Range(0, 1)) = 0.9
+        _WetSmoothness("Smoothness when wet", Range(0, 1)) = 0.9
         _PuddleStrength("Puddles from the mask's B channel", Range(0, 1)) = 0
+        _Wetness("Rain on the whole surface", Range(0, 1)) = 0
+        _GrimeMap("Weather grime (multiply)", 2D) = "white" {}
+        _GrimeScale("Grime UV scale", Float) = 1
+        _MossMap("Weather moss albedo", 2D) = "white" {}
+        _MossMask("Weather moss mask (B coverage)", 2D) = "black" {}
+        _MossScale("Moss UV scale", Float) = 1
+        _SlopeProject("Slope projection (roof slates)", Float) = 0
+        _SlopeTile("Slope projection metres per tile", Float) = 2
+        _TintVariation("World tint variation", Range(0, 0.5)) = 0
 
         [ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
         // Editmode props
@@ -138,6 +147,7 @@ Shader "DryRun/L1 Weather Lit"
             #pragma shader_feature_local_fragment _ALPHATEST_ON
             #pragma shader_feature_local_fragment _ _ALPHAPREMULTIPLY_ON _ALPHAMODULATE_ON
             #pragma shader_feature_local_fragment _EMISSION
+            #pragma shader_feature_local_fragment _WEATHERMAPS
             #pragma shader_feature_local_fragment _METALLICSPECGLOSSMAP
             #pragma shader_feature_local_fragment _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A
             #pragma shader_feature_local_fragment _OCCLUSIONMAP

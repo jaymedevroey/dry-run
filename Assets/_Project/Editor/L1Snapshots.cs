@@ -132,6 +132,11 @@ namespace DryRun.EditorTools
                 ("ground_quay", new Vector3(-10.2f, Eye, -15.0f), new Vector3(-2f, 97f, 0f), PlayerFovV),
                 ("ground_far", new Vector3(2.9f, Eye, -1.2f), new Vector3(-3f, 180f, 0f), PlayerFovV),
                 ("high_corner", new Vector3(-1.5f, 6.4f + 5f, -1.5f), new Vector3(9f, 32f, 0f), HighFovV),
+                // the shop window, eye height 2 m in front of it (the level's focal point)
+                ("shopwindow", new Vector3(2.9f, Eye, -2.0f), LookAt(new Vector3(2.9f, Eye, -2.0f), new Vector3(2.9f, 1.45f, 0f)), PlayerFovV),
+                // texel scale checks: a brick wall with a door at 3 m (a course is 75 mm, a door about 2 m)
+                ("check_cottage", new Vector3(15.7f, Eye, -3.6f), LookAt(new Vector3(15.7f, Eye, -3.6f), new Vector3(15.7f, 1.4f, -0.6f)), PlayerFovV),
+                ("check_terrace", new Vector3(-2.6f, Eye, 21f), LookAt(new Vector3(-2.6f, Eye, 21f), new Vector3(1f, 1.4f, 21f)), PlayerFovV),
             };
 
             foreach (bool day in new[] { true, false })

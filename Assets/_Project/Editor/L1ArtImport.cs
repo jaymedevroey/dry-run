@@ -220,7 +220,7 @@ namespace DryRun.EditorTools
         static int CopyArt(List<string> report)
         {
             int written = 0;
-            var batches = Zones.Select(z => z.batch).Concat(new[] { TreeBatch });
+            var batches = Zones.Select(z => z.batch).Concat(new[] { TreeBatch, KitBatch + "/Textures" });
             AssetDatabase.StartAssetEditing();
             try
             {
@@ -233,7 +233,7 @@ namespace DryRun.EditorTools
                     foreach (string file in Directory.GetFiles(src))
                     {
                         string ext = Path.GetExtension(file).ToLowerInvariant();
-                        if (ext != ".fbx" && !(batch == TreeBatch && ext == ".png")) continue;
+                        if (ext != ".fbx" && !((batch == TreeBatch || batch.EndsWith("/Textures", StringComparison.Ordinal)) && ext == ".png")) continue;
                         string name = Path.GetFileName(file);
                         wanted.Add(name);
                         string to = $"{dst}/{name}";
@@ -270,6 +270,18 @@ namespace DryRun.EditorTools
 
             foreach (string atlas in Directory.GetFiles($"{ArtFolder}/{TreeBatch}", "*.png"))
                 LeafAtlasSettings(atlas.Replace('\\', '/'));
+            if (Directory.Exists(KitFolder))
+            {
+                AssetDatabase.StartAssetEditing();
+                try
+                {
+                    foreach (string tex in Directory.GetFiles(KitFolder, "*.png")) KitImport(tex.Replace('\\', '/'));
+                }
+                finally
+                {
+                    AssetDatabase.StopAssetEditing();
+                }
+            }
             return written;
         }
 
@@ -344,7 +356,7 @@ namespace DryRun.EditorTools
         // Emitters (assemble.py EMIT_DAY, EMIT_NIGHT, EMIT_COLOUR; ART_PIPELINE 3): colour and day and night strength.
         static readonly Dictionary<string, (string colour, float day, float night)> Emitters = new Dictionary<string, (string, float, float)>
         {
-            ["Emit_Window_Warm"] = ("#FFC98A", 1.5f, 5.0f),
+            ["Emit_Window_Warm"] = ("#FFC98A", 1.5f, 3.5f),
             ["Emit_Lamp_Warm"] = ("#FFD9A0", 0.0f, 6.0f),
             ["Emit_Tunnel_Warm"] = ("#FFD8A8", 0.6f, 5.0f),
             ["Emit_Signal_Red"] = ("#FF2A1A", 3.0f, 4.0f),
@@ -367,11 +379,18 @@ namespace DryRun.EditorTools
         static readonly HashSet<string> reuseFailed = new HashSet<string>();
 
         // weather: 0 none, 1 'Wet' (R wet, G dirt), 2 'Weather' (R soot, G moss). night: the emitter's night state.
-        public static Material MaterialFor(string slot, int weather, bool night, List<string> problems, List<string> report)
+        // uvPerMetre: the mesh's box projection (0.5 architecture and ground, 1.0 props; Textures/manifest.json uv).
+        // dayOff: an emitter dark by day (the jeweller's blinds: the upper windows read dark by day, warm at night).
+        public static Material MaterialFor(string slot, int weather, bool night, List<string> problems, List<string> report, float uvPerMetre = 0.5f, bool dayOff = false)
         {
             bool emitter = Emitters.ContainsKey(slot);
             if (!emitter) night = false;
-            string key = slot + (weather == 1 ? "_Wet" : weather == 2 ? "_Weather" : "") + (emitter ? night ? "_Night" : "_Day" : "");
+            bool dim = emitter && dimEmitters;
+            if (!emitter || night) dayOff = false;
+            bool textured = Kit.ContainsKey(slot) || DetailOf.ContainsKey(slot);
+            if (!textured) uvPerMetre = 0.5f;
+            string key = slot + (weather == 1 ? "_Wet" : weather == 2 ? "_Weather" : "") + (uvPerMetre > 0.75f ? "_Prop" : "") +
+                         (emitter ? night ? "_Night" : dayOff ? "_DayOff" : "_Day" : "") + (dim ? "_Dim" : "");
             if (made.TryGetValue(key, out Material done) && done != null) return done;
 
             if (ReuseLibrary && weather == 0 && !emitter && Reused.Contains(slot) && !reuseFailed.Contains(slot))
@@ -477,7 +496,16 @@ namespace DryRun.EditorTools
                 m.renderQueue = (int)RenderQueue.AlphaTest;
             }
 
-            if (!glass && !card) Detail(m, slot, albedo, weather);
+            m.SetFloat("_Wetness", 0f);
+            m.SetFloat("_PuddleStrength", 0f);
+            m.SetFloat("_SlopeProject", 0f);
+            m.SetFloat("_TintVariation", 0f);
+            m.SetTexture("_MetallicGlossMap", null);
+            m.SetTexture("_OcclusionMap", null);
+            m.SetTexture("_GrimeMap", null);
+            m.SetTexture("_MossMap", null);
+            m.SetTexture("_MossMask", null);
+            if (!glass && !card && !KitSet(m, slot, weather, uvPerMetre)) Detail(m, slot, albedo, uvPerMetre);
             m.SetFloat("_WeatherMode", weather);
             if (weather == 1)
             {
@@ -493,13 +521,14 @@ namespace DryRun.EditorTools
                 m.SetColor("_WeatherColorG", new Color(0.29f, 0.3f, 0.19f));
                 m.SetFloat("_WeatherStrengthR", 0.7f);
                 m.SetFloat("_WeatherStrengthG", 0.75f);
+                WeatherMaps(m, uvPerMetre);
             }
 
             if (emitter)
             {
                 var e = Emitters[slot];
                 ColorUtility.TryParseHtmlString(e.colour, out Color ec);
-                float strength = (night ? e.night : e.day) * EmissionScale;
+                float strength = (night ? e.night : dayOff ? 0f : e.day) * EmissionScale * (dim ? 0.35f : 1f);
                 if (strength > 0f)
                 {
                     m.EnableKeyword("_EMISSION");
@@ -567,7 +596,150 @@ namespace DryRun.EditorTools
             }
         }
 
-        static void Detail(Material m, string slot, Color albedo, int weather)
+        // ---------------------------------------------------------------- kit texture sets
+        // Art/Export/Batch20_L1_Kit/Textures (manifest.json): albedo sRGB, normal OpenGL Y+, mask linear (R metallic, G AO,
+        // B wetness, A smoothness dry), metres per tile per slot; copied with the FBX to Art/L1/Batch20_L1_Kit/Textures.
+        public const string KitBatch = "Batch20_L1_Kit";
+        public static string KitFolder => $"{ArtFolder}/{KitBatch}/Textures";
+
+        public struct KitEntry
+        {
+            public string albedo, normal, mask;
+            public Vector2 tile;
+            public float smoothDry, smoothWet;
+            public int size;
+        }
+
+        static Dictionary<string, KitEntry> kit;
+
+        public static Dictionary<string, KitEntry> Kit
+        {
+            get
+            {
+                if (kit != null) return kit;
+                kit = new Dictionary<string, KitEntry>();
+                string path = $"{ExportRoot}/{KitBatch}/Textures/manifest.json";
+                if (!File.Exists(path)) return kit;
+                L1Json slotsJson = L1Json.Parse(File.ReadAllText(path))["slots"];
+                foreach (string name in slotsJson.Keys)
+                {
+                    L1Json s = slotsJson[name];
+                    kit[name] = new KitEntry
+                    {
+                        albedo = s.Get("albedo").Str(), normal = s.Get("normal").Str(), mask = s.Get("mask").Str(),
+                        tile = new Vector2(s["tile_m"][0].F, s["tile_m"][1].F), smoothDry = s.Num("smoothness_dry", 0.3f),
+                        smoothWet = s.Num("smoothness_wet", 0.6f), size = (int)s.Num("size", 1024f),
+                    };
+                }
+
+                return kit;
+            }
+        }
+
+        static Texture2D KitTexture(string file) => string.IsNullOrEmpty(file) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>($"{KitFolder}/{file}");
+
+        // Ground: rained on, puddles in the low spots. Roofs: rained on. Walls: a little wet where porous.
+        static readonly HashSet<string> PuddleSlots = new HashSet<string>
+        {
+            "Asphalt", "Asphalt_Patch", "Bitumen_Seal", "Stone_Flag", "Concrete_Slab", "Setts_Gravel", "Gravel_Towpath", "Mud_Wet", "Ground_Earth", "Roof_Felt", "Roof_Felt_Mineral",
+        };
+
+        // Weak sets compensated in the material (integrator, look round 3): brick a little flat and red, ashlar a little
+        // yellow and clean; flags, render and sooted ashlar repeat visibly on big surfaces (world tint variation).
+        static readonly Dictionary<string, Color> KitTint = new Dictionary<string, Color>
+        {
+            ["Brick_RedBrown"] = new Color(0.9f, 0.86f, 0.86f), ["Stone_Ashlar_Buff"] = new Color(0.92f, 0.92f, 0.96f),
+            ["Stone_Dressed"] = new Color(0.94f, 0.94f, 0.97f),
+        };
+
+        static readonly Dictionary<string, float> KitVariation = new Dictionary<string, float>
+        {
+            ["Render_White"] = 0.16f, ["Ashlar_Sooted"] = 0.16f, ["Stone_Flag"] = 0.14f, ["Brick_RedBrown"] = 0.1f, ["Stone_Ashlar_Buff"] = 0.1f,
+            ["Render_Buff"] = 0.12f, ["Asphalt"] = 0.1f, ["Slate_Roof"] = 0.1f, ["Stone_Quay"] = 0.1f, ["Concrete_Slab"] = 0.1f,
+        };
+
+        static bool KitSet(Material m, string slot, int weather, float uvPerMetre)
+        {
+            if (!Kit.TryGetValue(slot, out KitEntry k)) return false;
+            Texture2D albedo = KitTexture(k.albedo), normal = KitTexture(k.normal), mask = KitTexture(k.mask);
+            if (albedo == null) return false;
+            m.SetColor("_BaseColor", KitTint.TryGetValue(slot, out Color tint) ? tint : Color.white);
+            m.SetTexture("_BaseMap", albedo);
+            m.SetTextureScale("_BaseMap", new Vector2(1f / (k.tile.x * uvPerMetre), 1f / (k.tile.y * uvPerMetre)));
+            m.SetTextureOffset("_BaseMap", Vector2.zero);
+            if (normal != null)
+            {
+                m.SetTexture("_BumpMap", normal);
+                m.SetFloat("_BumpScale", slot == "Brick_RedBrown" ? 1.25f : 1f);
+                m.EnableKeyword("_NORMALMAP");
+            }
+
+            if (mask != null)
+            {
+                m.SetTexture("_MetallicGlossMap", mask);
+                m.EnableKeyword("_METALLICSPECGLOSSMAP");
+                m.SetFloat("_Smoothness", 1f);                  // URP: a multiplier on the mask's A once the map is set
+                m.SetFloat("_Metallic", 0f);
+                m.SetTexture("_OcclusionMap", mask);
+                m.SetFloat("_OcclusionStrength", 0.85f);
+                m.EnableKeyword("_OCCLUSIONMAP");
+            }
+
+            bool ground = PuddleSlots.Contains(slot), roof = slot == "Slate_Roof" || slot.StartsWith("Roof_Felt", StringComparison.Ordinal) || slot == "Lead_Sheet";
+            m.SetFloat("_WetSmoothness", k.smoothWet);
+            m.SetFloat("_Wetness", ground ? 0.85f : roof ? 0.7f : 0.3f);
+            m.SetFloat("_PuddleStrength", ground && !roof ? 1f : 0f);
+            m.SetFloat("_TintVariation", KitVariation.TryGetValue(slot, out float v) ? v : 0.06f);
+            if (slot == "Slate_Roof")
+            {
+                m.SetFloat("_SlopeProject", 1f);
+                m.SetFloat("_SlopeTile", k.tile.x);
+            }
+
+            return true;
+        }
+
+        // The kit's weathering maps on a 'Weather' variant: grime multiplied by R, moss blended in by G x its coverage, on
+        // the mesh's own metres (the base map's scale divided out).
+        static void WeatherMaps(Material m, float uvPerMetre)
+        {
+            if (!Kit.TryGetValue("Weather_Grime", out KitEntry grime) || !Kit.TryGetValue("Weather_Moss", out KitEntry moss)) return;
+            Texture2D g = KitTexture(grime.albedo), ma = KitTexture(moss.albedo), mm = KitTexture(moss.mask);
+            if (g == null || ma == null || mm == null) return;
+            float baseScale = m.GetTexture("_BaseMap") != null ? m.GetTextureScale("_BaseMap").x : 1f;
+            m.SetTexture("_GrimeMap", g);
+            m.SetTexture("_MossMap", ma);
+            m.SetTexture("_MossMask", mm);
+            m.SetFloat("_GrimeScale", 1f / (grime.tile.x * uvPerMetre * baseScale));
+            m.SetFloat("_MossScale", 1f / (moss.tile.x * uvPerMetre * baseScale));
+            m.SetFloat("_WeatherStrengthR", 1f);
+            m.SetFloat("_WeatherStrengthG", 1f);
+            m.EnableKeyword("_WEATHERMAPS");
+        }
+
+        static void KitImport(string path)
+        {
+            if (!(AssetImporter.GetAtPath(path) is TextureImporter ti)) return;
+            string name = Path.GetFileNameWithoutExtension(path);
+            bool normal = name.EndsWith("_Normal", StringComparison.Ordinal);
+            bool linear = name.EndsWith("_Mask", StringComparison.Ordinal) || name.Contains("Weather_Grime");
+            string slot = Kit.Keys.FirstOrDefault(s => name.StartsWith("T_L1_" + s + "_", StringComparison.Ordinal));
+            int size = slot != null ? Mathf.Min(2048, Kit[slot].size) : 2048;
+            TextureImporterType type = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            if (ti.textureType == type && ti.sRGBTexture == !(normal || linear) && ti.maxTextureSize == size && ti.mipmapEnabled &&
+                ti.textureCompression == TextureImporterCompression.CompressedHQ && ti.wrapMode == TextureWrapMode.Repeat) return;
+            ti.textureType = type;
+            ti.sRGBTexture = !(normal || linear);
+            ti.mipmapEnabled = true;
+            ti.maxTextureSize = size;
+            ti.textureCompression = TextureImporterCompression.CompressedHQ;
+            ti.wrapMode = TextureWrapMode.Repeat;
+            ti.anisoLevel = 8;
+            ti.alphaSource = TextureImporterAlphaSource.FromInput;
+            ti.SaveAndReimport();
+        }
+
+        static void Detail(Material m, string slot, Color albedo, float uvPerMetre)
         {
             if (!DetailOf.TryGetValue(slot, out var d)) return;
             EnsureDetail();
@@ -578,7 +750,6 @@ namespace DryRun.EditorTools
                                  Mathf.Min(4f, target.b / Mathf.Max(1e-3f, mean.b)));
             m.SetColor("_BaseColor", tint.gamma);
             m.SetTexture("_BaseMap", bc);
-            float uvPerMetre = weather == 1 ? 0.5f : 1f;
             m.SetTextureScale("_BaseMap", Vector2.one / (d.tile * uvPerMetre));
             if (n != null)
             {
@@ -696,6 +867,7 @@ namespace DryRun.EditorTools
             reuseFailed.Clear();
             attached.Clear();
             slots = null;
+            kit = null;
             GameObject levelGo = GameObject.Find("Level");
             if (levelGo == null) throw new InvalidOperationException("No Level in the L1 scene: Dry Run > Rebuild L1 first");
             Transform level = levelGo.transform;
@@ -753,8 +925,8 @@ namespace DryRun.EditorTools
                     go.transform.localScale = row.scale;
                     // The shop shutter stands half down over the window, as in the concept (placement.json gives its
                     // raised pose and a 1.15 m drop; the game's shutter hook-up drives it later).
-                    if (row.model.EndsWith("_ShutterCurtain", StringComparison.Ordinal)) go.transform.localPosition += Vector3.down * 0.55f;
-                    Dress(go, z.wetMask ? 1 : 2, swaps, coloured, problems, report);
+                    if (row.model.EndsWith("_ShutterCurtain", StringComparison.Ordinal)) go.transform.localPosition += Vector3.down * 0.4f;
+                    Dress(go, z.wetMask ? 1 : 2, swaps, coloured, problems, report, UvPerMetre(go, z.name));
                     if (row.model.EndsWith("_Far", StringComparison.Ordinal))
                         foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
                     if (row.nightOnly) nightOnly.Add(go);
@@ -794,8 +966,23 @@ namespace DryRun.EditorTools
         static IEnumerable<GameObject> SceneRoots() => UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects();
 
         // Materials of every renderer of one placed model, by slot name; emitter slots get a day and a night set.
-        static void Dress(GameObject go, int weatherOfZone, List<L1ArtLighting.Swap> swaps, SortedSet<string> coloured, List<string> problems, List<string> report)
+        // A prop (street furniture, bins, small dressing: under 2.6 m every way) carries 1.0 UV per metre, everything else 0.5.
+        static float UvPerMetre(GameObject go, string zone)
         {
+            if (zone == "streets" || zone == "quay") return 0.5f;
+            Vector3 size = Vector3.zero;
+            foreach (MeshFilter f in go.GetComponentsInChildren<MeshFilter>(true))
+                if (f.sharedMesh != null) size = Vector3.Max(size, Vector3.Scale(f.sharedMesh.bounds.size, f.transform.lossyScale));
+            return Mathf.Max(size.x, Mathf.Max(size.y, size.z)) <= 2.6f ? 1f : 0.5f;
+        }
+
+        static bool dimEmitters;
+
+        static void Dress(GameObject go, int weatherOfZone, List<L1ArtLighting.Swap> swaps, SortedSet<string> coloured, List<string> problems, List<string> report, float uvPerMetre = 0.5f)
+        {
+            bool dayOff = go.name.Contains("_Blinds");
+            // the shop window's display and the showroom behind it: lit panels at a third, so the display reads, not burns
+            dimEmitters = go.name.Contains("_WindowDisplay") || go.name.Contains("_ShopBackdrop");
             foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
             {
                 Mesh mesh = r.GetComponent<MeshFilter>() != null ? r.GetComponent<MeshFilter>().sharedMesh : null;
@@ -815,8 +1002,8 @@ namespace DryRun.EditorTools
                         continue;
                     }
 
-                    day[i] = MaterialFor(slot, weather, false, problems, report);
-                    night[i] = MaterialFor(slot, weather, true, problems, report);
+                    day[i] = MaterialFor(slot, weather, false, problems, report, uvPerMetre, dayOff);
+                    night[i] = MaterialFor(slot, weather, true, problems, report, uvPerMetre);
                     differs |= day[i] != night[i];
                 }
 
@@ -922,6 +1109,18 @@ namespace DryRun.EditorTools
                     hidden.Add(r);
                     walls++;
                 }
+
+            // Grey-box glass in the jeweller's outer walls, wherever the builder hung it (the shop window's pane sits under
+            // Traversals/Shop Window): pale blue in front of the art's own glass and the window display.
+            foreach (Renderer r in level.GetComponentsInChildren<Renderer>(true))
+            {
+                Material sm = r.sharedMaterial;
+                if (sm == null || !sm.name.StartsWith("L1_Glass", StringComparison.Ordinal) || !r.enabled || hidden.Contains(r)) continue;
+                if (Dist(new Vector2(r.bounds.center.x, r.bounds.center.z)) > 0.6f) continue;
+                r.enabled = false;
+                hidden.Add(r);
+                walls++;
+            }
 
             var doors = level.GetComponentsInChildren<Door>(true).Where(d => d.pivot != null).ToList();
             var dressed = new List<string>();
@@ -1124,7 +1323,7 @@ namespace DryRun.EditorTools
             // soft weak shadows, a grey cloud deck, cool grey haze from 25 m.
             art.day = new L1ArtLighting.Key
             {
-                sky = Hex("#83878C"), equator = Hex("#8F8C86"), ground = Hex("#3E3D3B"), ambientIntensity = 1.0f,
+                sky = Hex("#878B90"), equator = Hex("#94918B"), ground = Hex("#4A4946"), ambientIntensity = 1.15f,
                 sunColor = Hex("#E9E1D6"), sunIntensity = 0.32f, sunShadowStrength = 0.45f, sunEuler = new Vector3(14f, 70f, 0f),
                 fogColor = Hex("#A29F9A"), fogStart = 55f, fogEnd = 650f, background = Hex("#A29F9A"),
             };
@@ -1140,8 +1339,8 @@ namespace DryRun.EditorTools
             art.day.reflectionIntensity = 1f;
             art.night.reflection = SkyCube("Night", Hex("#1C2638"), Hex("#34384A"), Hex("#0C0D10"), 0.8f);
             art.night.reflectionIntensity = 1f;
-            art.day.skybox = SkyMaterial("Day", Hex("#7E7F83"), Hex("#A9A7A3"), Hex("#5A5958"), Hex("#B8B6B2"), Hex("#6F7073"), Color.black, 1f);
-            art.night.skybox = SkyMaterial("Night", Hex("#0E1422"), Hex("#232A38"), Hex("#0B0C10"), Hex("#2A3040"), Hex("#121827"), Hex("#2A1E16"), 1f);
+            art.day.skybox = SkyMaterial("Day", Hex("#83858A"), Hex("#B2AFAA"), Hex("#5A5958"), Hex("#B4B2AE"), Hex("#8A8B8F"), Color.black, 1f);
+            art.night.skybox = SkyMaterial("Night", Hex("#101625"), Hex("#262D3B"), Hex("#0B0C10"), Hex("#1E2433"), Hex("#141A28"), Hex("#2A1E16"), 1f);
 
             Transform old = art.transform.Find("Volume");
             if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);

@@ -1,8 +1,9 @@
 // Dry Run L1 weathered lit shader. Generated from URP 17.4 Shaders/LitForwardPass.hlsl by Tools/shaders/make_l1_shader.py:
-// URP Lit with the L1 vertex colour weathering (_WeatherMode 1 'Wet': R wet, G dirt; 2 'Weather': R soot, G moss).
+// URP Lit with the L1 weathering, wetness, puddles, slope-projected slates and world tint variation.
 // Regenerate it, do not edit it by hand.
 #ifndef DRYRUN_L1_FORWARD_LIT_PASS_INCLUDED
 #define DRYRUN_L1_FORWARD_LIT_PASS_INCLUDED
+#define REQUIRES_WORLD_SPACE_POS_INTERPOLATOR
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
@@ -262,8 +263,22 @@ void LitPassFragment(
 #endif
 
     SurfaceData surfaceData;
+#if defined(REQUIRES_WORLD_SPACE_TANGENT_INTERPOLATOR)
+    // slates along the roof plane: u along the eaves, v up the slope, world metres; the tangent frame follows
+    if (_SlopeProject > 0.5h)
+    {
+        float3 sn = normalize(input.normalWS.xyz);
+        if (abs(sn.y) < 0.97 && sn.y > 0.05)
+        {
+            float3 st = normalize(cross(float3(0, 1, 0), sn));
+            float3 sb = cross(sn, st);
+            input.uv = float2(dot(input.positionWS, st), dot(input.positionWS, sb)) / _SlopeTile;
+            input.tangentWS = half4(st, 1.0);
+        }
+    }
+#endif
     InitializeStandardLitSurfaceData(input.uv, surfaceData);
-    ApplyWeather(input.weatherColour, input.uv, surfaceData);
+    ApplyWeather(input.weatherColour, input.uv, input.positionWS, surfaceData);
 
 #ifdef LOD_FADE_CROSSFADE
     LODFadeCrossFade(input.positionCS);

@@ -1,5 +1,5 @@
 // Dry Run L1 weathered lit shader. Generated from URP 17.4 Shaders/LitInput.hlsl by Tools/shaders/make_l1_shader.py:
-// URP Lit with the L1 vertex colour weathering (_WeatherMode 1 'Wet': R wet, G dirt; 2 'Weather': R soot, G moss).
+// URP Lit with the L1 weathering, wetness, puddles, slope-projected slates and world tint variation.
 // Regenerate it, do not edit it by hand.
 #ifndef UNIVERSAL_LIT_INPUT_INCLUDED
 #define UNIVERSAL_LIT_INPUT_INCLUDED
@@ -41,6 +41,12 @@ half _WeatherStrengthR;
 half _WeatherStrengthG;
 half _WetSmoothness;
 half _PuddleStrength;
+half _Wetness;
+half _GrimeScale;
+half _MossScale;
+half _SlopeProject;
+half _SlopeTile;
+half _TintVariation;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -299,16 +305,36 @@ inline void InitializeStandardLitSurfaceData(float2 uv, out SurfaceData outSurfa
 }
 
 
-// ---- L1 vertex colour weathering ----
-void ApplyWeather(half4 vertexColour, float2 uv, inout SurfaceData surface)
+// ---- L1 weathering ----
+TEXTURE2D(_GrimeMap);       SAMPLER(sampler_GrimeMap);
+TEXTURE2D(_MossMap);        SAMPLER(sampler_MossMap);
+TEXTURE2D(_MossMask);       SAMPLER(sampler_MossMask);
+
+float L1Hash(float3 p)
 {
-    // Puddles from the kit mask's B channel (L1 kit texture sets: R metallic, G occlusion, B puddle and dirt, A smoothness):
-    // darker and near mirror smooth where water stands. 0 on every material without a kit mask.
-    if (_PuddleStrength > 0.0h)
+    p = frac(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return frac(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float L1Value(float3 p)
+{
+    float3 i = floor(p);
+    float3 f = frac(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return lerp(lerp(lerp(L1Hash(i), L1Hash(i + float3(1, 0, 0)), f.x), lerp(L1Hash(i + float3(0, 1, 0)), L1Hash(i + float3(1, 1, 0)), f.x), f.y),
+                lerp(lerp(L1Hash(i + float3(0, 0, 1)), L1Hash(i + float3(1, 0, 1)), f.x), lerp(L1Hash(i + float3(0, 1, 1)), L1Hash(i + float3(1, 1, 1)), f.x), f.y), f.z);
+}
+
+void ApplyWeather(half4 vertexColour, float2 uv, float3 positionWS, inout SurfaceData surface)
+{
+    half wetMask = SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, uv).b;
+
+    // low-frequency variation in world space (about 7 m and 2.5 m), against the repeat of a tile on big walls and grounds
+    if (_TintVariation > 0.0h)
     {
-        half p = saturate(SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, uv).b * _PuddleStrength);
-        surface.albedo *= 1.0h - 0.35h * p;
-        surface.smoothness = lerp(surface.smoothness, 0.95h, p);
+        float v = L1Value(positionWS * 0.14) * 0.65 + L1Value(positionWS * 0.4 + 11.0) * 0.35;
+        surface.albedo *= 1.0h + (half)(v - 0.5) * 2.0h * _TintVariation;
     }
 
     half r = saturate(vertexColour.r) * _WeatherStrengthR;
@@ -320,10 +346,18 @@ void ApplyWeather(half4 vertexColour, float2 uv, inout SurfaceData surface)
         half3 lin = c * (c * (c * 0.305306011h + 0.682171111h) + 0.012522878h);
         r = lin.r * _WeatherStrengthR;
         g = lin.g * _WeatherStrengthG;
-        // soot and run-off (R), then moss and algae (G), as tints over the class colour
+#if defined(_WEATHERMAPS)
+        half3 grime = SAMPLE_TEXTURE2D(_GrimeMap, sampler_GrimeMap, uv * _GrimeScale).rgb;
+        surface.albedo *= lerp(half3(1, 1, 1), grime, r);
+        half3 moss = SAMPLE_TEXTURE2D(_MossMap, sampler_MossMap, uv * _MossScale).rgb;
+        half cover = saturate(g * SAMPLE_TEXTURE2D(_MossMask, sampler_MossMask, uv * _MossScale).b * 1.6h);
+        surface.albedo = lerp(surface.albedo, moss, cover);
+        surface.smoothness = lerp(surface.smoothness, 0.12h, cover);
+#else
         surface.albedo = lerp(surface.albedo, _WeatherColorR.rgb, r);
         surface.albedo = lerp(surface.albedo, _WeatherColorG.rgb, g);
         surface.smoothness = lerp(surface.smoothness, surface.smoothness * 0.7h, g);
+#endif
     }
     else if (_WeatherMode > 0.5h)
     {
@@ -331,6 +365,24 @@ void ApplyWeather(half4 vertexColour, float2 uv, inout SurfaceData surface)
         surface.albedo = lerp(surface.albedo, _WeatherColorG.rgb, g);
         surface.albedo *= 1.0h - r * _WeatherColorR.a;
         surface.smoothness = lerp(surface.smoothness, _WetSmoothness, r);
+    }
+
+    // rain on the whole surface: darker where the mask says porous, towards the wet smoothness
+    if (_Wetness > 0.0h)
+    {
+        half w = _Wetness * lerp(0.6h, 1.0h, wetMask);
+        surface.albedo *= 1.0h - 0.22h * w;
+        surface.smoothness = lerp(surface.smoothness, _WetSmoothness, w);
+    }
+
+    // standing water in the low spots (mask B high): dark, mirror smooth, flat
+    if (_PuddleStrength > 0.0h)
+    {
+        half p = smoothstep(0.45h, 0.75h, wetMask) * _PuddleStrength;
+        surface.albedo *= 1.0h - 0.45h * p;
+        surface.smoothness = lerp(surface.smoothness, 0.97h, p);
+        surface.normalTS = normalize(lerp(surface.normalTS, half3(0, 0, 1), p));
+        surface.occlusion = lerp(surface.occlusion, 1.0h, p);
     }
 }
 

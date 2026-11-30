@@ -1,19 +1,26 @@
 # Generates Assets/_Project/Shaders/L1/L1WeatherLit.shader and its two include files from the installed URP's Lit shader.
 # python Tools/shaders/make_l1_shader.py Library/PackageCache/com.unity.render-pipelines.universal@<hash>/Shaders Assets/_Project/Shaders/L1
 #
-# URP Lit with the L1 art's vertex colour weathering applied to the surface data (docs/ART_PIPELINE.md 3, L1 batches 20
-# to 35). Two conventions exist in the exports, chosen per material by _WeatherMode:
-#   1 'Wet' (batch 25 streets, batch 32 yard ground): R wetness (0 dry, 1 standing water), G dirt or paint wear.
-#   2 'Weather' (the batch 20 kit and the zones built on it): R soot and run-off, G moss and algae.
-#   0 off: the vertex colour is ignored (a mesh without colours reads white in Unity, which would be full weather).
-# The importer (Assets/_Project/Editor/L1ArtImport.cs) gives a mesh with a colour stream the variant of its slot.
-# 'Weather' is a Blender byte colour (sRGB-encoded in the FBX): decoded here; 'Wet' is a float colour (linear): as read.
+# URP Lit for the L1 art (docs/ART_PIPELINE.md 3, L1 batches 20 to 35), surface data adjusted after URP has sampled the
+# slot's kit texture set (Art/Export/Batch20_L1_Kit/Textures: albedo, normal, mask R metallic, G occlusion, B wetness,
+# A smoothness):
+#   Vertex colour, chosen per material by _WeatherMode:
+#     1 'Wet' (batch 25 streets, batch 32 yard ground, a float colour, linear): R wetness, G dirt or paint wear.
+#     2 'Weather' (the kit and the zones built on it, a byte colour stored sRGB-encoded: decoded here): R soot and grime,
+#       G moss and algae. With the kit's weathering maps (_WEATHERMAPS: _GrimeMap multiplies by R, _MossMap blends in by
+#       G x its coverage) or, without them, as flat tints.
+#     0 off: a mesh without colours reads white in Unity, which would be full weather.
+#   _Wetness: rain on the whole surface (darker, towards _WetSmoothness, more where the mask's B says porous or low).
+#   _PuddleStrength: standing water where the mask's B is high: dark, mirror smooth, flat normal.
+#   _SlopeProject: roof slates projected along the roof plane in world metres (courses along the eaves, v up the slope),
+#     the tangent frame with them; the exported box projection stretches slates on slopes under 45 degrees.
+#   _TintVariation: a low-frequency world-space brightness variation against visible repeats on big walls and grounds.
 import io, re, sys
 src, dst = sys.argv[1], sys.argv[2]
 def read(n): return io.open(src + "/" + n, encoding="utf-8").read()
 def write(n, t): io.open(dst + "/" + n, "w", encoding="utf-8", newline="\n").write(t.replace("\r\n", "\n"))
 HEAD = ("// Dry Run L1 weathered lit shader. Generated from URP 17.4 %s by Tools/shaders/make_l1_shader.py:\n"
-        "// URP Lit with the L1 vertex colour weathering (_WeatherMode 1 'Wet': R wet, G dirt; 2 'Weather': R soot, G moss).\n"
+        "// URP Lit with the L1 weathering, wetness, puddles, slope-projected slates and world tint variation.\n"
         "// Regenerate it, do not edit it by hand.\n")
 t = read("LitInput.hlsl")
 props = """half4 _WeatherColorR;
@@ -23,20 +30,46 @@ half _WeatherStrengthR;
 half _WeatherStrengthG;
 half _WetSmoothness;
 half _PuddleStrength;
+half _Wetness;
+half _GrimeScale;
+half _MossScale;
+half _SlopeProject;
+half _SlopeTile;
+half _TintVariation;
 """
 t = t.replace("half _Surface;\n", "half _Surface;\n" + props, 1)
 assert "_WeatherColorR" in t
 fn = r"""
-// ---- L1 vertex colour weathering ----
-void ApplyWeather(half4 vertexColour, float2 uv, inout SurfaceData surface)
+// ---- L1 weathering ----
+TEXTURE2D(_GrimeMap);       SAMPLER(sampler_GrimeMap);
+TEXTURE2D(_MossMap);        SAMPLER(sampler_MossMap);
+TEXTURE2D(_MossMask);       SAMPLER(sampler_MossMask);
+
+float L1Hash(float3 p)
 {
-    // Puddles from the kit mask's B channel (L1 kit texture sets: R metallic, G occlusion, B puddle and dirt, A smoothness):
-    // darker and near mirror smooth where water stands. 0 on every material without a kit mask.
-    if (_PuddleStrength > 0.0h)
+    p = frac(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return frac(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float L1Value(float3 p)
+{
+    float3 i = floor(p);
+    float3 f = frac(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return lerp(lerp(lerp(L1Hash(i), L1Hash(i + float3(1, 0, 0)), f.x), lerp(L1Hash(i + float3(0, 1, 0)), L1Hash(i + float3(1, 1, 0)), f.x), f.y),
+                lerp(lerp(L1Hash(i + float3(0, 0, 1)), L1Hash(i + float3(1, 0, 1)), f.x), lerp(L1Hash(i + float3(0, 1, 1)), L1Hash(i + float3(1, 1, 1)), f.x), f.y), f.z);
+}
+
+void ApplyWeather(half4 vertexColour, float2 uv, float3 positionWS, inout SurfaceData surface)
+{
+    half wetMask = SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, uv).b;
+
+    // low-frequency variation in world space (about 7 m and 2.5 m), against the repeat of a tile on big walls and grounds
+    if (_TintVariation > 0.0h)
     {
-        half p = saturate(SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, uv).b * _PuddleStrength);
-        surface.albedo *= 1.0h - 0.35h * p;
-        surface.smoothness = lerp(surface.smoothness, 0.95h, p);
+        float v = L1Value(positionWS * 0.14) * 0.65 + L1Value(positionWS * 0.4 + 11.0) * 0.35;
+        surface.albedo *= 1.0h + (half)(v - 0.5) * 2.0h * _TintVariation;
     }
 
     half r = saturate(vertexColour.r) * _WeatherStrengthR;
@@ -48,10 +81,18 @@ void ApplyWeather(half4 vertexColour, float2 uv, inout SurfaceData surface)
         half3 lin = c * (c * (c * 0.305306011h + 0.682171111h) + 0.012522878h);
         r = lin.r * _WeatherStrengthR;
         g = lin.g * _WeatherStrengthG;
-        // soot and run-off (R), then moss and algae (G), as tints over the class colour
+#if defined(_WEATHERMAPS)
+        half3 grime = SAMPLE_TEXTURE2D(_GrimeMap, sampler_GrimeMap, uv * _GrimeScale).rgb;
+        surface.albedo *= lerp(half3(1, 1, 1), grime, r);
+        half3 moss = SAMPLE_TEXTURE2D(_MossMap, sampler_MossMap, uv * _MossScale).rgb;
+        half cover = saturate(g * SAMPLE_TEXTURE2D(_MossMask, sampler_MossMask, uv * _MossScale).b * 1.6h);
+        surface.albedo = lerp(surface.albedo, moss, cover);
+        surface.smoothness = lerp(surface.smoothness, 0.12h, cover);
+#else
         surface.albedo = lerp(surface.albedo, _WeatherColorR.rgb, r);
         surface.albedo = lerp(surface.albedo, _WeatherColorG.rgb, g);
         surface.smoothness = lerp(surface.smoothness, surface.smoothness * 0.7h, g);
+#endif
     }
     else if (_WeatherMode > 0.5h)
     {
@@ -60,6 +101,24 @@ void ApplyWeather(half4 vertexColour, float2 uv, inout SurfaceData surface)
         surface.albedo *= 1.0h - r * _WeatherColorR.a;
         surface.smoothness = lerp(surface.smoothness, _WetSmoothness, r);
     }
+
+    // rain on the whole surface: darker where the mask says porous, towards the wet smoothness
+    if (_Wetness > 0.0h)
+    {
+        half w = _Wetness * lerp(0.6h, 1.0h, wetMask);
+        surface.albedo *= 1.0h - 0.22h * w;
+        surface.smoothness = lerp(surface.smoothness, _WetSmoothness, w);
+    }
+
+    // standing water in the low spots (mask B high): dark, mirror smooth, flat
+    if (_PuddleStrength > 0.0h)
+    {
+        half p = smoothstep(0.45h, 0.75h, wetMask) * _PuddleStrength;
+        surface.albedo *= 1.0h - 0.45h * p;
+        surface.smoothness = lerp(surface.smoothness, 0.97h, p);
+        surface.normalTS = normalize(lerp(surface.normalTS, half3(0, 0, 1), p));
+        surface.occlusion = lerp(surface.occlusion, 1.0h, p);
+    }
 }
 """
 idx = t.rstrip().rfind("#endif")
@@ -67,6 +126,7 @@ t = t[:idx] + fn + "\n#endif\n"
 write("L1WeatherLitInput.hlsl", (HEAD % "Shaders/LitInput.hlsl") + t)
 
 f = read("LitForwardPass.hlsl")
+f = f.replace("#define UNIVERSAL_FORWARD_LIT_PASS_INCLUDED", "#define DRYRUN_L1_FORWARD_LIT_PASS_INCLUDED\n#define REQUIRES_WORLD_SPACE_POS_INTERPOLATOR", 1)
 f = f.replace("UNIVERSAL_FORWARD_LIT_PASS_INCLUDED", "DRYRUN_L1_FORWARD_LIT_PASS_INCLUDED")
 f = f.replace("    float2 dynamicLightmapUV  : TEXCOORD2;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};",
               "    float2 dynamicLightmapUV  : TEXCOORD2;\n    half4 color               : COLOR;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};", 1)
@@ -74,26 +134,54 @@ f = f.replace("    float4 positionCS               : SV_POSITION;\n    UNITY_VER
               "    half4 weatherColour             : COLOR;\n\n    float4 positionCS               : SV_POSITION;\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};", 1)
 f = f.replace("    output.positionCS = vertexInput.positionCS;\n\n    return output;",
               "    output.weatherColour = input.color;\n    output.positionCS = vertexInput.positionCS;\n\n    return output;", 1)
+slope = """#if defined(REQUIRES_WORLD_SPACE_TANGENT_INTERPOLATOR)
+    // slates along the roof plane: u along the eaves, v up the slope, world metres; the tangent frame follows
+    if (_SlopeProject > 0.5h)
+    {
+        float3 sn = normalize(input.normalWS.xyz);
+        if (abs(sn.y) < 0.97 && sn.y > 0.05)
+        {
+            float3 st = normalize(cross(float3(0, 1, 0), sn));
+            float3 sb = cross(sn, st);
+            input.uv = float2(dot(input.positionWS, st), dot(input.positionWS, sb)) / _SlopeTile;
+            input.tangentWS = half4(st, 1.0);
+        }
+    }
+#endif
+"""
 f = f.replace("    InitializeStandardLitSurfaceData(input.uv, surfaceData);\n",
-              "    InitializeStandardLitSurfaceData(input.uv, surfaceData);\n    ApplyWeather(input.weatherColour, input.uv, surfaceData);\n", 1)
-for k in ("half4 color               : COLOR", "weatherColour             : COLOR", "output.weatherColour", "ApplyWeather("):
+              slope + "    InitializeStandardLitSurfaceData(input.uv, surfaceData);\n    ApplyWeather(input.weatherColour, input.uv, input.positionWS, surfaceData);\n", 1)
+for k in ("half4 color               : COLOR", "weatherColour             : COLOR", "output.weatherColour", "ApplyWeather(", "_SlopeProject", "#define REQUIRES_WORLD_SPACE_POS_INTERPOLATOR"):
     assert k in f, k
 write("L1WeatherLitForwardPass.hlsl", (HEAD % "Shaders/LitForwardPass.hlsl") + f)
 
 s = read("Lit.shader")
 s = s.replace('Shader "Universal Render Pipeline/Lit"', 'Shader "DryRun/L1 Weather Lit"', 1)
-s = s.replace("        [ToggleUI] _ReceiveShadows", """        // L1 vertex colour weathering (L1ArtImport sets them per slot variant)
+s = s.replace("        [ToggleUI] _ReceiveShadows", """        // L1 weathering (L1ArtImport sets them per slot variant)
         _WeatherMode("Weather mode (0 off, 1 wet, 2 weather)", Float) = 0
         _WeatherColorR("Weather R colour (soot; wet: a = darkening)", Color) = (0.17, 0.15, 0.13, 0.35)
         _WeatherColorG("Weather G colour (moss; wet: dirt)", Color) = (0.29, 0.3, 0.2, 1)
         _WeatherStrengthR("Weather R strength", Range(0, 1)) = 0.75
         _WeatherStrengthG("Weather G strength", Range(0, 1)) = 0.8
-        _WetSmoothness("Smoothness of standing water", Range(0, 1)) = 0.9
+        _WetSmoothness("Smoothness when wet", Range(0, 1)) = 0.9
         _PuddleStrength("Puddles from the mask's B channel", Range(0, 1)) = 0
+        _Wetness("Rain on the whole surface", Range(0, 1)) = 0
+        _GrimeMap("Weather grime (multiply)", 2D) = "white" {}
+        _GrimeScale("Grime UV scale", Float) = 1
+        _MossMap("Weather moss albedo", 2D) = "white" {}
+        _MossMask("Weather moss mask (B coverage)", 2D) = "black" {}
+        _MossScale("Moss UV scale", Float) = 1
+        _SlopeProject("Slope projection (roof slates)", Float) = 0
+        _SlopeTile("Slope projection metres per tile", Float) = 2
+        _TintVariation("World tint variation", Range(0, 0.5)) = 0
 
         [ToggleUI] _ReceiveShadows""", 1)
 s = s.replace('#include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"', '#include "L1WeatherLitInput.hlsl"')
 s = s.replace('#include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"', '#include "L1WeatherLitForwardPass.hlsl"')
+# the weathering maps are a forward keyword
+s = s.replace("            #pragma shader_feature_local_fragment _EMISSION\n",
+              "            #pragma shader_feature_local_fragment _EMISSION\n            #pragma shader_feature_local_fragment _WEATHERMAPS\n", 1)
+assert "_WEATHERMAPS" in s
 i = s.index('Name "GBuffer"')
 start = [m.start() for m in re.finditer(r"(?m)^[ \t]*Pass[ \t]*\r?\n", s[:i])][-1]
 depth = 0; j = s.index("{", start)

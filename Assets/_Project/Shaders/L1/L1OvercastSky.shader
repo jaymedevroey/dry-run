@@ -61,24 +61,25 @@ Shader "DryRun/L1 Overcast Sky"
             float fbm(float2 p)
             {
                 float s = 0, a = 0.5;
-                for (int k = 0; k < 6; k++) { s += noise(p) * a; p = p * 2.03 + 17.1; a *= 0.5; }
-                return s;
+                for (int k = 0; k < 4; k++) { s += noise(p) * a; p = p * 2.03 + 17.1; a *= 0.45; }
+                return s / 0.9;
             }
 
             half4 frag(v2f i) : SV_Target
             {
                 float3 d = normalize(i.dir);
                 float e = d.y;
-                half3 sky = lerp(_Horizon.rgb, _Zenith.rgb, smoothstep(0.0, 0.55, e));
+                // high even overcast: zenith to a brighter horizon band, a soft deck of large gentle variation over it
+                half3 sky = lerp(_Horizon.rgb, _Zenith.rgb, smoothstep(0.02, 0.6, e));
                 if (e > 0.0)
                 {
-                    float2 uv = d.xz / (e + 0.12) * _Scale;
-                    float c = fbm(uv);
-                    float detail = fbm(uv * 3.1 + 5.0);
-                    float deck = saturate((c - (1.0 - _Cover) * 0.6) * 2.2);
-                    half3 cloud = lerp(_CloudDark.rgb, _CloudLight.rgb, saturate(detail * 1.4 - 0.2));
-                    sky = lerp(sky, cloud, deck * smoothstep(0.0, 0.25, e));
-                    sky = lerp(_Horizon.rgb, sky, smoothstep(0.0, 0.12, e));
+                    float2 uv = d.xz / (e + 0.25) * _Scale * 0.35;
+                    float c = fbm(uv);                                   // large scale, 0..1 around 0.5
+                    float fine = fbm(uv * 2.7 + 5.0);
+                    float v = (c - 0.5) * 0.9 + (fine - 0.5) * 0.25;
+                    half3 cloud = lerp(_CloudDark.rgb, _CloudLight.rgb, saturate(0.5 + v));
+                    sky = lerp(sky, cloud, _Cover * smoothstep(0.03, 0.35, e) * 0.85);
+                    sky += (_Horizon.rgb - _Zenith.rgb) * 0.12 * (1.0 - smoothstep(0.0, 0.18, e));   // the brighter band low down
                 }
                 else sky = lerp(_Horizon.rgb, _Ground.rgb, smoothstep(0.0, 0.08, -e));
                 sky += _Glow.rgb * exp(-abs(e) * 9.0);
