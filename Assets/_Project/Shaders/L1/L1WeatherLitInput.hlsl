@@ -49,6 +49,7 @@ half _SlopeTile;
 half _TintVariation;
 half _Saturation;
 half _FootGrime;
+half _WaterFlow;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -344,6 +345,23 @@ half L1EnclosureDepth(float3 p)
 void ApplyWeather(half4 vertexColour, float2 uv, float3 positionWS, half3 normalWS, inout SurfaceData surface)
 {
     half wetMask = SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, uv).b;
+
+#if defined(_NORMALMAP)
+    // calm canal water: the ripple map twice in world metres, a long swell (about 9 m) drifting one way and finer cat's
+    // paws (about 2.7 m) at 37 degrees to it, faster; a slow gust field (about 16 m) lets the fine layer come and go
+    if (_WaterFlow > 0.0h)
+    {
+        float2 wp = positionWS.xz;
+        float wt = _Time.y;
+        float2 uvA = wp * 0.11 + float2(0.021, 0.013) * wt;
+        float2 uvB = float2(wp.x * 0.8 - wp.y * 0.6, wp.x * 0.6 + wp.y * 0.8) * 0.37 + float2(-0.045, 0.024) * wt;
+        half3 na = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uvA), 1.0h);
+        half3 nb = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uvB), 1.0h);
+        half gust = (half)(0.35 + 1.1 * L1Value(float3(wp * 0.06 + wt * 0.02, wt * 0.03)));
+        half2 slope = (na.xy * 0.7h + nb.xy * 0.5h * gust) * _WaterFlow;
+        surface.normalTS = normalize(half3(slope, 1.0h));
+    }
+#endif
 
     // saturation as authored (1) or towards the albedo's luminance
     half luma = dot(surface.albedo, half3(0.2126h, 0.7152h, 0.0722h));

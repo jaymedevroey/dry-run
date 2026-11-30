@@ -390,7 +390,7 @@ namespace DryRun.EditorTools
         {
             bool emitter = Emitters.ContainsKey(slot);
             if (!emitter) night = false;
-            float dim = emitter ? dimEmitters : 1f;
+            float dim = emitter ? dimEmitters * (slot == "Emit_Window_Warm" ? seenWindowEmit : 1f) : 1f;
             if (!emitter || night) dayOff = false;
             bool shutterSteel = shutter && slot == "Galvanised";
             bool textured = Kit.ContainsKey(slot) || DetailOf.ContainsKey(slot);
@@ -454,6 +454,7 @@ namespace DryRun.EditorTools
             m.SetFloat("_AlphaClip", 0f);
             m.SetTexture("_BaseMap", null);
             m.SetTexture("_BumpMap", null);
+            m.SetFloat("_WaterFlow", 0f);
             m.SetTextureScale("_BaseMap", Vector2.one);
             m.SetColor("_EmissionColor", Color.black);
             m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
@@ -500,6 +501,9 @@ namespace DryRun.EditorTools
                 m.SetTextureScale("_BaseMap", Vector2.one / 8f);
                 m.SetFloat("_BumpScale", 0.02f);
                 m.EnableKeyword("_NORMALMAP");
+                // the ripple moves (polish round: it was a still map, the canal stood like glass): two layers scrolled
+                // by time in the shader, at a strength that breaks the lamps' and windows' reflections into soft streaks
+                m.SetFloat("_WaterFlow", WaterFlow);
                 // a stronger reflectance than clean water's 2 %: the concept's canal is a grey-green mirror of the
                 // buildings and the sky (specular set-up, F0 9 %), a calmer ripple so the reflections hold together
                 m.SetFloat("_WorkflowMode", 0f);
@@ -873,6 +877,7 @@ namespace DryRun.EditorTools
             return slats;
         }
 
+        public const float WaterFlow = 0.16f;
         static Texture2D ripple;
 
         // A tileable ripple normal map for still water (a few long low swells and fine wind ripples), written once.
@@ -909,10 +914,12 @@ namespace DryRun.EditorTools
                 AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
             }
 
-            if (AssetImporter.GetAtPath(path) is TextureImporter ti && ti.textureType != TextureImporterType.NormalMap)
+            if (AssetImporter.GetAtPath(path) is TextureImporter ti && (ti.textureType != TextureImporterType.NormalMap || ti.anisoLevel != 8 || !ti.mipmapEnabled))
             {
                 ti.textureType = TextureImporterType.NormalMap;
                 ti.wrapMode = TextureWrapMode.Repeat;
+                ti.mipmapEnabled = true;
+                ti.anisoLevel = 8;
                 ti.SaveAndReimport();
             }
 
@@ -1025,7 +1032,9 @@ namespace DryRun.EditorTools
                     // The shop shutter stands half down over the window, as in the concept (placement.json gives its
                     // raised pose and a 1.15 m drop; the game's shutter hook-up drives it later).
                     if (row.model.EndsWith("_ShutterCurtain", StringComparison.Ordinal)) go.transform.localPosition += Vector3.down * 0.4f;
+                    seenWindowEmit = L1WindowInteriors.SeenOnly(z.name) ? SeenWindowEmit : 1f;
                     Dress(go, z.wetMask ? 1 : 2, swaps, coloured, problems, report, UvPerMetre(go, z.name));
+                    seenWindowEmit = 1f;
                     if (row.model.EndsWith("_Far", StringComparison.Ordinal))
                         foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
                     if (row.nightOnly) nightOnly.Add(go);
@@ -1043,6 +1052,7 @@ namespace DryRun.EditorTools
             Trees(root.transform, placed, swaps, farBank, report, problems);
             Colliders(level, placed, report);
             List<Light> lights = NightLights(root.transform, level, placed, report);
+            L1WindowInteriors.Build(placed.Select(p => (p.zone.name, p.go)), swaps, report);
             Statics(root);
 
             art.swaps = swaps.ToArray();
@@ -1076,6 +1086,12 @@ namespace DryRun.EditorTools
         }
 
         static float dimEmitters = 1f;
+        // The warm window emitters of the buildings the player only sees (polish round): at full strength (3.5 at night,
+        // through the post's +1.1 exposure) the shopfronts' interior boxes burnt to flat cream panels with black
+        // silhouettes. L1WindowInteriors now puts a room with depth on the back card; what stays in view of the box
+        // (its sides and top) glows as a dim warm wall at this share.
+        const float SeenWindowEmit = 0.14f;
+        static float seenWindowEmit = 1f;
         static bool shutter;
 
         static void Dress(GameObject go, int weatherOfZone, List<L1ArtLighting.Swap> swaps, SortedSet<string> coloured, List<string> problems, List<string> report, float uvPerMetre = 0.5f)
