@@ -22,13 +22,23 @@ half _WeatherMode;
 half _WeatherStrengthR;
 half _WeatherStrengthG;
 half _WetSmoothness;
+half _PuddleStrength;
 """
 t = t.replace("half _Surface;\n", "half _Surface;\n" + props, 1)
 assert "_WeatherColorR" in t
 fn = r"""
 // ---- L1 vertex colour weathering ----
-void ApplyWeather(half4 vertexColour, inout SurfaceData surface)
+void ApplyWeather(half4 vertexColour, float2 uv, inout SurfaceData surface)
 {
+    // Puddles from the kit mask's B channel (L1 kit texture sets: R metallic, G occlusion, B puddle and dirt, A smoothness):
+    // darker and near mirror smooth where water stands. 0 on every material without a kit mask.
+    if (_PuddleStrength > 0.0h)
+    {
+        half p = saturate(SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, uv).b * _PuddleStrength);
+        surface.albedo *= 1.0h - 0.35h * p;
+        surface.smoothness = lerp(surface.smoothness, 0.95h, p);
+    }
+
     half r = saturate(vertexColour.r) * _WeatherStrengthR;
     half g = saturate(vertexColour.g) * _WeatherStrengthG;
     if (_WeatherMode > 1.5h)
@@ -65,7 +75,7 @@ f = f.replace("    float4 positionCS               : SV_POSITION;\n    UNITY_VER
 f = f.replace("    output.positionCS = vertexInput.positionCS;\n\n    return output;",
               "    output.weatherColour = input.color;\n    output.positionCS = vertexInput.positionCS;\n\n    return output;", 1)
 f = f.replace("    InitializeStandardLitSurfaceData(input.uv, surfaceData);\n",
-              "    InitializeStandardLitSurfaceData(input.uv, surfaceData);\n    ApplyWeather(input.weatherColour, surfaceData);\n", 1)
+              "    InitializeStandardLitSurfaceData(input.uv, surfaceData);\n    ApplyWeather(input.weatherColour, input.uv, surfaceData);\n", 1)
 for k in ("half4 color               : COLOR", "weatherColour             : COLOR", "output.weatherColour", "ApplyWeather("):
     assert k in f, k
 write("L1WeatherLitForwardPass.hlsl", (HEAD % "Shaders/LitForwardPass.hlsl") + f)
@@ -79,6 +89,7 @@ s = s.replace("        [ToggleUI] _ReceiveShadows", """        // L1 vertex colo
         _WeatherStrengthR("Weather R strength", Range(0, 1)) = 0.75
         _WeatherStrengthG("Weather G strength", Range(0, 1)) = 0.8
         _WetSmoothness("Smoothness of standing water", Range(0, 1)) = 0.9
+        _PuddleStrength("Puddles from the mask's B channel", Range(0, 1)) = 0
 
         [ToggleUI] _ReceiveShadows""", 1)
 s = s.replace('#include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"', '#include "L1WeatherLitInput.hlsl"')

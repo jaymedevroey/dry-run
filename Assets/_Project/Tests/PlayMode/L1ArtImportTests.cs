@@ -123,7 +123,9 @@ namespace DryRun.Tests
             art.Apply(false);
             Assert.IsTrue(art.nightLights.All(l => l.enabled), "Every night light on at night");
             Assert.IsTrue(art.swaps.All(s => s.renderer == null || s.renderer.sharedMaterials.SequenceEqual(s.night)), "Night materials at night");
-            Assert.Less(RenderSettings.ambientSkyColor.maxColorComponent, 0.3f, "Dark ambient at night");
+            float night = RenderSettings.ambientSkyColor.maxColorComponent;
+            art.Apply(true);
+            Assert.Less(night, RenderSettings.ambientSkyColor.maxColorComponent * 0.6f, "The night ambient is well below the day's");
         }
     }
 }

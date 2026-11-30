@@ -263,7 +263,7 @@ void LitPassFragment(
 
     SurfaceData surfaceData;
     InitializeStandardLitSurfaceData(input.uv, surfaceData);
-    ApplyWeather(input.weatherColour, surfaceData);
+    ApplyWeather(input.weatherColour, input.uv, surfaceData);
 
 #ifdef LOD_FADE_CROSSFADE
     LODFadeCrossFade(input.positionCS);

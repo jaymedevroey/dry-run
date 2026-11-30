@@ -69,6 +69,7 @@ Shader "DryRun/L1 Weather Lit"
         _WeatherStrengthR("Weather R strength", Range(0, 1)) = 0.75
         _WeatherStrengthG("Weather G strength", Range(0, 1)) = 0.8
         _WetSmoothness("Smoothness of standing water", Range(0, 1)) = 0.9
+        _PuddleStrength("Puddles from the mask's B channel", Range(0, 1)) = 0
 
         [ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
         // Editmode props

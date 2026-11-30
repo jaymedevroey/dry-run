@@ -40,6 +40,7 @@ half _WeatherMode;
 half _WeatherStrengthR;
 half _WeatherStrengthG;
 half _WetSmoothness;
+half _PuddleStrength;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -299,8 +300,17 @@ inline void InitializeStandardLitSurfaceData(float2 uv, out SurfaceData outSurfa
 
 
 // ---- L1 vertex colour weathering ----
-void ApplyWeather(half4 vertexColour, inout SurfaceData surface)
+void ApplyWeather(half4 vertexColour, float2 uv, inout SurfaceData surface)
 {
+    // Puddles from the kit mask's B channel (L1 kit texture sets: R metallic, G occlusion, B puddle and dirt, A smoothness):
+    // darker and near mirror smooth where water stands. 0 on every material without a kit mask.
+    if (_PuddleStrength > 0.0h)
+    {
+        half p = saturate(SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, uv).b * _PuddleStrength);
+        surface.albedo *= 1.0h - 0.35h * p;
+        surface.smoothness = lerp(surface.smoothness, 0.95h, p);
+    }
+
     half r = saturate(vertexColour.r) * _WeatherStrengthR;
     half g = saturate(vertexColour.g) * _WeatherStrengthG;
     if (_WeatherMode > 1.5h)

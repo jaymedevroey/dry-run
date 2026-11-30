@@ -97,6 +97,7 @@ namespace DryRun.EditorTools
             public float yaw;
             public bool solid, nightOnly, farBank, moving;
             public string role;
+            public string batch;                           // a row naming a model of another batch (the backdrop's library trees)
             public string lightType;                       // lights_unity.type: the zone's suggested night lights
             public List<Vector3> lights = new List<Vector3>();
             public string Name => $"{model}|{id}|{index}";
@@ -130,6 +131,7 @@ namespace DryRun.EditorTools
                 row.farBank = z.farBank || i.Get("layer").Str() == "FarBank";
                 row.moving = i.Has("motion");
                 row.role = i.Get("role").Str();
+                row.batch = i.Has("batch") ? i["batch"].S : null;
                 if (i.Has("lights_unity"))
                 {
                     row.lightType = i["lights_unity"].Get("type").Str();
@@ -732,7 +734,7 @@ namespace DryRun.EditorTools
                 int n = 0;
                 foreach (Row row in rows)
                 {
-                    string fbx = $"{ArtFolder}/{z.batch}/{row.model}.fbx";
+                    string fbx = $"{ArtFolder}/{row.batch ?? z.batch}/{row.model}.fbx";
                     var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
                     if (prefab == null)
                     {
@@ -753,6 +755,8 @@ namespace DryRun.EditorTools
                     // raised pose and a 1.15 m drop; the game's shutter hook-up drives it later).
                     if (row.model.EndsWith("_ShutterCurtain", StringComparison.Ordinal)) go.transform.localPosition += Vector3.down * 0.55f;
                     Dress(go, z.wetMask ? 1 : 2, swaps, coloured, problems, report);
+                    if (row.model.EndsWith("_Far", StringComparison.Ordinal))
+                        foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
                     if (row.nightOnly) nightOnly.Add(go);
                     if (row.farBank && row.model != "SM_L1_FarBankSouth_Terrace") farBank.Add(go);
                     placed.Add(new Placed { row = row, zone = z, go = go });

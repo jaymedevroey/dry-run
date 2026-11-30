@@ -38,7 +38,7 @@
    "source": "Batch25_L1_Streets/build.py"
   },
   "Ballast": {
-   "albedo": "#5E5853",
+   "albedo": "#4A4541",
    "metallic": 0.0,
    "smooth": 0.25,
    "source": "Batch28_L1_Backdrop/lib.py"
@@ -60,6 +60,12 @@
    "metallic": 0.0,
    "smooth": 0.25,
    "source": "drylib.materials"
+  },
+  "Bramble_Carpet": {
+   "albedo": "#564B32",
+   "metallic": 0.0,
+   "smooth": 0.25,
+   "source": "Batch28_L1_Backdrop/lib.py"
   },
   "Brass_Aged": {
    "albedo": "#9C7E45",
@@ -381,6 +387,12 @@
   },
   "Ground_Earth": {
    "albedo": "#4E4438",
+   "metallic": 0.0,
+   "smooth": 0.3,
+   "source": "Batch28_L1_Backdrop/lib.py"
+  },
+  "Ivy_Carpet": {
+   "albedo": "#3E4A2A",
    "metallic": 0.0,
    "smooth": 0.3,
    "source": "Batch28_L1_Backdrop/lib.py"
@@ -908,7 +920,7 @@
    "source": "drylib.materials"
   },
   "Track_Sleepers": {
-   "albedo": "#5A544F",
+   "albedo": "#4C4743",
    "metallic": 0.0,
    "smooth": 0.25,
    "source": "Batch28_L1_Backdrop/lib.py"
