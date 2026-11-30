@@ -481,10 +481,10 @@ namespace DryRun.EditorTools
             m.SetFloat("_WeatherMode", weather);
             if (weather == 1)
             {
-                m.SetColor("_WeatherColorR", new Color(0f, 0f, 0f, 0.38f));
-                m.SetColor("_WeatherColorG", new Color(0.24f, 0.2f, 0.15f));
+                m.SetColor("_WeatherColorR", new Color(0f, 0f, 0f, 0.22f));
+                m.SetColor("_WeatherColorG", new Color(0.3f, 0.27f, 0.22f));
                 m.SetFloat("_WeatherStrengthR", 1f);
-                m.SetFloat("_WeatherStrengthG", 0.6f);
+                m.SetFloat("_WeatherStrengthG", 0.3f);
                 m.SetFloat("_WetSmoothness", 0.9f);
             }
             else if (weather == 2)
@@ -783,7 +783,7 @@ namespace DryRun.EditorTools
             art.replacedGreyboxLights = replaced.ToArray();
             Keys(art, level);
             report.Add($"materials: {made.Count} ({made.Values.Distinct().Count()} distinct assets)");
-            Probes(art, report);
+            Probes(art, report, problems);
             SetState(art, false);
             art.mode = L1ArtLighting.Mode.FollowPhase;
             int errors = root.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials)
@@ -1231,7 +1231,7 @@ namespace DryRun.EditorTools
             ("CanalSide", new Vector3(-5f, 3f, 9f), new Vector3(12f, 10f, 18f)),
         };
 
-        static void Probes(L1ArtLighting art, List<string> report)
+        static void Probes(L1ArtLighting art, List<string> report, List<string> problems)
         {
             Transform group = LevelKit.Group("Reflection Probes", art.transform);
             var probes = new List<ReflectionProbe>();
@@ -1262,10 +1262,14 @@ namespace DryRun.EditorTools
                 for (int i = 0; i < probes.Count; i++)
                 {
                     string path = $"{MaterialFolder}/Probes/P_L1_{ProbeBoxes[i].name}_{(day ? "Day" : "Night")}.exr";
+                    // a probe bakes with no reflection of its own (an earlier bake of the same file must not feed back)
+                    probes[i].customBakedTexture = null;
+                    AssetDatabase.DeleteAsset(path);
                     bool ok = Lightmapping.BakeReflectionProbe(probes[i], path);
-                    AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                    AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
                     textures[i] = AssetDatabase.LoadAssetAtPath<Texture>(path);
-                    if (!ok || textures[i] == null) report.Add($"probes: {path} did not bake");
+                    if (!ok || textures[i] == null || textures[i].dimension != TextureDimension.Cube)
+                        problems.Add($"probes: {path} did not bake as a cubemap");
                 }
 
                 if (day) art.day.probeTextures = textures;
