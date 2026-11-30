@@ -1,6 +1,6 @@
 {
  "batch": "Batch42_L1_BackOfHouse",
- "round": 2,
+ "round": 3,
  "coordinates": "level metres: x east, y up, z north (docs/level/L1_block.json); yaw in degrees about +y, a model's front (+z in Unity, +y in Blender) faces north at yaw 0 and east at yaw 90. Pivots: floor pieces on the floor at their footprint centre, wall pieces on the wall face (at floor level, or at the fitting's centre for lights), ceiling pieces on the ceiling, services models at their room's clear centre on the floor. Batch04/05 models keep their own frames (their batch's metrics.json).",
  "instances": [
   {
