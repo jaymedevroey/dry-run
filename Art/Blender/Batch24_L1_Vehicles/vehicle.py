@@ -200,6 +200,13 @@ class Body:
         for s in S:
             y = self.y(s)
             P.append([Vector((x, y, z)) for x, z in self.ring(s)])
+        W2 = sp["W"] / 2
+        for i, s in enumerate(S):
+            for zone, sign, bow in ((self.Lb - sp["Rp_front"], -1, sp.get("bow_front", 0.0)), (sp["Rp_rear"], 1, sp.get("bow_rear", 0.0))):
+                t = (s - zone) / sp["Rp_front"] if sign < 0 else (zone - s) / sp["Rp_rear"]
+                if bow and t > 0:
+                    for v in P[i]:
+                        v.y += sign * bow * (v.x / W2) ** 2 * t * t
         # shut lines: the middle station of each seam triple pushed in along the section normal
         self.seam_faces = set()
         for sm in sp.get("seams", []):

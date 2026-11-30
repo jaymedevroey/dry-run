@@ -38,13 +38,13 @@ U = geo.blender_to_unity
 # concept image (van side #6A6866, estate door #2C2B2B, hatchback door #68615D, saloon #312F30 under overcast light)
 # and lifted to albedo; metallic paints keep their smoothness high so the Unity wet layer can sit on them.
 NEW_CLASSES = {
-    "Paint_Car_SilverGrey": dict(albedo="#8C8B88", metallic=0.55, smooth=0.82,
+    "Paint_Car_SilverGrey": dict(albedo="#858380", metallic=0.55, smooth=0.82,
                                  what="V01 panel van: silver-grey metallic body paint"),
-    "Paint_Car_DarkGrey":   dict(albedo="#3E3F42", metallic=0.5, smooth=0.84,
+    "Paint_Car_DarkGrey":   dict(albedo="#4C4D50", metallic=0.5, smooth=0.84,
                                  what="V02 estate: dark grey metallic body paint"),
-    "Paint_Car_Silver":     dict(albedo="#A29C96", metallic=0.6, smooth=0.84,
+    "Paint_Car_Silver":     dict(albedo="#948D86", metallic=0.6, smooth=0.84,
                                  what="V03 hatchback: warm silver metallic body paint"),
-    "Paint_Car_Dark":       dict(albedo="#37353A", metallic=0.45, smooth=0.84,
+    "Paint_Car_Dark":       dict(albedo="#46434A", metallic=0.45, smooth=0.84,
                                  what="V04 saloon: dark warm grey metallic body paint"),
     "Glass_Car_Tint":       dict(albedo="#1E2326", metallic=0.0, smooth=0.95,
                                  what="tinted vehicle glazing; transparent in Unity (alpha about 0.6), the cabin reads behind it"),
@@ -62,6 +62,7 @@ NEW_CLASSES = {
 STAND_IN = {"Boarding_Ply": dict(albedo="#A88762", metallic=0.0, smooth=0.25,
                                  what="stand-in for the kit slot: plywood lining and load floor of the van's load bay")}
 EMIT_ON = {"Emit_Car_Head": ("#F4F6FF", 6.0), "Emit_Car_Tail": ("#FF2A1C", 4.0), "Emit_Car_Indicator": ("#FF8A1A", 5.0)}
+REVIEW_EMIT = 0.35   # review renders only: the lit lamps at this share of their Unity HDR strength (no bloom here)
 EXISTING = ["Plastic_Dark", "Plastic_White", "Rubber_Smooth", "Fabric_Nylon", "Aluminium_Cast", "Stainless_Brushed",
             "Tool_Steel_Dark", "Steel_Painted"]
 
@@ -73,7 +74,7 @@ CROPS = {"V01": (1880, 790, 400, 240), "V02_V03": (1330, 1020, 1000, 320), "V04"
 
 # Eye points (Unity, metres; eye 1.65 m above the pavement) and what they look at.
 EYES = {
-    "eye_van_rear": ((8.6, 1.65, -3.25), (9.6, 0.95, -4.65), "pavement beside the van, at its rear doors"),
+    "eye_van_rear": ((7.7, 1.65, -3.3), (9.6, 0.95, -4.65), "pavement beside the van, at its rear doors"),
     "eye_quay_estate": ((-3.3, 1.65, -15.0), (-3.3, 0.75, -12.3), "quay railing, the estate side on"),
     "eye_quay_hatch": ((5.4, 1.65, -15.0), (5.4, 0.75, -12.3), "quay railing, the hatchback side on"),
     "eye_terrace_saloon": ((-2.5, 1.65, 7.9), (-8.1, 0.7, 10.9), "cafe terrace, south table, at the saloon"),
@@ -104,7 +105,7 @@ def review_material(name, spec):
         glossy.inputs["Roughness"].default_value = 0.03
         glossy.inputs["Color"].default_value = (1, 1, 1, 1)
         tr = nt.nodes.new("ShaderNodeBsdfTransparent")
-        tr.inputs["Color"].default_value = MAT.hex_lin("#7E888D")
+        tr.inputs["Color"].default_value = MAT.hex_lin("#9AA3A8")
         fr = nt.nodes.new("ShaderNodeFresnel")
         fr.inputs["IOR"].default_value = 1.52
         mix = nt.nodes.new("ShaderNodeMixShader")
@@ -343,6 +344,9 @@ def lamps(rigs, mats, lit):
             if p.emitter:
                 slot = p.emitter["slot"]
                 p.obj.data.materials[0] = mats[slot + "__on"] if lit else mats[slot]
+    for name, (hexc, strength) in EMIT_ON.items():
+        b = mats[name + "__on"].node_tree.nodes["Principled BSDF"]
+        b.inputs["Emission Strength"].default_value = strength * REVIEW_EMIT
 
 
 def concept_camera(scene, blk, res_x=1280):
@@ -375,9 +379,9 @@ def light_level(scene, coll, day):
     for o in list(coll.objects):
         bpy.data.objects.remove(o, do_unlink=True)
     if day:
-        R.world(scene, "#9AA1A8", 1.25)
-        sun = R.light(scene, coll, "Sun", "SUN", (0, 0, 50), target=(18, 30, 0), power=0.9, colour="#E8EAF0", angle=18)
-        scene.view_settings.exposure = 0.3
+        R.world(scene, "#A7AEB6", 1.5)
+        R.light(scene, coll, "Sun", "SUN", (0, 0, 50), target=(18, 30, 0), power=0.8, colour="#E8EAF0", angle=25)
+        scene.view_settings.exposure = 1.1
     else:
         R.world(scene, "#0C1220", 0.02)
         warm = "#FFC07A"
@@ -387,7 +391,7 @@ def light_level(scene, coll, day):
             R.light(scene, coll, name, "POINT", loc, power=pw, colour=warm, radius=0.15)
         R.light(scene, coll, "shop_glow", "AREA", (3.0, -0.2, 1.6), target=(3.0, -5, 0.5), power=220,
                 colour="#FFD9A0", size=2.5)
-        scene.view_settings.exposure = 1.6
+        scene.view_settings.exposure = 1.0
 
 # ---------------------------------------------------------------- renders
 

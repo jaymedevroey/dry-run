@@ -126,7 +126,7 @@ def wiper(part, body, s, x_pivot, x_tip, lift=0.014):
 def plate(part, x, z, y_face, out, slot, w=0.52, h=0.111, t=0.0115):
     """A plate standing on the plane y = y_face, its face `out` (+1 front, -1 rear) metres... proud by t."""
     part.model_frame()
-    y0, y1 = sorted((y_face, y_face + out * t))
+    y0, y1 = sorted((y_face - out * 0.012, y_face + out * t))
     part.box((x - w / 2, y0, z - h / 2), (x + w / 2, y1, z + h / 2), slot, bevel=0.002)
     part.pop()
 
