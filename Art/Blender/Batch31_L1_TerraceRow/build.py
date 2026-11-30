@@ -78,9 +78,9 @@ HOUSES = {
 }
 LAMP_NAME = "SM_L1_TerraceRow_WallLamp"
 EYES = {   # level (x, y, z) eye and target
-    "eye_pavement": ((-1.6, 1.65, 13.2), (4.5, 3.2, 45.0)),
+    "eye_pavement": ((-2.9, 1.65, 13.0), (3.5, 3.4, 45.0)),
     "eye_shelter": ((-10.2, 1.65, -7.6), (2.0, 3.6, 26.0)),
-    "eye_above_corner": ((-2.2, 5.0, -0.4), (4.0, 3.6, 40.0)),
+    "eye_above_corner": ((-0.4, 11.4, -0.4), (5.0, 5.0, 36.0)),
 }
 
 
@@ -160,6 +160,33 @@ def shop_with_door(m, o, lit, door_w=0.95, pw=0.22, fascia=0.34, cornice_h=0.16,
     m.box((x0, -0.32, top + cornice_h), (x1, 0.02, top + cornice_h + 0.012), LEAD)
 
 
+def parapet_gable(m, depth, eaves, ridge, material, rise=0.32, t=K.WALL_T):
+    """Batch piece: the north party wall carried up through the roof as a plain parapet (image: brick upstands
+    between the stepped roofs, no stone copings), capped with a course of the same material a little proud."""
+    slot = K.WALL_SLOT.get(material, material)
+    half = depth / 2
+    p = math.atan2(ridge - eaves, half)
+    rv = rise / math.cos(p)
+    e0 = eaves - OVERHANG * math.tan(p)
+    outline = [(-OVERHANG, e0 - 0.25), (depth + OVERHANG, e0 - 0.25), (depth + OVERHANG, e0 + rv),
+               (half, ridge + rv), (-OVERHANG, e0 + rv)]
+    SH.plate(m, outline, 0.0, t, slot, at=yz_frame(0.0))
+    for y0 in (-OVERHANG - 0.02, depth + OVERHANG + 0.02):
+        z0 = e0 + rv - 0.02 * math.tan(p)
+        m.bar((t / 2, y0, z0 + 0.035), (t / 2, half, ridge + rv + 0.035), t + 0.06, 0.07, slot)
+
+
+def fascia_run(m, u0, u1, head, fascia, cornice_h):
+    """Batch piece: the shop's fascia and cornice carried on over the house door (image: one band across house 1),
+    with a small console at the free end."""
+    top = head + fascia
+    m.box((u0, -0.12, head), (u1, 0.02, top), DARK, bevel=0.005)
+    m.box((u0, -0.26, top), (u1, 0.02, top + cornice_h * 0.5), DARK, bevel=0.006)
+    m.box((u0 - 0.04, -0.32, top + cornice_h * 0.5), (u1, 0.02, top + cornice_h), DARK, bevel=0.006)
+    m.box((u0 - 0.04, -0.32, top + cornice_h), (u1, 0.02, top + cornice_h + 0.012), LEAD)
+    m.box((u0, -0.20, head - 0.16), (u0 + 0.09, -0.11, top + 0.02), DARK, bevel=0.005)
+
+
 def plinth_runs(m, length, doors, height=0.32):
     """Stone plinth along the front, broken at the door openings."""
     cuts = sorted((d.u - 0.20, d.u1 + 0.20) for d in doors)
@@ -219,7 +246,8 @@ def build_house(hid, b, ops, spec, notes):
             lit = k in LIT
             if kind == "shop" and hid == "B06":
                 K.shopfront(m, v.u, v.width, v.sill, v.head, fascia=0.32, pilaster=0.26, mullions=2,
-                            transom=0.42, cornice_h=0.16, lit=lit, dress=None)
+                            transom=0.42, cornice_h=0.16, lit=lit, dress=("blind", 0.55))
+                fascia_run(m, 0.24, v.u - 0.26, v.head, 0.32, 0.16)
             elif kind == "shop":
                 shop_with_door(m, v, lit)
             elif kind == "door":
@@ -236,8 +264,9 @@ def build_house(hid, b, ops, spec, notes):
         # party walls (interior; half thickness each, the neighbour builds the other half), B12's north end whole
         for u0, u1 in ((0.0, 0.30 if hid == "B12" else 0.15), (flen - 0.15, flen)):
             m.box((u0, K.WALL_T, 0.0), (u1, depth - K.WALL_T, eaves), wslot, skip=("-z",))
-        rf = K.gable_roof(m, flen, depth, eaves, ridge, overhang=OVERHANG, verge=0.06, t=SLATE_T,
-                          ends=("gable", "plain"), wall_material=wall)
+        rf = K.gable_roof(m, flen, depth, eaves, ridge, overhang=OVERHANG, verge=0.0, t=SLATE_T,
+                          ends=("plain", "plain"), wall_material=wall)
+        parapet_gable(m, depth, eaves, ridge, "brick")        # party walls are brick in every house (image)
         info["pitch_deg"] = round(rf["pitch_deg"], 2)
         p, zt = eaves_line(eaves, ridge, depth)
         canted_fascia(m, 0.0, flen, zt)
@@ -245,7 +274,7 @@ def build_house(hid, b, ops, spec, notes):
         K.downpipe(m, 0.14, zt - 0.03, 0.0, gutter_y=g["outlet_y"])
         rake_flashing(m, flen - 0.10, depth, eaves, ridge)
         for end, pots, top in spec["chimneys"]:
-            K.chimney(m, 0.0 if end == "N" else flen, depth / 2, eaves, top, width=0.62, depth=1.35, pots=pots)
+            K.chimney(m, 0.0 if end == "N" else flen, depth / 2, eaves, top, width=0.60, depth=1.15, pots=pots)
         for u, side in spec["dormers"]:
             K.dormer(m, u, depth, eaves, ridge, width=1.0, height=0.95, setback=0.40, lit=False, dress="curtain",
                      side=side, length=flen)
@@ -292,7 +321,7 @@ def build_lamp(b06, prop):
     m.push(Matrix.Translation((-px, -pz, -py)))
     u = K.u_along(nw, sw, (px, pz))
     with K.at(m, K.facade_frame(nw, sw)):
-        K.wall_lamp(m, u, py - 0.20, lit=True, arm=0.30)
+        K.wall_lamp(m, u, py - 0.44, lit=True, arm=0.30)   # hangs under the fascia (image)
     m.pop()
     return m, {"pivot_level": [px, py, pz], "u_on_B06": round(u, 3)}
 
@@ -516,7 +545,7 @@ def main():
     R.setup_cycles(scene, samples=samples, res=(1280, 724))
     cam_json = data["camera"]
     ref = crop_ref(os.path.join(out, "ref_zone.png"), ZONE_CROP)
-    lamp_world = (lp[0] - 0.30 * 0.99, lp[2], lp[1] + 0.05)
+    lamp_world = (lp[0] - 0.30 * 0.99, lp[2], lp[1] - 0.25)
     for key in ("day", "night"):
         if only and key != only:
             continue
