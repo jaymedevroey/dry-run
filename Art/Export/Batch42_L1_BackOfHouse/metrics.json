@@ -1,0 +1,2518 @@
+{
+ "batch": "Batch42_L1_BackOfHouse",
+ "round": 3,
+ "models": {
+  "SM_L1_Back_Bulkhead_A": {
+   "role": "Maintained emergency bulkhead for the stairs: oval aged-white polycarbonate base, opal diffuser in a three-bar wire cage, green charge LED; lit day and night (battery-backed). Pivot: on the wall face at the fitting's centre (placement y is its mounting height)",
+   "kind": "prop",
+   "triangles": 1048,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.13,
+     -0.08,
+     0.0
+    ],
+    "max": [
+     0.13,
+     0.08,
+     0.101
+    ],
+    "size": [
+     0.26,
+     0.16,
+     0.101
+    ]
+   },
+   "material_slots": [
+    "Emit_Diffuser",
+    "Emit_ExitGreen",
+    "Galvanised",
+    "Plastic_Dark",
+    "Plastic_White_Aged"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Body",
+     "emitter": null
+    },
+    {
+     "name": "Diffuser",
+     "emitter": {
+      "slot": "Emit_Diffuser",
+      "lit": "Emit_Warm",
+      "practical": "Mains+Battery",
+      "state": "lit day and night; stays lit with the power cut",
+      "night": true
+     }
+    },
+    {
+     "name": "LED_Charge",
+     "emitter": {
+      "slot": "Emit_ExitGreen",
+      "always_lit": true,
+      "practical": null,
+      "state": "always lit",
+      "night": true
+     }
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Bulkhead_A.fbx",
+   "instances": 3,
+   "lods": "one LOD (under 0.3 m, or a wall-hugging services model: ART_BIBLE 7)"
+  },
+  "SM_L1_Back_EmergencyLight_A": {
+   "role": "Maintained LED emergency light box over a staff exit: aged white steel body, opal front, green charge LED and test key; lit day and night. Pivot: wall face at the box centre",
+   "kind": "prop",
+   "triangles": 380,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.165,
+     -0.055,
+     0.0
+    ],
+    "max": [
+     0.165,
+     0.175,
+     0.06
+    ],
+    "size": [
+     0.33,
+     0.23,
+     0.06
+    ]
+   },
+   "material_slots": [
+    "Emit_Diffuser",
+    "Emit_ExitGreen",
+    "Plastic_Dark",
+    "Plastic_White_Aged"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Body",
+     "emitter": null
+    },
+    {
+     "name": "Diffuser",
+     "emitter": {
+      "slot": "Emit_Diffuser",
+      "lit": "Emit_Cool",
+      "practical": "Battery",
+      "night": true,
+      "state": "lit day and night; stays lit with the power cut"
+     }
+    },
+    {
+     "name": "LED_Charge",
+     "emitter": {
+      "slot": "Emit_ExitGreen",
+      "always_lit": true,
+      "practical": null,
+      "night": true,
+      "state": "always lit"
+     }
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_EmergencyLight_A.fbx",
+   "instances": 3,
+   "lods": "one LOD (under 0.3 m, or a wall-hugging services model: ART_BIBLE 7)"
+  },
+  "SM_L1_Back_BareBulb_A": {
+   "role": "Bare bulb pendant: bakelite ceiling rose, 0.5 m of cloth flex, brown lamp holder, pearl GLS bulb. Pivot: on the ceiling at the rose centre; it hangs 0.33 m, its bulb 2.07 m above the cellar floor (a 1.75 m person passes under it)",
+   "kind": "prop",
+   "triangles": 384,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.045,
+     -0.33,
+     -0.045
+    ],
+    "max": [
+     0.045,
+     0.0,
+     0.045
+    ],
+    "size": [
+     0.09,
+     0.33,
+     0.09
+    ]
+   },
+   "material_slots": [
+    "Emit_Diffuser",
+    "Plastic_Dark",
+    "Plastic_White"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Body",
+     "emitter": null
+    },
+    {
+     "name": "Bulb",
+     "emitter": {
+      "slot": "Emit_Diffuser",
+      "lit": "Emit_Warm",
+      "practical": "Mains",
+      "night": false,
+      "state": "lit when the cellar switch is on (day; off at night; dead with the power cut)"
+     }
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_BareBulb_A.fbx",
+   "instances": 1,
+   "lods": "one LOD (under 0.3 m, or a wall-hugging services model: ART_BIBLE 7)"
+  },
+  "SM_L1_Back_FireExtinguisher_A": {
+   "role": "Fire point: a 6 l water extinguisher (signal red body, cream instruction band, black head and hose) on a wall bracket at 1.1 m, its red identification sign above. Pivot: wall face at floor level",
+   "kind": "prop",
+   "triangles": 1148,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.1,
+     0.4,
+     0.0
+    ],
+    "max": [
+     0.1,
+     1.55,
+     0.178
+    ],
+    "size": [
+     0.2,
+     1.15,
+     0.178
+    ]
+   },
+   "material_slots": [
+    "Paint_Signal_Red",
+    "Paper_Label",
+    "Plastic_Dark",
+    "Plastic_White"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Body",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_FireExtinguisher_A.fbx",
+   "instances": 2,
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 574,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_FireExtinguisher_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 286,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_FireExtinguisher_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_CallPoint_A": {
+   "role": "Manual fire alarm call point at 1.4 m: red square box with a white push element, back box and a conduit stub up to 2.0 m. Pivot: wall face at floor level",
+   "kind": "prop",
+   "triangles": 320,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.045,
+     1.355,
+     0.0
+    ],
+    "max": [
+     0.045,
+     2.0,
+     0.0501
+    ],
+    "size": [
+     0.09,
+     0.645,
+     0.0501
+    ]
+   },
+   "material_slots": [
+    "Plastic_Dark",
+    "Plastic_Red",
+    "Plastic_White",
+    "Plastic_White_Aged"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Body",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_CallPoint_A.fbx",
+   "instances": 1,
+   "lods": "one LOD (under 0.3 m, or a wall-hugging services model: ART_BIBLE 7)"
+  },
+  "SM_L1_Back_FireActionNotice_A": {
+   "role": "Fire action notice (invented wording, no brand): A4 rigid plastic, blue band, headings as geometry, fine print as ink lines. Pivot: wall face at floor level, sign centre at 1.5 m",
+   "kind": "prop",
+   "triangles": 2622,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.105,
+     1.35,
+     0.0
+    ],
+    "max": [
+     0.105,
+     1.65,
+     0.0035
+    ],
+    "size": [
+     0.21,
+     0.3,
+     0.0035
+    ]
+   },
+   "material_slots": [
+    "Plastic_Dark",
+    "Plastic_White",
+    "Sign_Blue"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Body",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_FireActionNotice_A.fbx",
+   "instances": 2,
+   "lods": "one LOD (under 0.3 m, or a wall-hugging services model: ART_BIBLE 7)"
+  },
+  "SM_L1_Back_Radiator_A": {
+   "role": "Double steel panel radiator 1000 x 600, grey-white powder coat, top grille, wall brackets, thermostatic and lockshield valves on 15 mm copper tails to the floor. Pivot: wall face at floor level",
+   "kind": "prop",
+   "triangles": 608,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.569,
+     0.0,
+     0.0
+    ],
+    "max": [
+     0.566,
+     0.75,
+     0.097
+    ],
+    "size": [
+     1.135,
+     0.75,
+     0.097
+    ]
+   },
+   "material_slots": [
+    "Copper_Pipe",
+    "Paint_Enclosure_Grey",
+    "Plastic_Dark",
+    "Plastic_White"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Body",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Radiator_A.fbx",
+   "instances": 1,
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 304,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Radiator_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 152,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Radiator_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_Services_BackHall_A": {
+   "role": "Back hall services: two-gang switch by the staff door, galvanised steel conduit up the wall and along the ceiling to the two battens and the emergency light, round junction boxes; timber bump rails at hand (0.9 m) and trolley (0.3 m) height along the south wall, scuffed. Pivot: the hall's clear centre on the floor",
+   "kind": "hero",
+   "triangles": 888,
+   "budget": 8000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -1.5,
+     0.25,
+     -1.6032
+    ],
+    "max": [
+     2.3032,
+     2.9997,
+     0.835
+    ],
+    "size": [
+     3.8032,
+     2.7497,
+     2.4382
+    ]
+   },
+   "material_slots": [
+    "Galvanised",
+    "Plastic_White",
+    "Wood_Beech"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Services",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Services_BackHall_A.fbx",
+   "instances": 1,
+   "lods": "one LOD (under 0.3 m, or a wall-hugging services model: ART_BIBLE 7)"
+  },
+  "SM_L1_Back_Services_Stair_A": {
+   "role": "Stairwell services (ground to basement): light switches by the stair door at both levels, conduit up to the bulkheads. Pivot: the stairwell's clear centre on the ground floor",
+   "kind": "hero",
+   "triangles": 792,
+   "budget": 8000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -1.1032,
+     -1.443,
+     -2.1032
+    ],
+    "max": [
+     -0.1358,
+     2.9647,
+     -0.7065
+    ],
+    "size": [
+     0.9674,
+     4.4077,
+     1.3967
+    ]
+   },
+   "material_slots": [
+    "Galvanised",
+    "Plastic_White"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Services",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Services_Stair_A.fbx",
+   "instances": 1,
+   "lods": "one LOD (under 0.3 m, or a wall-hugging services model: ART_BIBLE 7)"
+  },
+  "SM_L1_Back_Services_Cellar_A": {
+   "role": "Cellar services: switch by the stair door and conduit to the bulb; a galvanised cable tray on drop rods from the utility's wall to the stair wall carrying the shop's supply and alarm cables; heating flow and return in copper from the boiler corner along the north and west walls to the utility; a cast iron soil stack with a rodding eye into the floor; a pump discharge pipe from the sump. Pivot: the cellar's clear centre on the floor",
+   "kind": "hero",
+   "triangles": 1756,
+   "budget": 8000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -2.2648,
+     -0.0166,
+     -2.79
+    ],
+    "max": [
+     2.3032,
+     2.4,
+     2.7648
+    ],
+    "size": [
+     4.568,
+     2.4166,
+     5.5548
+    ]
+   },
+   "material_slots": [
+    "Cast_Iron_Black",
+    "Copper_Pipe",
+    "Galvanised",
+    "Plastic_Dark",
+    "Plastic_White",
+    "Plastic_White_Aged"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Services",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Services_Cellar_A.fbx",
+   "instances": 1,
+   "lods": "one LOD (under 0.3 m, or a wall-hugging services model: ART_BIBLE 7)"
+  },
+  "SM_L1_Back_Services_Utility_A": {
+   "role": "Utility services on the east wall: a meter board (electricity meter, supplier's cut-out, earth block) fed from the floor, 100 x 50 cable trunking at high level tying the meter board, the fuse box riser and the alarm panel riser together, the telecom box north of the panel, warning and circuit labels (invented wording); the light switch and conduit to the batten; the water main with its stop tap in the north-west corner. Pivot: the utility's clear centre on the floor",
+   "kind": "hero",
+   "triangles": 2858,
+   "budget": 8000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -1.619,
+     0.0,
+     -1.45
+    ],
+    "max": [
+     1.7,
+     2.3997,
+     1.7032
+    ],
+    "size": [
+     3.319,
+     2.3997,
+     3.1532
+    ]
+   },
+   "material_slots": [
+    "Copper_Pipe",
+    "Galvanised",
+    "Paint_Enclosure_Grey",
+    "Paper_Label",
+    "Plastic_Dark",
+    "Plastic_Red",
+    "Plastic_White",
+    "Plastic_White_Aged",
+    "Sign_Blue",
+    "Sign_Yellow",
+    "Timber_Painted_Dark"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Services",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Services_Utility_A.fbx",
+   "instances": 1,
+   "lods": "one LOD (under 0.3 m, or a wall-hugging services model: ART_BIBLE 7)"
+  },
+  "SM_L1_Back_PackingBench_A": {
+   "role": "Packing bench of the back hall: grey laminate top on a light grey steel frame, a slatted pine undershelf of flat cartons, a wall shelf at 1.55 m (fixed to the wall) with boxes and bubble wrap; on the top a brown paper roll on its holder, a tape gun, a parcel scale, padded bags and a half-packed box. Pivot: plan centre on the floor, back to the wall",
+   "kind": "hero",
+   "triangles": 2520,
+   "budget": 8000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.9,
+     0.0,
+     -0.35
+    ],
+    "max": [
+     0.9,
+     1.8117,
+     0.35
+    ],
+    "size": [
+     1.8,
+     1.8117,
+     0.7
+    ]
+   },
+   "material_slots": [
+    "Cardboard",
+    "Galvanised",
+    "Laminate_Worktop",
+    "Paint_Enclosure_Grey",
+    "Paint_Signal_Red",
+    "Paper_Label",
+    "Plastic_Dark",
+    "Plastic_Green",
+    "Plastic_Mid",
+    "Plastic_White_Aged",
+    "Sign_Yellow",
+    "Stainless_Brushed",
+    "Wood_Pine"
+   ],
+   "unknown_slots": [],
+   "open_edges": 32,
+   "parts": [
+    {
+     "name": "Bench",
+     "emitter": null
+    },
+    {
+     "name": "Kit",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_PackingBench_A.fbx",
+   "instances": 1,
+   "footprint": {
+    "unity_size": [
+     1.8,
+     0.9,
+     0.7
+    ],
+    "max_deviation_of_render_bounds_mm": 911.7
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 1260,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_PackingBench_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 628,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_PackingBench_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_CoatHooks_A": {
+   "role": "Staff coat hooks: a painted board with five double hooks at 1.7 m on the wall, two winter coats, a hi-vis vest and a shoulder bag hanging, a boot tray with wellingtons below. Pivot: wall face at floor level",
+   "kind": "prop",
+   "triangles": 946,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.68,
+     0.0,
+     0.0
+    ],
+    "max": [
+     0.5,
+     1.74,
+     0.37
+    ],
+    "size": [
+     1.18,
+     1.74,
+     0.37
+    ]
+   },
+   "material_slots": [
+    "Fabric_Lining",
+    "Fabric_Nylon",
+    "Plastic_Dark",
+    "Sign_Yellow",
+    "Stainless_Brushed",
+    "Timber_Painted_Light"
+   ],
+   "unknown_slots": [],
+   "open_edges": 8,
+   "parts": [
+    {
+     "name": "Hooks",
+     "emitter": null
+    },
+    {
+     "name": "Coats",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_CoatHooks_A.fbx",
+   "instances": 1,
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 472,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_CoatHooks_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 234,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_CoatHooks_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_CleanerCupboard_A": {
+   "role": "Cleaner's cupboard: a full-height white melamine cupboard with one door, a turn knob and a hand-written label; kick plinth. Pivot: plan centre on the floor, back to the wall",
+   "kind": "prop",
+   "triangles": 718,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.3,
+     0.0,
+     -0.3
+    ],
+    "max": [
+     0.3,
+     1.9,
+     0.343
+    ],
+    "size": [
+     0.6,
+     1.9,
+     0.643
+    ]
+   },
+   "material_slots": [
+    "Melamine_White",
+    "Paper_Label",
+    "Plastic_Dark",
+    "Sign_Blue",
+    "Stainless_Brushed"
+   ],
+   "unknown_slots": [],
+   "open_edges": 28,
+   "parts": [
+    {
+     "name": "Body",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_CleanerCupboard_A.fbx",
+   "instances": 1,
+   "footprint": {
+    "unity_size": [
+     0.6,
+     1.9,
+     0.618
+    ],
+    "max_deviation_of_render_bounds_mm": 25.0
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 358,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_CleanerCupboard_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 178,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_CleanerCupboard_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_MopBucket_A": {
+   "role": "Mop and bucket: a yellow plastic mop bucket on four castors with its grey wringer, a cotton mop standing in it, the handle leaning back against the wall. Pivot: bucket centre on the floor",
+   "kind": "prop",
+   "triangles": 708,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.21,
+     0.0,
+     -0.168
+    ],
+    "max": [
+     0.2,
+     1.3411,
+     0.15
+    ],
+    "size": [
+     0.41,
+     1.3411,
+     0.318
+    ]
+   },
+   "material_slots": [
+    "Aluminium_Sheet",
+    "Fabric_Dustsheet",
+    "Galvanised",
+    "Plastic_Dark",
+    "Plastic_Mid",
+    "Plastic_Red",
+    "Sign_Yellow"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Bucket",
+     "emitter": null
+    },
+    {
+     "name": "Mop",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_MopBucket_A.fbx",
+   "instances": 1,
+   "lods": "one LOD (under 0.3 m, or a wall-hugging services model: ART_BIBLE 7)"
+  },
+  "SM_L1_Back_BoxStack_A": {
+   "role": "Delivery boxes: a stack of taped cartons, three high, labelled and scuffed at the corners. Pivot: plan centre on the floor",
+   "kind": "prop",
+   "triangles": 660,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.4005,
+     0.0,
+     -0.3
+    ],
+    "max": [
+     0.4005,
+     1.0004,
+     0.3
+    ],
+    "size": [
+     0.801,
+     1.0004,
+     0.6
+    ]
+   },
+   "material_slots": [
+    "Cardboard",
+    "Paper_Label",
+    "Plastic_Mid"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Stack",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_BoxStack_A.fbx",
+   "instances": 2,
+   "footprint": {
+    "unity_size": [
+     0.8,
+     1.0,
+     0.6
+    ],
+    "max_deviation_of_render_bounds_mm": 0.5
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 330,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_BoxStack_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 164,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_BoxStack_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_BoxStack_B": {
+   "role": "Delivery boxes, low: two cartons and a stack of flattened ones on a carton. Pivot: plan centre",
+   "kind": "prop",
+   "triangles": 372,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.3505,
+     0.0,
+     -0.25
+    ],
+    "max": [
+     0.3505,
+     0.5004,
+     0.25
+    ],
+    "size": [
+     0.701,
+     0.5004,
+     0.5
+    ]
+   },
+   "material_slots": [
+    "Cardboard",
+    "Plastic_Mid"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Stack",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_BoxStack_B.fbx",
+   "instances": 2,
+   "footprint": {
+    "unity_size": [
+     0.7,
+     0.5,
+     0.5
+    ],
+    "max_deviation_of_render_bounds_mm": 0.5
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 186,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_BoxStack_B_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 92,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_BoxStack_B_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_SackTruck_A": {
+   "role": "Sack truck: a grey steel two-wheeled hand truck with a toe plate and rubber tyres, parked leaning back against the wall. Pivot: between the wheels on the floor",
+   "kind": "prop",
+   "triangles": 348,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.27,
+     0.0025,
+     -0.4076
+    ],
+    "max": [
+     0.27,
+     1.2576,
+     0.2033
+    ],
+    "size": [
+     0.54,
+     1.255,
+     0.611
+    ]
+   },
+   "material_slots": [
+    "Rubber_Grip",
+    "Steel_Painted"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Truck",
+     "emitter": null
+    },
+    {
+     "name": "Wheels",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_SackTruck_A.fbx",
+   "instances": 1,
+   "lods": "one LOD (under 0.3 m, or a wall-hugging services model: ART_BIBLE 7)"
+  },
+  "SM_L1_Back_NoticeBoard_A": {
+   "role": "Staff notice board (Batch03's board, re-dressed for the back hall): cork in an aluminium frame at 1.15 to 1.75 m, pinned notices with invented wording (deliveries, staff meeting, holiday chart, a sticky note, a parcel log), headings as geometry, fine print as ink lines. Pivot: wall face at floor level",
+   "kind": "prop",
+   "triangles": 1948,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.45,
+     1.15,
+     0.0
+    ],
+    "max": [
+     0.45,
+     1.75,
+     0.035
+    ],
+    "size": [
+     0.9,
+     0.6,
+     0.035
+    ]
+   },
+   "material_slots": [
+    "Aluminium_Sheet",
+    "Cork",
+    "Paper_Label",
+    "Plastic_Dark",
+    "Plastic_Red",
+    "Plastic_White",
+    "Sign_Blue",
+    "Sign_Yellow"
+   ],
+   "unknown_slots": [],
+   "open_edges": 36,
+   "parts": [
+    {
+     "name": "Board",
+     "emitter": null
+    },
+    {
+     "name": "Notices",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_NoticeBoard_A.fbx",
+   "instances": 1,
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 972,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_NoticeBoard_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 484,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_NoticeBoard_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_Shelving_Strong_A": {
+   "role": "Strong room shelving (Batch03's boltless galvanised shelving, 1800 x 500 x 2000): four angle uprights, five shelves (0.08, 0.45, 0.9, 1.35, 1.8 m), X bracing; grey stock trays, ring and pendant boxes, archive boxes and envelopes on every board but the 0.9 m board, which is left clear for the gold bar case and the two watch boxes (level loot). Pivot: plan centre on the floor, back to the wall",
+   "kind": "hero",
+   "triangles": 4050,
+   "budget": 8000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.9,
+     0.0,
+     -0.25
+    ],
+    "max": [
+     0.9,
+     2.0,
+     0.25
+    ],
+    "size": [
+     1.8,
+     2.0,
+     0.5
+    ]
+   },
+   "material_slots": [
+    "Cardboard",
+    "Fabric_Felt",
+    "Fabric_Velvet",
+    "Galvanised",
+    "Paper_Label",
+    "Plastic_Dark",
+    "Plastic_Mid"
+   ],
+   "unknown_slots": [],
+   "open_edges": 32,
+   "parts": [
+    {
+     "name": "Frame",
+     "emitter": null
+    },
+    {
+     "name": "Stock",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Shelving_Strong_A.fbx",
+   "instances": 1,
+   "footprint": {
+    "unity_size": [
+     1.8,
+     2.0,
+     0.5
+    ],
+    "max_deviation_of_render_bounds_mm": 0.0
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 2024,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Shelving_Strong_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 1010,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Shelving_Strong_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_LedgerTable_A": {
+   "role": "Strong room table: a small steel-framed table with a beech top; the stock ledger open on it, a pen, a jeweller's digital scale with its draught cover, a loupe and a tray of tags; a stool under it. Pivot: plan centre on the floor, back to the wall",
+   "kind": "prop",
+   "triangles": 968,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.35,
+     0.0,
+     -0.225
+    ],
+    "max": [
+     0.35,
+     0.9,
+     0.225
+    ],
+    "size": [
+     0.7,
+     0.9,
+     0.45
+    ]
+   },
+   "material_slots": [
+    "Fabric_Felt",
+    "Glass_Laminated",
+    "Paper_Label",
+    "Plastic_Dark",
+    "Plastic_Green",
+    "Plastic_Mid",
+    "Stainless_Brushed",
+    "Steel_Painted",
+    "Wood_Beech"
+   ],
+   "unknown_slots": [],
+   "open_edges": 32,
+   "parts": [
+    {
+     "name": "Table",
+     "emitter": null
+    },
+    {
+     "name": "Kit",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_LedgerTable_A.fbx",
+   "instances": 1,
+   "footprint": {
+    "unity_size": [
+     0.7,
+     0.75,
+     0.45
+    ],
+    "max_deviation_of_render_bounds_mm": 150.0
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 484,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_LedgerTable_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 242,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_LedgerTable_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_SafePlinth_A": {
+   "role": "Safe anchoring: a 12 mm steel flat-bar kerb frame round the safe's 750 x 630 base (5 mm clear of it, so the safe still stands on the floor at y 0 as the JSON says), four corner plates with M16 expansion anchors, hex nuts and washers, grout and dust at the foot. Pivot: the safe's pivot",
+   "kind": "prop",
+   "triangles": 504,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.45,
+     0.0,
+     -0.39
+    ],
+    "max": [
+     0.45,
+     0.042,
+     0.39
+    ],
+    "size": [
+     0.9,
+     0.042,
+     0.78
+    ]
+   },
+   "material_slots": [
+    "Galvanised",
+    "Paint_Safe_Worn"
+   ],
+   "unknown_slots": [],
+   "open_edges": 32,
+   "parts": [
+    {
+     "name": "Frame",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_SafePlinth_A.fbx",
+   "instances": 1,
+   "lods": "one LOD (under 0.3 m, or a wall-hugging services model: ART_BIBLE 7)"
+  },
+  "SM_L1_Back_Racking_A": {
+   "role": "Cellar racking (Batch03's longspan racking, refitted): two 1.75 m bays of grey longspan shelving, 50 mm box uprights with lacing, step beams and chipboard decks at 1.24, 1.74 and 2.24 m; the west bay's foot is empty below 1.13 m (the crouch hiding spot, opening (5.0, 8.6)); the east bay has a low deck at 0.35 m with paint tins and a crate; archive boxes and cartons above, a dust sheet thrown over the top of the west bay. Pivot: plan centre on the floor, back to the north wall",
+   "kind": "hero",
+   "triangles": 5046,
+   "budget": 8000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -1.8,
+     0.0,
+     -0.35
+    ],
+    "max": [
+     1.8,
+     2.3,
+     0.35
+    ],
+    "size": [
+     3.6,
+     2.3,
+     0.7
+    ]
+   },
+   "material_slots": [
+    "Cardboard",
+    "Chipboard",
+    "Fabric_Dustsheet",
+    "Paint_Enclosure_Grey",
+    "Paper_Label",
+    "Plastic_Dark",
+    "Plastic_Mid",
+    "Plastic_White",
+    "Stainless_Brushed"
+   ],
+   "unknown_slots": [],
+   "open_edges": 24,
+   "parts": [
+    {
+     "name": "Frame",
+     "emitter": null
+    },
+    {
+     "name": "Stock",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Racking_A.fbx",
+   "instances": 1,
+   "footprint": {
+    "unity_size": [
+     3.6,
+     2.3,
+     0.7
+    ],
+    "max_deviation_of_render_bounds_mm": 0.0
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 2522,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Racking_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 1261,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Racking_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_DustSheet_Case_A": {
+   "role": "An old glazed counter case of the shop under a cotton dust sheet: the sheet drapes over the top with rounded edges and hangs in folds to 60 mm above the floor, the case's walnut plinth showing below the hem. Pivot: plan centre on the floor",
+   "kind": "prop",
+   "triangles": 790,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.7112,
+     0.0,
+     -0.3137
+    ],
+    "max": [
+     0.711,
+     1.0,
+     0.3206
+    ],
+    "size": [
+     1.4222,
+     1.0,
+     0.6343
+    ]
+   },
+   "material_slots": [
+    "Fabric_Dustsheet",
+    "Wood_Veneer"
+   ],
+   "unknown_slots": [],
+   "open_edges": 8,
+   "parts": [
+    {
+     "name": "Case",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_DustSheet_Case_A.fbx",
+   "instances": 1,
+   "footprint": {
+    "unity_size": [
+     1.4,
+     1.0,
+     0.6
+    ],
+    "max_deviation_of_render_bounds_mm": 20.6
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 394,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_DustSheet_Case_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 196,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_DustSheet_Case_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_DustSheet_Stand_A": {
+   "role": "A tall display stand (a necklace bust on a column) under a dust sheet that falls in folds to the floor. Pivot: plan centre on the floor",
+   "kind": "prop",
+   "triangles": 168,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.2119,
+     0.0,
+     -0.232
+    ],
+    "max": [
+     0.2253,
+     1.72,
+     0.2309
+    ],
+    "size": [
+     0.4372,
+     1.72,
+     0.463
+    ]
+   },
+   "material_slots": [
+    "Fabric_Dustsheet"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Stand",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_DustSheet_Stand_A.fbx",
+   "instances": 1,
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 84,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_DustSheet_Stand_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 42,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_DustSheet_Stand_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_ShopFittings_A": {
+   "role": "Old shop fittings stored against the wall: a painted fascia board (invented wording) leaning on the wall, three velvet display risers stacked, two necklace busts, a cracked mirror panel, a roll of carpet. Pivot: plan centre on the floor, back to the wall",
+   "kind": "prop",
+   "triangles": 1094,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.48,
+     0.0,
+     -0.2196
+    ],
+    "max": [
+     0.48,
+     1.1419,
+     0.312
+    ],
+    "size": [
+     0.96,
+     1.1419,
+     0.5316
+    ]
+   },
+   "material_slots": [
+    "Fabric_Velvet",
+    "Glass_Window",
+    "Stone_Dressed",
+    "Timber_Painted_Dark",
+    "Timber_Painted_Light"
+   ],
+   "unknown_slots": [],
+   "open_edges": 8,
+   "parts": [
+    {
+     "name": "Fittings",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_ShopFittings_A.fbx",
+   "instances": 1,
+   "footprint": {
+    "unity_size": [
+     1.0,
+     1.15,
+     0.56
+    ],
+    "max_deviation_of_render_bounds_mm": 30.4
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 546,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_ShopFittings_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 272,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_ShopFittings_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_Boiler_A": {
+   "role": "Old floor-standing gas boiler in the cellar's north-east corner: grey enamel casing on a plinth, control panel with thermostat dial and a red running LED, a pressure gauge, a 130 mm flue rising to the ceiling and turning into the north wall, copper flow and return and a gas cock rising to the ceiling, a red expansion vessel on a wall bracket. Pivot: plan centre on the floor, back to the wall",
+   "kind": "hero",
+   "triangles": 1106,
+   "budget": 8000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.38,
+     0.0,
+     -0.35
+    ],
+    "max": [
+     0.36,
+     2.38,
+     0.365
+    ],
+    "size": [
+     0.74,
+     2.38,
+     0.715
+    ]
+   },
+   "material_slots": [
+    "Copper_Pipe",
+    "Emit_Red",
+    "Galvanised",
+    "Paint_Enclosure_Grey",
+    "Paint_Signal_Red",
+    "Plastic_Dark",
+    "Plastic_White",
+    "Sign_Yellow",
+    "Stainless_Brushed"
+   ],
+   "unknown_slots": [],
+   "open_edges": 8,
+   "parts": [
+    {
+     "name": "Body",
+     "emitter": null
+    },
+    {
+     "name": "LED_Running",
+     "emitter": {
+      "slot": "Emit_Red",
+      "always_lit": true,
+      "practical": null,
+      "night": true,
+      "state": "lit while the boiler runs (always, in the level)"
+     }
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Boiler_A.fbx",
+   "instances": 1,
+   "footprint": {
+    "unity_size": [
+     0.8,
+     0.95,
+     0.7
+    ],
+    "max_deviation_of_render_bounds_mm": 1430.0
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 566,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Boiler_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 296,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Boiler_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_Sump_A": {
+   "role": "Floor sump: a cast iron frame and galvanised bar grating on the cellar floor (12 mm proud), a standing wet patch round it (1.5 mm, the canal water class), wet dark stain round it, the pump's discharge hose rising out of the grating to the wall pipe. Pivot: centre on the floor",
+   "kind": "prop",
+   "triangles": 314,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.4453,
+     0.0,
+     -0.283
+    ],
+    "max": [
+     0.4336,
+     0.2051,
+     0.363
+    ],
+    "size": [
+     0.8789,
+     0.2051,
+     0.646
+    ]
+   },
+   "material_slots": [
+    "Cast_Iron_Black",
+    "Galvanised",
+    "Plastic_Dark",
+    "Water_Canal"
+   ],
+   "unknown_slots": [],
+   "open_edges": 68,
+   "parts": [
+    {
+     "name": "Sump",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Sump_A.fbx",
+   "instances": 1,
+   "lods": "one LOD (under 0.3 m, or a wall-hugging services model: ART_BIBLE 7)"
+  },
+  "SM_L1_Back_Crate_A": {
+   "role": "Sawn-pine packing crate (Batch03's crate at 700 x 500 x 550): sheathing boards in a battened frame on two skids, nailed lid, stencilled handling marks (invented). Stands under the basement pane as a step and in the cellar with old stock. Pivot: plan centre on the floor",
+   "kind": "prop",
+   "triangles": 2190,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.35,
+     0.0,
+     -0.25
+    ],
+    "max": [
+     0.35,
+     0.55,
+     0.25
+    ],
+    "size": [
+     0.7,
+     0.55,
+     0.5
+    ]
+   },
+   "material_slots": [
+    "Plastic_Dark",
+    "Wood_Pine"
+   ],
+   "unknown_slots": [],
+   "open_edges": 24,
+   "parts": [
+    {
+     "name": "Crate",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Crate_A.fbx",
+   "instances": 3,
+   "footprint": {
+    "unity_size": [
+     0.7,
+     0.55,
+     0.5
+    ],
+    "max_deviation_of_render_bounds_mm": 0.0
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 1094,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Crate_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 546,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Crate_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_Shelving_Cellar_A": {
+   "role": "Cellar shelving: boltless galvanised shelving 1200 x 450 x 1800 with five shelves of old boxes, paint tins, a toolbox, bulbs in sleeves and a dusty kettle; damp at the feet. Pivot: plan centre on the floor, back to the wall",
+   "kind": "prop",
+   "triangles": 1668,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.6,
+     0.0,
+     -0.225
+    ],
+    "max": [
+     0.6,
+     1.8,
+     0.225
+    ],
+    "size": [
+     1.2,
+     1.8,
+     0.45
+    ]
+   },
+   "material_slots": [
+    "Cardboard",
+    "Galvanised",
+    "Paint_Signal_Red",
+    "Paper_Label",
+    "Plastic_Dark",
+    "Plastic_Mid",
+    "Stainless_Brushed"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Frame",
+     "emitter": null
+    },
+    {
+     "name": "Stock",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Shelving_Cellar_A.fbx",
+   "instances": 1,
+   "footprint": {
+    "unity_size": [
+     1.2,
+     1.8,
+     0.45
+    ],
+    "max_deviation_of_render_bounds_mm": 0.0
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 834,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Shelving_Cellar_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 416,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Shelving_Cellar_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_Cobweb_A": {
+   "role": "A corner cobweb: radial and spiral strands (0.8 mm closed strands) spanning the corner between two walls and the ceiling. Pivot: the corner on the ceiling; the walls lie along the model's x = 0 and y = 0 planes, the room in +x, +y",
+   "kind": "prop",
+   "triangles": 720,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     0.0037,
+     -0.3602,
+     0.0037
+    ],
+    "max": [
+     0.3402,
+     -0.0036,
+     0.3402
+    ],
+    "size": [
+     0.3366,
+     0.3566,
+     0.3366
+    ]
+   },
+   "material_slots": [
+    "Cobweb"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Web",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Cobweb_A.fbx",
+   "instances": 5,
+   "lods": "one LOD (under 0.3 m, or a wall-hugging services model: ART_BIBLE 7)"
+  },
+  "SM_L1_Back_WaterTank_A": {
+   "role": "Cold water storage tank: a black plastic cistern 900 x 550 x 520 with a loose lid on a timber stand 600 mm high, ball-valve inlet, outlet and overflow in copper and grey plastic, insulation jacket strapped round it. Pivot: plan centre on the floor, back to the west wall",
+   "kind": "prop",
+   "triangles": 956,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.45,
+     0.0,
+     -0.2843
+    ],
+    "max": [
+     0.5182,
+     2.38,
+     0.28
+    ],
+    "size": [
+     0.9682,
+     2.38,
+     0.5643
+    ]
+   },
+   "material_slots": [
+    "Boarding_Ply",
+    "Copper_Pipe",
+    "Fabric_Nylon",
+    "Paint_Enclosure_Grey",
+    "Plastic_Dark",
+    "Wood_Pine"
+   ],
+   "unknown_slots": [],
+   "open_edges": 32,
+   "parts": [
+    {
+     "name": "Tank",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_WaterTank_A.fbx",
+   "instances": 1,
+   "footprint": {
+    "unity_size": [
+     0.9,
+     1.13,
+     0.56
+    ],
+    "max_deviation_of_render_bounds_mm": 1250.0
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 478,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_WaterTank_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 238,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_WaterTank_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_Workbench_A": {
+   "role": "Utility workbench: a heavy pine bench with a lower shelf, an engineer's vice at one end, a pegboard on the wall above with hammer, saw, spanners and screwdrivers, a red toolbox, a coil of cable, a torch and tins on the shelf. Pivot: plan centre on the floor, back to the wall",
+   "kind": "hero",
+   "triangles": 1992,
+   "budget": 8000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.8,
+     0.0,
+     -0.3
+    ],
+    "max": [
+     0.8,
+     1.75,
+     0.446
+    ],
+    "size": [
+     1.6,
+     1.75,
+     0.746
+    ]
+   },
+   "material_slots": [
+    "Boarding_Ply",
+    "Paint_Signal_Red",
+    "Plastic_Dark",
+    "Plastic_Red",
+    "Plastic_White",
+    "Sign_Yellow",
+    "Stainless_Brushed",
+    "Steel_Painted",
+    "Wood_Beech",
+    "Wood_Pine"
+   ],
+   "unknown_slots": [],
+   "open_edges": 32,
+   "parts": [
+    {
+     "name": "Bench",
+     "emitter": null
+    },
+    {
+     "name": "Tools",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Workbench_A.fbx",
+   "instances": 1,
+   "footprint": {
+    "unity_size": [
+     1.6,
+     0.9,
+     0.6
+    ],
+    "max_deviation_of_render_bounds_mm": 850.0
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 996,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Workbench_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 496,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Workbench_A_LOD2.fbx"
+    }
+   ]
+  },
+  "SM_L1_Back_UnderStair_A": {
+   "role": "Under the basement flight: a folded aluminium stepladder leaning on the wall, paint tins, a roll of dust sheet and a bucket. Pivot: plan centre on the floor, open side (+y) to the landing",
+   "kind": "prop",
+   "triangles": 752,
+   "budget": 3000,
+   "within_budget": true,
+   "bounds_unity": {
+    "min": [
+     -0.3496,
+     -0.0058,
+     -0.49
+    ],
+    "max": [
+     0.405,
+     1.4668,
+     0.52
+    ],
+    "size": [
+     0.7546,
+     1.4726,
+     1.01
+    ]
+   },
+   "material_slots": [
+    "Aluminium_Sheet",
+    "Fabric_Dustsheet",
+    "Plastic_Mid",
+    "Plastic_White",
+    "Stainless_Brushed"
+   ],
+   "unknown_slots": [],
+   "open_edges": 0,
+   "parts": [
+    {
+     "name": "Clutter",
+     "emitter": null
+    }
+   ],
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_UnderStair_A.fbx",
+   "instances": 1,
+   "footprint": {
+    "unity_size": [
+     0.9,
+     1.5,
+     1.2
+    ],
+    "max_deviation_of_render_bounds_mm": 110.0
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "triangles": 376,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_UnderStair_A_LOD1.fbx"
+    },
+    {
+     "lod": 2,
+     "triangles": 188,
+     "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_UnderStair_A_LOD2.fbx"
+    }
+   ]
+  }
+ },
+ "materials": {
+  "Aluminium_Sheet": {
+   "albedo": "#B9BDC1",
+   "metallic": 1.0,
+   "smoothness": 0.48,
+   "luma_srgb": 188.4,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Aluminium_Sheet (new: smooth rolled aluminium sheet, the gold case's shell and frame; Aluminium_Cast's speckle reads as hammertone on sheet, Stainless_Brushed's grain as speckle on its sides)"
+  },
+  "Boarding_Ply": {
+   "albedo": "#A88C68",
+   "metallic": 0.0,
+   "smoothness": 0.25,
+   "luma_srgb": 143.4,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Boarding_Ply (new: weathered exterior plywood boarding, grain)"
+  },
+  "Cardboard": {
+   "albedo": "#A68A64",
+   "metallic": 0.0,
+   "smoothness": 0.14,
+   "luma_srgb": 141.2,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": true,
+   "unity": "M_Cardboard (Batch03 class: brown corrugated board)"
+  },
+  "Cast_Iron_Black": {
+   "albedo": "#2E3031",
+   "metallic": 0.0,
+   "smoothness": 0.38,
+   "luma_srgb": 47.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Cast_Iron_Black (new: black-painted cast iron: gutters, downpipes, railings, lamp posts; rust bloom at joints)"
+  },
+  "Chipboard": {
+   "albedo": "#B39B78",
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "luma_srgb": 157.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": true,
+   "unity": "M_Chipboard (Batch03 class: raw chipboard decking)"
+  },
+  "Cobweb": {
+   "albedo": "#CFCCC4",
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "luma_srgb": 204.1,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": true,
+   "batch03_class": false,
+   "unity": "M_Cobweb (new: dusty cobweb strands, 0.8 mm closed strands)"
+  },
+  "Copper_Pipe": {
+   "albedo": "#B87450",
+   "metallic": 1.0,
+   "smoothness": 0.5,
+   "luma_srgb": 127.9,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": true,
+   "batch03_class": false,
+   "unity": "M_Copper_Pipe (new: tarnished copper water and heating pipe, 15 and 22 mm; Stainless tint #B87450; wear mask: dust on tops)"
+  },
+  "Cork": {
+   "albedo": "#9A7652",
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "luma_srgb": 123.1,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": true,
+   "unity": "M_Cork (existing LevelKit key Cork: notice board pin board)"
+  },
+  "Emit_Diffuser": {
+   "albedo": "#E6E4DC",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "luma_srgb": 227.8,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Diffuser_Off (new, round 2: the one opal off material of every switched diffuser: downlights, batten, LED profiles); lit: Fittings.warm, .cool or .display per the part's emitter 'lit' class"
+  },
+  "Emit_ExitGreen": {
+   "albedo": "#3A9A62",
+   "metallic": 0.0,
+   "smoothness": 0.6,
+   "luma_srgb": 129.5,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "LightingPass Fittings.green (Exit Green #3DDC84 x4), always lit (battery-backed)"
+  },
+  "Emit_Red": {
+   "albedo": "#5A1F1C",
+   "metallic": 0.0,
+   "smoothness": 0.7,
+   "luma_srgb": 43.3,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "LightingPass Fittings.red (standby-red #FF3B2F) lit / Fittings.dark off: panel, camera and detector LEDs"
+  },
+  "Fabric_Dustsheet": {
+   "albedo": "#CEC5B0",
+   "metallic": 0.0,
+   "smoothness": 0.08,
+   "luma_srgb": 197.4,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": true,
+   "batch03_class": false,
+   "unity": "M_Fabric_Dustsheet (new: unbleached cotton twill dust sheets and the mop head; M_Fabric_Cloth at this albedo; wear mask: grime at the hems, dust on tops)"
+  },
+  "Fabric_Felt": {
+   "albedo": "#2E3A4A",
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "luma_srgb": 56.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Fabric_Cloth (variant)"
+  },
+  "Fabric_Lining": {
+   "albedo": "#4E535A",
+   "metallic": 0.0,
+   "smoothness": 0.34,
+   "luma_srgb": 82.4,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Fabric_Lining (new: 210D coated lining, a step lighter than the shell so the inside reads at night)"
+  },
+  "Fabric_Nylon": {
+   "albedo": "#3A3D42",
+   "metallic": 0.0,
+   "smoothness": 0.32,
+   "luma_srgb": 60.7,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Fabric_Nylon (new: 1000D coated nylon shell, bag and case bodies; 0.5 mm basket-weave normal)"
+  },
+  "Fabric_Velvet": {
+   "albedo": "#3A4250",
+   "metallic": 0.0,
+   "smoothness": 0.12,
+   "luma_srgb": 65.3,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Fabric_Cloth (variant: jeweller's velvet, tray inserts and watch pillows, dark blue-grey; the review renders a grazing sheen, URP Lit has none, so in Unity it is the cloth material at this albedo)"
+  },
+  "Galvanised": {
+   "albedo": "#A7ABAE",
+   "metallic": 1.0,
+   "smoothness": 0.42,
+   "luma_srgb": 170.4,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Galvanised_Shelving (variant)"
+  },
+  "Glass_Laminated": {
+   "albedo": "#DCEDE6",
+   "metallic": 0.0,
+   "smoothness": 0.95,
+   "luma_srgb": 232.9,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Glass (key Glass)"
+  },
+  "Glass_Window": {
+   "albedo": "#C9D3D0",
+   "metallic": 0.0,
+   "smoothness": 0.94,
+   "luma_srgb": 208.7,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Glass_Window (new variant of M_Glass: single float glazing of sashes and shop windows, a little dirt)"
+  },
+  "Laminate_Worktop": {
+   "albedo": "#7E7B75",
+   "metallic": 0.0,
+   "smoothness": 0.46,
+   "luma_srgb": 123.2,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": true,
+   "unity": "M_Laminate_Worktop (Batch03 class: grey stone-effect laminate worktop)"
+  },
+  "Melamine_White": {
+   "albedo": "#D6D4CB",
+   "metallic": 0.0,
+   "smoothness": 0.38,
+   "luma_srgb": 211.8,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": true,
+   "unity": "M_Melamine_White (Batch03 class: white melamine-faced board, aged off-white)"
+  },
+  "Paint_Enclosure_Grey": {
+   "albedo": "#CBD0CC",
+   "metallic": 0.0,
+   "smoothness": 0.42,
+   "luma_srgb": 206.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Paint_Enclosure_Grey (new: RAL 7035 powder-coated steel and painted cast aluminium enclosures: alarm panel, fuse box, camera housing; wear mask: chips to bare steel)"
+  },
+  "Paint_Safe_Worn": {
+   "albedo": "#5A5F66",
+   "metallic": 0.0,
+   "smoothness": 0.42,
+   "luma_srgb": 94.4,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Paint_Safe_Worn (new: the safe's and the stand's enamel at the light end of the painted steel range of ART_BIBLE 3.2, so the safe is no black slab in its 0.03 room; a wear class: the vertex-colour mask chips it to bare steel, polishes it where hands go, dusts the top; Steel_Painted_Worn's baked door mask does not fit a 1.6 m free-standing body)"
+  },
+  "Paint_Signal_Red": {
+   "albedo": "#A9302B",
+   "metallic": 0.0,
+   "smoothness": 0.55,
+   "luma_srgb": 73.4,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": true,
+   "batch03_class": false,
+   "unity": "M_Paint_Signal_Red (new: signal red stove enamel of fire extinguisher bodies; Plastic_Red is moulded plastic)"
+  },
+  "Paper_Label": {
+   "albedo": "#E6E2D2",
+   "metallic": 0.0,
+   "smoothness": 0.15,
+   "luma_srgb": 225.7,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Paper (existing LevelKit key Paper, aged: circuit chart, breaker labels, installer label; not a wear material)"
+  },
+  "Plastic_Dark": {
+   "albedo": "#2E3033",
+   "metallic": 0.0,
+   "smoothness": 0.45,
+   "luma_srgb": 47.8,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Device (key Device, Plastic)"
+  },
+  "Plastic_Green": {
+   "albedo": "#2E9A4E",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "luma_srgb": 125.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_BreakGlass (key BreakGlass, Plastic)"
+  },
+  "Plastic_Mid": {
+   "albedo": "#5E6268",
+   "metallic": 0.0,
+   "smoothness": 0.42,
+   "luma_srgb": 97.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Plastic_Mid (new: mid-grey glass-filled nylon housings)"
+  },
+  "Plastic_Red": {
+   "albedo": "#B0383A",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "luma_srgb": 81.7,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Plastic_Red (new, round 2: safety red of the fuse box's rotary main switch handle; Plastic tint B0383A)"
+  },
+  "Plastic_White": {
+   "albedo": "#E2E2DC",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "luma_srgb": 225.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Contact (key Contact, Plastic)"
+  },
+  "Plastic_White_Aged": {
+   "albedo": "#D8D2BE",
+   "metallic": 0.0,
+   "smoothness": 0.4,
+   "luma_srgb": 209.8,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Plastic_White_Aged (new: ABS and polycarbonate of detectors, contacts, bell box and conduit after 15 years of UV and heat, yellowed from Plastic_White #E2E2DC)"
+  },
+  "Rubber_Grip": {
+   "albedo": "#303134",
+   "metallic": 0.0,
+   "smoothness": 0.22,
+   "luma_srgb": 49.0,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Rubber_Grip (new: thermoplastic and rubber grips, knobs, buttons; stipple normal no higher than 0.1 mm at a 0.5 mm pitch)"
+  },
+  "Sign_Blue": {
+   "albedo": "#1F4E8C",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "luma_srgb": 72.5,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Sign_Blue (new variant: Plastic tinted #1F4E8C, mandatory-sign blue)"
+  },
+  "Sign_Yellow": {
+   "albedo": "#E8A90E",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "luma_srgb": 171.2,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Sign_Yellow (new variant: Plastic tint, ISO 7010 warning yellow, the electrical hazard triangle; sibling of Sign_Blue)"
+  },
+  "Stainless_Brushed": {
+   "albedo": "#B8BBBE",
+   "metallic": 1.0,
+   "smoothness": 0.62,
+   "luma_srgb": 186.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Grille (key Grille, Stainless)"
+  },
+  "Steel_Painted": {
+   "albedo": "#4A4F55",
+   "metallic": 0.0,
+   "smoothness": 0.42,
+   "luma_srgb": 78.4,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Door (key Door, SteelPainted)"
+  },
+  "Stone_Dressed": {
+   "albedo": "#CDBDA8",
+   "metallic": 0.0,
+   "smoothness": 0.25,
+   "luma_srgb": 190.9,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Stone_Dressed (new: tooled stone of heads, sills, copings, quoins, string courses and cornices; lighter than the ashlar, weathered)"
+  },
+  "Timber_Painted_Dark": {
+   "albedo": "#3B3F41",
+   "metallic": 0.0,
+   "smoothness": 0.45,
+   "luma_srgb": 62.3,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Timber_Painted_Dark (new: charcoal gloss paint on timber: shopfronts, fascias, doors)"
+  },
+  "Timber_Painted_Light": {
+   "albedo": "#D9D5CB",
+   "metallic": 0.0,
+   "smoothness": 0.45,
+   "luma_srgb": 213.1,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Timber_Painted_Light (new: off-white paint on timber: sash frames, glazing bars, casements)"
+  },
+  "Water_Canal": {
+   "albedo": "#3D3F3A",
+   "metallic": 0.0,
+   "smoothness": 0.95,
+   "luma_srgb": 62.2,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Water_Canal (new: still canal water, dark olive, ripple normal)"
+  },
+  "Wood_Beech": {
+   "albedo": "#B48A62",
+   "metallic": 0.0,
+   "smoothness": 0.4,
+   "luma_srgb": 144.0,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": true,
+   "unity": "M_Wood_Beech (Batch03 class, unmerged: lacquered beech; wear mask: rubbed and greyed where hands go)"
+  },
+  "Wood_Pine": {
+   "albedo": "#B39366",
+   "metallic": 0.0,
+   "smoothness": 0.22,
+   "luma_srgb": 150.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": true,
+   "unity": "M_Wood_Pine (Batch03 class: sawn pine)"
+  },
+  "Wood_Veneer": {
+   "albedo": "#7A573C",
+   "metallic": 0.0,
+   "smoothness": 0.52,
+   "luma_srgb": 92.5,
+   "albedo_rule_40_235": true,
+   "new_in_batch42": false,
+   "batch03_class": false,
+   "unity": "M_Prop (key Prop, Veneer)"
+  }
+ },
+ "clearance": [
+  {
+   "name": "Back Hall: staff door to stair door",
+   "rect": [
+    6.55,
+    6.1,
+    8.3,
+    7.35
+   ],
+   "floor": 0.0,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.25,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Back Hall: across the hall (guard leg, west-end blind spot)",
+   "rect": [
+    3.7,
+    7.3,
+    8.3,
+    8.5
+   ],
+   "floor": 0.0,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.2,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Stairwell: ground landing and both door swings",
+   "rect": [
+    8.5,
+    6.1,
+    10.7,
+    7.3
+   ],
+   "floor": 0.0,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.2,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Basement Stairs: landing to the cellar door",
+   "rect": [
+    8.5,
+    6.1,
+    10.7,
+    7.3
+   ],
+   "floor": -2.6,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.2,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Cellar: utility door north",
+   "rect": [
+    4.35,
+    3.7,
+    5.55,
+    7.35
+   ],
+   "floor": -2.6,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.2,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Cellar: across to the basement stair door (and its leaf's swing)",
+   "rect": [
+    4.35,
+    6.0,
+    8.3,
+    7.35
+   ],
+   "floor": -2.6,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.35,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Cellar: approach to the racking hiding spot",
+   "rect": [
+    4.3,
+    7.35,
+    5.7,
+    8.6
+   ],
+   "floor": -2.6,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.4,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Utility: drop zone under the pane",
+   "rect": [
+    3.1,
+    0.1,
+    4.3,
+    1.35
+   ],
+   "floor": -2.6,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.2,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Utility: pane to door and to the panels",
+   "rect": [
+    4.3,
+    0.1,
+    5.5,
+    3.5
+   ],
+   "floor": -2.6,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.2,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Strong Room: inside the door",
+   "rect": [
+    10.9,
+    6.6,
+    11.9,
+    7.4
+   ],
+   "floor": 0.0,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": null,
+   "clear_width": null,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Cellar Racking hiding spot (west bay foot, crouch)",
+   "volume": [
+    3.75,
+    -2.58,
+    8.62,
+    5.475,
+    -1.47,
+    9.28
+   ],
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "SM_Safe_A open leaf at 105 degrees (Batch05 door_swing)",
+   "volume": [
+    11.245,
+    0.12,
+    7.944,
+    11.578,
+    1.54,
+    8.631
+   ],
+   "ok": true,
+   "violations": []
+  }
+ ]
+}
