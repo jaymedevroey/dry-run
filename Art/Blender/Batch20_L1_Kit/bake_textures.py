@@ -348,7 +348,7 @@ def _ashlar(c, p, sooted=False):
     col = mix(joint_col, col, face)
     stain = soot_layer(c, 10, width=0.4, length=2.5, blotch=1.0)
     lich = sstep(0.62, 0.8, nz(c, 0.15, c.s(12), octaves=4)) * sstep(0.4, 0.8, nz(c, 1.0, c.s(13)))
-    col = mix(col, hexl("#857C68"), lich * 0.25)
+    col = mix(col, hexl("#857C68"), lich * (0.25 if not sooted else 0.1))
     col = mix(col, hexl("#5A4E42") if not sooted else hexl("#2A2724"), stain * (0.25 if not sooted else 0.5))
     if sooted:
         col = mix(col, hexl("#36312C"), (0.12 + 0.12 * nz(c, 0.6, c.s(14)))[...])
@@ -378,8 +378,8 @@ def _dressed(c, p, sooted=False):
     col *= (0.93 + 0.14 * sp)[..., None]
     bl = sstep(0.55, 0.9, nz(c, 0.7, c.s(4)))
     col = mix(col, hexl("#6E6458"), bl * 0.15)
-    stain = soot_layer(c, 10, width=0.15, length=1.2, blotch=0.8)
-    col = mix(col, hexl("#5A5046") if not sooted else hexl("#2C2926"), stain * (0.28 if not sooted else 0.45))
+    stain = soot_layer(c, 10, width=0.15, length=1.2, blotch=0.8 if not sooted else 1.6)
+    col = mix(col, hexl("#5A5046") if not sooted else hexl("#2C2926"), stain * (0.28 if not sooted else 0.3))
     if sooted:
         col = mix(col, hexl("#3A3530"), 0.18)
     lich = sstep(0.66, 0.82, nz(c, 0.08, c.s(12), octaves=4)) * sstep(0.45, 0.8, nz(c, 0.8, c.s(13)))
@@ -410,7 +410,7 @@ def r_render(c, p):
     blot = sstep(0.45, 1.0, nz(c, 1.2, c.s(4)))
     col = mix(col, hexl("#948F86") if white else hexl("#8F8473"), blot * 0.35)
     fl = nz(c, 0.5, c.s(5), octaves=6)
-    flake = sstep(0.95, 0.96, fl)
+    flake = sstep(1.04, 1.055, fl)
     under = hexl("#A9A090") if white else hexl("#9A8676")                       # white: buff render; buff: brick
     col = mix(col, under * (0.85 + 0.3 * trow)[..., None], flake * 0.7)
     crack = sstep(0.006, 0.0, np.abs(nz(c, 0.35, c.s(6), octaves=4) - 0.5)) * sstep(0.6, 0.8, nz(c, 1.0, c.s(7)))
@@ -661,7 +661,7 @@ def r_grass(c, p):
     col = ramp(np.clip(blades * 0.75 + clump * 0.25, 0, 1), [(0.0, base * 0.6), (0.5, base), (1.0, base * 1.3)])
     straw = sstep(0.6, 0.85, nz(c, 0.4, c.s(4), octaves=5)) * sstep(0.5, 0.9, b1)
     col = mix(col, hexl("#7E7450"), straw * 0.6)
-    earth = sstep(0.82, 0.92, nz(c, 0.5, c.s(5), octaves=5))
+    earth = sstep(1.0, 1.1, nz(c, 0.5, c.s(5), octaves=5))
     col = mix(col, hexl("#43392D") * (0.85 + 0.3 * speckle(c, 0.005, 6))[..., None], earth * 0.85)
     leaves = sstep(0.86, 0.92, nz(c, 0.03, c.s(7), octaves=3)) * sstep(0.5, 0.85, nz(c, 0.8, c.s(8)))
     col = mix(col, hexl("#6A4426"), leaves * 0.7)
@@ -733,7 +733,7 @@ def r_timber(c, p):
     col = base[None, None, :] * (0.95 + 0.06 * grain + 0.04 * brush)[..., None]
     dirt = sstep(0.5, 1.0, nz(c, 0.3, c.s(3), octaves=5))
     col = mix(col, (base * 0.8) if not dark else (base * 1.2), dirt * 0.25)
-    chips = sstep(0.96, 0.98, nz(c, 0.05, c.s(4), octaves=4))
+    chips = sstep(1.1, 1.18, nz(c, 0.05, c.s(4), octaves=4))           # nz runs past 1 in its top 5 %
     under = hexl("#7D7A72") if dark else hexl("#8A8072")
     col = mix(col, under, chips)
     h = (0.0002 * grain + 0.0001 * brush - 0.0005 * chips).astype(F)
