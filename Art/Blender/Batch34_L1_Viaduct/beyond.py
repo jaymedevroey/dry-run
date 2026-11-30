@@ -81,7 +81,7 @@ def tunnel_dressing(V, m, road, rng):
                 ww = w * (1.0 - 0.22 * k)
                 xx = x + rng.uniform(-0.004, 0.004)
                 _stain_v(m, xx - ww, xx + ww, n + facing * 0.003, max(floor + 0.5, z0), z1, facing, slot)
-            x += rng.uniform(0.2, 0.9)
+            x += rng.uniform(0.35, 1.5)
     # soot along the crown: one smooth band that widens towards the mouths
     x0, x1 = V.xw(road.n0) + 0.45, V.xe(road.n0) - 0.45
     steps = int((x1 - x0) / 0.3)
@@ -90,7 +90,7 @@ def tunnel_dressing(V, m, road, rng):
     for i in range(steps + 1):
         x = x0 + i * (x1 - x0) / steps
         t = abs((x - x0) / (x1 - x0) - 0.5) * 2
-        a = (0.24 + 0.22 * t + 0.06 * math.sin(x * 2.3)) * road.phis
+        a = (0.26 + 0.20 * t + 0.03 * math.sin(x * 1.1)) * road.phis
         c = 0.05 * math.sin(x * 0.9)
         row = []
         for k in range(rows + 1):
@@ -225,7 +225,7 @@ def houses(V, m, rng):
           "Stone_Dressed")
     with K.at(m, K.facade_frame(a, b)):
         ops = []
-        lit = {(0, 1), (1, 0)}
+        lit = {(0, 1), (1, 0), (1, 1)}
         for hno in range(2):
             u0 = hno * half
             door_u = u0 + (0.55 if hno == 0 else half - 1.55)
@@ -246,7 +246,7 @@ def houses(V, m, rng):
             K.door_panelled(m, door_u, width=1.0, height=2.45, panels=4, fanlight=0.35, surround=None)
             K.sash_window(m, win_u, 0.85, width=1.05, height=1.60, lit=(hno, 0) in lit, dress="curtain")
             for i, uu in enumerate((u0 + 0.75, u0 + half - 1.75)):
-                K.sash_window(m, uu, 3.45, width=0.95, height=1.40, lit=(hno, i + 1) in lit and i == 0,
+                K.sash_window(m, uu, 3.45, width=0.95, height=1.40, lit=(hno, i + 1) in lit,
                               dress=("blind", 0.4) if i else "curtain")
             # party-wall line: a downpipe between the houses, house number plate
             m.box((u0 + 0.30, -0.012, 2.62), (u0 + 0.46, 0.0, 2.80), "Plastic_White")

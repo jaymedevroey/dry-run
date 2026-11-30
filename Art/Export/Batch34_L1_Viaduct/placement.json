@@ -250,6 +250,12 @@
       "smoothness": 0.55,
       "unity": "M_Stain_Damp (new: dark wet run-off streaks under the string course, 3 mm proud)"
     },
+    "Ashlar_Tunnel": {
+      "albedo": "#5F5A52",
+      "metallic": 0.0,
+      "smoothness": 0.25,
+      "unity": "M_Ashlar_Tunnel (new, smallfixes: the underpass's stone-faced side walls, Ashlar_Sooted grimed by traffic and seepage, a step darker)"
+    },
     "Soot_Black": {
       "albedo": "#2E2A27",
       "metallic": 0.0,

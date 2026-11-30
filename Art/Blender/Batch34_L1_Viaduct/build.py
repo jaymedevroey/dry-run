@@ -66,6 +66,9 @@ NEW_CLASSES = {
                              unity="M_Stain_Lime (new: lime bloom run from weep holes on brick, 3 mm proud strips)"),
     "Stain_Damp":       dict(albedo="#4F423C", metallic=0.0, smooth=0.55, kind="plain",
                              unity="M_Stain_Damp (new: dark wet run-off streaks under the string course, 3 mm proud)"),
+    "Ashlar_Tunnel":    dict(albedo="#5F5A52", metallic=0.0, smooth=0.25, kind="ashlar",
+                             unity="M_Ashlar_Tunnel (new, smallfixes: the underpass's stone-faced side walls, "
+                                   "Ashlar_Sooted grimed by traffic and seepage, a step darker)"),
     "Soot_Black":       dict(albedo="#2E2A27", metallic=0.0, smooth=0.20, kind="plain",
                              unity="M_Soot_Black (new, smallfixes: soot film along the underpass vault's crown, 4 mm "
                                    "inside the brick; matte warm black)"),
@@ -285,7 +288,7 @@ def build_mass(m, road, canal):
             if i == 0:
                 return "Asphalt"
             if abs(pa[0] - pb[0]) < 1e-6:
-                return ASHLAR
+                return "Ashlar_Tunnel"
             return BRICK
         prism_x(b, ol, 12.0, 34.0, slot, ASHLAR)     # right through the viaduct (smallfixes: no end wall)
 
