@@ -45,6 +45,27 @@
       "kind": "plain",
       "unity": "M_Floor_Vinyl (new: worn grey-beige sheet vinyl of the staff rooms, the stair treads and landings; scuffed in the walking lines)"
     },
+    "Plaster_Int_White": {
+      "albedo": "#E9E4D8",
+      "metallic": 0.0,
+      "smooth": 0.18,
+      "kind": "plain",
+      "unity": "M_Plaster_Int_White (new: clean painted interior plaster, walls above the dado and ceilings of the showroom, office and upper hall)"
+    },
+    "Plaster_Int_Staff": {
+      "albedo": "#D8D3C4",
+      "metallic": 0.0,
+      "smooth": 0.15,
+      "kind": "plain",
+      "unity": "M_Plaster_Int_Staff (new: plainer painted plaster, a little scuffed: back hall, strong room, stairwells, workshop, staff room)"
+    },
+    "Floor_Boards": {
+      "albedo": "#6E4E33",
+      "metallic": 0.0,
+      "smooth": 0.35,
+      "kind": "plain",
+      "unity": "M_Floor_Boards (new: timber floorboards, boards along UV u, laid the long way of the room: office, workshop, upper hall; hardwood door sills)"
+    },
     "Fabric_Linen": {
       "albedo": "#D3C7AD",
       "metallic": 0.0,

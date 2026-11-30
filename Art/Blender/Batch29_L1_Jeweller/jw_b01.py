@@ -64,7 +64,7 @@ def door_face(m, mb, o, info):
         m.box((0.47, -0.045, fz0), (L - 0.47, 0.02, fz0 + 0.04), STONE, bevel=0.004)
         m.box((0.45, -0.07, fz1), (L - 0.45, 0.02, fz1 + 0.05), STONE, bevel=0.006)
         m.box((0.45, -0.05, fz1 + 0.05), (L - 0.45, 0.02, fz1 + 0.08), STONE, bevel=0.004)
-        m.box((d.u - 0.02, -0.06, -0.02), (d.u1 + 0.02, T, 0.012), STONE, bevel=0.006)    # threshold
+        m.box((d.u - 0.02, -0.06, -0.02), (d.u1 + 0.02, J.TW, 0.012), STONE, bevel=0.006)    # threshold
         y0, y1 = FRAME_Y
         for x0, x1 in ((d.u, d.u + 0.05), (d.u1 - 0.05, d.u1)):
             m.box((x0, y0, 0.012), (x1, y1, tr.head), DARK, bevel=0.003)
@@ -150,7 +150,7 @@ def south_face(m, mb, o, info):
         m.box((o4.u - bnd, -0.065, 0.0), (o4.u - 0.002, 0.02, o4.head + bnd), STONE, bevel=0.008)
         m.box((o4.u1 + 0.002, -0.065, 0.0), (o4.u1 + bnd, 0.02, o4.head + bnd), STONE, bevel=0.008)
         m.box((o4.u - 0.002, -0.065, o4.head + 0.002), (o4.u1 + 0.002, 0.02, o4.head + bnd), STONE, bevel=0.008)
-        m.box((o4.u - 0.002, -0.065, -0.02), (o4.u1 + 0.002, T, o4.sill), STONE, bevel=0.006)
+        m.box((o4.u - 0.002, -0.065, -0.02), (o4.u1 + 0.002, J.TW, o4.sill), STONE, bevel=0.006)
         for z in (o4.sill + 0.07, o4.head - 0.15):
             m.box((o4.u - 0.06, -0.072, z), (o4.u - 0.01, -0.065, z + 0.08), IRON)
             m.cyl((o4.u - 0.025, -0.08, z - 0.01), (o4.u - 0.025, -0.08, z + 0.09), 0.006, IRON, segs=6)
@@ -158,13 +158,13 @@ def south_face(m, mb, o, info):
         m.cyl((o4.u1 + 0.03, -0.072, 0.31), (o4.u1 + 0.03, -0.10, 0.31), 0.006, IRON, segs=6)
         m.cyl((o4.u1 + 0.055, -0.072, 0.31), (o4.u1 + 0.055, -0.10, 0.31), 0.006, IRON, segs=6)
         m.box((o4.u1 + 0.024, -0.106, 0.30), (o4.u1 + 0.061, -0.096, 0.32), IRON)
-        m.box((o4.u, 0.0, -1.20), (o4.u1, T, -0.02), "Render_Buff")
-        m.box((o4.u - 0.08, T, -1.20), (o4.u, 0.30, o4.head), "Render_Buff")
-        m.box((o4.u1, T, -1.20), (o4.u1 + 0.08, 0.30, o4.head), "Render_Buff")
+        m.box((o4.u, 0.0, -1.20), (o4.u1, T, -0.02), "Brick_RedBrown")
+        m.box((o4.u - 0.08, T, -1.20), (o4.u, 0.30, o4.head), "Brick_RedBrown")
+        m.box((o4.u1, T, -1.20), (o4.u1 + 0.08, 0.30, o4.head), "Brick_RedBrown")
         m.box((o4.u, T, -1.28), (o4.u1, 0.30, -1.20), "Concrete_Slab")
-        m.box((o4.u, 0.20, -0.30), (o4.u1, 0.30, o4.head), "Render_Buff")
-        m.box((o4.u, 0.20, -1.20), (o4.u1, 0.30, -1.10), "Render_Buff")
-        m.box((o4.u - 0.08, T, o4.head), (o4.u1 + 0.08, 0.30, o4.head + 0.05), "Render_Buff")
+        m.box((o4.u, 0.20, -0.30), (o4.u1, 0.30, o4.head), "Brick_RedBrown")
+        m.box((o4.u, 0.20, -1.20), (o4.u1, 0.30, -1.10), "Brick_RedBrown")
+        m.box((o4.u - 0.08, T, o4.head), (o4.u1 + 0.08, 0.30, o4.head + 0.05), "Brick_RedBrown")
         info["O04"] = {"u": o4.u, "width": o4.width, "sill": o4.sill, "head": o4.head}
         for k in ("O06", "O07"):
             w = o[k]
@@ -184,7 +184,7 @@ def back_walls(m):
     the lock-up B04 are gone (one showroom, one office); only the wedge's north wall above the office ceiling stays,
     where it closes the roof between B04's slope and the corner roof (its foot follows the raking ceiling)."""
     with K.at(m, K.facade_frame((6.0, 0.0), (6.0, 6.0))):
-        K.wall(m, 6.0, 3.4, [], "ashlar", t=J.TW, z0=3.0)
+        K.wall(m, 6.0, 3.4, [], "ashlar", t=J.TW, z0=3.0, skip=("-z",))   # foot on the beam
     with K.at(m, K.facade_frame((6.0, 6.0), (1.0, 6.0))):
         K.wall(m, 2.6, 6.4, [], "ashlar", t=J.TW, u0=2.4)
     # wedge north wall (outer face z 2.2 facing B04, thickness to the south): from the office ceiling to 6.3
