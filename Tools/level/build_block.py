@@ -493,6 +493,13 @@ BD_PX = {'Church with spire': [1500, 130], 'Large oak, autumn': [400, 170], 'Bar
 for nm, pos, size, mat, st in BD:
     add("backdrop", nm, pos=pos, size=size, material=mat, state=st, access="see", where="beyond the boundary", px=BD_PX[nm],
         note="position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)")
+# K10: the railway's centre line (level coordinates) is the authority for the art; pos and size stay the straight
+# stand-in the grey-box builds (30-11, first added to the JSON by hand in 5b3a204).
+_rail = next(e for e in items["backdrop"] if e["name"] == "Railway on the embankment")
+_rail["route"] = [[22.72, 7, 0], [25.3, 7, 9.7], [29.0, 7, 18.9], [39.8, 7, 35.7], [54.5, 7, 49.3], [72.0, 7, 58.8], [91.3, 7, 63.7], [294.9, 7, 87.7]]
+_rail["note"] = ("route is the authority (centre line, level coordinates): off the viaduct on an 80 m curve, then east-north-east, as the "
+                 "concept shows; pos and size are the earlier straight stand-in the grey-box still uses. Position is for a player on the "
+                 "ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)")
 
 # --------------------------------------------------------------------------------------------------------------
 # 4b. Far bank and canal ends: the sides concept_01 does not show, from the approved views B, C and D
@@ -579,8 +586,10 @@ for k, xx in enumerate((10.65, 12.9, FG_X)):
          "quay edge, south arm, east of the bays up to the viaduct", **far("view_D"))
 add("backdrop", "Tree belt and hillside beyond the bridge", pos=[-10.0, 0, 62.0], size=[110.0, 14.0, 8.0], material="trees in haze on rising ground, a roof or two between them", state="hazy", access="see",
     where="north of the humpback bridge: what is seen over its parapet and under its arch", **far("view_C"))
-add("backdrop", "Underpass end", pos=[via(-6.1)[0] + 11.0, 0, -6.1], size=[4.0, 6.0, 44.0], material="the road bends under the railway: a dark stone wall with one more tunnel light", state="dark",
-    access="see", where="east of the underpass, seen through the road arch", **far("view_D"))
+add("backdrop", "Underpass and the street beyond", pos=[via(-6.1)[0] + 11.0, 0, -6.1], size=[4.0, 6.0, 44.0],
+    material="the road runs on under the railway to a street beyond: a second road-closed barrier at the far mouth, yard walls, a cross street, two house fronts, one more street lamp",
+    state="dark, barriered", access="see", where="east of the underpass, seen through the road arch past the boundary barrier X04; never walked",
+    note="no end wall since the viaduct rebuild (Batch34: Beyond, BarrierFar, StreetLamp are filed under this id). The player is held at the near mouth by X04's collider; pos and size are the volume of the street beyond, the grey-box's stand-in", **far("view_D"))
 add("backdrop", "Quay and houses beyond the canal arch", pos=[via(-21.0)[0] + 28.0, 0, -21.0], size=[4.0, 9.0, 30.0], material="stone quay wall with a railing, a brick terrace above it", state="dim, one window lit",
     access="see", where="east of the viaduct, seen under the canal arch", **far("view_D"))
 FAR_BANK = {"towpath_y": FAR_Y, "canal_width": {"south_arm": round(QUAY_S - FAR_S, 1), "west_arm": round(QUAY_W - FAR_W, 1), "channel_at_the_canal_arch": 7.0},

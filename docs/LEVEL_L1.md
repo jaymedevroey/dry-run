@@ -379,7 +379,7 @@ Vantage points (`scouting` in the JSON):
 | Stand | Sees |
 | --- | --- |
 | Bus shelter on the quay (day start) | Front door, shop window, the Side Street bay; the showroom camera through the door glass at 10.8 m |
-| Cafe terrace, south table | Front door, the day guard through the door glass, the Side Street bay |
+| Cafe terrace, south table | Canal door, the canal window display, the showroom through the canal window, the Side Street bay. Not the front door: from the table it is behind the lock-up front (B04) on the canted corner (hook-up, 30-11; the bus shelter and the quay railing see it) |
 | Pavement at the shop window | Display watch, glass-break sensor, shutter, basement grille and its padlock, the showroom through the clear glass beside the display |
 | Quay railing opposite the shop | The whole front, first-floor windows, side door, bell box, the Street and Yard Mouth spots |
 | Beside the van | Side door, stair gate, fire escape, fire exit, stair window, bins |
@@ -457,7 +457,7 @@ The player has no jump or vault: anything above the 0.3 m step limit stops him, 
 | X06 | Unbroken terrace (15 m) | Shop and house fronts without a gap; doors shut | The facades |
 | X07 | Cottages and brick block (12 m) | Boarded cottage fronts; the brick block is the yard's east wall | The facades |
 | X05 | Railway embankment (6 m) | Brick and stone viaduct wall either side of the road arch, 5.6 m to the string course | The wall |
-| X04 | Underpass barrier (7 m) | The road under the railway is shut: a boom on two posts with guard-rail panels under it | Box wall 2.0 m across the arch |
+| X04 | Underpass barrier (7 m) | The road under the railway is shut at the near mouth: a boom on two posts with guard-rail panels under it. The road runs on under the railway to a street beyond, closed by a second road-closed barrier at the far mouth (K14, art only) | Box wall 2.0 m across the arch at the near mouth; nothing beyond it is walked |
 | X08 | Quay end at the viaduct (2 m) | The quay walkway and its railing end against the brick pier between the road arch and the canal arch (view D) | The viaduct wall |
 | | Jeweller's own walls (21 m) | Entered through the doors and links of section 5 | |
 | X09 | Backs of the block | Nothing behind the buildings is reached: the yard ends at the rear range | Building walls (inferred) |
@@ -505,7 +505,7 @@ and with simplified detail: at 11 to 25 m a flat card would show.
 | B22, O58 | Humpback brick bridge that closes the view up the canal; arch 10.8 m over the water | z 50 to 55, x -31 to 5 | deck 2.3 m at the crown, parapets to 3.3 | C |
 | K13 | Trees and rising ground beyond the bridge | z 58 to 66 | 14 m | C |
 | O59, G20, K15 | Canal arch of the viaduct, lower than the road arch (crown 1.2 m above the quay, 3.4 m above the water); the canal, a quay wall and a terrace beyond it | viaduct face, z -24.6 to -17.6 | 7.0 m wide | D |
-| K14 | Underpass end: the road bends under the railway, a dark wall with one more light | 11 m behind the road arch | | D |
+| K14 | Underpass and the street beyond: the road runs on under the railway, a second road-closed barrier at the far mouth, yard walls, a cross street, two house fronts, one street lamp (Batch34 Beyond, BarrierFar, StreetLamp; no end wall since the viaduct rebuild) | 11 m behind the road arch and beyond | | D |
 | P84 | Eight bracket lamps on the warehouses, lit | | | B, C |
 | P85 to P87, X08 | Three more railing posts and the quay's end at the viaduct pier | Quay Road, x 10.6 to 15.1 | | D |
 
@@ -793,7 +793,7 @@ ways in off the NavMesh, room volumes the plan board would misfile) fail the bui
 | `Level/Lighting` | `PhaseLighting`: overcast day (soft sun, bright flat ambient); night with a raised ambient, the street, wall and tunnel lamps and one showroom security downlight; linear fog from 60 m |
 | `Level/NavMesh` | Agent 0.35 m, climb 0.3 m, slope 45 degrees; doors, the gate and the window links left out of the bake |
 
-The scene has no `HeistState`: no visit timer, loadout, plan board or end screen runs, so a walk never ends.
+Since the hook-up (20.6) the scene runs the mission; `L1Walk` stays as the start placement and the dev keys.
 
 ### 20.2 Changes to the JSON (through `Tools/level/build_block.py`)
 
@@ -877,3 +877,53 @@ Art models that no longer match the 30-11 interior (for the art wave):
 | SM_L1_CafeLockup_LockupShop | B04, O11 to O15 | Batch30_L1_CafeLockup | A closed neighbour's shell: its back wall at x 1.0, its interior, a 0.9 m door that is static (the grey-box Canal Door is 1.1 m and opens; its glass leaf is hidden by the import), shop window goods instead of the second display, upstairs windows now the office's |
 
 Unchanged and still matching: B01 roof, blinds O05 to O07, window display O03, the moving parts (O01, O03 shutter, O04, O08, O09, O10), P03, P04, P05, P34 to P36.
+
+## 20.6 Hook-up (M6-L1-hookup)
+
+`L1BuilderHeist.cs` (a part of `L1Builder`) places the mission from the JSON on every Rebuild L1; the objects below are
+left out of the NavMesh bake, and the builder walks the guard's legs, the day people's stops, the hiding openings, the
+police posts and the fuse box stand on the baked NavMesh (audit).
+
+| Object path | From the JSON | Component |
+| --- | --- | --- |
+| `Level/Heist/Heist State` | `fuse_box` (stand 0.7 m in front) | `HeistState` (loot total 55,000) |
+| `Level/Heist/Getaway Van` | `vehicles` V01 on the cost-0 spot | `Getaway`; the van model rides it |
+| `Level/Jeweller/Ground/Furniture/Safe` | `security.safe` | `Lock` tier 3, `Safe` (3 trays), `SafeDoor` (no gameplay leaf) |
+| `Level/Loot` | `loot` | 8 `Loot`: 3 trays, gold bar case, 2 watch boxes, cash box, display watch |
+| `Level/Pickups` | `security.key_cards`, `notes` | `KeyCard` level 1 on the kitchen counter, `SafeCodeNote` on the office desk, the rota on the notice board (reveals the guard) |
+| `Level/Security/Camera *` | `security.cameras` | 3 `SecurityCamera` (fov, range, sweep, period) |
+| `Level/Security/Alarm` | `security.alarm`, `fuse_box`, `maglocks`, `shutter`, `showcase` | `AlarmPanel` (2481, no standby battery), `FuseBox`, `Keypad`, `AlarmCodeNote` (day only), bell box, 10 `Sensor` on Z1 to Z7, `BreakGlass`, `Shutter` (O03, bottom 2.15 to 1.0 m in 3 s) |
+| `Level/Doors/Strong Room Door` | `maglocks` | `Maglock` with the magnet on the stairwell side |
+| `Level/Doors/Front Door` | O01, O02 | a pair: the active leaf (lock, contact, entry) and `Door.pairPivot` |
+| `Level/Jeweller/Ground/Window Display/Showcase` | `showcase` | `Door` + `Lock` tier 1, card 1 in the display back |
+| Canal window O12 pane | Z5 Glass Break Canal | `GlassPane` (laminated, crowbar) |
+| `Level/Security/Guard` | `guard` | `Guard` (route of 7 points on both floors, post at the first, level 2 `Pickpocket`, `PanicButton`), night only |
+| `Level/Day/People` | `day.people` | 6 `Civilian`, day only |
+| `Level/Hiding Spots` | `hiding` | 4 `HidingSpot`: office desk knee-hole, staff locker, cellar racking, bins |
+| `Level/Police` | `police` | 7 `PolicePost` (the entry team as three), 3 car stands |
+| `Level/Room Graph` | doors, traversals, `links` | `RoomGraph` |
+| Furniture | | office desk, kitchen counter, strong room shelf, staff locker, cellar racking (grey-box, kit sizes) |
+
+| Flow | Behaviour |
+| --- | --- |
+| Build settings | L1 first, the Jeweller second: a fresh game starts L1's day visit |
+| Day | Start at the bus shelter; leaving by the van ends the visit; the plan board loads in L1 (`HeistState` sets `Session.Level`) |
+| Plan board | The sheet above the ground floor is named First floor in L1 (3.2 m) |
+| Night | At the planned entry with the planned loadout and van, else at the night start with the loadout screen |
+| Shutter | Not raised by any player means (GDD 13.4: a keyholder resets it) |
+
+| Test (`L1MissionTests`) | Checks |
+| --- | --- |
+| Mission_Is_Placed_From_The_Json | every item above, by room |
+| Day_Visit_Then_Plan_Board_Then_Planned_Night_Stay_In_L1 | the whole flow in L1, the planned entry and bay, driving off ends the night |
+| Every_Lock_Behaves_By_Its_Type | section 7 table; side door by hand from inside only; staff door by card from both sides |
+| Front_Door_Opens_As_A_Pair | both leaves turn, mirrored, into the showroom |
+| Front_Door_Contact_Raises_A_Loud_Alarm_Lockdown_And_The_Shutter_Drops | Z1, lockdown, maglock, shutter down in 3 s, police clock |
+| Side_Door_Entry_Route_Gives_30_s_And_The_Code_Unsets_The_Panel, Side_Door_Without_The_Code_Alarms_After_30_s | Z2 entry route |
+| Power_Cut_Inside_The_Entry_Delay_Kills_Zones_And_Cameras | route D |
+| Guard_Walks_His_Round_Up_To_The_Office_And_Back, Careless_Player_In_The_Back_Hall_Is_Caught_By_The_Guard | the round, an arrest for a fact on the rota |
+| Two_Nights_From_The_Same_Start_Run_The_Same | determinism |
+
+Not done in the hook-up: the guided-bot prepared runs along routes A, B and C, the blind-run cap, `EncounterAudit` and
+`RouteSolver` on L1, intel-per-stand tests, the tutorial anchors (`HintTable`). The art's shop and canal glass are part
+of the shell models, so a smashed pane leaves the art glass standing (the import finds no separate glass to hide).
