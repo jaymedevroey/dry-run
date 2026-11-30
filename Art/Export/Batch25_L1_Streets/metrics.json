@@ -1,0 +1,786 @@
+{
+ "batch": "Batch25_L1_Streets",
+ "round": 1,
+ "models": {
+  "SM_L1_Streets_G01_QuayRoad": {
+   "triangles": 6670,
+   "vertices": 3505,
+   "material_slots": [
+    "Asphalt"
+   ],
+   "kit_stand_in_slots": [
+    "Asphalt"
+   ],
+   "new_slots": [],
+   "pivot_unity": [
+    5.0,
+    -0.12,
+    -6.8
+   ],
+   "bounds_unity_local": {
+    "min": [
+     -12.4,
+     -0.23,
+     -4.4
+    ],
+    "max": [
+     12.5,
+     0.0629,
+     4.4
+    ]
+   },
+   "open_edges": 344,
+   "fbx": "Art/Export/Batch25_L1_Streets/SM_L1_Streets_G01_QuayRoad.fbx",
+   "wet_mask": {
+    "channel": "R of vertex colour 'Wet'",
+    "mean": 0.464,
+    "standing_water_fraction": 0.039
+   },
+   "id": "G01",
+   "kerb_stones": 0,
+   "seams": {
+    "pinned_edge_y_min": -0.1334,
+    "pinned_edge_y_max": -0.12,
+    "count": 128
+   }
+  },
+  "SM_L1_Streets_G02_CanalSide": {
+   "triangles": 3238,
+   "vertices": 1741,
+   "material_slots": [
+    "Asphalt"
+   ],
+   "kit_stand_in_slots": [
+    "Asphalt"
+   ],
+   "new_slots": [],
+   "pivot_unity": [
+    -5.6,
+    -0.12,
+    7.0
+   ],
+   "bounds_unity_local": {
+    "min": [
+     -1.8,
+     -0.23,
+     -10.6
+    ],
+    "max": [
+     1.8,
+     0.0584,
+     10.5
+    ]
+   },
+   "open_edges": 248,
+   "fbx": "Art/Export/Batch25_L1_Streets/SM_L1_Streets_G02_CanalSide.fbx",
+   "wet_mask": {
+    "channel": "R of vertex colour 'Wet'",
+    "mean": 0.512,
+    "standing_water_fraction": 0.069
+   },
+   "id": "G02",
+   "kerb_stones": 0,
+   "seams": {
+    "pinned_edge_y_min": -0.1597,
+    "pinned_edge_y_max": -0.12,
+    "count": 104
+   }
+  },
+  "SM_L1_Streets_G03_Junction": {
+   "triangles": 1050,
+   "vertices": 588,
+   "material_slots": [
+    "Asphalt"
+   ],
+   "kit_stand_in_slots": [
+    "Asphalt"
+   ],
+   "new_slots": [],
+   "pivot_unity": [
+    -8.4,
+    -0.12,
+    -8.5
+   ],
+   "bounds_unity_local": {
+    "min": [
+     -1.0,
+     -0.23,
+     -4.9
+    ],
+    "max": [
+     1.0,
+     0.043,
+     4.9
+    ]
+   },
+   "open_edges": 128,
+   "fbx": "Art/Export/Batch25_L1_Streets/SM_L1_Streets_G03_Junction.fbx",
+   "wet_mask": {
+    "channel": "R of vertex colour 'Wet'",
+    "mean": 0.557,
+    "standing_water_fraction": 0.15
+   },
+   "id": "G03",
+   "kerb_stones": 0,
+   "seams": {
+    "pinned_edge_y_min": -0.1361,
+    "pinned_edge_y_max": -0.12,
+    "count": 54
+   }
+  },
+  "SM_L1_Streets_G04_QuayBays": {
+   "triangles": 2404,
+   "vertices": 1318,
+   "material_slots": [
+    "Asphalt"
+   ],
+   "kit_stand_in_slots": [
+    "Asphalt"
+   ],
+   "new_slots": [],
+   "pivot_unity": [
+    3.9,
+    -0.12,
+    -12.3
+   ],
+   "bounds_unity_local": {
+    "min": [
+     -11.3,
+     -0.23,
+     -1.1
+    ],
+    "max": [
+     11.24,
+     0.0479,
+     1.1
+    ]
+   },
+   "open_edges": 234,
+   "fbx": "Art/Export/Batch25_L1_Streets/SM_L1_Streets_G04_QuayBays.fbx",
+   "wet_mask": {
+    "channel": "R of vertex colour 'Wet'",
+    "mean": 0.529,
+    "standing_water_fraction": 0.129
+   },
+   "id": "G04",
+   "kerb_stones": 0,
+   "seams": {
+    "pinned_edge_y_min": -0.1362,
+    "pinned_edge_y_max": -0.12,
+    "count": 108
+   }
+  },
+  "SM_L1_Streets_G05_CanalBays": {
+   "triangles": 1004,
+   "vertices": 556,
+   "material_slots": [
+    "Asphalt"
+   ],
+   "kit_stand_in_slots": [
+    "Asphalt"
+   ],
+   "new_slots": [],
+   "pivot_unity": [
+    -8.4,
+    -0.12,
+    8.3
+   ],
+   "bounds_unity_local": {
+    "min": [
+     -1.0,
+     -0.23,
+     -5.4
+    ],
+    "max": [
+     1.0,
+     0.0435,
+     5.4
+    ]
+   },
+   "open_edges": 106,
+   "fbx": "Art/Export/Batch25_L1_Streets/SM_L1_Streets_G05_CanalBays.fbx",
+   "wet_mask": {
+    "channel": "R of vertex colour 'Wet'",
+    "mean": 0.553,
+    "standing_water_fraction": 0.129
+   },
+   "id": "G05",
+   "kerb_stones": 0,
+   "seams": {
+    "pinned_edge_y_min": -0.12,
+    "pinned_edge_y_max": -0.12,
+    "count": 45
+   }
+  },
+  "SM_L1_Streets_G06_QuayStripSouth": {
+   "triangles": 740,
+   "vertices": 415,
+   "material_slots": [
+    "Asphalt"
+   ],
+   "kit_stand_in_slots": [
+    "Asphalt"
+   ],
+   "new_slots": [],
+   "pivot_unity": [
+    -8.4,
+    -0.12,
+    -0.4
+   ],
+   "bounds_unity_local": {
+    "min": [
+     -1.0,
+     -0.23,
+     -3.2
+    ],
+    "max": [
+     1.0,
+     0.0417,
+     3.3
+    ]
+   },
+   "open_edges": 90,
+   "fbx": "Art/Export/Batch25_L1_Streets/SM_L1_Streets_G06_QuayStripSouth.fbx",
+   "wet_mask": {
+    "channel": "R of vertex colour 'Wet'",
+    "mean": 0.604,
+    "standing_water_fraction": 0.142
+   },
+   "id": "G06",
+   "kerb_stones": 0,
+   "seams": {
+    "pinned_edge_y_min": -0.1343,
+    "pinned_edge_y_max": -0.12,
+    "count": 32
+   }
+  },
+  "SM_L1_Streets_G07_QuayStripNorth": {
+   "triangles": 454,
+   "vertices": 258,
+   "material_slots": [
+    "Asphalt"
+   ],
+   "kit_stand_in_slots": [
+    "Asphalt"
+   ],
+   "new_slots": [],
+   "pivot_unity": [
+    -8.4,
+    -0.12,
+    15.6
+   ],
+   "bounds_unity_local": {
+    "min": [
+     -1.0,
+     -0.23,
+     -1.9
+    ],
+    "max": [
+     1.0,
+     0.0414,
+     1.9
+    ]
+   },
+   "open_edges": 62,
+   "fbx": "Art/Export/Batch25_L1_Streets/SM_L1_Streets_G07_QuayStripNorth.fbx",
+   "wet_mask": {
+    "channel": "R of vertex colour 'Wet'",
+    "mean": 0.523,
+    "standing_water_fraction": 0.043
+   },
+   "id": "G07",
+   "kerb_stones": 0,
+   "seams": {
+    "pinned_edge_y_min": -0.1575,
+    "pinned_edge_y_max": -0.12,
+    "count": 28
+   }
+  },
+  "SM_L1_Streets_G08_LoadingBay": {
+   "triangles": 616,
+   "vertices": 343,
+   "material_slots": [
+    "Asphalt"
+   ],
+   "kit_stand_in_slots": [
+    "Asphalt"
+   ],
+   "new_slots": [],
+   "pivot_unity": [
+    12.1,
+    -0.12,
+    -4.7
+   ],
+   "bounds_unity_local": {
+    "min": [
+     -2.9,
+     -0.23,
+     -1.1
+    ],
+    "max": [
+     2.9,
+     0.0479,
+     1.1
+    ]
+   },
+   "open_edges": 68,
+   "fbx": "Art/Export/Batch25_L1_Streets/SM_L1_Streets_G08_LoadingBay.fbx",
+   "wet_mask": {
+    "channel": "R of vertex colour 'Wet'",
+    "mean": 0.539,
+    "standing_water_fraction": 0.128
+   },
+   "id": "G08",
+   "kerb_stones": 0,
+   "seams": {
+    "pinned_edge_y_min": -0.12,
+    "pinned_edge_y_max": -0.12,
+    "count": 25
+   }
+  },
+  "SM_L1_Streets_G09_NorthPavement": {
+   "triangles": 4842,
+   "vertices": 2607,
+   "material_slots": [
+    "Stone_Flag",
+    "Granite_Kerb"
+   ],
+   "kit_stand_in_slots": [
+    "Stone_Flag",
+    "Granite_Kerb"
+   ],
+   "new_slots": [],
+   "pivot_unity": [
+    7.2,
+    0.0,
+    -0.6
+   ],
+   "bounds_unity_local": {
+    "min": [
+     -11.0,
+     -0.35,
+     -3.0
+    ],
+    "max": [
+     10.9,
+     -0.0,
+     2.8
+    ]
+   },
+   "open_edges": 238,
+   "fbx": "Art/Export/Batch25_L1_Streets/SM_L1_Streets_G09_NorthPavement.fbx",
+   "wet_mask": {
+    "channel": "R of vertex colour 'Wet'",
+    "mean": 0.406,
+    "standing_water_fraction": 0.027
+   },
+   "id": "G09",
+   "kerb_stones": 33,
+   "seams": {
+    "pinned_edge_y_min": -0.095,
+    "pinned_edge_y_max": 0.0,
+    "count": 381
+   }
+  },
+  "SM_L1_Streets_G10_TerracePavement": {
+   "triangles": 2591,
+   "vertices": 1410,
+   "material_slots": [
+    "Stone_Flag",
+    "Granite_Kerb"
+   ],
+   "kit_stand_in_slots": [
+    "Stone_Flag",
+    "Granite_Kerb"
+   ],
+   "new_slots": [],
+   "pivot_unity": [
+    -1.8,
+    0.0,
+    9.8
+   ],
+   "bounds_unity_local": {
+    "min": [
+     -2.0,
+     -0.35,
+     -7.6
+    ],
+    "max": [
+     1.811,
+     -0.0,
+     7.7
+    ]
+   },
+   "open_edges": 159,
+   "fbx": "Art/Export/Batch25_L1_Streets/SM_L1_Streets_G10_TerracePavement.fbx",
+   "wet_mask": {
+    "channel": "R of vertex colour 'Wet'",
+    "mean": 0.398,
+    "standing_water_fraction": 0.016
+   },
+   "id": "G10",
+   "kerb_stones": 17,
+   "seams": {
+    "pinned_edge_y_min": -0.0,
+    "pinned_edge_y_max": 0.0,
+    "count": 217
+   }
+  },
+  "SM_L1_Streets_Markings": {
+   "triangles": 2653,
+   "vertices": 1800,
+   "material_slots": [
+    "Paint_Road_White",
+    "Paint_Road_Yellow"
+   ],
+   "kit_stand_in_slots": [],
+   "new_slots": [
+    "Paint_Road_White",
+    "Paint_Road_Yellow"
+   ],
+   "pivot_unity": [
+    2.8,
+    -0.12,
+    0.5
+   ],
+   "bounds_unity_local": {
+    "min": [
+     -12.1,
+     -0.018,
+     -13.8
+    ],
+    "max": [
+     12.2,
+     0.0661,
+     13.9
+    ]
+   },
+   "open_edges": 873,
+   "fbx": "Art/Export/Batch25_L1_Streets/SM_L1_Streets_Markings.fbx",
+   "wet_mask": {
+    "channel": "R of vertex colour 'Wet'",
+    "mean": 0.489,
+    "standing_water_fraction": 0.065
+   },
+   "ids": [
+    "G01",
+    "G02",
+    "G04",
+    "G05",
+    "G07",
+    "G08"
+   ],
+   "pieces": 37,
+   "method": "thin geometry on the road surface, no second UV"
+  },
+  "SM_L1_Streets_Patches": {
+   "triangles": 5115,
+   "vertices": 3309,
+   "material_slots": [
+    "Asphalt_Patch",
+    "Bitumen_Seal"
+   ],
+   "kit_stand_in_slots": [],
+   "new_slots": [
+    "Asphalt_Patch",
+    "Bitumen_Seal"
+   ],
+   "pivot_unity": [
+    3.7,
+    -0.12,
+    2.1
+   ],
+   "bounds_unity_local": {
+    "min": [
+     -11.2083,
+     -0.0319,
+     -15.2675
+    ],
+    "max": [
+     11.3,
+     0.0658,
+     15.3
+    ]
+   },
+   "open_edges": 1419,
+   "fbx": "Art/Export/Batch25_L1_Streets/SM_L1_Streets_Patches.fbx",
+   "wet_mask": {
+    "channel": "R of vertex colour 'Wet'",
+    "mean": 0.453,
+    "standing_water_fraction": 0.024
+   },
+   "ids": [
+    "?",
+    "G01",
+    "G02",
+    "G04"
+   ],
+   "pieces": 42,
+   "method": "thin geometry on the road surface, no second UV"
+  },
+  "SM_L1_Streets_Gully": {
+   "role": "kerb gully grating",
+   "kind": "prop",
+   "triangles": 592,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Cast_Iron_Black",
+    "Concrete_Slab"
+   ],
+   "unknown_slots": [
+    "Cast_Iron_Black",
+    "Concrete_Slab"
+   ],
+   "bounds_unity": {
+    "min": [
+     -0.259,
+     -0.32,
+     -0.189
+    ],
+    "max": [
+     0.259,
+     0.004,
+     0.189
+    ],
+    "size": [
+     0.518,
+     0.324,
+     0.378
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "Gully 01",
+     "unity_position": [
+      1.5,
+      -0.1334,
+      -3.8
+     ],
+     "unity_yaw": 0,
+     "builder": "streets.py GULLYS"
+    },
+    {
+     "instance": "Gully 02",
+     "unity_position": [
+      8.4,
+      -0.1292,
+      -3.8
+     ],
+     "unity_yaw": 0,
+     "builder": "streets.py GULLYS"
+    },
+    {
+     "instance": "Gully 03",
+     "unity_position": [
+      16.2,
+      -0.1328,
+      -3.8
+     ],
+     "unity_yaw": 0,
+     "builder": "streets.py GULLYS"
+    },
+    {
+     "instance": "Gully 04",
+     "unity_position": [
+      -4.0,
+      -0.1362,
+      -0.6
+     ],
+     "unity_yaw": 90,
+     "builder": "streets.py GULLYS"
+    },
+    {
+     "instance": "Gully 05",
+     "unity_position": [
+      -4.0,
+      -0.1358,
+      7.0
+     ],
+     "unity_yaw": 90,
+     "builder": "streets.py GULLYS"
+    },
+    {
+     "instance": "Gully 06",
+     "unity_position": [
+      -4.0,
+      -0.1311,
+      15.0
+     ],
+     "unity_yaw": 90,
+     "builder": "streets.py GULLYS"
+    },
+    {
+     "instance": "Gully 07",
+     "unity_position": [
+      -9.2,
+      -0.1361,
+      -6.0
+     ],
+     "unity_yaw": 90,
+     "builder": "streets.py GULLYS"
+    },
+    {
+     "instance": "Gully 08",
+     "unity_position": [
+      -9.2,
+      -0.1343,
+      1.5
+     ],
+     "unity_yaw": 90,
+     "builder": "streets.py GULLYS"
+    },
+    {
+     "instance": "Gully 09",
+     "unity_position": [
+      -9.2,
+      -0.1358,
+      15.2
+     ],
+     "unity_yaw": 90,
+     "builder": "streets.py GULLYS"
+    },
+    {
+     "instance": "Gully 10",
+     "unity_position": [
+      -8.0,
+      -0.1318,
+      -13.2
+     ],
+     "unity_yaw": 0,
+     "builder": "streets.py GULLYS"
+    },
+    {
+     "instance": "Gully 11",
+     "unity_position": [
+      3.0,
+      -0.1298,
+      -13.2
+     ],
+     "unity_yaw": 0,
+     "builder": "streets.py GULLYS"
+    },
+    {
+     "instance": "Gully 12",
+     "unity_position": [
+      11.0,
+      -0.1362,
+      -13.2
+     ],
+     "unity_yaw": 0,
+     "builder": "streets.py GULLYS"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": false,
+    "extents_off_grid_axes": [
+     "x",
+     "y",
+     "z"
+    ],
+    "pivot_on_grid": false
+   },
+   "fbx": "Art/Export/Batch25_L1_Streets/SM_L1_Streets_Gully.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 16,
+   "parts": 18,
+   "notes": [],
+   "footprint": {
+    "builder": "none: render only, no builder box",
+    "match": null
+   }
+  },
+  "SM_L1_Streets_Manhole": {
+   "role": "manhole cover and frame",
+   "kind": "prop",
+   "triangles": 1070,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Cast_Iron_Black"
+   ],
+   "unknown_slots": [
+    "Cast_Iron_Black"
+   ],
+   "bounds_unity": {
+    "min": [
+     -0.375,
+     -0.08,
+     -0.375
+    ],
+    "max": [
+     0.375,
+     0.0065,
+     0.375
+    ],
+    "size": [
+     0.75,
+     0.0865,
+     0.75
+    ]
+   },
+   "pivot": "local origin; placed at the builder transform listed under placements",
+   "placements": [
+    {
+     "instance": "Manhole 01",
+     "unity_position": [
+      4.0,
+      -0.0607,
+      -8.3
+     ],
+     "unity_yaw": 3,
+     "builder": "streets.py MANHOLES"
+    },
+    {
+     "instance": "Manhole 02",
+     "unity_position": [
+      12.5,
+      -0.0597,
+      -6.9
+     ],
+     "unity_yaw": -2,
+     "builder": "streets.py MANHOLES"
+    },
+    {
+     "instance": "Manhole 03",
+     "unity_position": [
+      -6.4,
+      -0.0654,
+      8.0
+     ],
+     "unity_yaw": 88,
+     "builder": "streets.py MANHOLES"
+    },
+    {
+     "instance": "Manhole 04",
+     "unity_position": [
+      -6.0,
+      -0.0622,
+      -7.2
+     ],
+     "unity_yaw": 15,
+     "builder": "streets.py MANHOLES"
+    }
+   ],
+   "grid": {
+    "extents_on_grid": false,
+    "extents_off_grid_axes": [
+     "x",
+     "y",
+     "z"
+    ],
+    "pivot_on_grid": false
+   },
+   "fbx": "Art/Export/Batch25_L1_Streets/SM_L1_Streets_Manhole.fbx",
+   "degenerate_faces": 0,
+   "open_edges": 340,
+   "parts": 90,
+   "notes": [],
+   "footprint": {
+    "builder": "none: render only, no builder box",
+    "match": null
+   }
+  }
+ }
+}
