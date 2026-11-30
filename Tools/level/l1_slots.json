@@ -121,6 +121,12 @@
    "smooth": 0.38,
    "source": "drylib.materials"
   },
+  "Ceramic_Glazed": {
+   "albedo": "#5E6B5A",
+   "metallic": 0.0,
+   "smooth": 0.7,
+   "source": "Batch41_L1_Showroom/sr_models.py"
+  },
   "Clay_Pot": {
    "albedo": "#A6654B",
    "metallic": 0.0,
@@ -132,6 +138,12 @@
    "metallic": 0.0,
    "smooth": 0.3,
    "source": "drylib.materials"
+  },
+  "Coir_Mat": {
+   "albedo": "#7A6248",
+   "metallic": 0.0,
+   "smooth": 0.08,
+   "source": "Batch41_L1_Showroom/sr_models.py"
   },
   "Concrete_Slab": {
    "albedo": "#8F887F",
@@ -397,6 +409,12 @@
    "smooth": 0.3,
    "source": "Batch28_L1_Backdrop/lib.py"
   },
+  "Ink_Print": {
+   "albedo": "#2C2A28",
+   "metallic": 0.0,
+   "smooth": 0.3,
+   "source": "Batch41_L1_Showroom/sr_models.py"
+  },
   "Ivy_Carpet": {
    "albedo": "#3E4A2A",
    "metallic": 0.0,
@@ -415,6 +433,18 @@
    "smooth": 0.32,
    "source": "drylib.materials"
   },
+  "Lens_Clear": {
+   "albedo": "#D9DEE0",
+   "metallic": 0.0,
+   "smooth": 0.95,
+   "source": "Batch24_L1_Vehicles/build.py"
+  },
+  "Lens_Red": {
+   "albedo": "#8E1E18",
+   "metallic": 0.0,
+   "smooth": 0.93,
+   "source": "Batch24_L1_Vehicles/build.py"
+  },
   "Mesh_Orange": {
    "albedo": "#D9601E",
    "metallic": 0.0,
@@ -426,6 +456,12 @@
    "metallic": 1.0,
    "smooth": 0.95,
    "source": "Batch24_L1_Vehicles/build.py"
+  },
+  "Mirror_Silvered": {
+   "albedo": "#C9CDCF",
+   "metallic": 1.0,
+   "smooth": 0.97,
+   "source": "Batch41_L1_Showroom/sr_models.py"
   },
   "Moss_Roof": {
    "albedo": "#5B6034",
@@ -470,27 +506,27 @@
    "source": "Batch26_L1_FarBankSouth/mats.py"
   },
   "Paint_Car_Dark": {
-   "albedo": "#46434A",
+   "albedo": "#3B3735",
    "metallic": 0.45,
    "smooth": 0.84,
    "source": "Batch24_L1_Vehicles/build.py"
   },
   "Paint_Car_DarkGrey": {
-   "albedo": "#4C4D50",
+   "albedo": "#3D3F43",
    "metallic": 0.5,
-   "smooth": 0.84,
+   "smooth": 0.86,
    "source": "Batch24_L1_Vehicles/build.py"
   },
   "Paint_Car_Silver": {
-   "albedo": "#948D86",
-   "metallic": 0.6,
+   "albedo": "#A3A7AB",
+   "metallic": 0.65,
    "smooth": 0.84,
    "source": "Batch24_L1_Vehicles/build.py"
   },
-  "Paint_Car_SilverGrey": {
-   "albedo": "#858380",
-   "metallic": 0.55,
-   "smooth": 0.82,
+  "Paint_Car_White": {
+   "albedo": "#C4C7C8",
+   "metallic": 0.0,
+   "smooth": 0.8,
    "source": "Batch24_L1_Vehicles/build.py"
   },
   "Paint_Condenser_White": {
@@ -558,6 +594,12 @@
    "metallic": 0.0,
    "smooth": 0.25,
    "source": "drylib.materials"
+  },
+  "Paint_Wheel_Silver": {
+   "albedo": "#B9BCBF",
+   "metallic": 0.6,
+   "smooth": 0.7,
+   "source": "Batch24_L1_Vehicles/build.py"
   },
   "Paper_Band": {
    "albedo": "#D6CDB2",

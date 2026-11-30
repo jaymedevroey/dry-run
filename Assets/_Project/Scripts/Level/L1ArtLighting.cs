@@ -51,6 +51,8 @@ namespace DryRun.Level
         public GameObject[] farBank = new GameObject[0];       // hidden from the concept camera only (LEVEL_L1 2.5)
         public Light[] nightLights = new Light[0];
         public Light[] allDayLights = new Light[0];             // the underpass's lamps: on by day as by night
+        public Light[] dayLights = new Light[0];                // the jeweller's shop lights: on while the shop is open
+        public Volume interiorVolume;                           // the jeweller's inside: darker at night (weight 1), off by day
         public Renderer[] hiddenGreybox = new Renderer[0];     // grey-box visuals the art replaces (bookkeeping for re-runs)
         public GameObject[] attached = new GameObject[0];      // art moving parts riding on grey-box door and link pivots
         public ReflectionProbe[] probes = new ReflectionProbe[0];   // street, quay and yard: wet ground and glass reflect them
@@ -84,6 +86,9 @@ namespace DryRun.Level
                 if (l != null) l.enabled = !isDay;
             foreach (Light l in allDayLights)
                 if (l != null) l.enabled = true;
+            foreach (Light l in dayLights)
+                if (l != null) l.enabled = isDay;
+            if (interiorVolume != null) interiorVolume.weight = isDay ? 0f : 1f;
             foreach (Light l in replacedGreyboxLights)
                 if (l != null) l.enabled = false;
 

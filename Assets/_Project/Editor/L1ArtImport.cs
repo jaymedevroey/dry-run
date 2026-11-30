@@ -36,7 +36,7 @@ namespace DryRun.EditorTools
     //   5. Lighting:  L1ArtLighting on L1_Art (day and night keys, emitter swaps, night lights at the lamps, fog, the
     //                 post volume with Lighting/Profiles VP_Day and VP_Night). Dry Run > L1 Art > Switch Day / Night.
     // The report is Builds/L1/art_import.txt.
-    public static class L1ArtImport
+    public static partial class L1ArtImport
     {
         public const string ExportRoot = "Art/Export";
         public const string ArtFolder = LevelKit.Root + "/Art/L1";
@@ -54,13 +54,14 @@ namespace DryRun.EditorTools
         public struct Zone
         {
             public string name, batch;
-            public bool farBank, wetMask;
-            public Zone(string name, string batch, bool farBank = false, bool wetMask = false)
+            public bool farBank, wetMask, interior;
+            public Zone(string name, string batch, bool farBank = false, bool wetMask = false, bool interior = false)
             {
                 this.name = name;
                 this.batch = batch;
                 this.farBank = farBank;
                 this.wetMask = wetMask;
+                this.interior = interior;
             }
         }
 
@@ -82,6 +83,10 @@ namespace DryRun.EditorTools
             new Zone("yard", "Batch32_L1_Yard", wetMask: true),
             new Zone("cottages", "Batch33_L1_Cottages"),
             new Zone("viaduct", "Batch34_L1_Viaduct"),
+            // The jeweller's inside (L1ArtInterior): the fit-out batches. A batch not exported yet is left out.
+            new Zone("showroom", "Batch41_L1_Showroom", interior: true),
+            new Zone("back", "Batch42_L1_BackOfHouse", interior: true),
+            new Zone("upper", "Batch43_L1_UpperFloor", interior: true),
         };
 
         // Kept as modelled: the far silhouette and potted plants (assemble.py TREE_KEEP).
@@ -121,6 +126,10 @@ namespace DryRun.EditorTools
             public string batch;                           // a row naming a model of another batch (the backdrop's library trees)
             public string lightType;                       // lights_unity.type: the zone's suggested night lights
             public List<Vector3> lights = new List<Vector3>();
+            public Dictionary<string, string> overrides;   // material_override: slot -> slot (this instance only)
+            public string loot;                            // loot: the gameplay loot this art is (taking it takes the art)
+            public bool fixtureNight;                      // night: a fitting that stays lit at night (its emitters too)
+            public bool stock;                             // a row of the 'stock' list: dressing, no collider
             public string Name => $"{model}|{id}|{index}";
         }
 
@@ -133,9 +142,19 @@ namespace DryRun.EditorTools
             if (!File.Exists(path)) return rows;
             L1Json doc = L1Json.Parse(File.ReadAllText(path));
             int k = 0;
-            foreach (L1Json i in doc["instances"].Items)
+            IEnumerable<(L1Json, bool)> all = doc["instances"].Items.Select(x => (x, false));
+            if (doc.Has("stock")) all = all.Concat(doc["stock"].Items.Select(x => (x, true)));
+            foreach ((L1Json i, bool isStock) in all)
             {
-                var row = new Row { model = i["model"].S, index = k++ };
+                var row = new Row { model = i["model"].S, index = k++, stock = isStock };
+                if (i.Has("material_override"))
+                {
+                    row.overrides = new Dictionary<string, string>();
+                    foreach (string from in i["material_override"].Keys) row.overrides[from] = i["material_override"][from].S;
+                }
+
+                row.loot = i.Get("loot").Str(null);
+                row.fixtureNight = i.Has("night") && i["night"].Value is bool fn && fn;
                 row.id = IdOf(i);
                 row.allIds = row.id;
                 if (i.Has("ids"))
@@ -246,7 +265,8 @@ namespace DryRun.EditorTools
         static int CopyArt(List<string> report)
         {
             int written = 0;
-            var batches = Zones.Select(z => z.batch).Concat(new[] { TreeBatch, KitBatch + "/Textures" });
+            Dictionary<string, HashSet<string>> referenced = ReferencedModels();
+            var batches = Zones.Select(z => z.batch).Concat(new[] { TreeBatch, KitBatch + "/Textures" }).Concat(referenced.Keys);
             AssetDatabase.StartAssetEditing();
             try
             {
@@ -261,6 +281,7 @@ namespace DryRun.EditorTools
                         string ext = Path.GetExtension(file).ToLowerInvariant();
                         if (ext != ".fbx" && !((batch == TreeBatch || batch.EndsWith("/Textures", StringComparison.Ordinal)) && ext == ".png")) continue;
                         string name = Path.GetFileName(file);
+                        if (referenced.TryGetValue(batch, out var only) && !only.Contains(name)) continue;
                         wanted.Add(name);
                         string to = $"{dst}/{name}";
                         if (File.Exists(to) && SameBytes(file, to)) continue;
@@ -391,6 +412,13 @@ namespace DryRun.EditorTools
             ["Emit_Car_Tail"] = ("#FF2A1A", 0f, 0f),
             ["Emit_Car_Indicator"] = ("#FF8A1A", 0f, 0f),
             ["Emit_Orange"] = ("#FF6A00", 0f, 0f),
+            // The jeweller's inside (Batch41 to 43): case strips and diffusers by day only; a fitting flagged night keeps
+            // its own lit at night (the _On variant); standby LEDs and exit signs burn in both states.
+            ["Emit_Diffuser"] = ("#FFF6E8", 2.0f, 0f),
+            ["Emit_Diffuser_On"] = ("#FFF6E8", 2.0f, 2.0f),
+            ["Emit_Red"] = ("#FF2A1A", 1.0f, 1.0f),
+            ["Emit_ExitGreen"] = ("#3DFF9A", 2.0f, 2.0f),
+            ["Emit_ExitWhite"] = ("#F4F7FF", 2.0f, 2.0f),
         };
 
         // Slots the jeweller's MaterialLibrary already makes as plain URP Lit (wear classes are never reused: their mask
@@ -437,7 +465,7 @@ namespace DryRun.EditorTools
                 reuseFailed.Add(slot);
             }
 
-            if (!Slots.TryGetValue(slot, out Spec spec))
+            if (!Slots.TryGetValue(SpecSlot(slot), out Spec spec))
             {
                 problems.Add($"Material slot '{slot}' has no class in {SlotTablePath} (add it where the zone defines its slots and run Tools/level/l1_slots.py)");
                 spec = new Spec { albedo = new Color(0.5f, 0.5f, 0.5f), smooth = 0.3f, source = "missing" };
@@ -1053,8 +1081,18 @@ namespace DryRun.EditorTools
                     // The shop shutter stands half down over the window, as in the concept (placement.json gives its
                     // raised pose and a 1.15 m drop; the game's shutter hook-up drives it later).
                     if (row.model.EndsWith("_ShutterCurtain", StringComparison.Ordinal)) go.transform.localPosition += Vector3.down * 0.4f;
+                    if (PositionOverrides.TryGetValue(row.model + "|" + row.id, out Vector3 moved))
+                    {
+                        report.Add($"placement override: {row.Name} from {row.position} to {moved} (for the batch owner to take over)");
+                        go.transform.localPosition = moved;
+                    }
+
                     seenWindowEmit = L1WindowInteriors.SeenOnly(z.name, row.id) ? SeenWindowEmit : 1f;
+                    slotOverride = row.overrides;
+                    fixtureOn = z.interior && row.fixtureNight;
                     Dress(go, z.wetMask ? 1 : 2, swaps, coloured, problems, report, UvPerMetre(go, z.name));
+                    slotOverride = null;
+                    fixtureOn = false;
                     seenWindowEmit = 1f;
                     if (row.model.EndsWith("_Far", StringComparison.Ordinal))
                         foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
@@ -1070,6 +1108,7 @@ namespace DryRun.EditorTools
             report.Add("vertex colours (weather tint) on: " + string.Join(", ", coloured));
 
             var greyboxHidden = HideGreybox(level, placed, report);
+            InteriorResult interiorArt = Interior(level, root.transform, placed, greyboxHidden, report, problems);
             Trees(root.transform, placed, swaps, farBank, report, problems);
             Colliders(level, placed, report);
             List<Light> lights = NightLights(root.transform, level, placed, report);
@@ -1086,6 +1125,7 @@ namespace DryRun.EditorTools
             art.hiddenGreybox = greyboxHidden.ToArray();
             art.attached = attached.ToArray();
             art.replacedGreyboxLights = replaced.ToArray();
+            interiorArt.Apply(art);
             Keys(art, level);
             report.Add($"materials: {made.Count} ({made.Values.Distinct().Count()} distinct assets)");
             Probes(art, report, problems);
@@ -1138,7 +1178,7 @@ namespace DryRun.EditorTools
                 bool differs = false;
                 for (int i = 0; i < src.Length; i++)
                 {
-                    string slot = src[i] != null ? SlotOf(src[i].name) : null;
+                    string slot = src[i] != null ? MappedSlot(SlotOf(src[i].name)) : null;
                     if (slot == null)
                     {
                         problems.Add($"{go.name}: renderer {r.name} slot {i} has no material");
@@ -1283,7 +1323,7 @@ namespace DryRun.EditorTools
             foreach (DryRun.Heist.Shutter s in level.GetComponentsInChildren<DryRun.Heist.Shutter>(true).Where(s => s.leaf != null))
                 movers.Add((s.leaf, s.name));
             var dressed = new List<string>();
-            foreach (Placed p in placed.Where(q => q.zone.name == "jeweller" && q.row.moving || q.zone.name == "yard" && q.row.model.Contains("Gate")))
+            foreach (Placed p in placed.Where(q => (q.zone.name == "jeweller" || q.zone.interior) && q.row.moving || q.zone.name == "yard" && q.row.model.Contains("Gate")))
             {
                 Vector3 at = ArtCentre(p.go);
                 var mover = movers.OrderBy(m => (MoverCentre(m.pivot) - at).magnitude).FirstOrDefault();
@@ -1398,7 +1438,7 @@ namespace DryRun.EditorTools
             foreach (Placed p in placed)
             {
                 // the jeweller is gameplay geometry (doors, cuttable glass, grilles): its collision is the grey-box's alone
-                if (!p.row.solid || p.row.farBank || p.zone.name == "backdrop" || p.zone.name == "jeweller") continue;
+                if (!p.row.solid || p.row.farBank || p.zone.name == "backdrop" || p.zone.name == "jeweller" || p.zone.interior) continue;
                 if (p.row.moving) { moving++; continue; }
                 Renderer[] rs = p.go.GetComponentsInChildren<Renderer>(true);
                 if (rs.Length == 0) continue;

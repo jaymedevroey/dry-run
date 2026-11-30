@@ -1,0 +1,404 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using DryRun.Heist;
+using DryRun.Level;
+using DryRun.Player;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace DryRun.EditorTools
+{
+    // M6-L1 interior art: the jeweller's inside from the interior batches (Batch41 showroom, Batch42 back of house,
+    // Batch43 upper floor) and the interior shell of Batch29 (role interior_shell), all through the same placement contract.
+    //   - Rows that reuse another batch's model (batch, fbx) are copied with that batch's file (ReferencedModels).
+    //   - material_override {slot: slot} per instance; the 'stock' list is placed like instances, without colliders
+    //     (static batching under L1_Art; every L1 material has GPU instancing on).
+    //   - Interior lights from each batch's lights list (the formats of the three batches), day only, night only or both,
+    //     switched with the art's day and night state; one interior post volume darkens the inside at night.
+    //   - The grey-box visuals the art replaces go (furniture boxes by id, window displays, and with the interior shell the
+    //     walls, floors, ceilings and stairs of each storey); every collider, door, pivot and gameplay object stays.
+    //   - A row naming a gameplay door (the showcase) rides its pivot; a row naming loot, a key card or a note rides that
+    //     object, so taking it takes the art.
+    //   - Fit-out that blocks a door's swing (closer than SwingClearance to the leaf at any angle) is a problem.
+    public static partial class L1ArtImport
+    {
+        public const float SwingClearance = 0.15f;
+        public const float InteriorNightExposure = -0.6f;     // EV at night inside the jeweller (tuned on the captures)
+
+        // Placement corrections the import applies until the batch owner moves the row (reported every run).
+        // The plant by the side door: at (7.95, 0.35) the side door's leaf passed it by 62 mm; west of the door, against
+        // the wall between the shop window and the side door, it clears the swing and stays out of both walking loops.
+        static readonly Dictionary<string, Vector3> PositionOverrides = new Dictionary<string, Vector3>
+        {
+            ["SM_L1_Showroom_Plant|Showroom"] = new Vector3(6.05f, 0f, 0.3f),
+        };
+
+        static Dictionary<string, string> slotOverride;
+        static bool fixtureOn;
+
+        // Models of other batches the rows reuse: batch -> file names (Batch01, 04, 05, 08 for the fit-out).
+        static Dictionary<string, HashSet<string>> ReferencedModels()
+        {
+            var zoneBatches = new HashSet<string>(Zones.Select(z => z.batch)) { TreeBatch };
+            var refs = new Dictionary<string, HashSet<string>>();
+            foreach (Zone z in Zones)
+                foreach (Row r in ReadRows(z))
+                {
+                    if (r.batch == null || zoneBatches.Contains(r.batch)) continue;
+                    if (!refs.TryGetValue(r.batch, out var set)) refs[r.batch] = set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    set.Add(r.model + ".fbx");
+                }
+
+            return refs;
+        }
+
+        static string MappedSlot(string slot)
+        {
+            if (slotOverride != null && slotOverride.TryGetValue(slot, out string to)) slot = to;
+            if (fixtureOn && Emitters.ContainsKey(slot + OnSuffix)) slot += OnSuffix;
+            return slot;
+        }
+
+        const string OnSuffix = "_On";
+
+        // The slot class of an emitter variant (Emit_Diffuser_On is Emit_Diffuser, lit at night).
+        static string SpecSlot(string slot) => slot.EndsWith(OnSuffix, StringComparison.Ordinal) && Emitters.ContainsKey(slot)
+            ? slot.Substring(0, slot.Length - OnSuffix.Length) : slot;
+
+        sealed class InteriorResult
+        {
+            public readonly List<Light> day = new List<Light>(), night = new List<Light>(), both = new List<Light>();
+            public Volume volume;
+
+            public void Apply(L1ArtLighting art)
+            {
+                art.dayLights = day.ToArray();
+                art.nightLights = art.nightLights.Concat(night).ToArray();
+                art.allDayLights = art.allDayLights.Concat(both).ToArray();
+                art.interiorVolume = volume;
+            }
+        }
+
+        static InteriorResult Interior(Transform level, Transform root, List<Placed> placed, List<Renderer> hidden, List<string> report, List<string> problems)
+        {
+            var result = new InteriorResult();
+            List<Placed> inside = placed.Where(p => p.zone.interior || p.row.role == "interior_shell").ToList();
+            report.Add($"interior: {inside.Count} instances ({inside.Count(p => p.row.stock)} stock) from " +
+                       string.Join(", ", Zones.Where(z => z.interior).Select(z => $"{z.batch} {(File.Exists(PlacementPath(z)) ? "placed" : "not exported yet")}")));
+
+            HideInteriorGreybox(level, placed, hidden, report);
+            RideGameplay(level, inside, hidden, report, problems);
+            CheckSwings(level, inside, report, problems);
+            Lights(root, result, report, problems);
+            result.volume = InteriorVolume(root, level);
+
+            var noCollision = inside.Where(p => p.row.solid && !p.row.stock && !attached.Contains(p.go) && !GreyboxUnder(level, p.go)).Select(p => p.row.Name).ToList();
+            report.Add($"interior: solid fit-out with no grey-box collision (walk-through until the JSON or the builder gives it one): {string.Join(", ", noCollision)}");
+            return result;
+        }
+
+        static bool GreyboxUnder(Transform level, GameObject go)
+        {
+            Renderer[] rs = go.GetComponentsInChildren<Renderer>(true);
+            if (rs.Length == 0) return true;
+            Bounds b = rs[0].bounds;
+            foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+            b.Expand(-0.05f);
+            return Physics.OverlapBox(b.center, b.extents, Quaternion.identity, ~(1 << PlayerFactory.PlayerLayer), QueryTriggerInteraction.Ignore)
+                .Any(c => c.transform.IsChildOf(level) && !c.transform.name.StartsWith("Wall", StringComparison.Ordinal));
+        }
+
+        // ---------------------------------------------------------------- grey-box visuals the interior art replaces
+        static void HideInteriorGreybox(Transform level, List<Placed> placed, List<Renderer> hidden, List<string> report)
+        {
+            Transform jeweller = level.Find("Jeweller");
+            if (jeweller == null) return;
+            var gone = new List<string>();
+            var ids = new HashSet<string>(placed.Where(p => p.zone.interior).Select(p => p.row.id));
+
+            // Furniture boxes of the JSON (and the hook-up's fittings) whose id has art.
+            foreach (Transform storey in jeweller)
+            {
+                Transform furniture = storey.Find("Furniture");
+                if (furniture == null) continue;
+                foreach (Transform piece in furniture)
+                {
+                    if (!ids.Contains(piece.name) || piece.GetComponent<Safe>() != null) continue;
+                    HideRenderers(piece, hidden);
+                    gone.Add(piece.name);
+                }
+            }
+
+            // The window displays: the canal window's by its id O12 (fit-out), the shop window's O03 by Batch29's display.
+            Transform ground = jeweller.Find("Ground");
+            if (ground != null)
+            {
+                if (ids.Contains("O12") && ground.Find("Canal window Display") is Transform canal) { HideRenderers(canal, hidden); gone.Add("Canal window Display"); }
+                bool o03 = placed.Any(p => p.row.role == "window_display" && p.row.id == "O03");
+                Transform shop = ground.Find("Window Display");
+                if (o03 && shop != null)
+                {
+                    foreach (Transform t in shop)
+                        if (t.GetComponent<Door>() == null) HideRenderers(t, hidden);
+                    gone.Add("Window Display (bed and back; the showcase door stays)");
+                }
+            }
+
+            // The interior shell: SM_L1_Jeweller_Int_<Storey> takes that storey's walls, floors and ceilings, _Int_Stairs the
+            // stairs. Furniture and the displays have their own rules above.
+            foreach (Placed p in placed.Where(q => q.row.role == "interior_shell"))
+            {
+                string part = p.row.model.Substring(p.row.model.LastIndexOf('_') + 1);
+                Transform target = jeweller.Find(part == "Stairs" ? "Stairs" : part);
+                if (target == null) { report.Add($"interior: shell {p.row.model}: no grey-box group {part}"); continue; }
+                foreach (Transform t in target)
+                {
+                    if (t.name == "Furniture" || t.name.EndsWith("Display", StringComparison.Ordinal)) continue;
+                    HideRenderers(t, hidden);
+                }
+
+                gone.Add($"{part} walls, floors, ceilings");
+            }
+
+            report.Add($"interior: grey-box visuals hidden: {string.Join(", ", gone)}");
+        }
+
+        static void HideRenderers(Transform t, List<Renderer> hidden)
+        {
+            foreach (Renderer r in t.GetComponentsInChildren<Renderer>(true))
+                if (r.enabled && !hidden.Contains(r)) { r.enabled = false; hidden.Add(r); }
+        }
+
+        // ---------------------------------------------------------------- art that rides gameplay objects
+        static string Key(string s) => new string((s ?? "").ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
+
+        static void RideGameplay(Transform level, List<Placed> inside, List<Renderer> hidden, List<string> report, List<string> problems)
+        {
+            var doors = level.GetComponentsInChildren<Door>(true).Where(d => d.pivot != null).ToList();
+            var pickups = new List<(string key, Transform t)>();
+            foreach (Loot l in level.GetComponentsInChildren<Loot>(true)) pickups.Add((Key(l.label), l.transform));
+            foreach (KeyCard c in level.GetComponentsInChildren<KeyCard>(true)) pickups.Add((Key(c.name), c.transform));
+            foreach (SafeCodeNote n in level.GetComponentsInChildren<SafeCodeNote>(true)) pickups.Add((Key(n.name), n.transform));
+            foreach (AlarmCodeNote n in level.GetComponentsInChildren<AlarmCodeNote>(true)) pickups.Add((Key(n.name), n.transform));
+            foreach (IntelSubject s in level.GetComponentsInChildren<IntelSubject>(true))
+                if (s.kind == IntelKind.Note && s.GetComponent<SafeCodeNote>() == null && s.GetComponent<AlarmCodeNote>() == null) pickups.Add((Key(s.name), s.transform));
+
+            var rode = new List<string>();
+            var used = new HashSet<Transform>();
+            foreach (Placed p in inside)
+            {
+                if (attached.Contains(p.go)) continue;
+                // A gameplay door of the same name (the showcase): the art turns with its leaf.
+                Door door = doors.FirstOrDefault(d => d.name == p.row.id);
+                if (door != null)
+                {
+                    HideAll(door.pivot, hidden);
+                    Attach(p.go, door.pivot);
+                    rode.Add($"{p.row.Name} on door {door.name}");
+                    continue;
+                }
+
+                string key = Key(p.row.loot ?? p.row.id);
+                Vector3 at = ArtCentre(p.go);
+                var match = pickups.Where(q => q.key == key && !used.Contains(q.t))
+                    .OrderBy(q => (q.t.position - at).sqrMagnitude).FirstOrDefault();
+                if (match.t == null)
+                {
+                    if (p.row.loot != null) problems.Add($"{p.row.Name}: names loot '{p.row.loot}', which the level does not have");
+                    continue;
+                }
+
+                if ((match.t.position - at).magnitude > 1.0f)
+                {
+                    problems.Add($"{p.row.Name}: its gameplay object {match.t.name} stands {(match.t.position - at).magnitude:0.00} m away");
+                    continue;
+                }
+
+                used.Add(match.t);
+                HideRenderers(match.t, hidden);
+                Attach(p.go, match.t);
+                rode.Add($"{p.row.Name} on {match.t.name}");
+            }
+
+            report.Add($"interior: art riding gameplay objects: {string.Join(", ", rode)}");
+        }
+
+        static void Attach(GameObject go, Transform to)
+        {
+            go.transform.SetParent(to, true);
+            foreach (Transform t in go.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+            attached.Add(go);
+        }
+
+        // ---------------------------------------------------------------- door swings
+        // Every door leaf swept from shut to open in 5 degree steps, in plan; the nearest solid fit-out (renderer bounds,
+        // its lowest 1.2 m) must stay SwingClearance clear of it.
+        static void CheckSwings(Transform level, List<Placed> inside, List<string> report, List<string> problems)
+        {
+            Physics.SyncTransforms();
+            var tight = new List<string>();
+            foreach (Door door in level.GetComponentsInChildren<Door>(true))
+            {
+                if (door.pivot == null || door.leaf == null || !door.doorway) continue;
+                Vector3 hinge = door.pivot.position;
+                Bounds leaf = door.leaf.bounds;
+                Vector3 local = door.transform.InverseTransformPoint(door.leaf.transform.position);
+                float reach = Mathf.Abs(local.x) + door.leaf.transform.lossyScale.x * 0.5f;
+                float hand = local.x < 0f ? -1f : 1f;
+                foreach (Placed p in inside)
+                {
+                    if (!p.zone.interior || !p.row.solid || p.row.stock || p.row.moving || attached.Contains(p.go)) continue;
+                    Renderer[] rs = p.go.GetComponentsInChildren<Renderer>(true);
+                    if (rs.Length == 0) continue;
+                    Bounds b = rs[0].bounds;
+                    foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+                    if (b.min.y > hinge.y + 2.1f || b.max.y < hinge.y + 0.05f) continue;
+                    if ((new Vector2(b.center.x, b.center.z) - new Vector2(hinge.x, hinge.z)).magnitude > reach + 2f) continue;
+                    float nearest = float.MaxValue;
+                    foreach (float sign in new[] { 1f, -1f })
+                    {
+                        if (!door.swingAway && sign < 0f) continue;
+                        for (float a = 0f; a <= Mathf.Abs(door.openAngle) + 0.01f; a += 5f)
+                        {
+                            Quaternion turn = door.transform.rotation * Quaternion.AngleAxis(a * Mathf.Sign(door.openAngle) * sign, door.axis);
+                            Vector3 tip = hinge + turn * new Vector3(hand * reach, 0f, 0f);
+                            nearest = Mathf.Min(nearest, PlanDistance(b, new Vector2(hinge.x, hinge.z), new Vector2(tip.x, tip.z)));
+                        }
+                    }
+
+                    if (nearest < SwingClearance) tight.Add($"{p.row.Name} {nearest * 1000f:0} mm from the swing of {door.name}");
+                }
+            }
+
+            foreach (string t in tight) problems.Add($"Door swing: {t} (at least {SwingClearance * 1000f:0} mm)");
+            report.Add($"interior: door swings checked against the fit-out: {(tight.Count == 0 ? "all clear by " + SwingClearance * 1000f + " mm" : string.Join("; ", tight))}");
+        }
+
+        // Plan distance from a box to a segment (0 when they cross).
+        static float PlanDistance(Bounds b, Vector2 a, Vector2 c)
+        {
+            var rect = Rect.MinMaxRect(b.min.x, b.min.z, b.max.x, b.max.z);
+            float best = float.MaxValue;
+            for (int i = 0; i <= 20; i++)
+            {
+                Vector2 p = Vector2.Lerp(a, c, i / 20f);
+                if (rect.Contains(p)) return 0f;
+                float dx = Mathf.Max(rect.xMin - p.x, 0f, p.x - rect.xMax), dz = Mathf.Max(rect.yMin - p.y, 0f, p.y - rect.yMax);
+                best = Mathf.Min(best, Mathf.Sqrt(dx * dx + dz * dz));
+            }
+
+            return best;
+        }
+
+        // ---------------------------------------------------------------- interior lights
+        // The three batches write their lights differently; one reader: type|kind, position, colour, intensity |
+        // unity_intensity | intensity_lm (lumen / 150), range | range_m, spot_angle | spot_angle_deg, rotation_euler_unity |
+        // direction "down" (a spot points down by default), day | on_by_day (default on), night | on_at_night (default off).
+        public const float LumenPerUnit = 150f;
+
+        static void Lights(Transform root, InteriorResult result, List<string> report, List<string> problems)
+        {
+            Transform group = root.Find("InteriorLights") ?? LevelKit.Group("InteriorLights", root);
+            int day = 0, night = 0, both = 0;
+            foreach (Zone z in Zones.Where(q => q.interior))
+            {
+                string path = PlacementPath(z);
+                if (!File.Exists(path)) continue;
+                L1Json doc = L1Json.Parse(File.ReadAllText(path));
+                if (!doc.Has("lights")) continue;
+                int k = 0;
+                foreach (L1Json l in doc["lights"].Items)
+                {
+                    string name = l.Get("name").Str(null) ?? $"{l.Get("model").Str("light")}#{k}";
+                    k++;
+                    string type = l.Get("type").Str(null) ?? l.Get("kind").Str("point");
+                    var light = new GameObject($"{z.name} {name}").AddComponent<Light>();
+                    light.transform.SetParent(group, false);
+                    light.transform.position = l["position"].V3;
+                    light.type = type == "spot" ? LightType.Spot : LightType.Point;
+                    light.color = ColorUtility.TryParseHtmlString(l.Get("colour").Str("#FFF1DC"), out Color c) ? c : Color.white;
+                    float intensity = l.Num("intensity", l.Num("unity_intensity", -1f));
+                    if (intensity < 0f) intensity = l.Num("intensity_lm", 300f) / LumenPerUnit;
+                    light.intensity = intensity;
+                    light.range = l.Num("range", l.Num("range_m", 4f));
+                    if (light.type == LightType.Spot)
+                    {
+                        light.spotAngle = l.Num("spot_angle", l.Num("spot_angle_deg", 60f));
+                        light.innerSpotAngle = l.Num("inner_spot_angle", light.spotAngle * 0.66f);
+                        light.transform.rotation = l.Has("rotation_euler_unity") ? Quaternion.Euler(l["rotation_euler_unity"].V3) : Quaternion.Euler(90f, 0f, 0f);
+                    }
+
+                    light.shadows = LightShadows.None;
+                    light.lightmapBakeType = LightmapBakeType.Realtime;
+                    bool on = Flag(l, "day", Flag(l, "on_by_day", true));
+                    bool atNight = Flag(l, "night", Flag(l, "on_at_night", false));
+                    if (on && atNight) { result.both.Add(light); both++; }
+                    else if (atNight) { result.night.Add(light); night++; }
+                    else if (on) { result.day.Add(light); day++; }
+                    else problems.Add($"Interior light {name} ({z.batch}) is on neither by day nor at night");
+                }
+            }
+
+            report.Add($"interior lights: {day} day only, {night} night only, {both} day and night");
+        }
+
+        static bool Flag(L1Json l, string key, bool fallback) => l.Has(key) && l[key].Value is bool b ? b : fallback;
+
+        // ---------------------------------------------------------------- the interior at night
+        // One local post volume over the jeweller (its outer outline, all storeys): at night the inside is darker than the
+        // street by InteriorNightExposure, so what the security downlight, the displays and the street light through the
+        // windows show is what the player has. L1ArtLighting sets its weight by the state (0 by day). On the player layer,
+        // which every gameplay query leaves out; the cameras' volume mask takes that layer (CameraRig).
+        static Volume InteriorVolume(Transform root, Transform level)
+        {
+            Transform old = root.Find("InteriorVolume");
+            if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
+            var go = new GameObject("InteriorVolume") { layer = PlayerFactory.PlayerLayer };
+            go.transform.SetParent(root, false);
+            Bounds b = default;
+            bool first = true;
+            foreach (RoomVolume v in level.GetComponentsInChildren<RoomVolume>(true))
+            {
+                if (v.access == ZoneAccess.Public && v.roomName != "Showroom") continue;
+                if (v.roomName == "Fire Escape") continue;
+                if (first) { b = v.bounds; first = false; }
+                else b.Encapsulate(v.bounds);
+            }
+
+            go.transform.position = b.center;
+            var box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = b.size;
+            var volume = go.AddComponent<Volume>();
+            volume.isGlobal = false;
+            volume.priority = 5f;
+            volume.blendDistance = 0.4f;
+            volume.weight = 0f;
+            string path = "Assets/_Project/Lighting/Profiles/VP_L1_InteriorNight.asset";
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (profile == null)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+
+            if (!profile.TryGet(out ColorAdjustments adjust))
+            {
+                adjust = profile.Add<ColorAdjustments>(true);
+                AssetDatabase.AddObjectToAsset(adjust, profile);
+            }
+
+            adjust.postExposure.overrideState = true;
+            adjust.postExposure.value = InteriorNightExposure;
+            EditorUtility.SetDirty(profile);
+            volume.sharedProfile = profile;
+            return volume;
+        }
+    }
+}
