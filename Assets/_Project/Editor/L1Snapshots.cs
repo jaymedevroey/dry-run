@@ -103,6 +103,69 @@ namespace DryRun.EditorTools
             Debug.Log($"[DryRun] L1 snapshots: {written.Count} pictures in {Folder}");
         }
 
+        // ---------------------------------------------------------------- the 30-11 plan walk
+        // Eye-height views of the enlarged jeweller (LEVEL_L1 20.5) by day, 1600 x 900 JPEG, to Builds/L1/planwalk: the
+        // showroom from its three doors and its aisle, the former lock-up, the staff route to the strong room and the first
+        // floor. The leaves of the doors on the staff route are hidden, as if they stood open.
+        public const string PlanWalkFolder = "Builds/L1/planwalk";
+
+        [MenuItem("Dry Run/Capture L1 Plan Walk")]
+        public static void CapturePlanWalk()
+        {
+            EditorSceneManager.OpenScene(L1Builder.ScenePath);
+            Directory.CreateDirectory(PlanWalkFolder);
+            Transform level = GameObject.Find("Level").transform;
+            PhaseLighting lighting = level.GetComponentInChildren<PhaseLighting>(true);
+            Phase(lighting, true);
+            var open = new[] { "Staff Door", "Stair Door", "Strong Room Door", "Upper Stair Door", "Office Door", "Workshop Door", "Basement Stair Door" };
+            var hidden = new List<Renderer>();
+            foreach (string d in open)
+            {
+                Transform door = level.Find("Doors/" + d);
+                if (door == null) continue;
+                foreach (Renderer r in door.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
+            }
+
+            const float g = Eye, f = 3.2f + Eye, b = -2.6f + Eye;
+            var views = new (string name, Vector3 eye, Vector3 at)[]
+            {
+                ("showroom_from_front_door", new Vector3(0.3f, g, 1.2f), new Vector3(7.5f, 1.2f, 4.8f)),
+                ("showroom_from_side_door", new Vector3(7.2f, g, 0.7f), new Vector3(-0.5f, 1.2f, 4.6f)),
+                ("showroom_from_staff_door", new Vector3(7.6f, g, 5.5f), new Vector3(0.0f, 1.0f, 1.0f)),
+                ("showroom_east_aisle", new Vector3(5.4f, g, 0.6f), new Vector3(5.4f, 1.0f, 6.0f)),
+                ("former_lockup_b04", new Vector3(3.2f, g, 3.9f), new Vector3(-1.3f, 1.2f, 4.2f)),
+                ("former_lockup_from_canal_door", new Vector3(-0.8f, g, 2.8f), new Vector3(6.0f, 1.2f, 4.6f)),
+                ("staff_route_back_hall", new Vector3(7.15f, g, 4.6f), new Vector3(5.0f, 1.0f, 9.3f)),
+                ("staff_route_to_stair_door", new Vector3(4.0f, g, 7.6f), new Vector3(8.4f, 1.2f, 6.75f)),
+                ("staff_route_strong_room", new Vector3(9.3f, g, 6.6f), new Vector3(12.6f, 0.8f, 8.6f)),
+                ("first_upper_hall", new Vector3(8.0f, f, 8.9f), new Vector3(3.3f, 3.2f + 1.0f, 4.0f)),
+                ("first_office", new Vector3(2.7f, f, 5.6f), new Vector3(-0.6f, 3.2f + 1.2f, 1.0f)),
+                ("first_office_former_lockup", new Vector3(2.6f, f, 1.0f), new Vector3(-1.2f, 3.2f + 1.2f, 5.4f)),
+                ("first_workshop", new Vector3(4.5f, f, 3.4f), new Vector3(4.2f, 3.2f + 1.0f, 0.0f)),
+                ("basement_cellar", new Vector3(8.0f, b, 9.0f), new Vector3(4.0f, -2.6f + 0.8f, 4.0f)),
+            };
+
+            Shot("warmup", views[0].eye, LookAt(views[0].eye, views[0].at), 70f, 640, 360);
+            File.Delete($"{Folder}/warmup.png");
+            var written = new List<string>();
+            foreach (var v in views)
+            {
+                string png = Shot("plan_" + v.name, v.eye, LookAt(v.eye, v.at), 70f, 1600, 900);
+                var image = new Texture2D(2, 2);
+                image.LoadImage(File.ReadAllBytes(png));
+                string jpg = $"{PlanWalkFolder}/plan_{v.name}.jpg";
+                File.WriteAllBytes(jpg, image.EncodeToJPG(90));
+                Object.DestroyImmediate(image);
+                File.Delete(png);
+                written.Add(jpg);
+            }
+
+            foreach (Renderer r in hidden) r.enabled = true;
+            Phase(lighting, false);
+            File.WriteAllLines($"{PlanWalkFolder}/views.txt", written);
+            Debug.Log($"[DryRun] L1 plan walk: {written.Count} pictures in {PlanWalkFolder}");
+        }
+
         // ---------------------------------------------------------------- the art views (L1ArtImport)
         // The review set of Batch40_L1_Assembly (assemble.py VIEWS), by day and by night, 1920 x 1080, to Builds/L1/art:
         // the concept camera (far bank hidden but the terrace that shows in the concept), the front door from across Quay

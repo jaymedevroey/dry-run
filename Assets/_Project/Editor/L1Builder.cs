@@ -499,7 +499,11 @@ namespace DryRun.EditorTools
                     to = runs[++i].to;
                 float ext = line.axisX ? half : 0f;
                 float n0 = side > 0f ? 0f : -half, n1 = side > 0f ? half : 0f;
-                OBox("Band", walls, line.At(from - ext), line.At(to + ext), s.WallTop, s.top, n0, n1, Wall);
+                // Under a room of the storey above (a cellar wall under the showroom) the band stops 1 cm under that room's
+                // floor, so its top does not flicker through the floor.
+                Vector2 outer = line.At((from + to) * 0.5f) + new Vector2(-line.dir.y, line.dir.x) * (side * 0.05f);
+                float bandTop = s.index + 1 < storeys.Count && RoomAt(storeys[s.index + 1], outer) != null ? s.top - 0.01f : s.top;
+                OBox("Band", walls, line.At(from - ext), line.At(to + ext), s.WallTop, bandTop, n0, n1, Wall);
 
                 if (nothingAbove && eaves > s.top + Eps)
                 {
@@ -639,14 +643,19 @@ namespace DryRun.EditorTools
         static Rect Union(Rect a, Rect b) => Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
 
         // The corner block's slate roof on its footprint, from the JSON's ridge; the rear range and the side passage are
-        // flat (their roof slabs and parapets come with the rooms).
+        // flat (their roof slabs and parapets come with the rooms). A part whose eaves are lower than the wall head of the
+        // storey under its roof (the lock-up B04 since 30-11: eaves 5.8 m over the kit storey's 6.4 m) gets its grey-box roof
+        // and chimneys from that wall head, so neither hangs into the room below; the art keeps the image's roof line.
         static void BuildJewellerRoof()
         {
             Transform roof = Group("Roof", jeweller);
+            float head = storeys[storeys.Count - 1].top;
             foreach (L1Json b in J["buildings"].Items)
             {
                 if (!J["jeweller"]["parts"].Items.Any(p => p.S == b["id"].S)) continue;
-                BuildRoofOf(b, roof, CCW(b["footprint"].Polygon), b["eaves"].F);
+                float eaves = b["eaves"].F;
+                if (b["storeys"].I == storeys.Count(s => s.y >= 0f) && eaves < head - Eps) eaves = head;
+                BuildRoofOf(b, roof, CCW(b["footprint"].Polygon), eaves);
             }
         }
 
