@@ -157,25 +157,11 @@ def emb_height(s, t):
     nat = CREST_Y - (abs(t) - CREST_HALF) / SLOPE
     return nat if nat > BASE + 0.01 else None
 
-
-# ---------------------------------------------------------------- the town falls away to the north-east
-# The concept camera (JSON camera) looks down 11 degrees with a long lens: the top of its frame meets flat ground only
-# 270 m away, so a flat town can never show the image's roofscape, church and hazy horizon. Inside that camera's view
-# (bearings 12 to 72 degrees from it) the ground behind the railway falls: a steep wooded bank under the line, then a
-# hillside of terraces whose rows each rise a little in the frame, down to a valley edge and a far tree line.
-# From the block's streets this is all below the near roofs and the railway; outside the sector the town stays level.
+# ---------------------------------------------------------------- level ground (round 3)
+# Round 3 (integrator's decision): the backdrop is judged from where the player can stand (street, quay, fire-escape
+# landing, first-floor windows, 5 m over the corner), not from the concept's drone camera, whose frame top meets flat
+# ground only 270 m away. The ground is level with the streets everywhere outside the railway embankment.
 CAM = (BLOCK["camera"]["pos"][0], BLOCK["camera"]["pos"][2])
-# round 2b: the rows' ridges (ground + 8 m) climb from 4.9 to 4.3 degrees below the camera's level between 200 and
-# 600 m, so each row shows over the one before it in the 90 px strip the frame leaves above the block's own roofs
-# round 2e: beyond 620 m the valley's far side rises again, wooded, a low ridge 11 m under the town: from the concept camera
-# only its foot shows (at the top edge of the frame); from the block's high windows and the roofs it fills the band
-# between the railway and the sky, so the block never stands against an empty horizon
-PROFILE = [(148.0, 0.0), (200.0, -5.6), (250.0, -9.6), (300.0, -13.4), (400.0, -20.5), (500.0, -27.2), (600.0, -33.4),
-           (640.0, -35.0), (700.0, -29.0), (760.0, -19.0), (810.0, -13.0), (840.0, -11.0)]
-D_END = 835.0                  # the valley ground ends here, behind the far tree line
-HOLLOW = (-8.0, 50.0)          # the church stands in a shallow hollow (depth, radius)
-CHURCH_LANE = 2.6              # Church Street: no houses within this many degrees of the church's bearing, so the
-                               # concept camera sees the church down the street over the falling roofs
 
 
 def cam_polar(x, z):
@@ -183,40 +169,12 @@ def cam_polar(x, z):
     return math.hypot(x - CAM[0], z - CAM[1]), math.degrees(math.atan2(x - CAM[0], z - CAM[1]))
 
 
-def cam_point(D, b):
-    return (CAM[0] + D * math.sin(math.radians(b)), CAM[1] + D * math.cos(math.radians(b)))
-
-
-def sector(b):
-    return smooth(12.0, 21.0, b) * (1.0 - smooth(58.0, 72.0, b))
-
-
-def prof(D):
-    if D <= PROFILE[0][0]:
-        return 0.0
-    for (d0, h0), (d1, h1) in zip(PROFILE, PROFILE[1:]):
-        if D <= d1:
-            k = (D - d0) / (d1 - d0)
-            if d0 == PROFILE[0][0]:
-                k = k * k * (3 - 2 * k)
-            return h0 + (h1 - h0) * k
-    return PROFILE[-1][1]
-
-
 def ground_rise(x, z, t):
-    D, b = cam_polar(x, z)
-    w = sector(b)
-    if w <= 0.0:
-        return 0.0
-    side = smooth(13.0, 32.0, -t)          # the line keeps its level: the land falls on its north-west side only
-    h = prof(D)
-    cx, cz = CHURCH["pos"]
-    h += HOLLOW[0] * math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (2 * HOLLOW[1] ** 2))
-    return w * side * h
+    return 0.0
 
 
 def Hg(x, z, st=None):
-    """the backdrop ground (terrain mesh): flat town, rising wooded ground towards the horizon"""
+    """the backdrop ground (terrain mesh): level with the streets"""
     s, t = st if st else ST(x, z)
     return BASE + ground_rise(x, z, t)
 
@@ -250,10 +208,7 @@ def in_hole(x, z):
 def in_land(x, z):
     if z < -62.0 or x < -165.0:
         return False
-    if math.hypot(x - CENTRE[0], z - CENTRE[1]) <= R_OUT:
-        return True
-    D, b = cam_polar(x, z)
-    return D <= D_END and sector(b) > 0.02
+    return math.hypot(x - CENTRE[0], z - CENTRE[1]) <= R_OUT
 
 
 # ---------------------------------------------------------------- streets
@@ -291,22 +246,16 @@ def lateral(pl, x, z):
     return best
 
 
-STREETS_Z = [-8.0, 36.0, 80.0, 124.0, 168.0, 212.0, 256.0, 300.0, 344.0, 388.0, 432.0, 476.0, 520.0, 564.0, 608.0, 652.0]
-CROSS_X = [-40.0, 95.0, 160.0, 222.0, 290.0, 356.0, 420.0]
+STREETS_Z = [-8.0, 36.0, 80.0, 124.0, 168.0, 212.0, 256.0, 300.0]
+CROSS_X = [-40.0, 50.0, 95.0, 160.0, 222.0]
 HOUSE_DEPTH = 7.5
 FRONT_OFF = 5.0                              # house fronts 5 m from the street centreline (3 m half carriageway + 2 m pavement)
-# K01 stands where the concept shows it from the comparison camera: 37 degrees, 520 m from it, low in the valley
-CHURCH_D, CHURCH_B, CHURCH_SCALE = 520.0, 37.2, 0.4
-_cp = (CAM[0] + CHURCH_D * math.sin(math.radians(CHURCH_B)), CAM[1] + CHURCH_D * math.cos(math.radians(CHURCH_B)))
-CHURCH = dict(pos=_cp, yard=(_cp[0] - 22.0, _cp[0] + 22.0, _cp[1] - 18.0, _cp[1] + 18.0))
-TREE_KEEP = [(-6.0, 95.0, 10.5), (-20.0, 110.0, 7.0), (50.0, 95.0, 7.0), (20.8, 69.5, 5.0)]
-BAND_D = (612.0, 650.0, 690.0, 735.0, 780.0, 822.0)   # tree lines on the valley floor and up its far side (K11)
-
-
-def on_bank(x, z):
-    """the steep wooded bank under the railway (K06): no houses, trees and scrub"""
-    D, b = cam_polar(x, z)
-    return sector(b) > 0.25 and 146.0 < D < 198.0 and ST(x, z)[1] < 0
+# K01 at the JSON's place and full size (46 m spire): 247 m from the corner, 17 degrees east of north, so from the
+# corner, the landing and the upper windows the spire stands over the roofs left of centre, as in the concept
+CHURCH_SCALE = 1.0
+CHURCH = dict(pos=(70.0, 235.0), yard=(40.0, 100.0, 214.0, 256.0))
+TREE_KEEP = [(-6.0, 95.0, 10.5), (-20.0, 110.0, 7.0), (50.0, 95.0, 7.0), (20.8, 69.5, 5.0), (44.0, 128.0, 8.0)]
+LANE_ROW_S = (47.0, 84.0)                    # the row backing on to the back lane, behind the block's gardens
 
 
 def street_ok(x, z):
@@ -316,21 +265,17 @@ def street_ok(x, z):
     s, t = ST(x, z)
     if abs(t) < 17.0:
         return False
-    if z < 70.0 and -24.0 < x < 72.0 and not (x > 50.0 and t > 0.0):
-        return False                         # the block, the roadworks, the near row, its gardens and the land in the curve
-    if on_bank(x, z):
-        return False
+    if z < 70.0 and ST0(x, z)[1] < -10.0 and x > -24.0:
+        return False                         # the block, the roadworks, the near row and its gardens (west of the lane)
+    if z < 88.0 and ST0(x, z)[1] > -11.0 and LANE_ROW_S[0] - 2 < ST0(x, z)[0] and ST0(x, z)[1] < 11.0:
+        return False                         # the lane row and its street
     if x < -24.0 and z < 66.0:
         return False
-    D, b = cam_polar(x, z)
-    if sector(b) > 0.3:
-        return D < BAND_D[0] - 25.0 or 700.0 < D < 800.0      # the town, and a village on the far side
     return math.hypot(x - CENTRE[0], z - CENTRE[1]) <= 345.0
 
 
 def in_church_lane(x, z):
-    D, b = cam_polar(x, z)
-    return 190.0 < D < CHURCH_D + 14.0 and abs(b - CHURCH_B) < CHURCH_LANE + 120.0 / D
+    return False
 
 
 def house_ok(cx, cz, w, d):
@@ -389,7 +334,7 @@ def terraces(seed=28):
         need = rnd.uniform(4.7, 5.6)
         for a, b in zip(pts, pts[1:]):
             acc += math.hypot(b[0] - a[0], b[1] - a[1])
-            if acc < need or b[1] < 82.0 or b[1] > 275.0:
+            if acc < need or b[1] < 68.0 or b[1] > 275.0:
                 continue
             L = math.hypot(b[0] - a[0], b[1] - a[1])
             ua = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
@@ -421,6 +366,24 @@ def terraces(seed=28):
                 run += 1
             else:
                 run = 0
+    # the lane row: two-storey terraced houses backing on to the back lane wall, right behind the block's gardens,
+    # fronting a street of their own (west side of the railway's curve)
+    ua = (math.sin(BEAR0), math.cos(BEAR0))
+    s = LANE_ROW_S[0]
+    tid += 1
+    k = 0
+    while s < LANE_ROW_S[1]:
+        w = rnd.uniform(4.6, 5.4)
+        cx, cz = P0(s + w / 2, WALL_T + 3.2 + HOUSE_DEPTH / 2)        # a 3 m back yard to the lane wall
+        if all(abs(ST(*P0(s + a, WALL_T + dd))[1]) > 16.0 for a in (0.0, w) for dd in (3.2, 3.2 + HOUSE_DEPTH)[:1]) and abs(ST(*P0(s + w / 2, WALL_T + 3.2 + HOUSE_DEPTH))[1]) > 11.0:
+            if k % 7 == 0:
+                tid += 1
+                eaves = rnd.uniform(5.0, 5.7)
+                facade = "Facade_Render_Windowed" if rnd.random() < 0.3 else "Facade_Brick_Windowed"
+            houses.append(dict(cx=cx, cz=cz, w=w, d=HOUSE_DEPTH, facing=-1, eaves=eaves, facade=facade, tid=tid,
+                               zs=None, ua=ua))
+            k += 1
+        s += w
     return houses
 
 # ---------------------------------------------------------------- the backs of the block (X09) and the near row
@@ -482,17 +445,8 @@ def lib_model(name, x, z):
 
 
 def frame_cap(x, z):
-    """the tallest a tree may stand here without closing the concept frame's sky: the top of the frame meets this
-    height (plus a little, so a few crowns break the skyline as in the image)"""
-    D, b = cam_polar(x, z)
-    if not (18.0 < b < 52.0):
-        return 99.0
-    if 26.0 < b < 46.0:
-        # the middle of the frame: in front of the roofscape keep trees under the line of its nearest rows
-        if D < 240.0:
-            return 19.562 - D * math.tan(math.radians(4.95))
-        return H(x, z) + 10.5
-    return 19.562 - D * math.tan(math.radians(4.17)) + 2.0
+    """round 3: no cap (the concept frame is not the judge)"""
+    return 99.0
 
 
 def tree_list(houses, seed=7):
@@ -530,29 +484,32 @@ def tree_list(houses, seed=7):
     add("Autumn_Medium_A", "K04", -20.0, 110.0, 1.0, cap=False)
     add("Autumn_Medium_B", "K05", 50.0, 95.0, 1.0)
     add("Bare_Large_A", "K03", 20.8, 69.5, 1.0, 40.0, cap=False)
-    # the concept's big bare tree over the roofs, left of the church (as the comparison camera sees it)
-    x, z = cam_point(300.0, 32.3)
-    add("Bare_Large_B", "K09", x, z, 0.8, 115.0)
-    # K06: the wooded bank under the railway, thick, a third of it bare
-    for b in range(14, 66, 3):
-        for D in (156.0, 170.0, 184.0):
-            x, z = cam_point(D + rnd.uniform(-5, 5), b + rnd.uniform(-1.2, 1.2))
-            if not on_bank(x, z) or in_hole(x, z) or abs(ST(x, z)[1]) < 15.0 or rnd.random() < 0.25:
-                continue
-            tree("K06", x, z, rnd.uniform(0.6, 0.85), kinds=(0.5, 0.3, 0.0, 0.2))
-            if rnd.random() < 0.6:
-                add(rnd.choice(("Shrub_B", "Shrub_C")), "K06", x + rnd.uniform(-4, 4), z + rnd.uniform(-4, 4),
-                    rnd.uniform(1.0, 1.5))
-    # K06: the scrubby land inside the curve, between the back lane and the railway
-    for x, z, n in ((27.0, 26.0, "Autumn_Medium_C"), (31.0, 40.0, "Garden_Small_A"), (36.0, 52.0, "Autumn_Medium_A"),
-                    (22.0, 47.0, "Garden_Small_A"), (44.0, 60.0, "Autumn_Medium_B"), (25.5, 36.0, "Shrub_C"),
-                    (33.0, 30.0, "Shrub_B"), (40.0, 45.0, "Shrub_C"), (29.0, 58.0, "Shrub_B")):
+    # the concept's large bare tree among the roofs, left of centre from the corner and the landing
+    add("Bare_Large_B", "K09", 44.0, 128.0, 1.15, 115.0)
+    add("Bare_Large_A", "K09", -24.0, 150.0, 1.05, 70.0)
+    # K06: trees and scrub along the railway's north-west side, a third of them bare
+    s = 60.0
+    while s < 230.0:
+        t = -rnd.uniform(18.0, 30.0)
+        x, z = P(s, t)
+        s0, t0 = ST0(x, z)
+        in_row = z < 90.0 and s0 > LANE_ROW_S[0] - 3.0 and -12.0 < t0 < 9.0
+        clear = all(math.hypot(x - h["cx"], z - h["cz"]) > 6.0 for h in houses if abs(h["cz"] - z) < 14 and abs(h["cx"] - x) < 14)
+        if not in_hole(x, z) and in_land(x, z) and not in_row and clear:
+            tree("K06", x, z, rnd.uniform(0.7, 0.95), kinds=(0.35, 0.45, 0.0, 0.2))
+        if rnd.random() < 0.5:
+            x, z = P(s + 4, -rnd.uniform(16.0, 22.0))
+            add(rnd.choice(("Shrub_B", "Shrub_C")), "K06", x, z, rnd.uniform(1.1, 1.6), cap=False)
+        s += rnd.uniform(18.0, 28.0)
+    # K06: scrub on the rough ground between the lane wall and the embankment, south of the lane row
+    for _ in range(26):
+        x, z = rnd.uniform(14.0, 40.0), rnd.uniform(12.0, 46.0)
+        s0, t0 = ST0(x, z)
+        if t0 > -9.5 and s0 < LANE_ROW_S[0] - 1.0 and ST(x, z)[1] < -13.0 and not in_hole(x, z):
+            add(rnd.choice(("Shrub_C", "Shrub_B", "Shrub_C")), "K06", x, z, rnd.uniform(1.0, 1.5))
+    for x, z, n in ((27.0, 26.0, "Garden_Small_A"), (31.0, 40.0, "Garden_Small_A")):
         if abs(ST(x, z)[1]) > 12.0:
-            add(n, "K06", x, z, rnd.uniform(0.75, 0.95))
-    for _ in range(46):                      # bramble and scrub over the rest of that rough ground
-        x, z = rnd.uniform(14.0, 62.0), rnd.uniform(12.0, 68.0)
-        if ST0(x, z)[1] > -9.5 and ST(x, z)[1] < -13.0 and not in_hole(x, z):
-            add(rnd.choice(("Shrub_C", "Shrub_B", "Shrub_C", "Garden_Small_A")), "K06", x, z, rnd.uniform(1.0, 1.6))
+            add(n, "K06", x, z, 1.0)
     # K06: trees beyond the line on its south-east side (the top right corner of the concept, over the rails)
     for s in range(48, 132, 7):
         for t in (19.0, 26.0, 33.0, 41.0, 50.0):
@@ -578,16 +535,16 @@ def tree_list(houses, seed=7):
     for zs in STREETS_Z:
         za = zs + 22.0
         x = -125.0 + rnd.uniform(0, 15)
-        while x < 470.0:
+        while x < 330.0:
             z = za + rnd.uniform(-5.0, 5.0)
             r = math.hypot(x - CENTRE[0], z - CENTRE[1])
-            if street_ok(x, z) and not in_church_lane(x, z) and rnd.random() < (0.45 if r < 130 else 0.6) and \
+            if street_ok(x, z) and not in_church_lane(x, z) and rnd.random() < (0.3 if r < 130 else 0.4) and \
                     all(math.hypot(x - h["cx"], z - h["cz"]) > 5.0 for h in houses if abs(h["cz"] - z) < 12 and abs(h["cx"] - x) < 12):
                 tree("K09", x, z, rnd.uniform(0.7, 1.0))
             x += rnd.uniform(11.0, 22.0)
     # gardens behind the near row and the block
     for x, z, n, sc in ((16.6, 49.0, "Garden_Small_B", 1.0), (18.6, 60.5, "Garden_Small_A", 1.0),
-                        (7.6, 12.6, "Garden_Small_A", 0.8)):
+                        ):
         add(n, "X09", x, z, sc, cap=False)
     # street trees on Canal Side north, in the pavement
     pts = densify(CANAL_SIDE, 2.0)
@@ -614,13 +571,13 @@ def hedge_list():
         u, n = p["u"], p["n"]
         dep = min(p["depth"])
         yaw = math.degrees(math.atan2(-u[1], u[0]))
-        k = max(1, int(round(p["width"] / 3.6)))
+        k = 1
         for j in range(k):
             a = p["width"] * (j + 0.5) / k
             d = -dep + 1.0                   # garden end, d negative is away from the house (n points into it)
             x, z = x0 + u[0] * a - n[0] * d, z0 + u[1] * a - n[1] * d
             out.append(dict(model=lib_model("Hedge_Section", x, z), lib="Hedge_Section", id="K07", x=x, z=z,
-                            y=BASE, yaw=yaw, scale=round(p["width"] / k / 3.65 * 1.05, 3)))
+                            y=BASE, yaw=yaw, scale=round(min(1.0, p["width"] / k / 3.65 * 1.05), 3)))
         if p["id"] in ("B07", "N2"):
             x, z = x0 + u[0] * 0.9 + n[0] * 5.6, z0 + u[1] * 0.9 + n[1] * 5.6
             out.append(dict(model=lib_model("Garden_Small_B", x, z), lib="Garden_Small_B", id="X09", x=x, z=z,
@@ -649,10 +606,13 @@ def lamp_list(seed=11):
         while x < 700.0:
             sgn = 1 if (int(x) // 31) % 2 else -1
             z = zs + sgn * (CARRIAGE / 2 + 0.45)
-            seen = sector(cam_polar(x, z)[1]) > 0.3 or math.hypot(x - CENTRE[0], z - CENTRE[1]) < 160.0
+            seen = math.hypot(x - CENTRE[0], z - CENTRE[1]) < 230.0
             if seen and street_ok(x, z) and street_ok(x, zs) and lateral(CANAL_SIDE, x, z) > 6.0:
                 L.append(dict(x=x, z=z, yaw=180.0 if sgn > 0 else 0.0))
             x += rnd.uniform(26.0, 34.0)
+    for s in (52.0, 68.0, 84.0):              # the lane row's street
+        x, z = P0(s, 1.6)
+        L.append(dict(x=x, z=z, yaw=math.degrees(BEAR0) + 90.0))
     for l in L:
         l["y"] = H(l["x"], l["z"]) + 0.08
     return L

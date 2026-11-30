@@ -95,6 +95,12 @@ ns["VIEWS"].update({
     # review only: the concept camera's position with a wide lens, and the backdrop from the air
     "concept_wide": ("high", tuple(_c["pos"]), _c["yaw_deg"], -8.0, None),
     "air_ne": ("high", (-120.0, 140.0, -160.0), 38.0, -24.0, None),
+    # round 3 acceptance views: where a player can stand
+    "landing": ("eye", (11.0, 3.2 + 1.65, 4.6), 40.0, 18.0, None),          # fire-escape landing P40, north-east, up
+    "upstairs_north": ("eye", (7.0, 4.85, 11.6), 18.0, 2.0, None),          # first-floor height over the yard behind
+    "street_north": ("eye", (-6.6, 1.65, 12.0), 4.0, 2.0, None),            # Canal Side, past the roadworks
+    "tunnel": ("eye", (6.0, 1.65, -6.2), 92.0, 1.0, None),                  # through the viaduct underpass
+    "quay_west": ("eye", (-10.4, 1.65, -14.6), 356.0, 1.0, None),           # along the canal's west arm to the bridge
 })
 for _k in ("L", "M", "R"):
     ns["VIEWS"]["concept_top" + _k] = ("concept", None, None, None, None)

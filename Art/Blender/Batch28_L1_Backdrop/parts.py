@@ -123,8 +123,8 @@ def grid_lines(lo, hi, near, required, step0=4.0, grow=0.09, cap=24.0):
 
 
 def terrain(m):
-    xs = grid_lines(-165.0, 720.0, (-12.0, 64.0), [-24.0, -11.2, 12.8, 15.2, 30.0, 40.0], cap=16.0)
-    zs = grid_lines(-62.0, 720.0, (6.0, 100.0), [-24.6, -17.6, -15.6, 12.0, 50.0, 58.0], cap=16.0)
+    xs = grid_lines(-165.0, 440.0, (-12.0, 64.0), [-24.0, -11.2, 12.8, 15.2, 30.0, 40.0])
+    zs = grid_lines(-62.0, 440.0, (6.0, 100.0), [-24.6, -17.6, -15.6, 12.0, 50.0, 58.0])
     verts = {}
     hts = {}
 
@@ -229,9 +229,9 @@ def embankment_cover(m):
     s = EMB_S[0]
     while s <= EMB_S[1] - 30.0:
         ss.append(s)
-        s += 1.1
+        s += 1.5
     for side in (-1, 1):
-        us = [W.CREST_HALF - 0.15 + k * (foot + 2.6 - W.CREST_HALF) / 13 for k in range(14)]
+        us = [W.CREST_HALF - 0.15 + k * (foot + 2.6 - W.CREST_HALF) / 10 for k in range(11)]
         rows = []
         for s in ss:
             row = []
@@ -406,6 +406,9 @@ def streets(m):
     left = [W.P0(s, W.LANE_T[0]) for s in ss]
     right = [W.P0(s, W.WALL_T - 0.35) for s in ss]
     slab_strip(m, left, right, [W.BASE + 0.1] * 2, "Concrete_Slab")
+    # the lane row's street, in front of the row behind the block, running on north into the first terrace street
+    pts = [W.P0(s, 5.25) for s in range(int(W.LANE_ROW_S[0]) - 4, 96, 6)]
+    ribbon(m, pts, 3.25, [2.0] * len(pts), [2.0] * len(pts))
     # canal head and the step down to the far bank's towpath level along z 58
     m.prism([(-165.0, 58.0), (-11.2, 58.0), (-11.2, 58.4), (-165.0, 58.4)], -2.4, -0.05, "Stone_Quay")
     m.prism([(-11.6, 50.0), (-11.2, 50.0), (-11.2, 58.0), (-11.6, 58.0)], -2.4, 0.0, "Stone_Quay")
@@ -433,9 +436,9 @@ def far_houses(m, houses, lit, seed=3):
         fr.box(m, -w / 2, w / 2, -d / 2, d / 2, foot, ev, plain, sides=[h["facade"], plain, h["facade"], plain], bottom=False)
         recs[tag] = dict(cx=cx, cz=cz, g=g, ua=fr.ua)
         m.tag = 0
-        gable_roof(m, fr, -w / 2, w / 2, -d / 2, d / 2, ev, ridge, plain, over_d=0.3, ridge_tiles=r < 160)
+        gable_roof(m, fr, -w / 2, w / 2, -d / 2, d / 2, ev, ridge, plain, over_d=0.3, ridge_tiles=r < 80)
         back = -h["facing"]
-        if r < 170 and rnd.random() < 0.8:
+        if r < 80 and rnd.random() < 0.8:
             ow = w * 0.45
             a0 = -w / 2 if (k % 2) else w / 2 - ow
             d0, d1 = sorted((back * d / 2, back * (d / 2 + 2.8)))
@@ -449,13 +452,13 @@ def far_houses(m, houses, lit, seed=3):
             m.hull([fr.p(a, y, dd) for a in (a0, a0 + ow) for y, dd in ((g + 3.3, back * (d / 2 + 2.8)),
                     (g + 3.3, back * d / 2), (ev - 0.6, back * d / 2))], lambda n: plain)
         if k % 2 == 0 and (k + 1 < len(houses) and houses[k + 1]["tid"] == h["tid"]):
-            pots = 4 if r < 120 else (2 if r < 200 else 0)
+            pots = 4 if r < 80 else 0
             fr.box(m, w / 2 - 0.35, w / 2 + 0.35, -0.55, 0.55, ridge - 1.0, ridge + 0.9, "Brick_RedBrown")
             for i in range(pots):
                 pz = -0.36 + 0.72 * (i + 0.5) / pots
                 x, z = fr.w(w / 2, pz)
                 m.obox(x, z, ridge + 0.9, ridge + 0.9 + rnd.uniform(0.4, 0.6), 0.1, 0.1, fr.yaw, "Clay_Pot", bottom=False)
-        if r < 140 and rnd.random() < 0.08:
+        if r < 80 and rnd.random() < 0.08:
             fd = h["facing"] * (d / 4 + 0.3)
             fr.box(m, -0.7, 0.7, fd - 0.6, fd + 0.6, ev - 0.4, ev + 1.1, "Slate_Roof")
         if lit is not None and rnd.random() < 0.75:
@@ -465,21 +468,9 @@ def far_houses(m, houses, lit, seed=3):
             for sd, col, (y0, y1) in spots[:rnd.choice((1, 1, 2, 2, 3))]:
                 if abs(col) * 2 + 0.9 > w:
                     col = 0.0
-                fr.box(lit, col - 0.43, col + 0.43, sd * (d / 2 + 0.005), sd * (d / 2 + 0.035), g + y0, g + y1,
-                       "Emit_Window_Warm")
-        D, bc = W.cam_polar(cx, cz)
-        if lit is not None and W.sector(bc) > 0.3 and D > 190.0 and rnd.random() < 0.45:
-            # attic rooms: a lit roof light on the slope that faces down the hill (the rows hide each other's walls,
-            # so on the hillside the roofs carry the town's night lights)
-            sd = -1.0 if h["ua"][0] > 0 else 1.0
-            for col in rnd.sample((-1.3, 0.0, 1.3), rnd.choice((1, 1, 2))):
-                if abs(col) + 0.5 > w / 2:
-                    continue
-                f = 0.45
-                dd = sd * (d / 2 + 0.3) * (1 - f)
-                yy = ev - 0.08 + (ridge - ev + 0.08) * f
-                fr.box(lit, col - 0.4, col + 0.4, min(dd, dd + sd * 0.55), max(dd, dd + sd * 0.55), yy - 0.05, yy + 0.32,
-                       "Emit_Window_Warm")
+                dd = sd * (d / 2 + 0.03)
+                lit.poly([fr.p(col - 0.43, g + y0, dd), fr.p(col + 0.43, g + y0, dd), fr.p(col + 0.43, g + y1, dd),
+                          fr.p(col - 0.43, g + y1, dd)], "Emit_Window_Warm", up=(fr.ud[0] * sd, 0.0, fr.ud[1] * sd))
     return recs
 
 
@@ -608,6 +599,23 @@ def backs(m, rnd_seed=5):
            lambda n: "Roof_Felt")
     for x, z in ((5.3, 11.0), (6.1, 11.0)):
         m.obox(x, z, W.BASE, 1.05, 0.33, 0.36, 0.0, "Plastic_Dark" if False else "Timber_Painted_Dark", bottom=False)
+    # round 3: a row of brick lock-up garages and workshops against the lane wall, between the lane and the railway
+    # bank, south of the lane row (fills the ground behind the gardens seen from the corner and the yard)
+    fr = Frame(W.P0(0.0, W.WALL_T), (math.sin(W.BEAR0), math.cos(W.BEAR0)))    # a along the lane, d west
+    s = 12.0
+    k = 0
+    while s < W.LANE_ROW_S[0] - 3.0:
+        w = 3.0 if k % 5 else 4.4
+        dep = 5.6 if k % 5 else 6.4
+        if all(abs(W.ST(*fr.w(a, -dd))[1]) > 8.5 for a in (s, s + w) for dd in (0.1, dep)):
+            ht = 2.5 if k % 5 else 3.4
+            fr.box(m, s, s + w - 0.05, -dep, -0.1, W.BASE, ht, "Brick_RedBrown", bottom=False)
+            m.hull([fr.p(a, y, dd) for a in (s - 0.05, s + w) for y, dd in ((ht + 0.25, -0.0), (ht + 0.33, -0.0),
+                                                                           (ht - 0.05, -dep - 0.25), (ht + 0.03, -dep - 0.25))],
+                   lambda n: "Roof_Felt")
+            fr.box(m, s + 0.25, s + w - 0.3, -dep - 0.06, -dep + 0.02, W.BASE, 2.1, "Timber_Painted_Dark")
+        s += w
+        k += 1
 
 
 def outbuilding(m):
@@ -782,7 +790,7 @@ def church(m):
             x, z = fr.w(a, dd)
             m.cyl((x, g + h + 1.1, z), (x, g + h + 4.6, z), 0.42, "Stone_Dressed", segs=8, r1=0.04)
     x, z = fr.w(3.5, 0.0)
-    m.cyl((x, g + h + 0.2, z), (x, g + 46.0 + 0.5, z), 3.05, "Slate_Roof", segs=8, r1=0.06)
+    m.cyl((x, g + h + 0.2, z), (x, g + 46.0 + 0.5, z), 3.05, "Stone_Dressed", segs=8, r1=0.06)
     m.cyl((x, g + 46.4, z), (x, g + 47.4, z), 0.04, "Cast_Iron_Black", segs=4)
     # built at the JSON's 46 m, then scaled about its foot: far down in the valley the concept shows a small church
     # whose spire just reaches the top of the frame
@@ -798,13 +806,11 @@ def church(m):
 
 # ---------------------------------------------------------------- K11 wooded horizon
 
-# Round 2: a low, flat tree line (no hills). Two rings round the block on level ground, stopped where the town falls
-# away to the north-east; there a band of its own stands on the valley floor at the far edge of the land (BAND_D from
-# the concept camera), low enough that from that camera the overcast sky shows above it.
+# A low, flat tree line (no hills): two rings round the block on level ground, crowns 6.5 to 11 m.
 HORIZON = [  # centre, radius, from, to (degrees), crown height min, max, seed, kind
     ("block", 300.0, -112.0, 192.0, 6.5, 9.5, 11, "ring"),
     ("block", 362.0, -112.0, 192.0, 7.5, 11.0, 23, "ring"),
-] + [("cam", d, 13.0, 71.0, 5.5, 9.0, 37 + 4 * i, "valley") for i, d in enumerate(W.BAND_D)]
+]
 
 
 def horizon(m):
@@ -840,8 +846,7 @@ def horizon(m):
             R = R0 + (12.0 if where == "block" else 8.0) * math.sin(3.1 * a + ph1) + 5.0 * math.sin(7.7 * a + ph2)
             x, z = cen[0] + math.sin(a) * R, cen[1] + math.cos(a) * R
             if where == "block":
-                D, b = W.cam_polar(x, z)
-                keep = 1.0 - W.sector(b)
+                keep = 1.0
             else:
                 keep = 1.0 if W.in_land(x, z) else 0.0
             if keep < 0.15:

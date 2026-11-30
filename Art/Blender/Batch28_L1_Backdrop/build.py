@@ -174,8 +174,8 @@ def export_all(M, mats):
                "SM_L1_Backdrop_LitWindows is night only: enable it with the night lighting, hide it by day",
                "Emit_Signal_* are lit day and night; Emit_Window_Warm and Emit_Lamp_Warm only at night",
                "SM_L1_Backdrop_Railway_Viaduct carries the track over the viaduct (B15): drop it if B15's model has its own",
-               "the ground falls away north-east of the railway (to -48 m, 700 m from the concept camera): Unity's "
-               "fog should be at full strength by 600 m, and the sky's ground colour equal to its horizon colour"],
+               "level ground (-0.2) everywhere outside the embankment; fog: start 150 m, colour from the sky report; "
+               "the tree-line rings stand at 300 and 362 m"],
         instances=placement)
     with open(os.path.join(EXPORT, "placement.json"), "w", encoding="utf-8") as fh:
         json.dump(doc, fh, indent=1)
