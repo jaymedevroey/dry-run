@@ -737,6 +737,13 @@ def windows(m, plan, floor):
     if floor == "ground":
         o = K.opening_from_json(ops["O12"], *Wf)
         window_lining(m, *Wf, o, VENEER, board=False)
+        with K.at(m, K.facade_frame(*Wf)):                  # the stall riser's inner face: a panelled apron
+            m.box((o.u - 0.07, HW, 0.0), (o.u1 + 0.07, HW + 0.012, o.sill), VENEER)
+            m.box((o.u - 0.07, HW, 0.0), (o.u1 + 0.07, HW + 0.022, 0.16), VENEER, bevel=0.003)
+            m.box((o.u - 0.07, HW, o.sill - 0.05), (o.u1 + 0.07, HW + 0.03, o.sill), VENEER, bevel=0.003)
+            for k in range(4):
+                u = o.u + 0.04 + (o.width - 0.08) * k / 3
+                m.box((u - 0.025, HW, 0.16), (u + 0.025, HW + 0.02, o.sill - 0.05), VENEER)
         o = K.opening_from_json(ops["O11"], *Wf)
         window_lining(m, *Wf, K.Opening(o.u, o.width, 0.0, 2.6), VENEER, board=False)
         o = K.opening_from_json(ops["O08"], *B2)

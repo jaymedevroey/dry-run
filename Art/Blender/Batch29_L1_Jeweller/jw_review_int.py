@@ -57,6 +57,7 @@ VIEWS = [
     ("out_o10", (9.75, G1 + E, 7.2), (9.75, 4.5, 0.0)),
     ("out_o04", (3.7, GB + 1.5, 1.6), (3.7, -0.7, 0.0)),
     ("in_o12", (-3.4, G0 + E, 4.5), (4.0, 1.2, 4.0)),
+    ("b04_front", (-5.6, G0 + E, 2.6), (-1.3, 3.3, 4.0)),
     ("in_o03", (2.9, G0 + E, -2.0), (2.9, 1.4, 3.0)),
     ("in_o01", (-2.0, G0 + E, -0.45), (3.0, 1.4, 4.0)),
     ("in_o11", (-2.6, G0 + E, 2.9), (4.0, 1.3, 2.9)),
@@ -73,6 +74,7 @@ FINAL = {
     "shell_stairs.jpg": "stair_ground_up_day",
     "shell_office.jpg": "office_from_door_day",
     "shell_cellar.jpg": "cellar_from_stair_door_day",
+    "shell_b04_front_day.jpg": "b04_front_day",
 }
 
 
