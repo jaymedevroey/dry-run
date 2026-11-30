@@ -1,0 +1,371 @@
+{
+  "batch": "Batch24_L1_Vehicles",
+  "units": "metres, Unity axes (x east, y up, z north); yaw degrees about +y, 0 = nose north",
+  "source": "docs/level/L1_block.json vehicles",
+  "instances": [
+    {
+      "id": "V01",
+      "name": "Panel van (the crew's van)",
+      "model": "SM_L1_Vehicles_PanelVan",
+      "fbx": "Art/Export/Batch24_L1_Vehicles/SM_L1_Vehicles_PanelVan.fbx",
+      "position_unity": [
+        12.0,
+        -0.12,
+        -4.65
+      ],
+      "yaw_deg": 90,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "plan centre of the vehicle on the ground under its tyres (the JSON box base centre)",
+      "state": "parked, wet, nose east",
+      "moving_parts": [
+        {
+          "part": "SM_L1_Vehicles_PanelVan_Wheel_FR",
+          "kind": "spin",
+          "pivot_unity": [
+            0.8475,
+            0.343,
+            1.542
+          ],
+          "axis_unity": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "part": "SM_L1_Vehicles_PanelVan_Wheel_FL",
+          "kind": "spin",
+          "pivot_unity": [
+            -0.8475,
+            0.343,
+            1.542
+          ],
+          "axis_unity": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "part": "SM_L1_Vehicles_PanelVan_Wheel_RR",
+          "kind": "spin",
+          "pivot_unity": [
+            0.8475,
+            0.343,
+            -1.458
+          ],
+          "axis_unity": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "part": "SM_L1_Vehicles_PanelVan_Wheel_RL",
+          "kind": "spin",
+          "pivot_unity": [
+            -0.8475,
+            0.343,
+            -1.458
+          ],
+          "axis_unity": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "part": "SM_L1_Vehicles_PanelVan_Door_Slide",
+          "kind": "slide",
+          "pivot_unity": [
+            0.9591,
+            1.1252,
+            -0.568
+          ],
+          "open_offset_unity": [
+            0.06,
+            0.0,
+            -1.02
+          ],
+          "note": "out 0.06 m, then back along the rail"
+        },
+        {
+          "part": "SM_L1_Vehicles_PanelVan_Door_Rear_R",
+          "kind": "hinge",
+          "pivot_unity": [
+            0.841,
+            0.56,
+            -2.468
+          ],
+          "axis_unity": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "open_deg_about_axis": 180.0,
+          "note": "positive about the model up axis opens the right leaf"
+        },
+        {
+          "part": "SM_L1_Vehicles_PanelVan_Door_Rear_L",
+          "kind": "hinge",
+          "pivot_unity": [
+            -0.841,
+            0.56,
+            -2.468
+          ],
+          "axis_unity": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "open_deg_about_axis": -180.0,
+          "note": "positive about the model up axis opens the right leaf"
+        }
+      ],
+      "emitters_off_by_default": [
+        "SM_L1_Vehicles_PanelVan_Lamp_Head",
+        "SM_L1_Vehicles_PanelVan_Lamp_Tail",
+        "SM_L1_Vehicles_PanelVan_Lamp_Indicator"
+      ]
+    },
+    {
+      "id": "V02",
+      "name": "Estate car (Oskar's car)",
+      "model": "SM_L1_Vehicles_Estate",
+      "fbx": "Art/Export/Batch24_L1_Vehicles/SM_L1_Vehicles_Estate.fbx",
+      "position_unity": [
+        -3.3,
+        -0.12,
+        -12.3
+      ],
+      "yaw_deg": 90,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "plan centre of the vehicle on the ground under its tyres (the JSON box base centre)",
+      "state": "parked, wet, nose east",
+      "moving_parts": [
+        {
+          "part": "SM_L1_Vehicles_Estate_Wheel_FR",
+          "kind": "spin",
+          "pivot_unity": [
+            0.7925,
+            0.316,
+            1.442
+          ],
+          "axis_unity": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "part": "SM_L1_Vehicles_Estate_Wheel_FL",
+          "kind": "spin",
+          "pivot_unity": [
+            -0.7925,
+            0.316,
+            1.442
+          ],
+          "axis_unity": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "part": "SM_L1_Vehicles_Estate_Wheel_RR",
+          "kind": "spin",
+          "pivot_unity": [
+            0.7925,
+            0.316,
+            -1.318
+          ],
+          "axis_unity": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "part": "SM_L1_Vehicles_Estate_Wheel_RL",
+          "kind": "spin",
+          "pivot_unity": [
+            -0.7925,
+            0.316,
+            -1.318
+          ],
+          "axis_unity": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "emitters_off_by_default": [
+        "SM_L1_Vehicles_Estate_Lamp_Head",
+        "SM_L1_Vehicles_Estate_Lamp_Tail",
+        "SM_L1_Vehicles_Estate_Lamp_Indicator"
+      ]
+    },
+    {
+      "id": "V03",
+      "name": "Hatchback",
+      "model": "SM_L1_Vehicles_Hatchback",
+      "fbx": "Art/Export/Batch24_L1_Vehicles/SM_L1_Vehicles_Hatchback.fbx",
+      "position_unity": [
+        5.4,
+        -0.12,
+        -12.3
+      ],
+      "yaw_deg": 90,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "plan centre of the vehicle on the ground under its tyres (the JSON box base centre)",
+      "state": "parked, wet, nose east",
+      "moving_parts": [
+        {
+          "part": "SM_L1_Vehicles_Hatchback_Wheel_FR",
+          "kind": "spin",
+          "pivot_unity": [
+            0.7675,
+            0.316,
+            1.337
+          ],
+          "axis_unity": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "part": "SM_L1_Vehicles_Hatchback_Wheel_FL",
+          "kind": "spin",
+          "pivot_unity": [
+            -0.7675,
+            0.316,
+            1.337
+          ],
+          "axis_unity": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "part": "SM_L1_Vehicles_Hatchback_Wheel_RR",
+          "kind": "spin",
+          "pivot_unity": [
+            0.7675,
+            0.316,
+            -1.333
+          ],
+          "axis_unity": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "part": "SM_L1_Vehicles_Hatchback_Wheel_RL",
+          "kind": "spin",
+          "pivot_unity": [
+            -0.7675,
+            0.316,
+            -1.333
+          ],
+          "axis_unity": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "emitters_off_by_default": [
+        "SM_L1_Vehicles_Hatchback_Lamp_Head",
+        "SM_L1_Vehicles_Hatchback_Lamp_Tail",
+        "SM_L1_Vehicles_Hatchback_Lamp_Indicator"
+      ]
+    },
+    {
+      "id": "V04",
+      "name": "Small saloon",
+      "model": "SM_L1_Vehicles_Saloon",
+      "fbx": "Art/Export/Batch24_L1_Vehicles/SM_L1_Vehicles_Saloon.fbx",
+      "position_unity": [
+        -8.1,
+        -0.12,
+        10.9
+      ],
+      "yaw_deg": 0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "plan centre of the vehicle on the ground under its tyres (the JSON box base centre)",
+      "state": "parked, wet, nose north",
+      "moving_parts": [
+        {
+          "part": "SM_L1_Vehicles_Saloon_Wheel_FR",
+          "kind": "spin",
+          "pivot_unity": [
+            0.7475,
+            0.31,
+            1.347
+          ],
+          "axis_unity": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "part": "SM_L1_Vehicles_Saloon_Wheel_FL",
+          "kind": "spin",
+          "pivot_unity": [
+            -0.7475,
+            0.31,
+            1.347
+          ],
+          "axis_unity": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "part": "SM_L1_Vehicles_Saloon_Wheel_RR",
+          "kind": "spin",
+          "pivot_unity": [
+            0.7475,
+            0.31,
+            -1.293
+          ],
+          "axis_unity": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "part": "SM_L1_Vehicles_Saloon_Wheel_RL",
+          "kind": "spin",
+          "pivot_unity": [
+            -0.7475,
+            0.31,
+            -1.293
+          ],
+          "axis_unity": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "emitters_off_by_default": [
+        "SM_L1_Vehicles_Saloon_Lamp_Head",
+        "SM_L1_Vehicles_Saloon_Lamp_Tail",
+        "SM_L1_Vehicles_Saloon_Lamp_Indicator"
+      ]
+    }
+  ],
+  "collision": "solid: a person bumps into every vehicle; doors and wheels are children of the body"
+}
