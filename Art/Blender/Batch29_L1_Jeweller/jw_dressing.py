@@ -114,7 +114,11 @@ def window_display(m, data, o3, mullions):
     m.box((x0 - 0.02, yb, 0.0), (x1 + 0.02, yb + 0.06, head), VENEER, skip=("-z",))
     cuts = [x0 + 0.05] + [c for mx in mullions for c in (mx - 0.05, mx + 0.05)] + [x1 - 0.05]
     for a, b in zip(cuts[0::2], cuts[1::2]):
-        m.box((a, yb - 0.012, bed + 0.03), (b, yb - 0.002, head - 0.12), GLOW)        # the lit back panel
+        # the back panel: linen, washed from a strip at its foot and a trough at its head (a fully emissive panel
+        # burns out at the night key)
+        m.box((a, yb - 0.012, bed + 0.03), (b, yb - 0.002, head - 0.12), LINEN)
+        m.box((a, yb - 0.05, bed), (b, yb - 0.012, bed + 0.03), GLOW)
+        m.box((a, yb - 0.05, head - 0.16), (b, yb - 0.012, head - 0.12), GLOW)
     for mx in mullions:
         m.box((mx - 0.05, yb - 0.045, bed), (mx + 0.05, yb, head - 0.04), VENEER, bevel=0.004)
     for xa, xb in ((x0 - 0.02, x0 + 0.05), (x1 - 0.05, x1 + 0.02)):
@@ -260,7 +264,7 @@ def shop_backdrop(m, footprint):
     street = [i for i in range(len(fp)) if fp[i] in ((0.0, 0.0), (-1.3, 2.2))]   # the shop-window and door faces
     room(m, inner, 0.0, 3.0, FLOOR, WALL, WALL, open_edges=street)
     lights = []
-    for (cx, cy, h) in ((2.3, 2.1, 0.6), (4.5, 2.1, 0.6), (2.3, 4.5, 0.6), (4.5, 4.5, 0.6), (0.1, 1.3, 0.4)):
+    for (cx, cy, h) in ((2.3, 2.1, 0.6), (4.5, 2.1, 0.6), (2.3, 4.5, 0.6), (4.5, 4.5, 0.6), (0.15, 1.15, 0.45)):
         m.box((cx - h - 0.03, cy - h - 0.03, 2.975), (cx + h + 0.03, cy + h + 0.03, 2.99), DARK)
         m.box((cx - h, cy - h, 2.97), (cx + h, cy + h, 2.975), GLOW)
         lights.append((cx, cy, 2.9))
@@ -271,6 +275,7 @@ def shop_backdrop(m, footprint):
     wall_case(m, (5.86, 5.89), (1.2, 5.89), 0.45, bays=4)
     wall_case(m, (5.89, 0.3), (5.89, 3.25), 0.42, bays=2)
     wall_case(m, (5.89, 4.65), (5.89, 5.4), 0.42, bays=1)
+    wall_case(m, (0.95, 2.09), (-0.72, 2.09), 0.38, bays=2)        # straight ahead through the front door
     m.box((5.86, 3.35, 0.0), (5.89, 4.55, 2.2), "Timber_Painted_Light")
     m.box((5.84, 3.42, 0.0), (5.86, 4.48, 2.12), VENEER)
     m.cyl((5.84, 3.55, 1.02), (5.79, 3.55, 1.02), 0.01, SILVER, segs=8)

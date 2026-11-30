@@ -92,7 +92,7 @@ def outer_faces(footprint):
     return sel
 
 
-def ashlar_fn(drips, downpipes=(), base=0.2):
+def ashlar_fn(drips, downpipes=(), base=0.14):
     """drips: (plan a, plan b, edge z, reach) under which soot runs down (sills, hoods); downpipes: plan points."""
     def fn(p, n):
         x, y, z = p
@@ -114,11 +114,15 @@ def ashlar_fn(drips, downpipes=(), base=0.2):
             u = t * L
             f = (1.0 - (ze - z) / reach) ** 1.3
             stripes = 0.55 + 0.45 * math.sin(u * 21.0 + 3.0 * noise.noise(Vector((u * 2.0, ze, 0.3))))
-            r += 0.6 * f * stripes
+            r += 0.85 * f * stripes
             if ze - z < 0.25:
                 g += 0.35 * max(0.0, noise.noise(Vector((u * 6.0, z * 6.0, 1.7))))
+        u = x + y                                        # along either street face
+        run = noise.noise(Vector((u * 3.3, z * 0.35, 5.1)))
+        if run > 0.15:
+            r += 0.45 * (run - 0.15) * (0.4 + 0.6 * min(1.0, z / 6.0))   # rain run-off, heavier higher up
         if z > 4.9:
-            r += 0.4 * min(1.0, (z - 4.9) / 1.0)
+            r += 0.5 * min(1.0, (z - 4.9) / 1.0)
         if 2.9 < z < 3.5:
             r += 0.22 * (z - 2.9) / 0.6
         damp = max(0.0, (0.9 - z) / 0.9)
@@ -145,7 +149,7 @@ def slate_fn(eaves, ridge):
         low = _clamp((ridge - z) / (ridge - eaves))
         north = max(0.0, n.y)
         patch = noise.noise(Vector((x * 2.4, y * 2.4, z * 2.4)))
-        g = 0.18 * low + 0.45 * north + 0.75 * max(0.0, patch - 0.1) + (0.35 if z < eaves + 0.35 else 0.0)
+        g = 0.3 * low + 0.45 * north + 1.0 * max(0.0, patch) + (0.4 if z < eaves + 0.4 else 0.0)
         return 0.0, g
     return fn
 
