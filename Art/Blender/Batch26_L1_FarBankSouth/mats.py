@@ -24,7 +24,7 @@ KIT = {
     "Stone_Flag":         ("#7A746A", 0.0, 0.62, "stone"),
     "Stone_Quay":         ("#6A665C", 0.0, 0.50, "quay"),
     "Concrete_Slab":      ("#8A8882", 0.0, 0.40, "plain"),
-    "Foliage_Autumn":     ("#8A5526", 0.0, 0.30, "leaf"),
+    "Foliage_Autumn":     ("#9C6A2C", 0.0, 0.30, "leaf"),
     "Foliage_Green":      ("#4A5630", 0.0, 0.30, "leaf"),
     "Bark":               ("#463D35", 0.0, 0.30, "plain"),
     "Water_Canal":        ("#141A19", 0.0, 0.96, "water"),
@@ -135,7 +135,7 @@ def build(name, albedo, metal, smooth, kind):
         gaps.color_ramp.elements[0].position = 0.15
         gaps.color_ramp.elements[0].color = (1.0, 1.0, 1.0, 1.0)
         gaps.color_ramp.elements[1].position = 0.55
-        gaps.color_ramp.elements[1].color = (0.18, 0.18, 0.18, 1.0)
+        gaps.color_ramp.elements[1].color = (0.38, 0.38, 0.38, 1.0)
         nt.links.new(vor.outputs["Distance"], gaps.inputs["Fac"])
         mul = nt.nodes.new("ShaderNodeMix")
         mul.data_type = "RGBA"

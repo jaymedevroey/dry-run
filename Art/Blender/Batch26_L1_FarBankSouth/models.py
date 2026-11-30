@@ -285,7 +285,7 @@ def gap_trees():
     m.box((-4.0, -41.0, -1.6), (-1.5, -29.5, -1.35), GRASS, skip=("-z",))
     m.box((-4.0, -41.3, -1.5), (-1.5, -41.0, 1.1), BR, skip=("-z",))
     m.box((-4.02, -41.33, 1.1), (-1.48, -40.97, 1.2), BR)
-    tips = K.tree(m, (-2.75, -34.5, -1.4), 12.0, BARK, rng, depth=5, trunk_frac=0.25, r0=0.3, squash=(0.75, 1.0),
+    tips = K.tree(m, (-2.75, -34.5, -1.4), 12.0, BARK, rng, depth=5, trunk_frac=0.25, r0=0.3, squash=(0.95, 1.0),
                   kids=(2, 3), first=0.4)
     crng = random.Random(5)
     K.crown(m, tips, crng, [AUT, GRN], r=(0.7, 1.05), keep=0.45, lift=0.1)
@@ -293,7 +293,10 @@ def gap_trees():
                                    (-2.5, -39.0, 4.4), (-2.9, -34.2, 6.0))):
         K.blob(m, (x, y, z), (1.15, 1.4, 1.0), AUT, sub=2, amp=0.45, freq=1.3, seed=70 + i)
     srng = random.Random(51)
-    K.shrub(m, (-2.75, -40.0, -1.35), (1.3, 0.9, 3.0), srng, [GRN, GRN, GRN, AUT], n=10)
+    K.shrub(m, (-2.75, -40.0, -1.35), (1.4, 1.0, 3.3), srng, [GRN, GRN, GRN, AUT], n=16)
+    for i, (x, y, z) in enumerate(((-3.3, -39.6, 1.6), (-2.2, -39.8, 2.4), (-2.8, -38.6, 3.2), (-3.4, -40.3, 3.0),
+                                   (-2.0, -40.4, 1.2), (-2.6, -37.2, 2.0), (-1.9, -40.5, 2.6), (-1.9, -39.2, 3.6))):
+        K.blob(m, (x, y, z), (0.9, 0.8, 1.0), GRN if i % 3 else AUT, sub=2, amp=0.45, freq=1.5, seed=90 + i)
     for x, y, z, size, slots in ((-3.1, -37.6, -1.35, (1.0, 1.1, 1.4), [AUT, AUT, GRN]),
                                  (-2.1, -35.8, -1.35, (0.9, 0.9, 1.1), [AUT, GRN]),
                                  (-3.0, -32.8, -1.35, (1.0, 1.0, 1.0), [GRN, AUT, GRN]),
@@ -478,7 +481,7 @@ def terrace_beyond():
     for i in range(6):
         uo = i * 5.0
         rows[0].append(K.op(uo + 0.7, uo + 1.6, 0.0, 2.1, 2.25, "door", leaves=1))
-        rows[0].append(K.op(uo + 2.6, uo + 4.0, 0.8, 2.1, 2.25, "window", lit=(i == 3), cols=3, rows=2))
+        rows[0].append(K.op(uo + 2.6, uo + 4.0, 0.4 if i == 3 else 0.8, 2.1, 2.25, "window", lit=(i == 3), cols=3, rows=2))
         rows[1].append(K.op(uo + 0.9, uo + 1.9, 3.4, 4.9, 5.05, "window"))
         rows[1].append(K.op(uo + 2.9, uo + 3.9, 3.4, 4.9, 5.05, "window"))
     f = K.wall(m, (41.5, -6.0, 0.0), (-1, 0, 0), 30.0, -0.1, 6.0, rows, 0.3, BR)
