@@ -1,0 +1,1469 @@
+{
+ "batch": "Batch21_L1_QuayCanal",
+ "zone": "Quay and canal (LEVEL_L1 17.2)",
+ "axes": "level/Unity: x east, y up, z north; yaw about +y, 0 looks along +z, 90 along +x; position = model pivot",
+ "pivots": "architecture: plan centre of the model on its datum (coping top y 0, water y -2.2, bed y -3.7); railing post: base centre on the coping; rail run: start post centre at coping level, rails along local +x; ladder and ring: on the wall face at coping level, water towards local -z",
+ "collision": "X02, X03: box wall 1.1 m on the railing line (L1_block.json); solid marks what a person bumps into",
+ "instances": [
+  {
+   "model": "SM_L1_Quay_Wall_West",
+   "instance": "SM_L1_Quay_Wall_West",
+   "ids": [
+    "X02"
+   ],
+   "position": [
+    -10.9,
+    0.0,
+    21.2
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": false,
+   "note": "quay wall, west arm, canal bed to the coping bed"
+  },
+  {
+   "model": "SM_L1_Quay_Wall_South",
+   "instance": "SM_L1_Quay_Wall_South",
+   "ids": [
+    "X03"
+   ],
+   "position": [
+    1.97,
+    0.0,
+    -15.3
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": false,
+   "note": "quay wall, south arm, canal bed to the coping bed"
+  },
+  {
+   "model": "SM_L1_Quay_Coping_West",
+   "instance": "SM_L1_Quay_Coping_West",
+   "ids": [
+    "X02",
+    "G11"
+   ],
+   "position": [
+    -10.975,
+    0.0,
+    17.2
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true,
+   "note": "coping course, west arm, with the corner stone"
+  },
+  {
+   "model": "SM_L1_Quay_Coping_South",
+   "instance": "SM_L1_Quay_Coping_South",
+   "ids": [
+    "X03",
+    "G12"
+   ],
+   "position": [
+    1.97,
+    0.0,
+    -15.375
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true,
+   "note": "coping course, south arm"
+  },
+  {
+   "model": "SM_L1_Quay_Walkway_West",
+   "instance": "SM_L1_Quay_Walkway_West",
+   "ids": [
+    "G11"
+   ],
+   "position": [
+    -10.3,
+    0.0,
+    0.95
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true,
+   "note": "G11 quay walkway, west arm: flags and kerb (the coping is its own model)"
+  },
+  {
+   "model": "SM_L1_Quay_Walkway_South",
+   "instance": "SM_L1_Quay_Walkway_South",
+   "ids": [
+    "G12"
+   ],
+   "position": [
+    2.87,
+    0.0,
+    -14.5
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": true,
+   "note": "G12 quay walkway, south arm: flags and kerb (the coping is its own model)"
+  },
+  {
+   "model": "SM_L1_Quay_Water_West",
+   "instance": "SM_L1_Quay_Water_West",
+   "ids": [
+    "G15"
+   ],
+   "position": [
+    -17.6,
+    -2.2,
+    15.5
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": false,
+   "note": "G15 canal water surface at y -2.2 on the JSON polygon; slot Water_Canal"
+  },
+  {
+   "model": "SM_L1_Quay_Water_South",
+   "instance": "SM_L1_Quay_Water_South",
+   "ids": [
+    "G16"
+   ],
+   "position": [
+    1.97,
+    -2.2,
+    -21.3
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": false,
+   "note": "G16 canal water surface at y -2.2 on the JSON polygon; slot Water_Canal"
+  },
+  {
+   "model": "SM_L1_Quay_CanalBed",
+   "instance": "SM_L1_Quay_CanalBed",
+   "ids": [
+    "G15",
+    "G16"
+   ],
+   "position": [
+    -4.43,
+    -3.7,
+    15.5
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": false,
+   "note": "canal bed under both arms and the far quay wall base, bed to towpath level"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost_Corner",
+   "instance": "SM_L1_Quay_RailPost_Corner_P50",
+   "ids": [
+    "P50"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post, corner"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P51",
+   "ids": [
+    "P51"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    -13.05
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post W01"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P52",
+   "ids": [
+    "P52"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    -10.7
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post W02"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P53",
+   "ids": [
+    "P53"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    -8.35
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post W03"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P54",
+   "ids": [
+    "P54"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    -6.0
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post W04"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P55",
+   "ids": [
+    "P55"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    -3.65
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post W05"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P56",
+   "ids": [
+    "P56"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    -1.3
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post W06"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P57",
+   "ids": [
+    "P57"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    1.05
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post W07"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P58",
+   "ids": [
+    "P58"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    3.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post W08"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P59",
+   "ids": [
+    "P59"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    5.75
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post W09"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P60",
+   "ids": [
+    "P60"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    8.1
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post W10"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P61",
+   "ids": [
+    "P61"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    10.45
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post W11"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P62",
+   "ids": [
+    "P62"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    12.8
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post W12"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P63",
+   "ids": [
+    "P63"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    15.15
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post W13"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P64",
+   "ids": [
+    "P64"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    17.5
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post W14"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P65",
+   "ids": [
+    "P65"
+   ],
+   "position": [
+    -8.57,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post S01"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P66",
+   "ids": [
+    "P66"
+   ],
+   "position": [
+    -6.15,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post S02"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P67",
+   "ids": [
+    "P67"
+   ],
+   "position": [
+    -3.73,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post S03"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P68",
+   "ids": [
+    "P68"
+   ],
+   "position": [
+    -1.3,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post S04"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P69",
+   "ids": [
+    "P69"
+   ],
+   "position": [
+    1.12,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post S05"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P70",
+   "ids": [
+    "P70"
+   ],
+   "position": [
+    3.55,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post S06"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P71",
+   "ids": [
+    "P71"
+   ],
+   "position": [
+    5.97,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post S07"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P72",
+   "ids": [
+    "P72"
+   ],
+   "position": [
+    8.4,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post S08"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P85",
+   "ids": [
+    "P85"
+   ],
+   "position": [
+    10.65,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post S09"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P86",
+   "ids": [
+    "P86"
+   ],
+   "position": [
+    12.9,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post S10"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "instance": "SM_L1_Quay_RailPost_P87",
+   "ids": [
+    "P87"
+   ],
+   "position": [
+    15.14,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "Quay railing post S11"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "instance": "SM_L1_Quay_RailRun_2350_P50_P51",
+   "ids": [
+    "P50",
+    "P51",
+    "X02"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    -15.4
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P50 to P51, 2.350 m (model 2.350 m, ends 0.0 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "instance": "SM_L1_Quay_RailRun_2350_P51_P52",
+   "ids": [
+    "P51",
+    "P52",
+    "X02"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    -13.05
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P51 to P52, 2.350 m (model 2.350 m, ends 0.0 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "instance": "SM_L1_Quay_RailRun_2350_P52_P53",
+   "ids": [
+    "P52",
+    "P53",
+    "X02"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    -10.7
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P52 to P53, 2.350 m (model 2.350 m, ends 0.0 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "instance": "SM_L1_Quay_RailRun_2350_P53_P54",
+   "ids": [
+    "P53",
+    "P54",
+    "X02"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    -8.35
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P53 to P54, 2.350 m (model 2.350 m, ends 0.0 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "instance": "SM_L1_Quay_RailRun_2350_P54_P55",
+   "ids": [
+    "P54",
+    "P55",
+    "X02"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    -6.0
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P54 to P55, 2.350 m (model 2.350 m, ends 0.0 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "instance": "SM_L1_Quay_RailRun_2350_P55_P56",
+   "ids": [
+    "P55",
+    "P56",
+    "X02"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    -3.65
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P55 to P56, 2.350 m (model 2.350 m, ends 0.0 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "instance": "SM_L1_Quay_RailRun_2350_P56_P57",
+   "ids": [
+    "P56",
+    "P57",
+    "X02"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    -1.3
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P56 to P57, 2.350 m (model 2.350 m, ends 0.0 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "instance": "SM_L1_Quay_RailRun_2350_P57_P58",
+   "ids": [
+    "P57",
+    "P58",
+    "X02"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    1.05
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P57 to P58, 2.350 m (model 2.350 m, ends 0.0 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "instance": "SM_L1_Quay_RailRun_2350_P58_P59",
+   "ids": [
+    "P58",
+    "P59",
+    "X02"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    3.4
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P58 to P59, 2.350 m (model 2.350 m, ends 0.0 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "instance": "SM_L1_Quay_RailRun_2350_P59_P60",
+   "ids": [
+    "P59",
+    "P60",
+    "X02"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    5.75
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P59 to P60, 2.350 m (model 2.350 m, ends 0.0 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "instance": "SM_L1_Quay_RailRun_2350_P60_P61",
+   "ids": [
+    "P60",
+    "P61",
+    "X02"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    8.1
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P60 to P61, 2.350 m (model 2.350 m, ends 0.0 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "instance": "SM_L1_Quay_RailRun_2350_P61_P62",
+   "ids": [
+    "P61",
+    "P62",
+    "X02"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    10.45
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P61 to P62, 2.350 m (model 2.350 m, ends 0.0 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "instance": "SM_L1_Quay_RailRun_2350_P62_P63",
+   "ids": [
+    "P62",
+    "P63",
+    "X02"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    12.8
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P62 to P63, 2.350 m (model 2.350 m, ends 0.0 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "instance": "SM_L1_Quay_RailRun_2350_P63_P64",
+   "ids": [
+    "P63",
+    "P64",
+    "X02"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    15.15
+   ],
+   "yaw": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P63 to P64, 2.350 m (model 2.350 m, ends 0.0 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2425",
+   "instance": "SM_L1_Quay_RailRun_2425_P50_P65",
+   "ids": [
+    "P50",
+    "P65",
+    "X03"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P50 to P65, 2.430 m (model 2.425 m, ends 2.5 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2425",
+   "instance": "SM_L1_Quay_RailRun_2425_P65_P66",
+   "ids": [
+    "P65",
+    "P66",
+    "X03"
+   ],
+   "position": [
+    -8.57,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P65 to P66, 2.420 m (model 2.425 m, ends 2.5 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2425",
+   "instance": "SM_L1_Quay_RailRun_2425_P66_P67",
+   "ids": [
+    "P66",
+    "P67",
+    "X03"
+   ],
+   "position": [
+    -6.15,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P66 to P67, 2.420 m (model 2.425 m, ends 2.5 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2425",
+   "instance": "SM_L1_Quay_RailRun_2425_P67_P68",
+   "ids": [
+    "P67",
+    "P68",
+    "X03"
+   ],
+   "position": [
+    -3.73,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P67 to P68, 2.430 m (model 2.425 m, ends 2.5 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2425",
+   "instance": "SM_L1_Quay_RailRun_2425_P68_P69",
+   "ids": [
+    "P68",
+    "P69",
+    "X03"
+   ],
+   "position": [
+    -1.3,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P68 to P69, 2.420 m (model 2.425 m, ends 2.5 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2425",
+   "instance": "SM_L1_Quay_RailRun_2425_P69_P70",
+   "ids": [
+    "P69",
+    "P70",
+    "X03"
+   ],
+   "position": [
+    1.12,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P69 to P70, 2.430 m (model 2.425 m, ends 2.5 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2425",
+   "instance": "SM_L1_Quay_RailRun_2425_P70_P71",
+   "ids": [
+    "P70",
+    "P71",
+    "X03"
+   ],
+   "position": [
+    3.55,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P70 to P71, 2.420 m (model 2.425 m, ends 2.5 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2425",
+   "instance": "SM_L1_Quay_RailRun_2425_P71_P72",
+   "ids": [
+    "P71",
+    "P72",
+    "X03"
+   ],
+   "position": [
+    5.97,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P71 to P72, 2.430 m (model 2.425 m, ends 2.5 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2247",
+   "instance": "SM_L1_Quay_RailRun_2247_P72_P85",
+   "ids": [
+    "P72",
+    "P85",
+    "X03"
+   ],
+   "position": [
+    8.4,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P72 to P85, 2.250 m (model 2.247 m, ends 1.7 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2247",
+   "instance": "SM_L1_Quay_RailRun_2247_P85_P86",
+   "ids": [
+    "P85",
+    "P86",
+    "X03"
+   ],
+   "position": [
+    10.65,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P85 to P86, 2.250 m (model 2.247 m, ends 1.7 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2247",
+   "instance": "SM_L1_Quay_RailRun_2247_P86_P87",
+   "ids": [
+    "P86",
+    "P87",
+    "X03"
+   ],
+   "position": [
+    12.9,
+    0.0,
+    -15.4
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "walkable": false,
+   "note": "bay P86 to P87, 2.240 m (model 2.247 m, ends 3.3 mm in the bosses)"
+  },
+  {
+   "model": "SM_L1_Quay_Ladder",
+   "instance": "SM_L1_Quay_Ladder_W",
+   "ids": [
+    "X02"
+   ],
+   "position": [
+    -11.2,
+    0.0,
+    4.575
+   ],
+   "yaw": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": false,
+   "note": "on the wall face, from the coping into the water"
+  },
+  {
+   "model": "SM_L1_Quay_Ladder",
+   "instance": "SM_L1_Quay_Ladder_S",
+   "ids": [
+    "X03"
+   ],
+   "position": [
+    4.76,
+    0.0,
+    -15.6
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": false,
+   "note": "on the wall face, from the coping into the water"
+  },
+  {
+   "model": "SM_L1_Quay_MooringRing",
+   "instance": "SM_L1_Quay_MooringRing_W0",
+   "ids": [
+    "X02"
+   ],
+   "position": [
+    -11.2,
+    0.0,
+    -9.525
+   ],
+   "yaw": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": false,
+   "note": "on the wall face under the coping"
+  },
+  {
+   "model": "SM_L1_Quay_MooringRing",
+   "instance": "SM_L1_Quay_MooringRing_W1",
+   "ids": [
+    "X02"
+   ],
+   "position": [
+    -11.2,
+    0.0,
+    6.925
+   ],
+   "yaw": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": false,
+   "note": "on the wall face under the coping"
+  },
+  {
+   "model": "SM_L1_Quay_MooringRing",
+   "instance": "SM_L1_Quay_MooringRing_W2",
+   "ids": [
+    "X02"
+   ],
+   "position": [
+    -11.2,
+    0.0,
+    13.975
+   ],
+   "yaw": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": false,
+   "note": "on the wall face under the coping"
+  },
+  {
+   "model": "SM_L1_Quay_MooringRing",
+   "instance": "SM_L1_Quay_MooringRing_S3",
+   "ids": [
+    "X03"
+   ],
+   "position": [
+    -2.515,
+    0.0,
+    -15.6
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": false,
+   "note": "on the wall face under the coping"
+  },
+  {
+   "model": "SM_L1_Quay_MooringRing",
+   "instance": "SM_L1_Quay_MooringRing_S4",
+   "ids": [
+    "X03"
+   ],
+   "position": [
+    7.185,
+    0.0,
+    -15.6
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "walkable": false,
+   "note": "on the wall face under the coping"
+  }
+ ]
+}
