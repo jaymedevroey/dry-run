@@ -1,6 +1,6 @@
 {
  "batch": "Batch28_L1_Backdrop",
- "triangles_total_placed": 129760,
+ "triangles_total_placed": 203074,
  "budget": 200000,
  "slots": {
   "Brick_RedBrown": {
@@ -156,14 +156,14 @@
    "note": "bare wet earth and leaf litter: garden beds, the foot of hedges"
   },
   "Ballast": {
-   "albedo": "#5E5853",
+   "albedo": "#4A4541",
    "smooth": 0.25,
    "kind": "ballast",
    "src": "new",
    "note": "railway track ballast, grey-brown granite chips, rust-stained"
   },
   "Track_Sleepers": {
-   "albedo": "#5A544F",
+   "albedo": "#4C4743",
    "smooth": 0.25,
    "kind": "sleepers",
    "src": "new",
@@ -220,6 +220,20 @@
    "src": "new",
    "note": "yellow-brown autumn crowns (K05, limes, birches)"
   },
+  "Ivy_Carpet": {
+   "albedo": "#3E4A2A",
+   "smooth": 0.3,
+   "kind": "foliage",
+   "src": "new",
+   "note": "continuous ivy and bramble carpet on the railway embankment (K10): dark wet green, brown bramble patches; a mesh skin, not a stand-in for library plants"
+  },
+  "Bramble_Carpet": {
+   "albedo": "#564B32",
+   "smooth": 0.25,
+   "kind": "foliage",
+   "src": "new",
+   "note": "bramble and dead bracken patches in the embankment's ivy carpet (K10): olive-brown"
+  },
   "Emit_Signal_Red": {
    "albedo": "#5A1F1C",
    "smooth": 0.7,
@@ -240,6 +254,125 @@
   }
  },
  "models": {
+  "SM_L1_Trees_Autumn_Medium_A_Far": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 17,
+   "triangles": 393,
+   "triangles_placed": 6681,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx"
+  },
+  "SM_L1_Trees_Autumn_Medium_B_Far": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 21,
+   "triangles": 377,
+   "triangles_placed": 7917,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_B_Far.fbx"
+  },
+  "SM_L1_Trees_Autumn_Medium_C_Far": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 46,
+   "triangles": 355,
+   "triangles_placed": 16330,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx"
+  },
+  "SM_L1_Trees_Bare_Large_A_Far": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 26,
+   "triangles": 507,
+   "triangles_placed": 13182,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx"
+  },
+  "SM_L1_Trees_Bare_Large_B": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 1,
+   "triangles": 20325,
+   "triangles_placed": 20325,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B.fbx"
+  },
+  "SM_L1_Trees_Bare_Large_B_Far": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 26,
+   "triangles": 449,
+   "triangles_placed": 11674,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx"
+  },
+  "SM_L1_Trees_Garden_Small_A": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 1,
+   "triangles": 3407,
+   "triangles_placed": 3407,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_A.fbx"
+  },
+  "SM_L1_Trees_Garden_Small_B": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 3,
+   "triangles": 2065,
+   "triangles_placed": 6195,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Garden_Small_B.fbx"
+  },
+  "SM_L1_Trees_Hedge_Section": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 5,
+   "triangles": 2906,
+   "triangles_placed": 14530,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Hedge_Section.fbx"
+  },
+  "SM_L1_Trees_Oak_Large_Autumn_Far": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 1,
+   "triangles": 574,
+   "triangles_placed": 574,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Oak_Large_Autumn_Far.fbx"
+  },
+  "SM_L1_Trees_RowTree_Tall_A_Far": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 3,
+   "triangles": 313,
+   "triangles_placed": 939,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_A_Far.fbx"
+  },
+  "SM_L1_Trees_RowTree_Tall_B_Far": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 3,
+   "triangles": 302,
+   "triangles_placed": 906,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_B_Far.fbx"
+  },
+  "SM_L1_Trees_RowTree_Tall_C_Far": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 4,
+   "triangles": 439,
+   "triangles_placed": 1756,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_C_Far.fbx"
+  },
+  "SM_L1_Trees_Shrub_B": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 2,
+   "triangles": 1550,
+   "triangles_placed": 3100,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B.fbx"
+  },
+  "SM_L1_Trees_Shrub_B_Far": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 21,
+   "triangles": 258,
+   "triangles_placed": 5418,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_B_Far.fbx"
+  },
+  "SM_L1_Trees_Shrub_C": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 4,
+   "triangles": 1985,
+   "triangles_placed": 7940,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C.fbx"
+  },
+  "SM_L1_Trees_Shrub_C_Far": {
+   "role": "Batch35 library model placed by this batch",
+   "instances": 9,
+   "triangles": 288,
+   "triangles_placed": 2592,
+   "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Shrub_C_Far.fbx"
+  },
   "SM_L1_Backdrop_Terrain": {
    "role": "backdrop ground out to the haze",
    "ids": [
@@ -255,7 +388,7 @@
    ],
    "size_unity": [
     600.06,
-    12.02,
+    0.0,
     502.0
    ],
    "pivot": "plan centre of the bounds on their base",
@@ -265,54 +398,76 @@
    "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Terrain.fbx"
   },
   "SM_L1_Backdrop_Embankment": {
-   "role": "earth bank under the tracks, retaining wall of the back lane",
+   "role": "earth bank under the tracks, boundary wall of the back lane",
    "ids": [
     "K10"
    ],
-   "triangles": 740,
+   "triangles": 620,
    "instances": 1,
-   "triangles_placed": 740,
+   "triangles_placed": 620,
    "material_slots": [
     "Ground_Earth",
-    "Foliage_Green",
+    "Ivy_Carpet",
     "Ballast",
-    "Grass_Wet",
     "Brick_RedBrown",
     "Stone_Dressed"
    ],
    "size_unity": [
-    232.39,
-    6.8,
-    395.12
+    291.44,
+    9.8,
+    103.9
    ],
    "pivot": "plan centre of the bounds on their base",
-   "open_edges": 184,
+   "open_edges": 124,
    "degenerate_faces": 0,
    "night_only": false,
    "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Embankment.fbx"
+  },
+  "SM_L1_Backdrop_EmbankmentCover": {
+   "role": "continuous ivy and bramble carpet on both slopes",
+   "ids": [
+    "K10"
+   ],
+   "triangles": 7040,
+   "instances": 1,
+   "triangles_placed": 7040,
+   "material_slots": [
+    "Bramble_Carpet",
+    "Ivy_Carpet"
+   ],
+   "size_unity": [
+    258.15,
+    8.5,
+    97.31
+   ],
+   "pivot": "plan centre of the bounds on their base",
+   "open_edges": 744,
+   "degenerate_faces": 0,
+   "night_only": false,
+   "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_EmbankmentCover.fbx"
   },
   "SM_L1_Backdrop_Railway": {
    "role": "ballast, sleepers, rails, wires, fence",
    "ids": [
     "K10"
    ],
-   "triangles": 13194,
+   "triangles": 10158,
    "instances": 1,
-   "triangles_placed": 13194,
+   "triangles_placed": 10158,
    "material_slots": [
     "Ballast",
     "Track_Sleepers",
     "Steel_Rail",
     "Wire_Copper_Aged",
-    "Galvanised"
+    "Cast_Iron_Black"
    ],
    "size_unity": [
-    218.86,
+    275.45,
     9.06,
-    386.64
+    84.85
    ],
    "pivot": "plan centre of the bounds on their base",
-   "open_edges": 540,
+   "open_edges": 360,
    "degenerate_faces": 0,
    "night_only": false,
    "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Railway.fbx"
@@ -332,9 +487,9 @@
     "Wire_Copper_Aged"
    ],
    "size_unity": [
-    26.28,
+    26.76,
     9.06,
-    80.56
+    80.91
    ],
    "pivot": "plan centre of the bounds on their base",
    "open_edges": 102,
@@ -348,9 +503,9 @@
     "K09",
     "X09"
    ],
-   "triangles": 7384,
+   "triangles": 9144,
    "instances": 1,
-   "triangles_placed": 7384,
+   "triangles_placed": 9144,
    "material_slots": [
     "Asphalt",
     "Stone_Flag",
@@ -358,12 +513,12 @@
     "Stone_Quay"
    ],
    "size_unity": [
-    405.0,
-    12.64,
+    501.0,
+    2.4,
     500.46
    ],
    "pivot": "plan centre of the bounds on their base",
-   "open_edges": 2944,
+   "open_edges": 3648,
    "degenerate_faces": 0,
    "night_only": false,
    "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Streets.fbx"
@@ -374,19 +529,19 @@
     "K09",
     "X09"
    ],
-   "triangles": 936,
+   "triangles": 2244,
    "instances": 1,
-   "triangles_placed": 936,
+   "triangles_placed": 2244,
    "material_slots": [
     "Emit_Window_Warm"
    ],
    "size_unity": [
-    369.42,
-    8.47,
-    333.07
+    473.14,
+    3.86,
+    333.06
    ],
    "pivot": "plan centre of the bounds on their base",
-   "open_edges": 0,
+   "open_edges": 4416,
    "degenerate_faces": 0,
    "night_only": true,
    "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_LitWindows.fbx"
@@ -396,9 +551,9 @@
    "ids": [
     "K09"
    ],
-   "triangles": 25370,
+   "triangles": 20350,
    "instances": 1,
-   "triangles_placed": 25370,
+   "triangles_placed": 20350,
    "material_slots": [
     "Facade_Brick_Windowed",
     "Brick_RedBrown",
@@ -409,12 +564,12 @@
     "Render_Buff"
    ],
    "size_unity": [
-    372.35,
-    14.74,
+    475.25,
+    10.05,
     336.25
    ],
    "pivot": "plan centre of the bounds on their base",
-   "open_edges": 4516,
+   "open_edges": 3540,
    "degenerate_faces": 0,
    "night_only": false,
    "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Terraces.fbx"
@@ -456,9 +611,9 @@
     "X09",
     "K07"
    ],
-   "triangles": 3628,
+   "triangles": 3432,
    "instances": 1,
-   "triangles_placed": 3628,
+   "triangles_placed": 3432,
    "material_slots": [
     "Brick_RedBrown",
     "Glass_Window",
@@ -468,16 +623,15 @@
     "Cast_Iron_Black",
     "Concrete_Slab",
     "Roof_Felt",
-    "Ground_Earth",
-    "Foliage_Green"
+    "Ground_Earth"
    ],
    "size_unity": [
-    16.93,
+    22.87,
     5.05,
     54.04
    ],
    "pivot": "plan centre of the bounds on their base",
-   "open_edges": 248,
+   "open_edges": 272,
    "degenerate_faces": 0,
    "night_only": false,
    "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Backs.fbx"
@@ -515,19 +669,18 @@
    "ids": [
     "K01"
    ],
-   "triangles": 658,
+   "triangles": 670,
    "instances": 1,
-   "triangles_placed": 658,
+   "triangles_placed": 670,
    "material_slots": [
-    "Stone_Ashlar_Buff",
+    "Stone_Dressed",
     "Slate_Roof",
     "Glass_Window",
-    "Stone_Dressed",
     "Cast_Iron_Black"
    ],
    "size_unity": [
     36.75,
-    47.4,
+    47.6,
     13.9
    ],
    "pivot": "plan centre of the bounds on their base",
@@ -541,287 +694,24 @@
    "ids": [
     "K11"
    ],
-   "triangles": 9120,
+   "triangles": 6080,
    "instances": 1,
-   "triangles_placed": 9120,
+   "triangles_placed": 6080,
    "material_slots": [
     "Foliage_Autumn",
     "Foliage_Green",
     "Slate_Roof"
    ],
    "size_unity": [
-    824.7,
-    36.22,
-    826.47
+    724.51,
+    14.0,
+    725.71
    ],
    "pivot": "plan centre of the bounds on their base",
-   "open_edges": 3042,
+   "open_edges": 2028,
    "degenerate_faces": 0,
    "night_only": false,
    "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Horizon.fbx"
-  },
-  "SM_L1_Backdrop_Tree_Oak": {
-   "role": "tree instance",
-   "ids": [
-    "K02"
-   ],
-   "triangles": 1576,
-   "instances": 1,
-   "triangles_placed": 1576,
-   "material_slots": [
-    "Bark",
-    "Foliage_Autumn_Yellow",
-    "Foliage_Autumn"
-   ],
-   "size_unity": [
-    22.71,
-    18.99,
-    24.3
-   ],
-   "pivot": "authored origin (trunk foot, post foot, mast foot)",
-   "open_edges": 96,
-   "degenerate_faces": 0,
-   "night_only": false,
-   "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Tree_Oak.fbx"
-  },
-  "SM_L1_Backdrop_Tree_K04": {
-   "role": "tree instance",
-   "ids": [
-    "K04"
-   ],
-   "triangles": 1464,
-   "instances": 1,
-   "triangles_placed": 1464,
-   "material_slots": [
-    "Bark",
-    "Foliage_Autumn",
-    "Foliage_Autumn_Rust"
-   ],
-   "size_unity": [
-    18.31,
-    14.56,
-    18.89
-   ],
-   "pivot": "authored origin (trunk foot, post foot, mast foot)",
-   "open_edges": 80,
-   "degenerate_faces": 0,
-   "night_only": false,
-   "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Tree_K04.fbx"
-  },
-  "SM_L1_Backdrop_Tree_K05": {
-   "role": "tree instance",
-   "ids": [
-    "K05"
-   ],
-   "triangles": 1544,
-   "instances": 1,
-   "triangles_placed": 1544,
-   "material_slots": [
-    "Bark",
-    "Foliage_Autumn",
-    "Foliage_Autumn_Yellow"
-   ],
-   "size_unity": [
-    17.28,
-    14.59,
-    16.06
-   ],
-   "pivot": "authored origin (trunk foot, post foot, mast foot)",
-   "open_edges": 80,
-   "degenerate_faces": 0,
-   "night_only": false,
-   "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Tree_K05.fbx"
-  },
-  "SM_L1_Backdrop_Tree_Rust": {
-   "role": "tree instance",
-   "ids": [
-    "K09"
-   ],
-   "triangles": 324,
-   "instances": 10,
-   "triangles_placed": 3240,
-   "material_slots": [
-    "Bark",
-    "Foliage_Autumn_Rust",
-    "Foliage_Autumn"
-   ],
-   "size_unity": [
-    14.47,
-    12.44,
-    13.77
-   ],
-   "pivot": "authored origin (trunk foot, post foot, mast foot)",
-   "open_edges": 80,
-   "degenerate_faces": 0,
-   "night_only": false,
-   "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Tree_Rust.fbx"
-  },
-  "SM_L1_Backdrop_Tree_Yellow": {
-   "role": "tree instance",
-   "ids": [
-    "K09"
-   ],
-   "triangles": 324,
-   "instances": 13,
-   "triangles_placed": 4212,
-   "material_slots": [
-    "Bark",
-    "Foliage_Autumn_Yellow",
-    "Foliage_Autumn"
-   ],
-   "size_unity": [
-    14.48,
-    12.38,
-    14.15
-   ],
-   "pivot": "authored origin (trunk foot, post foot, mast foot)",
-   "open_edges": 80,
-   "degenerate_faces": 0,
-   "night_only": false,
-   "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Tree_Yellow.fbx"
-  },
-  "SM_L1_Backdrop_Tree_Tall": {
-   "role": "tree instance",
-   "ids": [
-    "K09"
-   ],
-   "triangles": 344,
-   "instances": 27,
-   "triangles_placed": 9288,
-   "material_slots": [
-    "Bark",
-    "Foliage_Autumn",
-    "Foliage_Green",
-    "Foliage_Autumn_Yellow"
-   ],
-   "size_unity": [
-    15.89,
-    15.68,
-    15.9
-   ],
-   "pivot": "authored origin (trunk foot, post foot, mast foot)",
-   "open_edges": 80,
-   "degenerate_faces": 0,
-   "night_only": false,
-   "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Tree_Tall.fbx"
-  },
-  "SM_L1_Backdrop_Tree_Scrub": {
-   "role": "tree instance",
-   "ids": [
-    "K06"
-   ],
-   "triangles": 632,
-   "instances": 20,
-   "triangles_placed": 12640,
-   "material_slots": [
-    "Bark",
-    "Foliage_Green",
-    "Foliage_Autumn_Yellow"
-   ],
-   "size_unity": [
-    12.44,
-    10.6,
-    10.71
-   ],
-   "pivot": "authored origin (trunk foot, post foot, mast foot)",
-   "open_edges": 64,
-   "degenerate_faces": 0,
-   "night_only": false,
-   "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Tree_Scrub.fbx"
-  },
-  "SM_L1_Backdrop_Tree_Belt": {
-   "role": "tree instance",
-   "ids": [
-    "K06"
-   ],
-   "triangles": 632,
-   "instances": 2,
-   "triangles_placed": 1264,
-   "material_slots": [
-    "Bark",
-    "Foliage_Autumn",
-    "Foliage_Green",
-    "Foliage_Autumn_Yellow"
-   ],
-   "size_unity": [
-    14.71,
-    13.27,
-    16.06
-   ],
-   "pivot": "authored origin (trunk foot, post foot, mast foot)",
-   "open_edges": 64,
-   "degenerate_faces": 0,
-   "night_only": false,
-   "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Tree_Belt.fbx"
-  },
-  "SM_L1_Backdrop_Tree_Far": {
-   "role": "tree instance",
-   "ids": [
-    "K09"
-   ],
-   "triangles": 220,
-   "instances": 56,
-   "triangles_placed": 12320,
-   "material_slots": [
-    "Bark",
-    "Foliage_Autumn",
-    "Foliage_Green"
-   ],
-   "size_unity": [
-    11.19,
-    10.71,
-    12.33
-   ],
-   "pivot": "authored origin (trunk foot, post foot, mast foot)",
-   "open_edges": 48,
-   "degenerate_faces": 0,
-   "night_only": false,
-   "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Tree_Far.fbx"
-  },
-  "SM_L1_Backdrop_Tree_Bare": {
-   "role": "tree instance",
-   "ids": [
-    "K03"
-   ],
-   "triangles": 1048,
-   "instances": 1,
-   "triangles_placed": 1048,
-   "material_slots": [
-    "Bark"
-   ],
-   "size_unity": [
-    11.96,
-    15.71,
-    14.11
-   ],
-   "pivot": "authored origin (trunk foot, post foot, mast foot)",
-   "open_edges": 960,
-   "degenerate_faces": 0,
-   "night_only": false,
-   "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Tree_Bare.fbx"
-  },
-  "SM_L1_Backdrop_Bush_Ivy": {
-   "role": "tree instance",
-   "ids": [
-    "K10"
-   ],
-   "triangles": 60,
-   "instances": 36,
-   "triangles_placed": 2160,
-   "material_slots": [
-    "Foliage_Green",
-    "Foliage_Autumn"
-   ],
-   "size_unity": [
-    3.59,
-    1.97,
-    2.8
-   ],
-   "pivot": "authored origin (trunk foot, post foot, mast foot)",
-   "open_edges": 0,
-   "degenerate_faces": 0,
-   "night_only": false,
-   "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Bush_Ivy.fbx"
   },
   "SM_L1_Backdrop_StreetLamp": {
    "role": "street lamp instance",
@@ -829,8 +719,8 @@
     "K09"
    ],
    "triangles": 134,
-   "instances": 37,
-   "triangles_placed": 4958,
+   "instances": 53,
+   "triangles_placed": 7102,
    "material_slots": [
     "Cast_Iron_Black",
     "Emit_Lamp_Warm"
@@ -852,11 +742,11 @@
     "K10"
    ],
    "triangles": 248,
-   "instances": 9,
-   "triangles_placed": 2232,
+   "instances": 8,
+   "triangles_placed": 1984,
    "material_slots": [
     "Concrete_Slab",
-    "Galvanised"
+    "Cast_Iron_Black"
    ],
    "size_unity": [
     8.0,
