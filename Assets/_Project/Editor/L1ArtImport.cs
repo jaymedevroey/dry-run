@@ -279,7 +279,7 @@ namespace DryRun.EditorTools
                     foreach (string file in Directory.GetFiles(src))
                     {
                         string ext = Path.GetExtension(file).ToLowerInvariant();
-                        if (ext != ".fbx" && !((batch == TreeBatch || batch.EndsWith("/Textures", StringComparison.Ordinal)) && ext == ".png")) continue;
+                        if (ext != ".fbx" && !((batch == TreeBatch || batch.EndsWith("/Textures", StringComparison.Ordinal) || InteriorBatch(batch)) && ext == ".png")) continue;
                         string name = Path.GetFileName(file);
                         if (referenced.TryGetValue(batch, out var only) && !only.Contains(name)) continue;
                         wanted.Add(name);
@@ -625,6 +625,7 @@ namespace DryRun.EditorTools
                 }
             }
 
+            PrintedCard(m, slot, problems);
             m.enableInstancing = true;
             EditorUtility.SetDirty(m);
             made[key] = m;
@@ -1041,6 +1042,8 @@ namespace DryRun.EditorTools
                 UnityEngine.Object.DestroyImmediate(old);
             }
 
+            cards = null;
+            int lodCount = 0;
             var root = new GameObject(RootName);
             L1ArtLighting art = root.AddComponent<L1ArtLighting>();
             var placed = new List<Placed>();
@@ -1087,6 +1090,7 @@ namespace DryRun.EditorTools
                         go.transform.localPosition = moved;
                     }
 
+                    if (Lods(go, Path.GetDirectoryName(fbx).Replace('\\', '/'), row.model, z.name == "vehicles", report)) lodCount++;
                     seenWindowEmit = L1WindowInteriors.SeenOnly(z.name, row.id) ? SeenWindowEmit : 1f;
                     slotOverride = row.overrides;
                     fixtureOn = z.interior && row.fixtureNight;
@@ -1106,6 +1110,7 @@ namespace DryRun.EditorTools
             }
 
             report.Add("vertex colours (weather tint) on: " + string.Join(", ", coloured));
+            report.Add($"lods: {lodCount} placed models with an LODGroup (_LOD1, _LOD2 files)");
 
             var greyboxHidden = HideGreybox(level, placed, report);
             InteriorResult interiorArt = Interior(level, root.transform, placed, greyboxHidden, report, problems);
@@ -1164,7 +1169,7 @@ namespace DryRun.EditorTools
             // The shop window's display panels at a third, so the display reads, not burns; the showroom behind it lower
             // still (its lit wall cases, seen past the display's sides, read as two bright cream rectangles): the
             // display's own downlights carry the window (look round 4).
-            dimEmitters = go.name.Contains("_WindowDisplay") ? 0.35f : go.name.Contains("_ShopBackdrop") ? 0.12f : 1f;
+            dimEmitters = go.name.Contains("_WindowDisplay") ? 0.35f : 1f;
             shutter = go.name.Contains("_ShutterCurtain");
             foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
             {
