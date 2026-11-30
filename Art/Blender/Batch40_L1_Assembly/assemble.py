@@ -5,8 +5,9 @@ Run (background only):
   blender --background <Builds/.../assembly.blend> --python assemble.py -- --stage render --views concept,e_railing [--night]
   blender --background <Builds/.../assembly.blend> --python assemble.py -- --stage check
 
-Stages: build (import, one material set, settle doubles, save assembly.blend in Builds), render (day and night key,
-haze from 80 m, review cameras), check (closed-view rays, things standing on no ground, cross-zone intersections).
+Stages: build (import, one material set, settle doubles, Batch35 library trees in place of every zone's stand-in
+foliage, save assembly.blend in Builds), render (day and night key, wet review pass, haze from 150 m, review cameras;
+--round N writes to round<N>), check (closed-view rays, things standing on no ground, cross-zone intersections).
 Zones are rows of ZONES; a zone that is not pushed yet is left out with --zones, or stands as a placeholder box.
 Level axes x east, y up, z north; Blender (x, y, z) = level (x, z, y); a level yaw is a Blender rotation of -yaw.
 """
@@ -575,7 +576,7 @@ def _masses(ob):
     return out, fol
 
 
-def _ground(x, y, top, ref):
+def _ground(x, y, top, ref, slope=False):
     """Height of the ground under (x, y): of every upward face the ray down meets (roofs, walls, terrain), the one
     nearest the stand-in's own base ref, so a tree beside a house is not set on its roof. ref if nothing is met."""
     sc = bpy.context.scene
@@ -586,12 +587,15 @@ def _ground(x, y, top, ref):
         hit, loc, nrm, idx, ob, mtx = sc.ray_cast(dg, o, Vector((0, 0, -1)), distance=120.0)
         if not hit:
             break
-        if ob.get("zone") != "trees" and nrm.z >= 0.3:
+        if ob.get("zone") != "trees" and nrm.z >= (0.1 if slope else 0.3):
             hits.append(loc.z)
         o = loc - Vector((0, 0, 0.01))
     if not hits:
         return ref
-    return min(hits, key=lambda z: abs(z - ref) + (0.0 if z <= ref + 0.5 else 2.0))
+    g = min(hits, key=lambda z: abs(z - ref) + (0.0 if z <= ref + 0.5 else 2.0))
+    if slope and ref - g > 1.0:
+        return ref - 0.1                 # cover authored on a bank or a wall top: keep it where its zone set it
+    return g
 
 
 def _thin(pts, spacing):
@@ -720,7 +724,7 @@ def place_trees(final):
                 rot = math.atan2(n.x, -n.y)       # the patch faces -y: turn it to face out along n
                 if "Viaduct_Ivy" in src:
                     # ivy over the parapet, hanging down the face: pivot at the front edge of the wall top
-                    plan.append((src, iid, farbank, "Ivy_Hanging", Vector((c.x, c.y, top)), rot, (0.85, 1.0, 1.0)))
+                    plan.append((src, iid, farbank, "Ivy_Hanging", Vector((c.x, c.y, top - 0.3)), rot, (0.85, 1.0, 1.0)))
                     continue
                 sz = max(0.5, min(1.4, (top - foot) / mod["height_m"]))
                 plan.append((src, iid, farbank, name0, Vector((c.x, c.y, foot)), rot, (1.0, 1.0, sz)))
@@ -740,7 +744,8 @@ def place_trees(final):
             continue
         span = max(hi.x - lo.x, hi.y - lo.y)
         single = m["bark"] and not any(k in src for k in SCATTER_SRC)
-        if kind in ("tree", "small") and (single or span <= max(1.25 * cw, 4.0)):
+        scatter = any(k in src for k in SCATTER_SRC)
+        if kind in ("tree", "small") and (single or span <= max((0.8 if scatter else 1.25) * cw, 4.0)):
             barkv = [v for f in m["faces"] if f[3] for v in f[4]]
             if barkv:
                 zb = min(v.z for v in barkv)
@@ -750,14 +755,17 @@ def place_trees(final):
                 cx, cy = (lo.x + hi.x) / 2, (lo.y + hi.y) / 2
             pts = [(Vector((cx, cy, hi.z)), None)]
         else:
-            spacing = max(1.4, cw * (0.65 if kind in ("tree", "small") else 0.9))
+            # GapTrees closes the sky gap between the far-bank houses (view B): planted tighter so no sky shows through
+            spacing = max(1.4, cw * (0.4 if "GapTrees" in src else 0.65 if kind in ("tree", "small") else 0.9))
             pts = _thin([(f[0], f[1]) for f in m["faces"] if f[1].z > -0.2], spacing)
             pts = [(Vector((c.x, c.y, max([f[0].z for f in m["faces"] if (f[0].xy - c.xy).length < spacing]
                                           + [c.z]))), None) for c, _ in pts]
         for k, (c, _) in enumerate(pts):
             name = name0 if k == 0 else pick(kind, src, iid, (round(c.x), round(c.y)))
             mod = models[name]
-            g = _ground(c.x, c.y, c.z, lo.z)
+            cover = any(k in src for k in COVER_ONLY)
+            base = min([f[0].z for f in m["faces"] if (f[0].xy - c.xy).length < 2.5] + [c.z]) if cover else lo.z
+            g = _ground(c.x, c.y, c.z, base, slope=cover)
             hgt = c.z - g
             s = max(0.55, min(1.35, hgt / mod["height_m"])) if hgt > 0.3 else 1.0
             plan.append((src, iid, farbank, name, Vector((c.x, c.y, g)), _h(src, k, c.x) * 2 * math.pi, (s, s, s)))
