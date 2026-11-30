@@ -45,3 +45,17 @@ ridge along u, front wall face y = 0, back wall face y = depth. Openings come fr
 
 Proof: `SM_L1_Kit_TerraceHouse1` (B06, openings O21 to O25, roof, rooflight, chimney with 4 pots), 6 k triangles,
 pivot at the footprint centroid (level 2.305, 0, 18.2), yaw 0, in `Art/Export/Batch20_L1_Kit/placement.json`.
+
+## Texture sets for Unity (`bake_textures.py`)
+
+`blender --background --factory-startup --python Art\Blender\Batch20_L1_Kit\bake_textures.py -- [--only A,B] [--proof N] [--no-maps]`
+(about 10 minutes for all 30 sets, CPU only). Writes `Art/Export/Batch20_L1_Kit/Textures/T_L1_<Slot>_{Albedo,Normal,Mask}.png`
+and `manifest.json` (tile size in metres, tiling axes, smoothness dry and wet per slot). The node graphs are not baked
+in Cycles (their noise is not periodic): the script draws the same recipes with periodic noise, so every set tiles.
+Albedo sRGB with the slot's albedo as its mean (use `_BaseColor` white); normal OpenGL Y+; mask R metallic, G AO,
+B wetness (ground: standing water; walls, roofs: porosity), A smoothness. `Weather_Grime` (linear multiply map) and
+`Weather_Moss` are the sets for the `Weather` vertex colour R and G. `--proof N` renders each set on a flat wall or
+floor (node graph, baked 4 m, baked 3 x 3 tiles, concept crop) to `Builds/art-review/Batch20_L1_Kit/bake_round<N>/`.
+
+UVs of the L1 meshes (measured on the exported FBX): box projection in metres per face, 0.5 UV per metre on
+architecture and ground meshes, 1.0 on props; walls have v up. Material tiling = 1 / (tile_m x UV per metre).
