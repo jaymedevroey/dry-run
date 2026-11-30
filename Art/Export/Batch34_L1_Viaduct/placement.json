@@ -23,7 +23,7 @@
       "note": "pivot: B15 footprint centroid on level y 0; the mass reaches down to y -2.6 under the water and the ground"
     },
     {
-      "model": "SM_L1_Viaduct_Foliage",
+      "model": "SM_L1_Viaduct_Ivy",
       "id": "B15",
       "position": [
         22.72,
@@ -33,7 +33,20 @@
       "yaw": 0.0,
       "scale": 1.0,
       "solid": false,
-      "note": "ivy and scrub, no collision"
+      "note": "foliage masses, no collision"
+    },
+    {
+      "model": "SM_L1_Viaduct_Scrub",
+      "id": "B15",
+      "position": [
+        22.72,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false,
+      "note": "foliage masses, no collision"
     },
     {
       "model": "SM_L1_Viaduct_Underpass",
@@ -146,14 +159,26 @@
       "smoothness": 0.5,
       "unity": "M_Tunnel_Warm (new emitter: opal diffuser of the underpass bulkheads P73, P74 and the light at the underpass end; off: opal; lit #FFE2BC HDR 5)"
     },
+    "Stone_Sooted": {
+      "albedo": "#9A9286",
+      "metallic": 0.0,
+      "smoothness": 0.25,
+      "unity": "M_Stone_Sooted (new: the viaduct's tooled sandstone, soot-grey: voussoirs, keystones, imposts, quoins, string course, coping; the image's railway stone is far darker than the jeweller's buff Stone_Dressed)"
+    },
+    "Ashlar_Sooted": {
+      "albedo": "#8E897F",
+      "metallic": 0.0,
+      "smoothness": 0.22,
+      "unity": "M_Ashlar_Sooted (new: soot-grey sandstone ashlar of the viaduct parapet and the underpass walls, 600 x 300 mm blocks; Stone_Ashlar_Buff is the jeweller's clean buff)"
+    },
     "Stain_Lime": {
-      "albedo": "#A29D92",
+      "albedo": "#8F877D",
       "metallic": 0.0,
       "smoothness": 0.3,
       "unity": "M_Stain_Lime (new: lime bloom run from weep holes on brick, 3 mm proud strips)"
     },
     "Stain_Damp": {
-      "albedo": "#403934",
+      "albedo": "#4F423C",
       "metallic": 0.0,
       "smoothness": 0.55,
       "unity": "M_Stain_Damp (new: dark wet run-off streaks under the string course, 3 mm proud)"

@@ -51,9 +51,16 @@ NEW_CLASSES = {
     "Emit_Tunnel_Warm": dict(albedo="#E2DED4", metallic=0.0, smooth=0.50, kind="plain",
                              unity="M_Tunnel_Warm (new emitter: opal diffuser of the underpass bulkheads P73, P74 and "
                                    "the light at the underpass end; off: opal; lit #FFE2BC HDR 5)"),
-    "Stain_Lime":       dict(albedo="#A29D92", metallic=0.0, smooth=0.30, kind="plain",
+    "Stone_Sooted":     dict(albedo="#9A9286", metallic=0.0, smooth=0.25, kind="dressed",
+                             unity="M_Stone_Sooted (new: the viaduct's tooled sandstone, soot-grey: voussoirs, keystones, "
+                                   "imposts, quoins, string course, coping; the image's railway stone is far darker than "
+                                   "the jeweller's buff Stone_Dressed)"),
+    "Ashlar_Sooted":    dict(albedo="#8E897F", metallic=0.0, smooth=0.22, kind="ashlar",
+                             unity="M_Ashlar_Sooted (new: soot-grey sandstone ashlar of the viaduct parapet and the "
+                                   "underpass walls, 600 x 300 mm blocks; Stone_Ashlar_Buff is the jeweller's clean buff)"),
+    "Stain_Lime":       dict(albedo="#8F877D", metallic=0.0, smooth=0.30, kind="plain",
                              unity="M_Stain_Lime (new: lime bloom run from weep holes on brick, 3 mm proud strips)"),
-    "Stain_Damp":       dict(albedo="#403934", metallic=0.0, smooth=0.55, kind="plain",
+    "Stain_Damp":       dict(albedo="#4F423C", metallic=0.0, smooth=0.55, kind="plain",
                              unity="M_Stain_Damp (new: dark wet run-off streaks under the string course, 3 mm proud)"),
 }
 MAT.CLASSES.update(NEW_CLASSES)
@@ -67,11 +74,11 @@ FLEN = math.hypot(24.0, 120.0)
 KU = FLEN / 120.0                            # face length per metre of level z
 T_PERP = 9.0 / KU                            # thickness square to the faces
 FOOT = -2.6
-STRING_Z, STRING_H = 5.35, 0.25              # LEVEL_L1 11: 5.6 m to the string course (its top)
+STRING_Z, STRING_H = 5.28, 0.32              # LEVEL_L1 11: 5.6 m to the string course (its top)
 PARAPET_Z, COPING_Z, TOP_Z = 5.6, 6.45, 6.6  # B15 parapet_top 6.6
 FILL_Z = 6.85                                # earth under the ballast (K10, ballast to 7.0 and above)
 PARAPET_T = 0.50
-BRICK, STONE, ASHLAR, QUAY = "Brick_RedBrown", "Stone_Dressed", "Stone_Ashlar_Buff", "Stone_Quay"
+BRICK, STONE, ASHLAR, QUAY = "Brick_RedBrown", "Stone_Sooted", "Ashlar_Sooted", "Stone_Quay"
 GREEN, AUTUMN = "Foliage_Green", "Foliage_Autumn"
 
 
@@ -248,7 +255,7 @@ def carve(m, build_solid, ops):
 PILASTERS_W = [(62.0, 62.9), (74.3, 75.8), (87.2, 88.7)] + [(c - 0.7, c + 0.7) for c in
                                                             (8.0, 17.0, 26.0, 35.0, 44.0, 53.0, 97.0, 106.0, 115.0)]
 PILASTERS_E = [(c - 0.7, c + 0.7) for c in (10.0, 28.0, 46.0, 64.0, 82.0, 100.0, 118.0)]
-PIL_PROUD = 0.18
+PIL_PROUD = 0.28
 END_X = 26.0                                 # K14: the underpass ends in a wall at x 26 (pos 28, 4 m thick)
 BEND = (23.0, 26.0, -4.0, 0.4, 3.2)          # the dead-end turn north: x0, x1, n0, n1, soffit
 
@@ -294,7 +301,7 @@ def build_mass(m, road, canal):
     carve(m, solid, [("UNION", k14), ("DIFFERENCE", road_cut), ("DIFFERENCE", bend_cut), ("DIFFERENCE", canal_cut)])
 
 
-def ring(m, arch, xface, sgn, count=25, depth=0.55, key=0.20, proud=0.045, back=0.45, joint=0.008):
+def ring(m, arch, xface, sgn, count=31, depth=0.50, key=0.12, proud=0.045, back=0.45, joint=0.008, header=True):
     """Stone voussoirs of a skew segmental arch on the face x = xface(n): radial joints in the barrel's square
     section, every block extruded along x (sgn +1: the face looks west), the middle one a taller, prouder keystone."""
     step = 2 * arch.phis / count
@@ -312,6 +319,14 @@ def ring(m, arch, xface, sgn, count=25, depth=0.55, key=0.20, proud=0.045, back=
                 n, h = arch.pt(phi, rad)
                 pts.append((xface(n) + sgn * s, n, h))
         hexa(m, pts, STONE)
+        if header and not kst:
+            # a course of brick headers round the stone ring, a little proud of the spandrel
+            pts = []
+            for s in (-0.02, 0.25):
+                for phi, rad in ((pa - g, re + 0.01), (pb + g, re + 0.01), (pb + g, re + 0.24), (pa - g, re + 0.24)):
+                    n, h = arch.pt(phi, rad)
+                    pts.append((xface(n) + sgn * s, n, h))
+            hexa(m, pts, BRICK)
 
 
 def impost_and_jambs(m, arch, h_from, course=0.30, imp_h=0.35):
@@ -351,31 +366,39 @@ def face_dressing(m, pilasters, arches_u, rng, west=True):
         m.box((u0, -PIL_PROUD, FOOT), (u1, 0.05, STRING_Z), BRICK)
         m.box((u0 - 0.03, -PIL_PROUD - 0.03, FOOT), (u1 + 0.03, 0.03, 0.45), STONE, bevel=0.01)
         m.box((u0 - 0.03, -PIL_PROUD - 0.05, 0.45), (u1 + 0.03, 0.03, 0.55), STONE, bevel=0.01)
-        K.string_course(m, u0, u1, STRING_Z, height=STRING_H, proj=PIL_PROUD + 0.12, returns=(True, True))
+        K.string_course(m, u0, u1, STRING_Z, height=STRING_H, proj=PIL_PROUD + 0.16, returns=(True, True), slot=STONE)
         if west:
             # stepped stone weathering where the pier meets the string course
             m.box((u0, -PIL_PROUD - 0.02, STRING_Z - 0.30), (u1, 0.03, STRING_Z), STONE, bevel=0.01)
-    K.string_course(m, 0.0, FLEN, STRING_Z, height=STRING_H, proj=0.12, returns=(False, False))
-    m.box((0.0, 0.0, PARAPET_Z - 0.02), (FLEN, PARAPET_T, COPING_Z), ASHLAR)
+    K.string_course(m, 0.0, FLEN, STRING_Z, height=STRING_H, proj=0.16, returns=(False, False), slot=STONE)
+    m.box((0.0, 0.0, STRING_Z), (FLEN, PARAPET_T, COPING_Z), ASHLAR)
     m.box((0.0, -0.07, COPING_Z), (FLEN, PARAPET_T + 0.07, TOP_Z), STONE, bevel=0.012)
 
 
-def weeps_and_stains(m, rng):
-    """West face, facade frame: iron weep pipes with lime runs, and damp streaks from the string course."""
-    weeps = [(71.6, 0.55), (73.2, 0.55), (76.4, 0.55), (78.4, 0.55), (63.15, 0.6),
-             (66.0, 4.95), (73.0, 4.1), (76.9, 4.2), (81.0, 4.3), (89.6, 3.9), (47.5, 3.8),
-             (93.5, 3.9), (39.0, 3.7)]
+def weeps_and_stains(m, rng, arches):
+    """West face, facade frame: iron weep pipes with short lime runs, and damp patches under the string course's drip,
+    kept off the arch rings (arches: [(Arch, extrados margin)])."""
+    def clear(u, z0, z1, w):
+        for arch, extra in arches:
+            if arch.u0 - 0.8 - w < u < arch.u1 + 0.8 + w and z0 < arch.head + 0.9 + extra:
+                return False
+        return True
+    weeps = [(71.7, 0.5), (73.3, 0.5), (76.3, 0.5), (78.3, 0.5), (63.2, 0.55), (72.9, 4.05), (77.0, 4.15),
+             (81.5, 4.0), (90.0, 3.9), (47.5, 3.8), (93.5, 3.9), (39.0, 3.7), (88.5, 0.0)]
     for u, h in weeps:
-        m.cyl((u, 0.06, h), (u, -0.06, h), 0.035, "Cast_Iron_Black", segs=6)
-        ln = 0.5 + rng.random() * (1.4 if h > 2 else 0.4)
-        m.box((u - 0.055, -0.004, h - ln), (u + 0.055, 0.01, h - 0.04), "Stain_Lime")
-        m.box((u - 0.025, -0.004, h - ln * 1.5), (u + 0.025, 0.01, h - ln), "Stain_Lime")
-    for u in (12.0, 21.5, 30.4, 38.0, 49.0, 57.0, 60.6, 65.2, 69.4, 72.5, 77.6, 80.4, 85.0, 92.0, 101.0, 110.0):
-        w = 0.25 + rng.random() * 0.5
-        ln = 0.6 + rng.random() * 1.4
-        m.box((u - w / 2, -0.004, STRING_Z - ln), (u + w / 2, 0.01, STRING_Z - 0.01), "Stain_Damp")
-        m.box((u - w / 5, -0.004, STRING_Z - ln * 1.6), (u + w / 5, 0.01, STRING_Z - ln), "Stain_Damp")
-
+        m.cyl((u, 0.06, h), (u, -0.035, h), 0.032, "Cast_Iron_Black", segs=6)
+        ln = 0.25 + rng.random() * (0.55 if h > 2 else 0.2)
+        m.box((u - 0.04, -0.003, h - ln), (u + 0.04, 0.01, h - 0.035), "Stain_Lime")
+        m.box((u - 0.018, -0.003, h - ln * 1.45), (u + 0.018, 0.01, h - ln), "Stain_Lime")
+    u = 4.0
+    while u < FLEN - 4.0:
+        w = 0.5 + rng.random() * 0.9
+        ln = 0.3 + rng.random() * 0.6
+        z0 = STRING_Z - ln
+        if clear(u, z0, STRING_Z, w) and not any(a - 0.1 < u + w / 2 and u - w / 2 < b + 0.1 for a, b in PILASTERS_W):
+            m.box((u - w / 2, -0.003, z0), (u + w / 2, 0.01, STRING_Z - 0.005), "Stain_Damp")
+            m.box((u - w / 4, -0.003, z0 - ln * 0.6), (u + w / 5, 0.01, z0), "Stain_Damp")
+        u += 3.5 + rng.random() * 5.0
 
 def build_wall(road, canal, piv):
     m = K.new_model("SM_L1_Viaduct_Wall", role="L1 B15 railway viaduct and embankment wall (X05, X08 pier), "
@@ -390,7 +413,7 @@ def build_wall(road, canal, piv):
     arches_u = [(road.u0, road.u1), (canal.u0, canal.u1)]
     with K.at(m, K.facade_frame(A_W, B_W)):
         face_dressing(m, PILASTERS_W, arches_u, rng, west=True)
-        weeps_and_stains(m, rng)
+        weeps_and_stains(m, rng, [(road, 0.0), (canal, 0.0)])
         # earth top between the parapets, up to the ballast bed (K10 lies on it at 6.85 to 7.15)
         SH.plate(m, [(PARAPET_T - 0.05, STRING_Z), (T_PERP - PARAPET_T + 0.05, STRING_Z),
                      (T_PERP - PARAPET_T + 0.05, 6.40), (T_PERP - 2.0, FILL_Z), (2.0, FILL_Z),
@@ -399,7 +422,7 @@ def build_wall(road, canal, piv):
     e_arch = [(ue(canal.n0 - canal.hs), ue(canal.n0 + canal.hs))]
     with K.at(m, K.facade_frame(A_E, B_E)):
         face_dressing(m, PILASTERS_E, e_arch, rng, west=False)
-    ring(m, canal, xe, -1.0, count=19, depth=0.5, key=0.12)
+    ring(m, canal, xe, -1.0, count=19, depth=0.5, key=0.12, header=False)
     m.pop()
     return m
 
@@ -562,7 +585,7 @@ def build_barrier(road, piv):
 
 # ---------------------------------------------------------------- ivy and scrub
 
-def clump(m, c, rx, ry, rz, slot, rng, nu=8, nv=4, flat=0.45):
+def clump(m, c, rx, ry, rz, slot, rng, nu=8, nv=4, flat=0.45, amp=0.28):
     """A leaf mass: a lumpy ellipsoid (nu around, nv bands), its underside flattened where it sits."""
     seed = rng.random() * 100.0
     rings = []
@@ -572,7 +595,7 @@ def clump(m, c, rx, ry, rz, slot, rng, nu=8, nv=4, flat=0.45):
         for k in range(nu):
             ph = 2 * math.pi * (k + 0.5 * (j % 2)) / nu
             d = Vector((math.sin(th) * math.cos(ph), math.sin(th) * math.sin(ph), math.cos(th)))
-            f = 1.0 + 0.28 * NOISE.noise(d * 1.7 + Vector((seed, 0.0, 0.0)))
+            f = 1.0 + amp * NOISE.noise(d * 1.7 + Vector((seed, 0.0, 0.0)))
             p = Vector((c[0] + rx * d.x * f, c[1] + ry * d.y * f, c[2] + rz * d.z * f))
             p.z = max(p.z, c[2] - rz * flat)
             ring_.append(m._vert(p, True))
@@ -596,90 +619,86 @@ def clump(m, c, rx, ry, rz, slot, rng, nu=8, nv=4, flat=0.45):
     m.parts += 1
 
 
-def curtain(m, u0, u1, drop, rng, slot=GREEN, y_back=-0.16, per_m=2.2, nv=7, deep=None):
-    """Ivy hanging over the coping and down the face (facade frame): a thick, bulging sheet with a ragged foot.
-    deep: [(ua, ub, y)] spans where the sheet must stand further out (over a pier and its string course)."""
-    nu = max(3, int((u1 - u0) * per_m))
+def ivy_drape(m, u0, u1, drop, rng, autumn=0.06, y_wall=-0.17, deep=()):
+    """Ivy hanging over the coping and down the face (facade frame): strands of small flattened leaf masses, longest
+    in the middle, with a ragged foot; a roll of leaves over the coping. deep: [(ua, ub, y)] where the face stands
+    out further (a pier and its string course)."""
     seed = rng.random() * 50.0
-    lens = []
-    for i in range(nu + 1):
-        t = i / nu
-        e = math.sin(math.pi * t) ** 0.6
-        lens.append(drop * (0.25 + 0.75 * e) * (0.7 + 0.3 * (0.5 + 0.5 * NOISE.noise(Vector((t * 7.0, seed, 0.0))))))
-    F, B = [], []
-    for i in range(nu + 1):
-        u = u0 + (u1 - u0) * i / nu
-        yb = y_back
-        for ua, ub, yd in (deep or ()):
+    width = u1 - u0
+    ns = max(2, int(width / 0.50))
+    for i in range(ns + 1):
+        t = i / ns
+        u = u0 + width * t + (rng.random() - 0.5) * 0.15
+        e = math.sin(math.pi * min(max(t, 0.02), 0.98)) ** 0.7
+        ln = drop * (0.2 + 0.8 * e) * (0.65 + 0.35 * (0.5 + 0.5 * NOISE.noise(Vector((t * 6.0, seed, 0.0)))))
+        yw = y_wall
+        for ua, ub, yd in deep:
             if ua - 0.3 < u < ub + 0.3:
-                yb = min(yb, yd)
-        fr, bk = [], []
-        for j in range(nv + 1):
-            if j == 0:
-                fpt, bpt = (u, 0.30, TOP_Z + 0.13), (u, 0.30, TOP_Z + 0.02)
-            else:
-                t = (j - 1) / (nv - 1)
-                h = TOP_Z + 0.06 - lens[i] * t
-                bulge = 0.05 + 0.20 * (0.5 + 0.5 * NOISE.noise(Vector((u * 1.4, h * 1.4, seed))))
-                bpt = (u, yb if j > 1 else -0.12, h - (0.05 if j == 1 else 0.0))
-                fpt = (u, bpt[1] - bulge - (0.04 if j > 1 else 0.02), h + (0.04 if j == 1 else 0.0))
-            fr.append(m._vert(fpt, True))
-            bk.append(m._vert(bpt, True))
-        F.append(fr)
-        B.append(bk)
-    R3 = m.stack[-1].to_3x3()
-    want = {"f": R3 @ Vector((0, -1, 0)), "b": R3 @ Vector((0, 1, 0)), "l": R3 @ Vector((-1, 0, 0)),
-            "r": R3 @ Vector((1, 0, 0)), "d": R3 @ Vector((0, 0, -1)), "t": R3 @ Vector((0, 0.3, 1))}
-    for i in range(nu):
-        for j in range(nv):
-            oriented_face(m, (F[i][j], F[i + 1][j], F[i + 1][j + 1], F[i][j + 1]), slot,
-                          want["t"] if j == 0 else want["f"])
-            oriented_face(m, (B[i][j], B[i][j + 1], B[i + 1][j + 1], B[i + 1][j]), slot,
-                          -want["t"] if j == 0 else want["b"])
-    for j in range(nv):
-        oriented_face(m, (F[0][j], F[0][j + 1], B[0][j + 1], B[0][j]), slot, want["l"])
-        oriented_face(m, (F[nu][j], B[nu][j], B[nu][j + 1], F[nu][j + 1]), slot, want["r"])
-    for i in range(nu):
-        oriented_face(m, (F[i][nv], F[i + 1][nv], B[i + 1][nv], B[i][nv]), slot, want["d"])
-        oriented_face(m, (F[i][0], B[i][0], B[i + 1][0], F[i + 1][0]), slot, -want["f"])
-    m.parts += 1
+                yw = min(yw, yd)
+        # over the coping
+        clump(m, (u, 0.15 + rng.random() * 0.25, TOP_Z + 0.08), 0.34, 0.32, 0.17, GREEN, rng, nu=8, nv=3,
+              flat=0.3, amp=0.25)
+        h = TOP_Z - 0.05 - rng.random() * 0.1
+        k = 0
+        while h > TOP_Z - ln:
+            if k > 1 and rng.random() < 0.14:
+                h -= 0.25
+                k += 1
+                continue
+            taper = max(0.55, 1.0 - k * 0.05)
+            rz = (0.20 + rng.random() * 0.16) * taper
+            rx = (0.26 + rng.random() * 0.18) * taper
+            ry = 0.08 + rng.random() * 0.08
+            slot = AUTUMN if rng.random() < autumn else GREEN
+            c = (u + (rng.random() - 0.5) * 0.30, yw - ry * 0.9 - rng.random() * 0.06, h)
+            if h > STRING_Z - 0.05:
+                c = (c[0], min(c[1], -0.20 - ry), h)
+            clump(m, c, rx, ry, rz, slot, rng, nu=8, nv=4, flat=1.0, amp=0.32)
+            h -= (0.30 + rng.random() * 0.12) * taper
+            k += 1
 
 
-def build_foliage(piv):
-    m = K.new_model("SM_L1_Viaduct_Foliage", role="L1 B15 ivy over the parapet and scrub on the embankment top")
+def build_ivy(piv):
+    m = K.new_model("SM_L1_Viaduct_Ivy", role="L1 B15 ivy hanging over the parapet and down the face")
     rng = random.Random(3417)
     m.push(Matrix.Translation((-piv[0], -piv[1], 0.0)))
-    deep = [(a, b, -PIL_PROUD - 0.34) for a, b in PILASTERS_W]
+    deep = [(a, b, -PIL_PROUD - 0.20) for a, b in PILASTERS_W]
     with K.at(m, K.facade_frame(A_W, B_W)):
-        # hanging ivy: the big curtain over the pier between the arches (view D), drapes over the road arch's south
-        # shoulder and the canal arch, and a ragged fringe over the coping along the visible stretch
-        for u0, u1, drop, slot in ((70.2, 79.4, 3.6, GREEN), (66.4, 69.6, 1.7, GREEN), (55.5, 59.8, 1.6, AUTUMN),
-                                   (80.2, 84.4, 1.9, GREEN), (88.4, 91.8, 2.4, GREEN), (44.0, 47.2, 1.3, AUTUMN),
-                                   (96.0, 99.5, 2.0, GREEN), (34.0, 36.5, 1.0, GREEN)):
-            curtain(m, u0, u1, drop, rng, slot, deep=deep)
-        u = 20.0
-        while u < 108.0:
-            w = 1.2 + rng.random() * 2.2
-            if rng.random() < 0.62:
-                curtain(m, u, u + w, 0.35 + rng.random() * 0.55, rng, AUTUMN if rng.random() < 0.3 else GREEN,
-                        per_m=1.4, nv=3, deep=deep)
-            u += w + 0.4 + rng.random() * 1.6
-        # scrub on the earth top behind the parapet: a dense band over the visible stretch, thinner beyond
-        u = 0.6
-        while u < FLEN - 0.6:
-            dense = 40.0 < u < 104.0
-            sx = 0.55 + rng.random() * (0.8 if dense else 0.5)
-            clump(m, (u, 0.55 + rng.random() * 0.9, 6.45 + rng.random() * 0.25), sx, 0.45 + rng.random() * 0.5,
-                  0.32 + rng.random() * (0.45 if dense else 0.25), AUTUMN if rng.random() < 0.28 else GREEN, rng)
-            if dense and rng.random() < 0.7:
-                clump(m, (u + rng.random() * 0.6, 1.6 + rng.random() * 0.9, 6.75 + rng.random() * 0.15),
-                      0.6 + rng.random() * 0.6, 0.5 + rng.random() * 0.3, 0.30 + rng.random() * 0.35,
-                      AUTUMN if rng.random() < 0.35 else GREEN, rng)
-            u += (0.9 if dense else 2.6) + rng.random() * (0.6 if dense else 2.0)
-        # a few shrubs that stand up higher (elder and bramble)
-        for u in (47.0, 58.5, 69.0, 77.5, 86.0, 93.5):
-            clump(m, (u + rng.random(), 1.2 + rng.random() * 0.6, 7.1), 1.0 + rng.random() * 0.5, 0.9, 0.8,
-                  AUTUMN if rng.random() < 0.4 else GREEN, rng, nu=9, nv=5)
+        # the big drape over the pier between the arches (view D), over the road arch's south shoulder, a few
+        # over the canal arch and along the wall, and a ragged fringe over the coping on the visible stretch
+        for u0, u1, drop in ((71.2, 78.9, 3.3), (66.6, 69.8, 1.1), (55.0, 59.8, 1.5), (80.4, 83.6, 1.5),
+                             (88.6, 92.4, 2.3), (44.0, 47.2, 1.2), (96.0, 99.5, 1.8), (34.0, 36.5, 0.9)):
+            ivy_drape(m, u0, u1, drop, rng, deep=deep)
+        u = 24.0
+        while u < 104.0:
+            w = 1.0 + rng.random() * 2.0
+            if rng.random() < 0.55:
+                ivy_drape(m, u, u + w, 0.35 + rng.random() * 0.45, rng, autumn=0.15, deep=deep)
+            u += w + 0.6 + rng.random() * 1.8
+    m.pop()
+    return m
+
+
+def build_scrub(piv):
+    m = K.new_model("SM_L1_Viaduct_Scrub", role="L1 B15 grass, bramble and scrub on the embankment top")
+    rng = random.Random(3418)
+    m.push(Matrix.Translation((-piv[0], -piv[1], 0.0)))
+    with K.at(m, K.facade_frame(A_W, B_W)):
+        u = 0.5
+        while u < FLEN - 0.5:
+            dense = 36.0 < u < 104.0
+            for row, (y0, y1, h0) in enumerate(((0.45, 1.0, 6.50), (1.1, 1.9, 6.70), (2.0, 2.6, 6.86))):
+                if not dense and row > 0 and rng.random() < 0.6:
+                    continue
+                y = y0 + rng.random() * (y1 - y0)
+                sx = 0.35 + rng.random() * 0.45
+                clump(m, (u + rng.random() * 0.3, y, h0 + rng.random() * 0.08), sx, 0.3 + rng.random() * 0.3,
+                      0.18 + rng.random() * (0.30 if dense else 0.18), AUTUMN if rng.random() < 0.10 else GREEN,
+                      rng, nu=7, nv=3, flat=0.5, amp=0.25)
+            u += (0.55 if dense else 1.6) + rng.random() * (0.35 if dense else 1.4)
+        for u in (41.0, 47.0, 52.5, 58.5, 64.0, 69.0, 77.5, 86.0, 93.5, 99.0):
+            clump(m, (u + rng.random(), 1.3 + rng.random() * 0.8, 7.0), 0.8 + rng.random() * 0.5, 0.7, 0.55,
+                  AUTUMN if rng.random() < 0.35 else GREEN, rng, nu=8, nv=4, amp=0.3)
     m.pop()
     return m
 
@@ -822,6 +841,20 @@ EYES = {
     "eye_quay_end": ((9.0, 1.65, -14.8), (16.0, 2.2, -14.4)),
 }
 
+def soften(obj):
+    """Leaf masses read as soft lumps, not cut stone: every edge smooth, the weighted custom normals that
+    export.finish applies (it keeps edges above 40 degrees sharp) cleared back to smooth vertex normals."""
+    me = obj.data
+    with bpy.context.temp_override(object=obj, active_object=obj, selected_objects=[obj]):
+        bpy.ops.mesh.customdata_custom_splitnormals_clear()
+    if "sharp_edge" in me.attributes:
+        me.attributes.remove(me.attributes["sharp_edge"])
+    if "sharp_face" in me.attributes:
+        me.attributes.remove(me.attributes["sharp_face"])
+    me.shade_smooth()
+    me.update()
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     round_no = int(argv[argv.index("--round") + 1]) if "--round" in argv else 1
@@ -846,6 +879,7 @@ def main():
     mats = MAT.build_l1()
     for name, spec in NEW_CLASSES.items():
         mats[name] = MAT.build(name, spec)
+        MAT._l1_detail(mats[name], name, spec)
     with open(BLOCK, encoding="utf-8") as fh:
         data = json.load(fh)
     ops = {o["id"]: o for o in data["openings"]}
@@ -866,10 +900,10 @@ def main():
                  "position": [piv_wall[0], 0.0, piv_wall[1]], "yaw": 0.0, "scale": 1.0, "solid": True,
                  "note": "pivot: B15 footprint centroid on level y 0; the mass reaches down to y -2.6 under the "
                          "water and the ground"})
-    fol = build_foliage(piv_wall)
-    models.append((fol, piv_wall))
-    inst.append({"model": fol.name, "id": "B15", "position": [piv_wall[0], 0.0, piv_wall[1]], "yaw": 0.0,
-                 "scale": 1.0, "solid": False, "note": "ivy and scrub, no collision"})
+    for fol in (build_ivy(piv_wall), build_scrub(piv_wall)):
+        models.append((fol, piv_wall))
+        inst.append({"model": fol.name, "id": "B15", "position": [piv_wall[0], 0.0, piv_wall[1]], "yaw": 0.0,
+                     "scale": 1.0, "solid": False, "note": "foliage masses, no collision"})
     piv_up = (21.5, -6.1)
     up = build_underpass(road, piv_up)
     models.append((up, piv_up))
@@ -916,6 +950,8 @@ def main():
     total = 0
     for m, piv in models:
         obj = K.realize(m, coll, mats)
+        if m.name in ("SM_L1_Viaduct_Ivy", "SM_L1_Viaduct_Scrub"):
+            soften(obj)
         fbx = E.export_fbx(m, export_dir)
         met = E.metrics(m, fbx, REPO)
         metrics[m.name] = met
