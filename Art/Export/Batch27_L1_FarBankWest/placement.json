@@ -787,7 +787,7 @@
  ],
  "models": {
   "SM_L1_FarBankWest_B20_CornerWarehouse": {
-   "triangles": 9284,
+   "triangles": 9580,
    "ids": [
     "B20"
    ],
@@ -817,7 +817,7 @@
    "fbx": "Art/Export/Batch27_L1_FarBankWest/SM_L1_FarBankWest_B22_Lamp.fbx"
   },
   "SM_L1_FarBankWest_P78_YardWall": {
-   "triangles": 2052,
+   "triangles": 612,
    "ids": [
     "P78"
    ],
@@ -911,7 +911,7 @@
    "fbx": "Art/Export/Batch27_L1_FarBankWest/SM_L1_FarBankWest_P81_Tree_C.fbx"
   }
  },
- "zone_triangles": 102300,
+ "zone_triangles": 101156,
  "material_slots": {
   "Brick_RedBrown": {
    "albedo": "#7E4B3C",

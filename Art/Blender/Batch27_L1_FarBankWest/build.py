@@ -264,6 +264,7 @@ VIEWS = {
     "jeweller5_W": ((-0.3, 5.0, -0.3), 270.0, 6.0, 75.0),
     "viewC":       ((-8.8, 1.65, -9.5), -6.0, 0.0, 72.0),
     "quayN_5m":    ((-10.6, 5.0, 4.0), 300.0, 4.0, 80.0),
+    "yardgap_5m_W": ((-8.0, 5.0, -14.0), 265.0, 2.0, 60.0),
 }
 NIGHT_VIEWS = ("viewC", "shelter_W", "terrace_NW", "bend_SW")
 
@@ -404,7 +405,7 @@ def ray_check(out_dir):
     from south through west to north-north-east, must hit geometry within 600 m (no sky, no edge of the world)."""
     scene = bpy.context.scene
     dg = bpy.context.evaluated_depsgraph_get()
-    pts = [(x, h, z) for x in (-11.0, -10.0) for z in (-15.0, -11.0, -7.0, -3.0, 1.0, 5.0, 9.0, 13.0, 17.0)
+    pts = [(x, h, z) for x in (-11.0, -10.0, -8.0) for z in (-15.0, -11.0, -7.0, -3.0, 1.0, 5.0, 9.0, 13.0, 17.0)
            for h in (1.65, 5.0)]
     lines = []
     total = 0
@@ -414,7 +415,7 @@ def ray_check(out_dir):
         esc = []
         for b in range(180, 382, 2):
             yb = math.radians(b % 360)
-            for k in range(0, 29):
+            for k in range(0, 33):
                 e = math.radians(-14.0 + 0.5 * k)
                 d = Vector((math.sin(yb) * math.cos(e), math.cos(yb) * math.cos(e), math.sin(e)))
                 hit = scene.ray_cast(dg, o, d, distance=600.0)
@@ -428,7 +429,7 @@ def ray_check(out_dir):
                 worst[bb] = worst.get(bb, 0) + 1
         else:
             lines.append(f"{p}: closed")
-    head = f"closed-view check: {len(pts)} points, bearings 180..20 every 2 deg, elevations -14..0 every 0.5 deg: {total} escaping rays"
+    head = f"closed-view check: {len(pts)} points, bearings 180..20 every 2 deg, elevations -14..+2 every 0.5 deg: {total} escaping rays"
     with open(os.path.join(out_dir, "closed_view_check.txt"), "w") as f:
         f.write(head + "\n" + "\n".join(lines) + "\n")
     log(head)

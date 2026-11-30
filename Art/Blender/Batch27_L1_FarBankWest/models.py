@@ -119,12 +119,15 @@ def b20():
     for a in (4.4, 8.6):
         A.rooflight(m, (-26.5, -29.5, 8.5), (0, 1, 0), de, 1.3, a)
     # yard between the warehouses (behind P78): gravel floor and a back wall so the gap ends on brick
-    m.box((-37.9, -17.98, -1.75), (-26.9, -14.02, -1.5), GRAVEL)
-    # a lean-to store across the back of the yard, so the gap between the gables ends on brick and slate
-    A.facade(m, (-35.0, -18.0), (1, 0), rect(4.0, Z0, 5.0), [dict(u=2.0, w=1.6, v0=-1.5, v1=0.7, rise=0.3, kind="door"),
-                                                            dict(u=2.0, w=0.9, v0=2.2, v1=3.4, rise=0.15, kind="win")])
-    A.slab(m, [(-34.75, -18.0, 4.9), (-34.75, -14.0, 4.9), (-38.0, -14.0, 7.0), (-38.0, -18.0, 7.0)], 0.15, SLATE)
-    m.box((-38.0, -18.0, -1.6), (-37.6, -14.0, 7.0), BRICK)
+    m.box((-33.6, -17.98, -1.75), (-26.9, -14.02, -1.5), GRAVEL)
+    # a three-storey link block across the back of the yard, joining the two warehouses: the gap between the gables
+    # ends on brick and slate up to 9.6 m (seen from the jeweller's first floor over P78)
+    yard = [dict(u=2.0, w=1.8, v0=-1.5, v1=0.8, rise=0.35, kind="door")]
+    yard += [dict(u=2.0, w=1.0, v0=v0, v1=v1, rise=0.2, kind="win", lit=False) for v0, v1 in ((2.5, 4.0), (5.6, 7.0))]
+    A.facade(m, (-33.6, -18.0), (1, 0), rect(4.0, Z0, 8.0), yard)
+    A.eaves_dressing(m, (-33.6, -18.0), (1, 0), 4.0, 8.05, [3.7])
+    A.slab(m, [(-33.25, -18.0, 7.92), (-33.25, -14.0, 7.92), (-38.0, -14.0, 9.6), (-38.0, -18.0, 9.6)], THICK, SLATE)
+    m.box((-38.0, -18.0, -1.6), (-37.6, -14.0, 9.5), BRICK)
     return m
 
 
@@ -183,7 +186,7 @@ def p78():
     for k, (y, z, r) in enumerate(((-17.6, 1.85, 0.6), (-17.0, 1.9, 0.45), (-17.75, 0.9, 0.42), (-17.7, 0.1, 0.32),
                                    (-14.4, 1.8, 0.5), (-14.3, 1.1, 0.35))):
         m.push(Matrix.Translation((-26.5, y, z)) @ Matrix.Scale(0.35, 4, (1, 0, 0)))
-        A.blob(m, (0, 0, 0), r, GREEN, 3 + k, squash=1.0, sub=3, rough=0.25, flat=1.0)
+        A.blob(m, (0, 0, 0), r, GREEN, 3 + k, squash=1.0, sub=2, rough=0.2, flat=1.0)
         m.pop()
     return m
 
