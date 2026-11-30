@@ -32,9 +32,9 @@ def pallet(m, x0, z0):
 def sack(m, c, length, width, height, yaw, seed):
     """A filled woven sack lying on its side, slumped, its neck tied at one end."""
     rnd = random.Random(seed)
-    nu, nv = 12, 9
+    nu, nv = 16, 11
     ca, sa = math.cos(yaw), math.sin(yaw)
-    lumps = [rnd.uniform(-0.12, 0.12) for _ in range(nu * nv)]
+    lumps = [rnd.uniform(-0.05, 0.05) for _ in range(nu * nv)]
 
     def point(i, k):
         t = -1 + 2 * i / (nv - 1)
@@ -128,8 +128,8 @@ def build_clutter():
         lbox(m, cx1 - 0.012, cx1, y, y + 0.024, cz0, cz1, "Plastic_Red")
     # flattened cardboard: one sheet lying on the ground, one creased sheet leaning on the sacks
     lbar(m, (10.52, 0.004, 4.0), (11.02, 0.004, 4.08), 0.34, 0.006, "Cardboard_Wet", up=(0, 0, 1))
-    lbar(m, (10.53, 0.03, 2.62), (10.66, 0.36, 2.66), 0.62, 0.006, "Cardboard_Wet", up=(1, 0, 0))
-    lbar(m, (10.66, 0.36, 2.66), (10.75, 0.52, 2.70), 0.62, 0.006, "Cardboard_Wet", up=(1, 0, 0))
+    lbar(m, (10.505, 0.01, 3.0), (10.585, 0.30, 3.02), 0.56, 0.006, "Cardboard_Wet", up=(1, 0, 0))
+    lbar(m, (10.585, 0.30, 3.02), (10.64, 0.44, 3.04), 0.56, 0.006, "Cardboard_Wet", up=(1, 0, 0))
     # mop bucket with grey water, the mop leaning in it
     SH.lathe(m, [(0.0, 0.0), (0.125, 0.0), (0.15, 0.28), (0.138, 0.28), (0.115, 0.02), (0.0, 0.02)],
              "Plastic_Bucket_Yellow", segs=20, at=SH.frame(L(10.68, 0.0, 4.04), (1, 0, 0), (0, 1, 0)))
@@ -137,7 +137,7 @@ def build_clutter():
              at=SH.frame(L(10.68, 0.17, 4.04), (1, 0, 0), (0, 1, 0)))
     lbox(m, 10.56, 10.80, 0.28, 0.33, 4.12, 4.17, "Plastic_Bucket_Yellow", bevel=0.004)
     lcyl(m, (10.70, 0.08, 4.04), (10.98, 0.88, 3.98), 0.012, "Aluminium_Cast", segs=8)
-    bike_frame(m, 11.40, 3.36, math.radians(24))
+    bike_frame(m, 11.40, 3.36, math.radians(27))
     m.footprint = None
     m.builder = "L1_block.json P43 box x 10.5 to 11.5, z 2.6 to 4.2, 0.9 m high"
     return m

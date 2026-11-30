@@ -246,13 +246,13 @@ def wet_ground_review(mat):
     src = b.inputs["Base Color"].links[0].from_socket if b.inputs["Base Color"].links else None
     val = tuple(b.inputs["Base Color"].default_value)
     col = mix(src, val, MAT.hex_lin("#5E5040"), rng(dirt, 0.0, 1.0, 0.0, 0.75))
-    col = mix(col, None, (0.42, 0.42, 0.42, 1.0), rng(wet, 0.2, 0.75, 0.0, 1.0))
+    col = mix(col, None, (0.30, 0.30, 0.30, 1.0), rng(wet, 0.15, 0.85, 0.0, 1.0))
     nt.links.new(col, b.inputs["Base Color"])
     r0 = b.inputs["Roughness"].default_value
     rough = nt.nodes.new("ShaderNodeMapRange")
     rough.clamp = True
     nt.links.new(wet, rough.inputs["Value"])
-    rough.inputs["From Min"].default_value, rough.inputs["From Max"].default_value = 0.25, 0.9
+    rough.inputs["From Min"].default_value, rough.inputs["From Max"].default_value = 0.2, 0.85
     rough.inputs["To Min"].default_value, rough.inputs["To Max"].default_value = r0, 0.03
     nt.links.new(rough.outputs["Result"], b.inputs["Roughness"])
 

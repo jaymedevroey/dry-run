@@ -42,10 +42,12 @@ CROP = (1560, 520, 440, 420)            # x, y, w, h in concept_01 pixels: the y
 EYES = {                                # level (x, y, z) eye and target; eye height 1.65 m above what one stands on
     "eye_mouth": ((11.25, 1.65, -0.70), (10.3, 1.3, 4.5)),
     "eye_gate": ((12.30, 1.65, -0.10), (12.3, 1.15, 0.9)),
-    "eye_landing_down": ((10.10, 4.85, 5.45), (12.3, 2.0, 1.5)),
+    "eye_landing_down": ((12.25, 4.85, 5.35), (12.3, 1.6, 1.4)),
     "eye_landing_wall": ((12.40, 4.85, 5.30), (9.2, 4.5, 5.85)),
     "eye_across": ((10.50, 1.65, -14.6), (10.5, 2.5, 2.0)),
     "eye_yard_in": ((9.00, 1.65, 4.30), (12.0, 1.0, 0.6)),
+    "eye_landing_ac": ((9.30, 4.85, 5.05), (7.0, 4.0, 1.0)),
+    "detail_padlock": ((12.55, 1.30, 0.45), (12.76, 1.05, 0.86)),
 }
 NIGHT_VIEWS = ("eye_mouth", "eye_gate", "eye_landing_down")
 
@@ -123,9 +125,10 @@ def review_set(scene, mats, data):
     s.box((8.15, 0.0, 3.6), (8.3, 6.0, 3.75), "Stone_Dressed")
     _plate(s, [(3.6, 6.3), (12.8, 6.3), (12.8, 9.4), (3.6, 9.4)], 0.0, 6.4, "Render_Buff")
     s.box((3.6, 6.0, 6.4), (12.8, 9.4, 6.5), "Stone_Dressed")
-    _plate(s, b["B13"]["footprint"], 0.0, 5.3, "Render_White")
+    _plate(s, b["B13"]["footprint"], 0.0, 5.3, "Brick_RedBrown")
     Y.prism_x(s, [(-0.8, 5.25), (4.6, 5.25), (1.9, 7.0)], 12.8, 18.6, "Slate_Roof")
-    Y.prism_x(s, [(-0.6, 5.3), (4.4, 5.3), (1.9, 6.9)], 12.8, 12.9, "Render_White")
+    Y.prism_x(s, [(-0.6, 5.3), (4.4, 5.3), (1.9, 6.9)], 12.8, 12.9, "Brick_RedBrown")
+    s.box((-20.0, -46.0, -2.4), (30.0, -36.0, 9.0), "Brick_RedBrown")
     _plate(s, b["B14"]["footprint"], 0.0, 7.8, "Brick_RedBrown")
     Y.prism_x(s, [(4.2, 7.75), (11.7, 7.75), (8.0, 9.6)], 12.7, 20.0, "Slate_Roof")
     Y.prism_x(s, [(4.4, 7.8), (11.5, 7.8), (8.0, 9.5)], 12.8, 12.9, "Brick_RedBrown")
@@ -183,7 +186,7 @@ def lighting(scene, key):
         # stand-in for the jeweller agent's fire exit lamp (O09) and side door lamp (O08); a street lamp's spill
         R.light(scene, coll, "FireExitLamp", "POINT", Y.L(11.70, 5.58, 5.70), power=60.0, colour="#FFC98A", radius=0.08)
         R.light(scene, coll, "SideDoorLamp", "POINT", Y.L(7.15, 2.62, -0.30), power=40.0, colour="#FFC98A", radius=0.08)
-        R.light(scene, coll, "StreetSpill", "POINT", Y.L(4.0, 4.1, -3.3), power=180.0, colour="#FFB872", radius=0.15)
+        R.light(scene, coll, "StreetSpill", "POINT", Y.L(4.0, 4.1, -3.3), power=80.0, colour="#FFB872", radius=0.15)
 
 
 def _pixels(path):
@@ -317,6 +320,7 @@ def main():
     for key in (("day",) if only_day else ("day", "night")):
         lighting(scene, key)
         MAT.set_l1_emission(mats, key, scale=0.15 if key == "day" else 0.5)
+        scene.view_settings.exposure = 0.3 if key == "day" else 2.6
         if views is None or "concept" in views:
             p = os.path.join(out, f"concept_crop_{key}.png")
             render_crop(scene, cam_json, p, log)
@@ -328,7 +332,8 @@ def main():
                 continue
             if key == "night" and name not in NIGHT_VIEWS:
                 continue
-            R.camera(scene, "EyeCam", Y.L(*eye), Y.L(*tgt), fov=60.0)
+            R.camera(scene, "EyeCam", Y.L(*eye), Y.L(*tgt), fov=35.0 if name.startswith("detail") else 60.0)
+            scene.view_settings.exposure = 1.5 if key == "day" else 3.2
             scene.render.resolution_x, scene.render.resolution_y = 1280, 720
             R.render(scene, os.path.join(out, f"{name}_{key}.png"), log)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, BATCH + ".blend"))
