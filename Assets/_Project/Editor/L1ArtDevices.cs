@@ -52,7 +52,7 @@ namespace DryRun.EditorTools
             return null;
         }
 
-        static GameObject Kit(string batch, string model, Transform parent, List<string> problems)
+        static GameObject KitModel(string batch, string model, Transform parent, List<string> problems)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{ArtFolder}/{batch}/{model}.fbx");
             if (prefab == null) { problems.Add($"Door and device art: no model {ArtFolder}/{batch}/{model}.fbx"); return null; }
@@ -95,7 +95,7 @@ namespace DryRun.EditorTools
                 {
                     if (at == null) return;
                     Transform parent = at.onPivot ? onPivot ??= Side(door.pivot) : onRoot ??= Side(holder);
-                    GameObject go = Kit(batch, at.model, parent, problems);
+                    GameObject go = KitModel(batch, at.model, parent, problems);
                     if (go == null) return;
                     go.transform.localPosition = at.local;
                     go.transform.localRotation = Quaternion.Euler(0f, at.localYaw, 0f);
@@ -175,7 +175,7 @@ namespace DryRun.EditorTools
                 Collider c = box.GetComponent<Collider>();
                 Vector3 at = c != null ? c.bounds.center : box.position;
                 Vector3 n = WallNormal(at, box);
-                GameObject go = Kit(batch, model, box, problems);
+                GameObject go = KitModel(batch, model, box, problems);
                 if (go == null) return;
                 go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, Mathf.Atan2(n.x, n.z) * Mathf.Rad2Deg, 0f));
                 Dressed(go, swaps, problems, report);
@@ -247,9 +247,10 @@ namespace DryRun.EditorTools
             Transform head = camera.head;
             if (head == null) return;
             Vector3 n = WallNormal(camera.transform.position + Vector3.up * 0.27f, camera.transform);
-            GameObject go = Kit(DeviceBatch, "SM_Sec_Camera_A", camera.transform, problems);
+            GameObject go = KitModel(DeviceBatch, "SM_Sec_Camera_A", camera.transform, problems);
             if (go == null) return;
             go.transform.SetPositionAndRotation(camera.transform.position, Quaternion.Euler(0f, Mathf.Atan2(n.x, n.z) * Mathf.Rad2Deg, 0f));
+            Dressed(go, swaps, problems, report);
             Transform part = go.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.StartsWith("Camera_Head", StringComparison.Ordinal));
             if (part == null) problems.Add("Camera art: SM_Sec_Camera_A has no Camera_Head part");
             else
@@ -264,8 +265,6 @@ namespace DryRun.EditorTools
                 attached.Add(part.gameObject);
             }
 
-            Dressed(go, swaps, problems, report);
-            if (part != null) Dress(part.gameObject, 0, swaps, new SortedSet<string>(), problems, report, 1f);
             foreach (string path in new[] { "Plate", "Stem", "Head/Housing" })
             {
                 Transform t = camera.transform.Find(path);

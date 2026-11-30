@@ -349,6 +349,12 @@
    "smooth": 0.85,
    "source": "Batch22_L1_Roadworks/placement.json"
   },
+  "Floor_Boards": {
+   "albedo": "#6E4E33",
+   "metallic": 0.0,
+   "smooth": 0.35,
+   "source": "Batch29_L1_Jeweller/build.py"
+  },
   "Floor_Terrazzo": {
    "albedo": "#C8C0B1",
    "metallic": 0.0,
@@ -744,6 +750,18 @@
    "metallic": 0.0,
    "smooth": 0.12,
    "source": "Batch43_L1_UpperFloor/placement.json"
+  },
+  "Plaster_Int_Staff": {
+   "albedo": "#D8D3C4",
+   "metallic": 0.0,
+   "smooth": 0.15,
+   "source": "Batch29_L1_Jeweller/build.py"
+  },
+  "Plaster_Int_White": {
+   "albedo": "#E9E4D8",
+   "metallic": 0.0,
+   "smooth": 0.18,
+   "source": "Batch29_L1_Jeweller/build.py"
   },
   "Plastic_Barrier_Red": {
    "albedo": "#B02B26",

@@ -238,7 +238,9 @@ namespace DryRun.EditorTools
         // M6-L1 interior: the jeweller's inside by day and by night from a standing eye, and the street at night into both
         // display windows, as JPG (1600 x 900) in Builds/l1-ref/show; and the triangles in view from the day start (the
         // bus shelter), counted with each LODGroup at the level the player camera would show.
-        public const string ShowFolder = "Builds/l1-ref/show";
+        // DRYRUN_SHOW_FOLDER: another folder (the main checkout's show folder); DRYRUN_SHOW_PREFIX: the file prefix (int).
+        static string ShowFolder => System.Environment.GetEnvironmentVariable("DRYRUN_SHOW_FOLDER") ?? "Builds/l1-ref/show";
+        static string ShowPrefix => System.Environment.GetEnvironmentVariable("DRYRUN_SHOW_PREFIX") ?? "int";
 
         [MenuItem("Dry Run/L1 Art/Capture Interior")]
         public static void CaptureInterior()
@@ -283,7 +285,7 @@ namespace DryRun.EditorTools
                     string png = Shot("int_" + v.name, v.from, LookAt(v.from, v.to), PlayerFovV, 1600, 900, 0f, 600f);
                     var image = new Texture2D(2, 2);
                     image.LoadImage(File.ReadAllBytes(png));
-                    string to = $"{ShowFolder}/int_{v.name}_{(day ? "day" : "night")}.jpg";
+                    string to = $"{ShowFolder}/{ShowPrefix}_{v.name}_{(day ? "day" : "night")}.jpg";
                     File.WriteAllBytes(to, image.EncodeToJPG(88));
                     Object.DestroyImmediate(image);
                     File.Delete(png);

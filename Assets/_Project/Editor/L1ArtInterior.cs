@@ -174,6 +174,11 @@ namespace DryRun.EditorTools
 
             CheckHeights(inside, report, problems);
             HideInteriorGreybox(level, placed, hidden, report);
+            // The shell's shutter curtain carries its own housing; the shell's light shaft replaces the basement pane's ledge.
+            if (placed.Any(p => p.row.model.EndsWith("_ShutterCurtain", StringComparison.Ordinal)) && level.Find("Security/Alarm/Shop Window Shutter/Housing") is Transform housing)
+                HideRenderers(housing, hidden);
+            if (placed.Any(p => p.row.model.Contains("O04_BasementPane")) && level.Find("Traversals/Basement Window/Shaft Ledge") is Transform ledge)
+                HideRenderers(ledge, hidden);
             RideGameplay(level, inside, hidden, report, problems);
             CheckSwings(level, inside, report, problems);
             Lights(root, result, report, problems);
@@ -259,6 +264,9 @@ namespace DryRun.EditorTools
                 }
 
                 if (first) continue;
+                // A plant's bounds are its spread of leaves, which a body brushes through: the box is the pot and stem
+                // (the middle half of the footprint), so it does not narrow the side door it stands by.
+                if (p.row.Name.Contains("Plant")) local.size = new Vector3(local.size.x * 0.5f, local.size.y, local.size.z * 0.5f);
                 var box = p.go.AddComponent<BoxCollider>();
                 box.center = local.center;
                 box.size = local.size;
@@ -266,6 +274,30 @@ namespace DryRun.EditorTools
             }
 
             report.Add($"interior colliders: {added.Count} solid pieces with no grey-box collider got a box: {string.Join(", ", added)}");
+
+            // The narrowest aisle on the showroom's walking loops with these colliders in: the widest upright body (a
+            // capsule from 0.05 m to 1.5 m) that fits at every point, in 1 cm steps.
+            Physics.SyncTransforms();
+            L1Layout layout = level.GetComponentInChildren<L1Layout>(true);
+            if (layout == null) return;
+            float narrowest = float.MaxValue;
+            Vector2 where = Vector2.zero;
+            int mask = ~(1 << PlayerFactory.PlayerLayer);
+            foreach (L1Layout.Loop loop in layout.showroomLoops)
+                for (int i = 0; i < loop.points.Length; i++)
+                {
+                    Vector2 a = loop.points[i], b = loop.points[(i + 1) % loop.points.Length];
+                    int steps = Mathf.CeilToInt((b - a).magnitude / 0.05f);
+                    for (int k = 0; k <= steps; k++)
+                    {
+                        Vector2 p = Vector2.Lerp(a, b, (float)k / steps);
+                        float r = 0.3f;
+                        while (r < 1.2f && !Physics.CheckCapsule(new Vector3(p.x, 0.05f + r, p.y), new Vector3(p.x, 1.5f, p.y), r + 0.01f, mask, QueryTriggerInteraction.Ignore)) r += 0.01f;
+                        if (2f * r < narrowest) { narrowest = 2f * r; where = p; }
+                    }
+                }
+
+            report.Add($"interior colliders: the narrowest aisle on the showroom loops is {narrowest.ToString("0.00", CultureInfo.InvariantCulture)} m at ({where.x.ToString("0.00", CultureInfo.InvariantCulture)}, {where.y.ToString("0.00", CultureInfo.InvariantCulture)})");
         }
 
         static bool GreyboxUnder(Transform level, GameObject go)
@@ -406,7 +438,8 @@ namespace DryRun.EditorTools
 
                 // A fixed device of the same name (the safe, the alarm panel, the fuse box, the keypad): the art stands where
                 // the gameplay object is, which keeps its collider and loses its grey-box look.
-                Transform device = devices.FirstOrDefault(d => Key(d.name) == key);
+                Transform device = devices.FirstOrDefault(d => Key(d.name) == key ||
+                    p.row.model.Contains("AlarmPanel") && d.GetComponent<AlarmPanel>() != null || p.row.model.Contains("FuseBox") && d.GetComponent<FuseBox>() != null);
                 if (device != null)
                 {
                     Bounds db = device.GetComponent<Collider>() != null ? device.GetComponent<Collider>().bounds : new Bounds(device.position, Vector3.zero);
@@ -439,6 +472,8 @@ namespace DryRun.EditorTools
 
                 used.Add(match.t);
                 HideRenderers(match.t, hidden);
+                // The rota's cork board goes with it: the art's notice board carries the sheet.
+                if (match.t.parent != null && match.t.parent.name == "Notice Board") HideRenderers(match.t.parent, hidden);
                 Attach(p.go, match.t);
                 rode.Add($"{p.row.Name} on {match.t.name}");
             }
@@ -481,32 +516,10 @@ namespace DryRun.EditorTools
             foreach (Door door in level.GetComponentsInChildren<Door>(true))
             {
                 if (door.pivot == null || door.leaf == null || !door.doorway) continue;
-                Vector3 hinge = door.pivot.position;
-                Bounds leaf = door.leaf.bounds;
-                Vector3 local = door.transform.InverseTransformPoint(door.leaf.transform.position);
-                float reach = Mathf.Abs(local.x) + door.leaf.transform.lossyScale.x * 0.5f;
-                float hand = local.x < 0f ? -1f : 1f;
                 foreach (Placed p in inside)
                 {
                     if (!p.zone.interior || !p.row.solid || p.row.stock || p.row.moving || attached.Contains(p.go)) continue;
-                    Renderer[] rs = p.go.GetComponentsInChildren<Renderer>(true);
-                    if (rs.Length == 0) continue;
-                    Bounds b = rs[0].bounds;
-                    foreach (Renderer r in rs) b.Encapsulate(r.bounds);
-                    if (b.min.y > hinge.y + 2.1f || b.max.y < hinge.y + 0.05f) continue;
-                    if ((new Vector2(b.center.x, b.center.z) - new Vector2(hinge.x, hinge.z)).magnitude > reach + 2f) continue;
-                    float nearest = float.MaxValue;
-                    foreach (float sign in new[] { 1f, -1f })
-                    {
-                        if (!door.swingAway && sign < 0f) continue;
-                        for (float a = 0f; a <= Mathf.Abs(door.openAngle) + 0.01f; a += 5f)
-                        {
-                            Quaternion turn = door.transform.rotation * Quaternion.AngleAxis(a * Mathf.Sign(door.openAngle) * sign, door.axis);
-                            Vector3 tip = hinge + turn * new Vector3(hand * reach, 0f, 0f);
-                            nearest = Mathf.Min(nearest, PlanDistance(b, new Vector2(hinge.x, hinge.z), new Vector2(tip.x, tip.z)));
-                        }
-                    }
-
+                    float nearest = SwingClear(level, PieceBounds(p.go), door);
                     if (nearest < SwingClearance) tight.Add($"{p.row.Name} {nearest * 1000f:0} mm from the swing of {door.name}");
                 }
             }
@@ -532,7 +545,7 @@ namespace DryRun.EditorTools
 
                 if (bestD == float.MaxValue) { problems.Add($"Door swing: {p.row.Name} cannot be moved clear of a door by {SwingClearance * 1000f:0} mm within 0.6 m"); continue; }
                 p.go.transform.position += best;
-                moved.Add($"{p.row.Name} by ({best.x:0.00}, {best.z:0.00}) to {p.go.transform.position}");
+                moved.Add($"{p.row.Name} by ({best.x.ToString("0.00", CultureInfo.InvariantCulture)}, {best.z.ToString("0.00", CultureInfo.InvariantCulture)}) to {p.go.transform.position}");
             }
 
             report.Add($"interior: door swings checked against the fit-out: {(tight.Count == 0 ? "all clear by " + SwingClearance * 1000f + " mm" : "below " + SwingClearance * 1000f + " mm before the overrides: " + string.Join("; ", tight))}");
@@ -549,19 +562,21 @@ namespace DryRun.EditorTools
         }
 
         // The least plan distance from a box to any door leaf swept from shut to open.
-        static float SwingClear(Transform level, Bounds b)
+        static float SwingClear(Transform level, Bounds b, Door only = null)
         {
             float nearest = float.MaxValue;
             foreach (Door door in level.GetComponentsInChildren<Door>(true))
             {
-                if (door.pivot == null || door.leaf == null || !door.doorway) continue;
+                if (door.pivot == null || door.leaf == null || !door.doorway || only != null && door != only) continue;
                 Vector3 hinge = door.pivot.position;
                 if (b.min.y > hinge.y + 2.1f || b.max.y < hinge.y + 0.05f) continue;
+                // Only the side the leaf opens into (door-local -z): a piece behind the stops never meets it.
+                if (!door.swingAway && door.transform.InverseTransformPoint(b.center).z > 0f) continue;
                 Vector3 local = door.transform.InverseTransformPoint(door.leaf.transform.position);
                 float reach = Mathf.Abs(local.x) + door.leaf.transform.lossyScale.x * 0.5f, hand = local.x < 0f ? -1f : 1f;
                 if ((new Vector2(b.center.x, b.center.z) - new Vector2(hinge.x, hinge.z)).magnitude > reach + 3f) continue;
                 foreach (float sign in door.swingAway ? new[] { 1f, -1f } : new[] { 1f })
-                    for (float a = 0f; a <= Mathf.Abs(door.openAngle) + 0.01f; a += 5f)
+                    for (float a = 5f; a <= Mathf.Abs(door.openAngle) + 0.01f; a += 5f)
                     {
                         Vector3 tip = hinge + door.transform.rotation * Quaternion.AngleAxis(a * Mathf.Sign(door.openAngle) * sign, door.axis) * new Vector3(hand * reach, 0f, 0f);
                         nearest = Mathf.Min(nearest, PlanDistance(b, new Vector2(hinge.x, hinge.z), new Vector2(tip.x, tip.z)));

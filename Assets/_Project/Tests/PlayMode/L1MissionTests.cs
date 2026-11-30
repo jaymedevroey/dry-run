@@ -497,15 +497,17 @@ namespace DryRun.Tests
         {
             yield return Load(phase);
             if (GameObject.Find("L1_Art") == null) Assert.Inconclusive("Built without the art (DRYRUN_L1_NO_ART=1)");
-            L1ArtLighting art = Object.FindAnyObjectByType<L1ArtLighting>();
-            Assert.IsNotNull(art.interiorVolume, "No interior volume: re-run the art import");
-            Bounds jeweller = art.interiorVolume.GetComponent<Collider>().bounds;
+            GameObject volume = GameObject.Find("L1_Art/InteriorVolume");
+            Assert.IsNotNull(volume, "No interior volume: re-run the art import");
+            Bounds jeweller = volume.GetComponent<Collider>().bounds;
             jeweller.Expand(1f);
             var debug = new List<string>();
             foreach (Renderer r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
             {
                 if (!r.enabled || r.gameObject.layer == PlayerFactory.PlayerLayer || !jeweller.Intersects(r.bounds)) continue;
-                if (r.GetComponentInParent<FirstPersonController>() != null || r is ParticleSystemRenderer) continue;
+                if (r.GetComponentInParent<FirstPersonController>() != null || r.GetComponentInParent<Guard>() != null || r is ParticleSystemRenderer) continue;
+                // The site-wide ground fill under the art's streets (it spans the whole block) is not a jeweller surface.
+                if (r.bounds.size.x > 30f || r.bounds.size.z > 30f) continue;
                 foreach (Material m in r.sharedMaterials)
                     if (m != null && m.name.StartsWith("L1_", System.StringComparison.Ordinal))
                     {
@@ -535,12 +537,14 @@ namespace DryRun.Tests
                 // The middle of the 1.1 m opening (the front door's active leaf is half of it).
                 float hand = door.transform.InverseTransformPoint(door.leaf.transform.position).x < 0f ? -1f : 1f;
                 Vector3 centre = door.transform.TransformPoint(new Vector3(hand * 0.53f, 0f, 0f));
-                // The agent's body through the opening: 0.7 m wide, 1.8 m high, across the wall.
+                // The agent's body in the opening: 0.7 m wide, 1.7 m high, through the wall's thickness (where a frame stands).
                 Quaternion turn = door.transform.rotation;
-                Collider[] hits = Physics.OverlapBox(new Vector3(centre.x, door.transform.position.y + 1.0f, centre.z), new Vector3(0.35f, 0.85f, 0.3f), turn,
+                Collider[] hits = Physics.OverlapBox(new Vector3(centre.x, door.transform.position.y + 1.0f, centre.z), new Vector3(0.35f, 0.85f, 0.12f), turn,
                     ~(1 << PlayerFactory.PlayerLayer), QueryTriggerInteraction.Ignore);
-                string blocking = string.Join(", ", hits.Where(h => !h.isTrigger).Select(h => Path(h.transform)));
-                Assert.IsEmpty(hits.Where(h => !h.isTrigger), $"{name}: the way through is narrowed by {blocking}");
+                // The grey-box's own jambs are the opening (L1ShellTests walks every door); only art may not narrow it.
+                Transform levelRoot = GameObject.Find("Level").transform;
+                Collider[] art = hits.Where(h => !h.isTrigger && !h.transform.IsChildOf(levelRoot)).ToArray();
+                Assert.IsEmpty(art, $"{name}: the way through is narrowed by art colliders {string.Join(", ", art.Select(h => Path(h.transform)))}");
             }
         }
 

@@ -8587,11 +8587,11 @@
        "pos": [
         4.2,
         3.2,
-        1.0
+        1.7
        ],
        "facing": 180,
        "hold_s": 90,
-       "what": "bench under the window"
+       "what": "bench under the window (behind the bench stool: the bench kit of Batch43 and its stool reach z 1.33)"
       },
       {
        "room": "Back Hall",

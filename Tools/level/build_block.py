@@ -802,7 +802,7 @@ GUARD = {"sight": {"fov": 90, "range": 11, "eye": 1.6}, "speed": 1.4, "dwell_s":
 DAY = {"people": [
     {"name": "Shop Assistant", "role": "staff", "stops": [{"room": "Showroom", "pos": [7.5, 0, 3.1], "facing": 270, "hold_s": 60, "what": "till, behind the sales counter"},
                                                             {"room": "Showroom", "pos": [2.3, 0, 4.8], "facing": 0, "hold_s": 40, "what": "wall case"}]},
-    {"name": "Jeweller", "role": "staff", "stops": [{"room": "Workshop", "pos": [4.2, FFL1, 1.0], "facing": 180, "hold_s": 90, "what": "bench under the window"},
+    {"name": "Jeweller", "role": "staff", "stops": [{"room": "Workshop", "pos": [4.2, FFL1, 1.7], "facing": 180, "hold_s": 90, "what": "bench under the window (behind the bench stool: the bench kit of Batch43 and its stool reach z 1.33)"},
                                                       {"room": "Back Hall", "pos": [5.0, 0, 8.7], "facing": 0, "hold_s": 20, "what": "packing bench"}]},
     {"name": "Manager", "role": "staff", "stops": [{"room": "Office", "pos": [2.0, FFL1, 1.9], "facing": 180, "hold_s": 120, "what": "desk"},
                                                      {"room": "Showroom", "pos": [6.2, 0, 5.0], "facing": 200, "hold_s": 45, "what": "floor, by the staff door"}]},

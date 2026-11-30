@@ -918,8 +918,9 @@ namespace DryRun.EditorTools
 
                 void Walk(string what, Vector3 from, Vector3 to)
                 {
-                    if (!On(from, 0.6f, out Vector3 a)) { problems.Add($"{what}: {from} is not on the NavMesh"); return; }
-                    if (!On(to, 0.6f, out Vector3 b)) { problems.Add($"{what}: {to} is not on the NavMesh"); return; }
+                    string Near(Vector3 p) => NavMesh.SamplePosition(p, out NavMeshHit h, 1.5f, NavMesh.AllAreas) ? $" (nearest NavMesh point {h.position})" : "";
+                    if (!On(from, 0.6f, out Vector3 a)) { problems.Add($"{what}: {from} is not on the NavMesh{Near(from)}"); return; }
+                    if (!On(to, 0.6f, out Vector3 b)) { problems.Add($"{what}: {to} is not on the NavMesh{Near(to)}"); return; }
                     NavMesh.CalculatePath(a, b, NavMesh.AllAreas, path);
                     if (path.status != NavMeshPathStatus.PathComplete) problems.Add($"{what}: no path from {from} to {to} ({path.status})");
                 }
