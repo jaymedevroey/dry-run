@@ -1,0 +1,381 @@
+"""Batch 29, L1 zone "the jeweller, exterior": B01 (corner block), B02 (side passage), B03 (rear range), their
+openings O01 to O10 (fixed parts in the shells; leaves, sash, pane, shutter curtain, grille and basement pane as
+their own models with pivots), the lamps P03 to P05 and the service boxes P34 to P36. Built from the L1 kit
+(Tools/blender/drylib/kit_l1.py) plus the batch's own pieces (jwlib.py); every size and place from
+docs/level/L1_block.json.
+
+    blender.exe --background --factory-startup --python Art/Blender/Batch29_L1_Jeweller/build.py -- --round 1
+    options: --no-render, --samples N, --only day|night
+Output: Art/Export/Batch29_L1_Jeweller/*.fbx, placement.json; review renders in
+Builds/art-review/Batch29_L1_Jeweller/round<N>/.
+"""
+
+import json
+import math
+import os
+import sys
+import time
+
+import bpy
+from mathutils import Matrix, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "Tools", "blender"))
+sys.path.insert(0, HERE)
+
+from drylib import export as E          # noqa: E402
+from drylib import kit_l1 as K          # noqa: E402
+from drylib import materials as MAT     # noqa: E402
+from drylib import render as R          # noqa: E402
+import jwlib as J                       # noqa: E402
+import jw_b01 as B1                     # noqa: E402
+import jw_b02b03 as B23                 # noqa: E402
+import jw_parts as P                    # noqa: E402
+import jw_review as RV                  # noqa: E402
+
+BATCH = "Batch29_L1_Jeweller"
+PRE = "SM_L1_Jeweller_"
+BLOCK = os.path.join(REPO, "docs", "level", "L1_block.json")
+REF_CROP = os.path.join(REPO, "Builds", "art-review", BATCH, "ref", "jeweller_all.jpg")
+CROP = (980, 330, 940, 730)
+NEW_SLOTS = {
+    "Roof_Felt": dict(albedo="#3E3F40", metallic=0.0, smooth=0.35, kind="plain",
+                      unity="M_Roof_Felt (new: bitumen roofing felt on the flat roofs, mineral grit, moss and "
+                            "standing water patches)"),
+    "Brass_Aged": dict(albedo="#9C8052", metallic=1.0, smooth=0.55, kind="plain",
+                       unity="M_Brass_Aged (new: door furniture of the jeweller's front door, sash lifts and catches, "
+                             "the grille's padlock; aged lacquered brass, rubbed brighter where held)"),
+}
+# Eye points: (eye, target) in level coordinates (x, y, z)
+EYES = {
+    "eye_frontdoor": ((-2.20, 1.65, -0.20), (-0.48, 1.30, 0.82)),
+    "eye_shopwindow": ((2.90, 1.65, -1.50), (2.90, 1.50, 0.0)),
+    "eye_yard_sidedoor": ((9.8, 1.65, -1.7), (7.15, 1.2, 0.0)),
+    "eye_yard_fireexit": ((10.3, 1.65, 1.2), (11.2, 4.4, 6.0)),
+    "eye_quay": ((3.0, 1.65, -15.0), (3.0, 4.2, 2.0)),
+}
+NIGHT_EYES = ("eye_frontdoor", "eye_shopwindow", "eye_yard_fireexit", "eye_quay")
+
+
+def lv(p):
+    """Blender (x, y, z) -> level (x, y, z)."""
+    return [round(p[0], 4), round(p[2], 4), round(p[1], 4)]
+
+
+def unity_yaw_to_blender(yaw):
+    return math.radians(-yaw)
+
+
+def load():
+    with open(BLOCK, encoding="utf-8") as fh:
+        data = json.load(fh)
+    bs = {b["id"]: b for b in data["buildings"]}
+    ops = {o["id"]: o for o in data["openings"] if o.get("building") in ("B01", "B02", "B03")}
+    props = {p["id"]: p for p in data["props"]}
+    return data, bs, ops, props
+
+
+def moving(name, role, pivot):
+    m = K.new_model(PRE + name, role=role, kind="prop")
+    m.push(Matrix.Translation(-Vector(pivot)))
+    return m
+
+
+def build_all(data, bs, ops, props):
+    out = {"models": [], "inst": [], "info": {}}
+
+    def add(m, inst):
+        out["models"].append(m)
+        out["inst"].extend(inst)
+
+    # ---- shells
+    shell = K.new_model(PRE + "B01_Shell", role="L1 B01 jeweller corner block: ashlar shell, dressings, fixed opening parts")
+    blinds = K.new_model(PRE + "B01_Blinds_Lit", role="L1 B01 venetian blinds of O05 to O07, slats on Emit_Window_Warm")
+    o, sg, info = B1.build_shell(shell, blinds, data, ops)
+    out["info"]["B01"] = info
+    roof = K.new_model(PRE + "B01_Roof", role="L1 B01 hipped slate roof, east gable, chimneys")
+    out["info"]["roof"] = B1.build_roof(roof, bs["B01"])
+    b02 = K.new_model(PRE + "B02_Shell", role="L1 B02 side passage: rendered shell, coping, felt roof, O08 surround and frame")
+    out["info"]["B02"] = B23.build_b02(b02, ops)
+    b03 = K.new_model(PRE + "B03_Shell", role="L1 B03 rear range: rendered shell, coping, felt roof, O09 frame, O10 frame and upper sash")
+    o9, o10 = B23.build_b03(b03, ops)
+    origin = [0.0, 0.0, 0.0]
+    for m, bid in ((shell, "B01"), (roof, "B01"), (b02, "B02"), (b03, "B03")):
+        add(m, [{"model": m.name, "id": bid, "position": origin, "yaw": 0.0, "scale": 1.0, "solid": True,
+                 "pivot": "level origin (the arris at pavement level); authored in level coordinates"}])
+    add(blinds, [{"model": blinds.name, "id": "O05 O06 O07", "position": origin, "yaw": 0.0, "scale": 1.0,
+                  "solid": False, "lit": ["Emit_Window_Warm: the slats (the lit rooms behind the blinds)"],
+                  "blinds_down": {k: v for k, v in (("O05", 0.75), ("O06", 0.5), ("O07", 0.5))}}])
+
+    # ---- O10 stair window lower sash (slides up)
+    F3 = K.facade_frame(B23.B03_A, B23.B03_B)
+    g = J.sash_geometry(o10)
+    x0, x1, z0, z1 = g["lower"]
+    yl = g["lower_y"]
+    piv = F3 @ Vector(((x0 + x1) / 2, (yl[0] + yl[1]) / 2, z0))
+    sash = moving("O10_StairWindow_LowerSash", "L1 O10 stair window, lower sash (slides up)", piv)
+    with K.at(b03, F3):
+        with K.at(sash, F3):
+            J.sash_window(b03, o10, lower_into=sash)
+    add(sash, [{"model": sash.name, "id": "O10", "json": "traversal 'Stair Window'", "position": lv(piv),
+                "yaw": 0.0, "scale": 1.0, "solid": True, "pivot": "bottom rail, centre, mid-thickness",
+                "closed_pose": "as placed", "motion": {"type": "slide", "axis_unity": [0, 1, 0],
+                                                       "open_m": g["travel"]}}])
+
+    # ---- front door pair (O01), hinged at both jambs, opening into the showroom
+    Fd = K.facade_frame(B1.DOOR_A, B1.DOOR_B)
+    d = o["O01"]
+    inward = (Fd[0][1], Fd[1][1])
+    mid = d.u + d.width / 2
+    for side, (lx0, lx1), hinge_left in (("North", (d.u + 0.053, mid - 0.002), True),
+                                         ("South", (mid + 0.002, d.u1 - 0.053), False)):
+        hx, fx = (lx0, lx1) if hinge_left else (lx1, lx0)
+        piv = Fd @ Vector((hx, 0.075, 0.0))
+        free = Fd @ Vector((fx, 0.075, 0.0))
+        m = moving("O01_FrontDoor_Leaf" + side, f"L1 O01 front door, glazed leaf ({side.lower()} jamb)", piv)
+        with K.at(m, Fd):
+            P.glazed_leaf(m, lx0, lx1, hinge_left, active=not hinge_left, letter=hinge_left)
+        sign = J.unity_open_sign((piv.x, piv.y), (free.x, free.y), inward)
+        add(m, [{"model": m.name, "id": "O01", "json": "door 'Front Door'", "position": lv(piv), "yaw": 0.0,
+                 "scale": 1.0, "solid": True, "pivot": "hinge axis at the leaf's inner face, floor level",
+                 "closed_pose": "as placed", "motion": {"type": "hinge", "axis_unity": [0, 1, 0],
+                                                        "opens_into": "Showroom", "open_yaw_deg": 90 * sign},
+                 "lock": "active leaf (cylinder escutcheon)" if not hinge_left else "passive leaf (letter plate)"}])
+
+    # ---- side door (O08): hinge west, opens in; fire exit (O09): hinge west, opens out
+    F2 = K.facade_frame(B23.B02_A, B23.B02_B)
+    o8 = K.opening_from_json(ops["O08"], B23.B02_A, B23.B02_B)
+    lx0, lx1 = o8.u + 0.053, o8.u1 - 0.053
+    piv, free = F2 @ Vector((lx0, 0.08, 0.0)), F2 @ Vector((lx1, 0.08, 0.0))
+    m = moving("O08_SideDoor_Leaf", "L1 O08 side door, steel security leaf", piv)
+    with K.at(m, F2):
+        P.steel_leaf(m, lx0, lx1, 0.017, 2.045, 0.03, 0.08, True, outside="lever")
+    add(m, [{"model": m.name, "id": "O08", "json": "door 'Side Door'", "position": lv(piv), "yaw": 0.0,
+             "scale": 1.0, "solid": True, "pivot": "hinge axis (west) at the leaf's inner face, floor level",
+             "closed_pose": "as placed",
+             "motion": {"type": "hinge", "axis_unity": [0, 1, 0], "opens_into": "Corridor",
+                        "open_yaw_deg": 90 * J.unity_open_sign((piv.x, piv.y), (free.x, free.y), (0.0, 1.0))}}])
+    lx0, lx1 = o9.u + 0.053, o9.u1 - 0.053
+    piv, free = F3 @ Vector((lx0, 0.025, o9.sill)), F3 @ Vector((lx1, 0.025, o9.sill))
+    m = moving("O09_FireExit_Leaf", "L1 O09 fire exit, steel security leaf", piv)
+    with K.at(m, F3):
+        P.steel_leaf(m, lx0, lx1, o9.sill + 0.017, o9.head - 0.053, 0.025, 0.075, True, outside="cylinder",
+                     hinges_out=True, label=False)
+    add(m, [{"model": m.name, "id": "O09", "json": "door 'Fire Exit'", "position": lv(piv), "yaw": 0.0,
+             "scale": 1.0, "solid": True, "pivot": "hinge axis (west) at the leaf's outer face, landing level",
+             "closed_pose": "as placed",
+             "motion": {"type": "hinge", "axis_unity": [0, 1, 0], "opens_into": "Fire Escape",
+                        "open_yaw_deg": 90 * J.unity_open_sign((piv.x, piv.y), (free.x, free.y), (0.0, -1.0))}}])
+
+    # ---- shop window pane (one laminated sheet) and the shutter curtain
+    px0, px1, pz0, pz1 = sg["pane"]
+    py0, py1 = sg["pane_y"]
+    piv = Vector(((px0 + px1) / 2, (py0 + py1) / 2, (pz0 + pz1) / 2))
+    m = moving("O03_ShopWindow_Pane", "L1 O03 shop window, one laminated pane (smashable)", piv)
+    m.box((px0, py0, pz0), (px1, py1, pz1), "Glass_Laminated")
+    add(m, [{"model": m.name, "id": "O03", "json": "traversal 'Shop Window (smash)' Pane", "position": lv(piv),
+             "yaw": 0.0, "scale": 1.0, "solid": True, "pivot": "centre of the sheet",
+             "size_m": [round(px1 - px0, 3), round(pz1 - pz0, 3), round(py1 - py0, 3)]}])
+    cx0, cx1 = sg["curtain_x"]
+    cy0, cy1 = sg["curtain_y"]
+    zb = data["jeweller"]["security"]["shutter"]["day_night_bottom_y"]
+    length = o["O03"].head - data["jeweller"]["security"]["shutter"]["down_bottom_y"] + 0.06
+    piv = Vector(((cx0 + cx1) / 2, (cy0 + cy1) / 2, zb))
+    m = moving("O03_ShutterCurtain", "L1 O03 roller shutter curtain (laths, bottom bar, lock)", piv)
+    P.curtain(m, cx0, cx1, cy0, cy1, zb, length)
+    add(m, [{"model": m.name, "id": "O03", "json": "jeweller.shutter", "position": lv(piv), "yaw": 0.0,
+             "scale": 1.0, "solid": True, "pivot": "bottom of the bottom bar, centre (the Shutter root)",
+             "closed_pose": f"bottom at {zb} (day and night); down: translate {round(1.0 - zb, 3)} on Unity y",
+             "note": "the curtain runs in the reveal (y 6 to 30 mm behind the face); above the head it is hidden "
+                     "inside the wall up to 4.1 m",
+             "motion": {"type": "slide", "axis_unity": [0, 1, 0],
+                        "down_m": round(data['jeweller']['security']['shutter']['down_bottom_y'] - zb, 3),
+                        "drop_s": data["jeweller"]["security"]["shutter"]["drop_s"]}}])
+
+    # ---- basement grille and the pane behind it
+    o4 = o["O04"]
+    piv = Vector((o4.u - 0.025, -0.08, o4.sill))
+    m = moving("O04_BasementGrille", "L1 O04 basement grille, hinged, padlocked", piv)
+    P.grille(m, o4)
+    free = (o4.u1, -0.08)
+    add(m, [{"model": m.name, "id": "O04", "json": "traversal 'Basement Window' (barrier 1: padlock)",
+             "position": lv(piv), "yaw": 0.0, "scale": 1.0, "solid": True,
+             "pivot": "hinge pins (west), bottom of the grille", "closed_pose": "as placed",
+             "motion": {"type": "hinge", "axis_unity": [0, 1, 0], "opens_into": "Street",
+                        "open_yaw_deg": 100 * J.unity_open_sign((piv.x, piv.y), free, (0.0, -1.0))},
+             "padlock_level": [round(o4.u1 + 0.0425, 3), 0.20, -0.12]}])
+    pane = data["jeweller"]["floors"][0]["windows"][0]["pane"]
+    c = ((pane["a"][0] + pane["b"][0]) / 2, pane["a"][1] + 0.045, pane["head"])
+    m = moving("O04_BasementPane", "L1 O04 pane at the foot of the light shaft", c)
+    P.basement_pane(m, pane)
+    add(m, [{"model": m.name, "id": "O04", "json": "traversal 'Basement Window' Basement Pane (barrier 2)",
+             "position": lv(c), "yaw": 0.0, "scale": 1.0, "solid": True,
+             "pivot": "head of the pane, inner face (hinged at its head)", "closed_pose": "as placed",
+             "motion": {"type": "hinge", "axis_unity": [1, 0, 0], "open_deg": -90,
+                        "note": "negative rotation about Unity +x swings the bottom north, into the utility"}}])
+
+    # ---- props
+    lamps = []
+    p3 = props["P03"]
+    nrm = J.seg_normal(B1.DOOR_A, B1.DOOR_B)
+    yaw3 = round((math.degrees(math.atan2(nrm[0], nrm[1])) + 360) % 360, 2)
+    m = K.new_model(PRE + "P03_WallLantern", role="L1 P03 swan-neck wall lantern at the front door", kind="prop")
+    li = P.lantern(m)
+    out["models"].append(m)
+    out["inst"].append({"model": m.name, "id": "P03", "position": p3["pos"], "yaw": yaw3, "json_yaw": p3["yaw"],
+                        "scale": 1.0, "solid": False, "pivot": "back plate centre, on the wall",
+                        "lit": ["Emit_Lamp_Warm: the lantern's glass"],
+                        "light_local_unity": [li["light_local"][0], li["light_local"][2], li["light_local"][1]]})
+    lamps.append(("P03", p3["pos"], yaw3, li["light_local"]))
+    m = K.new_model(PRE + "Bulkhead", role="L1 P04 and P05 bulkhead downlights", kind="prop")
+    li = P.bulkhead(m)
+    out["models"].append(m)
+    for pid in ("P04", "P05"):
+        p = props[pid]
+        out["inst"].append({"model": m.name, "id": pid, "position": p["pos"], "yaw": p["yaw"], "scale": 1.0,
+                            "solid": False, "pivot": "box centre", "lit": ["Emit_Lamp_Warm: the diffuser"],
+                            "light_local_unity": [li["light_local"][0], li["light_local"][2],
+                                                  li["light_local"][1]]})
+        lamps.append((pid, p["pos"], p["yaw"], li["light_local"]))
+    for pid, nm, fn in (("P34", "P34_BellBox", P.bell_box), ("P35", "P35_MeterBox", P.meter_box),
+                        ("P36", "P36_JunctionBox", P.junction_box)):
+        p = props[pid]
+        m = K.new_model(PRE + nm, role=f"L1 {pid} {p['name']}", kind="prop")
+        sx, sy, sz = p["size"]
+        fn(m, sx, sy, sz)
+        out["models"].append(m)
+        out["inst"].append({"model": m.name, "id": pid, "position": p["pos"], "yaw": p["yaw"], "scale": 1.0,
+                            "solid": False, "pivot": "box centre",
+                            "lit": ["Emit_Orange: the strobe (alarm only)"] if pid == "P34" else []})
+    out["lamps"] = lamps
+    return out
+
+
+def ensure_slots(mats, models):
+    pools = [NEW_SLOTS] + [getattr(MAT, n) for n in ("CLASSES", "TOOL_CLASSES", "SECURITY_CLASSES", "LOOT_CLASSES",
+                                                     "SET") if hasattr(MAT, n)]
+    for m in models:
+        for s in m.slots:
+            if s in mats:
+                continue
+            spec = next((p[s] for p in pools if s in p), None)
+            if spec is None:
+                raise KeyError(f"no material class for slot {s}")
+            mats[s] = MAT.build(s, spec)
+            if s.startswith("Emit_"):
+                b = mats[s].node_tree.nodes["Principled BSDF"]
+                b.inputs["Emission Color"].default_value = MAT.hex_lin("#FF7A1A")
+                b.inputs["Emission Strength"].default_value = 0.0
+    return mats
+
+
+def place(obj, inst):
+    p = inst["position"]
+    obj.location = (p[0], p[2], p[1])
+    obj.rotation_euler = (0.0, 0.0, unity_yaw_to_blender(inst["yaw"]))
+
+
+def lamp_world(pos, yaw, local):
+    """World (Blender) position of a lamp's light: local Blender (x, y, z) of the prop rotated by the yaw."""
+    phi = unity_yaw_to_blender(yaw)
+    v = Matrix.Rotation(phi, 3, "Z") @ Vector(local)
+    return (pos[0] + v.x, pos[2] + v.y, pos[1] + v.z)
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    round_no = int(argv[argv.index("--round") + 1]) if "--round" in argv else 1
+    samples = int(argv[argv.index("--samples") + 1]) if "--samples" in argv else 32
+    only = argv[argv.index("--only") + 1] if "--only" in argv else None
+    no_render = "--no-render" in argv
+    out_dir = os.path.join(REPO, "Builds", "art-review", BATCH, f"round{round_no}")
+    os.makedirs(out_dir, exist_ok=True)
+    logf = open(os.path.join(out_dir, "build.log"), "a", encoding="utf-8")
+    t0 = time.time()
+
+    def log(msg):
+        line = f"[{time.time() - t0:7.1f}s] {msg}"
+        print(line, flush=True)
+        logf.write(line + "\n")
+        logf.flush()
+
+    log(f"start {' '.join(argv)}")
+    scene = bpy.context.scene
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    mats = MAT.build_l1()
+    data, bs, ops, props = load()
+    built = build_all(data, bs, ops, props)
+    ensure_slots(mats, built["models"])
+    coll = bpy.data.collections.new("Models")
+    scene.collection.children.link(coll)
+    export_dir = os.path.join(REPO, "Art", "Export", BATCH)
+    os.makedirs(export_dir, exist_ok=True)
+    metrics = {}
+    objs = {}
+    for m in built["models"]:
+        obj = K.realize(m, coll, mats)
+        fbx = E.export_fbx(m, export_dir)
+        for inst in built["inst"]:
+            if inst["model"] == m.name:
+                m.placements.append((inst["id"], inst["position"], inst["yaw"], "placement.json"))
+        met = E.metrics(m, fbx, REPO)
+        metrics[m.name] = met
+        objs[m.name] = obj
+        log(f"{m.name}: {met['triangles']} tris / {met['budget']}, slots {met['material_slots']}, "
+            f"open edges {met['open_edges']}, size {met['bounds_unity']['size']}")
+    placement = {"batch": BATCH, "units": "metres, level (Unity) axes: x east, y up, z north; yaw about +y, "
+                 "positive clockwise seen from above",
+                 "note": "Building models are authored in level coordinates (pivot on the level origin). Moving "
+                         "parts are authored in level orientation (yaw 0) with the pivot at their origin; motion "
+                         "gives the axis and the signed angle or travel that opens them.",
+                 "new_slots": {k: {kk: vv for kk, vv in v.items()} for k, v in NEW_SLOTS.items()},
+                 "instances": built["inst"]}
+    with open(os.path.join(export_dir, "placement.json"), "w", encoding="utf-8") as fh:
+        json.dump(placement, fh, indent=2)
+    with open(os.path.join(out_dir, "metrics.json"), "w", encoding="utf-8") as fh:
+        json.dump({"models": metrics, "info": built["info"]}, fh, indent=2, default=str)
+    # place every instance for review (a model used twice gets a linked duplicate)
+    used = set()
+    for inst in built["inst"]:
+        obj = objs[inst["model"]]
+        if inst["model"] in used:
+            obj = obj.copy()
+            coll.objects.link(obj)
+        used.add(inst["model"])
+        place(obj, inst)
+    if no_render:
+        log("done (no render)")
+        return
+    rcoll = bpy.data.collections.new("Review")
+    scene.collection.children.link(rcoll)
+    s = K.new_model("REVIEW_Set", kind="architecture")
+    RV.ground(s, data)
+    RV.neighbours(s, data)
+    RV.yard(s, data)
+    RV.interiors(s, data)
+    ensure_slots(mats, [s])
+    K.realize(s, rcoll, mats)
+    R.setup_cycles(scene, samples=samples, res=(1280, 720))
+    lamps = [(pid, lamp_world(pos, yaw, loc)) for pid, pos, yaw, loc in built["lamps"]]
+    for key in ("day", "night"):
+        if only and key != only:
+            continue
+        RV.lights(scene, key, data, lamps)
+        MAT.set_l1_emission(mats, key, scale=0.15 if key == "day" else 0.6)
+        p = os.path.join(out_dir, f"concept_crop_{key}.png")
+        RV.render_crop(scene, data["camera"], CROP, p, log)
+        RV.side_by_side(p, REF_CROP, os.path.join(out_dir, f"sbs_concept_{key}.jpg"))
+        for name, (eye, tgt) in EYES.items():
+            if key == "night" and name not in NIGHT_EYES:
+                continue
+            R.camera(scene, "EyeCam", (eye[0], eye[2], eye[1]), (tgt[0], tgt[2], tgt[1]), fov=R.PLAYER_FOV)
+            scene.render.resolution_x, scene.render.resolution_y = 1280, 720
+            R.render(scene, os.path.join(out_dir, f"{name}_{key}.png"), log)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out_dir, BATCH + ".blend"))
+    log("done")
+
+
+if __name__ == "__main__":
+    main()

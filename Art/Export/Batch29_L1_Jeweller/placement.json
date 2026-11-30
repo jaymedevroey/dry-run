@@ -1,0 +1,429 @@
+{
+  "batch": "Batch29_L1_Jeweller",
+  "units": "metres, level (Unity) axes: x east, y up, z north; yaw about +y, positive clockwise seen from above",
+  "note": "Building models are authored in level coordinates (pivot on the level origin). Moving parts are authored in level orientation (yaw 0) with the pivot at their origin; motion gives the axis and the signed angle or travel that opens them.",
+  "new_slots": {
+    "Roof_Felt": {
+      "albedo": "#3E3F40",
+      "metallic": 0.0,
+      "smooth": 0.35,
+      "kind": "plain",
+      "unity": "M_Roof_Felt (new: bitumen roofing felt on the flat roofs, mineral grit, moss and standing water patches)"
+    },
+    "Brass_Aged": {
+      "albedo": "#9C8052",
+      "metallic": 1.0,
+      "smooth": 0.55,
+      "kind": "plain",
+      "unity": "M_Brass_Aged (new: door furniture of the jeweller's front door, sash lifts and catches, the grille's padlock; aged lacquered brass, rubbed brighter where held)"
+    }
+  },
+  "instances": [
+    {
+      "model": "SM_L1_Jeweller_B01_Shell",
+      "id": "B01",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "level origin (the arris at pavement level); authored in level coordinates"
+    },
+    {
+      "model": "SM_L1_Jeweller_B01_Roof",
+      "id": "B01",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "level origin (the arris at pavement level); authored in level coordinates"
+    },
+    {
+      "model": "SM_L1_Jeweller_B02_Shell",
+      "id": "B02",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "level origin (the arris at pavement level); authored in level coordinates"
+    },
+    {
+      "model": "SM_L1_Jeweller_B03_Shell",
+      "id": "B03",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "level origin (the arris at pavement level); authored in level coordinates"
+    },
+    {
+      "model": "SM_L1_Jeweller_B01_Blinds_Lit",
+      "id": "O05 O06 O07",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false,
+      "lit": [
+        "Emit_Window_Warm: the slats (the lit rooms behind the blinds)"
+      ],
+      "blinds_down": {
+        "O05": 0.75,
+        "O06": 0.5,
+        "O07": 0.5
+      }
+    },
+    {
+      "model": "SM_L1_Jeweller_O10_StairWindow_LowerSash",
+      "id": "O10",
+      "json": "traversal 'Stair Window'",
+      "position": [
+        9.75,
+        4.242,
+        6.069
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "bottom rail, centre, mid-thickness",
+      "closed_pose": "as placed",
+      "motion": {
+        "type": "slide",
+        "axis_unity": [
+          0,
+          1,
+          0
+        ],
+        "open_m": 0.612
+      }
+    },
+    {
+      "model": "SM_L1_Jeweller_O01_FrontDoor_LeafNorth",
+      "id": "O01",
+      "json": "door 'Front Door'",
+      "position": [
+        -0.6694,
+        0.0,
+        1.2803
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "hinge axis at the leaf's inner face, floor level",
+      "closed_pose": "as placed",
+      "motion": {
+        "type": "hinge",
+        "axis_unity": [
+          0,
+          1,
+          0
+        ],
+        "opens_into": "Showroom",
+        "open_yaw_deg": -90
+      },
+      "lock": "passive leaf (letter plate)"
+    },
+    {
+      "model": "SM_L1_Jeweller_O01_FrontDoor_LeafSouth",
+      "id": "O01",
+      "json": "door 'Front Door'",
+      "position": [
+        -0.1638,
+        0.0,
+        0.4246
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "hinge axis at the leaf's inner face, floor level",
+      "closed_pose": "as placed",
+      "motion": {
+        "type": "hinge",
+        "axis_unity": [
+          0,
+          1,
+          0
+        ],
+        "opens_into": "Showroom",
+        "open_yaw_deg": 90
+      },
+      "lock": "active leaf (cylinder escutcheon)"
+    },
+    {
+      "model": "SM_L1_Jeweller_O08_SideDoor_Leaf",
+      "id": "O08",
+      "json": "door 'Side Door'",
+      "position": [
+        6.653,
+        0.0,
+        0.08
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "hinge axis (west) at the leaf's inner face, floor level",
+      "closed_pose": "as placed",
+      "motion": {
+        "type": "hinge",
+        "axis_unity": [
+          0,
+          1,
+          0
+        ],
+        "opens_into": "Corridor",
+        "open_yaw_deg": -90
+      }
+    },
+    {
+      "model": "SM_L1_Jeweller_O09_FireExit_Leaf",
+      "id": "O09",
+      "json": "door 'Fire Exit'",
+      "position": [
+        11.203,
+        3.2,
+        6.025
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "hinge axis (west) at the leaf's outer face, landing level",
+      "closed_pose": "as placed",
+      "motion": {
+        "type": "hinge",
+        "axis_unity": [
+          0,
+          1,
+          0
+        ],
+        "opens_into": "Fire Escape",
+        "open_yaw_deg": 90
+      }
+    },
+    {
+      "model": "SM_L1_Jeweller_O03_ShopWindow_Pane",
+      "id": "O03",
+      "json": "traversal 'Shop Window (smash)' Pane",
+      "position": [
+        2.9,
+        1.95,
+        0.068
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "centre of the sheet",
+      "size_m": [
+        3.92,
+        1.8,
+        0.012
+      ]
+    },
+    {
+      "model": "SM_L1_Jeweller_O03_ShutterCurtain",
+      "id": "O03",
+      "json": "jeweller.shutter",
+      "position": [
+        2.9,
+        2.15,
+        0.018
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "bottom of the bottom bar, centre (the Shutter root)",
+      "closed_pose": "bottom at 2.15 (day and night); down: translate -1.15 on Unity y",
+      "note": "the curtain runs in the reveal (y 6 to 30 mm behind the face); above the head it is hidden inside the wall up to 4.1 m",
+      "motion": {
+        "type": "slide",
+        "axis_unity": [
+          0,
+          1,
+          0
+        ],
+        "down_m": -1.15,
+        "drop_s": 3
+      }
+    },
+    {
+      "model": "SM_L1_Jeweller_O04_BasementGrille",
+      "id": "O04",
+      "json": "traversal 'Basement Window' (barrier 1: padlock)",
+      "position": [
+        2.875,
+        0.05,
+        -0.08
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "hinge pins (west), bottom of the grille",
+      "closed_pose": "as placed",
+      "motion": {
+        "type": "hinge",
+        "axis_unity": [
+          0,
+          1,
+          0
+        ],
+        "opens_into": "Street",
+        "open_yaw_deg": 100
+      },
+      "padlock_level": [
+        4.543,
+        0.2,
+        -0.12
+      ]
+    },
+    {
+      "model": "SM_L1_Jeweller_O04_BasementPane",
+      "id": "O04",
+      "json": "traversal 'Basement Window' Basement Pane (barrier 2)",
+      "position": [
+        3.7,
+        -0.3,
+        0.245
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "head of the pane, inner face (hinged at its head)",
+      "closed_pose": "as placed",
+      "motion": {
+        "type": "hinge",
+        "axis_unity": [
+          1,
+          0,
+          0
+        ],
+        "open_deg": -90,
+        "note": "negative rotation about Unity +x swings the bottom north, into the utility"
+      }
+    },
+    {
+      "model": "SM_L1_Jeweller_P03_WallLantern",
+      "id": "P03",
+      "position": [
+        -1.17,
+        2.45,
+        1.98
+      ],
+      "yaw": 239.42,
+      "json_yaw": 225,
+      "scale": 1.0,
+      "solid": false,
+      "pivot": "back plate centre, on the wall",
+      "lit": [
+        "Emit_Lamp_Warm: the lantern's glass"
+      ],
+      "light_local_unity": [
+        0.0,
+        -0.1,
+        0.2
+      ]
+    },
+    {
+      "model": "SM_L1_Jeweller_Bulkhead",
+      "id": "P04",
+      "position": [
+        7.15,
+        2.55,
+        -0.15
+      ],
+      "yaw": 180,
+      "scale": 1.0,
+      "solid": false,
+      "pivot": "box centre",
+      "lit": [
+        "Emit_Lamp_Warm: the diffuser"
+      ],
+      "light_local_unity": [
+        0.0,
+        -0.12,
+        0.0
+      ]
+    },
+    {
+      "model": "SM_L1_Jeweller_Bulkhead",
+      "id": "P05",
+      "position": [
+        11.7,
+        5.5,
+        5.85
+      ],
+      "yaw": 180,
+      "scale": 1.0,
+      "solid": false,
+      "pivot": "box centre",
+      "lit": [
+        "Emit_Lamp_Warm: the diffuser"
+      ],
+      "light_local_unity": [
+        0.0,
+        -0.12,
+        0.0
+      ]
+    },
+    {
+      "model": "SM_L1_Jeweller_P34_BellBox",
+      "id": "P34",
+      "position": [
+        6.35,
+        2.9,
+        -0.08
+      ],
+      "yaw": 180,
+      "scale": 1.0,
+      "solid": false,
+      "pivot": "box centre",
+      "lit": [
+        "Emit_Orange: the strobe (alarm only)"
+      ]
+    },
+    {
+      "model": "SM_L1_Jeweller_P35_MeterBox",
+      "id": "P35",
+      "position": [
+        7.95,
+        1.15,
+        -0.06
+      ],
+      "yaw": 180,
+      "scale": 1.0,
+      "solid": false,
+      "pivot": "box centre",
+      "lit": []
+    },
+    {
+      "model": "SM_L1_Jeweller_P36_JunctionBox",
+      "id": "P36",
+      "position": [
+        6.2,
+        0.55,
+        -0.05
+      ],
+      "yaw": 180,
+      "scale": 1.0,
+      "solid": false,
+      "pivot": "box centre",
+      "lit": []
+    }
+  ]
+}
