@@ -1,0 +1,21 @@
+{
+  "batch": "Batch20_L1_Kit",
+  "units": "metres, level (Unity) axes: x east, y up, z north; yaw about +y",
+  "instances": [
+    {
+      "model": "SM_L1_Kit_TerraceHouse1",
+      "id": "B06",
+      "position": [
+        2.305,
+        0.0,
+        18.2
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "lit": [
+        "Emit_Lamp_Warm (wall lamp over the door, O21)"
+      ]
+    }
+  ]
+}

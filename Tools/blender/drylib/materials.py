@@ -750,16 +750,16 @@ L1_CLASSES = {
     "Stone_Dressed":        dict(albedo="#CDBDA8", metallic=0.0, smooth=0.25, kind="dressed",  unity="M_Stone_Dressed (new: tooled stone of heads, sills, copings, quoins, string courses and cornices; lighter than the ashlar, weathered)"),
     "Render_Buff":          dict(albedo="#BCAE98", metallic=0.0, smooth=0.18, kind="render",   unity="M_Render_Buff (new: buff lime render, stained under sills and at the foot, flaking patches)"),
     "Render_White":         dict(albedo="#CEC7BD", metallic=0.0, smooth=0.20, kind="render",   unity="M_Render_White (new: white painted render, dirty grey-white, stained and flaking)"),
-    "Brick_RedBrown":       dict(albedo="#875E4D", metallic=0.0, smooth=0.18, kind="brick",    unity="M_Brick_RedBrown (new: red-brown stock brick, Flemish-look stretcher courses 215 x 65 mm on 10 mm mortar joints, brick-to-brick variation, soot)"),
-    "Slate_Roof":           dict(albedo="#5B5B60", metallic=0.0, smooth=0.40, kind="slate",    unity="M_Slate_Roof (new: Welsh slate, 250 mm gauge courses parallel to the eaves, staggered joints, moss towards the eaves)"),
-    "Clay_Ridge":           dict(albedo="#9A5844", metallic=0.0, smooth=0.30, kind="clay",     unity="M_Clay_Ridge (new: red clay ridge and hip tiles)"),
+    "Brick_RedBrown":       dict(albedo="#745A50", metallic=0.0, smooth=0.18, kind="brick",    unity="M_Brick_RedBrown (new: red-brown stock brick, Flemish-look stretcher courses 215 x 65 mm on 10 mm mortar joints, brick-to-brick variation, soot)"),
+    "Slate_Roof":           dict(albedo="#6E6D70", metallic=0.0, smooth=0.40, kind="slate",    unity="M_Slate_Roof (new: Welsh slate, 250 mm gauge courses parallel to the eaves, staggered joints, moss towards the eaves)"),
+    "Clay_Ridge":           dict(albedo="#735044", metallic=0.0, smooth=0.30, kind="clay",     unity="M_Clay_Ridge (new: red clay ridge and hip tiles)"),
     "Clay_Pot":             dict(albedo="#A6654B", metallic=0.0, smooth=0.25, kind="clay",     unity="M_Clay_Pot (new: terracotta chimney pots, sooted at the rim)"),
     "Lead_Sheet":           dict(albedo="#7C8184", metallic=0.0, smooth=0.32, kind="lead",     unity="M_Lead_Sheet (new: weathered lead with white-grey patina: valleys, flashings, dormer cheeks' aprons; dielectric, the patina is the surface)"),
     "Timber_Painted_Dark":  dict(albedo="#3B3F41", metallic=0.0, smooth=0.45, kind="timber",   unity="M_Timber_Painted_Dark (new: charcoal gloss paint on timber: shopfronts, fascias, doors)"),
     "Timber_Painted_Light": dict(albedo="#D9D5CB", metallic=0.0, smooth=0.45, kind="timber",   unity="M_Timber_Painted_Light (new: off-white paint on timber: sash frames, glazing bars, casements)"),
     "Glass_Window":         dict(albedo="#C9D3D0", metallic=0.0, smooth=0.94, kind="glass",    unity="M_Glass_Window (new variant of M_Glass: single float glazing of sashes and shop windows, a little dirt)"),
     "Cast_Iron_Black":      dict(albedo="#2E3031", metallic=0.0, smooth=0.38, kind="iron",     unity="M_Cast_Iron_Black (new: black-painted cast iron: gutters, downpipes, railings, lamp posts; rust bloom at joints)"),
-    "Stone_Flag":           dict(albedo="#9C8A75", metallic=0.0, smooth=0.30, kind="flags",    unity="M_Stone_Flag (new: sandstone paving flags 600 x 450 mm, joints, tone per flag)"),
+    "Stone_Flag":           dict(albedo="#968B7E", metallic=0.0, smooth=0.30, kind="flags",    unity="M_Stone_Flag (new: sandstone paving flags 600 x 450 mm, joints, tone per flag)"),
     "Granite_Kerb":         dict(albedo="#7A797A", metallic=0.0, smooth=0.35, kind="granite",  unity="M_Granite_Kerb (new: grey granite kerb and coping, speckle)"),
     "Stone_Quay":           dict(albedo="#7D7063", metallic=0.0, smooth=0.25, kind="quay",     unity="M_Stone_Quay (new: quay wall blocks 900 x 450 mm, darker and greener towards the water)"),
     "Asphalt":              dict(albedo="#55524F", metallic=0.0, smooth=0.30, kind="asphalt",  unity="M_Asphalt (new: worn asphalt, aggregate speckle, patched)"),
@@ -896,19 +896,19 @@ def _l1_detail(m, name, spec):
         _bump(nt, bsdf, fine, 0.25, 0.002)
     elif kind == "render":
         streak = _noise(nt, _combine(nt, _math(nt, "MULTIPLY", H, 5.0), _math(nt, "MULTIPLY", S, 0.5)), 1.0, 4.0, 0.6)
-        flake = _map(nt, _noise(nt, P, 1.6, 4.0, 0.65), 0.66, 0.68)
+        flake = _map(nt, _noise(nt, P, 2.5, 5.0, 0.7), 0.72, 0.73)
         col = _mix_rgb(nt, base, _shade(base, 0.78), _map(nt, mid, 0.4, 0.8, 0.0, 0.4))
-        col = _mix_rgb(nt, col, hex_lin("#6B6258"), _map(nt, streak, 0.5, 0.78, 0.0, 0.55))
-        col = _mix_rgb(nt, col, hex_lin("#8C6E5C"), flake)                               # flaked to the brick
+        col = _mix_rgb(nt, col, hex_lin("#7A7268"), _map(nt, streak, 0.55, 0.8, 0.0, 0.3))
+        col = _mix_rgb(nt, col, hex_lin("#A39282"), flake)                               # flaked to the brick
         height = _math(nt, "ADD", _math(nt, "MULTIPLY", flake, -1.0), _math(nt, "MULTIPLY", fine, 0.2))
         _bump(nt, bsdf, height, 0.5, 0.004)
     elif kind == "slate":
-        col, joint = _blocks(nt, H, S, 0.30, 0.25, 0.006, c1=_shade(base, 0.82), c2=_shade(base, 1.14),
-                             mortar_col=hex_lin("#26262A"))
+        col, joint = _blocks(nt, H, S, 0.30, 0.25, 0.006, c1=_shade(base, 0.80), c2=_shade(base, 1.18),
+                             mortar_col=hex_lin("#3A3A3E"))
         frac = _math(nt, "FRACT", _math(nt, "DIVIDE", S, 0.25))
-        moss = _math(nt, "MULTIPLY", _map(nt, mid, 0.55, 0.72), _map(nt, frac, 0.35, 0.0))
+        moss = _math(nt, "MULTIPLY", _map(nt, mid, 0.58, 0.75), _map(nt, big, 0.45, 0.65))
         moss = _math(nt, "MAXIMUM", moss, _map(nt, _noise(nt, P, 7.0, 3.0, 0.6), 0.68, 0.76))
-        col = _mix_rgb(nt, col, hex_lin("#626339"), _math(nt, "MULTIPLY", moss, 0.85))
+        col = _mix_rgb(nt, col, hex_lin("#4C5233"), _math(nt, "MULTIPLY", moss, 0.8))
         col = _mix_rgb(nt, col, hex_lin("#8E8C86"), _map(nt, big, 0.6, 0.8, 0.0, 0.25))     # lichen bloom
         height = _math(nt, "ADD", _math(nt, "MULTIPLY", frac, 1.0), _math(nt, "MULTIPLY", joint, -0.6))
         _bump(nt, bsdf, height, 0.6, 0.008)
@@ -930,7 +930,7 @@ def _l1_detail(m, name, spec):
         pp = nt.nodes.new("ShaderNodeSeparateXYZ")
         nt.links.new(P, pp.inputs["Vector"])
         col, joint = _blocks(nt, pp.outputs["X"], pp.outputs["Y"], 0.60, 0.45, 0.008, c1=_shade(base, 0.84),
-                             c2=_shade(base, 1.12), mortar_col=hex_lin("#4A423B"))
+                             c2=_shade(base, 1.12), mortar_col=hex_lin("#6A625A"))
         col = _mix_rgb(nt, col, _shade(base, 0.6), _map(nt, mid, 0.5, 0.8, 0.0, 0.45))
         height = _math(nt, "ADD", _math(nt, "MULTIPLY", joint, -1.0), _math(nt, "MULTIPLY", fine, 0.2))
         _bump(nt, bsdf, height, 0.5, 0.005)

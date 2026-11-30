@@ -258,13 +258,15 @@ def architrave(m, u, width, sill, head, band=0.15, proud=0.04, keystone=True, si
 # ---------------------------------------------------------------- windows
 
 def _room(m, u, width, sill, head, lit, dress, y0, depth=0.45):
-    """What is seen through a window: lit, a warm glowing back panel (Emit_Window_Warm) with a blind (light slats over
+    """What is seen through a window: lit, a warm glowing room box (Emit_Window_Warm) with a blind (light slats over
     the top `dress` fraction) or curtains (two dark drapes); dark, an unlit back panel and drapes."""
     yb = y0 + depth
-    if lit:
-        m.box((u, yb, sill), (u + width, yb + 0.02, head), GLOW, core=False)
-    else:
-        m.box((u, yb, sill), (u + width, yb + 0.02, head), DARK, core=False)
+    s = GLOW if lit else DARK
+    # a shallow room box (back, both sides, ceiling) so the glow fills the opening from oblique views too
+    m.box((u, yb, sill), (u + width, yb + 0.02, head), s, core=False)
+    m.box((u + 0.002, y0 + 0.01, sill), (u + 0.022, yb, head), s, core=False)
+    m.box((u + width - 0.022, y0 + 0.01, sill), (u + width - 0.002, yb, head), s, core=False)
+    m.box((u + 0.022, y0 + 0.01, head - 0.022), (u + width - 0.022, yb, head - 0.002), s, core=False)
     if dress is None:
         return
     kind, frac = dress if isinstance(dress, tuple) else (dress, 0.45)
@@ -298,10 +300,10 @@ def _sash(m, x0, x1, z0, z1, y0, y1, bars=1, bottom=0.05, top=0.05, stile=0.045,
 
 
 def sash_window(m, u, sill, size="M", width=None, height=None, lit=False, dress="blind", head="stone",
-                keystone=False, sill_stone=True, reveal=REVEAL):
+                keystone=False, sill_stone=True, reveal=REVEAL, head_depth=0.22):
     """A sash window 2 over 2 in the opening u..u+width, sill..sill+height (size S, M or L from SASH, or explicit
     width and height): box frame at `reveal` behind the face, upper sash outside the lower one, a meeting rail, one
-    glazing bar per sash, glass; a stone head ('stone', or None) and a stone sill; behind it a room panel, lit
+    glazing bar per sash, glass; a stone head ('stone', or None; head_depth high: keep its top below the eaves' slates) and a stone sill; behind it a room panel, lit
     (Emit_Window_Warm) or dark, with dress 'blind', 'curtain', ('blind', fraction) or None. Returns its Opening."""
     w, h = SASH[size] if width is None else (width, height)
     o = Opening(u, w, sill, sill + h, "window, sash 2 over 2")
@@ -318,7 +320,7 @@ def sash_window(m, u, sill, size="M", width=None, height=None, lit=False, dress=
     _sash(m, sx0, sx1, sz0, zm + 0.018, y0 + 0.042, y0 + 0.076, bottom=0.07, top=0.036)      # lower, inner
     _room(m, u, w, sill, sill + h, lit, dress, y1)
     if head == "stone":
-        stone_head(m, u, w, sill + h, keystone=keystone)
+        stone_head(m, u, w, sill + h, depth=head_depth, keystone=keystone)
     if sill_stone:
         stone_sill(m, u, w, sill)
     return {"slots": _slots(m), "opening": o, "lit": lit}
