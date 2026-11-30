@@ -726,20 +726,25 @@ def r_ballast(c, p):
 
 
 def r_timber(c, p):
+    """Painted joinery (shopfronts, sashes, doors): satin paint, brush marks along V (the stiles run vertically),
+    no scattered chips (the first kit's chips read as white speckles on the black shopfronts). Wear only as a few
+    soft rubs through to the undercoat, most of them in v 0 to 0.15 of the 1 m tile: 1.0 to 1.15 m above a floor
+    at UV v = 0 (hand height); the mesh carries no edge mask, so edge wear is left to the model."""
     base = hexl(p["albedo"])
     dark = luma(base) < 100
-    grain = nz(c, 0.5, c.s(1), sy=0.004, octaves=3)
-    brush = nz(c, 0.15, c.s(2), sy=0.002, octaves=2)
-    col = base[None, None, :] * (0.95 + 0.06 * grain + 0.04 * brush)[..., None]
-    dirt = sstep(0.5, 1.0, nz(c, 0.3, c.s(3), octaves=5))
-    col = mix(col, (base * 0.8) if not dark else (base * 1.2), dirt * 0.25)
-    chips = sstep(1.1, 1.18, nz(c, 0.05, c.s(4), octaves=4))           # nz runs past 1 in its top 5 %
-    under = hexl("#7D7A72") if dark else hexl("#8A8072")
-    col = mix(col, under, chips)
-    h = (0.0002 * grain + 0.0001 * brush - 0.0005 * chips).astype(F)
-    h = blur(h, 0.6)
-    sm = (p["smooth"] - 0.1 * dirt - 0.25 * chips).astype(F)
-    return dict(alb=col, h=h, sm=sm, wet=np.clip(chips + dirt * 0.3, 0, 1), ao=cavity_ao(c, h, 0.004, 0.0005, 0.4, 0.7))
+    brush = nz(c, 0.0016, c.s(2), sy=0.18, octaves=3)
+    drag = nz(c, 0.006, c.s(5), sy=0.5, octaves=2)
+    tone = nz(c, 0.35, c.s(1), octaves=3)
+    col = base[None, None, :] * (1.0 + 0.04 * (tone - 0.5) + 0.02 * (brush - 0.5))[..., None]
+    band = np.exp(-((c.y[:, None] / c.tw - 0.08) / 0.04) ** 2).astype(F)          # hand height, see above
+    rub = band * sstep(0.45, 0.85, nz(c, 0.12, c.s(8), sy=0.02, octaves=3))
+    under = hexl("#3D3732") if dark else hexl("#BDB5A7")
+    col = mix(col, under, rub * (0.4 if dark else 0.28))
+    if not dark:
+        col = mix(col, base * 0.92, sstep(0.55, 1.0, nz(c, 0.3, c.s(3), octaves=4)) * 0.12)
+    h = (0.00003 * brush + 0.00001 * drag - 0.00004 * rub).astype(F)
+    sm = (p["smooth"] + 0.03 * (brush - 0.5) - 0.15 * rub).astype(F)
+    return dict(alb=col, h=h, sm=sm, wet=np.clip(0.15 + 0.5 * rub, 0, 1), ao=c.full(1.0) - 0.05 * rub)
 
 
 def r_ply(c, p):
@@ -854,6 +859,335 @@ def r_moss(c, p):
     return dict(alb=col, h=h, sm=sm, wet=cover, ao=cavity_ao(c, h, 0.01, 0.003, 0.6))
 
 
+# ---------------------------------------------------------------- interior helpers and recipes
+def strokes(c, segs, soft=0.0):
+    """Periodic line segments: segs = [(x0, y0, x1, y1, half width, strength)] in metres (may run past the tile; they
+    wrap). Returns the max coverage (H, W) 0..1, anti-aliased over at least 0.7 px."""
+    out = c.full()
+    for x0, y0, x1, y1, hw, k in segs:
+        pad = hw + soft + 2.0 / c.ppm
+        i0, i1 = int(math.floor((min(x0, x1) - pad) * c.ppm)), int(math.ceil((max(x0, x1) + pad) * c.ppm)) + 1
+        j0, j1 = int(math.floor((min(y0, y1) - pad) * c.ppm)), int(math.ceil((max(y0, y1) + pad) * c.ppm)) + 1
+        i1, j1 = min(i1, i0 + c.W), min(j1, j0 + c.H)
+        xs = ((np.arange(i0, i1) + 0.5) / c.ppm).astype(F)[None, :]
+        ys = ((np.arange(j0, j1) + 0.5) / c.ppm).astype(F)[:, None]
+        dx, dy = x1 - x0, y1 - y0
+        t = np.clip(((xs - x0) * dx + (ys - y0) * dy) / max(dx * dx + dy * dy, 1e-12), 0, 1)
+        d = np.hypot(xs - (x0 + t * dx), ys - (y0 + t * dy))
+        v = (1.0 - sstep(hw, hw + soft + 0.7 / c.ppm, d)) * k
+        if hw < 0.5 / c.ppm:                                   # sub-pixel lines: coverage, not full strength
+            v *= max(0.35, 2.0 * hw * c.ppm)
+        ix, iy = np.arange(i0, i1) % c.W, np.arange(j0, j1) % c.H
+        sel = np.ix_(iy, ix)
+        out[sel] = np.maximum(out[sel], v)
+    return out
+
+
+def crack_segs(rng, tw, n, length, hw, k):
+    """Hairline cracks: jagged random walks about a slowly turning trend, 6 mm steps, an odd short branch."""
+    segs = []
+    todo = [(rng.random() * tw, rng.random() * tw, rng.uniform(0, 2 * np.pi), rng.uniform(*length)) for _ in range(n)]
+    while todo:
+        x, y, a0, L = todo.pop()
+        step = 0.006
+        for _ in range(int(L / step)):
+            a0 += rng.normal(0, 0.08)
+            a = a0 + rng.normal(0, 0.45)
+            nx_, ny_ = x + math.cos(a) * step, y + math.sin(a) * step
+            segs.append((x, y, nx_, ny_, hw, k * rng.uniform(0.6, 1.0)))
+            x, y = nx_, ny_
+            if rng.random() < 0.025 and L > 0.08:
+                todo.append((x, y, a0 + rng.choice([-1, 1]) * rng.uniform(0.5, 1.0), L * 0.25))
+    return segs
+
+
+def r_plaster_int(c, p):
+    """Painted plaster indoors: emulsion over skim. Soft tonal drift, roller laps and stipple, orange peel in the
+    normal. Staff: a few light scuffs (mostly level, as from chairs and trolleys) and hairline cracks; no damp."""
+    base = hexl(p["albedo"])
+    staff = p.get("staff", False)
+    drift = nz(c, 1.2, c.s(1), octaves=3)
+    roll = nz(c, 0.23, c.s(2), sy=0.9, octaves=2)
+    stip = nz(c, 0.004, c.s(3), octaves=2)
+    peel = nz(c, 0.0025, c.s(4), octaves=2)
+    wave = nz(c, 0.6, c.s(5), octaves=2)
+    shade = 1.0 + (0.045 if staff else 0.03) * (drift - 0.5) + 0.01 * (roll - 0.5) + 0.012 * (stip - 0.5)
+    col = base[None, None, :] * shade[..., None]
+    h = 0.00004 * peel + 0.00002 * stip + 0.0004 * wave
+    sm = p["smooth"] + 0.03 * (roll - 0.5) + 0.02 * (peel - 0.5)
+    ao = c.full(1.0)
+    if staff:
+        rng = np.random.default_rng(c.s(10))
+        segs = []
+        for _ in range(14):
+            x, y = rng.random(2) * c.tw
+            a = rng.normal(0, 0.25) + (np.pi if rng.random() < 0.5 else 0.0)
+            L = rng.uniform(0.04, 0.25)
+            segs.append((x, y, x + L * math.cos(a), y + L * math.sin(a), rng.uniform(0.001, 0.004), rng.uniform(0.35, 1.0)))
+        sc = strokes(c, segs, soft=0.003) * (0.35 + 0.65 * nz(c, 0.03, c.s(11), sy=0.002, octaves=2))
+        col = mix(col, hexl("#8C877D"), np.clip(sc, 0, 1) * 0.2)
+        sm = sm - 0.05 * sc
+        cr = strokes(c, crack_segs(rng, c.tw, 4, (0.15, 0.45), 0.0003, 1.0))
+        col *= (1.0 - 0.14 * cr)[..., None]
+        h = h - 0.00015 * cr
+        ao = ao - 0.2 * cr
+    return dict(alb=col, h=h.astype(F), sm=sm.astype(F), wet=c.full(0.0), ao=ao.astype(F))
+
+
+def r_terrazzo(c, p):
+    """Polished terrazzo: warm grey cement matrix, marble chips 5 to 15 mm (cream, white, greys, rust; no black),
+    a little fine aggregate, brass divider strips 3 mm on a 1.2 m grid (lines at u, v = 0 and 1.2 m)."""
+    rng = np.random.default_rng(c.s(1))
+    matrix = hexl("#B3AA9B")[None, None, :] * (0.96 + 0.08 * nz(c, 0.4, c.s(2), octaves=4))[..., None]
+    matrix = matrix * (0.95 + 0.1 * nz(c, 0.0015, c.s(3), octaves=2))[..., None]
+    pal = [(0.36, "#E2D8C6"), (0.16, "#EFEAE1"), (0.22, "#ABA79F"), (0.1, "#8C8781"), (0.16, "#9C6B55")]
+    cum = np.cumsum([w for w, _ in pal])
+    cols = np.stack([hexl(h) for _, h in pal])
+    col = matrix.copy()
+    taken = c.full()
+    height = c.full()
+    for size, keep, thr, k in ((0.016, 0.75, 0.08, 4), (0.009, 0.8, 0.08, 5), (0.005, 0.6, 0.08, 6)):
+        f1, f2, rnd = worley(c, size, c.s(k), jitter=0.9)
+        rad = 0.42 + 0.2 * rnd[..., 2]
+        shape = np.minimum(sstep(thr, thr + 0.08, f2 - f1), sstep(rad, rad - 0.08, f1))
+        inside = shape * (rnd[..., 0] < keep) * (1.0 - taken)
+        ci = np.clip(np.searchsorted(cum, rnd[..., 1] * cum[-1]), 0, len(pal) - 1)
+        cc = cols[ci] * (0.9 + 0.2 * rnd[..., 2])[..., None]
+        if size < 0.006:
+            cc = mix(cc, matrix, 0.45)                                # fine aggregate: low contrast
+        col = mix(col, cc, inside)
+        taken = np.maximum(taken, np.minimum(sstep(0.0, thr, f2 - f1), sstep(rad + 0.12, rad, f1)) * (rnd[..., 0] < keep))
+        height += 0.00002 * inside
+    vein = 1.0 - sstep(0.0, 0.08, np.abs(nz(c, 0.006, c.s(7), octaves=2) - 0.5))
+    col *= (1.0 - 0.06 * vein * taken)[..., None]
+    gx = np.abs(((c.x + 0.6) % 1.2) - 0.6)[None, :]
+    gy = np.abs(((c.y + 0.6) % 1.2) - 0.6)[:, None]
+    d = np.minimum(np.broadcast_to(gx, (c.H, c.W)), np.broadcast_to(gy, (c.H, c.W)))
+    strip = 1.0 - sstep(0.0015, 0.0015 + 1.0 / c.ppm, d)
+    brass = hexl("#C2A060")[None, None, :] * (0.92 + 0.16 * nz(c, 0.05, c.s(8), octaves=2))[..., None]
+    col = mix(col, brass, strip)
+    wear = sstep(0.5, 0.95, nz(c, 0.6, c.s(9), octaves=3))
+    h = height + 0.0003 * nz(c, 0.8, c.s(10), octaves=2) - 0.00002 * sstep(0.9, 1.0, nz(c, 0.002, c.s(11), octaves=1))
+    sm = p["smooth"] + 0.03 * (taken - 0.5) - 0.07 * wear + 0.08 * strip
+    return dict(alb=col, h=h.astype(F), sm=sm.astype(F), wet=c.full(0.0), ao=c.full(1.0), metal=strip.astype(F))
+
+
+def r_vinyl(c, p):
+    """Worn sheet vinyl: faint marbled print, fine fleck, scuff trails along U, heel marks, light scratches, a welded
+    seam every 2 m (at u = 0). Mask B: dirt (scuffs, seam), kept under 0.4 so the shader never makes puddles of it."""
+    base = hexl(p["albedo"])
+    m = nz(c, 0.3, c.s(1), octaves=5)
+    vein = (1.0 - sstep(0.0, 0.03, np.abs(m - 0.5))) * sstep(0.3, 0.7, nz(c, 0.4, c.s(2), octaves=3))
+    cloud = nz(c, 0.15, c.s(3), octaves=4)
+    col = base[None, None, :] * (0.95 + 0.1 * cloud)[..., None]
+    col = mix(col, hexl("#6C675D"), vein * 0.45)
+    fleck = nz(c, 0.003, c.s(4), octaves=1)
+    col = mix(col, hexl("#A8A397"), sstep(0.88, 1.0, fleck) * 0.4)
+    col = mix(col, hexl("#625E56"), sstep(0.12, 0.0, fleck) * 0.3)
+    trail = sstep(0.6, 1.0, nz(c, 0.4, c.s(5), sy=0.05, octaves=4)) * (0.6 + 0.4 * nz(c, 0.25, c.s(6), octaves=2))
+    col = mix(col, hexl("#5E5A52"), trail * 0.15)
+    rng = np.random.default_rng(c.s(7))
+    heel, scr = [], []
+    for _ in range(10):
+        x, y = rng.random(2) * c.tw
+        a, L = rng.normal(0, 0.5), rng.uniform(0.01, 0.045)
+        heel.append((x, y, x + L * math.cos(a), y + L * math.sin(a), rng.uniform(0.0015, 0.004), rng.uniform(0.4, 0.8)))
+    for _ in range(60):
+        x, y = rng.random(2) * c.tw
+        a, L = rng.normal(0, 0.6) + (np.pi if rng.random() < 0.5 else 0), rng.uniform(0.05, 0.35)
+        scr.append((x, y, x + L * math.cos(a), y + L * math.sin(a), 0.0003, rng.uniform(0.4, 1.0)))
+    hm = strokes(c, heel, soft=0.002)
+    sc = strokes(c, scr)
+    col = mix(col, hexl("#2E2C2A"), hm * 0.6)
+    col = col * (1.0 + 0.08 * sc)[..., None]
+    d = np.minimum(c.x, c.tw - c.x)[None, :].repeat(c.H, 0)
+    seam = 1.0 - sstep(0.002, 0.002 + 1.0 / c.ppm, d)
+    col = mix(col, hexl("#7C776B"), seam)
+    col *= (1.0 - 0.08 * sstep(0.012, 0.002, d))[..., None]
+    h = (0.00006 * cloud - 0.0002 * (1.0 - sstep(0.0, 0.0035, np.abs(d - 0.0025))) + 0.00003 * hm - 0.00003 * sc).astype(F)
+    h = blur(h, 0.6)
+    sm = p["smooth"] - 0.1 * trail - 0.1 * sc - 0.1 * hm + 0.03 * (cloud - 0.5)
+    dirt = np.clip(0.35 * trail + 0.35 * hm + 0.2 * sstep(0.012, 0.002, d), 0, 0.38)
+    return dict(alb=col, h=h, sm=sm.astype(F), wet=dirt, ao=cavity_ao(c, h, 0.004, 0.0002, 0.4, 0.8))
+
+
+def _T(r):
+    """Swap U and V of a recipe's result (drawn along U, delivered along V)."""
+    out = {}
+    for k, v in r.items():
+        if isinstance(v, np.ndarray) and v.ndim == 3:
+            out[k] = np.ascontiguousarray(v.transpose(1, 0, 2))
+        elif isinstance(v, np.ndarray) and v.ndim == 2:
+            out[k] = np.ascontiguousarray(v.T)
+        else:
+            out[k] = v
+    return out
+
+
+def r_boards(c, p):
+    """Old pine floorboards 140 mm wide (16 per 2.24 m), lengths 0.7 to 2.0 m with butt joints, straight fine grain,
+    stained mid-brown, dark gaps, slight cupping, nails at 448 mm joists, worn paler along walking lines. Drawn with
+    the boards along U, delivered along V (the boards run up the texture)."""
+    n = 16
+    bw = c.tw / n
+    cs = courses(c, [bw] * n, c.s(1), lengths=(0.7, 2.0))
+    rnd = cs["rnd"]
+    along = cs["fx"] * cs["L"]
+    across = cs["fy"] * bw
+    spacing = 0.0035 + 0.003 * rnd[..., 1]
+    warp = 0.0015 * nz(c, 0.4, c.s(2), sy=0.05, octaves=3) + (rnd[..., 2] - 0.5) * 0.004 * along
+    irreg = 1.6 * nz(c, 0.5, c.s(7), sy=0.012, octaves=2)                  # ring widths vary across the board
+    ring = ((across + warp + rnd[..., 3] * 0.05) / spacing + irreg) % 1.0
+    late = sstep(0.6, 0.78, ring) * (1.0 - sstep(0.88, 1.0, ring)) * (0.55 + 0.45 * rnd[..., 3])
+    fine = nz(c, 0.15, c.s(3), sy=0.0012, octaves=2)
+    tone = 0.86 + 0.26 * rnd[..., 0]
+    col = mix(hexl("#7E5D3E"), hexl("#4A311F"), late * 0.75)
+    col = col * (tone * (0.95 + 0.1 * fine))[..., None]
+    col = mix(col, col * np.array([1.08, 0.97, 0.85], F), sstep(0.7, 1.0, rnd[..., 2]))      # ambered boards
+    rng = np.random.default_rng(c.s(4))
+    kn = c.full()
+    for _ in range(10):
+        kx, ky = rng.random() * c.tw, (rng.integers(n) + rng.uniform(0.3, 0.7)) * bw
+        kn = np.maximum(kn, strokes(c, [(kx - 0.004, ky, kx + 0.004, ky, rng.uniform(0.003, 0.006), 1.0)], soft=0.004))
+    col = mix(col, hexl("#3A2414"), kn * 0.8)
+    wear = sstep(0.5, 0.95, nz(c, 1.1, c.s(5), sy=0.45, octaves=2))
+    col = mix(col, col * np.array([1.25, 1.2, 1.15], F), wear * 0.35)
+    gw = 0.0012 + 0.0008 * nz(c, 0.3, c.s(6), sy=0.05, octaves=2)
+    gap = np.maximum(1.0 - sstep(gw, gw + 1.0 / c.ppm, cs["dy"]), 1.0 - sstep(0.0006, 0.0006 + 1.0 / c.ppm, cs["dx"]))
+    col = mix(col, hexl("#1C140E"), gap)
+    edge_dirt = sstep(0.008, 0.0, cs["dy"]) * (1.0 - gap)
+    col = col * (1.0 - 0.12 * edge_dirt)[..., None]
+    jx = np.abs(((c.x + 0.224) % 0.448) - 0.224)[None, :]
+    yb = np.minimum(across, bw - across)
+    nail = 1.0 - sstep(0.0018, 0.0028, np.hypot(np.broadcast_to(jx, (c.H, c.W)), yb - 0.02))
+    col = mix(col, hexl("#2A2624"), nail * 0.85)
+    h = 0.0005 * (2.0 * cs["fy"] - 1.0) ** 2 + 0.00004 * late + 0.00002 * fine - 0.003 * gap - 0.0002 * nail
+    h = blur(h.astype(F), 0.6)
+    sm = p["smooth"] - 0.1 * wear + 0.03 * (late - 0.5) - 0.2 * gap
+    wet = np.clip(0.3 * gap + 0.15 * edge_dirt, 0, 0.38)
+    return _T(dict(alb=col, h=h, sm=sm.astype(F), wet=wet, ao=cavity_ao(c, h, 0.004, 0.0015, 0.7, 0.4)))
+
+
+def r_veneer(c, p):
+    """Walnut veneer, grain along V: 8 book-matched leaves of 150 mm per 1.2 m, fine straight grain streaks and
+    pores 1 to 3 mm, a subtle cathedral figure (ring contours about 6 mm apart, arches up the leaf's middle)."""
+    leaf_px = c.W // 8
+    leaf = 0.15
+    rng = np.random.default_rng(c.s(1))
+    xl = (c.x % leaf)[None, :]
+    k = (c.x // leaf).astype(int)
+    cx = np.array([0.075 + rng.uniform(-0.025, 0.025) for _ in range(8)], F)[k][None, :]
+    ph = np.array([rng.random() for _ in range(8)], F)[k][None, :]
+    s = 0.005
+    m = 10                                                            # arches every 120 mm up the leaf, tiling
+    F_ = 6.0 * (xl - cx) ** 2 + (m * s / c.tw) * (c.y[:, None] + ph * c.tw) + 0.0012 * nz(c, 0.03, c.s(2), sy=0.3, octaves=3)
+    ringv = 0.5 + 0.5 * np.cos(2 * np.pi * F_ / s)
+    late = sstep(0.5, 1.0, ringv)
+    fine = sstep(0.2, 0.8, nz(c, 0.0016, c.s(3), sy=0.3, octaves=1))
+    streak = nz(c, 0.006, c.s(4), sy=0.4, octaves=2)
+    pores = sstep(0.75, 1.0, nz(c, 0.0012, c.s(5), sy=0.006, octaves=1))
+    t = np.clip(0.5 + 0.3 * (fine - 0.5) + 0.2 * (streak - 0.5) - 0.2 * late, 0, 1)
+    col = ramp(t, [(0.0, hexl("#3A2518")), (0.5, hexl("#5E4130")), (1.0, hexl("#7A5640"))])
+    col = col * (1.0 - 0.2 * pores)[..., None]
+    col = col * (0.96 + 0.08 * nz(c, 0.3, c.s(6), octaves=2))[..., None]
+    h = (0.00002 * fine - 0.00003 * pores + 0.00001 * late).astype(F)
+    sm = p["smooth"] + 0.03 * (fine - 0.5) - 0.08 * pores
+    r = dict(alb=col.astype(F), h=h, sm=sm.astype(F), wet=c.full(0.0), ao=c.full(1.0) - 0.05 * pores)
+    for kk in (1, 3, 5, 7):                                          # book-match: odd leaves mirror the one before
+        dst = slice(kk * leaf_px, (kk + 1) * leaf_px)
+        src = slice(kk * leaf_px - 1, (kk - 1) * leaf_px - 1 if kk > 1 else None, -1)
+        for key in ("alb", "h", "sm", "ao"):
+            r[key][:, dst] = r[key][:, src]
+    joint = (np.arange(c.W) % leaf_px == 0)[None, :]
+    r["alb"] = np.where(joint[..., None], r["alb"] * 0.93, r["alb"]).astype(F)
+    return r
+
+
+def r_weave(c, p):
+    """Plain-weave linen: 128 threads each way per tile (about 2 mm at 0.25 m, 4 px each), slubs, heathered flax."""
+    N = 128
+    u = (c.x * N / c.tw)[None, :]
+    v = (c.y * N / c.tw)[:, None]
+    iu, iv = np.floor(u).astype(int), np.floor(v).astype(int)
+    fu, fv = u - iu, v - iv
+    over = ((iu + iv) % 2 == 0)
+    warp_h = np.sin(np.pi * fu) * (0.6 + 0.4 * np.sin(np.pi * fv))
+    weft_h = np.sin(np.pi * fv) * (0.6 + 0.4 * np.sin(np.pi * fu))
+    hh = np.where(over, warp_h, weft_h)
+    rng = np.random.default_rng(c.s(1))
+    tw_, tf_ = rng.random(N).astype(F), rng.random(N).astype(F)
+    slub_w = nz(c, 0.004, c.s(2), sy=0.03, octaves=2)
+    slub_f = nz(c, 0.03, c.s(3), sy=0.004, octaves=2)
+    tone = np.where(over, 0.94 + 0.12 * tw_[iu % N] + 0.06 * (slub_w - 0.5), 0.94 + 0.12 * tf_[iv % N] + 0.06 * (slub_f - 0.5))
+    base = hexl(p["albedo"])
+    col = base[None, None, :] * (tone * (0.9 + 0.1 * hh))[..., None]
+    col = col * (0.97 + 0.06 * nz(c, 0.05, c.s(4), octaves=3))[..., None]
+    h = (0.00008 * hh + 0.00003 * np.where(over, slub_w, slub_f)).astype(F)
+    sm = p["smooth"] + 0.04 * (hh - 0.5)
+    return dict(alb=col, h=h, sm=sm.astype(F), wet=c.full(0.0), ao=(0.85 + 0.15 * hh).astype(F))
+
+
+def r_velvet(c, p):
+    """Velvet: dense short pile, no visible weave; soft crush marks change the tone and sheen."""
+    base = hexl(p["albedo"])
+    pile = nz(c, 0.0012, c.s(1), octaves=2)
+    crush = nz(c, 0.03, c.s(2), sy=0.015, octaves=4)
+    col = base[None, None, :] * (0.94 + 0.12 * crush + 0.06 * (pile - 0.5))[..., None]
+    h = (0.00002 * pile + 0.00003 * crush).astype(F)
+    sm = p["smooth"] + 0.06 * (crush - 0.5)
+    return dict(alb=col, h=h, sm=sm.astype(F), wet=c.full(0.0), ao=(0.92 + 0.08 * pile).astype(F))
+
+
+def r_rug(c, p):
+    """Short-pile wool rug field: tufts on a 3.9 mm offset grid, heathered yarn, a flattened paler walk patch."""
+    N = 128
+    u = (c.x * N / c.tw)[None, :]
+    v = (c.y * N / c.tw)[:, None]
+    iv = np.floor(v).astype(int)
+    u = u + 0.5 * (iv % 2)
+    iu = np.floor(u).astype(int)
+    fu, fv = u - iu, v - iv
+    rng = np.random.default_rng(c.s(1))
+    rr = rng.random((N, N)).astype(F)
+    tr = rr[iv % N, iu % N]
+    tuft = np.clip(1.0 - np.hypot(fu - 0.5, fv - 0.5) * 1.6, 0, 1)
+    heather = nz(c, 0.002, c.s(2), octaves=2)
+    walk = sstep(0.5, 0.95, nz(c, 0.35, c.s(3), octaves=3))
+    base = hexl(p["albedo"])
+    col = base[None, None, :] * (0.85 + 0.2 * tuft + 0.1 * tr + 0.1 * (heather - 0.5))[..., None]
+    col = col * (0.95 + 0.1 * nz(c, 0.12, c.s(4), octaves=3))[..., None]
+    col = mix(col, base * 1.15, walk * 0.4)
+    h = (0.0004 * tuft * (0.8 + 0.4 * tr) * (1.0 - 0.5 * walk)).astype(F)
+    sm = p["smooth"] + 0.03 * walk
+    return dict(alb=col, h=h, sm=sm.astype(F), wet=c.full(0.0), ao=(0.7 + 0.3 * tuft).astype(F))
+
+
+def r_leather(c, p):
+    """Upholstery leather: fine pebble grain (about 2.5 mm cells, a coarser 8 mm layer), mottled tone, a few soft
+    creases; soft sheen on the tops, duller in the valleys."""
+    base = hexl(p["albedo"])
+    f1, f2, _ = worley(c, 0.0025, c.s(1), jitter=1.0)
+    g1, g2, _ = worley(c, 0.008, c.s(2), jitter=1.0)
+    fine = sstep(0.0, 0.3, f2 - f1)
+    coarse = sstep(0.0, 0.2, g2 - g1)
+    rng = np.random.default_rng(c.s(3))
+    segs = []
+    for _ in range(6):
+        x, y = rng.random(2) * c.tw
+        a = rng.uniform(0, np.pi)
+        for _ in range(int(rng.uniform(0.03, 0.09) / 0.005)):
+            a += rng.normal(0, 0.2)
+            segs.append((x, y, x + 0.005 * math.cos(a), y + 0.005 * math.sin(a), 0.0004, 1.0))
+            x, y = x + 0.005 * math.cos(a), y + 0.005 * math.sin(a)
+    crease = strokes(c, segs, soft=0.0015)
+    mott = nz(c, 0.04, c.s(4), octaves=4)
+    col = base[None, None, :] * (0.9 + 0.12 * fine + 0.05 * coarse + 0.1 * (mott - 0.5))[..., None]
+    col = col * (1.0 - 0.12 * crease)[..., None]
+    h = (0.0001 * fine + 0.00006 * coarse - 0.0001 * crease).astype(F)
+    sm = p["smooth"] + 0.08 * (fine - 0.7) - 0.05 * crease
+    return dict(alb=col, h=h, sm=sm.astype(F), wet=c.full(0.0), ao=(0.8 + 0.2 * fine * coarse).astype(F))
+
+
 # ---------------------------------------------------------------- the sets
 # slot: (recipe, px, tile metres, albedo target (mean, sRGB), smoothness dry, wet, params). Albedo targets: the slot's
 # albedo (materials.L1_CLASSES or the zone's), moved where the concept reads darker (flags, asphalt).
@@ -869,7 +1203,7 @@ SETS = {
     "Stone_Quay":            (r_quay, 2048, 2.2, "#6C655D", 0.25, 0.60, {}),
     "Asphalt":               (r_asphalt, 2048, 4.0, "#4A4845", 0.30, 0.75, {}),
     "Concrete_Slab":         (r_concrete, 2048, 4.8, "#847E75", 0.28, 0.65, {}),
-    "Timber_Painted_Dark":   (r_timber, 1024, 1.0, "#3B3F41", 0.45, 0.70, {}),
+    "Timber_Painted_Dark":   (r_timber, 1024, 1.0, "#2C2E30", 0.50, 0.70, {}),
     "Timber_Painted_Light":  (r_timber, 1024, 1.0, "#D9D5CB", 0.45, 0.70, {}),
     "Boarding_Ply":          (r_ply, 1024, 2.44, "#A88C68", 0.25, 0.55, {}),
     "Roof_Felt":             (r_felt, 1024, 2.0, "#383939", 0.35, 0.75, {}),
@@ -888,7 +1222,20 @@ SETS = {
     "Roof_Felt_Mineral":     (r_felt, 1024, 2.0, "#6E6C66", 0.18, 0.60, {"mineral": True}),
     "Weather_Grime":         (r_grime, 1024, 4.0, None, 0.0, 0.0, {}),
     "Weather_Moss":          (r_moss, 1024, 1.0, "#5B6034", 0.12, 0.30, {}),
+    # interior (Batch29 jeweller, 41 to 43): smoothness wet = dry (no rain indoors)
+    "Plaster_Int_White":     (r_plaster_int, 2048, 3.0, "#E9E4D8", 0.15, 0.15, {}),
+    "Plaster_Int_Staff":     (r_plaster_int, 2048, 3.0, "#D8D3C4", 0.18, 0.18, {"staff": True}),
+    "Floor_Terrazzo":        (r_terrazzo, 2048, 2.4, "#C4BBAB", 0.60, 0.60, {}),
+    "Floor_Vinyl":           (r_vinyl, 1024, 2.0, "#8A8578", 0.38, 0.38, {}),
+    "Floor_Boards":          (r_boards, 2048, 2.24, "#6E4E33", 0.32, 0.32, {}),
+    "Wood_Veneer":           (r_veneer, 1024, 1.2, "#5E4130", 0.45, 0.45, {}),
+    "Fabric_Linen":          (r_weave, 512, 0.25, "#D3C7AD", 0.12, 0.12, {}),
+    "Fabric_Velvet_Navy":    (r_velvet, 512, 0.25, "#1F2638", 0.14, 0.14, {}),
+    "Fabric_Rug":            (r_rug, 512, 0.5, "#7A3B31", 0.05, 0.05, {}),
+    "Leather_Brown":         (r_leather, 512, 0.4, "#5C3D2B", 0.42, 0.42, {}),
 }
+INTERIOR = ["Plaster_Int_White", "Plaster_Int_Staff", "Floor_Terrazzo", "Floor_Vinyl", "Floor_Boards", "Wood_Veneer",
+            "Fabric_Linen", "Fabric_Velvet_Navy", "Fabric_Rug", "Leather_Brown"]
 PRIORITY = ["Brick_RedBrown", "Stone_Ashlar_Buff", "Stone_Dressed", "Render_Buff", "Render_White", "Slate_Roof",
             "Stone_Flag", "Granite_Kerb", "Stone_Quay", "Asphalt"]
 NOTES = {
@@ -907,6 +1254,22 @@ NOTES = {
     "Facade_Render_Windowed": "as Facade_Brick_Windowed on render; tiles in U only",
     "Weather_Grime": "linear multiply map (white = no change), for the Weather vertex colour R; B = the same mask",
     "Weather_Moss": "moss albedo, normal, mask for the Weather vertex colour G; mask B = coverage at a given strength",
+    "Timber_Painted_Dark": "near-black satin paint, brush marks along V; a few rubs to a dark grey-brown undercoat, "
+                           "most in v 0 to 0.15 of the tile (1.0 to 1.15 m above a floor at v = 0); no chips",
+    "Timber_Painted_Light": "off-white satin paint, brush marks along V, a few soft rubs to a grey undercoat; no chips",
+    "Plaster_Int_White": "interior emulsion on plaster: soft drift, roller laps, orange peel; no stains",
+    "Plaster_Int_Staff": "as Plaster_Int_White plus sparse light scuffs and hairline cracks; no damp",
+    "Floor_Terrazzo": "polished terrazzo, chips 5 to 15 mm; brass strips 3 mm on a 1.2 m grid at u, v = 0 and 1.2 m; "
+                      "mask R = the brass (metallic)",
+    "Floor_Vinyl": "sheet vinyl, faint marbled print, scuff trails along U, welded seam at u = 0 (every 2 m); "
+                   "mask B = dirt (under 0.4)",
+    "Floor_Boards": "16 pine boards 140 mm wide across U, running along V, 0.7 to 2.0 m long; joists (nails) every "
+                    "448 mm along V; mask B = dirt in the gaps (under 0.4)",
+    "Wood_Veneer": "walnut veneer, grain along V, 8 book-matched 150 mm leaves across U, subtle cathedral figure",
+    "Fabric_Linen": "plain weave, 128 threads each way per tile",
+    "Fabric_Velvet_Navy": "navy velvet, pile and crush marks, no weave",
+    "Fabric_Rug": "short-pile rug field, tufts 3.9 mm",
+    "Leather_Brown": "pebble-grain upholstery leather, soft sheen",
 }
 
 
@@ -929,7 +1292,14 @@ def bake(slot, verbose=True):
         a8 = q8(to_srgb(alb))
     strength = 1.0
     nrm = normal_map(c, r["h"], strength)
-    mask = np.stack([c.full(0.0), r["ao"], np.clip(r["wet"], 0, 1), np.clip(r["sm"], 0.02, 0.98)], -1)
+    mask = np.stack([np.clip(r.get("metal", c.full(0.0)), 0, 1), np.clip(r["ao"], 0, 1), np.clip(r["wet"], 0, 1),
+                     np.clip(r["sm"], 0.02, 0.98)], -1)
+    seam = {}
+    for key, arr in (("albedo", a8), ("mask", q8(mask))):
+        a = arr.astype(np.float32)
+        inner = np.abs(np.diff(a, axis=1)).mean() + np.abs(np.diff(a, axis=0)).mean()
+        edge = np.abs(a[:, 0] - a[:, -1]).mean() + np.abs(a[0] - a[-1]).mean()
+        seam[key] = round(float(edge / max(inner, 1e-6)), 2)
     sizes = {}
     sizes["albedo"] = write_png(os.path.join(OUT, name + "_Albedo.png"), a8)
     sizes["normal"] = write_png(os.path.join(OUT, name + "_Normal.png"), q8(nrm))
@@ -943,9 +1313,11 @@ def bake(slot, verbose=True):
         smoothness_dry=sm_dry, smoothness_wet=sm_wet,
         mean_smoothness=round(float(mask[..., 3].mean()), 3),
         bytes=sum(sizes.values()), note=NOTES.get(slot, ""))
+    if slot in INTERIOR:
+        info["interior"] = True
     if verbose:
         print(f"[bake] {slot:24s} {px} px {tw} m  mean {info['mean_albedo']} luma {luma(mean_lin):.0f}  "
-              f"{info['bytes'] / 1e6:.1f} MB  {time.time() - t0:.1f} s", flush=True)
+              f"{info['bytes'] / 1e6:.1f} MB  {time.time() - t0:.1f} s  seam ratio {seam}", flush=True)
     return info
 
 
@@ -1122,6 +1494,125 @@ def proof(slots, rnd):
         return os.path.join(outdir, "sheet.jpg")
 
 
+INT_WALLS = {"Plaster_Int_White", "Plaster_Int_Staff", "Wood_Veneer", "Timber_Painted_Dark", "Timber_Painted_Light"}
+
+
+def _overlay(img, ppm, wall, close):
+    """Scale marks drawn into a proof panel (row 0 = bottom): a 1.75 m figure on 3 m walls, a 1 m ruler in 0.1 m
+    black and white on wide floors, a 0.2 m ruler with 10 mm ticks on the close views."""
+    H, W = img.shape[:2]
+    ys, xs = np.mgrid[0:H, 0:W]
+    X, Y = (xs + 0.5) / ppm, (ys + 0.5) / ppm
+
+    def paint(m, col, a=1.0):
+        img[m] = img[m] * (1 - a) + np.array(col, np.float32) * a
+
+    if close:
+        x0, y0, L, th = 0.03, 0.03, 0.2, 0.012
+        bar = (X > x0) & (X < x0 + L) & (Y > y0) & (Y < y0 + th)
+        paint(bar, (0.95, 0.95, 0.95))
+        seg = ((X - x0) // 0.01).astype(int)
+        paint(bar & (seg % 2 == 0) & (Y < y0 + th * 0.5), (0.05, 0.05, 0.05))
+        for k in range(0, 21, 5):
+            paint((np.abs(X - (x0 + k * 0.01)) < 0.0008) & (Y > y0) & (Y < y0 + th * 1.6), (0.05, 0.05, 0.05))
+        return img
+    if wall:
+        cx, g = 0.5, (0.12, 0.12, 0.13)
+        body = (((X - cx) / 0.2) ** 2 + ((Y - 1.18) / 0.3) ** 2 < 1)
+        head = np.hypot(X - cx, Y - 1.62) < 0.11
+        neck = (np.abs(X - cx) < 0.05) & (Y > 1.42) & (Y < 1.55)
+        legs = (np.abs(np.abs(X - cx) - 0.09) < 0.07) & (Y > 0.0) & (Y < 0.95)
+        arms = (np.abs(np.abs(X - cx) - 0.24) < 0.045) & (Y > 0.78) & (Y < 1.38)
+        paint(body | head | neck | legs | arms, g, 0.75)
+        paint((X > 0.85) & (X < 0.87) & (Y < 1.75), (0.9, 0.1, 0.1))
+        paint((X > 0.8) & (X < 0.92) & (np.abs(Y - 1.75) < 0.01), (0.9, 0.1, 0.1))
+        return img
+    x0, y0, L, th = 0.1, 0.1, 1.0, 0.04
+    bar = (X > x0) & (X < x0 + L) & (Y > y0) & (Y < y0 + th)
+    paint(bar, (0.95, 0.95, 0.95))
+    paint(bar & (((X - x0) // 0.1).astype(int) % 2 == 0), (0.05, 0.05, 0.05))
+    return img
+
+
+def proof_int(slots, rnd):
+    """Interior proofs from the baked maps only: per set a 3 x 3 m wall or floor, 3 x 3 tiles, and 0.5 m close, soft
+    warm-white light from the front left; scale marks drawn in. Builds/art-review/Batch20_L1_Kit/int_round<N>/."""
+    outdir = os.path.join(REVIEW, f"int_round{rnd}")
+    os.makedirs(outdir, exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.cycles.samples = 32
+    sc.cycles.use_denoising = False
+    R = 560
+    sc.render.resolution_x = sc.render.resolution_y = R
+    sc.view_settings.view_transform = "Standard"
+    sc.view_settings.look = "None"
+    sc.display_settings.display_device = "sRGB"
+    world = bpy.data.worlds.new("room")
+    sc.world = world
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (*hexl("#D8D2C6"), 1.0)
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.55
+    sun = bpy.data.objects.new("key", bpy.data.lights.new("key", "SUN"))
+    sun.data.energy = 1.6
+    sun.data.angle = math.radians(30)
+    sun.data.color = (1.0, 0.96, 0.9)
+    sc.collection.objects.link(sun)
+    for slot in slots:
+        fn, px, tw, target, sm_dry, sm_wet, extra = SETS[slot]
+        wall = slot in INT_WALLS
+        views = [("3m", 3.0, False), ("tiles", 3 * tw, False), ("close", 0.5, True)]
+        span = max(s for _, s, _ in views) + 4.0
+        bpy.ops.mesh.primitive_plane_add(size=1.0)
+        pl = bpy.context.active_object
+        pl.scale = (span, span, 1)
+        if wall:
+            pl.rotation_euler = (math.radians(90), 0, 0)
+            pl.location = (span / 2 - 2.0, 0, span / 2 - 2.0)
+        else:
+            pl.location = (span / 2 - 2.0, span / 2 - 2.0, 0)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        me = pl.data
+        uvl = me.uv_layers[0].data
+        for poly in me.polygons:
+            for li in poly.loop_indices:
+                co = pl.matrix_world @ me.vertices[me.loops[li].vertex_index].co
+                uvl[li].uv = (co.x / tw, (co.z if wall else co.y) / tw)
+        me.materials.clear()
+        me.materials.append(baked_material(slot))
+        cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+        cam.data.type = "ORTHO"
+        sc.collection.objects.link(cam)
+        sc.camera = cam
+        sun.rotation_euler = (math.radians(60), 0, math.radians(-35)) if wall else (math.radians(50), 0, math.radians(35))
+        panels = []
+        for tag, scale, close in views:
+            cam.data.ortho_scale = scale
+            if wall:
+                cam.location = (scale / 2, -10, scale / 2)
+                cam.rotation_euler = (math.radians(90), 0, 0)
+            else:
+                cam.location = (scale / 2, scale / 2, 10)
+                cam.rotation_euler = (0, 0, 0)
+            path = os.path.join(outdir, f"{slot}_{tag}.png")
+            sc.render.filepath = path
+            sc.render.image_settings.file_format = "PNG"
+            bpy.ops.render.render(write_still=True)
+            img = _img_to_np(path)
+            if tag != "tiles" or not wall:
+                img = _overlay(img, R / scale, wall and tag == "3m", close or scale < 1.3)
+            panels.append(img)
+            panels.append(np.full((R, 8, 3), 0.02, np.float32))
+        row = np.concatenate(panels[:-1], 1)
+        _save_jpg(row, os.path.join(outdir, f"int_{slot}.jpg"))
+        bpy.data.objects.remove(pl)
+        bpy.data.objects.remove(cam)
+        print(f"[proof] {slot}", flush=True)
+    return outdir
+
+
 def baked_material(slot):
     name = f"BAKED_{slot}"
     if name in bpy.data.materials:
@@ -1155,6 +1646,7 @@ def baked_material(slot):
     inv.inputs[0].default_value = 1.0
     nt.links.new(k.outputs["Alpha"], inv.inputs[1])
     nt.links.new(inv.outputs[0], b.inputs["Roughness"])
+    nt.links.new(sep.outputs["Red"], b.inputs["Metallic"])
     nm = nt.nodes.new("ShaderNodeNormalMap")
     nt.links.new(n.outputs["Color"], nm.inputs["Color"])
     nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
@@ -1168,8 +1660,10 @@ def main():
     ap.add_argument("--priority", action="store_true")
     ap.add_argument("--proof", type=int, default=0)
     ap.add_argument("--no-maps", action="store_true")
+    ap.add_argument("--proof-int", type=int, default=0)
+    ap.add_argument("--interior", action="store_true")
     a = ap.parse_args(argv)
-    slots = [s for s in a.only.split(",") if s] or (PRIORITY if a.priority else list(SETS))
+    slots = [s for s in a.only.split(",") if s] or (INTERIOR if a.interior else PRIORITY if a.priority else list(SETS))
     if not a.no_maps:
         entries = {}
         for s in slots:
@@ -1178,6 +1672,8 @@ def main():
     if a.proof:
         sheet = proof(slots, a.proof)
         print(f"[proof] sheet {sheet}", flush=True)
+    if a.proof_int:
+        print(f"[proof] interior proofs in {proof_int(slots, a.proof_int)}", flush=True)
 
 
 main()

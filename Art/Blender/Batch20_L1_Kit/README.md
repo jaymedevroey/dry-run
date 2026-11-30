@@ -59,3 +59,12 @@ floor (node graph, baked 4 m, baked 3 x 3 tiles, concept crop) to `Builds/art-re
 
 UVs of the L1 meshes (measured on the exported FBX): box projection in metres per face, 0.5 UV per metre on
 architecture and ground meshes, 1.0 on props; walls have v up. Material tiling = 1 / (tile_m x UV per metre).
+
+Interior sets (--interior bakes only these; --proof-int N renders each from the baked maps alone on a flat 3 x 3 m
+wall or floor, at 3 x 3 tiles and 0.5 m close, with a 1.75 m figure or a 1 m / 0.2 m ruler, to
+Builds/art-review/Batch20_L1_Kit/int_round<N>/): Plaster_Int_White, Plaster_Int_Staff, Floor_Terrazzo (mask R =
+the brass strips, metallic), Floor_Vinyl, Floor_Boards, Wood_Veneer, Fabric_Linen, Fabric_Velvet_Navy,
+Fabric_Rug, Leather_Brown; manifest entries carry "interior": true and smoothness wet = dry. Grain and boards run
+along V. Mask B indoors is 0 or a little dirt under 0.4 (never a puddle). Timber_Painted_Dark and _Light carry no
+chips: brush marks along V and a soft rubbed band at v 0.0 to 0.15 of their 1 m tile (hand height over a floor at v = 0).
+Contact sheet of a proof round: `make_int_sheet.ps1 -Dir Builds\art-review\Batch20_L1_Kit\int_round<N> -Out <jpg>`.
