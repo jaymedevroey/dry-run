@@ -258,7 +258,8 @@
         "opens_into": "Showroom",
         "open_yaw_deg": 90
       },
-      "lock": "thumb turn inside, cylinder outside (the JSON's Canal Door lock)"
+      "lock": "thumb turn inside, cylinder outside (the JSON's Canal Door lock)",
+      "glass_child": "Glass"
     },
     {
       "model": "SM_L1_Jeweller_Int_Basement",
@@ -343,6 +344,66 @@
       "collision": "the grey-box's ramp colliders carry the walk; steps, landings and rails as drawn"
     },
     {
+      "model": "SM_L1_Jeweller_O02_FrontDoor_Transom_Pane",
+      "id": "O02",
+      "role": "pane",
+      "position": [
+        -0.4287,
+        2.41,
+        0.8453
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "centre of the glass",
+      "note": "fixed transom light over the front door (B01_Shell keeps its frame)"
+    },
+    {
+      "model": "SM_L1_Jeweller_O12_CanalWindow_Pane",
+      "id": "O12",
+      "role": "pane",
+      "position": [
+        -1.247,
+        1.605,
+        4.55
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "centre of the glass",
+      "note": "laminated, glass-break sensor (Z5); the frame, mullions and transom stay in B04_Shell"
+    },
+    {
+      "model": "SM_L1_Jeweller_O11_CanalDoor_Fanlight_Pane",
+      "id": "O11",
+      "role": "pane",
+      "position": [
+        -1.247,
+        2.355,
+        2.9
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "centre of the glass",
+      "note": "fixed fanlight over the Canal Door (B04_Shell keeps its frame)"
+    },
+    {
+      "model": "SM_L1_Jeweller_O10_StairWindow_UpperSash_Pane",
+      "id": "O10",
+      "role": "pane",
+      "position": [
+        9.75,
+        5.2023,
+        6.0296
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "centre of the glass",
+      "note": "the fixed upper sash's two lights (B03_Shell keeps the sash and its bar); the sliding lower sash's glass is the child 'Glass' of O10_StairWindow_LowerSash"
+    },
+    {
       "model": "SM_L1_Jeweller_O10_StairWindow_LowerSash",
       "id": "O10",
       "json": "traversal 'Stair Window'",
@@ -364,7 +425,8 @@
           0
         ],
         "open_m": 0.612
-      }
+      },
+      "glass_child": "Glass"
     },
     {
       "model": "SM_L1_Jeweller_O01_FrontDoor_LeafNorth",
@@ -390,7 +452,8 @@
         "opens_into": "Showroom",
         "open_yaw_deg": -90
       },
-      "lock": "passive leaf (letter plate)"
+      "lock": "passive leaf (letter plate)",
+      "glass_child": "Glass"
     },
     {
       "model": "SM_L1_Jeweller_O01_FrontDoor_LeafSouth",
@@ -416,7 +479,8 @@
         "opens_into": "Showroom",
         "open_yaw_deg": 90
       },
-      "lock": "active leaf (cylinder escutcheon)"
+      "lock": "active leaf (cylinder escutcheon)",
+      "glass_child": "Glass"
     },
     {
       "model": "SM_L1_Jeweller_O08_SideDoor_Leaf",
@@ -471,6 +535,7 @@
     {
       "model": "SM_L1_Jeweller_O03_ShopWindow_Pane",
       "id": "O03",
+      "role": "pane",
       "json": "traversal 'Shop Window (smash)' Pane",
       "position": [
         2.9,
@@ -546,6 +611,7 @@
     {
       "model": "SM_L1_Jeweller_O04_BasementPane",
       "id": "O04",
+      "role": "pane",
       "json": "traversal 'Basement Window' Basement Pane (barrier 2)",
       "position": [
         3.7,

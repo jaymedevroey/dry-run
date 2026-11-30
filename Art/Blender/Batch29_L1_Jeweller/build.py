@@ -19,6 +19,7 @@ import os
 import sys
 import time
 
+import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
@@ -104,12 +105,42 @@ def moving(name, role, pivot):
     return m
 
 
+def recentre(m):
+    """Move a model built in level coordinates so its pivot is the centre of its bounds; returns that centre."""
+    vs = list(m.bm.verts)
+    lo = Vector([min(v.co[i] for v in vs) for i in range(3)])
+    hi = Vector([max(v.co[i] for v in vs) for i in range(3)])
+    c = (lo + hi) / 2
+    bmesh.ops.translate(m.bm, vec=-c, verts=vs)
+    m.core_min -= c
+    m.core_max -= c
+    return c
+
+
+# Glass the game breaks or cuts (GDD 13.3): every pane is its own model (role "pane"); the glazed leaves and the
+# stair window's sliding sash keep their glass as a child mesh named "Glass" (LEAF_GLASS).
+PANES = {"O02": ("O02_FrontDoor_Transom_Pane", "L1 O02 front door transom light, the glass"),
+         "O12": ("O12_CanalWindow_Pane", "L1 O12 canal window (the second display), the glass (one sheet behind the "
+                                          "mullions and transom bars)"),
+         "O11 fanlight": ("O11_CanalDoor_Fanlight_Pane", "L1 O11 Canal Door fanlight, the glass"),
+         "O10 upper": ("O10_StairWindow_UpperSash_Pane", "L1 O10 stair window, the fixed upper sash's glass "
+                                                          "(both lights)")}
+LEAF_GLASS = ("O01_FrontDoor_LeafNorth", "O01_FrontDoor_LeafSouth", "O11_CanalDoor_Leaf",
+              "O10_StairWindow_LowerSash")
+
+
 def build_all(data, bs, ops, props):
     out = {"models": [], "inst": [], "info": {}}
 
     def add(m, inst):
         out["models"].append(m)
         out["inst"].extend(inst)
+
+    panes = {k: K.new_model(PRE + n, role=r, kind="prop") for k, (n, r) in PANES.items()}
+    B1.GLASS_INTO["O02"] = panes["O02"]
+    B4.GLASS_INTO["O12"] = panes["O12"]
+    B4.GLASS_INTO["O11 fanlight"] = panes["O11 fanlight"]
+    out["panes"] = panes
 
     # ---- shells
     shell = K.new_model(PRE + "B01_Shell", role="L1 B01 jeweller corner block: ashlar shell, dressings, fixed opening parts")
@@ -199,7 +230,19 @@ def build_all(data, bs, ops, props):
     sash = moving("O10_StairWindow_LowerSash", "L1 O10 stair window, lower sash (slides up)", piv)
     with K.at(b03, F3):
         with K.at(sash, F3):
-            J.sash_window(b03, o10, lower_into=sash)
+            with K.at(panes["O10 upper"], F3):
+                J.sash_window(b03, o10, lower_into=sash, upper_glass=panes["O10 upper"])
+    for key, pm in panes.items():
+        c = recentre(pm)
+        oid = key.split()[0]
+        add(pm, [{"model": pm.name, "id": oid, "role": "pane", "position": lv(c), "yaw": 0.0, "scale": 1.0,
+                  "solid": True, "pivot": "centre of the glass",
+                  "note": {"O02": "fixed transom light over the front door (B01_Shell keeps its frame)",
+                           "O12": "laminated, glass-break sensor (Z5); the frame, mullions and transom stay in "
+                                  "B04_Shell",
+                           "O11": "fixed fanlight over the Canal Door (B04_Shell keeps its frame)",
+                           "O10": "the fixed upper sash's two lights (B03_Shell keeps the sash and its bar); the "
+                                  "sliding lower sash's glass is the child 'Glass' of O10_StairWindow_LowerSash"}[oid]}])
     add(sash, [{"model": sash.name, "id": "O10", "json": "traversal 'Stair Window'", "position": lv(piv),
                 "yaw": 0.0, "scale": 1.0, "solid": True, "pivot": "bottom rail, centre, mid-thickness",
                 "closed_pose": "as placed", "motion": {"type": "slide", "axis_unity": [0, 1, 0],
@@ -256,7 +299,8 @@ def build_all(data, bs, ops, props):
     piv = Vector(((px0 + px1) / 2, (py0 + py1) / 2, (pz0 + pz1) / 2))
     m = moving("O03_ShopWindow_Pane", "L1 O03 shop window, one laminated pane (smashable)", piv)
     m.box((px0, py0, pz0), (px1, py1, pz1), "Glass_Laminated")
-    add(m, [{"model": m.name, "id": "O03", "json": "traversal 'Shop Window (smash)' Pane", "position": lv(piv),
+    add(m, [{"model": m.name, "id": "O03", "role": "pane", "json": "traversal 'Shop Window (smash)' Pane",
+             "position": lv(piv),
              "yaw": 0.0, "scale": 1.0, "solid": True, "pivot": "centre of the sheet",
              "size_m": [round(px1 - px0, 3), round(pz1 - pz0, 3), round(py1 - py0, 3)]}])
     cx0, cx1 = sg["curtain_x"]
@@ -291,7 +335,8 @@ def build_all(data, bs, ops, props):
     c = ((pane["a"][0] + pane["b"][0]) / 2, pane["a"][1] + 0.045, pane["head"])
     m = moving("O04_BasementPane", "L1 O04 pane at the foot of the light shaft", c)
     P.basement_pane(m, pane)
-    add(m, [{"model": m.name, "id": "O04", "json": "traversal 'Basement Window' Basement Pane (barrier 2)",
+    add(m, [{"model": m.name, "id": "O04", "role": "pane",
+             "json": "traversal 'Basement Window' Basement Pane (barrier 2)",
              "position": lv(c), "yaw": 0.0, "scale": 1.0, "solid": True,
              "pivot": "head of the pane, inner face (hinged at its head)", "closed_pose": "as placed",
              "motion": {"type": "hinge", "axis_unity": [1, 0, 0], "open_deg": -90,
@@ -355,6 +400,80 @@ def weather(shell, roof, o, b01):
     W.paint(roof, {W.SLATE: W.slate_fn(b01["eaves"], b01["ridge"]), W.BRICK: W.brick_fn(9.5),
                    W.ASHLAR: W.ashlar_fn([], base=0.5)})
     return {"ashlar_cuts": n1, "slate_cuts": n2, "drips": len(drips)}
+
+
+def split_glass(m, obj, coll):
+    """Move the glass faces of a leaf into a child mesh object named 'Glass' (same pivot), so the engine can hide
+    the broken glass without hiding the leaf."""
+    gi = {i for i, s in enumerate(m.slots) if s.startswith("Glass")}
+    me_g = obj.data.copy()
+    me_g.name = m.name + "_Glass"
+    for me, keep_glass in ((me_g, True), (obj.data, False)):
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if (f.material_index in gi) != keep_glass],
+                         context="FACES")
+        used = sorted({f.material_index for f in bm.faces})
+        remap = {o: n for n, o in enumerate(used)}
+        for f in bm.faces:
+            f.material_index = remap[f.material_index]
+        bm.to_mesh(me)
+        bm.free()
+        mats = [me.materials[i] for i in used]
+        me.materials.clear()
+        for mt in mats:
+            me.materials.append(mt)
+    old = bpy.data.objects.get("Glass")
+    if old is not None:
+        old.name = old.name + "_prev"
+    g = bpy.data.objects.new("Glass", me_g)
+    coll.objects.link(g)
+    g.parent = obj
+    g.matrix_parent_inverse = Matrix.Identity(4)
+    return g
+
+
+def export_with_children(obj, children, folder):
+    path = os.path.join(folder, obj.name + ".fbx")
+    for o in bpy.context.scene.objects:
+        o.select_set(False)
+    for o in [obj] + children:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.export_scene.fbx(
+        filepath=path, use_selection=True, object_types={"MESH"},
+        apply_unit_scale=True, apply_scale_options="FBX_SCALE_UNITS", global_scale=1.0,
+        axis_forward="Z", axis_up="Y", bake_space_transform=True,
+        use_mesh_modifiers=True, mesh_smooth_type="OFF", use_tspace=True, use_triangles=False,
+        use_custom_props=False, add_leaf_bones=False, bake_anim=False, path_mode="STRIP",
+        embed_textures=False, use_metadata=False)
+    return path
+
+
+GLASS_OPENINGS = {"O01+O02": ((-0.2, 0.34), (-0.76, 1.29), 0.0, 2.7), "O11+fanlight": ((-1.3, 2.35), (-1.3, 3.45), 0.0, 2.6),
+                  "O12": ((-1.3, 3.5), (-1.3, 5.6), 0.6, 2.6), "O10": ((9.3, 6.0), (10.2, 6.0), 4.2, 5.6)}
+
+
+def glass_left(objs):
+    """Glass faces still inside the shells or interiors at the openings whose glass the game breaks."""
+    res = {k: {} for k in GLASS_OPENINGS}
+    for o in objs:
+        mw = o.matrix_world
+        gi = {i for i, mt in enumerate(o.data.materials) if mt and "Glass" in mt.name}
+        for p in o.data.polygons:
+            if p.material_index not in gi:
+                continue
+            c = mw @ p.center
+            for k, (a, b, y0, y1) in GLASS_OPENINGS.items():
+                A, B = Vector(a), Vector(b)
+                d = (B - A)
+                L = d.length
+                d /= L
+                r = Vector((c.x, c.y)) - A
+                t, v = r.dot(d), abs(r.x * d.y - r.y * d.x)
+                if -0.05 <= t <= L + 0.05 and v < 0.2 and y0 - 0.05 <= c.z <= y1 + 0.05:
+                    res[k][o.name] = res[k].get(o.name, 0) + 1
+    return res
 
 
 def ensure_slots(mats, models):
@@ -425,7 +544,12 @@ def main():
     objs = {}
     for m in built["models"]:
         obj = K.realize(m, coll, mats)
-        fbx = E.export_fbx(m, export_dir)
+        if m.name[len(PRE):] in LEAF_GLASS:
+            child = split_glass(m, obj, coll)
+            fbx = export_with_children(obj, [child], export_dir)
+            child.name = m.name + "_Glass"           # the FBX names it "Glass"; unique in this scene
+        else:
+            fbx = E.export_fbx(m, export_dir)
         for inst in built["inst"]:
             if inst["model"] == m.name:
                 m.placements.append((inst["id"], inst["position"], inst["yaw"], "placement.json"))
@@ -434,6 +558,9 @@ def main():
         objs[m.name] = obj
         log(f"{m.name}: {met['triangles']} tris / {met['budget']}, slots {met['material_slots']}, "
             f"open edges {met['open_edges']}, size {met['bounds_unity']['size']}")
+    for inst in built["inst"]:
+        if inst["model"][len(PRE):] in LEAF_GLASS:
+            inst["glass_child"] = "Glass"         # child mesh with the leaf's glass, hidden when it breaks
     placement = {"batch": BATCH, "units": "metres, level (Unity) axes: x east, y up, z north; yaw about +y, "
                  "positive clockwise seen from above",
                  "note": "Building models are authored in level coordinates (pivot on the level origin). Moving "
@@ -459,6 +586,9 @@ def main():
         mine = [objs[n] for n in objs if any(k in n for k in ("_Shell", "_Int_", "_Roof"))]
         allo = [o for o in coll.objects if o.type == "MESH"]
         res = CHK.run(allo, mine, built["plan"], data)
+        res["glass_left"] = glass_left(mine)
+        res["glass_children"] = {o.parent.name: o.name for o in coll.objects if o.parent is not None}
+        log(f"glass left in shells/interiors at the breakable openings: {res['glass_left']}")
         with open(os.path.join(out_dir, "check.json"), "w", encoding="utf-8") as fh:
             json.dump(res, fh, indent=1)
         log(f"check: walls max {res['walls']['max_dev_mm']} mm, {len(res['walls']['problems'])} problems; "

@@ -14,6 +14,7 @@ DOOR_A, DOOR_B = (-1.3, 2.2), (0.0, 0.0)          # canted door face, left end s
 SOUTH_A, SOUTH_B = (0.0, 0.0), (6.0, 0.0)
 GALV = "Galvanised"
 FRAME_Y = (0.02, 0.10)
+GLASS_INTO = {}             # opening id -> model that takes that opening's glass (a pane the game can break)
 
 STRING = [(-0.02, 3.50), (0.035, 3.50), (0.035, 3.54), (0.06, 3.555), (0.085, 3.58), (0.085, 3.665), (0.06, 3.70),
           (0.0, 3.72), (-0.02, 3.72)]
@@ -73,7 +74,12 @@ def door_face(m, mb, o, info):
         m.box((d.u + 0.05, y0 - 0.012, 2.095), (d.u1 - 0.05, y0, 2.11), DARK)                # weather drip
         m.box((d.u + 0.05, y0, tr.head - 0.05), (d.u1 - 0.05, y1, tr.head), DARK, bevel=0.003)
         gx0, gx1, gz0, gz1 = d.u + 0.05, d.u1 - 0.05, 2.17, tr.head - 0.05
-        m.box((gx0 - 0.003, 0.058, gz0 - 0.003), (gx1 + 0.003, 0.064, gz1 + 0.003), GLASS)   # O02 transom light
+        gm = GLASS_INTO.get("O02")                                                          # O02 transom light
+        if gm is None:
+            m.box((gx0 - 0.003, 0.058, gz0 - 0.003), (gx1 + 0.003, 0.064, gz1 + 0.003), GLASS)
+        else:
+            with K.at(gm, K.facade_frame(DOOR_A, DOOR_B)):
+                gm.box((gx0 - 0.003, 0.058, gz0 - 0.003), (gx1 + 0.003, 0.064, gz1 + 0.003), GLASS)
         for (a, c) in (((gx0, 0.045, gz0), (gx1, 0.058, gz0 + 0.018)), ((gx0, 0.045, gz1 - 0.018), (gx1, 0.058, gz1)),
                        ((gx0, 0.045, gz0 + 0.018), (gx0 + 0.018, 0.058, gz1 - 0.018)),
                        ((gx1 - 0.018, 0.045, gz0 + 0.018), (gx1, 0.058, gz1 - 0.018))):

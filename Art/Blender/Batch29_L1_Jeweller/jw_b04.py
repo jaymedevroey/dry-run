@@ -23,6 +23,17 @@ CHIMNEY_TOP = 7.75                      # Batch30: the stack as the concept draw
 SHOP_NAME = "HARGREAVE & SON  JEWELLERS"   # invented
 BRASS = "Brass_Aged"
 FRAME_Y = (0.02, J.TW)
+GLASS_INTO = {}             # "O12", "O11 fanlight" -> the model that takes that glass (a pane the game can break)
+
+
+def glass_box(m, key, p0, p1):
+    """A sheet of glass in the facade frame: into its own pane model when one is given."""
+    gm = GLASS_INTO.get(key)
+    if gm is None:
+        m.box(p0, p1, GLASS)
+        return
+    with K.at(gm, frame()):
+        gm.box(p0, p1, GLASS)
 
 
 @contextmanager
@@ -145,7 +156,7 @@ def shopfront(m, win, door):
         c = u + 0.08 + pane * (i + 1)
         m.box((c - 0.03, y0, sill + 0.08), (c + 0.03, y1, zt - 0.06), DARK, bevel=0.003)
         m.box((c - 0.02, y0, zt), (c + 0.02, y1, head - 0.07), DARK)
-    m.box((u + 0.07, 0.050, sill + 0.075), (u + w - 0.07, 0.056, head - 0.065), GLASS)
+    glass_box(m, "O12", (u + 0.07, 0.050, sill + 0.075), (u + w - 0.07, 0.056, head - 0.065))
     return {"lettering": li}
 
 
@@ -161,7 +172,7 @@ def door_frame(m, d):
     m.box((d.u + 0.05, y0, d.head - 0.005), (d.u1 - 0.05, y1, d.head + 0.06), DARK, bevel=0.003)
     m.box((d.u + 0.05, y0 - 0.012, d.head - 0.005), (d.u1 - 0.05, y0, d.head + 0.01), DARK)
     m.box((d.u + 0.05, y0, top - 0.05), (d.u1 - 0.05, y1, top), DARK, bevel=0.003)
-    m.box((d.u + 0.05, 0.050, d.head + 0.06), (d.u1 - 0.05, 0.056, top - 0.05), GLASS)
+    glass_box(m, "O11 fanlight", (d.u + 0.05, 0.050, d.head + 0.06), (d.u1 - 0.05, 0.056, top - 0.05))
     m.box((d.u - 0.03, -0.20, -0.02), (d.u1 + 0.03, J.T, 0.012), STONE, bevel=0.008)
 
 
