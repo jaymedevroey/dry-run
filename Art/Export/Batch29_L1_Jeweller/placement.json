@@ -16,6 +16,34 @@
       "smooth": 0.55,
       "kind": "plain",
       "unity": "M_Brass_Aged (new: door furniture of the jeweller's front door, sash lifts and catches, the grille's padlock; aged lacquered brass, rubbed brighter where held)"
+    },
+    "Roof_Felt_Mineral": {
+      "albedo": "#6E6C66",
+      "metallic": 0.0,
+      "smooth": 0.18,
+      "kind": "plain",
+      "unity": "M_Roof_Felt_Mineral (new: mineral-surfaced cap sheet of the flat roofs, grey slate grit, laid in 1 m rolls over Roof_Felt)"
+    },
+    "Moss_Roof": {
+      "albedo": "#5B6034",
+      "metallic": 0.0,
+      "smooth": 0.12,
+      "kind": "plain",
+      "unity": "M_Moss_Roof (new: cushion moss on flat roofs and upstands, olive green, damp)"
+    },
+    "Floor_Terrazzo": {
+      "albedo": "#C8C0B1",
+      "metallic": 0.0,
+      "smooth": 0.55,
+      "kind": "plain",
+      "unity": "M_Floor_Terrazzo (new: polished pale terrazzo of the showroom floor, stand-in backdrop; the interior package brings its own)"
+    },
+    "Fabric_Linen": {
+      "albedo": "#D3C7AD",
+      "metallic": 0.0,
+      "smooth": 0.2,
+      "kind": "plain",
+      "unity": "M_Fabric_Linen (new: ivory linen of the window display's neck busts and bed cloth)"
     }
   },
   "instances": [
@@ -90,6 +118,174 @@
         "O06": 0.5,
         "O07": 0.5
       }
+    },
+    {
+      "model": "SM_L1_Jeweller_O03_WindowDisplay",
+      "id": "O03",
+      "role": "window_display",
+      "json": "jeweller.floors.ground.windows['Shop window'].display",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "pivot": "level origin; authored in level coordinates",
+      "lit": [
+        "Emit_Window_Warm: the three back panels, the downlight lenses, the concealed strip behind the head"
+      ],
+      "lights_unity": {
+        "type": "spot, down, 40 deg, warm #FFD6A0, range 1.8 m",
+        "positions": [
+          [
+            1.5,
+            2.83,
+            0.36
+          ],
+          [
+            1.5,
+            2.83,
+            0.66
+          ],
+          [
+            1.9667,
+            2.83,
+            0.36
+          ],
+          [
+            1.9667,
+            2.83,
+            0.66
+          ],
+          [
+            2.4333,
+            2.83,
+            0.36
+          ],
+          [
+            2.4333,
+            2.83,
+            0.66
+          ],
+          [
+            2.9,
+            2.83,
+            0.36
+          ],
+          [
+            2.9,
+            2.83,
+            0.66
+          ],
+          [
+            3.3667,
+            2.83,
+            0.36
+          ],
+          [
+            3.3667,
+            2.83,
+            0.66
+          ],
+          [
+            3.8333,
+            2.83,
+            0.36
+          ],
+          [
+            3.8333,
+            2.83,
+            0.66
+          ],
+          [
+            4.3,
+            2.83,
+            0.36
+          ],
+          [
+            4.3,
+            2.83,
+            0.66
+          ]
+        ]
+      },
+      "note": "reachable after the pane is smashed (Z5); the jewellery is dressing, the loot comes from the loot package"
+    },
+    {
+      "model": "SM_L1_Jeweller_B01_ShopBackdrop",
+      "id": "B01",
+      "role": "exterior_view_dressing",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false,
+      "pivot": "level origin; authored in level coordinates",
+      "lit": [
+        "Emit_Window_Warm: ceiling light panels, the lit backs of the wall cases, counter trays"
+      ],
+      "lights_unity": {
+        "type": "point, warm #FFC98A, range 4 m",
+        "positions": [
+          [
+            2.3,
+            2.9,
+            2.1
+          ],
+          [
+            4.5,
+            2.9,
+            2.1
+          ],
+          [
+            2.3,
+            2.9,
+            4.5
+          ],
+          [
+            4.5,
+            2.9,
+            4.5
+          ],
+          [
+            0.15,
+            2.9,
+            1.15
+          ]
+        ]
+      },
+      "replace_with": "the playable ground-floor interior (later package); remove this instance then",
+      "inner_outline_level_xz": [
+        [
+          0.063,
+          0.11
+        ],
+        [
+          5.89,
+          0.11
+        ],
+        [
+          5.89,
+          5.89
+        ],
+        [
+          1.11,
+          5.89
+        ],
+        [
+          1.11,
+          2.09
+        ],
+        [
+          -1.107,
+          2.09
+        ]
+      ]
     },
     {
       "model": "SM_L1_Jeweller_O10_StairWindow_LowerSash",

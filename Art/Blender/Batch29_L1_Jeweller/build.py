@@ -33,6 +33,8 @@ import jw_b01 as B1                     # noqa: E402
 import jw_b02b03 as B23                 # noqa: E402
 import jw_parts as P                    # noqa: E402
 import jw_review as RV                  # noqa: E402
+import jw_dressing as D                 # noqa: E402
+import jw_weather as W                  # noqa: E402
 
 BATCH = "Batch29_L1_Jeweller"
 PRE = "SM_L1_Jeweller_"
@@ -46,11 +48,21 @@ NEW_SLOTS = {
     "Brass_Aged": dict(albedo="#9C8052", metallic=1.0, smooth=0.55, kind="plain",
                        unity="M_Brass_Aged (new: door furniture of the jeweller's front door, sash lifts and catches, "
                              "the grille's padlock; aged lacquered brass, rubbed brighter where held)"),
+    "Roof_Felt_Mineral": dict(albedo="#6E6C66", metallic=0.0, smooth=0.18, kind="plain",
+                              unity="M_Roof_Felt_Mineral (new: mineral-surfaced cap sheet of the flat roofs, grey slate "
+                                    "grit, laid in 1 m rolls over Roof_Felt)"),
+    "Moss_Roof": dict(albedo="#5B6034", metallic=0.0, smooth=0.12, kind="plain",
+                      unity="M_Moss_Roof (new: cushion moss on flat roofs and upstands, olive green, damp)"),
+    "Floor_Terrazzo": dict(albedo="#C8C0B1", metallic=0.0, smooth=0.55, kind="plain",
+                           unity="M_Floor_Terrazzo (new: polished pale terrazzo of the showroom floor, stand-in "
+                                 "backdrop; the interior package brings its own)"),
+    "Fabric_Linen": dict(albedo="#D3C7AD", metallic=0.0, smooth=0.20, kind="plain",
+                         unity="M_Fabric_Linen (new: ivory linen of the window display's neck busts and bed cloth)"),
 }
 # Eye points: (eye, target) in level coordinates (x, y, z)
 EYES = {
     "eye_frontdoor": ((-2.20, 1.65, -0.20), (-0.48, 1.30, 0.82)),
-    "eye_shopwindow": ((2.90, 1.65, -1.50), (2.90, 1.50, 0.0)),
+    "eye_shopwindow": ((2.90, 1.65, -2.00), (2.90, 1.45, 0.5)),
     "eye_yard_sidedoor": ((9.8, 1.65, -1.7), (7.15, 1.2, 0.0)),
     "eye_yard_fireexit": ((10.3, 1.65, 1.2), (11.2, 4.4, 6.0)),
     "eye_quay": ((3.0, 1.65, -15.0), (3.0, 4.2, 2.0)),
@@ -96,6 +108,7 @@ def build_all(data, bs, ops, props):
     out["info"]["B01"] = info
     roof = K.new_model(PRE + "B01_Roof", role="L1 B01 hipped slate roof, east gable, chimneys")
     out["info"]["roof"] = B1.build_roof(roof, bs["B01"])
+    out["info"]["weather"] = weather(shell, roof, o, bs["B01"])
     b02 = K.new_model(PRE + "B02_Shell", role="L1 B02 side passage: rendered shell, coping, felt roof, O08 surround and frame")
     out["info"]["B02"] = B23.build_b02(b02, ops)
     b03 = K.new_model(PRE + "B03_Shell", role="L1 B03 rear range: rendered shell, coping, felt roof, O09 frame, O10 frame and upper sash")
@@ -107,6 +120,31 @@ def build_all(data, bs, ops, props):
     add(blinds, [{"model": blinds.name, "id": "O05 O06 O07", "position": origin, "yaw": 0.0, "scale": 1.0,
                   "solid": False, "lit": ["Emit_Window_Warm: the slats (the lit rooms behind the blinds)"],
                   "blinds_down": {k: v for k, v in (("O05", 0.75), ("O06", 0.5), ("O07", 0.5))}}])
+
+    # ---- what is seen through the glass: the O03 window display and the showroom backdrop
+    disp = K.new_model(PRE + "O03_WindowDisplay", role="L1 O03 window display: stepped plinths, busts with "
+                       "necklaces, ring cones, trays, watch pillows, lit back panels, pelmet downlights")
+    di = D.window_display(disp, data, o["O03"], info["O03"]["mullions"])
+    add(disp, [{"model": disp.name, "id": "O03", "role": "window_display",
+                "json": "jeweller.floors.ground.windows['Shop window'].display", "position": origin, "yaw": 0.0,
+                "scale": 1.0, "solid": True, "pivot": "level origin; authored in level coordinates",
+                "lit": ["Emit_Window_Warm: the three back panels, the downlight lenses, the concealed strip behind "
+                        "the head"],
+                "lights_unity": {"type": "spot, down, 40 deg, warm #FFD6A0, range 1.8 m",
+                                 "positions": [lv(p) for p in di["lights"]]},
+                "note": "reachable after the pane is smashed (Z5); the jewellery is dressing, the loot comes from "
+                        "the loot package"}])
+    back = K.new_model(PRE + "B01_ShopBackdrop", role="L1 B01 showroom as seen from outside (stand-in for the "
+                       "interior package): floor, walls, ceiling lights, wall cases, counters")
+    bi = D.shop_backdrop(back, bs["B01"]["footprint"])
+    add(back, [{"model": back.name, "id": "B01", "role": "exterior_view_dressing", "position": origin,
+                "yaw": 0.0, "scale": 1.0, "solid": False,
+                "pivot": "level origin; authored in level coordinates",
+                "lit": ["Emit_Window_Warm: ceiling light panels, the lit backs of the wall cases, counter trays"],
+                "lights_unity": {"type": "point, warm #FFC98A, range 4 m",
+                                 "positions": [lv(p) for p in bi["lights"]]},
+                "replace_with": "the playable ground-floor interior (later package); remove this instance then",
+                "inner_outline_level_xz": bi["inner"]}])
 
     # ---- O10 stair window lower sash (slides up)
     F3 = K.facade_frame(B23.B03_A, B23.B03_B)
@@ -252,9 +290,34 @@ def build_all(data, bs, ops, props):
     return out
 
 
+def weather(shell, roof, o, b01):
+    """The kit's 'Weather' vertex colour on the ashlar (soot under every sill and the cornice, damp plinth, moss),
+    the slates (moss low on the slopes and on the north slopes) and the chimney brick (soot at the top)."""
+    fp = [tuple(p) for p in b01["footprint"]]
+    drips = []
+    for key, (a, b) in (("O05", (B1.DOOR_A, B1.DOOR_B)), ("O06", (B1.SOUTH_A, B1.SOUTH_B)),
+                        ("O07", (B1.SOUTH_A, B1.SOUTH_B)), ("O03", (B1.SOUTH_A, B1.SOUTH_B))):
+        w = o[key]
+        A, Bv = Vector(a), Vector(b)
+        d = (Bv - A).normalized()
+        pad = 0.14 if key == "O03" else 0.12
+        p0, p1 = A + d * (w.u - pad), A + d * (w.u1 + pad)
+        drips.append(((p0.x, p0.y), (p1.x, p1.y), w.sill - (0.10 if key == "O03" else 0.07),
+                      0.9 if key == "O03" else 1.5))
+    sel = W.outer_faces(fp)
+    n1 = W.grid_cut(shell, W.ASHLAR, sel, (0.3, 0.3, 0.3))
+    W.paint(shell, {W.ASHLAR: W.ashlar_fn(drips, downpipes=[(6.06, -0.06)])})
+    n2 = W.grid_cut(roof, W.SLATE, lambda f: f.normal.z > 0.3, (0.4, 0.4, 0.25))
+    W.paint(roof, {W.SLATE: W.slate_fn(b01["eaves"], b01["ridge"]), W.BRICK: W.brick_fn(9.5),
+                   W.ASHLAR: W.ashlar_fn([], base=0.5)})
+    return {"ashlar_cuts": n1, "slate_cuts": n2, "drips": len(drips)}
+
+
 def ensure_slots(mats, models):
     pools = [NEW_SLOTS] + [getattr(MAT, n) for n in ("CLASSES", "TOOL_CLASSES", "SECURITY_CLASSES", "LOOT_CLASSES",
                                                      "SET") if hasattr(MAT, n)]
+    pools += [v for v in vars(MAT).values() if isinstance(v, dict) and v and
+              all(isinstance(x, dict) and "albedo" in x for x in v.values())]
     for m in models:
         for s in m.slots:
             if s in mats:
@@ -354,7 +417,6 @@ def main():
     RV.ground(s, data)
     RV.neighbours(s, data)
     RV.yard(s, data)
-    RV.interiors(s, data)
     ensure_slots(mats, [s])
     K.realize(s, rcoll, mats)
     R.setup_cycles(scene, samples=samples, res=(1280, 720))
@@ -363,7 +425,7 @@ def main():
         if only and key != only:
             continue
         RV.lights(scene, key, data, lamps)
-        MAT.set_l1_emission(mats, key, scale=0.15 if key == "day" else 0.6)
+        MAT.set_l1_emission(mats, key, scale=0.3 if key == "day" else 1.0)     # the assembly's 0.9 and 3.0
         p = os.path.join(out_dir, f"concept_crop_{key}.png")
         RV.render_crop(scene, data["camera"], CROP, p, log)
         RV.side_by_side(p, REF_CROP, os.path.join(out_dir, f"sbs_concept_{key}.jpg"))
