@@ -2,7 +2,9 @@
 roofs, the side door's stone surround and steel frame (O08), the fire exit's steel frame (O09), the stair window's
 frame and upper sash (O10), conduits, downpipe. Level plan coordinates, pivot on the level origin."""
 
-from mathutils import Vector
+import math
+
+from mathutils import Vector, noise
 
 from drylib import kit_l1 as K
 import jwlib as J
@@ -10,6 +12,8 @@ from jwlib import T, STONE, IRON
 
 STEEL = "Steel_Painted_Secure"
 GREY = "Paint_Enclosure_Grey"
+MINERAL = "Roof_Felt_Mineral"
+MOSS = "Moss_Roof"
 B02_A, B02_B = (6.0, 0.0), (8.3, 0.0)
 B03_A, B03_B = (3.6, 6.0), (12.8, 6.0)
 
@@ -72,7 +76,15 @@ def build_b02(m, ops):
         K.wall(m, 6.0, 3.48, [], "render_buff", t=T)
         K.plinth(m, 0.0, 6.0, height=0.30, proj=0.03)
     J.mitred(m, [B02_A, B02_B, (8.3, 6.0)], [(0, -1), (1, 0)], coping(3.6, 3.48), STONE)
-    J.prism(m, [(6.0, T), (8.3 - T, T), (8.3 - T, 6.0), (6.0, 6.0)], 3.2, 3.6, "Roof_Felt")
+    # felt 0.1 m under the coping's top so the coping reads as a line round the roof; lead cover flashing against
+    # B01's east wall, a felt upstand against the rear range
+    top = 3.50
+    J.prism(m, [(6.0, 0.05), (8.25, 0.05), (8.25, 6.0), (6.0, 6.0)], 3.2, top, "Roof_Felt")
+    m.box((6.0, 0.05, top), (6.05, 6.0, 3.72), "Lead_Sheet")
+    m.box((6.05, 5.93, top), (8.25, 6.0, 3.62), "Roof_Felt")
+    m.box((6.05, 0.05, top), (8.25, 0.09, 3.56), "Roof_Felt")
+    m.box((8.21, 0.09, top), (8.25, 5.93, 3.56), "Roof_Felt")
+    dress_flat_roof(m, [(6.05, 0.09, 8.21, 5.93)], top, seed=2.0, along="y")
     return {"O08": {"u": o8.u, "width": o8.width, "head": o8.head}}
 
 
@@ -104,5 +116,53 @@ def build_b03(m, ops):
     path = [(6.0, 6.0)] + fp[1:] + [fp[0]]
     J.mitred(m, path, [J.seg_normal(path[i], path[i + 1]) for i in range(len(path) - 1)], coping(6.4, wt), STONE)
     J.prism(m, [(3.7, 6.0), (6.0, 6.0), (6.0, 6.1), (12.7, 6.1), (12.7, 9.3), (10.7, 9.3), (10.7, 10.3),
-                (8.5, 10.3), (8.5, 9.3), (3.7, 9.3)], 6.2, 6.4, "Roof_Felt")
+                (8.5, 10.3), (8.5, 9.3), (3.7, 9.3)], 6.2, 6.3, "Roof_Felt")
+    dress_flat_roof(m, [(3.75, 6.15, 12.65, 9.25), (8.55, 9.25, 10.65, 10.25)], 6.3, seed=7.0, along="x")
     return o9, o10
+
+
+def _blob(m, cx, cy, r, z0, z1, slot, seed, n=12, sx=1.0, sy=1.0):
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        k = 1.0 + 0.3 * noise.noise(Vector((math.cos(a) * 1.3 + seed, math.sin(a) * 1.3, seed)))
+        pts.append((cx + math.cos(a) * r * k * sx, cy + math.sin(a) * r * k * sy))
+    J.prism(m, pts, z0, z1, slot)
+
+
+def dress_flat_roof(m, rects, top, seed=0.0, along="y"):
+    """Mineral-surfaced cap sheet in rolls (lap lines in the dark base felt between them), dark bitumen repair
+    patches, standing water in the low spots, moss along the upstands. rects: (x0, y0, x1, y1)."""
+    z1 = top + 0.004
+    for k, (x0, y0, x1, y1) in enumerate(rects):
+        if along == "y":
+            n = max(1, round((x1 - x0) / 0.95))
+            w = (x1 - x0) / n
+            for i in range(n):
+                m.box((x0 + i * w + 0.012, y0, top), (x0 + (i + 1) * w - 0.012, y1, z1), MINERAL)
+        else:
+            n = max(1, round((y1 - y0) / 0.95))
+            w = (y1 - y0) / n
+            for i in range(n):
+                m.box((x0, y0 + i * w + 0.012, top), (x1, y0 + (i + 1) * w - 0.012, z1), MINERAL)
+        sx, sy = x1 - x0, y1 - y0
+        rnd = lambda i, j: 0.5 + 0.5 * noise.noise(Vector((seed + i * 1.7, k * 3.1 + j * 2.3, 0.37)))
+        for i in range(2):                                      # repair patches
+            px, py = x0 + sx * (0.2 + 0.6 * rnd(i, 0)), y0 + sy * (0.2 + 0.6 * rnd(i, 1))
+            hw, hh = 0.25 + 0.3 * rnd(i, 2), 0.2 + 0.35 * rnd(i, 3)
+            m.box((max(x0, px - hw), max(y0, py - hh), z1), (min(x1, px + hw), min(y1, py + hh), z1 + 0.003),
+                  "Roof_Felt")
+        for i in range(3):                                      # puddles
+            px, py = x0 + sx * (0.15 + 0.7 * rnd(i + 5, 0)), y0 + sy * (0.15 + 0.7 * rnd(i + 5, 1))
+            r = 0.18 + 0.3 * rnd(i + 5, 2)
+            r = min(r, 0.3 * min(sx, sy) / 1.4)
+            rx, ry = r * 1.4 * 1.35, r * 0.8 * 1.35
+            px = min(max(px, x0 + rx + 0.05), x1 - rx - 0.05)
+            py = min(max(py, y0 + ry + 0.05), y1 - ry - 0.05)
+            _blob(m, px, py, r, z1 - 0.001, z1 + 0.005, "Water_Canal", seed + i, sx=1.4, sy=0.8)
+        for i in range(5):                                      # moss along the edges
+            t = rnd(i + 11, 0)
+            side = i % 4
+            px, py = ((x0 + sx * t, y0 + 0.08), (x1 - 0.08, y0 + sy * t), (x0 + sx * t, y1 - 0.08),
+                      (x0 + 0.08, y0 + sy * t))[side]
+            _blob(m, px, py, 0.08 + 0.12 * rnd(i + 11, 1), z1 - 0.001, z1 + 0.012, MOSS, seed + 3 * i, n=10)

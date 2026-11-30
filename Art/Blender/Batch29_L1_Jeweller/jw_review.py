@@ -177,13 +177,7 @@ def lights(scene, key, data, lamps):
             R.light(scene, coll, name, "POINT", pos, power=35.0, colour="#FFC98A", size=0.08)
         R.light(scene, coll, "StreetLamp", "POINT", (-10.8, 0.1, 4.0), power=120.0, colour="#FFC27A", size=0.2)
         R.light(scene, coll, "StreetLamp2", "POINT", (-9.5, 14.5, 4.0), power=100.0, colour="#FFC27A", size=0.2)
-    # rooms: warm area lights under the ceilings (on in both keys: the image is lit inside by day)
-    for name, loc, size, pw in (("Showroom", (2.5, 2.0, 2.9), 3.0, 260.0), ("Display", (2.9, 0.5, 2.0), 2.5, 160.0),
-                                ("Office", (1.0, 1.4, 6.1), 2.0, 90.0), ("Workshop", (4.8, 1.4, 6.1), 1.5, 60.0),
-                                ("Stair", (9.8, 7.0, 6.0), 1.2, 25.0)):
-        lt = R.light(scene, coll, name, "AREA", loc, power=pw * (0.6 if key == "day" else 1.0), colour="#FFC98A",
-                     size=size)
-        lt.rotation_euler = (0.0, 0.0, 0.0)
+    # round 4: no review-only room lights; the exported display and backdrop light themselves (Emit_Window_Warm)
     return k
 
 
