@@ -79,6 +79,8 @@ Shader "DryRun/L1 Weather Lit"
         _SlopeProject("Slope projection (roof slates)", Float) = 0
         _SlopeTile("Slope projection metres per tile", Float) = 2
         _TintVariation("World tint variation", Range(0, 0.5)) = 0
+        _Saturation("Albedo saturation", Range(0, 1.5)) = 1
+        _FootGrime("Grime at the foot of walls", Range(0, 1)) = 0
 
         [ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
         // Editmode props

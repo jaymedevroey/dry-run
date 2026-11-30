@@ -15,6 +15,11 @@
 #   _SlopeProject: roof slates projected along the roof plane in world metres (courses along the eaves, v up the slope),
 #     the tangent frame with them; the exported box projection stretches slates on slopes under 45 degrees.
 #   _TintVariation: a low-frequency world-space brightness variation against visible repeats on big walls and grounds.
+#   _Saturation: the albedo's saturation (1 as authored; under 1 towards its luminance: a set too vivid for its slot).
+#   _FootGrime: splash-back and soot at the foot of walls (vertical faces, the lowest metre above the street, y 0).
+#   Globals _L1Enclosure*: an enclosed volume (the viaduct underpass) the open-sky ambient and the probes cannot see
+#     into: indirect light (ambient and reflections) and the main light (the day's veiled sun, the night's moon: both stand
+#     for the sky) fade with the depth past its mouth plane; the punctual lights (its lamps) still light it.
 import io, re, sys
 src, dst = sys.argv[1], sys.argv[2]
 def read(n): return io.open(src + "/" + n, encoding="utf-8").read()
@@ -36,6 +41,8 @@ half _MossScale;
 half _SlopeProject;
 half _SlopeTile;
 half _TintVariation;
+half _Saturation;
+half _FootGrime;
 """
 t = t.replace("half _Surface;\n", "half _Surface;\n" + props, 1)
 assert "_WeatherColorR" in t
@@ -61,9 +68,38 @@ float L1Value(float3 p)
                 lerp(lerp(L1Hash(i + float3(0, 0, 1)), L1Hash(i + float3(1, 0, 1)), f.x), lerp(L1Hash(i + float3(0, 1, 1)), L1Hash(i + float3(1, 1, 1)), f.x), f.y), f.z);
 }
 
-void ApplyWeather(half4 vertexColour, float2 uv, float3 positionWS, inout SurfaceData surface)
+// an enclosed volume (world box, mouth plane: depth = dot(xyz, p) + w; x fade metres, y occlusion at full depth)
+float4 _L1EnclosureMin;
+float4 _L1EnclosureMax;
+float4 _L1EnclosurePlane;
+float4 _L1EnclosureParams;
+
+// 0 outside the enclosure or at its mouth, 1 at full depth
+half L1EnclosureDepth(float3 p)
+{
+    if (_L1EnclosureParams.x <= 0.0 || any(p < _L1EnclosureMin.xyz) || any(p > _L1EnclosureMax.xyz)) return 0.0h;
+    return (half)saturate((dot(_L1EnclosurePlane.xyz, p) + _L1EnclosurePlane.w) / _L1EnclosureParams.x);
+}
+
+void ApplyWeather(half4 vertexColour, float2 uv, float3 positionWS, half3 normalWS, inout SurfaceData surface)
 {
     half wetMask = SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, uv).b;
+
+    // saturation as authored (1) or towards the albedo's luminance
+    half luma = dot(surface.albedo, half3(0.2126h, 0.7152h, 0.0722h));
+    surface.albedo = max(half3(0, 0, 0), lerp(half3(luma, luma, luma), surface.albedo, _Saturation));
+
+    // splash-back and soot at the foot of a wall: vertical faces, the lowest metre above the street, broken up
+    if (_FootGrime > 0.0h)
+    {
+        float h = positionWS.y;
+        half foot = (1.0h - smoothstep(0.05h, 1.1h, (half)h)) * step(-0.3, h) * saturate(1.0h - abs(normalWS.y) * 2.0h);
+        foot *= lerp(0.55h, 1.0h, (half)L1Value(positionWS * 1.7 + 5.0));
+        surface.albedo *= 1.0h - _FootGrime * foot;
+    }
+
+    // inside an enclosure the sky ambient and the reflections fade out with depth
+    surface.occlusion *= lerp(1.0h, (half)_L1EnclosureParams.y, L1EnclosureDepth(positionWS));
 
     // low-frequency variation in world space (about 7 m and 2.5 m), against the repeat of a tile on big walls and grounds
     if (_TintVariation > 0.0h)
@@ -150,8 +186,21 @@ slope = """#if defined(REQUIRES_WORLD_SPACE_TANGENT_INTERPOLATOR)
 #endif
 """
 f = f.replace("    InitializeStandardLitSurfaceData(input.uv, surfaceData);\n",
-              slope + "    InitializeStandardLitSurfaceData(input.uv, surfaceData);\n    ApplyWeather(input.weatherColour, input.uv, input.positionWS, surfaceData);\n", 1)
-for k in ("half4 color               : COLOR", "weatherColour             : COLOR", "output.weatherColour", "ApplyWeather(", "_SlopeProject", "#define REQUIRES_WORLD_SPACE_POS_INTERPOLATOR"):
+              slope + "    InitializeStandardLitSurfaceData(input.uv, surfaceData);\n    ApplyWeather(input.weatherColour, input.uv, input.positionWS, normalize(input.normalWS.xyz), surfaceData);\n", 1)
+enclosure = """    half4 color = UniversalFragmentPBR(inputData, surfaceData);
+    // inside an enclosure the main light (it stands for the sky) fades with depth, as the ambient does
+    half l1Depth = L1EnclosureDepth(inputData.positionWS);
+    if (l1Depth > 0.0h)
+    {
+        BRDFData l1Brdf;
+        InitializeBRDFData(surfaceData, l1Brdf);
+        Light l1Main = GetMainLight(inputData.shadowCoord, inputData.positionWS, inputData.shadowMask);
+        half3 l1Direct = LightingPhysicallyBased(l1Brdf, l1Main, inputData.normalWS, inputData.viewDirectionWS);
+        color.rgb = max(half3(0, 0, 0), color.rgb - l1Direct * l1Depth * (1.0h - (half)_L1EnclosureParams.y));
+    }
+"""
+f = f.replace("    half4 color = UniversalFragmentPBR(inputData, surfaceData);\n", enclosure, 1)
+for k in ("L1EnclosureDepth(inputData.positionWS)", "half4 color               : COLOR", "weatherColour             : COLOR", "output.weatherColour", "ApplyWeather(", "_SlopeProject", "#define REQUIRES_WORLD_SPACE_POS_INTERPOLATOR"):
     assert k in f, k
 write("L1WeatherLitForwardPass.hlsl", (HEAD % "Shaders/LitForwardPass.hlsl") + f)
 
@@ -174,6 +223,8 @@ s = s.replace("        [ToggleUI] _ReceiveShadows", """        // L1 weathering 
         _SlopeProject("Slope projection (roof slates)", Float) = 0
         _SlopeTile("Slope projection metres per tile", Float) = 2
         _TintVariation("World tint variation", Range(0, 0.5)) = 0
+        _Saturation("Albedo saturation", Range(0, 1.5)) = 1
+        _FootGrime("Grime at the foot of walls", Range(0, 1)) = 0
 
         [ToggleUI] _ReceiveShadows""", 1)
 s = s.replace('#include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"', '#include "L1WeatherLitInput.hlsl"')

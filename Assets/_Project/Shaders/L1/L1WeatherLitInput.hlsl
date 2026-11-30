@@ -47,6 +47,8 @@ half _MossScale;
 half _SlopeProject;
 half _SlopeTile;
 half _TintVariation;
+half _Saturation;
+half _FootGrime;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -326,9 +328,38 @@ float L1Value(float3 p)
                 lerp(lerp(L1Hash(i + float3(0, 0, 1)), L1Hash(i + float3(1, 0, 1)), f.x), lerp(L1Hash(i + float3(0, 1, 1)), L1Hash(i + float3(1, 1, 1)), f.x), f.y), f.z);
 }
 
-void ApplyWeather(half4 vertexColour, float2 uv, float3 positionWS, inout SurfaceData surface)
+// an enclosed volume (world box, mouth plane: depth = dot(xyz, p) + w; x fade metres, y occlusion at full depth)
+float4 _L1EnclosureMin;
+float4 _L1EnclosureMax;
+float4 _L1EnclosurePlane;
+float4 _L1EnclosureParams;
+
+// 0 outside the enclosure or at its mouth, 1 at full depth
+half L1EnclosureDepth(float3 p)
+{
+    if (_L1EnclosureParams.x <= 0.0 || any(p < _L1EnclosureMin.xyz) || any(p > _L1EnclosureMax.xyz)) return 0.0h;
+    return (half)saturate((dot(_L1EnclosurePlane.xyz, p) + _L1EnclosurePlane.w) / _L1EnclosureParams.x);
+}
+
+void ApplyWeather(half4 vertexColour, float2 uv, float3 positionWS, half3 normalWS, inout SurfaceData surface)
 {
     half wetMask = SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, uv).b;
+
+    // saturation as authored (1) or towards the albedo's luminance
+    half luma = dot(surface.albedo, half3(0.2126h, 0.7152h, 0.0722h));
+    surface.albedo = max(half3(0, 0, 0), lerp(half3(luma, luma, luma), surface.albedo, _Saturation));
+
+    // splash-back and soot at the foot of a wall: vertical faces, the lowest metre above the street, broken up
+    if (_FootGrime > 0.0h)
+    {
+        float h = positionWS.y;
+        half foot = (1.0h - smoothstep(0.05h, 1.1h, (half)h)) * step(-0.3, h) * saturate(1.0h - abs(normalWS.y) * 2.0h);
+        foot *= lerp(0.55h, 1.0h, (half)L1Value(positionWS * 1.7 + 5.0));
+        surface.albedo *= 1.0h - _FootGrime * foot;
+    }
+
+    // inside an enclosure the sky ambient and the reflections fade out with depth
+    surface.occlusion *= lerp(1.0h, (half)_L1EnclosureParams.y, L1EnclosureDepth(positionWS));
 
     // low-frequency variation in world space (about 7 m and 2.5 m), against the repeat of a tile on big walls and grounds
     if (_TintVariation > 0.0h)

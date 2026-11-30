@@ -278,7 +278,7 @@ void LitPassFragment(
     }
 #endif
     InitializeStandardLitSurfaceData(input.uv, surfaceData);
-    ApplyWeather(input.weatherColour, input.uv, input.positionWS, surfaceData);
+    ApplyWeather(input.weatherColour, input.uv, input.positionWS, normalize(input.normalWS.xyz), surfaceData);
 
 #ifdef LOD_FADE_CROSSFADE
     LODFadeCrossFade(input.positionCS);
@@ -295,6 +295,16 @@ void LitPassFragment(
     InitializeBakedGIData(input, inputData);
 
     half4 color = UniversalFragmentPBR(inputData, surfaceData);
+    // inside an enclosure the main light (it stands for the sky) fades with depth, as the ambient does
+    half l1Depth = L1EnclosureDepth(inputData.positionWS);
+    if (l1Depth > 0.0h)
+    {
+        BRDFData l1Brdf;
+        InitializeBRDFData(surfaceData, l1Brdf);
+        Light l1Main = GetMainLight(inputData.shadowCoord, inputData.positionWS, inputData.shadowMask);
+        half3 l1Direct = LightingPhysicallyBased(l1Brdf, l1Main, inputData.normalWS, inputData.viewDirectionWS);
+        color.rgb = max(half3(0, 0, 0), color.rgb - l1Direct * l1Depth * (1.0h - (half)_L1EnclosureParams.y));
+    }
     color.rgb = MixFog(color.rgb, inputData.fogCoord);
     color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));
 

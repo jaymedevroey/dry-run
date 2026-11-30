@@ -55,6 +55,10 @@ namespace DryRun.Level
         public ReflectionProbe[] probes = new ReflectionProbe[0];   // street, quay and yard: wet ground and glass reflect them
         public Light[] replacedGreyboxLights = new Light[0];   // grey-box lamp lights an art lamp light stands in for at night
 
+        // The viaduct underpass: the open-sky ambient and the probes reach no further than its mouth (DryRun/L1 Weather
+        // Lit fades indirect light with depth past the plane, inside the box); x of params 0: no enclosure.
+        public Vector4 enclosureMin, enclosureMax, enclosurePlane, enclosureParams;
+
         public bool IsDay { get; private set; }
 
         public bool ResolveDay()
@@ -106,6 +110,10 @@ namespace DryRun.Level
 
             if (volume != null) volume.sharedProfile = isDay ? dayProfile : nightProfile;
             RenderSettings.skybox = k.skybox;
+            Shader.SetGlobalVector("_L1EnclosureMin", enclosureMin);
+            Shader.SetGlobalVector("_L1EnclosureMax", enclosureMax);
+            Shader.SetGlobalVector("_L1EnclosurePlane", enclosurePlane);
+            Shader.SetGlobalVector("_L1EnclosureParams", enclosureParams);
             for (int i = 0; i < probes.Length; i++)
                 if (probes[i] != null && k.probeTextures != null && i < k.probeTextures.Length && k.probeTextures[i] != null)
                     probes[i].customBakedTexture = k.probeTextures[i];
