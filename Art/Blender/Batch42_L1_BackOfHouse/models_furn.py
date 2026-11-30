@@ -9,8 +9,8 @@ from mathutils import Matrix, Vector
 
 from common42 import (AS, BEECH, CARD, CER, CHIP, CONC, COP, CORK, DUST, E_DIFF, E_RED, FF, FN, GV, INK, IRON, LAM,
                       MELW, PAPER, PD, PEG, PG, PINE, PM, PR, PW, PWA, RED, RGRIP, S, SAFE, SB, SP, SS, SY, TPD, TPL,
-                      WEB, Frame, angle_upright, archive, at, bx, carton, grid_cuts, inst, knob, label, new_rig, pipe,
-                      wear_rules)
+                      WEB, Frame, angle_upright, archive, at, bx, carton, grid_cuts, inst, knob, label, light, new_rig,
+                      pipe, wear_rules)
 from models_fit import prism_y
 
 
@@ -606,7 +606,7 @@ def shop_fittings():
                     at=Matrix.Translation((x, 0.12, 0.0)))
     r.wear = wear_rules([], dust_above=0.1, dust=0.9, damp_below=0.2, damp=0.5)
     r.footprint = ((-0.5, -0.25, 0.0), (0.5, 0.31, 1.15))
-    inst(r, "Cellar", (4.0, -2.6, 7.7), 90.0, solid=True, note="west wall, south of the racking")
+    inst(r, "Cellar", (3.98, -2.6, 7.7), 90.0, solid=True, note="west wall, south of the racking")
     return r
 
 

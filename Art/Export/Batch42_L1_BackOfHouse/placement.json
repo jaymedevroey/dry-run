@@ -1,0 +1,1426 @@
+{
+ "batch": "Batch42_L1_BackOfHouse",
+ "round": 1,
+ "coordinates": "level metres: x east, y up, z north (docs/level/L1_block.json); yaw in degrees about +y, a model's front (+z in Unity, +y in Blender) faces north at yaw 0 and east at yaw 90. Pivots: floor pieces on the floor at their footprint centre, wall pieces on the wall face (at floor level, or at the fitting's centre for lights), ceiling pieces on the ceiling, services models at their room's clear centre on the floor. Batch04/05 models keep their own frames (their batch's metrics.json).",
+ "instances": [
+  {
+   "model": "SM_L1_Back_Bulkhead_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Bulkhead_A.fbx",
+   "room": "Stairwell",
+   "position": [
+    9.6,
+    2.5,
+    6.1
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "ground landing, south wall above the parked leaves"
+  },
+  {
+   "model": "SM_L1_Back_Bulkhead_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Bulkhead_A.fbx",
+   "room": "Stairwell",
+   "position": [
+    9.6,
+    3.5,
+    10.3
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "over the ground half landing (+1.6), north wall"
+  },
+  {
+   "model": "SM_L1_Back_Bulkhead_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Bulkhead_A.fbx",
+   "room": "Basement Stairs",
+   "position": [
+    9.6,
+    -0.45,
+    6.1
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "basement landing, south wall"
+  },
+  {
+   "model": "SM_L1_Back_EmergencyLight_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_EmergencyLight_A.fbx",
+   "room": "Back Hall",
+   "position": [
+    8.3,
+    2.42,
+    6.75
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "east wall over the stair door"
+  },
+  {
+   "model": "SM_L1_Back_EmergencyLight_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_EmergencyLight_A.fbx",
+   "room": "Cellar",
+   "position": [
+    8.3,
+    -0.38,
+    6.75
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "over the basement stair door"
+  },
+  {
+   "model": "SM_L1_Back_EmergencyLight_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_EmergencyLight_A.fbx",
+   "room": "Utility",
+   "position": [
+    4.95,
+    -0.38,
+    3.5
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "over the utility door"
+  },
+  {
+   "model": "SM_L1_Back_BareBulb_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_BareBulb_A.fbx",
+   "room": "Cellar",
+   "position": [
+    6.0,
+    -0.2,
+    6.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": ""
+  },
+  {
+   "model": "SM_L1_Back_FireExtinguisher_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_FireExtinguisher_A.fbx",
+   "room": "Back Hall",
+   "position": [
+    3.7,
+    0.0,
+    8.95
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "west wall by the packing bench, clear of the cross route"
+  },
+  {
+   "model": "SM_L1_Back_FireExtinguisher_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_FireExtinguisher_A.fbx",
+   "room": "Utility",
+   "position": [
+    5.72,
+    -2.6,
+    3.5
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "north wall beside the door, near the fuse box"
+  },
+  {
+   "model": "SM_L1_Back_CallPoint_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_CallPoint_A.fbx",
+   "room": "Back Hall",
+   "position": [
+    8.3,
+    0.0,
+    7.55
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": ""
+  },
+  {
+   "model": "SM_L1_Back_FireActionNotice_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_FireActionNotice_A.fbx",
+   "room": "Back Hall",
+   "position": [
+    8.3,
+    0.0,
+    8.35
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": ""
+  },
+  {
+   "model": "SM_L1_Back_FireActionNotice_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_FireActionNotice_A.fbx",
+   "room": "Cellar",
+   "position": [
+    8.3,
+    -2.6,
+    5.4
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "east wall on the way to the stairs"
+  },
+  {
+   "model": "SM_L1_Back_Radiator_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Radiator_A.fbx",
+   "room": "Back Hall",
+   "position": [
+    3.7,
+    0.0,
+    7.9
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "west wall, under the notice board"
+  },
+  {
+   "model": "SM_L1_Back_Services_BackHall_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Services_BackHall_A.fbx",
+   "room": "Back Hall",
+   "position": [
+    6.0,
+    0.0,
+    7.7
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": ""
+  },
+  {
+   "model": "SM_L1_Back_Services_Stair_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Services_Stair_A.fbx",
+   "room": "Stairwell",
+   "position": [
+    9.6,
+    0.0,
+    8.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "also serves the Basement Stairs (one volume)"
+  },
+  {
+   "model": "SM_L1_Back_Services_Cellar_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Services_Cellar_A.fbx",
+   "room": "Cellar",
+   "position": [
+    6.0,
+    -2.6,
+    6.5
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": ""
+  },
+  {
+   "model": "SM_L1_Back_Services_Utility_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Services_Utility_A.fbx",
+   "room": "Utility",
+   "position": [
+    4.2,
+    -2.6,
+    1.8
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": ""
+  },
+  {
+   "model": "SM_L1_Back_PackingBench_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_PackingBench_A.fbx",
+   "room": "Back Hall",
+   "position": [
+    5.2,
+    0.0,
+    8.95
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "north wall; the plan's packing bench"
+  },
+  {
+   "model": "SM_L1_Back_CoatHooks_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_CoatHooks_A.fbx",
+   "room": "Back Hall",
+   "position": [
+    6.75,
+    0.0,
+    9.3
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "north wall between bench and cupboard"
+  },
+  {
+   "model": "SM_L1_Back_CleanerCupboard_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_CleanerCupboard_A.fbx",
+   "room": "Back Hall",
+   "position": [
+    8.0,
+    0.0,
+    9.0
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "north-east corner"
+  },
+  {
+   "model": "SM_L1_Back_MopBucket_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_MopBucket_A.fbx",
+   "room": "Back Hall",
+   "position": [
+    7.45,
+    0.0,
+    8.97
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "beside the cleaner's cupboard"
+  },
+  {
+   "model": "SM_L1_Back_BoxStack_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_BoxStack_A.fbx",
+   "room": "Back Hall",
+   "position": [
+    4.1,
+    0.0,
+    6.52
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "south-west corner, today's deliveries"
+  },
+  {
+   "model": "SM_L1_Back_BoxStack_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_BoxStack_A.fbx",
+   "room": "Cellar",
+   "position": [
+    6.3,
+    -2.6,
+    4.05
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "south wall, old stock"
+  },
+  {
+   "model": "SM_L1_Back_BoxStack_B",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_BoxStack_B.fbx",
+   "room": "Back Hall",
+   "position": [
+    4.85,
+    0.0,
+    6.4
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": ""
+  },
+  {
+   "model": "SM_L1_Back_BoxStack_B",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_BoxStack_B.fbx",
+   "room": "Cellar",
+   "position": [
+    6.5,
+    -2.6,
+    5.3
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": ""
+  },
+  {
+   "model": "SM_L1_Back_SackTruck_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_SackTruck_A.fbx",
+   "room": "Back Hall",
+   "position": [
+    5.55,
+    0.0,
+    6.42
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "leaning back against the south wall"
+  },
+  {
+   "model": "SM_L1_Back_NoticeBoard_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_NoticeBoard_A.fbx",
+   "room": "Back Hall",
+   "position": [
+    3.7,
+    0.0,
+    7.9
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "west wall, above the radiator"
+  },
+  {
+   "model": "SM_L1_Back_Shelving_Strong_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Shelving_Strong_A.fbx",
+   "room": "Strong Room",
+   "position": [
+    12.45,
+    0.0,
+    7.35
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "east wall shelf; 0.9 m board holds the loot"
+  },
+  {
+   "model": "SM_L1_Back_LedgerTable_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_LedgerTable_A.fbx",
+   "room": "Strong Room",
+   "position": [
+    11.8,
+    0.0,
+    6.33
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "south-west corner, out of the safe door's swing"
+  },
+  {
+   "model": "SM_L1_Back_SafePlinth_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_SafePlinth_A.fbx",
+   "room": "Strong Room",
+   "position": [
+    11.8,
+    0.0,
+    8.95
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "round SM_Safe_A; same pivot"
+  },
+  {
+   "model": "SM_L1_Back_Racking_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Racking_A.fbx",
+   "room": "Cellar",
+   "position": [
+    5.5,
+    -2.6,
+    8.95
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": "Cellar Racking",
+   "note": "north wall; hiding spot opening (5.0, -2.6, 8.6) on the west bay's front, crouch"
+  },
+  {
+   "model": "SM_L1_Back_DustSheet_Case_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_DustSheet_Case_A.fbx",
+   "room": "Cellar",
+   "position": [
+    4.02,
+    -2.6,
+    5.4
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "west wall"
+  },
+  {
+   "model": "SM_L1_Back_DustSheet_Stand_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_DustSheet_Stand_A.fbx",
+   "room": "Cellar",
+   "position": [
+    4.0,
+    -2.6,
+    6.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "west wall corner of the old fittings"
+  },
+  {
+   "model": "SM_L1_Back_ShopFittings_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_ShopFittings_A.fbx",
+   "room": "Cellar",
+   "position": [
+    3.98,
+    -2.6,
+    7.7
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "west wall, south of the racking"
+  },
+  {
+   "model": "SM_L1_Back_Boiler_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Boiler_A.fbx",
+   "room": "Cellar",
+   "position": [
+    7.85,
+    -2.6,
+    8.95
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "north-east corner"
+  },
+  {
+   "model": "SM_L1_Back_Sump_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Sump_A.fbx",
+   "room": "Cellar",
+   "position": [
+    7.9,
+    -2.6,
+    4.1
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "south-east corner"
+  },
+  {
+   "model": "SM_L1_Back_Crate_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Crate_A.fbx",
+   "room": "Utility",
+   "position": [
+    2.8,
+    -2.6,
+    0.5
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "under the pane's west end: the step up to it"
+  },
+  {
+   "model": "SM_L1_Back_Crate_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Crate_A.fbx",
+   "room": "Cellar",
+   "position": [
+    7.8,
+    -2.6,
+    5.45
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "south-east, by the sump"
+  },
+  {
+   "model": "SM_L1_Back_Shelving_Cellar_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Shelving_Cellar_A.fbx",
+   "room": "Cellar",
+   "position": [
+    8.07,
+    -2.6,
+    8.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "east wall north of the stair door's swing"
+  },
+  {
+   "model": "SM_L1_Back_Cobweb_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Cobweb_A.fbx",
+   "room": "Cellar",
+   "position": [
+    3.7,
+    -0.2,
+    3.7
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "south-west corner"
+  },
+  {
+   "model": "SM_L1_Back_Cobweb_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Cobweb_A.fbx",
+   "room": "Cellar",
+   "position": [
+    8.3,
+    -0.2,
+    3.7
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "south-east corner"
+  },
+  {
+   "model": "SM_L1_Back_Cobweb_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Cobweb_A.fbx",
+   "room": "Cellar",
+   "position": [
+    8.4,
+    -0.2,
+    9.3
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "north-east corner over the boiler"
+  },
+  {
+   "model": "SM_L1_Back_Cobweb_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Cobweb_A.fbx",
+   "room": "Utility",
+   "position": [
+    2.5,
+    -0.2,
+    0.1
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "south-west corner"
+  },
+  {
+   "model": "SM_L1_Back_Cobweb_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Cobweb_A.fbx",
+   "room": "Basement Stairs",
+   "position": [
+    8.5,
+    -0.2,
+    6.1
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "over the cellar door"
+  },
+  {
+   "model": "SM_L1_Back_WaterTank_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_WaterTank_A.fbx",
+   "room": "Utility",
+   "position": [
+    2.79,
+    -2.6,
+    1.8
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "west wall"
+  },
+  {
+   "model": "SM_L1_Back_Workbench_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_Workbench_A.fbx",
+   "room": "Utility",
+   "position": [
+    3.45,
+    -2.6,
+    3.2
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "north wall west of the door"
+  },
+  {
+   "model": "SM_L1_Back_UnderStair_A",
+   "fbx": "Art/Export/Batch42_L1_BackOfHouse/SM_L1_Back_UnderStair_A.fbx",
+   "room": "Basement Stairs",
+   "position": [
+    9.0,
+    -2.6,
+    8.15
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": null,
+   "note": "under the first flight down"
+  },
+  {
+   "model": "SM_Safe_A",
+   "batch": "Batch05_SafeLoot",
+   "fbx": "Art/Export/Batch05_SafeLoot/SM_Safe_A.fbx",
+   "room": "Strong Room",
+   "position": [
+    11.8,
+    0.0,
+    8.95
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": true,
+   "id": "Safe",
+   "note": "JSON safe pos and size; the JSON's yaw 180 ('door facing south') is model yaw 0: SM_Safe_A's door is on its local -z (its back at local +z 0.315 meets the JSON box's north face, z 9.265)"
+  },
+  {
+   "model": "SM_Loot_Tray_Rings_A",
+   "batch": "Batch05_SafeLoot",
+   "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_Tray_Rings_A.fbx",
+   "room": "Strong Room",
+   "position": [
+    11.63,
+    0.843,
+    8.92
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": "Jewellery trays (3)",
+   "note": "middle shelf of the safe; Batch05 tray_positions turned with the safe"
+  },
+  {
+   "model": "SM_Loot_Tray_Chains_A",
+   "batch": "Batch05_SafeLoot",
+   "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_Tray_Chains_A.fbx",
+   "room": "Strong Room",
+   "position": [
+    11.8,
+    0.843,
+    8.92
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": "Jewellery trays (3)",
+   "note": "as above"
+  },
+  {
+   "model": "SM_Loot_Tray_Earrings_A",
+   "batch": "Batch05_SafeLoot",
+   "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_Tray_Earrings_A.fbx",
+   "room": "Strong Room",
+   "position": [
+    11.97,
+    0.843,
+    8.92
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": "Jewellery trays (3)",
+   "note": "as above"
+  },
+  {
+   "model": "SM_Loot_GoldCase_A",
+   "batch": "Batch05_SafeLoot",
+   "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_GoldCase_A.fbx",
+   "room": "Strong Room",
+   "position": [
+    12.5,
+    0.9,
+    8.0
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": "Gold bar case",
+   "note": "JSON position, on the shelving's 0.9 m board; front to the room"
+  },
+  {
+   "model": "SM_Loot_WatchBox_A",
+   "batch": "Batch05_SafeLoot",
+   "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_WatchBox_A.fbx",
+   "room": "Strong Room",
+   "position": [
+    12.5,
+    0.9,
+    6.75
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": "Watch boxes (2)",
+   "note": "the JSON gives one point (12.5, 0.9, 7.0) for both boxes: 0.25 m either side of it"
+  },
+  {
+   "model": "SM_Loot_WatchBox_A",
+   "batch": "Batch05_SafeLoot",
+   "fbx": "Art/Export/Batch05_SafeLoot/SM_Loot_WatchBox_A.fbx",
+   "room": "Strong Room",
+   "position": [
+    12.5,
+    0.9,
+    7.25
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": "Watch boxes (2)",
+   "note": "as above"
+  },
+  {
+   "model": "SM_Sec_AlarmPanel_A",
+   "batch": "Batch04_SecurityFittings",
+   "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_AlarmPanel_A.fbx",
+   "room": "Utility",
+   "position": [
+    5.9,
+    -1.35,
+    2.9
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": "security.alarm.panel",
+   "note": "back on the east wall's face (x 5.9; the JSON's 5.85 is the box centre)"
+  },
+  {
+   "model": "SM_Sec_FuseBox_A",
+   "batch": "Batch04_SecurityFittings",
+   "fbx": "Art/Export/Batch04_SecurityFittings/SM_Sec_FuseBox_A.fbx",
+   "room": "Utility",
+   "position": [
+    5.9,
+    -1.25,
+    2.2
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": "security.fuse_box",
+   "note": "back on the east wall's face (x 5.9; the JSON's 5.85 is the box centre)"
+  },
+  {
+   "model": "SM_Fit_Batten_A",
+   "batch": "Batch04_SecurityFittings",
+   "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_Batten_A.fbx",
+   "room": "Back Hall",
+   "position": [
+    5.0,
+    3.0,
+    7.7
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "switched"
+  },
+  {
+   "model": "SM_Fit_Batten_A",
+   "batch": "Batch04_SecurityFittings",
+   "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_Batten_A.fbx",
+   "room": "Back Hall",
+   "position": [
+    7.0,
+    3.0,
+    7.7
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "switched"
+  },
+  {
+   "model": "SM_Fit_Batten_A",
+   "batch": "Batch04_SecurityFittings",
+   "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_Batten_A.fbx",
+   "room": "Strong Room",
+   "position": [
+    11.8,
+    3.0,
+    7.7
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "switched"
+  },
+  {
+   "model": "SM_Fit_Batten_A",
+   "batch": "Batch04_SecurityFittings",
+   "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_Batten_A.fbx",
+   "room": "Utility",
+   "position": [
+    4.2,
+    -0.2,
+    1.8
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "switched"
+  },
+  {
+   "model": "SM_Fit_ExitSign_A",
+   "batch": "Batch04_SecurityFittings",
+   "fbx": "Art/Export/Batch04_SecurityFittings/SM_Fit_ExitSign_A.fbx",
+   "room": "Back Hall",
+   "position": [
+    7.15,
+    2.325,
+    6.1
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "id": null,
+   "note": "over the staff door, hall side: the way out is through the showroom to the side door"
+  }
+ ],
+ "lights": [
+  {
+   "name": "SM_L1_Back_Bulkhead_A#0",
+   "model": "SM_L1_Back_Bulkhead_A",
+   "room": "Stairwell",
+   "position": [
+    9.6,
+    2.5,
+    6.26
+   ],
+   "kind": "point",
+   "colour": "#FFE2B8",
+   "unity_intensity": 2.5,
+   "range": 6.0,
+   "spot_angle": null,
+   "night": true,
+   "switched": false,
+   "note": "maintained: on in both phases; at night it is the stairs' only light"
+  },
+  {
+   "name": "SM_L1_Back_Bulkhead_A#1",
+   "model": "SM_L1_Back_Bulkhead_A",
+   "room": "Stairwell",
+   "position": [
+    9.6,
+    3.5,
+    10.14
+   ],
+   "kind": "point",
+   "colour": "#FFE2B8",
+   "unity_intensity": 2.5,
+   "range": 6.0,
+   "spot_angle": null,
+   "night": true,
+   "switched": false,
+   "note": "maintained: on in both phases; at night it is the stairs' only light"
+  },
+  {
+   "name": "SM_L1_Back_Bulkhead_A#2",
+   "model": "SM_L1_Back_Bulkhead_A",
+   "room": "Basement Stairs",
+   "position": [
+    9.6,
+    -0.45,
+    6.26
+   ],
+   "kind": "point",
+   "colour": "#FFE2B8",
+   "unity_intensity": 2.5,
+   "range": 6.0,
+   "spot_angle": null,
+   "night": true,
+   "switched": false,
+   "note": "maintained: on in both phases; at night it is the stairs' only light"
+  },
+  {
+   "name": "SM_L1_Back_EmergencyLight_A#0",
+   "model": "SM_L1_Back_EmergencyLight_A",
+   "room": "Back Hall",
+   "position": [
+    8.05,
+    2.37,
+    6.75
+   ],
+   "kind": "spot",
+   "colour": "#F4F7FF",
+   "unity_intensity": 1.5,
+   "range": 6.0,
+   "spot_angle": 110,
+   "night": true,
+   "switched": false,
+   "note": "maintained; aimed down 45 degrees"
+  },
+  {
+   "name": "SM_L1_Back_EmergencyLight_A#1",
+   "model": "SM_L1_Back_EmergencyLight_A",
+   "room": "Cellar",
+   "position": [
+    8.05,
+    -0.43,
+    6.75
+   ],
+   "kind": "spot",
+   "colour": "#F4F7FF",
+   "unity_intensity": 1.5,
+   "range": 6.0,
+   "spot_angle": 110,
+   "night": true,
+   "switched": false,
+   "note": "maintained; aimed down 45 degrees"
+  },
+  {
+   "name": "SM_L1_Back_EmergencyLight_A#2",
+   "model": "SM_L1_Back_EmergencyLight_A",
+   "room": "Utility",
+   "position": [
+    4.95,
+    -0.43,
+    3.25
+   ],
+   "kind": "spot",
+   "colour": "#F4F7FF",
+   "unity_intensity": 1.5,
+   "range": 6.0,
+   "spot_angle": 110,
+   "night": true,
+   "switched": false,
+   "note": "maintained; aimed down 45 degrees"
+  },
+  {
+   "name": "SM_L1_Back_BareBulb_A#0",
+   "model": "SM_L1_Back_BareBulb_A",
+   "room": "Cellar",
+   "position": [
+    6.0,
+    -0.5,
+    6.6
+   ],
+   "kind": "point",
+   "colour": "#FFD39A",
+   "unity_intensity": 4.0,
+   "range": 7.0,
+   "spot_angle": null,
+   "night": false,
+   "switched": true,
+   "note": "60 W-class pull switch by the stair door; the cellar's one working light"
+  },
+  {
+   "name": "SM_L1_Back_Boiler_A#0",
+   "model": "SM_L1_Back_Boiler_A",
+   "room": "Cellar",
+   "position": [
+    7.63,
+    -1.81,
+    8.55
+   ],
+   "kind": "point",
+   "colour": "#FF3B2F",
+   "unity_intensity": 0.05,
+   "range": 0.6,
+   "spot_angle": null,
+   "night": true,
+   "switched": false,
+   "note": "optional: the running LED's red speck"
+  },
+  {
+   "name": "SM_Fit_Batten_A@Back Hall(5.0, 3.0, 7.7)",
+   "model": "SM_Fit_Batten_A",
+   "batch": "Batch04_SecurityFittings",
+   "room": "Back Hall",
+   "position": [
+    5.0,
+    2.91,
+    7.7
+   ],
+   "kind": "area",
+   "colour": "#F4F7FF",
+   "unity_intensity": 5.0,
+   "range": 7.0,
+   "spot_angle": null,
+   "night": false,
+   "switched": true,
+   "note": "T8 batten, 4500 K; off at night"
+  },
+  {
+   "name": "SM_Fit_Batten_A@Back Hall(7.0, 3.0, 7.7)",
+   "model": "SM_Fit_Batten_A",
+   "batch": "Batch04_SecurityFittings",
+   "room": "Back Hall",
+   "position": [
+    7.0,
+    2.91,
+    7.7
+   ],
+   "kind": "area",
+   "colour": "#F4F7FF",
+   "unity_intensity": 5.0,
+   "range": 7.0,
+   "spot_angle": null,
+   "night": false,
+   "switched": true,
+   "note": "T8 batten, 4500 K; off at night"
+  },
+  {
+   "name": "SM_Fit_Batten_A@Strong Room(11.8, 3.0, 7.7)",
+   "model": "SM_Fit_Batten_A",
+   "batch": "Batch04_SecurityFittings",
+   "room": "Strong Room",
+   "position": [
+    11.8,
+    2.91,
+    7.7
+   ],
+   "kind": "area",
+   "colour": "#F4F7FF",
+   "unity_intensity": 5.0,
+   "range": 7.0,
+   "spot_angle": null,
+   "night": false,
+   "switched": true,
+   "note": "T8 batten, 4500 K; off at night"
+  },
+  {
+   "name": "SM_Fit_Batten_A@Utility(4.2, -0.2, 1.8)",
+   "model": "SM_Fit_Batten_A",
+   "batch": "Batch04_SecurityFittings",
+   "room": "Utility",
+   "position": [
+    4.2,
+    -0.29,
+    1.8
+   ],
+   "kind": "area",
+   "colour": "#F4F7FF",
+   "unity_intensity": 5.0,
+   "range": 7.0,
+   "spot_angle": null,
+   "night": false,
+   "switched": true,
+   "note": "T8 batten, 4500 K; off at night"
+  },
+  {
+   "name": "SM_Fit_ExitSign_A@Back Hall(7.15, 2.325, 6.1)",
+   "model": "SM_Fit_ExitSign_A",
+   "batch": "Batch04_SecurityFittings",
+   "room": "Back Hall",
+   "position": [
+    7.15,
+    2.325,
+    6.22
+   ],
+   "kind": "point",
+   "colour": "#3DDC84",
+   "unity_intensity": 0.3,
+   "range": 2.0,
+   "spot_angle": null,
+   "night": true,
+   "switched": false,
+   "note": "the legend's green glow, always lit"
+  }
+ ],
+ "night": {
+  "on": [
+   "SM_L1_Back_Bulkhead_A#0",
+   "SM_L1_Back_Bulkhead_A#1",
+   "SM_L1_Back_Bulkhead_A#2",
+   "SM_L1_Back_EmergencyLight_A#0",
+   "SM_L1_Back_EmergencyLight_A#1",
+   "SM_L1_Back_EmergencyLight_A#2",
+   "SM_L1_Back_Boiler_A#0",
+   "SM_Fit_ExitSign_A@Back Hall(7.15, 2.325, 6.1)"
+  ],
+  "off": [
+   "SM_L1_Back_BareBulb_A#0",
+   "SM_Fit_Batten_A@Back Hall(5.0, 3.0, 7.7)",
+   "SM_Fit_Batten_A@Back Hall(7.0, 3.0, 7.7)",
+   "SM_Fit_Batten_A@Strong Room(11.8, 3.0, 7.7)",
+   "SM_Fit_Batten_A@Utility(4.2, -0.2, 1.8)"
+  ],
+  "rule": "At night only the maintained emergency fittings (stair bulkheads, emergency boxes), the exit sign and the boiler's LED give light; battens and the cellar bulb are switched off. With the fuse box cut, the switched fittings are dead and the emergency ones stay lit (battery)."
+ },
+ "hiding": [
+  {
+   "id": "Cellar Racking",
+   "room": "Cellar",
+   "stance": "crouch",
+   "opening": [
+    5.0,
+    -2.6,
+    8.6
+   ],
+   "volume": [
+    3.75,
+    -2.58,
+    8.62,
+    5.475,
+    -1.47,
+    9.28
+   ],
+   "note": "the west bay foot of SM_L1_Back_Racking_A, empty below 1.13 m"
+  }
+ ],
+ "clearance": [
+  {
+   "name": "Back Hall: staff door to stair door",
+   "rect": [
+    6.55,
+    6.1,
+    8.3,
+    7.35
+   ],
+   "floor": 0.0,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.25,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Back Hall: across the hall (guard leg, west-end blind spot)",
+   "rect": [
+    3.7,
+    7.3,
+    8.3,
+    8.5
+   ],
+   "floor": 0.0,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.2,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Stairwell: ground landing and both door swings",
+   "rect": [
+    8.5,
+    6.1,
+    10.7,
+    7.3
+   ],
+   "floor": 0.0,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.2,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Basement Stairs: landing to the cellar door",
+   "rect": [
+    8.5,
+    6.1,
+    10.7,
+    7.3
+   ],
+   "floor": -2.6,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.2,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Cellar: utility door north",
+   "rect": [
+    4.35,
+    3.7,
+    5.55,
+    7.35
+   ],
+   "floor": -2.6,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.2,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Cellar: across to the basement stair door (and its leaf's swing)",
+   "rect": [
+    4.35,
+    6.0,
+    8.3,
+    7.35
+   ],
+   "floor": -2.6,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.35,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Cellar: approach to the racking hiding spot",
+   "rect": [
+    4.3,
+    7.35,
+    5.7,
+    8.6
+   ],
+   "floor": -2.6,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.4,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Utility: drop zone under the pane",
+   "rect": [
+    3.1,
+    0.1,
+    4.3,
+    1.35
+   ],
+   "floor": -2.6,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.2,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Utility: pane to door and to the panels",
+   "rect": [
+    4.3,
+    0.1,
+    5.5,
+    3.5
+   ],
+   "floor": -2.6,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": 1.2,
+   "clear_width": 1.2,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Strong Room: inside the door",
+   "rect": [
+    10.9,
+    6.6,
+    11.9,
+    7.4
+   ],
+   "floor": 0.0,
+   "band_m": [
+    0.02,
+    2.0
+   ],
+   "required_width": null,
+   "clear_width": null,
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "Cellar Racking hiding spot (west bay foot, crouch)",
+   "volume": [
+    3.75,
+    -2.58,
+    8.62,
+    5.475,
+    -1.47,
+    9.28
+   ],
+   "ok": true,
+   "violations": []
+  },
+  {
+   "name": "SM_Safe_A open leaf at 105 degrees (Batch05 door_swing)",
+   "volume": [
+    11.245,
+    0.12,
+    7.944,
+    11.578,
+    1.54,
+    8.631
+   ],
+   "ok": true,
+   "violations": []
+  }
+ ]
+}

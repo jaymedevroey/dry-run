@@ -97,22 +97,22 @@ def emergency_light():
 def bare_bulb():
     r = new_rig("SM_L1_Back_BareBulb_A",
                 "Bare bulb pendant: bakelite ceiling rose, 0.5 m of cloth flex, brown lamp holder, pearl GLS bulb. "
-                "Pivot: on the ceiling at the rose centre; the fitting hangs down to -0.66 m")
+                "Pivot: on the ceiling at the rose centre; it hangs 0.33 m, its bulb 2.07 m above the cellar floor (a 1.75 m person passes under it)")
     b = r.part("Body", note="rose, flex, holder")
     with Frame(b):
         S.lathe(b, [(0.0, -0.035), (0.03, -0.035), (0.042, -0.02), (0.045, 0.0), (0.0, 0.0)], PW, segs=16)
-        b.cyl((0.0, 0.0, -0.035), (0.0, 0.0, -0.53), 0.0035, PD, segs=6, core=False)
-        S.lathe(b, [(0.0, -0.60), (0.018, -0.60), (0.02, -0.57), (0.016, -0.53), (0.0, -0.528)], PD, segs=12)
+        b.cyl((0.0, 0.0, -0.035), (0.0, 0.0, -0.2), 0.0035, PD, segs=6, core=False)
+        S.lathe(b, [(0.0, -0.27), (0.018, -0.27), (0.02, -0.24), (0.016, -0.2), (0.0, -0.198)], PD, segs=12)
     bulb = r.part("Bulb", parent=b, emitter=dict(slot=E_DIFF, lit="Emit_Warm", practical="Mains", night=False,
                                                  state="lit when the cellar switch is on (day; off at night; dead "
                                                        "with the power cut)"))
     with Frame(bulb):
-        prof = [(0.0, -0.66), (0.012, -0.659), (0.025, -0.652), (0.032, -0.64), (0.033, -0.625), (0.026, -0.61),
-                (0.014, -0.602), (0.013, -0.60), (0.0, -0.60)]
+        prof = [(0.0, -0.33), (0.012, -0.329), (0.025, -0.322), (0.032, -0.31), (0.033, -0.295), (0.026, -0.28),
+                (0.014, -0.272), (0.013, -0.27), (0.0, -0.27)]
         S.lathe(bulb, [(a, z) for a, z in prof], E_DIFF, segs=14)
     r.wear = wear_rules([], dust_above=-0.05, dust=0.9)
     r.lods = False
-    light(r, "Bulb", (0.0, 0.0, -0.63), "point", "#FFD39A", 4.0, 7.0, night=False, switched=True,
+    light(r, "Bulb", (0.0, 0.0, -0.30), "point", "#FFD39A", 4.0, 7.0, night=False, switched=True,
           note="60 W-class pull switch by the stair door; the cellar's one working light")
     inst(r, "Cellar", (6.0, -0.2, 6.6), 0.0)
     return r
@@ -143,7 +143,7 @@ def extinguisher():
         label(b, "WATER", (0.0, 0.176, 0.70), (0, 1, 0), (0, 0, 1), 0.03, 0.1, 0.04, slot=PAPER, ink=INK)
     r.wear = wear_rules([dict(box=((-0.1, 0.0, 0.38), (0.1, 0.2, 0.46)), soft=0.05, r=0.6, edge=0.6)],
                         dust_above=0.9, dust=0.6)
-    inst(r, "Back Hall", (8.3, 0.0, 7.95), 270.0, note="east wall by the stair door")
+    inst(r, "Back Hall", (3.7, 0.0, 8.95), 90.0, note="west wall by the packing bench, clear of the cross route")
     inst(r, "Utility", (5.72, -2.6, 3.5), 180.0, note="north wall beside the door, near the fuse box")
     return r
 

@@ -402,7 +402,15 @@ def label(p, text, centre, normal, up, size, w, h, slot=PAPER, ink=INK, t=0.0001
     u = (u - n * u.dot(n)).normalized()
     x = u.cross(n)
     fr = S.frame(centre, x, u)
-    S.label(p, text, size, slot, ink, w, h, t, at=fr, resolution=2, core=False)
+    for _ in range(10):
+        try:
+            S.label(p, text, size, slot, ink, w, h, t, at=fr, resolution=2, width=w * 0.94, core=False)
+            return
+        except ValueError as e:
+            if "larger than its plate" not in str(e):
+                raise
+            size *= 0.85
+    raise ValueError(f"label '{text}' does not fit {w} x {h}")
 
 
 def carton(p, x0, y0, z0, x1, y1, z1, slot=CARD, tape=True):
