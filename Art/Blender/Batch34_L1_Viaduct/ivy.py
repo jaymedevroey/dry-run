@@ -68,7 +68,7 @@ class Cover:
         """Depth the mass hangs below the coping top: large slow swells, a quicker ripple, a few long curtains."""
         f = 0.5 + 0.5 * n1(u * 0.075, 3.1)
         f = 0.7 * f + 0.3 * (0.5 + 0.5 * n1(u * 0.23, 7.7))
-        d = 0.85 + 3.9 * f ** 1.5
+        d = 1.25 + 3.7 * f ** 1.4
         for c, w, extra in self.P["curtains"]:
             d += extra * max(0.0, 1.0 - abs(u - c) / w) ** 0.8
         return d
@@ -177,21 +177,21 @@ def build(P, M, pivot, collection, materials, seed=3417):
                 else:
                     t = (yy - P["PARAPET_T"]) / (2.0 - P["PARAPET_T"])
                     zs = 6.40 + (P["FILL_Z"] - 6.40) * min(1.0, max(0.0, t))
-                h = (0.10 + 0.55 * thick * (0.5 + 0.5 * n2(uu * 0.6, yy * 0.8, 9.0))) * rng.uniform(0.3, 1.0)
+                h = (0.15 + 0.80 * thick * (0.5 + 0.5 * n2(uu * 0.6, yy * 0.8, 9.0))) * rng.uniform(0.3, 1.0)
                 bramble = yy > 0.5 and rng.random() < 0.35 + 0.3 * thick
                 up = Vector((rng.uniform(-1, 1), rng.uniform(-1.0, 0.6), rng.uniform(0.2, 1.0)))
                 if yy < 0.1:
                     up = Vector((rng.uniform(-0.6, 0.6), -1.0, rng.uniform(-0.8, 0.3)))     # spilling over
                 nrm = Vector((rng.uniform(-0.5, 0.5), rng.uniform(-0.7, 0.2), 1.0))
-                s = rng.uniform(0.42, 0.68)
+                s = rng.uniform(0.50, 0.80)
                 upw = Wd(up)
                 base = W((uu, yy, zs + h)) - upw * s * 0.4
                 if bramble:
                     cards.append((card(base, upw, Wd(nrm), s, rng.choice(A_BRAMBLE)), AUTUMN))
                 else:
                     cards.append((card(base, upw, Wd(nrm), s, rng.choice(G_IVY)), GREEN))
-            y += 0.30
-        u += 0.30
+            y += 0.34
+        u += 0.34
 
     # ---- woody stems where the cover is thin or ends in strands
     u = U0 + 0.3

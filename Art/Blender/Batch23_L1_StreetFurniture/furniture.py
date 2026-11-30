@@ -236,6 +236,8 @@ def bus_shelter():
     zt_b = roof_under(xb) - 0.09
     for y0, y1 in bays:
         m.box((xb - 0.005, y0, zg0), (xb + 0.005, y1, zt_b), GLASS)
+        for ye in (y0, y1 - 0.012):                                             # edge gaskets: the pane reads
+            m.box((xb - 0.007, ye, zg0 + 0.02), (xb + 0.007, ye + 0.012, zt_b - 0.02), INK)
         m.box((xb - 0.025, y0 - 0.01, 0.10), (xb + 0.025, y1 + 0.01, zg0 + 0.02), F, bevel=0.002)   # bottom channel
         m.box((xb - 0.025, y0 - 0.01, zt_b - 0.02), (xb + 0.025, y1 + 0.01, zt_b + 0.05), F, bevel=0.002)
         for zc_ in (0.55, 1.55):
@@ -393,7 +395,7 @@ def sign_pole():
                   footprint=((-0.04, -0.04, 0.0), (0.04, 0.04, 2.4)),
                   builder="docs/level/L1_block.json P13: 0.08 x 2.4 x 0.08",
                   role="Galvanised sign pole with no sign plate, two empty band clips")
-    S.lathe(m, [(0.0, 0.0), (0.038, 0.0), (0.038, 2.36), (0.0, 2.36)], GALV, segs=20)
+    S.lathe(m, [(0.0, 0.0), (0.040, 0.0), (0.040, 0.012), (0.038, 0.02), (0.038, 2.36), (0.0, 2.36)], GALV, segs=20)
     S.lathe(m, [(0.0, 2.355), (0.04, 2.355), (0.04, 2.382), (0.032, 2.396), (0.0, 2.4)], INK, segs=20)
     for zc in (1.92, 2.22):
         revolve_closed(m, [(0.0375, zc - 0.016), (0.0425, zc - 0.016), (0.0425, zc + 0.016), (0.0375, zc + 0.016)],

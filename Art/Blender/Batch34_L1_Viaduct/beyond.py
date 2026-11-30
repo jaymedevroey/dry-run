@@ -90,7 +90,7 @@ def tunnel_dressing(V, m, road, rng):
     for i in range(steps + 1):
         x = x0 + i * (x1 - x0) / steps
         t = abs((x - x0) / (x1 - x0) - 0.5) * 2
-        a = (0.26 + 0.20 * t + 0.03 * math.sin(x * 1.1)) * road.phis
+        a = (0.16 + 0.12 * t + 0.02 * math.sin(x * 1.1)) * road.phis
         c = 0.05 * math.sin(x * 0.9)
         row = []
         for k in range(rows + 1):

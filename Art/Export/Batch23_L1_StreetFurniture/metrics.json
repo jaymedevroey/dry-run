@@ -1,6 +1,6 @@
 {
   "batch": "Batch23_L1_StreetFurniture",
-  "round": 5,
+  "round": 6,
   "models": {
     "SM_L1_Furniture_StreetLamp": {
       "role": "Street lamp on the quay walkway: black cast iron, fluted column, four-sided lantern, lit warm",
@@ -105,17 +105,17 @@
     "SM_L1_Furniture_BusShelter": {
       "role": "Bus shelter on the quay: dark steel frame, clear laminated glass back and north end in channels, glazed mono-pitch roof, perch rail, timetable case",
       "kind": "hero",
-      "triangles": 7086,
+      "triangles": 7158,
       "budget": 8000,
       "within_budget": true,
       "material_slots": [
         "Cast_Iron_Black",
         "Stainless_Brushed",
         "Glass_Laminated",
+        "Plastic_Dark",
         "Plastic_White",
         "Steel_Painted",
-        "Paper_Label",
-        "Plastic_Dark"
+        "Paper_Label"
       ],
       "unknown_slots": [],
       "bounds_unity": {
@@ -158,7 +158,7 @@
       "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_BusShelter.fbx",
       "degenerate_faces": 0,
       "open_edges": 52,
-      "parts": 290,
+      "parts": 296,
       "notes": [
         "open side faces east (+x, the road); glass back on the west (canal) side and at the north end",
         "roof falls 70 mm to the back; frit dots (Plastic_White) at 1.47 to 1.50 m on the inner faces",
@@ -574,7 +574,7 @@
     "SM_L1_Furniture_SignPole": {
       "role": "Galvanised sign pole with no sign plate, two empty band clips",
       "kind": "prop",
-      "triangles": 736,
+      "triangles": 816,
       "budget": 3000,
       "within_budget": true,
       "material_slots": [
