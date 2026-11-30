@@ -205,11 +205,18 @@ def lathe(profile, segs, slot, mat=None, phase=0.0, band_slots=None, closed=True
     out = Mesh()
     n = len(profile)
     rows = []
+    axis_ids = {}
     for i in range(segs):
         t = phase + 2 * math.pi * i / segs
         c, s = math.cos(t), math.sin(t)
         row = []
-        for r, w in profile:
+        for j, (r, w) in enumerate(profile):
+            if abs(r) < 1e-9:
+                if j not in axis_ids:
+                    p = Vector((w, 0.0, 0.0))
+                    axis_ids[j] = out.add_v(mat @ p if mat is not None else p)
+                row.append(axis_ids[j])
+                continue
             p = Vector((w, r * c, r * s))
             row.append(out.add_v(mat @ p if mat is not None else p))
         rows.append(row)
@@ -225,9 +232,9 @@ def lathe(profile, segs, slot, mat=None, phase=0.0, band_slots=None, closed=True
     for f, s in zip(out.f, out.s):
         uniq = []
         for v in f:
-            if not uniq or (out.v[v] - out.v[uniq[-1]]).length > 1e-9:
+            if not uniq or v != uniq[-1]:
                 uniq.append(v)
-        if len(uniq) > 1 and (out.v[uniq[0]] - out.v[uniq[-1]]).length < 1e-9:
+        if len(uniq) > 1 and uniq[0] == uniq[-1]:
             uniq.pop()
         if len(uniq) >= 3:
             keep_f.append(tuple(uniq))

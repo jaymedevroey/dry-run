@@ -29,8 +29,7 @@ def tyre_profile(w):
     h = tw / 2
     side = [(rr + 0.010, 0.80), (rr + 0.028, 0.96), (rr + (R - rr) * 0.45, 1.03), (R - 0.038, 1.0),
             (R - 0.016, 0.93), (R - 0.004, 0.82)]
-    tread = [(R, 0.72), (R, 0.56), (R - 0.009, 0.54), (R - 0.009, 0.46), (R, 0.44), (R, 0.10),
-             (R - 0.009, 0.08), (R - 0.009, 0.02)]
+    tread = [(R, 0.72), (R, 0.50), (R - 0.009, 0.48), (R - 0.009, 0.38), (R, 0.36), (R, 0.02)]
     # make the order a loop: outer half goes bead -> tread centre, the mirrored half tread -> bead
     loop = [(r, f * h) for r, f in side + tread] + [(r, -f * h) for r, f in reversed(side + tread)]
     loop += [(rr + 0.004, -0.78 * h), (rr + 0.004, 0.78 * h)]
@@ -44,13 +43,13 @@ def wheel(centre, side, w):
     rot = Matrix.Identity(4) if side > 0 else Matrix.Rotation(math.pi, 4, "Z")
     M = Matrix.Translation(Vector(centre)) @ rot
     out = G.Mesh()
-    segs = w.get("segs", 40)
+    segs = w.get("segs", 30)
     out.merge(G.lathe(tyre_profile(w), segs, "Tyre_Rubber", mat=M))
     rim_slot = w.get("rim_slot", METAL)
     # barrel with the outer flange
     barrel = [(rr - 0.012, -0.78 * h), (rr + 0.010, -0.78 * h), (rr + 0.010, 0.74 * h), (rr + 0.020, 0.80 * h),
               (rr + 0.019, 0.93 * h), (rr + 0.006, 0.97 * h), (rr - 0.010, 0.92 * h), (rr - 0.016, 0.62 * h)]
-    out.merge(G.lathe(barrel, 32, rim_slot, mat=M))
+    out.merge(G.lathe(barrel, 24, rim_slot, mat=M))
     style = w.get("style", "alloy")
     nsp = w.get("spokes", 10)
     hub_w = 0.42 * h
@@ -60,7 +59,7 @@ def wheel(centre, side, w):
         out.merge(spoke(M, a, r_hub - 0.01, rr - 0.012, hub_w, 0.88 * h, w, rim_slot))
     hub = [(0.0, hub_w + 0.012), (0.045, hub_w + 0.012), (r_hub, hub_w - 0.002), (r_hub + 0.004, hub_w - 0.03),
            (r_hub, -0.2 * h), (0.0, -0.2 * h)]
-    out.merge(G.lathe(hub, 24, rim_slot, mat=M))
+    out.merge(G.lathe(hub, 20, rim_slot, mat=M))
     out.merge(G.lathe([(0.0, hub_w + 0.018), (0.028, hub_w + 0.018), (0.031, hub_w + 0.006), (0.0, hub_w + 0.006)],
                       16, DARK, mat=M))
     for k in range(5):
@@ -73,7 +72,7 @@ def wheel(centre, side, w):
                           DARK, mat=M))
     # brake disc (turns with the wheel)
     rd = w.get("disc", 0.15)
-    out.merge(G.lathe([(0.07, -0.30 * h), (rd, -0.30 * h), (rd, -0.55 * h), (0.07, -0.55 * h)], 28, STEEL, mat=M))
+    out.merge(G.lathe([(0.07, -0.30 * h), (rd, -0.30 * h), (rd, -0.55 * h), (0.07, -0.55 * h)], 20, STEEL, mat=M))
     return out
 
 
@@ -174,7 +173,7 @@ def slats(surf, fr, a0, a1, bs, depth, slot=DARK, w=0.010):
 
 
 def groove(surf, pts, guess, closed=False, w=0.0045, depth=0.006):
-    P_, N_ = surf.snap_line(pts + ([pts[0]] if closed else []), guess_dir=guess, step=0.012)
+    P_, N_ = surf.snap_line(pts + ([pts[0]] if closed else []), guess_dir=guess, step=0.035)
     if closed:
         P_, N_ = P_[:-1], N_[:-1]
     return G.tube(P_, N_, w, depth, 0.03, DARK, closed=closed)
@@ -200,7 +199,7 @@ def on_surface(surf, p, guess):
 def handle(surf, L, side, s, z, slot, length=0.17):
     hp, n = on_surface(surf, (side * 1.0, s - L / 2, z), (side, 0, 0))
     m = mat_from(hp + n * 0.013, (0, 1, 0), n)
-    out = G.rbox((length / 2, 0.016, 0.011), 0.010, slot, mat=m, m=2)
+    out = G.rbox((length / 2, 0.016, 0.011), 0.010, slot, mat=m, m=1)
     m2 = mat_from(hp - n * 0.004, (0, 1, 0), n)
     out.merge(G.rbox((length * 0.36, 0.024, 0.008), 0.007, DARK, mat=m2, m=1))
     return out
@@ -222,7 +221,7 @@ def mirror(base, side, slot, big=False):
         return Vector((p.x, p.y * (0.75 + 0.25 * f) + 0.012 * (1 - f), p.z * (0.82 + 0.18 * f)))
 
     out = G.Mesh()
-    out.merge(G.rbox((hw, hd, hh), min(hd, hh) * 0.85, slot, mat=Matrix.Translation(c), m=3, flat=2,
+    out.merge(G.rbox((hw, hd, hh), min(hd, hh) * 0.85, slot, mat=Matrix.Translation(c), m=2, flat=1,
                      deform=taper))
     out.merge(G.rbox((hw * 0.86, 0.006, hh * 0.80), 0.01, "Mirror_Glass",
                      mat=Matrix.Translation(c + Vector((0, -hd * 0.93, 0))), m=1))
@@ -303,17 +302,17 @@ def wiper(gsurf, pts_xy_s, L, lift=0.012):
 
 def seat(x, y, zf, w=0.50, depth=0.50, lean=16.0, head=True, slot=TRIM, back_h=0.56):
     out = G.Mesh()
-    out.merge(G.rbox((w / 2, depth / 2, 0.07), 0.05, slot, mat=Matrix.Translation((x, y, zf + 0.30)), m=2))
+    out.merge(G.rbox((w / 2, depth / 2, 0.07), 0.05, slot, mat=Matrix.Translation((x, y, zf + 0.30)), m=1))
     out.merge(G.rbox((w / 2 * 0.9, depth / 2 * 0.8, 0.12), 0.03, DARK,
                      mat=Matrix.Translation((x, y + 0.02, zf + 0.15)), m=1))
     back = (Matrix.Translation((x, y - depth / 2 + 0.06, zf + 0.34)) @ Matrix.Rotation(math.radians(lean), 4, "X")
             @ Matrix.Translation((0, 0, back_h / 2)))
-    out.merge(G.rbox((w / 2 * 0.96, 0.065, back_h / 2), 0.05, slot, mat=back, m=2,
+    out.merge(G.rbox((w / 2 * 0.96, 0.065, back_h / 2), 0.05, slot, mat=back, m=1,
                      deform=lambda p: Vector((p.x, p.y + 0.03 * (p.x / (w / 2)) ** 2, p.z))))
     if head:
         top = back @ Vector((0, 0, back_h / 2))
         hd = Matrix.Translation(top + Vector((0, 0.0, 0.12))) @ Matrix.Rotation(math.radians(lean), 4, "X")
-        out.merge(G.rbox((0.13, 0.055, 0.085), 0.045, slot, mat=hd, m=2))
+        out.merge(G.rbox((0.13, 0.055, 0.085), 0.045, slot, mat=hd, m=1))
         for sx in (-0.07, 0.07):
             out.merge(G.cyl(top + Vector((sx, 0, -0.04)), top + Vector((sx, 0, 0.06)), 0.007, CHROME, segs=6))
     return out
@@ -325,7 +324,7 @@ def bench(y, zf, w, heads, slot=TRIM, lean=22.0, back_h=0.56):
             @ Matrix.Translation((0, 0, back_h)))
     for hx in heads:
         top = back @ Vector((hx, 0, 0))
-        out.merge(G.rbox((0.12, 0.05, 0.075), 0.04, slot, mat=Matrix.Translation(top + Vector((0, -0.01, 0.10))), m=2))
+        out.merge(G.rbox((0.12, 0.05, 0.075), 0.04, slot, mat=Matrix.Translation(top + Vector((0, -0.01, 0.10))), m=1))
         for sx in (-0.06, 0.06):
             out.merge(G.cyl(top + Vector((hx * 0 + sx, 0, -0.03)), top + Vector((sx, 0, 0.05)), 0.006, CHROME,
                             segs=6))
@@ -336,15 +335,15 @@ def dash(y0, y1, half, zlo, ztop, driver_x, slot=DARK):
     out = G.Mesh()
     cy = (y0 + y1) / 2
     out.merge(G.rbox((half, (y1 - y0) / 2, (ztop - zlo) / 2), 0.06, slot,
-                     mat=Matrix.Translation((0, cy, (zlo + ztop) / 2)), m=2, flat=2,
+                     mat=Matrix.Translation((0, cy, (zlo + ztop) / 2)), m=2, flat=1,
                      deform=lambda p: Vector((p.x, p.y, p.z - 0.05 * max(0.0, -p.y / ((y1 - y0) / 2))
                                               * (p.z > 0)))))
-    out.merge(G.rbox((0.17, 0.09, 0.05), 0.04, slot, mat=Matrix.Translation((driver_x, y0 + 0.07, ztop + 0.02)), m=2))
+    out.merge(G.rbox((0.17, 0.09, 0.05), 0.04, slot, mat=Matrix.Translation((driver_x, y0 + 0.07, ztop + 0.02)), m=1))
     out.merge(G.rbox((0.11, 0.16, 0.13), 0.04, slot, mat=Matrix.Translation((0, y0 - 0.12, zlo + 0.02)), m=1))
     # steering wheel and column
     c = Vector((driver_x, y0 - 0.20, ztop - 0.10))
     tilt = Matrix.Rotation(math.radians(-62), 4, "X")
-    out.merge(G.torus(0.185, 0.016, DARK, Matrix.Translation(c) @ tilt @ frame_z(), segs=24, rsegs=6))
+    out.merge(G.torus(0.185, 0.016, DARK, Matrix.Translation(c) @ tilt @ frame_z(), segs=20, rsegs=5))
     out.merge(G.cyl(c, c + Vector((0, 0.30, 0.12)), 0.035, DARK, segs=8))
     out.merge(G.rbox((0.06, 0.05, 0.03), 0.02, DARK, mat=Matrix.Translation(c) @ tilt, m=1))
     for a in (0.0, 2.3, -2.3):

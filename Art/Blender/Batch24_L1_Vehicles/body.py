@@ -82,7 +82,7 @@ class Hull:
         yw = self.Wh(s) - h.get("well", 0.30)
         pts = [(0.0, zf), (yw, zf), (yw, zl), (y(zl) - 0.015, zl)]
         lab = ["under", "under", "well", "welltop"]
-        nlo = h.get("n_lo", 5)
+        nlo = h.get("n_lo", 4)
         for k in range(nlo):
             z = zl + (zfix - zl) * k / nlo
             pts.append((y(z), z))
@@ -91,8 +91,7 @@ class Hull:
         span = ztop - zfix
         fc = clamp((self.zs(s) - zfix) / span, 0.15, 0.85)
         e = 0.009 / span
-        for f in (0.0, fc * 0.4, fc * 0.72, fc - 1.6 * e, fc, fc + 1.6 * e, fc + (1 - fc) * 0.4,
-                  fc + (1 - fc) * 0.75, 1.0):
+        for f in (0.0, fc * 0.55, fc - 1.6 * e, fc, fc + 1.6 * e, fc + (1 - fc) * 0.5, 1.0):
             z = zfix + span * f
             pts.append((y(z), z))
             lab.append("side")
@@ -101,19 +100,18 @@ class Hull:
         C = Vector((yc, zb))
         deck = lambda yy: zd - (zd - zb) * (yy / yc) ** 2
         B = Vector((yc - r, deck(yc - r)))
-        for k in range(1, 6):
-            t = k / 6
+        for k in range(1, 5):
+            t = k / 5
             q = A * (1 - t) ** 2 + C * (2 * t * (1 - t)) + B * t * t
             pts.append((q.x, q.y))
             lab.append("fil")
-        us = (0.0, 0.03, 0.07, 0.12, 0.25, 0.40, 0.55, 0.70, 0.85, 1.0)
+        us = (0.0, 0.03, 0.07, 0.14, 0.30, 0.50, 0.75, 1.0)
         dk = [((yc - r) * (1 - u), deck((yc - r) * (1 - u))) for u in us]
         c = clamp(self.tub(s))
         if c > 0:
             zt = self.ztub(s)
             tb = [(B.x, B.y), (B.x - 0.035, zb - 0.002), (yc - 0.085, zb - 0.006), (yc - 0.10, zb - 0.05),
-                  (yc - 0.115, lerp(zb - 0.05, zt, 0.45)), (yc - 0.13, zt + 0.09), (yc - 0.17, zt),
-                  ((yc - 0.17) * 0.62, zt), ((yc - 0.17) * 0.3, zt), (0.0, zt)]
+                  (yc - 0.12, zt + 0.12), (yc - 0.17, zt), ((yc - 0.17) * 0.5, zt), (0.0, zt)]
             dk = [(G.lerp(a[0], b[0], c), G.lerp(a[1], b[1], c)) for a, b in zip(dk, tb)]
         for k, p in enumerate(dk):
             pts.append(p)
@@ -149,18 +147,18 @@ class Hull:
     def stations(self):
         h = self.h
         out = []
-        N = h.get("cap_n", 10)
+        N = h.get("cap_n", 8)
         if self.cr:
             for k in range(N, 0, -1):
                 out.append(self.cap_section(False, math.pi / 2 * k / N))
         ss = set()
         a, b = self.s0r, self.s0f
-        n = max(2, int(math.ceil((b - a) / h.get("step", 0.085))))
+        n = max(2, int(math.ceil((b - a) / h.get("step", 0.12))))
         for k in range(n + 1):
             ss.add(round(a + (b - a) * k / n, 5))
         for sa in self.axles:
-            for k in range(17):
-                ss.add(round(sa + self.Ra * math.cos(math.pi * k / 16), 5))
+            for k in range(13):
+                ss.add(round(sa + self.Ra * math.cos(math.pi * k / 12), 5))
             ss.add(round(sa + self.Ra + 0.004, 5))
             ss.add(round(sa - self.Ra - 0.004, 5))
         for x in h.get("breaks", ()):
@@ -218,8 +216,8 @@ def lerp(a, b, t):
 class House:
     """The greenhouse surface; g = sp['house']."""
 
-    SIDE_F = (0.0, 0.12, 0.30, 0.50, 0.70, 0.86, 0.95, 1.0)
-    ROOF_U = (0.0, 0.06, 0.25, 0.45, 0.65, 0.85, 1.0)
+    SIDE_F = (0.0, 0.15, 0.45, 0.75, 0.95, 1.0)
+    ROOF_U = (0.0, 0.06, 0.35, 0.68, 1.0)
 
     def __init__(self, sp, hull):
         self.sp = sp
@@ -257,8 +255,8 @@ class House:
         y2 = C.x
         roofz = lambda y: zt - cr * (y / y2) ** 2
         B = Vector((y2 - rr, roofz(y2 - rr)))
-        for k in range(1, 5):
-            t = k / 5
+        for k in range(1, 4):
+            t = k / 4
             q = A * (1 - t) ** 2 + C * (2 * t * (1 - t)) + B * t * t
             pts.append((q.x, q.y))
         for u in self.ROOF_U:
@@ -301,7 +299,7 @@ class House:
         g = self.g
         fr = g.get("frit", 0.028)
         nside = len(self.SIDE_F) - 1
-        nfil = 5
+        nfil = 4
         s_rf, s_rr = g["s_rf"], g.get("s_rr", -9.0)
         door = g.get("door")
         if door and right and door[0] < s < door[1] and band < door[2]:
@@ -318,7 +316,7 @@ class House:
         for w in g["windows"]:
             if w[0] < s < w[1]:
                 opt = w[2] if len(w) > 2 else {}
-                if opt.get("sail") and s > w[1] - opt["sail"] and band <= opt.get("sail_bands", 2):
+                if opt.get("sail") and s > w[1] - opt["sail"] and band <= opt.get("sail_bands", 1):
                     return "black"
                 if band == nside - 1 or s < w[0] + fr or s > w[1] - fr:
                     return "frit"
