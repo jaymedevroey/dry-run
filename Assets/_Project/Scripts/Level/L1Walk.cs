@@ -56,10 +56,15 @@ namespace DryRun.Level
         public void SwitchPhase()
         {
             Session.Phase = Session.Phase == LevelPhase.Day ? LevelPhase.Night : LevelPhase.Day;
-            if (lighting == null) return;
-            lighting.ApplyLights();
-            lighting.ApplySky();
-            ApplyFog();
+            if (lighting != null)
+            {
+                lighting.ApplyLights();
+                lighting.ApplySky();
+                ApplyFog();
+            }
+            // The art's own state (materials, lamps, probes, post) follows the phase too, after the grey-box lights.
+            L1ArtLighting art = FindAnyObjectByType<L1ArtLighting>();
+            if (art != null) art.Apply(art.ResolveDay());
         }
 
         // The haze takes the phase's sky colour.
