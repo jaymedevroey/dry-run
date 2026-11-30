@@ -185,7 +185,7 @@ namespace DryRun.EditorTools
                 m.SetColor("_LampColor", new Color(1f, 0.82f, 0.62f));
                 m.SetFloat("_LampIntensity", 0.12f);
                 m.SetFloat("_LitChance", 0.15f);
-                m.SetColor("_Ambient", new Color(0.07f, 0.072f, 0.075f));
+                m.SetColor("_Ambient", new Color(0.45f, 0.45f, 0.44f));
                 m.SetFloat("_Exposure", 1f);
             }
 

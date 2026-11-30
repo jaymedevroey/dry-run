@@ -50,6 +50,7 @@ namespace DryRun.Level
         public GameObject[] nightOnly = new GameObject[0];
         public GameObject[] farBank = new GameObject[0];       // hidden from the concept camera only (LEVEL_L1 2.5)
         public Light[] nightLights = new Light[0];
+        public Light[] allDayLights = new Light[0];             // the underpass's lamps: on by day as by night
         public Renderer[] hiddenGreybox = new Renderer[0];     // grey-box visuals the art replaces (bookkeeping for re-runs)
         public GameObject[] attached = new GameObject[0];      // art moving parts riding on grey-box door and link pivots
         public ReflectionProbe[] probes = new ReflectionProbe[0];   // street, quay and yard: wet ground and glass reflect them
@@ -80,6 +81,8 @@ namespace DryRun.Level
                 if (g != null) g.SetActive(!isDay);
             foreach (Light l in nightLights)
                 if (l != null) l.enabled = !isDay;
+            foreach (Light l in allDayLights)
+                if (l != null) l.enabled = true;
             foreach (Light l in replacedGreyboxLights)
                 if (l != null) l.enabled = false;
 

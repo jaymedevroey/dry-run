@@ -1058,7 +1058,10 @@ namespace DryRun.EditorTools
             art.swaps = swaps.ToArray();
             art.nightOnly = nightOnly.ToArray();
             art.farBank = farBank.ToArray();
-            art.nightLights = lights.ToArray();
+            // the underpass's lamps burn day and night (polish round: by day its emitters glowed and lit nothing, the
+            // tunnel a black hole past its mouth)
+            art.nightLights = lights.Where(l => !l.name.StartsWith(TunnelLamp, StringComparison.Ordinal)).ToArray();
+            art.allDayLights = lights.Where(l => l.name.StartsWith(TunnelLamp, StringComparison.Ordinal)).ToArray();
             art.hiddenGreybox = greyboxHidden.ToArray();
             art.attached = attached.ToArray();
             art.replacedGreyboxLights = replaced.ToArray();
@@ -1224,8 +1227,11 @@ namespace DryRun.EditorTools
                     bool roof = r.transform.IsChildOf(jeweller.Find("Roof") ?? jeweller);
                     bool outer = (n == "Wall" || n == "Post" || n == "Band" || n == "Parapet" || n == "Pane") &&
                                  Dist(new Vector2(r.bounds.center.x, r.bounds.center.z)) < 0.3f;
-                    // the roof slabs of the flat-roofed parts (Floors/Roof *) lie on top of the art's own flat roofs
-                    outer |= n.StartsWith("Roof", StringComparison.Ordinal) && r.transform.parent != null && r.transform.parent.name == "Floors";
+                    // the roof slabs of the flat-roofed parts (Floors/Roof *) lie on top of the art's own flat roofs; under
+                    // the corner block's hip roof the slab is the first floor's ceiling and stays (hidden, the rooms
+                    // under it looked up into the underside of the slates: polish round)
+                    outer |= n.StartsWith("Roof", StringComparison.Ordinal) && r.transform.parent != null && r.transform.parent.name == "Floors" &&
+                             !UnderPitchedRoof(json, parts, new Vector2(r.bounds.center.x, r.bounds.center.z));
                     if (!(outer || roof && jeweller.Find("Roof") != null) || !r.enabled || hidden.Contains(r)) continue;
                     r.enabled = false;
                     hidden.Add(r);
@@ -1262,6 +1268,27 @@ namespace DryRun.EditorTools
             }
 
             report.Add($"jeweller: {walls} outer wall and roof renderers hidden; moving parts: {string.Join(", ", dressed)}");
+        }
+
+        static bool UnderPitchedRoof(L1Json json, HashSet<string> parts, Vector2 p)
+        {
+            foreach (L1Json b in json["buildings"].Items)
+            {
+                if (!parts.Contains(b["id"].S) || !Inside(b["footprint"].Polygon, p)) continue;
+                string shape = b["roof"]["shape"].S;
+                return !(shape == "flat" || b["ridge"].F <= b["eaves"].F + 0.01f);
+            }
+
+            return false;
+        }
+
+        static bool Inside(List<Vector2> poly, Vector2 p)
+        {
+            bool inside = false;
+            for (int i = 0, j = poly.Count - 1; i < poly.Count; j = i++)
+                if ((poly[i].y > p.y) != (poly[j].y > p.y) && p.x < (poly[j].x - poly[i].x) * (p.y - poly[i].y) / (poly[j].y - poly[i].y) + poly[i].x)
+                    inside = !inside;
+            return inside;
         }
 
         static void HideAll(Transform t, List<Renderer> hidden)
@@ -1356,6 +1383,7 @@ namespace DryRun.EditorTools
         };
 
         static readonly Color LampColour = new Color(1f, 0.784f, 0.541f);    // #FFC88A
+        const string TunnelLamp = "Tunnel Lamp ";
         static readonly List<Light> replaced = new List<Light>();
 
         static List<Light> NightLights(Transform root, Transform level, List<Placed> placed, List<string> report)
@@ -1379,7 +1407,8 @@ namespace DryRun.EditorTools
                 float range = street ? 16f : 1.4f * Mathf.Sqrt(spec.watts);
                 bool shadow = near && shadows < 8;
                 if (shadow) shadows++;
-                lights.Add(PointLight(group, "Lamp " + p.row.id, pos, LampColour, intensity, range, shadow));
+                bool tunnel = p.row.model.StartsWith("SM_L1_Viaduct_", StringComparison.Ordinal);
+                lights.Add(PointLight(group, (tunnel ? TunnelLamp : "Lamp ") + p.row.id, pos, LampColour, intensity, range, shadow));
             }
 
             int shared = replaced.Count;

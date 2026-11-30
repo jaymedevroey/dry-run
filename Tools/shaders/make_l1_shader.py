@@ -117,9 +117,6 @@ void ApplyWeather(half4 vertexColour, float2 uv, float3 positionWS, half3 normal
         surface.albedo *= 1.0h - _FootGrime * foot;
     }
 
-    // inside an enclosure the sky ambient and the reflections fade out with depth
-    surface.occlusion *= lerp(1.0h, (half)_L1EnclosureParams.y, L1EnclosureDepth(positionWS));
-
     // low-frequency variation in world space (about 7 m and 2.5 m), against the repeat of a tile on big walls and grounds
     if (_TintVariation > 0.0h)
     {
@@ -174,6 +171,10 @@ void ApplyWeather(half4 vertexColour, float2 uv, float3 positionWS, half3 normal
         surface.normalTS = normalize(lerp(surface.normalTS, half3(0, 0, 1), p));
         surface.occlusion = lerp(surface.occlusion, 1.0h, p);
     }
+
+    // inside an enclosure the sky ambient and the reflections fade out with depth (last: the puddles above reset the
+    // occlusion, and the underpass's puddles mirrored the open sky as pale blobs in the dark by day)
+    surface.occlusion *= lerp(1.0h, (half)_L1EnclosureParams.y, L1EnclosureDepth(positionWS));
 }
 """
 idx = t.rstrip().rfind("#endif")
