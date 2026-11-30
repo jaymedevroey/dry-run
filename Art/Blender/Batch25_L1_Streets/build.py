@@ -158,7 +158,7 @@ def make_material(name, spec):
         vor = _n(nt, "ShaderNodeTexVoronoi", Scale=260.0)
         nt.links.new(vec, vor.inputs["Vector"])
         light = _range(nt, vor.outputs["Distance"], 0.0, 0.25)
-        c0 = _mix(nt, hex_lin(spec["albedo"]), [x * 1.35 for x in base[:3]] + [1.0], _range(nt, fine.outputs["Fac"], 0.35, 0.7))
+        c0 = _mix(nt, [x * 0.75 for x in base[:3]] + [1.0], [x * 1.5 for x in base[:3]] + [1.0], _range(nt, fine.outputs["Fac"], 0.3, 0.7))
         c1 = _mix(nt, c0, [x * 0.72 for x in base[:3]] + [1.0], _range(nt, mot.outputs["Fac"], 0.4, 0.66))
         big = _n(nt, "ShaderNodeTexNoise", Scale=0.15, Detail=2.0, Roughness=0.5)
         nt.links.new(vec, big.inputs["Vector"])
@@ -166,8 +166,8 @@ def make_material(name, spec):
         col = _mix(nt, [x * 1.6 for x in base[:3]] + [1.0], c1, light)
         mid = _n(nt, "ShaderNodeTexNoise", Scale=2.5, Detail=3.0, Roughness=0.5)
         nt.links.new(vec, mid.inputs["Vector"])
-        height = _math(nt, "ADD", fine.outputs["Fac"], _math(nt, "MULTIPLY", mid.outputs["Fac"], 0.6))
-        hstr = 0.25
+        height = _math(nt, "ADD", _math(nt, "ADD", fine.outputs["Fac"], vor.outputs["Distance"]), _math(nt, "MULTIPLY", mid.outputs["Fac"], 0.6))
+        hstr = 0.4
     elif kind == "flag":
         br = _n(nt, "ShaderNodeTexBrick", Scale=1.0, **{"Mortar Size": 0.008, "Mortar Smooth": 0.3, "Bias": 0.0,
                                                          "Brick Width": 0.78, "Row Height": 0.55})
@@ -661,7 +661,7 @@ CONCEPT = BLOCK["camera"]
 EYES = {
     "eye_start": ((-9.7, 1.65, -4.0), 94.0, 8.0),
     "eye_corner": ((1.6, 1.65, -1.0), 232.0, 24.0),
-    "eye_terrace": ((-2.6, 1.65, 14.9), 196.0, 11.0),
+    "eye_terrace": ((-2.6, 1.65, 14.9), 196.0, 18.0),
     "detail_corner": ((-0.6, 1.3, -6.2), 300.0, 22.0),
     "eye_shop": ((-3.4, 1.65, -9.0), 30.0, 9.0),
 }
