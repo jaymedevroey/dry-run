@@ -43,7 +43,7 @@ def nm(n):
     return f"SM_L1_Backdrop_{n}"
 
 
-TREES = {
+TREES_ROUND1 = {   # round 1 blob trees, no longer built: every tree is a Batch35 library model (W.tree_list)
     "Tree_Oak": ("K02", lambda m: PT.broadleaf(m, 2, 17.0, 22.0, 0.55, ["Foliage_Autumn", "Foliage_Autumn", "Foliage_Autumn_Yellow"],
                                                branches=6, extra_blobs=3, bare=0.3, subdiv=2)),
     "Tree_K04": ("K04", lambda m: PT.broadleaf(m, 4, 14.0, 14.0, 0.4, ["Foliage_Autumn_Rust", "Foliage_Autumn_Rust", "Foliage_Autumn"],
@@ -69,9 +69,9 @@ TREES = {
 
 def build_models():
     houses = W.terraces()
-    trees = W.tree_list(houses)
+    trees = W.tree_list(houses) + W.hedge_list()
     lamps = W.lamp_list()
-    log(f"layout: {len(houses)} terrace houses, {len(trees)} trees and bushes, {len(lamps)} lamps")
+    log(f"layout: {len(houses)} terrace houses, {len(trees)} library trees, shrubs and hedges, {len(lamps)} lamps")
     M = {}
 
     def mk(name, ids, fn, *a, **kw):
@@ -83,8 +83,9 @@ def build_models():
         return m
 
     mk("Terrain", ["K11", "K09", "X09"], PT.terrain, role="backdrop ground out to the haze")
-    mk("Embankment", ["K10"], PT.embankment, role="earth bank under the tracks, retaining wall of the back lane")
-    mk("Railway", ["K10"], lambda m: PT.track(m, 10.0, W.S_MAX - 15.0), role="ballast, sleepers, rails, wires, fence")
+    mk("Embankment", ["K10"], PT.embankment, role="earth bank under the tracks, boundary wall of the back lane")
+    mk("EmbankmentCover", ["K10"], PT.embankment_cover, role="continuous ivy and bramble carpet on both slopes")
+    mk("Railway", ["K10"], lambda m: PT.track(m, 10.0, PT.EMB_S[1]), role="ballast, sleepers, rails, wires, fence")
     mk("Railway_Viaduct", ["K10"], lambda m: PT.track(m, W.S_MIN, 10.0, fence=False),
        role="the same over the viaduct (B15): drop it if B15 carries its own track")
     mk("Streets", ["K09", "X09"], PT.streets, role="Canal Side north, the terraced streets, the back lane, canal head wall")
@@ -99,13 +100,10 @@ def build_models():
     mk("Horizon", ["K11"], PT.horizon, role="wooded horizon, three bands")
     log(f"  {lit.name}: {lit.tri_count()} tris")
     inst = {}
-    for key, (kid, fn) in TREES.items():
-        mk(key, [kid], fn, kind="architecture", role="tree instance")
+    M["_lib"] = trees
     mk("StreetLamp", ["K09"], PT.lamp, role="street lamp instance")
     mk("OLE_Mast", ["K10"], PT.mast, role="overhead-line mast instance")
     mk("Signal", ["K10"], PT.signal, role="signal instance")
-    for tr in trees:
-        inst.setdefault(tr["model"], []).append((tr["id"], (tr["x"], tr["y"], tr["z"]), round(tr["yaw"], 1), round(tr["scale"], 3)))
     for lp in lamps:
         inst.setdefault("StreetLamp", []).append(("K09", (lp["x"], lp["y"], lp["z"]), round(lp["yaw"], 1), 1.0))
     for s in PT.MAST_S:
@@ -125,7 +123,24 @@ def export_all(M, mats):
     coll = bpy.data.collections.new("Export")
     bpy.context.scene.collection.children.link(coll)
     recs = M.pop("_recs")
+    lib_rows = M.pop("_lib")
     placement, metrics, total = [], {}, 0
+    cat = json.load(open(os.path.join(REPO, "Art", "Export", W.LIB_BATCH, "catalogue.json"), encoding="utf-8"))
+    tri = {}
+    for c in cat["models"]:
+        tri[c["model"]] = c["triangles"]
+        tri[c["far_model"]] = c["far_triangles"]
+    lib_count = {}
+    for tr in lib_rows:
+        placement.append(dict(model=tr["model"], id=tr["id"], batch=W.LIB_BATCH,
+                              fbx=f"Art/Export/{W.LIB_BATCH}/{tr['model']}.fbx",
+                              position=[round(tr["x"], 3), round(tr["y"], 3), round(tr["z"], 3)],
+                              yaw=round(tr["yaw"], 1), scale=round(tr["scale"], 3), solid=False, night_only=False))
+        lib_count[tr["model"]] = lib_count.get(tr["model"], 0) + 1
+        total += tri[tr["model"]]
+    for k, n in sorted(lib_count.items()):
+        metrics[k] = dict(role="Batch35 library model placed by this batch", instances=n,
+                          triangles=tri[k], triangles_placed=tri[k] * n, fbx=f"Art/Export/{W.LIB_BATCH}/{k}.fbx")
     for key, m in M.items():
         if not m.bm.faces:
             log(f"  {m.name}: empty, skipped")
@@ -154,10 +169,13 @@ def export_all(M, mats):
         batch=BATCH, zone="Backdrop (land side): K01 to K12, X09",
         frame="level coordinates of docs/level/L1_block.json: x east, y up, z north, metres; yaw about +y (0 along +z, 90 along +x)",
         collision="none: the backdrop is seen, never reached (LEVEL_L1 12)",
-        notes=["SM_L1_Backdrop_LitWindows is night only: enable it with the night lighting, hide it by day",
+        notes=["Rows with a 'batch' field are Batch35 library trees, shrubs and hedges placed as they stand (no swap): "
+               "import the FBX named in 'fbx'; near models within 60 m of the block, _Far models beyond",
+               "SM_L1_Backdrop_LitWindows is night only: enable it with the night lighting, hide it by day",
                "Emit_Signal_* are lit day and night; Emit_Window_Warm and Emit_Lamp_Warm only at night",
                "SM_L1_Backdrop_Railway_Viaduct carries the track over the viaduct (B15): drop it if B15's model has its own",
-               "fog: start 60 m, colour from the sky report; the horizon bands stand at 300 to 420 m"],
+               "the ground falls away north-east of the railway (to -48 m, 700 m from the concept camera): Unity's "
+               "fog should be at full strength by 600 m, and the sky's ground colour equal to its horizon colour"],
         instances=placement)
     with open(os.path.join(EXPORT, "placement.json"), "w", encoding="utf-8") as fh:
         json.dump(doc, fh, indent=1)

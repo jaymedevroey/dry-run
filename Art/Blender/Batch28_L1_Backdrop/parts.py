@@ -123,8 +123,8 @@ def grid_lines(lo, hi, near, required, step0=4.0, grow=0.09, cap=24.0):
 
 
 def terrain(m):
-    xs = grid_lines(-165.0, 440.0, (-12.0, 64.0), [-24.0, -11.2, 12.8, 15.2, 30.0, 40.0])
-    zs = grid_lines(-62.0, 440.0, (6.0, 100.0), [-24.6, -17.6, -15.6, 12.0, 50.0, 58.0])
+    xs = grid_lines(-165.0, 720.0, (-12.0, 64.0), [-24.0, -11.2, 12.8, 15.2, 30.0, 40.0], cap=16.0)
+    zs = grid_lines(-62.0, 720.0, (6.0, 100.0), [-24.6, -17.6, -15.6, 12.0, 50.0, 58.0], cap=16.0)
     verts = {}
     hts = {}
 
@@ -187,25 +187,78 @@ def extrude(m, ss, section, slots, y_fn=None, caps=True):
     return faces
 
 
+def _vnoise(a, b, seed=0):
+    """smooth value noise in [0, 1] on a 1 m lattice (deterministic)"""
+    def h(i, j):
+        n = (i * 73856093) ^ (j * 19349663) ^ (seed * 83492791)
+        n = (n << 13) ^ n
+        return ((n * (n * n * 15731 + 789221) + 1376312589) & 0x7fffffff) / 2147483647.0
+    i, j = math.floor(a), math.floor(b)
+    fa, fb = a - i, b - j
+    fa, fb = fa * fa * (3 - 2 * fa), fb * fb * (3 - 2 * fb)
+    v0 = h(i, j) + (h(i + 1, j) - h(i, j)) * fa
+    v1 = h(i, j + 1) + (h(i + 1, j + 1) - h(i, j + 1)) * fa
+    return v0 + (v1 - v0) * fb
+
+
+EMB_S = (10.0, 305.0)
+
+
 def embankment(m):
-    """the earth bank under the tracks from behind the brick block northwards: ivy on the west slope down to the back
-    lane's retaining wall, grass on the east slope"""
+    """the earth bank under the tracks from the viaduct round the curve and east: natural slopes both sides, carried
+    3 m on below the ground so the bank meets the falling hillside without a gap; the boundary wall of the back lane
+    stands on its own now (the line no longer runs beside it)"""
     foot = W.CREST_HALF + (W.CREST_Y - W.BASE) * W.SLOPE
-
-    def sec(s):
-        wf = W._wall_factor(s)
-        tw = -foot + (foot + W.WALL_T) * wf
-        yw = W.BASE + (1.2 - W.BASE) * wf
-        return [(tw - 0.05, W.BASE), (tw, yw), (-W.CREST_HALF, W.CREST_Y), (W.CREST_HALF, W.CREST_Y), (foot, W.BASE)]
-
-    ss = line_samples(10.0, W.S_MAX - 15.0, 5.0)
-    extrude(m, ss, sec, ["Ground_Earth", "Foliage_Green", "Ballast", "Grass_Wet", None])
-    # retaining wall of the back lane, brick with a stone coping
+    sec = [(-foot - 4.8, W.BASE - 3.0), (-foot, W.BASE), (-W.CREST_HALF, W.CREST_Y), (W.CREST_HALF, W.CREST_Y),
+           (foot, W.BASE), (foot + 4.8, W.BASE - 3.0)]
+    ss = line_samples(EMB_S[0], EMB_S[1], 5.0)
+    extrude(m, ss, sec, ["Ground_Earth", "Ivy_Carpet", "Ballast", "Ivy_Carpet", "Ground_Earth", None])
+    # back lane boundary wall, brick with a stone coping (on the old straight line of B15)
     a, b = W.LANE_S
-    fp = [W.P(a, W.WALL_T - 0.35), W.P(b, W.WALL_T - 0.35), W.P(b, W.WALL_T), W.P(a, W.WALL_T)]
-    m.prism(fp, W.BASE, 1.3, "Brick_RedBrown", bottom=False)
-    fp2 = [W.P(a, W.WALL_T - 0.42), W.P(b, W.WALL_T - 0.42), W.P(b, W.WALL_T + 0.05), W.P(a, W.WALL_T + 0.05)]
-    m.prism(fp2, 1.3, 1.42, "Stone_Dressed")
+    fp = [W.P0(a, W.WALL_T - 0.35), W.P0(b, W.WALL_T - 0.35), W.P0(b, W.WALL_T), W.P0(a, W.WALL_T)]
+    m.prism(fp, W.BASE, 1.75, "Brick_RedBrown", bottom=False)
+    fp2 = [W.P0(a, W.WALL_T - 0.42), W.P0(b, W.WALL_T - 0.42), W.P0(b, W.WALL_T + 0.05), W.P0(a, W.WALL_T + 0.05)]
+    m.prism(fp2, 1.75, 1.87, "Stone_Dressed")
+
+
+def embankment_cover(m):
+    """K10: one continuous ivy and bramble carpet over both slopes of the bank: a lumpy skin 0.15 to 0.8 m proud of the
+    slope, ragged along the crest edge and spilling over the foot, so the bank reads as one green mass"""
+    foot = W.CREST_HALF + (W.CREST_Y - W.BASE) * W.SLOPE
+    ss = []
+    s = EMB_S[0]
+    while s <= EMB_S[1] - 30.0:
+        ss.append(s)
+        s += 1.1
+    for side in (-1, 1):
+        us = [W.CREST_HALF - 0.15 + k * (foot + 2.6 - W.CREST_HALF) / 13 for k in range(14)]
+        rows = []
+        for s in ss:
+            row = []
+            for k, u in enumerate(us):
+                ys = W.CREST_Y - (u - W.CREST_HALF) / W.SLOPE if u >= W.CREST_HALF else W.CREST_Y
+                if u > foot:
+                    ys = W.BASE - (u - foot) * 3.0 / 4.8
+                n = _vnoise(s / 2.3, u / 1.7, 5 + side) * 0.7 + _vnoise(s / 0.9, u / 0.8, 9 + side) * 0.3
+                lift = 0.15 + 1.15 * n ** 1.6
+                if k == 0:
+                    lift = 0.02 + 0.25 * n                 # ragged edge at the ballast shoulder
+                if k == len(us) - 1:
+                    lift = 0.05
+                # push out along the slope normal (mostly up, a little outward)
+                x, z = W.P(s, side * (u + lift * 0.45))
+                row.append(m.V((x, ys + lift * 0.9, z)))
+            rows.append(row)
+        faces = []
+        for r0, r1 in zip(rows, rows[1:]):
+            for k in range(len(us) - 1):
+                f = m.bm.faces.new((r0[k], r0[k + 1], r1[k + 1], r1[k]))
+                c = f.calc_center_median()
+                f.material_index = m.slot("Bramble_Carpet" if _vnoise(c.x / 3.1, c.y / 3.1, 17) > 0.62 else "Ivy_Carpet")
+                f.normal_update()
+                if f.normal.z < 0:
+                    f.normal_flip()
+                faces.append(f)
 
 
 def track(m, s0, s1, wires=True, fence=True):
@@ -234,33 +287,33 @@ def track(m, s0, s1, wires=True, fence=True):
             t = side * 4.55
             for y in (7.1, 7.55, 8.0):
                 extrude(m, fs, [(t - 0.02, y - 0.02), (t + 0.02, y - 0.02), (t + 0.02, y + 0.02), (t - 0.02, y + 0.02)],
-                        ["Galvanised"] * 4)
+                        ["Cast_Iron_Black"] * 4)
             s = s0 + 1.0
             while s < min(s1, 330.0):
                 x, z = W.P(s, t)
-                m.obox(x, z, 6.3, 8.1, 0.05, 0.05, W.heading_deg(s), "Galvanised")
+                m.obox(x, z, 6.3, 8.1, 0.05, 0.05, W.heading_deg(s), "Cast_Iron_Black")
                 s += 3.0 if s < 200.0 else 6.0
 
 
-MAST_S = [-40.0, 15.0, 70.0, 125.0, 180.0, 235.0, 290.0, 345.0, 400.0]
+MAST_S = [-40.0, 12.0, 52.0, 92.0, 140.0, 190.0, 240.0, 290.0]
 MAST_T = 4.1
-SIGNALS = [(100.0, -4.0), (205.0, 4.0)]
+SIGNALS = [(70.0, -4.0), (165.0, 4.0)]
 
 
 def mast(m):
     """overhead-line mast on the east side of the tracks; local +x east, +z along the line, origin on the crest"""
     m.recentre = False
     m.obox(0, 0, -0.4, 0.25, 0.4, 0.4, 0, "Concrete_Slab")
-    m.obox(0, 0, 0.2, 8.6, 0.16, 0.12, 0, "Galvanised")
+    m.obox(0, 0, 0.2, 8.6, 0.16, 0.12, 0, "Cast_Iron_Black")
     for y in (1.5, 3.0, 4.5, 6.0, 7.5):
-        m.obox(0, 0, y, y + 0.08, 0.17, 0.13, 0, "Galvanised")
-    m.cyl((0.1, 8.0, 0), (-7.6, 8.0, 0), 0.07, "Galvanised", segs=6)
-    m.cyl((0.0, 8.55, 0), (-4.6, 8.0, 0), 0.035, "Galvanised", segs=5)
+        m.obox(0, 0, y, y + 0.08, 0.17, 0.13, 0, "Cast_Iron_Black")
+    m.cyl((0.1, 8.0, 0), (-7.6, 8.0, 0), 0.07, "Cast_Iron_Black", segs=6)
+    m.cyl((0.0, 8.55, 0), (-4.6, 8.0, 0), 0.035, "Cast_Iron_Black", segs=5)
     for xt in (W.TRACKS[0] - MAST_T, W.TRACKS[1] - MAST_T):
-        m.cyl((xt, 8.0, 0), (xt, 6.7, 0), 0.04, "Galvanised", segs=5)
-        m.cyl((0.0, 5.0, 0), (xt - 0.3, 6.72, 0), 0.04, "Galvanised", segs=5)
-        m.cyl((xt - 0.3, 5.65, 0), (xt + 0.6, 5.5, 0), 0.025, "Galvanised", segs=5)
-        m.cyl((xt - 0.25, 6.72, 0), (xt - 0.25, 5.62, 0), 0.03, "Galvanised", segs=5)
+        m.cyl((xt, 8.0, 0), (xt, 6.7, 0), 0.04, "Cast_Iron_Black", segs=5)
+        m.cyl((0.0, 5.0, 0), (xt - 0.3, 6.72, 0), 0.04, "Cast_Iron_Black", segs=5)
+        m.cyl((xt - 0.3, 5.65, 0), (xt + 0.6, 5.5, 0), 0.025, "Cast_Iron_Black", segs=5)
+        m.cyl((xt - 0.25, 6.72, 0), (xt - 0.25, 5.62, 0), 0.03, "Cast_Iron_Black", segs=5)
 
 
 def signal(m):
@@ -321,11 +374,11 @@ def streets(m):
     for zs in W.STREETS_Z:
         x = -132.0
         run = []
-        while x <= 242.0:
+        while x <= 700.0:
             ok = all(W.street_ok(x, zs + dz) for dz in (-5.0, 0.0, 5.0)) and W.lateral(W.CANAL_SIDE, x, zs) > half + W.PAVE + 0.5
             if ok:
                 run.append((x, zs))
-            if (not ok or x + 12.0 > 242.0) and len(run) >= 2:
+            if (not ok or x + 12.0 > 700.0) and len(run) >= 2:
                 ribbon(m, run, 3.0, [2.0] * len(run), [2.0] * len(run))
                 run = []
             elif not ok:
@@ -335,11 +388,11 @@ def streets(m):
     for xc in W.CROSS_X:
         z = -60.0
         run = []
-        while z <= 440.0:
+        while z <= 720.0:
             ok = W.street_ok(xc, z) and all(abs(z - zs) > 5.2 for zs in W.STREETS_Z)
             if ok:
                 run.append((xc, z))
-            if (not ok or z + 8.0 > 440.0) and len(run) >= 2:
+            if (not ok or z + 8.0 > 720.0) and len(run) >= 2:
                 left = [(p[0] - 3.0, p[1]) for p in run]
                 right = [(p[0] + 3.0, p[1]) for p in run]
                 slab_strip(m, left, right, [W.Hg(*p) + 0.08 for p in run], "Asphalt")
@@ -350,8 +403,8 @@ def streets(m):
     # back lane behind the gardens, at the foot of the retaining wall
     a, b = W.LANE_S
     ss = [a + 1.0, b + 2.0]
-    left = [W.P(s, W.LANE_T[0]) for s in ss]
-    right = [W.P(s, W.WALL_T - 0.35) for s in ss]
+    left = [W.P0(s, W.LANE_T[0]) for s in ss]
+    right = [W.P0(s, W.WALL_T - 0.35) for s in ss]
     slab_strip(m, left, right, [W.BASE + 0.1] * 2, "Concrete_Slab")
     # canal head and the step down to the far bank's towpath level along z 58
     m.prism([(-165.0, 58.0), (-11.2, 58.0), (-11.2, 58.4), (-165.0, 58.4)], -2.4, -0.05, "Stone_Quay")
@@ -376,7 +429,8 @@ def far_houses(m, houses, lit, seed=3):
         ev = g + h["eaves"]
         ridge = ev + 2.6
         fr = Frame((cx, cz), h["ua"])
-        fr.box(m, -w / 2, w / 2, -d / 2, d / 2, g - 0.4, ev, plain, sides=[h["facade"], plain, h["facade"], plain], bottom=False)
+        foot = min(W.Hg(*fr.w(a, dd)) for a in (-w / 2, w / 2) for dd in (-d / 2, d / 2)) - 0.4
+        fr.box(m, -w / 2, w / 2, -d / 2, d / 2, foot, ev, plain, sides=[h["facade"], plain, h["facade"], plain], bottom=False)
         recs[tag] = dict(cx=cx, cz=cz, g=g, ua=fr.ua)
         m.tag = 0
         gable_roof(m, fr, -w / 2, w / 2, -d / 2, d / 2, ev, ridge, plain, over_d=0.3, ridge_tiles=r < 160)
@@ -404,11 +458,28 @@ def far_houses(m, houses, lit, seed=3):
         if r < 140 and rnd.random() < 0.08:
             fd = h["facing"] * (d / 4 + 0.3)
             fr.box(m, -0.7, 0.7, fd - 0.6, fd + 0.6, ev - 0.4, ev + 1.1, "Slate_Roof")
-        if lit is not None and rnd.random() < 0.12:
-            side = rnd.choice((-1, 1))
-            col = rnd.choice((-1.2, 1.2))
-            y0, y1 = rnd.choice(((0.92, 2.28), (3.52, 4.78)))
-            fr.box(lit, col - 0.43, col + 0.43, side * (d / 2 + 0.005), side * (d / 2 + 0.035), g + y0, g + y1, "Emit_Window_Warm")
+        if lit is not None and rnd.random() < 0.75:
+            # evening: most houses show one to three lit windows, front or back (the window grid of the facade slot)
+            spots = [(sd, col, ys) for sd in (-1, 1) for col in (-1.2, 1.2) for ys in ((0.92, 2.28), (3.52, 4.78))]
+            rnd.shuffle(spots)
+            for sd, col, (y0, y1) in spots[:rnd.choice((1, 1, 2, 2, 3))]:
+                if abs(col) * 2 + 0.9 > w:
+                    col = 0.0
+                fr.box(lit, col - 0.43, col + 0.43, sd * (d / 2 + 0.005), sd * (d / 2 + 0.035), g + y0, g + y1,
+                       "Emit_Window_Warm")
+        D, bc = W.cam_polar(cx, cz)
+        if lit is not None and W.sector(bc) > 0.3 and D > 190.0 and rnd.random() < 0.45:
+            # attic rooms: a lit roof light on the slope that faces down the hill (the rows hide each other's walls,
+            # so on the hillside the roofs carry the town's night lights)
+            sd = -1.0 if h["ua"][0] > 0 else 1.0
+            for col in rnd.sample((-1.3, 0.0, 1.3), rnd.choice((1, 1, 2))):
+                if abs(col) + 0.5 > w / 2:
+                    continue
+                f = 0.45
+                dd = sd * (d / 2 + 0.3) * (1 - f)
+                yy = ev - 0.08 + (ridge - ev + 0.08) * f
+                fr.box(lit, col - 0.4, col + 0.4, min(dd, dd + sd * 0.55), max(dd, dd + sd * 0.55), yy - 0.05, yy + 0.32,
+                       "Emit_Window_Warm")
     return recs
 
 
@@ -449,7 +520,7 @@ def near_row(m, lit):
         wall = h["wall"]
         base, ev, ridge = -0.25, h["eaves"], h["ridge"]
         ops = [(0.45, 1.35, 0.0, 2.2, "door"), (2.05, 3.85, 0.75, 2.3, "window"),
-               (0.55, 1.55, 2.7, 3.75, "window", i == 1), (2.75, 3.75, 2.7, 3.75, "window")]
+               (0.55, 1.55, 2.7, 3.75, "window", i == 1), (2.75, 3.75, 2.7, 3.75, "window", i != 1)]
         facade(m, fr, 0.0, wdt, base, ev, 0.0, 1, ops, wall, thick=0.3, lit=lit)
         fr.box(m, 0.0, wdt, -dep, -0.3, base, ev, wall)
         fr.box(m, 0.35, 1.45, 0.0, 0.18, -0.1, 0.0, "Stone_Dressed")             # door step
@@ -527,15 +598,7 @@ def backs(m, rnd_seed=5):
             m.hull([fr.p(a, y, dd) for a in (sa0 - 0.1, sa0 + 2.1) for y, dd in
                     ((1.95, -dep + 0.2), (2.05, -dep + 0.2), (2.3, -dep + 2.7), (2.4, -dep + 2.7))], lambda n: "Roof_Felt")
         fr.box(m, 0.15, wdt - 0.15, -dep + 0.0, -dep + 0.9, W.BASE, W.BASE + 0.12, "Ground_Earth", bottom=False)
-        if p["id"] in ("B06", "B07", "B08", "B09", "N2"):
-            n = max(2, int(wdt / 1.6))
-            for j in range(n):
-                a = wdt * (j + 0.5) / n
-                c = fr.p(a, 1.5 + rnd.uniform(0.0, 0.5), -dep + 1.1 + rnd.uniform(-0.2, 0.3))
-                m.blob(c, (1.15, 1.6, 1.0), "Foliage_Green", subdiv=1, seed=k * 31 + j, rough=0.25)
-        if p["id"] in ("B07", "B11", "N1", "N3"):
-            c = fr.p(0.9, 0.9, -od - 2.6)
-            m.blob(c, (0.9, 1.0, 0.9), rnd.choice(("Foliage_Green", "Foliage_Autumn")), subdiv=1, seed=k * 7, rough=0.3)
+        # hedges and garden shrubs: Batch35 library instances (W.hedge_list), no stand-in blobs here
     # B05's yard behind the cafe, between the rear range and B06's garden wall
     m.prism([(10.5, 10.4), (10.73, 10.4), (10.73, 12.95), (10.5, 12.95)], W.BASE, 1.8, "Brick_RedBrown",
             top="Stone_Dressed", bottom=False)
@@ -677,7 +740,7 @@ def church(m):
     cx, cz = W.CHURCH["pos"]
     g = W.Hg(cx, cz) - 0.5
     fr = Frame((cx, cz), (1.0, 0.0))                 # a east, d north
-    st, sl = "Stone_Ashlar_Buff", "Slate_Roof"
+    st, sl = "Stone_Dressed", "Slate_Roof"
     # nave and chancel (west of the tower), porch on the south side
     fr.box(m, -22.0, 0.0, -5.0, 5.0, g, g + 9.5, st, bottom=False)
     gable_roof(m, fr, -22.0, 0.0, -5.0, 5.0, g + 9.5, g + 16.0, st, over_d=0.35, over_a=0.2, ridge_tiles=False)
@@ -719,75 +782,106 @@ def church(m):
             x, z = fr.w(a, dd)
             m.cyl((x, g + h + 1.1, z), (x, g + h + 4.6, z), 0.42, "Stone_Dressed", segs=8, r1=0.04)
     x, z = fr.w(3.5, 0.0)
-    m.cyl((x, g + h + 0.2, z), (x, g + 46.0 + 0.5, z), 3.05, "Stone_Ashlar_Buff", segs=8, r1=0.06)
+    m.cyl((x, g + h + 0.2, z), (x, g + 46.0 + 0.5, z), 3.05, "Slate_Roof", segs=8, r1=0.06)
     m.cyl((x, g + 46.4, z), (x, g + 47.4, z), 0.04, "Cast_Iron_Black", segs=4)
+    # built at the JSON's 46 m, then scaled about its foot: far down in the valley the concept shows a small church
+    # whose spire just reaches the top of the frame
+    k = W.CHURCH_SCALE
+    for v in m.bm.verts:
+        v.co.x = cx + (v.co.x - cx) * k
+        v.co.y = cz + (v.co.y - cz) * k
+        v.co.z = g + (v.co.z - g) * k
+    tx, tz = fr.w(3.5, 0.0)
+    m.cyl((cx + (tx - cx) * k, g + 46.4 * k, cz + (tz - cz) * k), (cx + (tx - cx) * k, g + 46.4 * k + 1.2, cz + (tz - cz) * k),
+          0.05, "Cast_Iron_Black", segs=4)
 
 
 # ---------------------------------------------------------------- K11 wooded horizon
 
-HORIZON = [(298.0, 8.0, 14.0, 11), (352.0, 10.0, 18.0, 23), (408.0, 13.0, 23.0, 37)]
+# Round 2: a low, flat tree line (no hills). Two rings round the block on level ground, stopped where the town falls
+# away to the north-east; there a band of its own stands on the valley floor at the far edge of the land (BAND_D from
+# the concept camera), low enough that from that camera the overcast sky shows above it.
+HORIZON = [  # centre, radius, from, to (degrees), crown height min, max, seed, kind
+    ("block", 300.0, -112.0, 192.0, 6.5, 9.5, 11, "ring"),
+    ("block", 362.0, -112.0, 192.0, 7.5, 11.0, 23, "ring"),
+] + [("cam", d, 13.0, 71.0, 5.5, 9.0, 37 + 4 * i, "valley") for i, d in enumerate(W.BAND_D)]
 
 
 def horizon(m):
-    """three irregular bands of tree crowns with a few roof and chimney groups, wandering in plan, on rising ground"""
-    for R0, hmin, hmax, seed in HORIZON:
+    """irregular bands of tree crowns with a few roof groups, wandering a little in plan, on the ground under them"""
+    for where, R0, th0, th1, hmin, hmax, seed, kind in HORIZON:
         rnd = random.Random(seed)
         ph1, ph2 = rnd.uniform(0, 6), rnd.uniform(0, 6)
-        th = -112.0
+        cen = W.CENTRE if where == "block" else W.CAM
+        step = 0.6 if where == "block" else 0.18
         cols = []
-        while th <= 192.0:
+        th = th0
+        while th <= th1:
             cols.append(th)
-            th += 0.6
-        # crown profile along the arc
+            th += step
         prof = []
-        i = 0
-        while i < len(cols):
-            kind = "roof" if rnd.random() < 0.1 else "tree"
-            n = rnd.randint(4, 9) if kind == "tree" else rnd.randint(4, 9)
+        while len(prof) < len(cols):
+            kind_c = "roof" if rnd.random() < 0.12 else "tree"
+            n = rnd.randint(3, 8) if where == "block" else rnd.randint(2, 5)
             hc = rnd.uniform(hmin, hmax)
-            base = hmin * 0.8
+            base = hmin * 0.7
             for j in range(n):
                 f = (j + 0.5) / n
-                if kind == "tree":
-                    y = base + (hc - base) * (1 - (2 * f - 1) ** 2) ** 0.35 + rnd.uniform(-0.3, 0.3)
-                    sl = "Foliage_Autumn" if rnd.random() < 0.3 else "Foliage_Green"
+                if kind_c == "tree":
+                    y = base + (hc - base) * (1 - (2 * f - 1) ** 2) ** 0.3 + rnd.uniform(-0.25, 0.25)
+                    sl = "Foliage_Autumn" if rnd.random() < 0.35 else "Foliage_Green"
                 else:
-                    y = hmin * 0.55 + (1.4 if (j % 3 == 1) else 0.4) + (2.2 if j == n // 2 and rnd.random() < 0.5 else 0.0)
+                    y = hmin * 0.6 + (1.2 if (j % 3 == 1) else 0.3)
                     sl = "Slate_Roof"
                 prof.append((y, sl))
-            i += n
-        prof = prof[:len(cols)]
-        rows = []
+        segs, cur = [], []
         for k, th in enumerate(cols):
             a = math.radians(th)
-            R = R0 + 15.0 * math.sin(3.1 * a + ph1) + 7.0 * math.sin(7.7 * a + ph2)
-            pts = []
-            for dr in (-1.6, 1.6):
-                x, z = W.CENTRE[0] + math.sin(a) * (R + dr), W.CENTRE[1] + math.cos(a) * (R + dr)
-                gy = W.Hg(x, z)
-                pts.append((x, z, gy))
-            gy = min(p[2] for p in pts)
-            top = gy + prof[k][0]
-            rows.append([m.V((pts[0][0], gy - 3.0, pts[0][1])), m.V((pts[0][0], top, pts[0][1])),
-                         m.V((pts[1][0], top, pts[1][1])), m.V((pts[1][0], gy - 3.0, pts[1][1]))])
+            R = R0 + (12.0 if where == "block" else 8.0) * math.sin(3.1 * a + ph1) + 5.0 * math.sin(7.7 * a + ph2)
+            x, z = cen[0] + math.sin(a) * R, cen[1] + math.cos(a) * R
+            if where == "block":
+                D, b = W.cam_polar(x, z)
+                keep = 1.0 - W.sector(b)
+            else:
+                keep = 1.0 if W.in_land(x, z) else 0.0
+            if keep < 0.15:
+                if len(cur) > 1:
+                    segs.append(cur)
+                cur = []
+                continue
+            cur.append((th, R, prof[k][0] * (0.5 + 0.5 * keep), prof[k][1]))
+        if len(cur) > 1:
+            segs.append(cur)
+        for seg in segs:
+            rows = []
+            for th, R, hgt, sl in seg:
+                a = math.radians(th)
+                pts = []
+                for dr in (-1.6, 1.6):
+                    x, z = cen[0] + math.sin(a) * (R + dr), cen[1] + math.cos(a) * (R + dr)
+                    pts.append((x, z, W.Hg(x, z)))
+                gy = min(p[2] for p in pts)
+                top = gy + hgt
+                rows.append([m.V((pts[0][0], gy - 3.0, pts[0][1])), m.V((pts[0][0], top, pts[0][1])),
+                             m.V((pts[1][0], top, pts[1][1])), m.V((pts[1][0], gy - 3.0, pts[1][1]))])
 
-        def orient(f, want):
-            f.normal_update()
-            if f.normal.dot(want) < 0:
-                f.normal_flip()
+            def orient(f, want):
+                f.normal_update()
+                if f.normal.dot(want) < 0:
+                    f.normal_flip()
 
-        for k in range(len(rows) - 1):
-            r0, r1 = rows[k], rows[k + 1]
-            sl = m.slot(prof[k][1])
-            c = (r0[0].co + r1[3].co) / 2
-            radial = Vector((c.x - W.CENTRE[0], c.y - W.CENTRE[1], 0.0)).normalized()
-            for (a, b), want in (((0, 1), -radial), ((1, 2), Vector((0, 0, 1))), ((2, 3), radial)):
-                f = m.bm.faces.new((r0[a], r0[b], r1[b], r1[a]))
-                f.material_index = sl
-                orient(f, want)
-        for r, k in ((rows[0], 0), (rows[-1], len(rows) - 1)):
-            f = m.bm.faces.new(r)
-            f.material_index = m.slot("Foliage_Green")
-            a = math.radians(cols[k])
-            tang = Vector((math.cos(a), -math.sin(a), 0.0))
-            orient(f, -tang if k == 0 else tang)
+            for k in range(len(rows) - 1):
+                r0, r1 = rows[k], rows[k + 1]
+                sl = m.slot(seg[k][3])
+                c = (r0[0].co + r1[3].co) / 2
+                radial = Vector((c.x - cen[0], c.y - cen[1], 0.0)).normalized()
+                for (a, b), want in (((0, 1), -radial), ((1, 2), Vector((0, 0, 1))), ((2, 3), radial)):
+                    f = m.bm.faces.new((r0[a], r0[b], r1[b], r1[a]))
+                    f.material_index = sl
+                    orient(f, want)
+            for r, k in ((rows[0], 0), (rows[-1], len(rows) - 1)):
+                f = m.bm.faces.new(r)
+                f.material_index = m.slot("Foliage_Green")
+                a = math.radians(seg[k][0])
+                tang = Vector((math.cos(a), -math.sin(a), 0.0))
+                orient(f, -tang if k == 0 else tang)
