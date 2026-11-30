@@ -12,6 +12,7 @@ reflector with the bulb area alone on the emitter part, wheels, cabin and fittin
 import math
 
 from mathutils import Matrix, Vector
+from mathutils import noise as mnoise
 
 from drylib import rig as RG
 import body as BD
@@ -33,7 +34,7 @@ def make_wear(sp):
         s = p.y + L / 2
         z = p.z
         h = RG.hash01(p, 3.1)
-        h2 = RG.hash01(p, 0.37)
+        h2 = 0.5 + 0.5 * mnoise.noise(Vector((p.x * 1.7, p.y * 1.7, p.z * 1.7)))
         if short.startswith("Wheel"):
             r = math.hypot(p.z - sp["wheel"]["R"], 0.0)
             return (0.0, 0.0, 0.35 + 0.35 * h2, 0.0)
@@ -47,7 +48,7 @@ def make_wear(sp):
         if s < 0.30 and z < 1.3:
             b = max(b, 0.30 * G.clamp((1.3 - z) / 0.8) * (0.6 + 0.4 * h2))
         if up > 0.65:
-            b = max(b, 0.10 + 0.10 * h2)
+            b = max(b, 0.06 + 0.08 * h2)
         b *= sp.get("grime", 1.0)
         b = G.clamp(b * (0.75 + 0.5 * h2))
         r = 0.6 if (n.y > 0.4 and z < 0.75 and h > 0.94 and s > L - 0.5) else 0.0
@@ -315,16 +316,16 @@ def car_details(rig, sp, hull, house, hsurf, gsurf, body, emit):
         xr, s0, s1 = d["rails"]
         for side in (1, -1):
             pts = []
-            for k in range(5):
-                s = s0 + (s1 - s0) * k / 4
+            for k in range(4):
+                s = s0 + (s1 - s0) * k / 3
                 zr = house.roof(s) - 0.03 * (xr / 0.7) ** 2
-                lift = 0.058 if 0 < k < 4 else 0.02
+                lift = 0.058 if 0 < k < 3 else 0.02
                 pts.append(Vector((side * xr, s - L / 2, zr + lift)))
             for a, b in zip(pts, pts[1:]):
                 body.append(G.bar(a, b, 0.028, 0.026, "Aluminium_Cast", r=0.01))
-            for k in (0, 4):
+            for k in (0, 3):
                 body.append(G.rbox((0.018, 0.05, 0.025), 0.012, DARK, mat=Matrix.Translation(pts[k]), m=1))
-            rig.extra_core = getattr(rig, "extra_core", []) + [G.Mesh().merge(G.bar(pts[1], pts[3], 0.028, 0.026, DARK))]
+            rig.extra_core = getattr(rig, "extra_core", []) + [G.Mesh().merge(G.bar(pts[1], pts[2], 0.028, 0.026, DARK))]
         for s in d.get("bars", ()):
             zr = house.roof(s)
             body.append(G.bar((-xr, s - L / 2, zr + 0.075), (xr, s - L / 2, zr + 0.075), 0.03, 0.03, DARK, r=0.012))
@@ -379,7 +380,7 @@ ESTATE = dict(
         tub=[(0.24, 0.0), (0.42, 1.0), (3.18, 1.0), (3.38, 0.0)],
         ztub=[(0.3, 0.56), (1.3, 0.56), (1.6, 0.40)],
         cap_r=dict(L=0.22, ny=3.4, nz=6.0, zc=0.60, rake=0.25), cap_f=dict(L=0.36, ny=2.9, nz=4.5, zc=0.50, rake=0.45),
-        breaks=(3.40, 3.50, 3.62, 0.42, 0.24)),
+        breaks=(3.40, 3.50, 3.62, 0.42, 0.24), step=0.19),
     house=dict(
         s_r=0.08, s_f=3.64, s_rf=2.62, s_rr=0.34,
         roof=[(0.08, 0.90), (0.12, 1.10), (0.22, 1.32), (0.34, 1.405), (0.6, 1.425), (1.6, 1.43), (2.4, 1.425),
@@ -387,7 +388,7 @@ ESTATE = dict(
         crown=0.03, tumble=22.0, rr=0.065, bow=0.012, inset=0.035, sink=0.03,
         windows=[(2.44, 3.64, dict(sail=0.12)), (1.36, 2.32), (0.48, 1.24)],
         pillars=[(2.32, 2.44, "black"), (1.24, 1.36, "black")],
-        dense=[(2.55, 3.64, 0.07), (0.08, 0.40, 0.05)], step=0.14),
+        dense=[(2.55, 3.64, 0.08), (0.08, 0.40, 0.06)], step=0.15),
     dark_deck=[(3.48, 3.66)],
     grooves=[("side", [(3.40, 0.31), (3.40, 0.975)], (1, -1)), ("side", [(2.38, 0.31), (2.38, 0.995)], (1, -1)),
              ("side", [(1.30, 0.995), (1.30, 0.74), (1.36, 0.62), (1.44, 0.52), (1.47, 0.31)], (1, -1)),
@@ -696,7 +697,7 @@ VAN = dict(
         rf=[(0.0, 0.02), (3.05, 0.02), (3.25, 0.04), (4.30, 0.05), (4.68, 0.05)],
         tub=[(0.0, 1.0), (4.15, 1.0), (4.30, 0.0)],
         ztub=[(0.0, VAN_FLOOR), (3.05, VAN_FLOOR), (3.20, 0.46)],
-        cap_r=None, cap_f=dict(L=0.30, ny=2.8, nz=3.5, zc=0.66, rake=0.4), step=0.13,
+        cap_r=None, cap_f=dict(L=0.30, ny=2.8, nz=3.5, zc=0.66, rake=0.4), step=0.17,
         breaks=(3.05, 3.25, 4.15, 4.30, 1.95, 3.02)),
     house=dict(
         s_r=0.0, s_f=4.34, s_rf=3.86, s_rr=-9.0, rear_glass=False,

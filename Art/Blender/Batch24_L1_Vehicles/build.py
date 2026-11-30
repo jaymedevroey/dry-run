@@ -342,7 +342,7 @@ def placement(rigs, blk):
 
 CROPS = {"V01": (1780, 740, 600, 330), "V02": (1350, 1120, 440, 230), "V03": (1950, 1030, 360, 200),
          "V04": (100, 820, 360, 220)}
-VIEWS = ("front34", "rear34", "side", "wheel", "head", "tail", "night", "zebra", "front")
+VIEWS = ("front34", "rear34", "side", "wheel", "head", "tail", "night", "zebra", "front", "r6cam")
 TILE = (520, 292)
 
 
@@ -438,6 +438,11 @@ def review(scene, rigs, mats, out, log, only_views=None):
     lc = _coll(scene, "ReviewLights")
     gc = _coll(scene, "ReviewGround")
     ground(scene, gc)
+    studio = None
+    if not only_views or "r6cam" in only_views:
+        from drylib import review as RV
+        studio = RV.studio(scene, mats)
+        studio[0].hide_render = True
     views = {}
     ref = None
     for r in rigs:
@@ -462,7 +467,9 @@ def review(scene, rigs, mats, out, log, only_views=None):
             kind = "night" if v == "night" else ("zebra" if v == "zebra" else "day")
             world_sky(scene, kind)
             scene.view_layers[0].material_override = clay() if v == "zebra" else None
-            gc.hide_render = v == "zebra"
+            gc.hide_render = v in ("zebra", "r6cam")
+            if studio is not None:
+                studio[0].hide_render = v != "r6cam"
             lamps(r, mats, False)
             scene.view_settings.exposure = 0.0
             if kind == "day":
@@ -485,6 +492,23 @@ def review(scene, rigs, mats, out, log, only_views=None):
                 loc = Vector((-W / 2, -L / 2, 0)) + d * 2.5
                 loc.z = 1.65
                 R.camera(scene, "Cam", loc, Vector((0, -L * 0.08, 0.66)), fov=cam_fov)
+            elif v == "r6cam":
+                # the round 1 to 6 studio camera (yaw -35, elevation 16, fitted to the bounds) and cove lights
+                from drylib import review as RV
+                world_sky(scene, "day")
+                for o in list(lc.objects):
+                    bpy.data.objects.remove(o, do_unlink=True)
+                R.world(scene, "#9A9A9A", 0.35)
+                mn, mx = RG.bounds(RG.meshes(r))
+                centre = (mn + mx) / 2
+                radius = (mx - mn).length / 2
+                d = RV._yaw(Vector((0, 1, 0)), -35)
+                e = math.radians(16)
+                dist = R.fit_distance(radius, R.STUDIO_FOV, 1280 / 720) * 0.92
+                loc = centre + Vector((d.x * math.cos(e) * dist, d.y * math.cos(e) * dist, math.sin(e) * dist))
+                R.camera(scene, "Cam", loc, centre, fov=R.STUDIO_FOV)
+                RV._place_studio(studio[1], studio[2], centre, d, radius)
+                scene.view_settings.view_transform = "ACES 1.3"
             elif v == "front":
                 R.camera(scene, "Cam", Vector((0, L / 2 + 3.2, 1.25)), Vector((0, 0, 0.75)), fov=34.0)
             elif v == "side":
@@ -502,6 +526,7 @@ def review(scene, rigs, mats, out, log, only_views=None):
                          Vector((W / 2 * 0.68, -L / 2 + 0.05, 0.95 if sp["H"] < 2 else 1.1)), fov=36.0)
             path = os.path.join(out, f"{r.name}_{v}.png")
             views[f"{r.name}_{v}"] = R.render(scene, path, log)
+            scene.view_settings.view_transform = "AgX"
             tiles[v] = path
         scene.view_layers[0].material_override = None
         gc.hide_render = False
