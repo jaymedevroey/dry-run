@@ -1,0 +1,254 @@
+{
+  "batch": "Batch30_L1_CafeLockup",
+  "units": "metres, level (Unity) axes: x east, y up, z north; yaw about +y (degrees); scale a number or [x, y, z] in the model's own Unity axes",
+  "instances": [
+    {
+      "model": "SM_L1_CafeLockup_LockupShop",
+      "id": "B04",
+      "position": [
+        -0.15,
+        0.0,
+        4.1
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "lit": [
+        "Emit_Window_Warm (shop interior behind O12, O11)",
+        "Emit_Lamp_Warm (table lamp)"
+      ]
+    },
+    {
+      "model": "SM_L1_CafeLockup_Cafe",
+      "id": "B05",
+      "position": [
+        1.39,
+        0.0,
+        10.075
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": true,
+      "lit": [
+        "Emit_Window_Warm (cafe interior behind O16, O17)",
+        "Emit_Lamp_Warm (pendant bulbs)"
+      ]
+    },
+    {
+      "model": "SM_L1_CafeLockup_TerraceTable",
+      "id": "P14",
+      "position": [
+        -2.33,
+        0,
+        8.03
+      ],
+      "yaw": 0,
+      "scale": 1.0,
+      "solid": true
+    },
+    {
+      "model": "SM_L1_CafeLockup_TerraceTable",
+      "id": "P18",
+      "position": [
+        -2.05,
+        0,
+        10.51
+      ],
+      "yaw": 0,
+      "scale": 1.0,
+      "solid": true
+    },
+    {
+      "model": "SM_L1_CafeLockup_TerraceTable",
+      "id": "P23",
+      "position": [
+        -1.77,
+        0,
+        13.0
+      ],
+      "yaw": 0,
+      "scale": 1.0,
+      "solid": true
+    },
+    {
+      "model": "SM_L1_CafeLockup_BistroChair",
+      "id": "P15",
+      "position": [
+        -2.33,
+        0,
+        8.65
+      ],
+      "yaw": -180,
+      "scale": 1.0,
+      "solid": true
+    },
+    {
+      "model": "SM_L1_CafeLockup_BistroChair",
+      "id": "P16",
+      "position": [
+        -2.88,
+        0,
+        7.73
+      ],
+      "yaw": 61,
+      "scale": 1.0,
+      "solid": true
+    },
+    {
+      "model": "SM_L1_CafeLockup_BistroChair",
+      "id": "P17",
+      "position": [
+        -1.78,
+        0,
+        7.73
+      ],
+      "yaw": -61,
+      "scale": 1.0,
+      "solid": true
+    },
+    {
+      "model": "SM_L1_CafeLockup_BistroChair",
+      "id": "P19",
+      "position": [
+        -2.05,
+        0,
+        11.13
+      ],
+      "yaw": -180,
+      "scale": 1.0,
+      "solid": true
+    },
+    {
+      "model": "SM_L1_CafeLockup_BistroChair",
+      "id": "P20",
+      "position": [
+        -2.6,
+        0,
+        10.21
+      ],
+      "yaw": 61,
+      "scale": 1.0,
+      "solid": true
+    },
+    {
+      "model": "SM_L1_CafeLockup_BistroChair",
+      "id": "P21",
+      "position": [
+        -1.5,
+        0,
+        10.21
+      ],
+      "yaw": -61,
+      "scale": 1.0,
+      "solid": true
+    },
+    {
+      "model": "SM_L1_CafeLockup_BistroChair",
+      "id": "P22",
+      "position": [
+        -2.05,
+        0,
+        9.89
+      ],
+      "yaw": 0,
+      "scale": 1.0,
+      "solid": true
+    },
+    {
+      "model": "SM_L1_CafeLockup_BistroChair",
+      "id": "P24",
+      "position": [
+        -1.77,
+        0,
+        13.62
+      ],
+      "yaw": -180,
+      "scale": 1.0,
+      "solid": true
+    },
+    {
+      "model": "SM_L1_CafeLockup_BistroChair",
+      "id": "P25",
+      "position": [
+        -2.32,
+        0,
+        12.7
+      ],
+      "yaw": 61,
+      "scale": 1.0,
+      "solid": true
+    },
+    {
+      "model": "SM_L1_CafeLockup_BistroChair",
+      "id": "P26",
+      "position": [
+        -1.22,
+        0,
+        12.7
+      ],
+      "yaw": -61,
+      "scale": 1.0,
+      "solid": true
+    },
+    {
+      "model": "SM_L1_CafeLockup_Planter",
+      "id": "P27",
+      "position": [
+        -3.45,
+        0,
+        6.99
+      ],
+      "yaw": 6,
+      "scale": [
+        1.0,
+        1.0,
+        1.6667
+      ],
+      "solid": true
+    },
+    {
+      "model": "SM_L1_CafeLockup_Planter",
+      "id": "P28",
+      "position": [
+        -3.45,
+        0,
+        10.27
+      ],
+      "yaw": 6,
+      "scale": [
+        1.0,
+        1.0,
+        2.0
+      ],
+      "solid": true
+    },
+    {
+      "model": "SM_L1_CafeLockup_Planter",
+      "id": "P29",
+      "position": [
+        -3.45,
+        0,
+        13.85
+      ],
+      "yaw": 6,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "solid": true
+    },
+    {
+      "model": "SM_L1_CafeLockup_Awning",
+      "id": "P30",
+      "position": [
+        -0.9174,
+        0.0,
+        9.3477
+      ],
+      "yaw": 6.52,
+      "scale": 1.0,
+      "solid": false
+    }
+  ]
+}
