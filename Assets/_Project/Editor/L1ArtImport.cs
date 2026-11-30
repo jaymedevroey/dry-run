@@ -1461,12 +1461,18 @@ namespace DryRun.EditorTools
                 for (int i = 0; i < probes.Count; i++)
                 {
                     string path = $"{MaterialFolder}/Probes/P_L1_{ProbeBoxes[i].name}_{(day ? "Day" : "Night")}.exr";
-                    // a probe bakes with no reflection of its own (an earlier bake of the same file must not feed back)
-                    probes[i].customBakedTexture = null;
+                    // one bounce only: every probe empty and off while one bakes, so no earlier bake (of this run or the
+                    // last) feeds back into it; the scene reflects the fallback sky meanwhile
+                    foreach (ReflectionProbe q in probes)
+                    {
+                        q.customBakedTexture = null;
+                        q.enabled = q == probes[i];
+                    }
+
                     AssetDatabase.DeleteAsset(path);
                     bool ok = Lightmapping.BakeReflectionProbe(probes[i], path);
                     AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
-                    textures[i] = AssetDatabase.LoadAssetAtPath<Texture>(path);
+                    textures[i] = Clamped(path);
                     if (!ok || textures[i] == null || textures[i].dimension != TextureDimension.Cube)
                         problems.Add($"probes: {path} did not bake as a cubemap");
                 }
@@ -1475,7 +1481,47 @@ namespace DryRun.EditorTools
                 else art.night.probeTextures = textures;
             }
 
+            foreach (ReflectionProbe q in probes) q.enabled = true;
+
             report.Add($"probes: {probes.Count} baked for day and night");
+        }
+
+        // A baked probe holds hot texels (the sun's highlight on a puddle, a lamp's emitter: thousands), which the rough
+        // mips spread into white glare on every wet or metal surface: the probe is kept as a clamped copy (each texel's
+        // brightest channel at most ProbeClamp), mipmapped, beside the bake.
+        const float ProbeClamp = 3f;
+
+        static Texture Clamped(string exrPath)
+        {
+            if (!(AssetImporter.GetAtPath(exrPath) is TextureImporter ti)) return null;
+            ti.isReadable = true;
+            ti.textureCompression = TextureImporterCompression.Uncompressed;
+            ti.SaveAndReimport();
+            var src = AssetDatabase.LoadAssetAtPath<Cubemap>(exrPath);
+            if (src == null) return null;
+            int size = src.width;
+            var dst = new Cubemap(size, TextureFormat.RGBAHalf, true);
+            foreach (CubemapFace f in new[] { CubemapFace.PositiveX, CubemapFace.NegativeX, CubemapFace.PositiveY, CubemapFace.NegativeY, CubemapFace.PositiveZ, CubemapFace.NegativeZ })
+            {
+                Color[] px = src.GetPixels(f);
+                for (int k = 0; k < px.Length; k++)
+                {
+                    Color c = px[k];
+                    float m = c.maxColorComponent;
+                    if (float.IsNaN(m) || float.IsInfinity(m)) c = Color.black;
+                    else if (m > ProbeClamp) c *= ProbeClamp / m;
+                    c.a = 1f;
+                    px[k] = c;
+                }
+
+                dst.SetPixels(px, f);
+            }
+
+            dst.Apply(true);
+            string path = Path.ChangeExtension(exrPath, ".asset");
+            if (AssetDatabase.LoadAssetAtPath<Cubemap>(path) != null) AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(dst, path);
+            return dst;
         }
 
         // The fallback sky outside every probe: wet ground, glass and water reflect this sky (zenith, horizon, ground, as the review
@@ -1514,15 +1560,7 @@ namespace DryRun.EditorTools
             }
 
             cube.Apply(true);
-            var old = AssetDatabase.LoadAssetAtPath<Cubemap>(path);
-            if (old != null)
-            {
-                EditorUtility.CopySerialized(cube, old);
-                UnityEngine.Object.DestroyImmediate(cube);
-                EditorUtility.SetDirty(old);
-                return old;
-            }
-
+            if (AssetDatabase.LoadAssetAtPath<Cubemap>(path) != null) AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(cube, path);
             return cube;
         }
