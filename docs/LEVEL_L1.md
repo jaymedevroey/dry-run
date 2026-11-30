@@ -143,7 +143,7 @@ shop-window face. Drawing: `docs/level/L1_site.svg`.
 | Canal | West arm 12.8 m wide (x -24.0 to -11.2), south arm 11.4 m wide (z -27.0 to -15.6); water 2.2 m below the coping; railing 1.1 m, posts every 2.3 m. The south arm runs on east to the viaduct and under its canal arch (7.0 m) | near side visible; widths and the east end from views B, C, D |
 | Far bank | Towpath 2.5 m wide, 0.7 m above the water (y -1.5), then buildings: section 12 | views B, C, D |
 | Jeweller B01 to B03 | Corner block 7.3 x 6 m, side passage 2.3 x 6 m, rear range 9.2 x 3.4 m (4.4 m at the stair) | block and passage front visible; rear range inferred but for 4 m of its yard wall |
-| Lock-up shop B04 | Brick front on Canal Side, 3.8 m wide, shell 2.3 m deep in front of the showroom's west wall | visible |
+| Lock-up shop B04 | Brick front on Canal Side, 3.8 m wide, 2.3 m deep; since 30-11 part of the jeweller on both floors (section 4.1) | visible |
 | Cafe B05, terrace house 1 B06 | 8.5 m and 8.2 m of frontage; cafe terrace of three tables on the pavement | visible |
 | Far terrace B07 to B12 | Six house fronts behind the roadworks | visible, set dressing |
 | Yard G13 | 4.5 x 6 m between the side passage and the cottages: two bins at its mouth, fire escape on its east side | visible |
@@ -157,31 +157,89 @@ empty, saloon V04 in the north one); a loading bay on the north kerb in front of
 
 ## 4. The jeweller, floor by floor
 
-Drawing: `docs/level/L1_jeweller_floors.svg`. Rooms are rectangles on wall centre lines (walls 0.2 m), as the builder
-works; sizes below are clear sizes. Storey 3.0 m clear with a 0.2 m slab: floors at -2.6, 0.0 and +3.2 m, eaves 6.4 m.
-The image shows no interior beyond the lit display, the door glass and the blinds: every plan is inferred.
+Drawing: `docs/level/L1_jeweller_floors.svg` (also as a PNG preview, `Builds/map-scratch/preview/L1_jeweller_floors.png`).
+Rooms are polygons or rectangles on wall centre lines (walls 0.2 m), as the builder works; every size below is a clear
+size (between the walls' inner faces; `clear` in the JSON). Storey 3.0 m clear with a 0.2 m slab: floors at -2.6, 0.0
+and +3.2 m, eaves 6.4 m. The image shows no interior beyond the lit display, the door glass and the blinds: every plan
+is inferred.
 
-| Floor | Room | Zone | Clear size | Notes |
-| --- | --- | --- | --- | --- |
-| Ground | Showroom | Public | 4.8 x 5.8 m plus the entrance wedge behind the door face, 31 m2 | Front door on the canted face; shop window with the closed-back display (3.2 m) and 0.45 m of clear glass either side; counters, island, tower, sales counter; consultation table in the north-west corner |
-| Ground | Corridor | Staff | 2.1 x 5.8 m | The side passage: side door at its south end, keypad beside it, hall door at its north end, staff door in its west wall |
-| Ground | Hall | Staff | 2.2 x 3.2 m | Hub of the rear range: strong room door west, stair door east |
-| Ground | Strong Room | Secure | 2.2 x 3.2 m | Safe against the north wall, gold bar case on the shelf |
-| Ground | Stairwell | Staff | 2.2 x 4.2 m | Dog-leg stair, two 40 degree flights per storey, half landings at +1.6 and -1.3 m |
-| Ground | Stockroom | Secure | 1.8 x 3.2 m | Watch boxes on the shelf; entered from the stairwell landing |
-| First | Office | Staff | 2.4 x 5.8 m plus the wedge | Manager: desk with the cash box and the safe code note; windows O05, O06 |
-| First | Workshop | Staff | 2.2 x 4.0 m | Bench under window O07 |
-| First | Upper Hall | Staff | 2.2 x 5.0 m | Office door and workshop door |
-| First | Upper Landing | Staff | 2.2 x 3.2 m | Over the hall |
-| First | Stairwell | Staff | 2.2 x 4.2 m | Stair window O10 in its south wall |
-| First | Staff Room | Staff | 1.8 x 3.2 m | Kitchen counter with the level 1 card, locker, notice board with rota and closing checklist, fire exit O09 |
-| Basement | Basement Stairs | Staff | 2.2 x 4.2 m | |
-| Basement | Storage | Staff | 2.2 x 3.2 m | Racking |
-| Basement | Cellar Passage | Staff | 2.1 x 5.8 m | Under the corridor |
-| Basement | Utility | Staff | 3.4 x 3.4 m | Fuse box and alarm panel on the east wall; basement pane under the grille O04 |
-| Roof | | | | No access: the slate hip is not walkable and the image shows no hatch or ladder |
+### 4.1 30-11 enlargement
+
+Jayme walked the grey-box (30-11): the showroom was far too small to walk round. His decision: the jeweller takes the
+house next to it, the lock-up shop B04.
+
+| What | 29-11 | 30-11 | Why |
+| --- | --- | --- | --- |
+| Parts | B01, B02, B03 | B01, B02, B03, B04 | The lock-up is taken over on both floors |
+| Showroom | B01 alone: 4.8 x 5.8 m plus the entrance wedge, 31.1 m2 | B01, B04 and B02 in one room: 9.4 x 5.8 m, 53.2 m2 | B04 adds only 8.7 m2 of floor; only folding in the side passage passes 50 m2 |
+| Party walls | B01 to B04, B01 to B02 | None on the ground floor (beams over the openings); none upstairs to B04 | One room to walk round |
+| Side passage B02 | Staff corridor 2.1 x 5.8 m behind the side door | The east end of the showroom | 4.3: what it costs and how depth is kept |
+| Rear range, ground | Hall 2.2, strong room 2.2, stockroom 1.8 m wide | Back Hall 4.6 x 3.2 m; Strong Room in the stockroom's bay | Fewer, larger rooms; one secure room |
+| First floor | Office 2.4 m wide, workshop 2.2, upper hall 2.2, upper landing | Office 4.1 x 5.8 m with B04's upper floor; Workshop 2.8 x 3.4; Upper Hall (hall and landing in one) | The same rule upstairs |
+| Basement | Storage 2.2, cellar passage 2.1 m wide | Cellar 4.6 x 5.6 m (the two in one) | Route D crosses it |
+| Showroom fit-out | Counters, island, tower, sales counter, table (paper only) | Five pieces, built as grey-box boxes with collision, on two walking loops | Reduce and re-place the furniture, never squeeze the player |
+| Ways in | 6 | 7: B04's shop door is the Canal Door | 5 |
+
+| Rule (Jayme's brief, 30-11) | Target | Plan | Checked by |
+| --- | --- | --- | --- |
+| Showroom floor | at least 50 m2 | 53.2 m2 clear | `validate.py` 10; `L1JewellerPlanTests` (0.1 m grid count in the built scene) |
+| Aisles of the walking loops | at least 1.4 m (the player and a guard side by side) | narrowest 1.40 m, at the sales counter's south-west corner | `validate.py` 10; test: a 1.38 m body swept along both loops, NavMesh legs straight |
+| Dead-end pockets | none narrower than 1.2 m | none | test, with a 1.0 m control pocket that must be found |
+| Rooms the player must cross | 2.8 m clear in the short direction; stairs 2.2 m, one corridor 1.5 m | Showroom 5.8, Back Hall 3.2, Upper Hall 2.8 (its arm in B01), Cellar 4.6, stairwells 2.2; no corridor | plan |
+| Rear range east bay | merge the 2.2 m slices | Strong Room and Staff Room stay 1.8 m wide | The stair cannot move (its window O10 and its bump in B03's footprint are outside), so the bay east of it stays one 2.0 m slice a floor. Both rooms are dead ends nobody must cross: the strong room is the goal, the staff room's fire exit is a way out |
+
+### 4.2 Rooms
+
+| Floor | Room | Zone | Clear size | Area | 29-11 | Notes |
+| --- | --- | --- | --- | ---: | --- | --- |
+| Ground | Showroom | Public | 9.4 x 5.8 m (corner block, B04 and B02; the canted door face cuts the south-west corner) | 53.2 m2 | 4.8 x 5.8 m plus the wedge, 31.1 m2 | Front door on the canted face; Canal Door and canal window (B04's shopfront) on Canal Side; side door and keypad at the east end; shop window O03 with the closed-back display; staff door in the north wall |
+| Ground | Back Hall | Staff | 4.6 x 3.2 m | 14.7 m2 | Hall 2.2 x 3.2 and Strong Room 2.2 x 3.2 | Packing bench; staff door from the showroom, stair door east |
+| Ground | Stairwell | Staff | 2.2 x 4.2 m | 9.2 m2 | same | Dog-leg stair, two 40 degree flights per storey, half landings at +1.6 and -1.3 m |
+| Ground | Strong Room | Secure | 1.8 x 3.2 m | 5.8 m2 | Stockroom 1.8 x 3.2 | Safe against the north wall, gold bar case and watch boxes on the east wall shelf; entered from the stairwell |
+| First | Office | Staff | 4.1 x 5.8 m (with B04's upper floor; canted south-west corner) | 22.4 m2 | 2.4 x 5.8 m plus the wedge, 17.2 m2 | Manager: desk with the cash box and the safe code note; windows O05, O06 (B01), O13, O14 (B04) |
+| First | Workshop | Staff | 2.8 x 3.4 m | 9.5 m2 | 2.2 x 4.0 | Bench under window O07 |
+| First | Upper Hall | Staff | L: an arm in B01 2.8 x 2.4 m, the part in B03 4.6 x 3.2 m | 21.3 m2 | Upper Hall 2.2 x 5.0 and Upper Landing 2.2 x 3.2 | Office door, workshop door, stair door |
+| First | Stairwell | Staff | 2.2 x 4.2 m | 9.2 m2 | same | Stair window O10 in its south wall |
+| First | Staff Room | Staff | 1.8 x 3.2 m | 5.8 m2 | same | Kitchen counter with the level 1 card, locker, notice board with rota and closing checklist, fire exit O09 |
+| Basement | Basement Stairs | Staff | 2.2 x 4.2 m | 9.2 m2 | same | |
+| Basement | Cellar | Staff | L: 4.6 x 5.6 m overall, under the back hall and the showroom's east half | 25.5 m2 | Storage 2.2 x 3.2 and Cellar Passage 2.1 x 5.8 | Racking (hiding spot) |
+| Basement | Utility | Staff | 3.4 x 3.4 m | 11.6 m2 | same | Fuse box and alarm panel on the east wall; basement pane under the grille O04; door north into the cellar |
+| Roof | | | | | | No access: the slate hip is not walkable and the image shows no hatch or ladder |
 
 Outside rooms: Street (both streets, pavements and quay, Public), Yard (Public), Fire Escape (stair and landing, Staff).
+### 4.3 Showroom fit-out and walking loops
+
+`jeweller.furniture` and `jeweller.showroom_floor` in the JSON; built as grey-box boxes under `Level/Jeweller/Ground/Furniture`.
+
+| Piece | Plan, x0, z0 to x1, z1 (m) | Height | Notes |
+| --- | --- | ---: | --- |
+| Display Island | 2.4, 2.5 to 4.6, 3.5 | 0.95 | Glass-topped; loop 1 runs round it |
+| Sales Counter | 6.2, 2.0 to 6.8, 4.2 | 0.95 | Till on the staff side; 1.4 m to the east wall, open at both ends; loop 2 runs round it |
+| Wall Case | 1.1, 5.35 to 3.5, 5.9 | 0.95 | North wall (the former west counter) |
+| Tower Case | 0.5, 5.3 to 1.1, 5.9 | 1.9 | North wall, where the party wall to B04 stood |
+| Consultation Table | -0.7, 5.0 to 0.5, 5.9 | 0.75 | In the former lock-up beside the canal display; no hiding spot (GDD 13.7) |
+| Window display, O03 | x 1.3 to 4.5, 0.8 m deep | bed 0.9, closed back to 2.9 | Unchanged |
+| Canal window display, O12 | z 3.6 to 5.5, 0.5 m deep | bed 0.6, open back | New: the showroom is seen through it from Canal Side |
+
+| Loop | Corners (x, z) | Aisles (clear) |
+| --- | --- | --- |
+| Round the island | (1.5, 1.7), (5.4, 1.7), (5.4, 4.4), (1.5, 4.4) | south 1.6 (display bed to island), east 1.6 (island to counter), north 1.85 (island to wall case), west open to B04 |
+| Round the sales counter | (5.4, 1.3), (7.5, 1.3), (7.5, 5.05), (5.4, 5.05) | west 1.6, east 1.4 (counter to east wall), south 1.9, north 1.7 |
+
+Against the 29-11 list (counters, island, tower case, sales counter, consultation table): one counter fewer, and every piece but the island and the sales counter stands against a wall.
+
+### 4.4 The side passage and the security depth
+
+| | 29-11 | 30-11 |
+| --- | --- | --- |
+| The side door opens into | Corridor (staff) | Showroom (public) |
+| From the side door to the safe | corridor, hall door (none), strong room door (card 2, maglock), safe | showroom (camera), staff door (card 1), back hall (camera), stair door, strong room door (card 2, maglock), safe |
+| What it costs | | The side door no longer leads straight into the staff zone. A night entry by the side door lands on the shop floor in the showroom camera's sweep, and routes A and D gain the staff door (pick 6 s, or the card) |
+| How the depth is kept | | Every ground-floor way in (front door, canal door, side door) lands in the public showroom; the staff rooms lie behind the staff door (card 1) and the value behind the strong room door (card 2, maglock, alarmed) and the safe, whichever door is used. Only the first-floor fire exit and stair window and the basement window land in staff rooms, as before |
+| Keypad | Corridor, east wall (8.15, 1.4, 0.75) | The same place, now in the showroom beside the side door: the 30 s entry route still works |
+
+Security depth to the value: Showroom > Staff Door (card 1) > Back Hall > Stair Door > Stairwell > Strong Room Door
+(card 2, maglock, alarmed) > Safe (code or drill, seismic). One secure room: the stockroom's stock is in the strong room.
 
 Two readings of the image decide the plan:
 
@@ -194,48 +252,46 @@ Two readings of the image decide the plan:
    with the side door is the street end of a single-storey side passage that runs back to it. The image shows only the
    front 1.5 m of that roof under the air conditioning units; the rest is inferred.
 
-Security depth to the value: Showroom > Staff Door (card 1) > Corridor > Hall Door > Hall > Strong Room Door (card 2,
-maglock, alarmed) > Safe (code or drill, seismic). The stockroom is a second secure room behind its own maglocked door.
-
 ## 5. Entrances
 
 | Entrance | From | Into | Kind | In the image |
 | --- | --- | --- | --- | --- |
 | Front Door | Street, door face | Showroom | Glazed pair in a 1.1 m kit opening, transom light | O01, O02 |
-| Side Door | Street | Corridor | Steel security door; the alarm's entry route | O08 |
+| Canal Door (30-11) | Street, Canal Side | Showroom | The lock-up's part-glazed shop door, widened to the 1.1 m kit opening (was 0.9 m), thumb turn inside | O11 |
+| Side Door | Street | Showroom (was Corridor) | Steel security door; the alarm's entry route, keypad beside it inside | O08 |
 | Stair Gate, then Fire Escape | Street, 0.9 m inside the yard mouth | Fire Escape landing at +3.2 m | Padlocked gate; walkable steel stair, 40 degrees | P41, P39, P40 |
 | Fire Exit | Fire Escape landing | Staff Room | Steel door, push bar inside | O09 |
 | Stair Window | Fire Escape landing, 0.4 m from its west end | Stairwell, first floor | Sash window: glazing link | O10 |
 | Basement Window | Street, at the plinth grille | Utility | Padlocked hinged grille over a 0.2 m light shaft, then the pane: glazing link | O04 |
 | Shop Window | Street | reach to the display bed only | Smash for reach (crowbar); never a way in | O03 |
-| First-floor front windows | | | Not reachable: 4.2 m sills, nothing to climb | O05 to O07 |
+| Canal window (30-11) | Street, Canal Side | none: seen through | The lock-up's shop window, the second display; laminated, glass-break sensor, no reach target | O12 |
+| First-floor front windows | | | Not reachable: 4.2 m sills (O13, O14: 3.9 m), nothing to climb | O05 to O07, O13, O14 |
 
-Six ways in (the old level had four) and one smash-and-grab.
-
+Seven ways in (the old level had four) and one smash-and-grab.
 ## 6. Security
 
-To be generated by the builder and checked by `EncounterAudit` in step 3; the numbers below are the data it needs.
+To be generated by the hook-up wave and checked by `EncounterAudit`; the numbers below are the data it needs (30-11 plan).
 
 | Camera | Position | Yaw, sweep | Pitch | Covers |
 | --- | --- | --- | --- | --- |
-| Showroom | 3.5, 2.7, 5.8 (north wall) | 183 +- 38 | 22 | Front door at one end of the sweep, staff door at the other: each about 41 per cent of the cycle (cone plus sweep, before occlusion) |
-| Corridor | 7.15, 2.7, 5.8 (north end) | 180 +- 20 | 20 | Side door, staff door, keypad; blind under its bracket at the hall door |
-| Strong Room | 3.9, 2.7, 9.1 (north-west corner) | 135 +- 30 | 30 | Strong room door and the safe front |
+| Showroom | 3.0, 2.7, 5.8 (north wall) | 195 +- 35 | 22 | Side door, front door and canal door across its sweep, the island and the counter between; not the staff door behind it |
+| Back Hall (was Corridor) | 3.8, 2.7, 9.2 (north-west corner) | 115 +- 25 | 22 | Staff door and stair door; blind under its bracket at the west end of the back hall |
+| Strong Room | 11.0, 2.7, 9.2 (north-west corner) | 160 +- 20 | 35 | Strong room door and the safe front |
 
 All cameras: fov 55, range 9, 9 s sine sweep. Coverage shares must be measured by the audit; the layout only places them.
 
 | Guard | Detail |
 | --- | --- |
-| Route | Showroom (3.4, 3.2) > Showroom (2.2, 4.9) > Corridor (7.15, 3.9) > Hall (7.2, 8.3) > Upper Landing (7.2, 8.3, +3.2) > Upper Hall (4.8, 5.0) > Office (2.4, 3.0) > Upper Hall (4.8, 8.2) > down and round again |
-| Doors on it | Staff, Hall, Stair, Upper Stair, Upper Hall, Office: never an exterior door (GDD 13.13 #16) |
-| Lap | About 60 m: 43 s at 1.4 m/s plus eight 3 s stops, 67 s; an estimate until the builder walks it |
+| Route | Showroom (5.4, 2.6) > Showroom (2.0, 4.4) > Back Hall (6.0, 7.7) > Upper Hall (6.0, 7.7, +3.2) > Upper Hall (4.5, 4.8) > Office (1.3, 3.0) > Upper Hall (4.5, 8.2) > down and round again |
+| Doors on it | Staff, Stair, Upper Stair, Office: never an exterior door (GDD 13.13 #16) |
+| Lap | About 52 m: 37 s at 1.4 m/s plus seven 3 s stops, 58 s; an estimate until the builder walks it |
 | Sight | fov 90, range 11; torch cone equals it |
 
 | Loot | Value | Where |
 | --- | ---: | --- |
 | 3 jewellery trays | 12,000 each | In the safe, strong room |
-| Gold bar case | 8,000 | Strong room shelf |
-| 2 watch boxes | 4,000 each | Stockroom shelf |
+| Gold bar case | 8,000 | Strong room shelf, east wall |
+| 2 watch boxes | 4,000 each | Strong room shelf, east wall (the stockroom's stock) |
 | Cash box | 1,500 | Office desk, first floor |
 | Display watch | 1,500 | Window display bed, behind the laminated pane, the shutter and the showcase lock |
 
@@ -243,27 +299,28 @@ Total 55,000, unchanged.
 
 | Alarm zone | Device | Target | Mode | Kind |
 | --- | --- | --- | --- | --- |
-| Z1 Front door | Front Door Contact | Front Door | Instant | Loud |
+| Z1 Front doors | Front Door Contact, Canal Door Contact | Front Door, Canal Door | Instant | Loud |
 | Z2 Side door | Side Door Contact | Side Door | Entry route, 30 s | Loud |
 | Z3 Fire exit | Fire Exit Contact | Fire Exit | Instant | Loud |
 | Z4 Windows | Stair Window Contact, Basement Window Contact | each pane | Instant | Loud |
-| Z5 Shop window | Glass Break (one) | the pane | Instant | Loud |
-| Z6 Secure doors | Strong Room and Stockroom Door Contact | each door | Instant, tool-opened only | Loud |
+| Z5 Shop windows | Glass Break (O03), Glass Break Canal (O12) | each pane | Instant | Loud |
+| Z6 Secure door | Strong Room Door Contact | Strong Room Door | Instant, tool-opened only | Loud |
 | Z7 Safe | Seismic detector | Safe | 3 s drilling | Silent |
 | Z8 Pendant | Panic pendant | Night guard | Radio | Silent |
 
 | Item | Where |
 | --- | --- |
 | Alarm panel, fuse box | Utility, east wall (5.85, -1.35, 2.9) and (5.85, -1.25, 2.2); code 2481, standby battery dead |
-| Keypad | Corridor, east wall beside the side door (8.15, 1.4, 0.75) |
+| Keypad | Showroom, east wall beside the side door (8.15, 1.4, 0.75) |
 | Bell box | Street face of the side passage: the grey service box P34 of the image |
-| Closing checklist | Staff room notice board, next to the rota; day only: "alarm code 2481; checked at closing: front door, side door, fire exit" |
-| Maglocks, break-glass | Strong Room Door and Stockroom Door; break-glass on each egress side |
-| Shutter | The external roller shutter of the image is the lockdown grille of GDD 13.4: half raised day and night (bottom lath at 2.15 m), down in 3 s on a loud alarm while powered |
-| Showcase | Access door of the window display, showroom side: tier 1, card level 1 |
+| Closing checklist | Staff room notice board, next to the rota; day only: "alarm code 2481; checked at closing: front door, canal door, side door, fire exit" |
+| Maglock, break-glass | Strong Room Door; break-glass on the strong room side (10.94, 1.18, 7.45) |
+| Safe | Strong room, against the north wall (11.8, 0, 8.95), door facing south; seismic detector beside it (12.0, 0.56, 9.0) |
+| Shutter | The external roller shutter of the image is the lockdown grille of GDD 13.4: half raised day and night (bottom lath at 2.15 m), down in 3 s on a loud alarm while powered. The canal window has none (the image shows none) |
+| Showcase | Access door of the window display O03, showroom side: tier 1, card level 1 |
 
 Z4 holds both windows: one pane left ajar by day omits the zone at closing, so the other pane is unarmed as well.
-Balance call for the gate; the alternative is one zone a pane (nine zones).
+Balance call for the gate; the alternative is one zone a pane.
 
 ## 7. Locks
 
@@ -272,22 +329,23 @@ Tools and times from `ToolCatalog` (GDD 8).
 | Lock | Tier | keyLevel | Opens by hand from | Why |
 | --- | --- | --- | --- | --- |
 | Front Door | 2 | 0 | Showroom | Glazed and in the showroom camera's sweep |
-| Side Door | 2 | 0 | Corridor | Entry route: 30 s to the keypad |
+| Canal Door (30-11) | 2 | 0 | Showroom | Part-glazed shop door on Canal Side; checked at closing |
+| Side Door | 2 | 0 | Showroom | Entry route: 30 s to the keypad |
 | Fire Exit | 2 | 0 | Staff Room | Push bar; relatches when it shuts, so it cannot be left unlatched |
 | Stair Gate (link) | 1 | 0 | Fire Escape | Padlock outside, panic latch on the stair side |
 | Basement grille (link) | 1 | 0 | nowhere | Padlock on the street side; the pane behind it is glazing: cutter 8 s or crowbar 1.5 s, by hand from the utility |
 | Stair Window (link) | glazing | 0 | Stairwell | Cutter 8 s or crowbar 1.5 s; either leaves visible damage |
-| Staff Door | 1 | 1 | | Showroom to the back |
+| Staff Door | 1 | 1 | | Showroom to the back hall (moved 30-11 from the showroom's east wall to its north wall) |
 | Workshop Door | 1 | 1 | | |
 | Office Door | 1 | 2 | | The guard's card, or a tool |
-| Strong Room Door, Stockroom Door | 2 | 2 | | Maglocked, alarmed when opened by a tool |
+| Strong Room Door | 2 | 2 | | Maglocked, alarmed when opened by a tool; from the stairwell (the stockroom door's place) |
 | Safe | 3 | 0 | | Drill or code |
 | Showcase | 1 | 1 | | |
-| Hall, Stair, Upper Stair, Upper Hall, Staff Room, Basement Stair, Cellar, Utility doors | none | | | Fire doors on push plates |
+| Stair, Upper Stair, Staff Room, Basement Stair, Utility doors | none | | | Fire doors on push plates |
 
-Mechanical locks block from outside only, card locks from both sides. Checked at closing: front door, side door, fire
-exit. Not checked: the stair window and the basement pane, so either unlatched by day is open at night; the pane still
-has the grille's padlock in front of it.
+Mechanical locks block from outside only, card locks from both sides. Checked at closing: front door, canal door, side
+door, fire exit. Not checked: the stair window and the basement pane, so either unlatched by day is open at night; the
+pane still has the grille's padlock in front of it.
 
 | Key | Where | Level |
 | --- | --- | --- |
@@ -295,9 +353,9 @@ has the grille's padlock in front of it.
 | Key card | On the night guard's belt (`Pickpocket`) | 2 |
 | Safe code note | Office desk | opens the safe |
 
-Doors (leaf, frame, ironmongery from the batch 02 kit) are in `jeweller.floors[].doors` of the JSON: 16 doors, each a
-1.1 x 2.1 m kit opening, with hinge side, swing and devices.
-
+Doors (leaf, frame, ironmongery from the batch 02 kit) are in `jeweller.floors[].doors` of the JSON: 13 doors (was 16;
+the hall, upper hall, cellar and stockroom doors went with the merged rooms, the canal door came with B04), each a 1.1 x
+2.1 m kit opening, with hinge side, swing and devices.
 ## 8. Day pass
 
 Zones as in section 4. Six people, as now:
@@ -487,25 +545,30 @@ in front of the shop but nobody watches it until the police arrive.
 
 ## 14. Routes to the value
 
-Step by step, with tools; step 3's route solver has to confirm them. Card and code facts as in GDD 13.
+Step by step, with tools, on the 30-11 plan; step 3's route solver has to confirm them. Card and code facts as in GDD 13.
+`L1JewellerPlanTests` walks the way in of A, B and C to the strong room with the Bot (locks open) and checks that
+they share no room before the stairwell.
 
 | Route | Day | Night | Tools | Take |
 | --- | --- | --- | --- | ---: |
-| A Code (taught) | Tailgate the manager through the staff door; corridor, hall, stairs, staff room: read the checklist (code) and the rota; out by the side door or the fire exit, both open by hand from inside | 1 Pick the side door (14 s). 2 Keypad 1 m inside on the right, code: panel unset. 3 Under the corridor camera's bracket at the hall door until his lap takes him upstairs. 4 Follow up; lift his card as he leaves the office. 5 Office: code note, cash box. 6 Down; strong room by card, safe by code: trays, gold case. 7 Stockroom by card: watch boxes. 8 Showcase by card: display watch. 9 Out by the side door | Lock pick | 55,000 |
-| B Window ajar | As A as far as the stairwell; unlatch the stair window on the way (not checked at closing: Z4 is omitted) | 1 Pick the gate padlock (6 s). 2 Up the fire escape; the window opens by hand, no alarm. 3 Stairwell, first floor: he passes here every lap, wait in the staff room. 4 Card lift, office, then down as A 6 to 8. 5 Leave by the window: the fire exit is still armed | Lock pick | 55,000 |
-| C Power from below | Read BATTERY FAULT on the keypad in the corridor; go down and see the fuse box in the utility; unlatch the basement pane beside it | 1 Pick the grille's padlock at the plinth, in view of the street (6 s). 2 Through the pane into the utility. 3 Fuse box: every zone and camera dead, no lockdown. 4 Hide in the storage racking while the guard comes down to repair (4 s). 5 Up: pick the strong room door while the power is still off, or after his repair with the card. Safe: code note from the office, or the drill while the seismic zone is dead | Lock pick; drill if the code is skipped | 55,000 |
-| D Power in thirty seconds | BATTERY FAULT and the fuse box, nothing unlatched | 1 Pick the side door. 2 Corridor, hall, stairwell, down two flights, storage, cellar passage, utility: 23 m and five doors, about 13 s walking, inside the 30 s. 3 As C from step 3 | Lock pick | 55,000 |
-| E Forced | None | Crowbar the gate and the stair window, or the side door: loud alarm, lockdown holds both secure rooms; the office cash box and the display watch are what is left | Crowbar | about 3,000 |
-| F Smash and grab | None | Crowbar through the shop window, reach the display watch before the shutter is down (3 s) | Crowbar | 1,500 |
+| A Code (taught) | Tailgate the manager through the staff door; back hall, stairs, staff room: read the checklist (code) and the rota; out by the side door (through the showroom) or the fire exit, both open by hand from inside | 1 Pick the side door (14 s). 2 Keypad 1 m inside on the right, now in the showroom: code, panel unset. 3 Cross to the staff door while the showroom camera sweeps the front of the shop (the staff door is behind its back). 4 Pick the staff door (6 s). 5 Under the back hall camera's bracket at the west end until his lap takes him upstairs. 6 Follow up; lift his card as he leaves the office. 7 Office: code note, cash box. 8 Down; strong room by card from the stairwell, safe by code: trays, gold case, watch boxes. 9 Showcase by card: display watch. 10 Out by the side door | Lock pick | 55,000 |
+| B Window ajar | As A as far as the stairwell; unlatch the stair window on the way (not checked at closing: Z4 is omitted) | 1 Pick the gate padlock (6 s). 2 Up the fire escape; the window opens by hand, no alarm. 3 Stairwell, first floor: he passes here every lap, wait in the staff room. 4 Card lift, office, then down the stairwell to the strong room door: no ground-floor room crossed. 5 As A 8 and 9. 6 Leave by the window: the fire exit is still armed | Lock pick | 55,000 |
+| C Power from below | Read BATTERY FAULT on the keypad by the side door; go down and see the fuse box in the utility; unlatch the basement pane beside it | 1 Pick the grille's padlock at the plinth, in view of the street (6 s). 2 Through the pane into the utility. 3 Fuse box: every zone and camera dead, no lockdown. 4 Hide in the cellar racking while the guard comes down to repair (4 s). 5 Up the basement stairs to the strong room door: pick it while the power is still off, or after his repair with the card. Safe: code note from the office, or the drill while the seismic zone is dead | Lock pick; drill if the code is skipped | 55,000 |
+| D Power in thirty seconds | BATTERY FAULT and the fuse box, nothing unlatched | 1 Pick the side door. 2 Showroom, staff door (picked, 6 s), back hall, stairwell, down two flights, cellar, utility: about 21 m and five doors, about 12 s walking plus the pick, inside the 30 s. 3 As C from step 3 | Lock pick | 55,000 |
+| E Forced | None | Crowbar the gate and the stair window, the side door or the canal door: loud alarm, lockdown holds the strong room; the office cash box and the display watch are what is left | Crowbar | about 3,000 |
+| F Smash and grab | None | Crowbar through the shop window O03, reach the display watch before the shutter is down (3 s) | Crowbar | 1,500 |
 
 | Route | What scouting has to reveal |
 | --- | --- |
-| A | Side door and its lock facts (yard mouth); the keypad (corridor); the code and "checked at closing" (checklist); the guard's route and his card (rota); the corridor camera's sweep; the safe code note's place |
+| A | Side door and its lock facts (yard mouth); the keypad (showroom, by day through the side of the shop); the code and "checked at closing" (checklist); the guard's route and his card (rota); the showroom and back hall cameras' sweeps; the safe code note's place |
 | B | The fire escape, the gate padlock and the stair window (from the van or the quay); that the window opens from inside and is not on the checklist; the rota |
-| C | The grille and its padlock (pavement); BATTERY FAULT (keypad); the fuse box and the pane beside it (utility); the storage racking |
+| C | The grille and its padlock (pavement); BATTERY FAULT (keypad); the fuse box and the pane beside it (utility); the cellar racking |
 | D | BATTERY FAULT, the fuse box, and the way down counted in steps |
 | E, F | Nothing: these are the blind runs the 25 per cent cap of GDD 13.12 is measured on |
 
+Two entries, two routes that share nothing before the stairwell: A (side door, showroom, staff door, back hall) and C
+(basement window, utility, cellar, basement stairs); B is a third (fire escape, stair window). The strong room has one
+door, so every route ends through the stairwell.
 ## 15. Reuse map
 
 ### 15.1 Systems that carry over unchanged (code)
@@ -709,16 +772,17 @@ ways in off the NavMesh, room volumes the plan board would misfile) fail the bui
 | `Level/Jeweller/Basement`, `Ground`, `First` | Walls (centre lines, 0.2 m, posts at every corner, the canted door face as one oblique wall), floor slabs, roof slabs where nothing is above, the outer band of exterior walls through each slab, the side passage's parapet to 3.6 m |
 | `Level/Jeweller/Stairs` | Both dog-legs: each flight a smooth ramp collider with visual steps, half landings, a spine wall between the flights, a rail where the first floor meets the void |
 | `Level/Jeweller/Roof` | The corner block's hipped roof and chimneys |
-| `Level/Jeweller/Ground/Window Display` | The closed-back display behind the shop window (bed and back) |
-| `Level/Doors/<name>` | The 16 doors of `jeweller.floors[].doors`, named as the JSON names them: one-way leaves hinged where the JSON says, opening into the room it says; locks with tier, card level, one-sided side, `openByDay` from `day_open_doors`, `checkedAtClosing` on the three one-sided exterior doors. The front door's leaf is glass (one leaf, not the image's pair) |
+| `Level/Jeweller/Ground/Window Display`, `Canal window Display` | The closed-back display behind the shop window (bed and back); the open-backed bed behind the canal window (30-11) |
+| `Level/Jeweller/Ground/Furniture` | The showroom fit-out of `jeweller.furniture` (30-11): five boxes with collision, in the NavMesh bake |
+| `Level/Doors/<name>` | The 13 doors of `jeweller.floors[].doors`, named as the JSON names them: one-way leaves hinged where the JSON says, opening into the room it says; locks with tier, card level, one-sided side, `openByDay` from `day_open_doors`, `checkedAtClosing` on the three one-sided exterior doors. The front door's leaf is glass (one leaf, not the image's pair) |
 | `Level/Traversals/Stair Gate` | The gate as a door (label "gate"), padlocked tier 1, opens by hand from the stair side; `EntryPoint` (Fire Escape) |
 | `Level/Traversals/Fire Escape` | The walkable steel stair (ramp collider across the clear width between the cage panel and the wall), the landing, its balustrade and the yard-side handrail. Plain geometry, not a `TraversalLink` |
 | `Level/Traversals/Basement Window` | `TraversalLink` with two barriers (`TraversalLink.barriers`): the padlocked grille on the facade (tier 1, the link's own `Lock`), then `Basement Pane` (glazing, by hand from the utility). `EntryPoint` (Basement Window) |
 | `Level/Traversals/Stair Window` | `TraversalLink` with one barrier: the sash (glazing, by hand from the stairwell) |
 | `Level/Traversals/Shop Window (smash)/Pane` | The laminated shop window as a `GlassPane` (crowbar only, reach, never a way in) |
-| `Level/Rooms` | `RoomVolume`s for the 16 rooms (the stairwell is one volume over two storeys; the showroom and office are cut into strips along the canted wall), Street, Yard and Fire Escape (foot and landing, one anchor on each floor) |
+| `Level/Rooms` | `RoomVolume`s for the 11 rooms (the stairwell is one volume over two storeys; the polygon rooms, showroom, office, upper hall and cellar, are cut into strips), Street, Yard and Fire Escape (foot and landing, one anchor on each floor) |
 | `Level/Outside/Ground`, `Quay`, `Canal` | Every walkable ground polygon as a slab with its kerb, a ground fill under the playable polygon, the quay wall and railing, water 2.2 m down |
-| `Level/Outside/Buildings` | B04 to B06, B13 to B15 as shells with roofs, colliders on their faces and their openings as flat panels; the viaduct cut at its two arches |
+| `Level/Outside/Buildings` | B05, B06, B13 to B15 as shells (B04 is the jeweller's since 30-11) with roofs, colliders on their faces and their openings as flat panels; the viaduct cut at its two arches |
 | `Level/Outside/Props`, `Vehicles` | Props and vehicles as boxes at their real sizes; colliders on everything a person would bump into |
 | `Level/Outside/Boundary` | One collider per non-own segment of `boundary.segments`, on its line, outside the polygon, at its height; the water-filled barriers, mesh panels and the underpass boom on them |
 | `Level/Backdrop/FarBank` | Every JSON entry in `far_bank.ids` or with a `source` of view_B, view_C, view_D or "carried round" (B16 included: it is in `far_bank.ids`); no collision |
@@ -743,6 +807,23 @@ The scene has no `HeistState`: no visit timer, loadout, plan board or end screen
 
 `validate.py` passes (9 checks); the three SVGs are regenerated.
 
+30-11 enlargement (section 4.1), through `build_block.py`:
+
+| What | Before | After | Why |
+| --- | --- | --- | --- |
+| `jeweller.parts` | B01, B02, B03 | B01, B02, B03, B04 | The lock-up is the jeweller's |
+| B04 `access`, `note` | see; a facade shell, not enterable | enter; part of the jeweller on both floors | |
+| O11 Lock-up shop door | 0.9 m, z 2.4 to 3.3, access see | 1.1 m kit opening, z 2.35 to 3.45, access enter; the Canal Door | The kit door (decision 2); centre 0.05 m north to clear the corner post at z 2.2 |
+| O12 Lock-up shop window | see | see, unchanged; the second display (`floors.ground.windows` "Canal window") | Seen through, never a reach |
+| Boundary segment (-1.3, 6.0) to (-1.3, 2.2) | X06 "lock-up shop front" | own building, "jeweller, Canal Side front of the former lock-up (Canal Door)" | A boundary collider on it would block the canal door |
+| Rooms, doors, windows of all three floors | 16 rooms, 16 doors | 11 rooms, 13 doors (section 4.2, 7) | Re-partition |
+| Security, loot, guard, day, hiding, police, entries, scouting, zones, glazed and day-open doors | 29-11 plan | 30-11 plan (sections 6 to 9 data in the JSON) | Follow the rooms |
+| Entry spawn Front Door | (-3.0, 3.6), yaw 135 | (0.9, -1.8), yaw 332 | The old stand is now seen through the canal window by the showroom camera and the guard (validate 7) |
+| New: entry Canal Door, scouting stand "Pavement at the canal window", `furniture`, `showroom_floor`, `history`, room `clear` | | | |
+| Traversal Shop Window (smash) | | `opening`: O03 | The builder finds its pane by it, not by being the only shop window |
+
+`validate.py` passes 10 checks (10: the showroom's floor and loop aisles).
+
 ### 20.3 Deviations from this document
 
 - The basement light shaft is the JSON's 0.1 m between the facade's inner face and the pane: the climb is a scripted
@@ -753,6 +834,14 @@ The scene has no `HeistState`: no visit timer, loadout, plan board or end screen
   ridge (hip and gable ends as they fall), not modelled slopes.
 - The night ambient is raised above ART_BIBLE 3.1 (#2B3040 instead of #1A2030) so the grey-box reads at night.
 - The fire escape ramp collider spans the clear width between the cage panel and the wall (0.9 m), the treads 0.8 m.
+- (30-11) B04's grey-box roof and chimney start at the kit storey's wall head, 6.4 m, not at its eaves of 5.8 m: the
+  office's walls and ceiling are kit height (3.0 m clear) under the lock-up's roof. The art keeps the image's roof line.
+- (30-11) The JSON's footprints of the jeweller are wall centre lines, of other buildings outer faces. B04 now follows
+  the jeweller's rule, so its Canal Side face stands 0.1 m west of the line it stood on as a neighbour's shell.
+- (30-11) The dormer window O15 is not cut into any wall: its sill (6.3 m) is above the first floor's wall head; the roof
+  and the art carry it.
+- (30-11) The first-floor walls of the B01 party line with B02 (x 6.0) stand on the showroom's ceiling with no wall under
+  them: in the fiction a beam carries them.
 
 ### 20.4 For the hook-up wave
 
@@ -766,3 +855,25 @@ The scene has no `HeistState`: no visit timer, loadout, plan board or end screen
 - `TraversalLink.barriers` (new): barriers in order from the start end; `BarrierFacing(position)` is the first locked
   one from the player's side. A link without barriers works as before through its own `Lock`.
 - Doors whose hand needs it lie along -x from the hinge with a negative `openAngle`; `Door` handles both hands.
+
+### 20.5 The 30-11 enlargement in the grey-box
+
+| Item | Result |
+| --- | --- |
+| Build | `Dry Run > Rebuild L1`: 11 rooms (12 room plans on 3 storeys), 13 doors and the gate, 7 ways in, audit clean; with the art import (default) 0 art problems |
+| PlayMode suite, before (fresh worktree, 29-11 plan) | 458 total, 417 passed, 39 failed, 2 skipped |
+| PlayMode suite, after (30-11 plan, art imported) | 463 total, 422 passed, 39 failed, 2 skipped: the same 39 failures (Jeweller-scene and gear assets a fresh worktree never generates), none in L1 |
+| New tests (`L1JewellerPlanTests`) | showroom clear floor >= 50 m2; both walking loops swept with a 1.38 m body and walked straight on the NavMesh; no dead end under 1.2 m (control pocket found); all 13 doors walked both ways; routes from the side door, the basement window and the stair window reach the strong room sharing no room before the stairwell |
+| Walk proof | `Dry Run > Capture L1 Plan Walk` (grey-box, `DRYRUN_L1_NO_ART=1`): 14 views `plan_*.jpg`; floor plans `L1_jeweller_floors.png` |
+
+Art models that no longer match the 30-11 interior (for the art wave):
+
+| Model | Id | Batch | Clash |
+| --- | --- | --- | --- |
+| SM_L1_Jeweller_B01_Shell | B01 | Batch29_L1_Jeweller | Modelled on B01's own footprint: its party walls to B04 (x 1.0) and B02 (x 6.0) and their inner faces stand in the showroom and the office if the shell models them; no collision |
+| SM_L1_Jeweller_B02_Shell | B02 | Batch29_L1_Jeweller | A lean-to passage: its inside is now the showroom's east end (side door into the shop, keypad wall) |
+| SM_L1_Jeweller_B03_Shell | B03 | Batch29_L1_Jeweller | Rear range rooms re-cut (back hall, strong room in the old stockroom bay, upper hall, cellar below); only its outside is unchanged |
+| SM_L1_Jeweller_B01_ShopBackdrop | B01 | Batch29_L1_Jeweller | The showroom seen through the door and window glass is the 29-11 showroom |
+| SM_L1_CafeLockup_LockupShop | B04, O11 to O15 | Batch30_L1_CafeLockup | A closed neighbour's shell: its back wall at x 1.0, its interior, a 0.9 m door that is static (the grey-box Canal Door is 1.1 m and opens; its glass leaf is hidden by the import), shop window goods instead of the second display, upstairs windows now the office's |
+
+Unchanged and still matching: B01 roof, blinds O05 to O07, window display O03, the moving parts (O01, O03 shutter, O04, O08, O09, O10), P03, P04, P05, P34 to P36.

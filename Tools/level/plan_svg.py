@@ -358,7 +358,8 @@ def site(L):
 
 
 # Where a room's name goes when its rectangle's centre is a poor place (on furniture, in a corner of an L).
-LABEL_AT = {"Showroom": (3.6, 4.55), "Upper Hall": (5.9, 7.7), "Cellar": (6.0, 7.2), "Office": (0.9, 3.6)}
+LABEL_AT = {"Showroom": (3.6, 4.55), "Upper Hall": (5.3, 8.6), "Cellar": (5.3, 8.4), "Office": (0.9, 3.6), "Back Hall": (5.4, 8.6),
+            "Staff Room": (11.8, 8.45), "Strong Room": (11.8, 8.1)}
 
 
 def lock_tag(d):
@@ -447,19 +448,20 @@ def draw_floor(v, L, f, fittings=True, names=True, ids=True):
         v.line([hinge, arc[-1]], stroke=col, width=2.5)
         if names:
             m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-            off = {"Front Door": (-34, 26), "Side Door": (0, 26), "Canal Door": (46, -12), "Staff Door": (0, -8), "Fire Exit": (30, 24), "Office Door": (-44, -8),
-                   "Strong Room Door": (34, 30), "Staff Room Door": (34, 30), "Stair Door": (-30, 26), "Upper Stair Door": (-36, 26), "Utility Door": (0, 24),
-                   "Basement Stair Door": (-40, 26), "Workshop Door": (0, 22)}.get(d["name"], (0, -6 if a[1] == b[1] else 3))
+            # Labels sit in open floor next to their door: (dx, dy) in pixels from the door's middle.
+            off = {"Front Door": (-40, 30), "Canal Door": (34, -42), "Side Door": (44, 24), "Staff Door": (-44, 14), "Stair Door": (-42, -6),
+                   "Strong Room Door": (22, 46), "Office Door": (-48, -6), "Workshop Door": (0, 22), "Upper Stair Door": (-46, -6),
+                   "Staff Room Door": (26, -14), "Fire Exit": (0, 52), "Basement Stair Door": (-50, -6), "Utility Door": (0, -10)}.get(d["name"], (0, -6 if a[1] == b[1] else 3))
             v.label(m, d["name"], size=9, bold=True, fill=col, anchor="middle", dx=off[0], dy=off[1], halo=True)
-            v.label(m, lock_tag(d), size=8, fill=col, anchor="middle", dx=off[0], dy=off[1] + 10, halo=True)
+            v.label(m, lock_tag(d), size=9, fill=col, anchor="middle", dx=off[0], dy=off[1] + 11, halo=True)
     if names:
         for r in f["rooms"]:
             x0, z0, x1, z1 = r["rect"]
             c = LABEL_AT.get(r["name"], ((x0 + x1) / 2, (z0 + z1) / 2))
             cl = r.get("clear") or {"size": [x1 - x0 - 0.2, z1 - z0 - 0.2], "area_m2": (x1 - x0 - 0.2) * (z1 - z0 - 0.2)}
             v.label(c, r["name"], size=12, bold=True, anchor="middle", dy=-4, halo=True)
-            v.label(c, "%.1f x %.1f m clear" % tuple(cl["size"]), size=10, anchor="middle", dy=9, fill="#3d434b", halo=True)
-            v.label(c, "%.1f m2" % cl["area_m2"], size=10, anchor="middle", dy=21, fill="#3d434b", halo=True)
+            v.label(c, "%.1f x %.1f m" % tuple(cl["size"]), size=10, anchor="middle", dy=9, fill="#3d434b", halo=True)
+            v.label(c, "%.1f m2 clear" % cl["area_m2"], size=10, anchor="middle", dy=21, fill="#3d434b", halo=True)
     if fittings:
         S = J["security"]
         on = {r["name"] for r in f["rooms"]}
@@ -512,8 +514,8 @@ def floors(L):
             for p in L["props"]:
                 if p["kind"] in ("bin 1100 l", "stair", "gate", "fence", "landing"):
                     v.poly(v.box_of(p["pos"], p["size"], p["yaw"]), stroke=GREY, width=1)
-            v.dim((0.0, 0.0), (6.0, 0.0), -1.0)
-            v.dim((6.0, 0.0), (8.3, 0.0), -1.0)
+            v.dim((0.0, 0.0), (6.0, 0.0), -1.4)
+            v.dim((6.0, 0.0), (8.3, 0.0), -1.4)
             v.dim((3.6, 9.4), (12.8, 9.4), 1.7)
             v.dim((12.8, 6.0), (12.8, 9.4), -0.6)
             v.dim((-1.3, 0.0), (-1.3, 6.0), 0.5)
