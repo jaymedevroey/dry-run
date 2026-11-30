@@ -169,6 +169,36 @@ def slats(surf, fr, a0, a1, bs, depth, slot=DARK, w=0.010):
         out.merge(G.bar(p0, p1, 0.012, w, slot, up=fr.d, r=0.002))
     return out
 
+def wrap_band(surf, centre, a0, a1, na, zs, off, t, slot):
+    """A shell wrapped round the body at the heights zs, from plan angle a0 to a1 (radians, 0 = +y, about the
+    vertical through centre (x, y)): rays from outside onto the surface, lifted by off, thickened by t."""
+    rows = []
+    for z in zs:
+        row = []
+        for k in range(na + 1):
+            a = a0 + (a1 - a0) * k / na
+            d = Vector((math.sin(a), math.cos(a), 0.0))
+            o = Vector((centre[0], centre[1], z))
+            loc, n = surf.ray(o + d * 3.0, -d, 3.5)
+            if loc is None:
+                loc, n = surf.nearest(o + d * 1.0)
+            n = Vector((n.x, n.y, 0.0)).normalized() if abs(n.z) < 0.95 else d
+            row.append(loc + n * off)
+        rows.append(row)
+    m = G.loft(rows, lambda i, j: slot, closed=False)
+    V, F = m.v, m.f
+    N = G.vertex_normals(V, F)
+    mid = len(V) // 2
+    if N[mid].dot(Vector((V[mid].x - centre[0], V[mid].y - centre[1], 0))) < 0:
+        F = [tuple(reversed(f)) for f in F]
+        N = [-n for n in N]
+    return G.patch_solid(V, N, [(f, slot) for f in F], t, slot_edge=slot)
+
+
+def seam(surf, pts, guess, w=0.006):
+    P_, N_ = surf.snap_line(pts, guess_dir=guess, step=0.05)
+    return G.tube(P_, N_, w, 0.003, 0.0018, DARK)
+
 # ---------------------------------------------------------------- grooves on the hull
 
 
@@ -300,7 +330,7 @@ def wiper(gsurf, pts_xy_s, L, lift=0.012):
 # ---------------------------------------------------------------- cabin
 
 
-def seat(x, y, zf, w=0.50, depth=0.50, lean=16.0, head=True, slot=TRIM, back_h=0.56):
+def seat(x, y, zf, w=0.50, depth=0.50, lean=16.0, head=True, slot=TRIM, back_h=0.50):
     out = G.Mesh()
     out.merge(G.rbox((w / 2, depth / 2, 0.07), 0.05, slot, mat=Matrix.Translation((x, y, zf + 0.30)), m=1))
     out.merge(G.rbox((w / 2 * 0.9, depth / 2 * 0.8, 0.12), 0.03, DARK,
@@ -311,20 +341,20 @@ def seat(x, y, zf, w=0.50, depth=0.50, lean=16.0, head=True, slot=TRIM, back_h=0
                      deform=lambda p: Vector((p.x, p.y + 0.03 * (p.x / (w / 2)) ** 2, p.z))))
     if head:
         top = back @ Vector((0, 0, back_h / 2))
-        hd = Matrix.Translation(top + Vector((0, 0.0, 0.12))) @ Matrix.Rotation(math.radians(lean), 4, "X")
+        hd = Matrix.Translation(top + Vector((0, 0.0, 0.075))) @ Matrix.Rotation(math.radians(lean), 4, "X")
         out.merge(G.rbox((0.13, 0.055, 0.085), 0.045, slot, mat=hd, m=1))
         for sx in (-0.07, 0.07):
             out.merge(G.cyl(top + Vector((sx, 0, -0.04)), top + Vector((sx, 0, 0.06)), 0.007, CHROME, segs=6))
     return out
 
 
-def bench(y, zf, w, heads, slot=TRIM, lean=22.0, back_h=0.56):
+def bench(y, zf, w, heads, slot=TRIM, lean=22.0, back_h=0.48):
     out = seat(0.0, y, zf, w=w, depth=0.48, lean=lean, head=False, slot=slot, back_h=back_h)
     back = (Matrix.Translation((0, y - 0.24 + 0.06, zf + 0.34)) @ Matrix.Rotation(math.radians(lean), 4, "X")
             @ Matrix.Translation((0, 0, back_h)))
     for hx in heads:
         top = back @ Vector((hx, 0, 0))
-        out.merge(G.rbox((0.12, 0.05, 0.075), 0.04, slot, mat=Matrix.Translation(top + Vector((0, -0.01, 0.10))), m=1))
+        out.merge(G.rbox((0.12, 0.05, 0.075), 0.04, slot, mat=Matrix.Translation(top + Vector((0, -0.01, 0.06))), m=1))
         for sx in (-0.06, 0.06):
             out.merge(G.cyl(top + Vector((hx * 0 + sx, 0, -0.03)), top + Vector((sx, 0, 0.05)), 0.006, CHROME,
                             segs=6))

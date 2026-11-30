@@ -63,6 +63,8 @@ def hull_slot(sp, hull, house):
 
     def fn(lab, s, y, z, c):
         if lab in ("under", "well", "welltop", "tuck"):
+            if (s < hull.s0r or s > hull.s0f) and z > 0.28:
+                return paint
             return DARK
         for (a, b, z0, z1, slot) in sp.get("hull_zones", ()):
             if a < s < b and z0 < z < z1:
@@ -366,7 +368,7 @@ ESTATE = dict(
     id="V02", model="SM_L1_Vehicles_Estate", role="parked estate with roof rails and bars, dark grey (quay bay west; "
     "the tutorial speaker's car, a scouting stand inside it)",
     L=4.80, W=1.85, H=1.48, paint="Paint_Car_DarkGrey", reg="DR17 RUN",
-    axles=(1.02, 3.82), wheel=dict(R=0.318, tw=0.215, rim=0.216, x=0.78, spokes=10, style="twin"),
+    axles=(1.02, 3.82), wheel=dict(R=0.318, tw=0.215, rim=0.216, x=0.78, spokes=10, style="twin", rim_slot="Paint_Wheel_Silver"),
     hull=dict(
         Wh=[(0.22, 0.905), (0.8, 0.922), (1.3, 0.925), (3.5, 0.925), (4.0, 0.915), (4.48, 0.895)],
         z_floor=0.17, z_sill=0.25, z_mid=0.52, tuck=0.035, lean=0.022, crease_k=0.55, eps=0.008, z_fix=0.73,
@@ -376,7 +378,7 @@ ESTATE = dict(
         rf=[(0.22, 0.05), (3.4, 0.05), (3.7, 0.03), (4.48, 0.025)],
         tub=[(0.24, 0.0), (0.42, 1.0), (3.18, 1.0), (3.38, 0.0)],
         ztub=[(0.3, 0.56), (1.3, 0.56), (1.6, 0.40)],
-        cap_r=dict(L=0.22, ny=3.4, nz=6.0, zc=0.60), cap_f=dict(L=0.32, ny=2.9, nz=4.5, zc=0.52),
+        cap_r=dict(L=0.22, ny=3.4, nz=6.0, zc=0.60, rake=0.25), cap_f=dict(L=0.36, ny=2.9, nz=4.5, zc=0.50, rake=0.45),
         breaks=(3.40, 3.50, 3.62, 0.42, 0.24)),
     house=dict(
         s_r=0.08, s_f=3.64, s_rf=2.62, s_rr=0.34,
@@ -401,8 +403,8 @@ ESTATE = dict(
         tail=dict(o=(0.76, -0.15, 0.83), d=(0.60, -1.0, 0.0),
                   outline=[(-0.15, -0.05), (0.18, -0.055), (0.24, 0.05), (-0.15, 0.06)],
                   bulbs=[(-0.06, 0.0), (0.10, 0.0)]),
-        grille=dict(o=(0.0, 0.2, 0.665), d=(0.0, 1.0, 0.12), outline=rr(0.70, 0.09, 0.03), depth=0.035,
-                    slats=(-0.34, 0.34, (0.0,))),
+        grille=dict(o=(0.0, 0.2, 0.665), d=(0.0, 1.0, 0.12), outline=[(-0.37, 0.048), (0.37, 0.048), (0.31, -0.05), (-0.31, -0.05)], depth=0.04,
+                    slats=(-0.33, 0.33, (-0.02, 0.018))),
         intake=dict(o=(0.0, 0.2, 0.33), d=(0.0, 1.0, -0.15), outline=rr(1.0, 0.12, 0.05), depth=0.045,
                     slats=(-0.48, 0.48, (-0.02, 0.025))))),
     fit=dict(mirror_s=3.38, handles=((2.56, 0.865), (1.50, 0.885)), plate_f=0.475, plate_r=0.76,
@@ -419,7 +421,7 @@ ESTATE["fit"]["spoiler"] = (0.10, 0.28, 0.56)
 HATCH = dict(
     id="V03", model="SM_L1_Vehicles_Hatchback", role="parked five-door hatchback, silver (quay bay east)",
     L=4.35, W=1.80, H=1.50, paint="Paint_Car_Silver", reg="DR13 HAT",
-    axles=(0.80, 3.45), wheel=dict(R=0.316, tw=0.205, rim=0.203, x=0.7625, spokes=5, spoke_w=(0.05, 0.07)),
+    axles=(0.80, 3.45), wheel=dict(R=0.316, tw=0.205, rim=0.203, x=0.7625, spokes=5, spoke_w=(0.05, 0.07), rim_slot="Paint_Wheel_Silver"),
     hull=dict(
         Wh=[(0.18, 0.88), (0.7, 0.897), (1.1, 0.90), (3.1, 0.90), (3.6, 0.892), (4.03, 0.873)],
         z_floor=0.17, z_sill=0.25, z_mid=0.52, tuck=0.035, lean=0.022, crease_k=0.55, eps=0.008, z_fix=0.73,
@@ -429,7 +431,7 @@ HATCH = dict(
         rf=[(0.18, 0.045), (3.0, 0.05), (3.3, 0.03), (4.03, 0.025)],
         tub=[(0.24, 0.0), (0.40, 1.0), (2.85, 1.0), (3.05, 0.0)],
         ztub=[(0.3, 0.58), (0.9, 0.58), (1.2, 0.40)],
-        cap_r=dict(L=0.18, ny=3.4, nz=6.0, zc=0.60), cap_f=dict(L=0.32, ny=2.9, nz=4.5, zc=0.52),
+        cap_r=dict(L=0.18, ny=3.4, nz=6.0, zc=0.60, rake=0.25), cap_f=dict(L=0.36, ny=2.9, nz=4.5, zc=0.50, rake=0.45),
         breaks=(3.02, 3.10, 3.20, 0.40, 0.24)),
     house=dict(
         s_r=0.07, s_f=3.22, s_rf=2.30, s_rr=0.40,
@@ -454,8 +456,8 @@ HATCH = dict(
         tail=dict(o=(0.74, -0.15, 0.86), d=(0.60, -1.0, 0.0),
                   outline=[(-0.13, -0.05), (0.17, -0.06), (0.22, 0.055), (-0.13, 0.06)],
                   bulbs=[(-0.05, 0.0), (0.09, 0.0)]),
-        grille=dict(o=(0.0, 0.2, 0.665), d=(0.0, 1.0, 0.12), outline=rr(0.62, 0.075, 0.03), depth=0.03,
-                    slats=(-0.30, 0.30, (0.0,))),
+        grille=dict(o=(0.0, 0.2, 0.665), d=(0.0, 1.0, 0.12), outline=[(-0.35, 0.045), (0.35, 0.045), (0.29, -0.045), (-0.29, -0.045)], depth=0.04,
+                    slats=(-0.31, 0.31, (-0.02, 0.016))),
         intake=dict(o=(0.0, 0.2, 0.33), d=(0.0, 1.0, -0.15), outline=rr(0.96, 0.13, 0.05), depth=0.045,
                     slats=(-0.46, 0.46, (-0.025, 0.025))))),
     fit=dict(mirror_s=2.99, handles=((2.24, 0.875), (1.27, 0.895)), plate_f=0.48, plate_r=0.79,
@@ -471,7 +473,7 @@ HATCH = dict(
 SALOON = dict(
     id="V04", model="SM_L1_Vehicles_Saloon", role="parked small saloon, dark (Canal Side bay north)",
     L=4.45, W=1.75, H=1.45, paint="Paint_Car_Dark", reg="DR11 KEY",
-    axles=(0.92, 3.57), wheel=dict(R=0.31, tw=0.195, rim=0.19, x=0.7425, spokes=10, style="twin",
+    axles=(0.92, 3.57), wheel=dict(R=0.31, tw=0.195, rim=0.19, x=0.7425, spokes=10, style="twin", rim_slot="Paint_Wheel_Silver",
                                    spoke_w=(0.024, 0.032)),
     hull=dict(
         Wh=[(0.24, 0.858), (0.8, 0.872), (1.2, 0.875), (3.2, 0.875), (3.7, 0.867), (4.13, 0.85)],
@@ -481,7 +483,7 @@ SALOON = dict(
         zd=[(0.24, 0.97), (0.7, 0.995), (1.4, 0.99), (2.7, 0.98), (3.15, 0.97), (3.38, 0.945), (4.13, 0.83)],
         rf=[(0.24, 0.045), (3.1, 0.05), (3.35, 0.03), (4.13, 0.025)],
         tub=[(0.95, 0.0), (1.10, 1.0), (2.95, 1.0), (3.15, 0.0)], ztub=0.40,
-        cap_r=dict(L=0.24, ny=3.0, nz=4.5, zc=0.60), cap_f=dict(L=0.32, ny=2.9, nz=4.5, zc=0.52),
+        cap_r=dict(L=0.24, ny=3.0, nz=4.5, zc=0.60, rake=0.30), cap_f=dict(L=0.36, ny=2.9, nz=4.5, zc=0.50, rake=0.45),
         breaks=(3.12, 3.20, 3.30, 0.95, 1.10)),
     house=dict(
         s_r=0.66, s_f=3.32, s_rf=2.45, s_rr=1.38,
@@ -507,14 +509,14 @@ SALOON = dict(
         tail=dict(o=(0.72, -0.15, 0.83), d=(0.60, -1.0, 0.0),
                   outline=[(-0.12, -0.05), (0.15, -0.05), (0.19, 0.055), (-0.12, 0.055)],
                   bulbs=[(-0.04, 0.0), (0.08, 0.0)]),
-        grille=dict(o=(0.0, 0.2, 0.63), d=(0.0, 1.0, 0.12), outline=rr(0.60, 0.085, 0.03), depth=0.035,
-                    slats=(-0.29, 0.29, (0.0,))),
+        grille=dict(o=(0.0, 0.2, 0.63), d=(0.0, 1.0, 0.12), outline=[(-0.33, 0.045), (0.33, 0.045), (0.28, -0.05), (-0.28, -0.05)], depth=0.04,
+                    slats=(-0.29, 0.29, (-0.02, 0.016))),
         intake=dict(o=(0.0, 0.2, 0.33), d=(0.0, 1.0, -0.15), outline=rr(0.92, 0.12, 0.05), depth=0.045,
                     slats=(-0.44, 0.44, (-0.02, 0.025))))),
     fit=dict(mirror_s=3.10, handles=((2.32, 0.86), (1.42, 0.875)), plate_f=0.47, plate_r=0.73,
              wipers=[[(0.64, 3.16), (0.08, 3.22)], [(0.0, 3.17), (-0.58, 3.24)]], aerial_s=1.55,
              hlbl=(0.70, 1.0), exhaust_x=-0.48),
-    cabin=dict(floor=0.40, seat_x=0.36, front_s=2.42, rear_s=1.50, bench_w=1.22, dash=(2.96, 3.28),
+    cabin=dict(floor=0.40, seat_x=0.36, front_s=2.42, rear_s=1.66, bench_w=1.22, dash=(2.96, 3.28),
                shelf=(0.80, 1.18, 0.99), heads=(-0.40, 0.40)),
     details=car_details,
 )
@@ -561,7 +563,14 @@ def van_details(rig, sp, hull, house, hsurf, gsurf, body, emit):
                                mat=Matrix.Translation((side * x, (a + b) / 2 - L / 2, 0.98)), m=1))
     for blade in ([(0.70, 4.25), (0.05, 4.29)], [(-0.05, 4.26), (-0.72, 4.30)]):
         body.append(PT.wiper(gsurf, blade, L))
-    body.append(PT.plate(hsurf, L, True, 0.0, 0.47, sp["reg"], "Plastic_White"))
+    # front bumper wrapped round the nose, plate on it
+    fb = PT.wrap_band(hsurf, (0.0, 4.62 - L / 2), -math.pi / 2, math.pi / 2, 24, (0.30, 0.36, 0.44, 0.52, 0.60),
+                      0.028, 0.05, DARK)
+    body.append(fb)
+    body.append(PT.plate(G.Surf(fb), L, True, 0.0, 0.47, sp["reg"], "Plastic_White"))
+    # sliding-door shut line (right) and cab-door seals
+    body.append(PT.seam(gsurf, [Vector((1.5, s - L / 2, z)) for s, z in
+                                ((1.95, 0.93), (1.95, 2.28), (3.02, 2.28), (3.02, 0.93))], (1, 0, 0)))
     # rear step bumper, plate on it
     bump = G.rbox((0.97, 0.09, 0.11), 0.03, DARK, mat=Matrix.Translation((0, yr - 0.03, 0.40)), m=2, flat=2)
     body.append(bump)
@@ -675,18 +684,18 @@ VAN = dict(
     L=5.0, W=1.97, H=2.50, H_note="JSON 1.97 m was a grey-box placeholder; 2.5 m high roof as the concept image shows",
     paint=VAN_PAINT, reg="DR15 VAN", grime=1.25, trim="Steel_Painted",
     axles=(0.80, 4.10), wheel=dict(R=0.343, tw=0.215, rim=0.203, x=0.8375, spokes=8, style="cover",
-                                   spoke_w=(0.05, 0.075), rim_slot="Aluminium_Cast", disc=0.16),
+                                   spoke_w=(0.05, 0.075), rim_slot="Paint_Wheel_Silver", disc=0.16),
     hull=dict(
-        Wh=[(0.0, 0.978), (0.3, 0.985), (4.3, 0.985), (4.68, 0.972)],
+        Wh=[(0.0, 0.978), (0.3, 0.985), (4.3, 0.985), (4.70, 0.968)],
         z_floor=0.24, z_sill=0.33, z_mid=0.56, tuck=0.03, lean=0.01, crease_k=0.35, eps=0.010, z_fix=0.80,
         well=0.30,
         zs=[(0.0, 0.84), (3.05, 0.84), (3.25, 0.98), (4.68, 0.94)],
-        zb=[(0.0, 0.92), (3.05, 0.92), (3.25, 1.10), (4.25, 1.10), (4.45, 1.085), (4.68, 1.03)],
-        zd=[(0.0, 0.94), (3.05, 0.94), (3.25, 1.12), (4.30, 1.125), (4.68, 1.065)],
+        zb=[(0.0, 0.92), (3.05, 0.92), (3.25, 1.10), (4.25, 1.10), (4.45, 1.06), (4.70, 0.97)],
+        zd=[(0.0, 0.94), (3.05, 0.94), (3.25, 1.12), (4.30, 1.125), (4.70, 1.005)],
         rf=[(0.0, 0.02), (3.05, 0.02), (3.25, 0.04), (4.30, 0.05), (4.68, 0.05)],
         tub=[(0.0, 1.0), (4.15, 1.0), (4.30, 0.0)],
         ztub=[(0.0, VAN_FLOOR), (3.05, VAN_FLOOR), (3.20, 0.46)],
-        cap_r=None, cap_f=dict(L=0.32, ny=2.4, nz=2.6, zc=0.72), step=0.09,
+        cap_r=None, cap_f=dict(L=0.30, ny=2.8, nz=3.5, zc=0.66, rake=0.4), step=0.09,
         breaks=(3.05, 3.25, 4.15, 4.30, 1.95, 3.02)),
     house=dict(
         s_r=0.0, s_f=4.34, s_rf=3.86, s_rr=-9.0, rear_glass=False,
@@ -698,19 +707,19 @@ VAN = dict(
         windows=[(3.30, 4.34, dict(sail=0.10))], pillars=[(3.15, 3.30, "paint")],
         door=(1.95, 3.02, 4), breaks=(1.95, 3.02, 3.15),
         dense=[(3.60, 4.34, 0.06), (0.0, 0.1, 0.05)], step=0.12),
-    hull_zones=[(4.55, 5.1, 0.0, 0.62, DARK), (-0.1, 0.02, 0.0, 0.62, DARK)],
+
     tub_slot=lambda s, z: "Boarding_Ply" if s < VAN_BULKHEAD and z < VAN_FLOOR + 0.02 else DARK,
     grooves=[("side", [(4.30, 1.085), (4.30, 0.74), (4.20, 0.71), (4.05, 0.735), (3.88, 0.73), (3.76, 0.69),
                        (3.70, 0.36), (3.25, 0.36), (3.25, 1.10)], (1, -1)),
              ("top", [(4.34, 0.82), (4.60, 0.80), (4.70, 0.62), (4.74, 0.32), (4.75, 0.0)])],
     features=[
-        dict(origin=(0.70, 0.15, 0.96), d=(0.45, 1.0, 0.05), outline=rr(0.40, 0.17, 0.04, skew=0.02), depth=0.06,
+        dict(origin=(0.66, 0.15, 0.82), d=(0.55, 1.0, 0.05), outline=rr(0.40, 0.15, 0.04, skew=0.02), depth=0.06,
              recess=CHROME, lens="Lens_Clear",
              emit=[("disc", -0.08, 0.02, 0.04, "Lamp_Head", "Emit_Car_Head"),
                    ("disc", 0.06, 0.02, 0.032, "Lamp_Head", "Emit_Car_Head"),
                    ("disc", 0.15, -0.05, 0.02, "Lamp_Indicator", "Emit_Car_Indicator")]),
-        dict(origin=(0.0, 0.2, 0.84), d=(0.0, 1.0, 0.1), outline=rr(0.98, 0.24, 0.05), depth=0.05, recess=DARK,
-             mirror=False, slats=(-0.47, 0.47, (-0.07, 0.0, 0.07))),
+        dict(origin=(0.0, 0.2, 0.78), d=(0.0, 1.0, 0.1), outline=rr(0.86, 0.22, 0.05), depth=0.05, recess=DARK,
+             mirror=False, slats=(-0.41, 0.41, (-0.06, 0.0, 0.06))),
     ],
     cabin=dict(floor=0.46, seat_x=0.45, front_s=3.62, dash=(3.98, 4.30), seat_w=0.52, dash_up=0.04),
     details=van_details, late=(van_late,),

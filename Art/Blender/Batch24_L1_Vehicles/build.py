@@ -59,6 +59,8 @@ NEW_CLASSES = {
     "Plate_Yellow":         dict(albedo="#D8B23C", metallic=0.0, smooth=0.60,
                                  what="rear number plate, retro-reflective yellow; invented registration in raised Plastic_Dark"),
     "Mirror_Glass":         dict(albedo="#C9CDD0", metallic=1.0, smooth=0.95, what="door mirror glass"),
+    "Paint_Wheel_Silver":   dict(albedo="#B9BCBF", metallic=0.6, smooth=0.70,
+                                 what="silver-painted alloy wheels and the van's wheel covers (round 8)"),
     "Lens_Clear":           dict(albedo="#D9DEE0", metallic=0.0, smooth=0.95,
                                  what="clear headlamp lens over the chrome reflector; transparent in Unity (alpha about 0.15)"),
     "Lens_Red":             dict(albedo="#8E1E18", metallic=0.0, smooth=0.93,

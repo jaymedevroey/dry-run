@@ -72,7 +72,7 @@ class Hull:
             y -= k * e * softplus((zc - z) / e) * (1 if z < zc + 0.05 else 0)
         return y
 
-    def section(self, s):
+    def section(self, s, no_well=False):
         h = self.h
         zf, zsill = h["z_floor"], h["z_sill"]
         zb, zd, r = self.zb(s), self.zd(s), self.rf(s)
@@ -80,7 +80,11 @@ class Hull:
         zl = min(max(zsill, self.arch(s)), zfix - 0.02)
         y = lambda z: self.side_y(s, z)
         yw = self.Wh(s) - h.get("well", 0.30)
-        pts = [(0.0, zf), (yw, zf), (yw, zl), (y(zl) - 0.015, zl)]
+        if no_well:
+            ys0 = y(zl)
+            pts = [(0.0, zf), (ys0 * 0.80, zf), (ys0 * 0.93, zf + (zl - zf) * 0.55), (ys0 - 0.015, zl)]
+        else:
+            pts = [(0.0, zf), (yw, zf), (yw, zl), (y(zl) - 0.015, zl)]
         lab = ["under", "under", "well", "welltop"]
         nlo = h.get("n_lo", 4)
         for k in range(nlo):
@@ -123,7 +127,7 @@ class Hull:
     def cap_section(self, front, phi):
         cap = self.cf if front else self.cr
         s0 = self.s0f if front else self.s0r
-        base = self.section(s0)
+        base = self.section(s0, no_well=True)
         e = 2.0 / cap["ny"]
         cs, sn = max(math.cos(phi), 0.0), max(math.sin(phi), 0.0)
         sy = cs ** e
@@ -132,8 +136,11 @@ class Hull:
         zc = cap["zc"]
         s = s0 + ext * cap["L"] if front else s0 - ext * cap["L"]
         pts = [(y * sy, zc + (z - zc) * sz) for y, z in base["pts"]]
-        return dict(pts=pts, lab=base["lab"], yc=base["yc"] * sy, zb=zc + (base["zb"] - zc) * sz, c=0.0, s=s,
-                    cap=True)
+        rake = cap.get("rake", 0.0)
+        sgn = 1.0 if front else -1.0
+        ps = [s0 + sgn * ext * cap["L"] * (1.0 - rake * clamp((z - zc) / 0.30)) for y, z in pts]
+        return dict(pts=pts, ps=ps, lab=base["lab"], yc=base["yc"] * sy, zb=zc + (base["zb"] - zc) * sz, c=0.0,
+                    s=s, cap=True)
 
     def at(self, s):
         if self.cf and s > self.s0f:
@@ -184,8 +191,9 @@ class Hull:
         for d in st:
             R = d["pts"]
             n = len(R)
-            loop = [(y, d["s"] - L / 2, z) for y, z in R]
-            loop += [(-R[i][0], d["s"] - L / 2, R[i][1]) for i in range(n - 2, 0, -1)]
+            ps = d.get("ps") or [d["s"]] * n
+            loop = [(y, ps[i] - L / 2, z) for i, (y, z) in enumerate(R)]
+            loop += [(-R[i][0], ps[i] - L / 2, R[i][1]) for i in range(n - 2, 0, -1)]
             rows.append(loop)
         n = len(st[0]["pts"])
         lab = st[len(st) // 2]["lab"]
