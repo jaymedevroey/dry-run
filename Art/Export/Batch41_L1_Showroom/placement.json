@@ -2162,6 +2162,19 @@
       "solid": false
     },
     {
+      "model": "SM_L1_Showroom_Stock_ChainPad",
+      "id": "O12",
+      "room": "Showroom",
+      "position": [
+        -0.88,
+        0.6,
+        4.25
+      ],
+      "yaw": 90,
+      "scale": 1,
+      "solid": false
+    },
+    {
       "model": "SM_L1_Showroom_Stock_RingBox",
       "id": "O12",
       "room": "Showroom",
@@ -2169,6 +2182,45 @@
         -1.12,
         0.6,
         4.85
+      ],
+      "yaw": 90,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_ChainPad",
+      "id": "O12",
+      "room": "Showroom",
+      "position": [
+        -0.88,
+        0.6,
+        4.85
+      ],
+      "yaw": 90,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_EarringStand",
+      "id": "O12",
+      "room": "Showroom",
+      "position": [
+        -0.88,
+        0.6,
+        3.7
+      ],
+      "yaw": 90,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_EarringStand",
+      "id": "O12",
+      "room": "Showroom",
+      "position": [
+        -0.88,
+        0.6,
+        5.4
       ],
       "yaw": 90,
       "scale": 1,
@@ -2882,8 +2934,8 @@
     "SM_Fit_Downlight_Security_A": 1,
     "SM_L1_Showroom_Stock_RingTray": 13,
     "SM_L1_Showroom_Stock_WatchTray": 11,
-    "SM_L1_Showroom_Stock_ChainPad": 14,
-    "SM_L1_Showroom_Stock_EarringStand": 6,
+    "SM_L1_Showroom_Stock_ChainPad": 16,
+    "SM_L1_Showroom_Stock_EarringStand": 8,
     "SM_L1_Showroom_Stock_RingBox": 11,
     "SM_L1_Showroom_Stock_BangleStand": 4,
     "SM_L1_Showroom_Stock_RingCones": 6,

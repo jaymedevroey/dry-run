@@ -530,7 +530,13 @@ def main():
         for v, _ in ks:
             eye, tgt = VIEWS[v]
             R.camera(scene, "Cam", lvl2b(eye), lvl2b(tgt), fov=R.PLAYER_FOV)
-            scene.view_settings.exposure = exposure[key]
+            street = v.startswith("street")
+            # the window "sky" panels stand in for daylight entering the room; from the pavement they would light
+            # the facade and the camera, and the street is brighter than the room: one stop down outside by day
+            for o in lcoll.objects:
+                if o.name.startswith("sky"):
+                    o.hide_render = street
+            scene.view_settings.exposure = exposure[key] - (1.0 if street and key == "day" else 0.0)
             R.render(scene, os.path.join(out, f"{v}_{key}.png"), log)
     with open(os.path.join(out, "exposure.json"), "w") as fh:
         json.dump(exposure, fh)
