@@ -102,7 +102,9 @@ def window_display(m, data, o3, mullions):
     stepped groups of plinths dressed with jewellery."""
     ground = next(f for f in data["jeweller"]["floors"] if f["id"] == "ground")
     disp = ground["windows"][0]["display"]
-    x0, x1, bed, depth = disp["x0"], disp["x1"], disp["bed_y"], disp["depth"]
+    x0 = disp["x0"] if "x0" in disp else min(disp["a"][0], disp["b"][0])        # 30-11 JSON: a, b on the wall line
+    x1 = disp["x1"] if "x1" in disp else max(disp["a"][0], disp["b"][0])
+    bed, depth = disp["bed_y"], disp["depth"]
     y0 = J.T + 0.012
     yb = J.T + depth
     head = o3.head

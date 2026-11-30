@@ -3,22 +3,6 @@
   "units": "metres, level (Unity) axes: x east, y up, z north; yaw about +y (degrees); scale a number or [x, y, z] in the model's own Unity axes",
   "instances": [
     {
-      "model": "SM_L1_CafeLockup_LockupShop",
-      "id": "B04",
-      "position": [
-        -0.15,
-        0.0,
-        4.1
-      ],
-      "yaw": 0.0,
-      "scale": 1.0,
-      "solid": true,
-      "lit": [
-        "Emit_Window_Warm (shop interior behind O12, O11)",
-        "Emit_Lamp_Warm (table lamp)"
-      ]
-    },
-    {
       "model": "SM_L1_CafeLockup_Cafe",
       "id": "B05",
       "position": [
@@ -250,5 +234,6 @@
       "scale": 1.0,
       "solid": false
     }
-  ]
+  ],
+  "note": "30-11: the lock-up shop B04 (SM_L1_CafeLockup_LockupShop) moved to Batch29_L1_Jeweller as SM_L1_Jeweller_B04_Shell"
 }

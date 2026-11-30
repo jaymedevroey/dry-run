@@ -14,7 +14,7 @@ from drylib import render as R
 from drylib import shapes as SH
 import jwlib as J
 
-MINE = {"B01", "B02", "B03", "B16", "B17", "B18", "B19", "B20", "B21", "B22"}   # far bank: other zones
+MINE = {"B01", "B02", "B03", "B04", "B16", "B17", "B18", "B19", "B20", "B21", "B22"}   # far bank: other zones
 WALL = {"B04": "Brick_RedBrown", "B05": "Render_White", "B06": "Brick_RedBrown", "B07": "Brick_RedBrown",
         "B08": "Stone_Dressed", "B09": "Render_White", "B10": "Brick_RedBrown", "B11": "Render_White",
         "B12": "Brick_RedBrown", "B13": "Render_White", "B14": "Brick_RedBrown", "B15": "Brick_RedBrown",

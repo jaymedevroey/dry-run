@@ -1,0 +1,5216 @@
+{
+ "batch": "Batch43_L1_UpperFloor",
+ "round": 3,
+ "models": {
+  "SM_L1_Upper_Office_Plant": {
+   "role": "A rubber plant in a glazed pot on a saucer in the former lock-up's corner: thick stems, broad leaves as bent plates",
+   "kind": "prop",
+   "triangles": 856,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Bark",
+    "Clay_Pot",
+    "Foliage_Green",
+    "Sign_Blue"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.2562,
+     -0.2542,
+     0.0
+    ],
+    "max": [
+     0.262,
+     0.2618,
+     1.1599
+    ]
+   },
+   "size_unity": [
+    0.5182,
+    1.1599,
+    0.516
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Plant": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Plant.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Plant_LOD1.fbx",
+     "triangles": 428,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Plant": 428
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Plant_LOD2.fbx",
+     "triangles": 214,
+     "ratio_of_lod0": 0.25,
+     "parts": {
+      "Plant": 214
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Office_Desk": {
+   "role": "The manager's single pedestal desk (Office Desk Knee-hole, crouch hiding spot): 1750 x 800 x 740 walnut veneer, green leather inlay, three-drawer pedestal on the west (the visitor's side), frieze drawer over the knee-hole, modesty panel on the window side, brass swan-neck pulls. Carcass and drawer code from Batch03 SM_Furn_Desk_Pedestal_A",
+   "kind": "hero",
+   "triangles": 1908,
+   "budget": 8000,
+   "within_budget": true,
+   "material_slots": [
+    "Brass_Aged",
+    "Leather_Green",
+    "Paper_Label",
+    "Plastic_Dark",
+    "Wood_Veneer"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.88,
+     -0.4,
+     0.0
+    ],
+    "max": [
+     0.875,
+     0.4095,
+     0.741
+    ]
+   },
+   "size_unity": [
+    1.755,
+    0.741,
+    0.8095
+   ],
+   "open_edges": 44,
+   "parts": {
+    "Top": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "30 mm walnut top with a moulded edge and a green leather inlay"
+    },
+    "Carcass": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "pedestal carcass, plinth, end panel, modesty panel, frieze rail"
+    },
+    "Drawer_File": {
+     "pivot_model_blender": [
+      -0.65,
+      0.38,
+      0.063
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.45
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "pedestal drawer, 327 mm front, lined with paper"
+    },
+    "Drawer_Box": {
+     "pivot_model_blender": [
+      -0.65,
+      0.38,
+      0.393
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.4
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "pedestal drawer, 157 mm front, lined with paper"
+    },
+    "Drawer_Pencil": {
+     "pivot_model_blender": [
+      -0.65,
+      0.38,
+      0.553
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.35
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "pedestal drawer, 152 mm front, lined with paper"
+    },
+    "Drawer_Frieze": {
+     "pivot_model_blender": [
+      0.2075,
+      0.38,
+      0.615
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.3
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "frieze drawer over the knee-hole"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Desk.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 7,
+    "meshes": 6,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Desk_LOD1.fbx",
+     "triangles": 954,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Top": 264,
+      "Carcass": 218,
+      "Drawer_File": 112,
+      "Drawer_Box": 112,
+      "Drawer_Pencil": 112,
+      "Drawer_Frieze": 136
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Desk_LOD2.fbx",
+     "triangles": 476,
+     "ratio_of_lod0": 0.249,
+     "parts": {
+      "Top": 132,
+      "Carcass": 108,
+      "Drawer_File": 56,
+      "Drawer_Box": 56,
+      "Drawer_Pencil": 56,
+      "Drawer_Frieze": 68
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Office_DeskKit": {
+   "role": "On the manager's desk: a monitor with its standby LED, keyboard, mouse, desk phone, two letter trays of paperwork, a blotter pad and pen, a pen pot, a framed family photo, a mug; the cables to the wall socket east of the desk. Clear of the cash box, the safe code note and the knee-hole (render only, no collision)",
+   "kind": "prop",
+   "triangles": 2616,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Brass_Aged",
+    "Ceramic_Glazed",
+    "Emit_Red",
+    "Leather_Brown",
+    "Paper_Label",
+    "Paper_Photo",
+    "Plastic_Dark",
+    "Plastic_Mid",
+    "Plastic_Red",
+    "Sign_Blue"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.865,
+     -0.385,
+     0.009
+    ],
+    "max": [
+     0.9155,
+     0.3,
+     1.1405
+    ]
+   },
+   "size_unity": [
+    1.7805,
+    1.1315,
+    0.685
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Kit": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "monitor, keyboard, mouse, phone, trays, blotter, pen pot, photo, mug"
+    },
+    "Monitor_LED": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": {
+      "slot": "Emit_Red",
+      "state": "standby",
+      "practical": "Standby LED Monitor"
+     },
+     "note": "the monitor's standby LED (Emit_Red, always on at night)"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_DeskKit.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 3,
+    "meshes": 2,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_DeskKit_LOD1.fbx",
+     "triangles": 1314,
+     "ratio_of_lod0": 0.502,
+     "parts": {
+      "Kit": 1302,
+      "Monitor_LED": 12
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_DeskKit_LOD2.fbx",
+     "triangles": 662,
+     "ratio_of_lod0": 0.253,
+     "parts": {
+      "Kit": 650,
+      "Monitor_LED": 12
+     }
+    }
+   ],
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Office_DeskLamp": {
+   "role": "Banker's desk lamp: weighted brass base, stem and cradle, cased green glass shade (white inside), one warm bulb, brass pull chain, a fabric flex. Left on at night (Office: the warm light behind O05 and O06)",
+   "kind": "prop",
+   "triangles": 948,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Brass_Aged",
+    "Emit_Lamp_Warm",
+    "Glass_Green_Shade",
+    "Plastic_Dark"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.14,
+     -0.2015,
+     0.0
+    ],
+    "max": [
+     0.14,
+     0.1098,
+     0.3549
+    ]
+   },
+   "size_unity": [
+    0.28,
+    0.3549,
+    0.3113
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Body": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "base, stem, cradle, pull chain, flex"
+    },
+    "Shade": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "cased green glass shade (outside Glass_Green_Shade)"
+    },
+    "Glow": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": {
+      "slot": "Emit_Lamp_Warm",
+      "state": "on",
+      "practical": "Desk lamp (on at night)"
+     },
+     "note": "bulb and the shade's white inner lining: Emit_Lamp_Warm, the lamp's only emitter"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_DeskLamp.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 4,
+    "meshes": 3,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_DeskLamp_LOD1.fbx",
+     "triangles": 474,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Body": 282,
+      "Shade": 130,
+      "Glow": 62
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_DeskLamp_LOD2.fbx",
+     "triangles": 234,
+     "ratio_of_lod0": 0.247,
+     "parts": {
+      "Body": 140,
+      "Shade": 64,
+      "Glow": 30
+     }
+    }
+   ],
+   "light": {
+    "local": [
+     0.0,
+     0.035,
+     0.28
+    ],
+    "type": "spot",
+    "angle": 110,
+    "colour": "#FFC98A",
+    "intensity_lm": 450,
+    "range": 3.5,
+    "night": true,
+    "why": "left on at night: the closing checklist says the manager's desk lamp stays on (an occupied look from the street); it is the warm glow behind O05 and O06"
+   },
+   "solid": false
+  },
+  "SM_L1_Upper_Office_Chair_Manager": {
+   "role": "The manager's high-backed leather swivel chair, buttoned back, padded arms, five-star base on castors; seat 0.48 m",
+   "kind": "prop",
+   "triangles": 1488,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Leather_Brown",
+    "Plastic_Dark",
+    "Stainless_Brushed"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.3388,
+     -0.292,
+     0.005
+    ],
+    "max": [
+     0.3388,
+     0.355,
+     1.1749
+    ]
+   },
+   "size_unity": [
+    0.6777,
+    1.1699,
+    0.647
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Chair": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "base, gas column, seat, back, arms"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Chair_Manager.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Chair_Manager_LOD1.fbx",
+     "triangles": 744,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Chair": 744
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Chair_Manager_LOD2.fbx",
+     "triangles": 372,
+     "ratio_of_lod0": 0.25,
+     "parts": {
+      "Chair": 372
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Office_Chair_Visitor": {
+   "role": "Visitor's chair: turned walnut frame, leather seat pad and back panel; seat 0.46 m",
+   "kind": "prop",
+   "triangles": 452,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Leather_Brown",
+    "Wood_Veneer"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.23,
+     -0.215,
+     0.0
+    ],
+    "max": [
+     0.23,
+     0.22,
+     0.9
+    ]
+   },
+   "size_unity": [
+    0.46,
+    0.9,
+    0.435
+   ],
+   "open_edges": 32,
+   "parts": {
+    "Chair": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "frame, seat, back"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Chair_Visitor.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Chair_Visitor_LOD1.fbx",
+     "triangles": 226,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Chair": 226
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Chair_Visitor_LOD2.fbx",
+     "triangles": 112,
+     "ratio_of_lod0": 0.248,
+     "parts": {
+      "Chair": 112
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Office_Armchair": {
+   "role": "A worn leather club armchair in the former lock-up's half of the office (where visitors wait), rolled arms, loose seat cushion, bun feet",
+   "kind": "prop",
+   "triangles": 1284,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Leather_Brown",
+    "Wood_Veneer"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.405,
+     -0.4,
+     0.0
+    ],
+    "max": [
+     0.405,
+     0.4,
+     0.8
+    ]
+   },
+   "size_unity": [
+    0.81,
+    0.8,
+    0.8
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Chair": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "body, arms, back, cushion, feet"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Armchair.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Armchair_LOD1.fbx",
+     "triangles": 642,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Chair": 642
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Armchair_LOD2.fbx",
+     "triangles": 320,
+     "ratio_of_lod0": 0.249,
+     "parts": {
+      "Chair": 320
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Office_FilingCabinet": {
+   "role": "Four-drawer steel filing cabinet, putty grey enamel, label holders and cup pulls, a lock in the top drawer; box files and a desk fan on top",
+   "kind": "prop",
+   "triangles": 1224,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Paint_Enclosure_Grey",
+    "Paper_Label",
+    "Plastic_Dark",
+    "Plastic_Red",
+    "Plastic_White",
+    "Sign_Blue",
+    "Stainless_Brushed"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.235,
+     -0.31,
+     0.0
+    ],
+    "max": [
+     0.24,
+     0.328,
+     1.7082
+    ]
+   },
+   "size_unity": [
+    0.475,
+    1.7082,
+    0.638
+   ],
+   "open_edges": 16,
+   "parts": {
+    "Body": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "carcass and plinth"
+    },
+    "Drawer_1": {
+     "pivot_model_blender": [
+      0.0,
+      0.31,
+      0.057
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.45
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "suspension file drawer"
+    },
+    "Drawer_2": {
+     "pivot_model_blender": [
+      0.0,
+      0.31,
+      0.372
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.45
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "suspension file drawer"
+    },
+    "Drawer_3": {
+     "pivot_model_blender": [
+      0.0,
+      0.31,
+      0.687
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.45
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "suspension file drawer"
+    },
+    "Drawer_4": {
+     "pivot_model_blender": [
+      0.0,
+      0.31,
+      1.002
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.45
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "suspension file drawer"
+    },
+    "Dressing": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "box files and a desk fan on top"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_FilingCabinet.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 7,
+    "meshes": 6,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_FilingCabinet_LOD1.fbx",
+     "triangles": 612,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Body": 30,
+      "Drawer_1": 96,
+      "Drawer_2": 96,
+      "Drawer_3": 96,
+      "Drawer_4": 96,
+      "Dressing": 198
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_FilingCabinet_LOD2.fbx",
+     "triangles": 305,
+     "ratio_of_lod0": 0.249,
+     "parts": {
+      "Body": 15,
+      "Drawer_1": 48,
+      "Drawer_2": 48,
+      "Drawer_3": 48,
+      "Drawer_4": 48,
+      "Dressing": 98
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Office_Bookcase": {
+   "role": "Walnut bookcase, three bays, five shelves: trade catalogues, ledgers, box files, binders of insurance and valuation papers, a carriage clock and two framed snapshots",
+   "kind": "hero",
+   "triangles": 6284,
+   "budget": 8000,
+   "within_budget": true,
+   "material_slots": [
+    "Book_Cloth",
+    "Brass_Aged",
+    "Cardboard",
+    "Fabric_Felt",
+    "Leather_Brown",
+    "Paper_Label",
+    "Paper_Photo",
+    "Plastic_Dark",
+    "Plastic_Red",
+    "Plastic_White",
+    "Sign_Blue",
+    "Wood_Veneer"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.92,
+     -0.175,
+     0.0
+    ],
+    "max": [
+     0.92,
+     0.19,
+     2.0
+    ]
+   },
+   "size_unity": [
+    1.84,
+    2.0,
+    0.365
+   ],
+   "open_edges": 44,
+   "parts": {
+    "Case": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "carcass, shelves, plinth, cornice"
+    },
+    "Contents": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "books, catalogues, box files, binders, ornaments"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Bookcase.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 3,
+    "meshes": 2,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Bookcase_LOD1.fbx",
+     "triangles": 3142,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Case": 352,
+      "Contents": 2790
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Bookcase_LOD2.fbx",
+     "triangles": 1570,
+     "ratio_of_lod0": 0.25,
+     "parts": {
+      "Case": 176,
+      "Contents": 1394
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Office_Sideboard": {
+   "role": "Low walnut sideboard under the south window of the former lock-up (O13): two drawers over two doors; on it a brass drinks tray with a decanter, two tumblers, a bottle and a soda siphon, and a pile of trade magazines",
+   "kind": "prop",
+   "triangles": 1960,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Book_Cloth",
+    "Brass_Aged",
+    "Glass_Clear",
+    "Paper_Label",
+    "Plastic_Dark",
+    "Sign_Blue",
+    "Wood_Veneer"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.61,
+     -0.225,
+     0.0
+    ],
+    "max": [
+     0.61,
+     0.2545,
+     0.984
+    ]
+   },
+   "size_unity": [
+    1.22,
+    0.984,
+    0.4795
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Body": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "carcass and plinth"
+    },
+    "Drawer_L": {
+     "pivot_model_blender": [
+      0.2965,
+      0.225,
+      0.52
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.3
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": ""
+    },
+    "Drawer_R": {
+     "pivot_model_blender": [
+      -0.2965,
+      0.225,
+      0.52
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.3
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": ""
+    },
+    "Door_L": {
+     "pivot_model_blender": [
+      0.59,
+      0.205,
+      0.065
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range_deg": [
+       -100.0,
+       0.0
+      ],
+      "note": "hinge axis on the leaf's +x edge; opening turns the free edge out to the model's +y"
+     },
+     "emitter": null,
+     "note": ""
+    },
+    "Door_R": {
+     "pivot_model_blender": [
+      -0.59,
+      0.205,
+      0.065
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range_deg": [
+       0.0,
+       100.0
+      ],
+      "note": "hinge axis on the leaf's -x edge; opening turns the free edge out to the model's +y"
+     },
+     "emitter": null,
+     "note": ""
+    },
+    "Tray": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "drinks tray and magazines"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Sideboard.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 7,
+    "meshes": 6,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Sideboard_LOD1.fbx",
+     "triangles": 980,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Body": 172,
+      "Drawer_L": 112,
+      "Drawer_R": 112,
+      "Door_L": 86,
+      "Door_R": 86,
+      "Tray": 412
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Sideboard_LOD2.fbx",
+     "triangles": 488,
+     "ratio_of_lod0": 0.249,
+     "parts": {
+      "Body": 86,
+      "Drawer_L": 56,
+      "Drawer_R": 56,
+      "Door_L": 42,
+      "Door_R": 42,
+      "Tray": 206
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Office_SideTable": {
+   "role": "Round walnut wine table by the armchair, a magazine and an ashtray used as a paperclip dish",
+   "kind": "prop",
+   "triangles": 528,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Glass_Clear",
+    "Sign_Blue",
+    "Wood_Veneer"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.22,
+     -0.22,
+     -0.0112
+    ],
+    "max": [
+     0.22,
+     0.22,
+     0.565
+    ]
+   },
+   "size_unity": [
+    0.44,
+    0.5762,
+    0.44
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Table": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_SideTable.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_SideTable_LOD1.fbx",
+     "triangles": 264,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Table": 264
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_SideTable_LOD2.fbx",
+     "triangles": 132,
+     "ratio_of_lod0": 0.25,
+     "parts": {
+      "Table": 132
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Office_CoatStand": {
+   "role": "Bentwood coat stand by the office door: four splayed feet, a drip ring, brass-tipped hooks; the manager's raincoat and a scarf on it",
+   "kind": "prop",
+   "triangles": 712,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Book_Cloth",
+    "Brass_Aged",
+    "Fabric_Rug",
+    "Wood_Veneer"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.3887,
+     -0.3887,
+     0.0007
+    ],
+    "max": [
+     0.1986,
+     0.1986,
+     1.86
+    ]
+   },
+   "size_unity": [
+    0.5873,
+    1.8593,
+    0.5873
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Stand": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_CoatStand.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_CoatStand_LOD1.fbx",
+     "triangles": 356,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Stand": 356
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_CoatStand_LOD2.fbx",
+     "triangles": 178,
+     "ratio_of_lod0": 0.25,
+     "parts": {
+      "Stand": 178
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Office_Rug": {
+   "role": "Wool rug, madder red field with a navy border and fringes, under the desk and the manager's chair (10 mm, no collision)",
+   "kind": "prop",
+   "triangles": 786,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Fabric_Felt",
+    "Fabric_Rug",
+    "Paper_Label"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -1.25,
+     -0.85,
+     0.0
+    ],
+    "max": [
+     1.25,
+     0.85,
+     0.0112
+    ]
+   },
+   "size_unity": [
+    2.5,
+    0.0112,
+    1.7
+   ],
+   "open_edges": 8,
+   "parts": {
+    "Rug": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Rug.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Rug_LOD1.fbx",
+     "triangles": 392,
+     "ratio_of_lod0": 0.499,
+     "parts": {
+      "Rug": 392
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Rug_LOD2.fbx",
+     "triangles": 196,
+     "ratio_of_lod0": 0.249,
+     "parts": {
+      "Rug": 196
+     }
+    }
+   ],
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Office_Frame_Photo": {
+   "role": "Framed photograph: the shop's founders outside the original premises (invented, sepia print)",
+   "kind": "prop",
+   "triangles": 132,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Paper_Label",
+    "Paper_Photo",
+    "Wood_Veneer"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.13,
+     0.0,
+     -0.16
+    ],
+    "max": [
+     0.13,
+     0.0238,
+     0.16
+    ]
+   },
+   "size_unity": [
+    0.26,
+    0.32,
+    0.0238
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Frame": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "moulded frame, mount, the print on Paper_Photo (atlas quarter 1)"
+    },
+    "Print": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "the photograph or certificate (texture atlas quarter)"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Frame_Photo.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 3,
+    "meshes": 2,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Frame_Photo_LOD1.fbx",
+     "triangles": 72,
+     "ratio_of_lod0": 0.545,
+     "parts": {
+      "Frame": 60,
+      "Print": 12
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Frame_Photo_LOD2.fbx",
+     "triangles": 42,
+     "ratio_of_lod0": 0.318,
+     "parts": {
+      "Frame": 30,
+      "Print": 12
+     }
+    }
+   ],
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Office_Frame_Certificate": {
+   "role": "Framed trade certificate of a goldsmiths' guild apprenticeship (invented wording, no real institution)",
+   "kind": "prop",
+   "triangles": 132,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Brass_Aged",
+    "Paper_Label",
+    "Paper_Photo"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.17,
+     0.0,
+     -0.22
+    ],
+    "max": [
+     0.17,
+     0.0238,
+     0.22
+    ]
+   },
+   "size_unity": [
+    0.34,
+    0.44,
+    0.0238
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Frame": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "moulded frame, mount, the print on Paper_Photo (atlas quarter 2)"
+    },
+    "Print": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "the photograph or certificate (texture atlas quarter)"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Frame_Certificate.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 3,
+    "meshes": 2,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Frame_Certificate_LOD1.fbx",
+     "triangles": 72,
+     "ratio_of_lod0": 0.545,
+     "parts": {
+      "Frame": 60,
+      "Print": 12
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Frame_Certificate_LOD2.fbx",
+     "triangles": 42,
+     "ratio_of_lod0": 0.318,
+     "parts": {
+      "Frame": 30,
+      "Print": 12
+     }
+    }
+   ],
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Office_Frame_Canal": {
+   "role": "Framed print: the canal bend in the 1950s (invented)",
+   "kind": "prop",
+   "triangles": 132,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Paper_Label",
+    "Paper_Photo",
+    "Wood_Veneer"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.21,
+     0.0,
+     -0.16
+    ],
+    "max": [
+     0.21,
+     0.0238,
+     0.16
+    ]
+   },
+   "size_unity": [
+    0.42,
+    0.32,
+    0.0238
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Frame": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "moulded frame, mount, the print on Paper_Photo (atlas quarter 3)"
+    },
+    "Print": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "the photograph or certificate (texture atlas quarter)"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Frame_Canal.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 3,
+    "meshes": 2,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Frame_Canal_LOD1.fbx",
+     "triangles": 72,
+     "ratio_of_lod0": 0.545,
+     "parts": {
+      "Frame": 60,
+      "Print": 12
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_Frame_Canal_LOD2.fbx",
+     "triangles": 42,
+     "ratio_of_lod0": 0.318,
+     "parts": {
+      "Frame": 30,
+      "Print": 12
+     }
+    }
+   ],
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Office_WallClock": {
+   "role": "Round wall clock, walnut rim, white dial, black hands at ten past nine",
+   "kind": "prop",
+   "triangles": 588,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Plastic_Dark",
+    "Plastic_White",
+    "Wood_Veneer"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.165,
+     0.0,
+     -0.165
+    ],
+    "max": [
+     0.165,
+     0.045,
+     0.165
+    ]
+   },
+   "size_unity": [
+    0.33,
+    0.33,
+    0.045
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Clock": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_WallClock.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_WallClock_LOD1.fbx",
+     "triangles": 294,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Clock": 294
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_WallClock_LOD2.fbx",
+     "triangles": 146,
+     "ratio_of_lod0": 0.248,
+     "parts": {
+      "Clock": 146
+     }
+    }
+   ],
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Radiator": {
+   "role": "Double convector steel panel radiator, 800 x 600 mm, old white gloss, thermostatic valve and lockshield, wall brackets; pivot on the floor at the wall face",
+   "kind": "prop",
+   "triangles": 992,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Aluminium_Cast",
+    "Brass_Aged",
+    "Paint_White_Gloss",
+    "Plastic_White"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.454,
+     0.0,
+     0.0
+    ],
+    "max": [
+     0.454,
+     0.099,
+     0.754
+    ]
+   },
+   "size_unity": [
+    0.908,
+    0.754,
+    0.099
+   ],
+   "open_edges": 16,
+   "parts": {
+    "Radiator": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Radiator.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Radiator_LOD1.fbx",
+     "triangles": 496,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Radiator": 496
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Radiator_LOD2.fbx",
+     "triangles": 248,
+     "ratio_of_lod0": 0.25,
+     "parts": {
+      "Radiator": 248
+     }
+    }
+   ],
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Pendant": {
+   "role": "Ceiling pendant: white ceiling rose, braided flex 0.45 m, brass gallery, opal glass dome shade; the glass is the emitter. Pivot on the ceiling (model z 0 is the ceiling, the fitting hangs down to z -0.66)",
+   "kind": "prop",
+   "triangles": 548,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Brass_Aged",
+    "Emit_Lamp_Warm",
+    "Plastic_Dark",
+    "Plastic_White"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.18,
+     -0.18,
+     -0.665
+    ],
+    "max": [
+     0.18,
+     0.18,
+     0.0
+    ]
+   },
+   "size_unity": [
+    0.36,
+    0.665,
+    0.36
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Fitting": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "rose, flex, gallery"
+    },
+    "Glass": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": {
+      "slot": "Emit_Lamp_Warm",
+      "state": "on",
+      "practical": "Mains (day)"
+     },
+     "note": "opal dome: Emit_Lamp_Warm"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Pendant.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 3,
+    "meshes": 2,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Pendant_LOD1.fbx",
+     "triangles": 274,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Fitting": 114,
+      "Glass": 160
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Pendant_LOD2.fbx",
+     "triangles": 136,
+     "ratio_of_lod0": 0.248,
+     "parts": {
+      "Fitting": 56,
+      "Glass": 80
+     }
+    }
+   ],
+   "light": {
+    "local": [
+     0.0,
+     0.0,
+     -0.62
+    ],
+    "type": "point",
+    "colour": "#FFD7A8",
+    "intensity_lm": 800,
+    "range": 5.0,
+    "night": false,
+    "why": "room light, switched off at closing"
+   },
+   "solid": false
+  },
+  "SM_L1_Upper_Socket_Double": {
+   "role": "White double switched socket outlet on the wall (pivot: wall face, plate centre)",
+   "kind": "prop",
+   "triangles": 204,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Plastic_Dark",
+    "Plastic_White"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.073,
+     0.0,
+     -0.043
+    ],
+    "max": [
+     0.073,
+     0.013,
+     0.043
+    ]
+   },
+   "size_unity": [
+    0.146,
+    0.086,
+    0.013
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Socket": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Socket_Double.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": "one LOD (under 0.3 m: ART_BIBLE 7)",
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Office_WasteBin": {
+   "role": "Open steel waste-paper basket with crumpled paper and an envelope inside",
+   "kind": "prop",
+   "triangles": 360,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Paper_Label",
+    "Steel_Painted"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.145,
+     -0.1428,
+     0.0
+    ],
+    "max": [
+     0.145,
+     0.1428,
+     0.305
+    ]
+   },
+   "size_unity": [
+    0.29,
+    0.305,
+    0.2856
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Bin": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Office_WasteBin.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": "one LOD (under 0.3 m: ART_BIBLE 7)",
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Workshop_Bench": {
+   "role": "The jeweller's bench under window O07: two pedestals of four felt-lined drawers in lacquered beech, 40 mm top at 850 mm with a half-moon cut-out and its leather skin (the catch skin slung under the cut-out), retaining surround, bench pin. Code from Batch03 SM_Furn_Workbench_Jeweller_A, re-sized 1900 x 700 -> 1500 x 650 and the stainless tray replaced by a skin",
+   "kind": "hero",
+   "triangles": 2828,
+   "budget": 8000,
+   "within_budget": true,
+   "material_slots": [
+    "Fabric_Felt",
+    "Leather_Brown",
+    "Plastic_Dark",
+    "Tool_Steel_Dark",
+    "Wood_Beech"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.75,
+     -0.325,
+     0.0
+    ],
+    "max": [
+     0.75,
+     0.335,
+     0.9
+    ]
+   },
+   "size_unity": [
+    1.5,
+    0.9,
+    0.66
+   ],
+   "open_edges": 56,
+   "parts": {
+    "Top": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "40 mm beech top with the cut-out, surround on the back and both ends"
+    },
+    "Carcass": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "pedestals, knee-hole back, plinths, skin frame"
+    },
+    "Skin": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "the leather catch skin slung under the cut-out between two rails"
+    },
+    "Bench_Pin": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "beech bench pin with a V slot"
+    },
+    "Drawer_L1": {
+     "pivot_model_blender": [
+      0.51,
+      0.265,
+      0.096
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.38
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "felt-lined bench drawer"
+    },
+    "Drawer_L2": {
+     "pivot_model_blender": [
+      0.51,
+      0.265,
+      0.271
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.38
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "felt-lined bench drawer"
+    },
+    "Drawer_L3": {
+     "pivot_model_blender": [
+      0.51,
+      0.265,
+      0.446
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.38
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "felt-lined bench drawer"
+    },
+    "Drawer_L4": {
+     "pivot_model_blender": [
+      0.51,
+      0.265,
+      0.621
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.38
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "felt-lined bench drawer"
+    },
+    "Drawer_R1": {
+     "pivot_model_blender": [
+      -0.51,
+      0.265,
+      0.096
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.38
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "felt-lined bench drawer"
+    },
+    "Drawer_R2": {
+     "pivot_model_blender": [
+      -0.51,
+      0.265,
+      0.271
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.38
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "felt-lined bench drawer"
+    },
+    "Drawer_R3": {
+     "pivot_model_blender": [
+      -0.51,
+      0.265,
+      0.446
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.38
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "felt-lined bench drawer"
+    },
+    "Drawer_R4": {
+     "pivot_model_blender": [
+      -0.51,
+      0.265,
+      0.621
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.38
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "felt-lined bench drawer"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_Bench.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 13,
+    "meshes": 12,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_Bench_LOD1.fbx",
+     "triangles": 1414,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Top": 286,
+      "Carcass": 262,
+      "Skin": 36,
+      "Bench_Pin": 62,
+      "Drawer_L1": 96,
+      "Drawer_L2": 96,
+      "Drawer_L3": 96,
+      "Drawer_L4": 96,
+      "Drawer_R1": 96,
+      "Drawer_R2": 96,
+      "Drawer_R3": 96,
+      "Drawer_R4": 96
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_Bench_LOD2.fbx",
+     "triangles": 704,
+     "ratio_of_lod0": 0.249,
+     "parts": {
+      "Top": 142,
+      "Carcass": 130,
+      "Skin": 18,
+      "Bench_Pin": 30,
+      "Drawer_L1": 48,
+      "Drawer_L2": 48,
+      "Drawer_L3": 48,
+      "Drawer_L4": 48,
+      "Drawer_R1": 48,
+      "Drawer_R2": 48,
+      "Drawer_R3": 48,
+      "Drawer_R4": 48
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Workshop_BenchKit": {
+   "role": "The jeweller's tools on the bench: steel ring mandrel, bench block, a small bench vice, pliers in a beech rack, needle files, tweezers, ring clamp, loupe, a parts tray and the repair in hand in its envelope (render only)",
+   "kind": "hero",
+   "triangles": 2256,
+   "budget": 8000,
+   "within_budget": true,
+   "material_slots": [
+    "Cardboard",
+    "Gold_Polished",
+    "Leather_Brown",
+    "Plastic_Dark",
+    "Plastic_Red",
+    "Rubber_Grip",
+    "Sign_Blue",
+    "Stainless_Brushed",
+    "Tool_Steel_Dark",
+    "Wood_Beech"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.6699,
+     -0.3,
+     0.72
+    ],
+    "max": [
+     0.68,
+     0.304,
+     1.0411
+    ]
+   },
+   "size_unity": [
+    1.3499,
+    0.3211,
+    0.604
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Kit": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "tools"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_BenchKit.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_BenchKit_LOD1.fbx",
+     "triangles": 1128,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Kit": 1128
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_BenchKit_LOD2.fbx",
+     "triangles": 564,
+     "ratio_of_lod0": 0.25,
+     "parts": {
+      "Kit": 564
+     }
+    }
+   ],
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Workshop_BenchLamp": {
+   "role": "Clamp-on articulated bench lamp at the bench's east back corner: clamp, two arms, a round head with a warm bulb behind a diffuser. Left on at night (the warm light behind O07); pivot: the clamp on the surround",
+   "kind": "prop",
+   "triangles": 528,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Aluminium_Sheet",
+    "Emit_Lamp_Warm",
+    "Plastic_Dark",
+    "Plastic_White",
+    "Stainless_Brushed"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.447,
+     -0.0528,
+     -0.6205
+    ],
+    "max": [
+     0.1325,
+     0.388,
+     0.4714
+    ]
+   },
+   "size_unity": [
+    0.5795,
+    1.0919,
+    0.4408
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Arm": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "clamp, post, arms, springs, head shell"
+    },
+    "Diffuser": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": {
+      "slot": "Emit_Lamp_Warm",
+      "state": "on",
+      "practical": "Bench lamp (on at night)"
+     },
+     "note": "the head's diffuser and bulb: Emit_Lamp_Warm"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_BenchLamp.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 3,
+    "meshes": 2,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_BenchLamp_LOD1.fbx",
+     "triangles": 264,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Arm": 228,
+      "Diffuser": 36
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_BenchLamp_LOD2.fbx",
+     "triangles": 132,
+     "ratio_of_lod0": 0.25,
+     "parts": {
+      "Arm": 114,
+      "Diffuser": 18
+     }
+    }
+   ],
+   "light": {
+    "local": [
+     -0.38,
+     0.32,
+     0.39
+    ],
+    "type": "spot",
+    "angle": 80,
+    "colour": "#FFD9A0",
+    "intensity_lm": 500,
+    "range": 3.0,
+    "night": true,
+    "why": "left on at night: the jeweller leaves his bench lamp on (the checklist's second 'leave on' line); it is the warm light behind O07's half-down blind"
+   },
+   "solid": false
+  },
+  "SM_L1_Upper_Workshop_FlexShaftStand": {
+   "role": "Flexible-shaft motor on its floor stand east of the bench: tripod foot, 1.75 m pole, hook arm, the motor hanging, its sheath and handpiece laid on the bench; foot pedal on the floor under the bench (pivot: the stand's foot)",
+   "kind": "prop",
+   "triangles": 632,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Aluminium_Sheet",
+    "Plastic_Dark",
+    "Rubber_Grip",
+    "Stainless_Brushed"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.94,
+     -0.105,
+     0.0
+    ],
+    "max": [
+     0.1709,
+     0.53,
+     1.75
+    ]
+   },
+   "size_unity": [
+    1.1109,
+    1.75,
+    0.635
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Stand": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_FlexShaftStand.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_FlexShaftStand_LOD1.fbx",
+     "triangles": 316,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Stand": 316
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_FlexShaftStand_LOD2.fbx",
+     "triangles": 158,
+     "ratio_of_lod0": 0.25,
+     "parts": {
+      "Stand": 158
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Workshop_Stool": {
+   "role": "The jeweller's stool: round padded seat at 0.64 m, gas lift, foot ring, five feet on glides",
+   "kind": "prop",
+   "triangles": 736,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Plastic_Dark",
+    "Stainless_Brushed"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.2748,
+     -0.2364,
+     0.0
+    ],
+    "max": [
+     0.2748,
+     0.288,
+     0.648
+    ]
+   },
+   "size_unity": [
+    0.5496,
+    0.648,
+    0.5244
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Stool": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_Stool.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_Stool_LOD1.fbx",
+     "triangles": 368,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Stool": 368
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_Stool_LOD2.fbx",
+     "triangles": 184,
+     "ratio_of_lod0": 0.25,
+     "parts": {
+      "Stool": 184
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Workshop_PartsDrawers": {
+   "role": "Steel parts cabinet on the west wall: 30 small drawers (5 x 6) with label holders for findings, stones, watch parts and spares; on top a spool rack of wire, a jar of brushes, ring boxes. Drawer bank code from Batch03 SM_Furn_PartsCabinet_A",
+   "kind": "hero",
+   "triangles": 4500,
+   "budget": 8000,
+   "within_budget": true,
+   "material_slots": [
+    "Fabric_Velvet",
+    "Glass_Laminated",
+    "Gold_Cast",
+    "Gold_Polished",
+    "Paint_Enclosure_Grey",
+    "Paper_Label",
+    "Plastic_Dark",
+    "Plastic_Red",
+    "Stainless_Brushed",
+    "Wood_Beech"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.4,
+     -0.225,
+     0.0
+    ],
+    "max": [
+     0.4,
+     0.241,
+     1.4004
+    ]
+   },
+   "size_unity": [
+    0.8,
+    1.4004,
+    0.466
+   ],
+   "open_edges": 28,
+   "parts": {
+    "Body": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "carcass, plinth and the 30 drawers as one mesh"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_PartsDrawers.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_PartsDrawers_LOD1.fbx",
+     "triangles": 2250,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Body": 2250
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_PartsDrawers_LOD2.fbx",
+     "triangles": 1125,
+     "ratio_of_lod0": 0.25,
+     "parts": {
+      "Body": 1125
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Workshop_PolishingUnit": {
+   "role": "Polishing unit on the west wall: steel stand with a beech top, a double-ended polishing motor with two mops inside a grey steel hood with a perspex visor, the extractor box under the top, a tin of compound bars",
+   "kind": "hero",
+   "triangles": 1280,
+   "budget": 8000,
+   "within_budget": true,
+   "material_slots": [
+    "Fabric_Lining",
+    "Glass_Laminated",
+    "Gold_Cast",
+    "Paint_Enclosure_Grey",
+    "Paper_Label",
+    "Plastic_Dark",
+    "Plastic_Red",
+    "Plastic_White",
+    "Rubber_Grip",
+    "Stainless_Brushed",
+    "Steel_Painted",
+    "Wood_Beech"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.45,
+     -0.225,
+     0.0
+    ],
+    "max": [
+     0.45,
+     0.2287,
+     1.25
+    ]
+   },
+   "size_unity": [
+    0.9,
+    1.25,
+    0.4537
+   ],
+   "open_edges": 32,
+   "parts": {
+    "Unit": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_PolishingUnit.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_PolishingUnit_LOD1.fbx",
+     "triangles": 640,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Unit": 640
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_PolishingUnit_LOD2.fbx",
+     "triangles": 320,
+     "ratio_of_lod0": 0.25,
+     "parts": {
+      "Unit": 320
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Workshop_SideBench": {
+   "role": "Side bench on the east wall: steel frame, beech top, a shelf of boxed spares; on it the ultrasonic cleaner, a small bench anvil on a leather pad, pocket scales, a ring-sizer set, a steam-clean jar and a box of polishing cloths",
+   "kind": "hero",
+   "triangles": 1148,
+   "budget": 8000,
+   "within_budget": true,
+   "material_slots": [
+    "Cardboard",
+    "Emit_Red",
+    "Fabric_Velvet",
+    "Glass_Laminated",
+    "Leather_Brown",
+    "Plastic_Dark",
+    "Plastic_Red",
+    "Plastic_White",
+    "Stainless_Brushed",
+    "Steel_Painted",
+    "Tool_Steel_Dark",
+    "Wood_Beech"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.6,
+     -0.225,
+     0.0
+    ],
+    "max": [
+     0.6,
+     0.225,
+     1.09
+    ]
+   },
+   "size_unity": [
+    1.2,
+    1.09,
+    0.45
+   ],
+   "open_edges": 32,
+   "parts": {
+    "Bench": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_SideBench.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_SideBench_LOD1.fbx",
+     "triangles": 574,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Bench": 574
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_SideBench_LOD2.fbx",
+     "triangles": 286,
+     "ratio_of_lod0": 0.249,
+     "parts": {
+      "Bench": 286
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Workshop_EnvelopeBoard": {
+   "role": "The repairs board over the side bench: a cork board in a beech frame with brass cup hooks; brown repair envelopes hang in four rows, each with a customer's name, the job and a date as ink strokes (no readable names)",
+   "kind": "prop",
+   "triangles": 2000,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Brass_Aged",
+    "Cardboard",
+    "Cork",
+    "Plastic_Dark",
+    "Plastic_Red",
+    "Wood_Beech"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.45,
+     0.0,
+     -0.275
+    ],
+    "max": [
+     0.45,
+     0.04,
+     0.275
+    ]
+   },
+   "size_unity": [
+    0.9,
+    0.55,
+    0.04
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Board": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_EnvelopeBoard.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_EnvelopeBoard_LOD1.fbx",
+     "triangles": 1000,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Board": 1000
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_EnvelopeBoard_LOD2.fbx",
+     "triangles": 500,
+     "ratio_of_lod0": 0.25,
+     "parts": {
+      "Board": 500
+     }
+    }
+   ],
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Workshop_Bin": {
+   "role": "Open steel waste-paper basket with crumpled paper and an envelope inside",
+   "kind": "prop",
+   "triangles": 360,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Paint_Enclosure_Grey",
+    "Paper_Label"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.145,
+     -0.1428,
+     0.0
+    ],
+    "max": [
+     0.145,
+     0.1428,
+     0.305
+    ]
+   },
+   "size_unity": [
+    0.29,
+    0.305,
+    0.2856
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Bin": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Workshop_Bin.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": "one LOD (under 0.3 m: ART_BIBLE 7)",
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Staff_Counter": {
+   "role": "The staff room's kitchen counter on the east wall (Kitchen Counter, the level 1 key card on it): 1500 x 420 x 916, white melamine units, grey laminate worktop with an inset stainless sink and a pillar tap at the north end, an under-counter fridge at the south end, a cutlery drawer, two doors. Carcass, drawer and door code from Batch03 SM_Furn_Kitchen_BaseUnit_A; slimmed to 420 mm so the fire exit's approach and 1.38 m of the 1.8 m room stay clear",
+   "kind": "hero",
+   "triangles": 2694,
+   "budget": 8000,
+   "within_budget": true,
+   "material_slots": [
+    "Ceramic_Glazed",
+    "Laminate_Worktop",
+    "Melamine_White",
+    "Plastic_Dark",
+    "Plastic_Green",
+    "Plastic_Red",
+    "Plastic_White",
+    "Sign_Blue",
+    "Sign_Yellow",
+    "Stainless_Brushed",
+    "Wood_Beech"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.75,
+     -0.2488,
+     0.0
+    ],
+    "max": [
+     0.76,
+     0.235,
+     1.1996
+    ]
+   },
+   "size_unity": [
+    1.51,
+    1.1996,
+    0.4838
+   ],
+   "open_edges": 40,
+   "parts": {
+    "Worktop": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "38 mm laminate worktop with the sink cut-out, an upstand at the wall"
+    },
+    "Carcass": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "melamine carcass, plinth, fridge housing"
+    },
+    "Fridge_Door": {
+     "pivot_model_blender": [
+      -0.747,
+      0.19,
+      0.153
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range_deg": [
+       0.0,
+       100.0
+      ],
+      "note": "hinge axis on the leaf's -x edge; opening turns the free edge out to the model's +y"
+     },
+     "emitter": null,
+     "note": "under-counter fridge door"
+    },
+    "Drawer": {
+     "pivot_model_blender": [
+      0.075,
+      0.21,
+      0.726
+     ],
+     "motion": {
+      "kind": "translate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range_m": [
+       0.0,
+       0.3
+      ],
+      "note": "runner: slides out along the model's +y"
+     },
+     "emitter": null,
+     "note": "cutlery drawer"
+    },
+    "Door_Mid": {
+     "pivot_model_blender": [
+      -0.138,
+      0.19,
+      0.153
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range_deg": [
+       0.0,
+       100.0
+      ],
+      "note": "hinge axis on the leaf's -x edge; opening turns the free edge out to the model's +y"
+     },
+     "emitter": null,
+     "note": ""
+    },
+    "Door_Sink": {
+     "pivot_model_blender": [
+      0.73,
+      0.19,
+      0.153
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range_deg": [
+       -100.0,
+       0.0
+      ],
+      "note": "hinge axis on the leaf's +x edge; opening turns the free edge out to the model's +y"
+     },
+     "emitter": null,
+     "note": ""
+    },
+    "Dressing": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "washing-up liquid, sponge, drainer with two plates and a mug, tea caddy, mug tree (clear of the key card's place)"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Counter.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 8,
+    "meshes": 7,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Counter_LOD1.fbx",
+     "triangles": 1346,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Worktop": 518,
+      "Carcass": 122,
+      "Fridge_Door": 50,
+      "Drawer": 88,
+      "Door_Mid": 64,
+      "Door_Sink": 64,
+      "Dressing": 440
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Counter_LOD2.fbx",
+     "triangles": 670,
+     "ratio_of_lod0": 0.249,
+     "parts": {
+      "Worktop": 258,
+      "Carcass": 60,
+      "Fridge_Door": 24,
+      "Drawer": 44,
+      "Door_Mid": 32,
+      "Door_Sink": 32,
+      "Dressing": 220
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Staff_WallCupboard": {
+   "role": "Wall cupboard over the counter: white melamine, two doors, bar handles; pivot at the bottom centre of its back (hung 1.45 m above the floor)",
+   "kind": "prop",
+   "triangles": 300,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Melamine_White",
+    "Stainless_Brushed"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.7,
+     -0.15,
+     -0.002
+    ],
+    "max": [
+     0.7,
+     0.175,
+     0.7
+    ]
+   },
+   "size_unity": [
+    1.4,
+    0.702,
+    0.325
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Carcass": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    },
+    "Door_L": {
+     "pivot_model_blender": [
+      0.698,
+      0.132,
+      0.0
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range_deg": [
+       -100.0,
+       0.0
+      ],
+      "note": "hinge axis on the leaf's +x edge; opening turns the free edge out to the model's +y"
+     },
+     "emitter": null,
+     "note": ""
+    },
+    "Door_R": {
+     "pivot_model_blender": [
+      -0.698,
+      0.132,
+      0.0
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range_deg": [
+       0.0,
+       100.0
+      ],
+      "note": "hinge axis on the leaf's -x edge; opening turns the free edge out to the model's +y"
+     },
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_WallCupboard.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 4,
+    "meshes": 3,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_WallCupboard_LOD1.fbx",
+     "triangles": 172,
+     "ratio_of_lod0": 0.573,
+     "parts": {
+      "Carcass": 44,
+      "Door_L": 64,
+      "Door_R": 64
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_WallCupboard_LOD2.fbx",
+     "triangles": 108,
+     "ratio_of_lod0": 0.36,
+     "parts": {
+      "Carcass": 44,
+      "Door_L": 32,
+      "Door_R": 32
+     }
+    }
+   ],
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Staff_Kettle": {
+   "role": "A 1.7 litre cordless jug kettle on its power base, white plastic, water window, mains lead to the wall; the base's standby LED (Emit_Red, on at night). Code from Batch03 SM_Prop_Kettle_A",
+   "kind": "prop",
+   "triangles": 908,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Emit_Red",
+    "Glass_Laminated",
+    "Plastic_Dark",
+    "Plastic_White"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.085,
+     -0.108,
+     0.0
+    ],
+    "max": [
+     0.085,
+     0.128,
+     0.252
+    ]
+   },
+   "size_unity": [
+    0.17,
+    0.252,
+    0.236
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Base": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "power base with mains lead"
+    },
+    "Jug": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.021
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "the jug; lifts off the base (+z)"
+    },
+    "Base_LED": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": {
+      "slot": "Emit_Red",
+      "state": "standby",
+      "practical": "Standby LED Kettle"
+     },
+     "note": "standby LED (Emit_Red)"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Kettle.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 4,
+    "meshes": 3,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": "one LOD (under 0.3 m: ART_BIBLE 7)",
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Staff_Microwave": {
+   "role": "Small white microwave on the counter's south end: door with a dark window and a pull handle, dial controls, a clock display (dark), lead to the socket",
+   "kind": "prop",
+   "triangles": 600,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Glass_Clear",
+    "Plastic_Dark",
+    "Plastic_Mid",
+    "Plastic_White"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.225,
+     -0.233,
+     0.0
+    ],
+    "max": [
+     0.225,
+     0.2,
+     0.26
+    ]
+   },
+   "size_unity": [
+    0.45,
+    0.26,
+    0.433
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Body": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Microwave.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": "one LOD (under 0.3 m: ART_BIBLE 7)",
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Staff_Table": {
+   "role": "Small staff table against the west wall, laminate top on a steel frame; a newspaper, a mug and a biscuit tin on it",
+   "kind": "prop",
+   "triangles": 592,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Ceramic_Glazed",
+    "Laminate_Worktop",
+    "Paper_Label",
+    "Plastic_Dark",
+    "Sign_Blue",
+    "Steel_Painted"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.35,
+     -0.25,
+     0.0
+    ],
+    "max": [
+     0.35,
+     0.25,
+     0.83
+    ]
+   },
+   "size_unity": [
+    0.7,
+    0.83,
+    0.5
+   ],
+   "open_edges": 32,
+   "parts": {
+    "Table": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Table.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Table_LOD1.fbx",
+     "triangles": 296,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Table": 296
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Table_LOD2.fbx",
+     "triangles": 148,
+     "ratio_of_lod0": 0.25,
+     "parts": {
+      "Table": 148
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Staff_Chair": {
+   "role": "Stacking chair: grey steel tube frame, moulded plastic seat and back",
+   "kind": "prop",
+   "triangles": 360,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Plastic_Mid",
+    "Steel_Painted"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.211,
+     -0.2186,
+     -0.0004
+    ],
+    "max": [
+     0.211,
+     0.21,
+     0.8209
+    ]
+   },
+   "size_unity": [
+    0.422,
+    0.8213,
+    0.4286
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Chair": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Chair.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Chair_LOD1.fbx",
+     "triangles": 180,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Chair": 180
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Chair_LOD2.fbx",
+     "triangles": 90,
+     "ratio_of_lod0": 0.25,
+     "parts": {
+      "Chair": 90
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Staff_Lockers": {
+   "role": "Two full-height steel staff lockers on the north wall, light grey powder coat: the west one (07) is the Staff Locker hiding spot (stand; door 0.50 x 1.86, inside 0.49 x 0.53 m), louvred doors on knuckle hinges, turn handles with padlock hasps, number plates. Body and door code from Batch03 SM_Furn_Locker_Staff_A, narrowed 800 -> 530 per locker",
+   "kind": "hero",
+   "triangles": 2462,
+   "budget": 8000,
+   "within_budget": true,
+   "material_slots": [
+    "Fabric_Nylon",
+    "Paint_Enclosure_Grey",
+    "Plastic_Dark",
+    "Stainless_Brushed"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.53,
+     -0.29,
+     0.0
+    ],
+    "max": [
+     0.53,
+     0.347,
+     2.19
+    ]
+   },
+   "size_unity": [
+    1.06,
+    2.19,
+    0.637
+   ],
+   "open_edges": 36,
+   "parts": {
+    "Body": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "sides, divider, back, top, base, coat rails"
+    },
+    "Door_07": {
+     "pivot_model_blender": [
+      0.51,
+      0.29,
+      0.0
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range_deg": [
+       -95.0,
+       0.0
+      ],
+      "note": "hinge axis on the leaf's +x edge; opening turns the free edge out to the model's +y"
+     },
+     "emitter": null,
+     "note": "the hiding locker's door, hinged on its east edge (model +x), opens out to +y"
+    },
+    "Door_08": {
+     "pivot_model_blender": [
+      -0.02,
+      0.29,
+      0.0
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range_deg": [
+       0.0,
+       95.0
+      ],
+      "note": "hinge axis on the leaf's -x edge; opening turns the free edge out to the model's +y"
+     },
+     "emitter": null,
+     "note": "second locker door, hinged on its east edge (model +x), opens out to +y"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Lockers.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 4,
+    "meshes": 3,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Lockers_LOD1.fbx",
+     "triangles": 1230,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Body": 140,
+      "Door_07": 524,
+      "Door_08": 566
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_Lockers_LOD2.fbx",
+     "triangles": 614,
+     "ratio_of_lod0": 0.249,
+     "parts": {
+      "Body": 70,
+      "Door_07": 262,
+      "Door_08": 282
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Staff_NoticeBoard": {
+   "role": "The staff room notice board on the east wall: 1000 x 700 cork in an aluminium frame on 20 mm battens, staff notices pinned round the two intel sheets (fire action, lunch orders, staff meeting, annual leave chart, a sticky note, a mug reminder, a takeaway menu; invented text). The rota and the closing checklist are their own models (cards with textures) at the JSON's places. Notice code from Batch03 SM_Prop_NoticeBoard_A, re-laid; pivot: the board's bottom centre on the wall",
+   "kind": "hero",
+   "triangles": 5834,
+   "budget": 8000,
+   "within_budget": true,
+   "material_slots": [
+    "Aluminium_Sheet",
+    "Cork",
+    "Paper_Label",
+    "Plastic_Dark",
+    "Plastic_Green",
+    "Plastic_Red",
+    "Plastic_White",
+    "Sign_Blue",
+    "Sign_Yellow",
+    "Wood_Pine"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.5,
+     0.0,
+     0.0
+    ],
+    "max": [
+     0.5,
+     0.0625,
+     0.7
+    ]
+   },
+   "size_unity": [
+    1.0,
+    0.7,
+    0.0625
+   ],
+   "open_edges": 12,
+   "parts": {
+    "Board": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "battens, MDF back, cork face (front at y 0.05), frame, corner caps"
+    },
+    "Notices": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "staff notices (fine print as ink lines)"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_NoticeBoard.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 3,
+    "meshes": 2,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_NoticeBoard_LOD1.fbx",
+     "triangles": 2916,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Board": 248,
+      "Notices": 2668
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_NoticeBoard_LOD2.fbx",
+     "triangles": 1458,
+     "ratio_of_lod0": 0.25,
+     "parts": {
+      "Board": 124,
+      "Notices": 1334
+     }
+    }
+   ],
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Intel_Rota": {
+   "role": "The night rota (intel 'Rota'): A4 landscape, the week's night guard shifts, his round in seven stops and his belt card; texture T_L1_Upper_Rota_BC (invented names and times)",
+   "kind": "prop",
+   "triangles": 108,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Paper_Rota",
+    "Plastic_Red"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.1485,
+     0.0,
+     -0.105
+    ],
+    "max": [
+     0.1485,
+     0.0126,
+     0.105
+    ]
+   },
+   "size_unity": [
+    0.297,
+    0.21,
+    0.0126
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Sheet": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "the sheet; front face mapped 0..1 to its texture"
+    },
+    "Pins": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "two drawing pins at the top corners"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Intel_Rota.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 3,
+    "meshes": 2,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": "one LOD (under 0.3 m: ART_BIBLE 7)",
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Intel_Checklist": {
+   "role": "The closing checklist (intel 'Closing Checklist', day only): A4 portrait, the four doors checked at closing, the two lamps left on, the alarm code 2481; texture T_L1_Upper_Checklist_BC",
+   "kind": "prop",
+   "triangles": 108,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Paper_Checklist",
+    "Plastic_Red"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.105,
+     0.0,
+     -0.1485
+    ],
+    "max": [
+     0.105,
+     0.0126,
+     0.1485
+    ]
+   },
+   "size_unity": [
+    0.21,
+    0.297,
+    0.0126
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Sheet": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "the sheet; front face mapped 0..1 to its texture"
+    },
+    "Pins": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "two drawing pins at the top corners"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Intel_Checklist.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 3,
+    "meshes": 2,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": "one LOD (under 0.3 m: ART_BIBLE 7)",
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Intel_SafeNote": {
+   "role": "The safe code note (intel 'Safe code note'): a pale yellow 5 x 3 index card lying on the desk, the combination in the manager's hand; texture T_L1_Upper_SafeNote_BC",
+   "kind": "prop",
+   "triangles": 12,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Paper_SafeNote"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.0635,
+     -0.038,
+     0.0
+    ],
+    "max": [
+     0.0635,
+     0.038,
+     0.0004
+    ]
+   },
+   "size_unity": [
+    0.127,
+    0.0004,
+    0.076
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Sheet": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": "the sheet; front face mapped 0..1 to its texture"
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Intel_SafeNote.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": "one LOD (under 0.3 m: ART_BIBLE 7)",
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Staff_CoatHooks": {
+   "role": "A beech hook rail on the north wall over the corner chair with a parka, a fleece and a striped scarf on its hooks",
+   "kind": "prop",
+   "triangles": 364,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Brass_Aged",
+    "Fabric_Nylon",
+    "Fabric_Rug",
+    "Plastic_Mid",
+    "Wood_Beech"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.4254,
+     0.0,
+     0.98
+    ],
+    "max": [
+     0.3,
+     0.2,
+     1.77
+    ]
+   },
+   "size_unity": [
+    0.7254,
+    0.79,
+    0.2
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Rail": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_CoatHooks.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_CoatHooks_LOD1.fbx",
+     "triangles": 182,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Rail": 182
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_CoatHooks_LOD2.fbx",
+     "triangles": 90,
+     "ratio_of_lod0": 0.247,
+     "parts": {
+      "Rail": 90
+     }
+    }
+   ],
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Staff_PedalBin": {
+   "role": "Stainless pedal bin under the table, lid ajar on a bin liner, a crisp packet and a tea bag wrapper visible",
+   "kind": "prop",
+   "triangles": 500,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Plastic_Dark",
+    "Sign_Yellow",
+    "Stainless_Brushed"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.135,
+     -0.135,
+     0.0
+    ],
+    "max": [
+     0.135,
+     0.2,
+     0.4121
+    ]
+   },
+   "size_unity": [
+    0.27,
+    0.4121,
+    0.335
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Bin": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Staff_PedalBin.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": "one LOD (under 0.3 m: ART_BIBLE 7)",
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Hall_Runner": {
+   "role": "Hall carpet runner 2.8 x 0.8 m: navy border, madder field, worn pale down the middle where the round goes (8 mm, no collision)",
+   "kind": "prop",
+   "triangles": 42,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Fabric_Felt",
+    "Fabric_Rug"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.4,
+     -1.4,
+     0.0
+    ],
+    "max": [
+     0.4,
+     1.4,
+     0.0085
+    ]
+   },
+   "size_unity": [
+    0.8,
+    0.0085,
+    2.8
+   ],
+   "open_edges": 8,
+   "parts": {
+    "Runner": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_Runner.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_Runner_LOD1.fbx",
+     "triangles": 42,
+     "ratio_of_lod0": 1.0,
+     "parts": {
+      "Runner": 42
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_Runner_LOD2.fbx",
+     "triangles": 42,
+     "ratio_of_lod0": 1.0,
+     "parts": {
+      "Runner": 42
+     }
+    }
+   ],
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Hall_FirstAid": {
+   "role": "Wall-mounted first-aid box: green steel box, white cross, hinged lid with a catch, a laminated list of contents beside it",
+   "kind": "prop",
+   "triangles": 232,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Paper_Label",
+    "Plastic_Dark",
+    "Plastic_Green",
+    "Plastic_White",
+    "Stainless_Brushed"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.17,
+     0.0,
+     -0.15
+    ],
+    "max": [
+     0.35,
+     0.12,
+     0.13
+    ]
+   },
+   "size_unity": [
+    0.52,
+    0.28,
+    0.12
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Box": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_FirstAid.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": "one LOD (under 0.3 m: ART_BIBLE 7)",
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Hall_Extinguisher": {
+   "role": "Water fire extinguisher (9 l, red, cream band) on its wall bracket with the identification sign above; pivot: the wall face at floor level",
+   "kind": "prop",
+   "triangles": 476,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Paper_Label",
+    "Plastic_Dark",
+    "Plastic_Red",
+    "Plastic_White",
+    "Steel_Painted"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.1,
+     0.0,
+     0.12
+    ],
+    "max": [
+     0.1,
+     0.1872,
+     1.4
+    ]
+   },
+   "size_unity": [
+    0.2,
+    1.28,
+    0.1872
+   ],
+   "open_edges": 0,
+   "parts": {
+    "Unit": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_Extinguisher.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": "one LOD (under 0.3 m: ART_BIBLE 7)",
+   "light": null,
+   "solid": false
+  },
+  "SM_L1_Upper_Hall_Cupboard": {
+   "role": "Tall stationery cupboard in the hall: white melamine, two doors, a lock; archive boxes and a ream box on top",
+   "kind": "prop",
+   "triangles": 410,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Cardboard",
+    "Melamine_White",
+    "Paper_Label",
+    "Stainless_Brushed"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.45,
+     -0.225,
+     0.0
+    ],
+    "max": [
+     0.45,
+     0.25,
+     2.16
+    ]
+   },
+   "size_unity": [
+    0.9,
+    2.16,
+    0.475
+   ],
+   "open_edges": 8,
+   "parts": {
+    "Carcass": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    },
+    "Door_L": {
+     "pivot_model_blender": [
+      0.448,
+      0.207,
+      0.0
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range_deg": [
+       -100.0,
+       0.0
+      ],
+      "note": "hinge axis on the leaf's +x edge; opening turns the free edge out to the model's +y"
+     },
+     "emitter": null,
+     "note": ""
+    },
+    "Door_R": {
+     "pivot_model_blender": [
+      -0.448,
+      0.207,
+      0.0
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range_deg": [
+       0.0,
+       100.0
+      ],
+      "note": "hinge axis on the leaf's -x edge; opening turns the free edge out to the model's +y"
+     },
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_Cupboard.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 4,
+    "meshes": 3,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_Cupboard_LOD1.fbx",
+     "triangles": 204,
+     "ratio_of_lod0": 0.498,
+     "parts": {
+      "Carcass": 58,
+      "Door_L": 64,
+      "Door_R": 82
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_Cupboard_LOD2.fbx",
+     "triangles": 100,
+     "ratio_of_lod0": 0.244,
+     "parts": {
+      "Carcass": 28,
+      "Door_L": 32,
+      "Door_R": 40
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  },
+  "SM_L1_Upper_Hall_Printer": {
+   "role": "Office laser printer on a steel stand with a shelf of paper reams, its lead and network cable to the wall",
+   "kind": "prop",
+   "triangles": 596,
+   "budget": 3000,
+   "within_budget": true,
+   "material_slots": [
+    "Paper_Label",
+    "Plastic_Dark",
+    "Plastic_Mid",
+    "Plastic_White",
+    "Sign_Blue",
+    "Steel_Painted"
+   ],
+   "unknown_slots": [],
+   "bounds_model_blender": {
+    "min": [
+     -0.3,
+     -0.2429,
+     0.0
+    ],
+    "max": [
+     0.3,
+     0.225,
+     0.94
+    ]
+   },
+   "size_unity": [
+    0.6,
+    0.94,
+    0.4679
+   ],
+   "open_edges": 32,
+   "parts": {
+    "Unit": {
+     "pivot_model_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "motion": null,
+     "emitter": null,
+     "note": ""
+    }
+   },
+   "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_Printer.fbx",
+   "fbx_round_trip": {
+    "mode": "nested",
+    "objects": 2,
+    "meshes": 1,
+    "mesh_bounds_max_dev_mm": 0.0,
+    "empties_max_dev_mm": 0.0,
+    "part_pivots_max_dev_mm": 0.0,
+    "part_rotation_max_dev_deg": 0.0,
+    "hierarchy_kept": true,
+    "wear_vertex_colours": true,
+    "missing": [],
+    "ok": true
+   },
+   "lods": [
+    {
+     "lod": 1,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_Printer_LOD1.fbx",
+     "triangles": 298,
+     "ratio_of_lod0": 0.5,
+     "parts": {
+      "Unit": 298
+     }
+    },
+    {
+     "lod": 2,
+     "fbx": "Art/Export/Batch43_L1_UpperFloor/SM_L1_Upper_Hall_Printer_LOD2.fbx",
+     "triangles": 148,
+     "ratio_of_lod0": 0.248,
+     "parts": {
+      "Unit": 148
+     }
+    }
+   ],
+   "light": null,
+   "solid": true
+  }
+ },
+ "materials": {
+  "Aluminium_Cast": {
+   "albedo": "#A6A9AC",
+   "metallic": 1.0,
+   "smoothness": 0.4,
+   "luma_srgb": 168.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Aluminium_Cast (new: bare cast and machined aluminium, drill slide and gearbox)"
+  },
+  "Aluminium_Sheet": {
+   "albedo": "#B9BDC1",
+   "metallic": 1.0,
+   "smoothness": 0.48,
+   "luma_srgb": 188.4,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Aluminium_Sheet (new: smooth rolled aluminium sheet, the gold case's shell and frame; Aluminium_Cast's speckle reads as hammertone on sheet, Stainless_Brushed's grain as speckle on its sides)"
+  },
+  "Bark": {
+   "albedo": "#4F463E",
+   "metallic": 0.0,
+   "smoothness": 0.15,
+   "luma_srgb": 71.3,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Bark (new: tree bark, furrowed)"
+  },
+  "Book_Cloth": {
+   "albedo": "#5B4A3C",
+   "metallic": 0.0,
+   "smoothness": 0.25,
+   "luma_srgb": 76.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Book_Cloth (new: cloth and card spines of catalogues, ledgers and box files; per-spine tone from the Wear vertex colour is not used: spines take Book_Cloth, Sign_Blue, Plastic_Red, Cardboard, Paper_Label)"
+  },
+  "Brass_Aged": {
+   "albedo": "#9C8052",
+   "metallic": 1.0,
+   "smoothness": 0.55,
+   "luma_srgb": 130.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Brass_Aged (Batch29_L1_Jeweller's class: aged lacquered brass; here the desk lamp, coat stand hooks, picture frames' hangers, the drinks tray)"
+  },
+  "Cardboard": {
+   "albedo": "#A68A64",
+   "metallic": 0.0,
+   "smoothness": 0.14,
+   "luma_srgb": 141.2,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": true,
+   "unity": "M_Cardboard (new: brown corrugated board of shipping and archive boxes)"
+  },
+  "Ceramic_Glazed": {
+   "albedo": "#DAD6CC",
+   "metallic": 0.0,
+   "smoothness": 0.85,
+   "luma_srgb": 214.1,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": true,
+   "unity": "M_Ceramic_Glazed (new: glazed stoneware mugs; Plastic_White is too matt for a glaze)"
+  },
+  "Clay_Pot": {
+   "albedo": "#A6654B",
+   "metallic": 0.0,
+   "smoothness": 0.25,
+   "luma_srgb": 112.9,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Clay_Pot (new: terracotta chimney pots, sooted at the rim)"
+  },
+  "Cork": {
+   "albedo": "#9A7652",
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "luma_srgb": 123.1,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": true,
+   "unity": "M_Cork (existing LevelKit key Cork: the notice board's pin board)"
+  },
+  "Emit_Lamp_Warm": {
+   "albedo": "#D8CDB8",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "luma_srgb": 205.8,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Lamp_Warm (new emitter: street and wall lamp glass; off: opal; lit #FFD9A0 HDR 6)"
+  },
+  "Emit_Red": {
+   "albedo": "#5A1F1C",
+   "metallic": 0.0,
+   "smoothness": 0.7,
+   "luma_srgb": 43.3,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "LightingPass Fittings.red (standby-red #FF3B2F) lit / Fittings.dark off: panel, camera and detector LEDs"
+  },
+  "Fabric_Felt": {
+   "albedo": "#2E3A4A",
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "luma_srgb": 56.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Fabric_Cloth (variant)"
+  },
+  "Fabric_Lining": {
+   "albedo": "#4E535A",
+   "metallic": 0.0,
+   "smoothness": 0.34,
+   "luma_srgb": 82.4,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Fabric_Lining (new: 210D coated lining, a step lighter than the shell so the inside reads at night)"
+  },
+  "Fabric_Nylon": {
+   "albedo": "#3A3D42",
+   "metallic": 0.0,
+   "smoothness": 0.32,
+   "luma_srgb": 60.7,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Fabric_Nylon (new: 1000D coated nylon shell, bag and case bodies; 0.5 mm basket-weave normal)"
+  },
+  "Fabric_Rug": {
+   "albedo": "#7A3B31",
+   "metallic": 0.0,
+   "smoothness": 0.06,
+   "luma_srgb": 71.7,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Fabric_Rug (new: madder-red wool pile of the office rug and the hall runner's field; the border is Fabric_Felt)"
+  },
+  "Fabric_Velvet": {
+   "albedo": "#3A4250",
+   "metallic": 0.0,
+   "smoothness": 0.12,
+   "luma_srgb": 65.3,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Fabric_Cloth (variant: jeweller's velvet, tray inserts and watch pillows, dark blue-grey; the review renders a grazing sheen, URP Lit has none, so in Unity it is the cloth material at this albedo)"
+  },
+  "Foliage_Green": {
+   "albedo": "#4F5B36",
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "luma_srgb": 85.8,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Foliage_Green (new: ivy, hedge and evergreen leaf mass)"
+  },
+  "Glass_Clear": {
+   "albedo": "#C9D3D0",
+   "metallic": 0.0,
+   "smoothness": 0.94,
+   "luma_srgb": 208.7,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Glass (existing key Glass, as Glass_Window): picture glass, drinking glasses, the decanter, the microwave window"
+  },
+  "Glass_Green_Shade": {
+   "albedo": "#2F5E40",
+   "metallic": 0.0,
+   "smoothness": 0.9,
+   "luma_srgb": 81.8,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Glass_Green_Shade (new: cased green glass of the desk lamp's shade, opaque, white inside)"
+  },
+  "Glass_Laminated": {
+   "albedo": "#DCEDE6",
+   "metallic": 0.0,
+   "smoothness": 0.95,
+   "luma_srgb": 232.9,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Glass (key Glass)"
+  },
+  "Gold_Cast": {
+   "albedo": "#F5CC78",
+   "metallic": 1.0,
+   "smoothness": 0.66,
+   "luma_srgb": 206.7,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Gold_Cast (new: 999.9 fine gold as cast, frosted: the investment bars; deeper yellow than 18 carat and rougher, so bars and jewellery read apart; round 2 review value)"
+  },
+  "Gold_Polished": {
+   "albedo": "#EED39A",
+   "metallic": 1.0,
+   "smoothness": 0.9,
+   "luma_srgb": 212.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Gold_Polished (new: 18 carat yellow gold, polished: rings, chains, earrings, watch bezel and links; paler and less saturated than fine gold, round 2 review value)"
+  },
+  "Laminate_Worktop": {
+   "albedo": "#7E7B75",
+   "metallic": 0.0,
+   "smoothness": 0.46,
+   "luma_srgb": 123.2,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": true,
+   "unity": "M_Laminate_Worktop (new: grey stone-effect high-pressure laminate worktop with a fine speckle)"
+  },
+  "Leather_Brown": {
+   "albedo": "#5C3D2B",
+   "metallic": 0.0,
+   "smoothness": 0.48,
+   "luma_srgb": 66.3,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Leather_Brown (new: aged brown hide of the manager's chair, the visitor chair's seat and the club armchair; wear mask: rubbed lighter and smoother on arms and seat fronts)"
+  },
+  "Leather_Green": {
+   "albedo": "#35503F",
+   "metallic": 0.0,
+   "smoothness": 0.4,
+   "luma_srgb": 73.0,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Leather_Green (new: the tooled green leather inlay of the pedestal desk top)"
+  },
+  "Melamine_White": {
+   "albedo": "#D6D4CB",
+   "metallic": 0.0,
+   "smoothness": 0.38,
+   "luma_srgb": 211.8,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": true,
+   "unity": "M_Melamine_White (new: white melamine-faced chipboard of the staff-room base unit, slightly aged off-white; wear mask: grime and scuffs)"
+  },
+  "Paint_Enclosure_Grey": {
+   "albedo": "#CBD0CC",
+   "metallic": 0.0,
+   "smoothness": 0.42,
+   "luma_srgb": 206.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Paint_Enclosure_Grey (new: RAL 7035 powder-coated steel and painted cast aluminium enclosures: alarm panel, fuse box, camera housing; wear mask: chips to bare steel)"
+  },
+  "Paint_White_Gloss": {
+   "albedo": "#DAD6CB",
+   "metallic": 0.0,
+   "smoothness": 0.55,
+   "luma_srgb": 214.1,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Paint_White_Gloss (new: old white gloss on steel and timber: radiators, the first-aid box lid, the coat rail; wear mask: chips)"
+  },
+  "Paper_Checklist": {
+   "albedo": "#E9E5D8",
+   "metallic": 0.0,
+   "smoothness": 0.12,
+   "luma_srgb": 228.9,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Paper_Checklist (new, ART_BIBLE 4 Paper: the closing checklist; T_L1_Upper_Checklist_BC on UV0 0..1)"
+  },
+  "Paper_Label": {
+   "albedo": "#E6E2D2",
+   "metallic": 0.0,
+   "smoothness": 0.15,
+   "luma_srgb": 225.7,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Paper (existing LevelKit key Paper, aged: circuit chart, breaker labels, installer label; not a wear material)"
+  },
+  "Paper_Photo": {
+   "albedo": "#8A8478",
+   "metallic": 0.0,
+   "smoothness": 0.35,
+   "luma_srgb": 132.4,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Paper_Photo (new: the framed photographs and the trade certificate; T_L1_Upper_Photos_BC, an atlas of four prints on UV0 quarters)"
+  },
+  "Paper_Rota": {
+   "albedo": "#E9E5D8",
+   "metallic": 0.0,
+   "smoothness": 0.12,
+   "luma_srgb": 228.9,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Paper_Rota (new, ART_BIBLE 4 Paper: the night rota sheet; base colour T_L1_Upper_Rota_BC on UV0 0..1 over the sheet's front)"
+  },
+  "Paper_SafeNote": {
+   "albedo": "#EFE3A6",
+   "metallic": 0.0,
+   "smoothness": 0.12,
+   "luma_srgb": 225.1,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Paper_SafeNote (new, ART_BIBLE 4 Paper: the safe code note, a pale yellow index card; T_L1_Upper_SafeNote_BC on UV0 0..1)"
+  },
+  "Plastic_Dark": {
+   "albedo": "#2E3033",
+   "metallic": 0.0,
+   "smoothness": 0.45,
+   "luma_srgb": 47.8,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Device (key Device, Plastic)"
+  },
+  "Plastic_Green": {
+   "albedo": "#2E9A4E",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "luma_srgb": 125.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_BreakGlass (key BreakGlass, Plastic)"
+  },
+  "Plastic_Mid": {
+   "albedo": "#5E6268",
+   "metallic": 0.0,
+   "smoothness": 0.42,
+   "luma_srgb": 97.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Plastic_Mid (new: mid-grey glass-filled nylon housings)"
+  },
+  "Plastic_Red": {
+   "albedo": "#B0383A",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "luma_srgb": 81.7,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Plastic_Red (new, round 2: safety red of the fuse box's rotary main switch handle; Plastic tint B0383A)"
+  },
+  "Plastic_White": {
+   "albedo": "#E2E2DC",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "luma_srgb": 225.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Contact (key Contact, Plastic)"
+  },
+  "Rubber_Grip": {
+   "albedo": "#303134",
+   "metallic": 0.0,
+   "smoothness": 0.22,
+   "luma_srgb": 49.0,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Rubber_Grip (new: thermoplastic and rubber grips, knobs, buttons; stipple normal no higher than 0.1 mm at a 0.5 mm pitch)"
+  },
+  "Sign_Blue": {
+   "albedo": "#1F4E8C",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "luma_srgb": 72.5,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Sign_Blue (new variant: Plastic tinted #1F4E8C, mandatory-sign blue)"
+  },
+  "Sign_Yellow": {
+   "albedo": "#E8A90E",
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "luma_srgb": 171.2,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Sign_Yellow (new variant: Plastic tint, ISO 7010 warning yellow, the electrical hazard triangle; sibling of Sign_Blue)"
+  },
+  "Stainless_Brushed": {
+   "albedo": "#B8BBBE",
+   "metallic": 1.0,
+   "smoothness": 0.62,
+   "luma_srgb": 186.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Grille (key Grille, Stainless)"
+  },
+  "Steel_Painted": {
+   "albedo": "#4A4F55",
+   "metallic": 0.0,
+   "smoothness": 0.42,
+   "luma_srgb": 78.4,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Door (key Door, SteelPainted)"
+  },
+  "Tool_Steel_Dark": {
+   "albedo": "#5A5D61",
+   "metallic": 0.0,
+   "smoothness": 0.45,
+   "luma_srgb": 92.7,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Tool_Steel_Dark (new: black-oxide and carbide coatings, dielectric as Anodised_Black: bit flutes, chuck body, fasteners)"
+  },
+  "Wood_Beech": {
+   "albedo": "#B48A62",
+   "metallic": 0.0,
+   "smoothness": 0.4,
+   "luma_srgb": 144.0,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": true,
+   "unity": "M_Wood_Beech (new: lacquered beech, solid on the jeweller's bench, beech-effect melamine on the office desk; back-of-house, lighter and plainer than the showroom's walnut Wood_Veneer; wear mask: rubbed and greyed where hands go)"
+  },
+  "Wood_Pine": {
+   "albedo": "#B39366",
+   "metallic": 0.0,
+   "smoothness": 0.22,
+   "luma_srgb": 150.6,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": true,
+   "unity": "M_Wood_Pine (new: sawn pine of the packing crate, rough, with a coarse grain)"
+  },
+  "Wood_Veneer": {
+   "albedo": "#7A573C",
+   "metallic": 0.0,
+   "smoothness": 0.52,
+   "luma_srgb": 92.5,
+   "albedo_rule_40_235": true,
+   "new_in_batch03": false,
+   "unity": "M_Prop (key Prop, Veneer)"
+  }
+ }
+}

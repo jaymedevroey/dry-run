@@ -1,11 +1,14 @@
-"""Batch 29, L1 zone "the jeweller, exterior": B01 (corner block), B02 (side passage), B03 (rear range), their
-openings O01 to O10 (fixed parts in the shells; leaves, sash, pane, shutter curtain, grille and basement pane as
-their own models with pivots), the lamps P03 to P05 and the service boxes P34 to P36. Built from the L1 kit
-(Tools/blender/drylib/kit_l1.py) plus the batch's own pieces (jwlib.py); every size and place from
-docs/level/L1_block.json.
+"""Batch 29, L1 zone "the jeweller": B01 (corner block), B02 (side passage), B03 (rear range) and, since the 30-11
+enlargement, B04 (the former lock-up shop, moved here from Batch30), their openings O01 to O15 (fixed parts in the
+shells; leaves, sash, pane, shutter curtain, grille and basement pane as their own models with pivots), the lamps P03
+to P05 and the service boxes P34 to P36; and the building's interior architecture on the 30-11 plan: every room of
+the basement, ground and first floors (Int_Basement, Int_Ground, Int_First) and the two stairs (Int_Stairs). Built
+from the L1 kit (Tools/blender/drylib/kit_l1.py) plus the batch's own pieces (jwlib.py and the jw_*.py modules);
+every size and place from docs/level/L1_block.json.
 
-    blender.exe --background --factory-startup --python Art/Blender/Batch29_L1_Jeweller/build.py -- --round 1
-    options: --no-render, --samples N, --only day|night
+    blender.exe --background --factory-startup --python Art/Blender/Batch29_L1_Jeweller/build.py -- --round 8
+    options: --no-render, --samples N, --only day|night, --no-ext (interior views only), --no-int,
+             --views a,b (interior views by name), --no-check
 Output: Art/Export/Batch29_L1_Jeweller/*.fbx, placement.json; review renders in
 Builds/art-review/Batch29_L1_Jeweller/round<N>/.
 """
@@ -35,6 +38,11 @@ import jw_parts as P                    # noqa: E402
 import jw_review as RV                  # noqa: E402
 import jw_dressing as D                 # noqa: E402
 import jw_weather as W                  # noqa: E402
+import jw_b04 as B4                     # noqa: E402
+import jw_int as INT                    # noqa: E402
+import jw_stairs as ST                  # noqa: E402
+import jw_check as CHK                  # noqa: E402
+import jw_review_int as RI              # noqa: E402
 
 BATCH = "Batch29_L1_Jeweller"
 PRE = "SM_L1_Jeweller_"
@@ -54,8 +62,10 @@ NEW_SLOTS = {
     "Moss_Roof": dict(albedo="#5B6034", metallic=0.0, smooth=0.12, kind="plain",
                       unity="M_Moss_Roof (new: cushion moss on flat roofs and upstands, olive green, damp)"),
     "Floor_Terrazzo": dict(albedo="#C8C0B1", metallic=0.0, smooth=0.55, kind="plain",
-                           unity="M_Floor_Terrazzo (new: polished pale terrazzo of the showroom floor, stand-in "
-                                 "backdrop; the interior package brings its own)"),
+                           unity="M_Floor_Terrazzo (new: polished pale terrazzo of the showroom floor)"),
+    "Floor_Vinyl": dict(albedo="#8A8578", metallic=0.0, smooth=0.38, kind="plain",
+                        unity="M_Floor_Vinyl (new: worn grey-beige sheet vinyl of the staff rooms, the stair treads "
+                              "and landings; scuffed in the walking lines)"),
     "Fabric_Linen": dict(albedo="#D3C7AD", metallic=0.0, smooth=0.20, kind="plain",
                          unity="M_Fabric_Linen (new: ivory linen of the window display's neck busts and bed cloth)"),
 }
@@ -83,7 +93,7 @@ def load():
     with open(BLOCK, encoding="utf-8") as fh:
         data = json.load(fh)
     bs = {b["id"]: b for b in data["buildings"]}
-    ops = {o["id"]: o for o in data["openings"] if o.get("building") in ("B01", "B02", "B03")}
+    ops = {o["id"]: o for o in data["openings"] if o.get("building") in ("B01", "B02", "B03", "B04")}
     props = {p["id"]: p for p in data["props"]}
     return data, bs, ops, props
 
@@ -134,17 +144,51 @@ def build_all(data, bs, ops, props):
                                  "positions": [lv(p) for p in di["lights"]]},
                 "note": "reachable after the pane is smashed (Z5); the jewellery is dressing, the loot comes from "
                         "the loot package"}])
-    back = K.new_model(PRE + "B01_ShopBackdrop", role="L1 B01 showroom as seen from outside (stand-in for the "
-                       "interior package): floor, walls, ceiling lights, wall cases, counters")
-    bi = D.shop_backdrop(back, bs["B01"]["footprint"])
-    add(back, [{"model": back.name, "id": "B01", "role": "exterior_view_dressing", "position": origin,
-                "yaw": 0.0, "scale": 1.0, "solid": False,
-                "pivot": "level origin; authored in level coordinates",
-                "lit": ["Emit_Window_Warm: ceiling light panels, the lit backs of the wall cases, counter trays"],
-                "lights_unity": {"type": "point, warm #FFC98A, range 4 m",
-                                 "positions": [lv(p) for p in bi["lights"]]},
-                "replace_with": "the playable ground-floor interior (later package); remove this instance then",
-                "inner_outline_level_xz": bi["inner"]}])
+    # 30-11: B01_ShopBackdrop is gone, the real interior replaces it.
+
+    # ---- B04, the former lock-up shop (moved from Batch30), and the Canal Door's leaf (O11)
+    b04 = K.new_model(PRE + "B04_Shell", role="L1 B04 former lock-up shop, the jeweller's since 30-11: brick front, "
+                      "shopfront with the canal window O12 and the Canal Door O11, fascia, sashes, slate slope, dormer")
+    o4s, i4 = B4.build_b04(b04, bs["B04"], ops)
+    out["info"]["B04"] = i4
+    add(b04, [{"model": b04.name, "id": "B04", "position": origin, "yaw": 0.0, "scale": 1.0, "solid": True,
+               "pivot": "level origin (the arris at pavement level); authored in level coordinates",
+               "openings": "O11 (kit opening 1.1 x 2.1 m, fanlight to 2.6 m), O12 (clear glass, the open-backed "
+                           "display behind it is the fit-out's), O13, O14, O15"}])
+    F4 = B4.frame()
+    d11 = o4s["O11"]
+    lx0, lx1 = d11.u + 0.053, d11.u1 - 0.053
+    piv, free = F4 @ Vector((lx1, 0.075, 0.0)), F4 @ Vector((lx0, 0.075, 0.0))
+    m = moving("O11_CanalDoor_Leaf", "L1 O11 Canal Door, part-glazed timber leaf (the lock-up's shop door)", piv)
+    with K.at(m, F4):
+        B4.leaf(m, d11)
+    add(m, [{"model": m.name, "id": "O11", "json": "door 'Canal Door'", "position": lv(piv), "yaw": 0.0,
+             "scale": 1.0, "solid": True, "pivot": "hinge axis (south jamb) at the leaf's inner face, floor level",
+             "closed_pose": "as placed",
+             "motion": {"type": "hinge", "axis_unity": [0, 1, 0], "opens_into": "Showroom",
+                        "open_yaw_deg": 90 * J.unity_open_sign((piv.x, piv.y), (free.x, free.y), (1.0, 0.0))},
+             "lock": "thumb turn inside, cylinder outside (the JSON's Canal Door lock)"}])
+
+    # ---- the interior architecture (30-11 plan) and the stairs
+    ints = {f: K.new_model(PRE + "Int_" + f.capitalize(),
+                           role=f"L1 jeweller interior, {f} floor: walls, linings, floors, ceilings, openings, trims")
+            for f in ("basement", "ground", "first")}
+    plan, ii = INT.build(data, ints)
+    out["info"]["interior"] = ii
+    out["plan"] = plan
+    rooms = {f: [r["name"] for r in plan.rooms[f]] for f in plan.rooms}
+    for f, mm in ints.items():
+        add(mm, [{"model": mm.name, "id": f"jeweller {f} floor", "rooms": rooms[f], "role": "interior_shell",
+                  "position": origin, "yaw": 0.0, "scale": 1.0, "solid": True,
+                  "pivot": "level origin; authored in level coordinates",
+                  "json": f"jeweller.floors['{f}']"}])
+    stairs = K.new_model(PRE + "Int_Stairs", role="L1 jeweller stairs: main dog-leg (timber) and basement dog-leg "
+                         "(concrete), landings, spine walls, handrails, balustrade")
+    out["info"]["stairs"] = ST.build(stairs, data)
+    add(stairs, [{"model": stairs.name, "id": "jeweller stairs", "rooms": ["Stairwell", "Basement Stairs"],
+                  "role": "interior_shell", "position": origin, "yaw": 0.0, "scale": 1.0, "solid": True,
+                  "pivot": "level origin; authored in level coordinates",
+                  "collision": "the grey-box's ramp colliders carry the walk; steps, landings and rails as drawn"}])
 
     # ---- O10 stair window lower sash (slides up)
     F3 = K.facade_frame(B23.B03_A, B23.B03_B)
@@ -192,7 +236,7 @@ def build_all(data, bs, ops, props):
     add(m, [{"model": m.name, "id": "O08", "json": "door 'Side Door'", "position": lv(piv), "yaw": 0.0,
              "scale": 1.0, "solid": True, "pivot": "hinge axis (west) at the leaf's inner face, floor level",
              "closed_pose": "as placed",
-             "motion": {"type": "hinge", "axis_unity": [0, 1, 0], "opens_into": "Corridor",
+             "motion": {"type": "hinge", "axis_unity": [0, 1, 0], "opens_into": "Showroom",
                         "open_yaw_deg": 90 * J.unity_open_sign((piv.x, piv.y), (free.x, free.y), (0.0, 1.0))}}])
     lx0, lx1 = o9.u + 0.053, o9.u1 - 0.053
     piv, free = F3 @ Vector((lx0, 0.025, o9.sill)), F3 @ Vector((lx1, 0.025, o9.sill))
@@ -352,6 +396,8 @@ def main():
     samples = int(argv[argv.index("--samples") + 1]) if "--samples" in argv else 32
     only = argv[argv.index("--only") + 1] if "--only" in argv else None
     no_render = "--no-render" in argv
+    no_ext, no_int, no_check = "--no-ext" in argv, "--no-int" in argv, "--no-check" in argv
+    views = argv[argv.index("--views") + 1].split(",") if "--views" in argv else None
     out_dir = os.path.join(REPO, "Builds", "art-review", BATCH, f"round{round_no}")
     os.makedirs(out_dir, exist_ok=True)
     logf = open(os.path.join(out_dir, "build.log"), "a", encoding="utf-8")
@@ -408,6 +454,16 @@ def main():
             coll.objects.link(obj)
         used.add(inst["model"])
         place(obj, inst)
+    bpy.context.view_layer.update()
+    if not no_check:
+        mine = [objs[n] for n in objs if any(k in n for k in ("_Shell", "_Int_", "_Roof"))]
+        allo = [o for o in coll.objects if o.type == "MESH"]
+        res = CHK.run(allo, mine, built["plan"], data)
+        with open(os.path.join(out_dir, "check.json"), "w", encoding="utf-8") as fh:
+            json.dump(res, fh, indent=1)
+        log(f"check: walls max {res['walls']['max_dev_mm']} mm, {len(res['walls']['problems'])} problems; "
+            f"leaks {res['leaks']['escaped']} of {res['leaks']['rays']} rays; overlaps "
+            f"{sum(o['count'] for o in res['overlaps'])} faces in {len(res['overlaps'])} pairs")
     if no_render:
         log("done (no render)")
         return
@@ -421,11 +477,19 @@ def main():
     K.realize(s, rcoll, mats)
     R.setup_cycles(scene, samples=samples, res=(1280, 720))
     lamps = [(pid, lamp_world(pos, yaw, loc)) for pid, pos, yaw, loc in built["lamps"]]
+    int_done = []
     for key in ("day", "night"):
         if only and key != only:
             continue
         RV.lights(scene, key, data, lamps)
         MAT.set_l1_emission(mats, key, scale=0.3 if key == "day" else 1.0)     # the assembly's 0.9 and 3.0
+        if not no_int:
+            RI.lights(scene, key, built["plan"])
+            int_done += RI.render_views(scene, key, out_dir, log, only=views)
+            for o in [o for o in scene.objects if o.type == "LIGHT" and o.name.startswith("Fill_")]:
+                bpy.data.objects.remove(o, do_unlink=True)
+        if no_ext:
+            continue
         p = os.path.join(out_dir, f"concept_crop_{key}.png")
         RV.render_crop(scene, data["camera"], CROP, p, log)
         RV.side_by_side(p, REF_CROP, os.path.join(out_dir, f"sbs_concept_{key}.jpg"))
@@ -435,6 +499,8 @@ def main():
             R.camera(scene, "EyeCam", (eye[0], eye[2], eye[1]), (tgt[0], tgt[2], tgt[1]), fov=R.PLAYER_FOV)
             scene.render.resolution_x, scene.render.resolution_y = 1280, 720
             R.render(scene, os.path.join(out_dir, f"{name}_{key}.png"), log)
+    if int_done:
+        RI.contact_sheets(int_done, out_dir)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out_dir, BATCH + ".blend"))
     log("done")
 

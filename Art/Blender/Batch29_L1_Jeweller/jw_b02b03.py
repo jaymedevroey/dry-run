@@ -54,7 +54,7 @@ def conduit(m, pts, r=0.011):
 def build_b02(m, ops):
     o8 = K.opening_from_json(ops["O08"], B02_A, B02_B)
     with K.at(m, K.facade_frame(B02_A, B02_B)):
-        K.wall(m, 2.3, 3.48, [o8], "render_buff", t=T)
+        K.wall(m, 2.3, 3.48, [o8], "render_buff", t=J.TW)
         K.plinth(m, 0.0, o8.u - 0.16, height=0.30, proj=0.03)
         K.plinth(m, o8.u1 + 0.16, 2.3, height=0.30, proj=0.03)
         bnd = 0.15
@@ -73,7 +73,7 @@ def build_b02(m, ops):
         conduit(m, [(1.95, 1.30), (1.95, 3.40)])
         conduit(m, [(0.2, -0.05), (0.2, 0.425)])
     with K.at(m, K.facade_frame(B02_B, (8.3, 6.0))):
-        K.wall(m, 6.0, 3.48, [], "render_buff", t=T)
+        K.wall(m, 6.0, 3.48, [], "render_buff", t=J.TW)
         K.plinth(m, 0.0, 6.0, height=0.30, proj=0.03)
     J.mitred(m, [B02_A, B02_B, (8.3, 6.0)], [(0, -1), (1, 0)], coping(3.6, 3.48), STONE)
     # felt 0.1 m under the coping's top so the coping reads as a line round the roof; lead cover flashing against
@@ -93,11 +93,11 @@ def build_b03(m, ops):
     o10 = K.opening_from_json(ops["O10"], B03_A, B03_B)
     wt = 6.28
     with K.at(m, K.facade_frame(B03_A, B03_B)):
-        K.wall(m, 2.3, wt - 3.6, [], "render_buff", t=T, z0=3.6, u0=2.4)
-        K.wall(m, 4.5, wt, [o9, o10], "render_buff", t=T, u0=4.7)
+        K.wall(m, 2.3, wt - 3.0, [], "render_buff", t=J.TW, z0=3.0, u0=2.4)    # 30-11: from the slab
+        K.wall(m, 4.5, wt, [o9, o10], "render_buff", t=J.TW, u0=4.7)
         K.plinth(m, 4.7, 9.2, height=0.30, proj=0.03)
         # stair window: stone head and sill, frame and upper sash (the lower sash is its own model)
-        K.stone_head(m, o10.u, o10.width, o10.head, depth=0.20, ears=0.08)
+        m.box((o10.u - 0.08, -0.015, o10.head - 0.01), (o10.u1 + 0.08, J.TW, o10.head + 0.20), STONE, bevel=0.008)
         m.box((o10.u - 0.07, -0.06, o10.sill - 0.08), (o10.u1 + 0.07, 0.0, o10.sill + 0.012), STONE, bevel=0.008)
         m.box((o10.u, -0.001, o10.sill - 0.012), (o10.u1, T - 0.012, o10.sill + 0.012), STONE)
         # fire exit: steel frame (the leaf opens out onto the landing), a steel sill over the landing
@@ -112,11 +112,13 @@ def build_b03(m, ops):
         a, b = fp[i], fp[(i + 1) % len(fp)]
         ln = (Vector(b) - Vector(a)).length
         with K.at(m, K.facade_frame(a, b)):
-            K.wall(m, ln, wt, [], "render_buff", t=T)
+            K.wall(m, ln, wt, [], "render_buff", t=J.TW)
     path = [(6.0, 6.0)] + fp[1:] + [fp[0]]
     J.mitred(m, path, [J.seg_normal(path[i], path[i + 1]) for i in range(len(path) - 1)], coping(6.4, wt), STONE)
-    J.prism(m, [(3.7, 6.0), (6.0, 6.0), (6.0, 6.1), (12.7, 6.1), (12.7, 9.3), (10.7, 9.3), (10.7, 10.3),
-                (8.5, 10.3), (8.5, 9.3), (3.7, 9.3)], 6.2, 6.3, "Roof_Felt")
+    w = J.TW         # 30-11: the felt deck sits on the shells' masonry, over the interior's ceiling (6.2 to 6.22)
+    J.prism(m, [(3.6 + w, 6.0), (6.0, 6.0), (6.0, 6.0 + w), (12.8 - w, 6.0 + w), (12.8 - w, 9.4 - w),
+                (10.8 - w, 9.4 - w), (10.8 - w, 10.4 - w), (8.4 + w, 10.4 - w), (8.4 + w, 9.4 - w), (3.6 + w, 9.4 - w)],
+            6.22, 6.3, "Roof_Felt")
     dress_flat_roof(m, [(3.75, 6.15, 12.65, 9.25), (8.55, 9.25, 10.65, 10.25)], 6.3, seed=7.0, along="x")
     return o9, o10
 
