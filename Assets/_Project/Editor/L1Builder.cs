@@ -73,6 +73,7 @@ namespace DryRun.EditorTools
             public float y0, y1;
             public Storey storey;
             public Transform glassParent;
+            public readonly List<GameObject> glassPieces = new List<GameObject>();   // a line split by other cuts splits the pane
             public bool placed;
             public GameObject glass;
         }
@@ -553,6 +554,7 @@ namespace DryRun.EditorTools
                     {
                         GameObject pane = OBox(c.name, c.glassParent != null ? c.glassParent : walls, line.At(a), line.At(b), c.y0, c.y1, -0.01f, 0.01f, Glass);
                         c.glass = pane;
+                        c.glassPieces.Add(pane);
                     }
 
                     y = Mathf.Max(y, c.y1);
@@ -1040,6 +1042,7 @@ namespace DryRun.EditorTools
             foreach (Cut c in cuts)
             {
                 if (c.glassParent == null || c.glass == null || c.id != opening) continue;
+                WholePane(c);
                 c.glass.name = "Pane";
                 c.glass.AddComponent<GlassPane>().pane = c.glass.GetComponent<Collider>();
                 return;

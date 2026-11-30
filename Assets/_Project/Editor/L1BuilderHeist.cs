@@ -116,6 +116,19 @@ namespace DryRun.EditorTools
             }
         }
 
+        // A laminated window is one pane: the wall builder cuts a window's glass where another opening on the same line
+        // starts or ends (O03 by the basement grille O04 under it), so the pieces become one box over the whole opening.
+        static void WholePane(Cut c)
+        {
+            if (c.glassPieces.Count <= 1) return;
+            Transform parent = c.glass.transform.parent;
+            var line = new Line { origin = c.a, dir = (c.b - c.a).normalized };
+            foreach (GameObject piece in c.glassPieces) UnityEngine.Object.DestroyImmediate(piece);
+            c.glassPieces.Clear();
+            c.glass = OBox(c.name, parent, line.At(0f), line.At((c.b - c.a).magnitude), c.y0, c.y1, -0.01f, 0.01f, Glass);
+            c.glassPieces.Add(c.glass);
+        }
+
         static IEnumerable<Transform> HeistBakeIgnored() =>
             new[] { lootGroup, securityGroup, pickupsGroup, dayGroup, vanObject, hidingGroup, policeGroup }.Where(t => t != null);
 
@@ -621,6 +634,7 @@ namespace DryRun.EditorTools
         {
             Cut cut = cuts.FirstOrDefault(c => c.id == "O12" && c.glass != null);
             if (cut == null) { problems.Add("Alarm: no glass in the canal window O12"); return null; }
+            WholePane(cut);
             cut.glass.name = "Canal Pane";
             cut.glass.isStatic = false;
             var pane = cut.glass.AddComponent<GlassPane>();

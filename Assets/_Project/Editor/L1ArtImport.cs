@@ -1367,13 +1367,16 @@ namespace DryRun.EditorTools
                 foreach (Placed p in placed.Where(q => q.zone.name == "jeweller" || q.zone.name == "cafe" || q.zone.interior))
                     foreach (Renderer r in p.go.GetComponentsInChildren<Renderer>(true))
                     {
-                        bool isGlass = p.row.role == "pane" || r.name.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        bool isGlass = p.row.role == "pane" || p.row.model.EndsWith("_Pane", StringComparison.Ordinal) || r.name.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0 ||
                                        r.sharedMaterials.Length == 1 && r.sharedMaterials.Any(m => m != null && m.name.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0);
                         if (isGlass && near.Contains(r.bounds.center) && !glass.Contains(r)) glass.Add(r);
                     }
 
                 pane.art = glass.ToArray();
-                panes.Add($"{pane.name}: {glass.Count}");
+                Renderer nearestPane = placed.Where(q => q.row.model.EndsWith("_Pane", StringComparison.Ordinal)).SelectMany(q => q.go.GetComponentsInChildren<Renderer>(true))
+                    .OrderBy(r => (r.bounds.center - body.bounds.center).sqrMagnitude).FirstOrDefault();
+                panes.Add($"{pane.name}: {glass.Count}" + (glass.Count == 0 && nearestPane != null
+                    ? $" (nearest separate pane {nearestPane.name} at {nearestPane.bounds.center}, the gameplay pane at {body.bounds.center} {body.bounds.size})" : ""));
             }
 
             report.Add($"jeweller: art glass hidden on a smash: {string.Join(", ", panes)}");

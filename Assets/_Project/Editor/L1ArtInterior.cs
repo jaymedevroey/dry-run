@@ -382,7 +382,8 @@ namespace DryRun.EditorTools
 
                 // "Jewellery trays (3)" and "Watch boxes (2)" name several pieces of one label: each art piece takes the
                 // nearest piece not yet taken.
-                var match = pickups.Where(q => (q.key == key || key.StartsWith(q.key, StringComparison.Ordinal)) && q.key.Length >= 4 && !used.Contains(q.t))
+                var match = pickups.Where(q => (q.key == key || key.StartsWith(q.key, StringComparison.Ordinal) &&
+                                                 System.Text.RegularExpressions.Regex.IsMatch(key.Substring(q.key.Length), @"^(e?s)?\d*$")) && !used.Contains(q.t))
                     .OrderBy(q => (q.t.position - at).sqrMagnitude).FirstOrDefault();
                 if (match.t == null)
                 {
