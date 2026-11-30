@@ -64,10 +64,12 @@ namespace DryRun.EditorTools
             }
 
             Renderer[] r1 = g1.GetComponentsInChildren<Renderer>(true), r2 = g2.GetComponentsInChildren<Renderer>(true);
-            LODGroup group = go.GetComponent<LODGroup>() ?? go.AddComponent<LODGroup>();
+            LODGroup group = go.GetComponent<LODGroup>();
+            if (group == null) group = go.AddComponent<LODGroup>();
             group.SetLODs(new[] { new LOD(0.5f, r0), new LOD(0.2f, r1), new LOD(0.01f, r2) });
             group.RecalculateBounds();
-            float H(float metres) => group.size / (2f * metres * Mathf.Tan(PlayerFov * 0.5f * Mathf.Deg2Rad)) / Mathf.Max(0.01f, QualitySettings.lodBias);
+            // Unity scales the screen height by the LOD bias before it compares it with the thresholds.
+            float H(float metres) => group.size / (2f * metres * Mathf.Tan(PlayerFov * 0.5f * Mathf.Deg2Rad)) * Mathf.Max(0.01f, QualitySettings.lodBias);
             if (vehicle)
             {
                 foreach (Renderer r in r0) r.enabled = false;
@@ -149,6 +151,7 @@ namespace DryRun.EditorTools
         sealed class InteriorResult
         {
             public readonly List<Light> day = new List<Light>(), night = new List<Light>(), both = new List<Light>();
+            public readonly List<Light> greyboxReplaced = new List<Light>();
             public Volume volume;
 
             public void Apply(L1ArtLighting art)
@@ -157,6 +160,7 @@ namespace DryRun.EditorTools
                 art.nightLights = art.nightLights.Concat(night).ToArray();
                 art.allDayLights = art.allDayLights.Concat(both).ToArray();
                 art.interiorVolume = volume;
+                art.replacedGreyboxLights = art.replacedGreyboxLights.Concat(greyboxReplaced).Distinct().ToArray();
             }
         }
 
@@ -167,15 +171,61 @@ namespace DryRun.EditorTools
             report.Add($"interior: {inside.Count} instances ({inside.Count(p => p.row.stock)} stock) from " +
                        string.Join(", ", Zones.Where(z => z.interior).Select(z => $"{z.batch} {(File.Exists(PlacementPath(z)) ? "placed" : "not exported yet")}")));
 
+            CheckHeights(inside, report, problems);
             HideInteriorGreybox(level, placed, hidden, report);
             RideGameplay(level, inside, hidden, report, problems);
             CheckSwings(level, inside, report, problems);
             Lights(root, result, report, problems);
+            // The grey-box's one showroom security downlight: the fit-out's own security downlight takes over.
+            if (result.night.Count + result.both.Count > 0)
+                foreach (Light l in level.GetComponentsInChildren<Light>(true))
+                    if (l.name.StartsWith("Security Downlight", StringComparison.Ordinal)) result.greyboxReplaced.Add(l);
             result.volume = InteriorVolume(root, level);
 
             var noCollision = inside.Where(p => p.row.solid && !p.row.stock && !attached.Contains(p.go) && !GreyboxUnder(level, p.go)).Select(p => p.row.Name).ToList();
             report.Add($"interior: solid fit-out with no grey-box collision (walk-through until the JSON or the builder gives it one): {string.Join(", ", noCollision)}");
             return result;
+        }
+
+        // Each placed interior model's height against the height its batch measured in Blender (placement 'models' size_unity
+        // or metrics.json bounds_unity / size_unity): a model lying on its side (an axis conversion the import got wrong) is
+        // a problem, not a picture to find later.
+        static void CheckHeights(List<Placed> inside, List<string> report, List<string> problems)
+        {
+            var expected = new Dictionary<string, float>();
+            foreach (Zone z in Zones.Where(q => q.interior || q.name == "jeweller"))
+            {
+                foreach (string file in new[] { PlacementPath(z), $"{ExportRoot}/{z.batch}/metrics.json" })
+                {
+                    if (!File.Exists(file)) continue;
+                    L1Json doc = L1Json.Parse(File.ReadAllText(file));
+                    if (!doc.Has("models") || !(doc["models"].Value is Dictionary<string, object>)) continue;
+                    foreach (string m in doc["models"].Keys)
+                    {
+                        L1Json e = doc["models"][m];
+                        L1Json size = e.Has("size_unity") ? e["size_unity"] : e.Has("bounds_unity") && e["bounds_unity"].Has("size") ? e["bounds_unity"]["size"] : null;
+                        if (size != null && size.Count == 3 && !expected.ContainsKey(m)) expected[m] = size[1].F;
+                    }
+                }
+            }
+
+            int checkedCount = 0;
+            var wrong = new List<string>();
+            foreach (Placed p in inside)
+            {
+                if (!expected.TryGetValue(p.row.model, out float want)) continue;
+                LODGroup g = p.go.GetComponent<LODGroup>();
+                Renderer[] rs = g != null ? g.GetLODs()[0].renderers.Where(r => r != null).ToArray() : p.go.GetComponentsInChildren<Renderer>(true);
+                if (rs.Length == 0) continue;
+                Bounds b = rs[0].bounds;
+                foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+                checkedCount++;
+                float have = b.size.y, should = want * p.row.scale.y;
+                if (Mathf.Abs(have - should) > Mathf.Max(0.05f, should * 0.1f)) wrong.Add($"{p.row.Name} {have:0.00} m high, measured {should:0.00} m");
+            }
+
+            foreach (string w in wrong) problems.Add("Model height: " + w + " (lying on its side? check the batch's axis export and ArtImport.Nested)");
+            report.Add($"interior: heights checked on {checkedCount} placed models against their batch's measures: {(wrong.Count == 0 ? "all match" : wrong.Count + " differ")}");
         }
 
         static bool GreyboxUnder(Transform level, GameObject go)
@@ -302,7 +352,7 @@ namespace DryRun.EditorTools
             {
                 if (attached.Contains(p.go)) continue;
                 // A gameplay door of the same name (the showcase): the art turns with its leaf.
-                Door door = doors.FirstOrDefault(d => d.name == p.row.id);
+                Door door = doors.FirstOrDefault(d => d.name == p.row.id && (d.leaf.bounds.center - ArtCentre(p.go)).magnitude < 0.5f);
                 if (door != null)
                 {
                     HideAll(door.pivot, hidden);
@@ -330,7 +380,9 @@ namespace DryRun.EditorTools
                     continue;
                 }
 
-                var match = pickups.Where(q => q.key == key && !used.Contains(q.t))
+                // "Jewellery trays (3)" and "Watch boxes (2)" name several pieces of one label: each art piece takes the
+                // nearest piece not yet taken.
+                var match = pickups.Where(q => (q.key == key || key.StartsWith(q.key, StringComparison.Ordinal)) && q.key.Length >= 4 && !used.Contains(q.t))
                     .OrderBy(q => (q.t.position - at).sqrMagnitude).FirstOrDefault();
                 if (match.t == null)
                 {
@@ -418,8 +470,10 @@ namespace DryRun.EditorTools
                 }
             }
 
-            foreach (string t in tight) problems.Add($"Door swing: {t} (at least {SwingClearance * 1000f:0} mm)");
-            report.Add($"interior: door swings checked against the fit-out: {(tight.Count == 0 ? "all clear by " + SwingClearance * 1000f + " mm" : string.Join("; ", tight))}");
+            // A leaf that runs into a piece is a problem; one that passes it closer than the clearance is a correction for the
+            // batch owner (the import reports it every run, or a PositionOverrides row moves it meanwhile).
+            foreach (string t in tight.Where(t => t.Contains(" 0 mm "))) problems.Add($"Door swing: {t}");
+            report.Add($"interior: door swings checked against the fit-out: {(tight.Count == 0 ? "all clear by " + SwingClearance * 1000f + " mm" : "below " + SwingClearance * 1000f + " mm (for the batch owners): " + string.Join("; ", tight))}");
         }
 
         // Plan distance from a box to a segment (0 when they cross).

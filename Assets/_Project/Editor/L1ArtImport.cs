@@ -544,6 +544,12 @@ namespace DryRun.EditorTools
             m.DisableKeyword("_SPECULAR_SETUP");
             Opaque(m);
             if (glass) Transparent(m, slot != "Film_Wrap");
+            // Batch42's cobweb: a thin veil, not a sheet.
+            if (slot == "Cobweb")
+            {
+                m.SetColor("_BaseColor", new Color(albedo.r, albedo.g, albedo.b, 0.35f));
+                Transparent(m);
+            }
             if (water)
             {
                 m.SetTexture("_BumpMap", RippleMap());
@@ -1356,12 +1362,14 @@ namespace DryRun.EditorTools
                 Bounds near = body.bounds;
                 near.Expand(new Vector3(0.25f, 0.05f, 0.25f));
                 var glass = new List<Renderer>();
-                foreach (Placed p in placed.Where(q => q.zone.name == "jeweller" || q.zone.name == "cafe"))
+                // A row of role "pane" (the shell's separate panes: O03 now, O12, the sash and the fanlight to come) and any
+                // child mesh named Glass inside a model (door leaves): whichever stands in front of this pane.
+                foreach (Placed p in placed.Where(q => q.zone.name == "jeweller" || q.zone.name == "cafe" || q.zone.interior))
                     foreach (Renderer r in p.go.GetComponentsInChildren<Renderer>(true))
                     {
-                        bool isGlass = r.name.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                       r.sharedMaterials.Any(m => m != null && m.name.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0);
-                        if (isGlass && r.sharedMaterials.Length == 1 && near.Contains(r.bounds.center) && !glass.Contains(r)) glass.Add(r);
+                        bool isGlass = p.row.role == "pane" || r.name.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                       r.sharedMaterials.Length == 1 && r.sharedMaterials.Any(m => m != null && m.name.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0);
+                        if (isGlass && near.Contains(r.bounds.center) && !glass.Contains(r)) glass.Add(r);
                     }
 
                 pane.art = glass.ToArray();

@@ -67,6 +67,12 @@
    "smooth": 0.25,
    "source": "drylib.materials"
   },
+  "Book_Cloth": {
+   "albedo": "#5B4A3C",
+   "metallic": 0.0,
+   "smooth": 0.25,
+   "source": "Batch43_L1_UpperFloor/placement.json"
+  },
   "Bramble_Carpet": {
    "albedo": "#564B32",
    "metallic": 0.0,
@@ -109,6 +115,12 @@
    "smooth": 0.7,
    "source": "drylib.materials"
   },
+  "Cardboard": {
+   "albedo": "#A68A64",
+   "metallic": 0.0,
+   "smooth": 0.14,
+   "source": "Batch42_L1_BackOfHouse/common42.py"
+  },
   "Cardboard_Wet": {
    "albedo": "#7D6A50",
    "metallic": 0.0,
@@ -127,6 +139,12 @@
    "smooth": 0.7,
    "source": "Batch41_L1_Showroom/sr_models.py"
   },
+  "Chipboard": {
+   "albedo": "#B39B78",
+   "metallic": 0.0,
+   "smooth": 0.2,
+   "source": "Batch42_L1_BackOfHouse/common42.py"
+  },
   "Clay_Pot": {
    "albedo": "#A6654B",
    "metallic": 0.0,
@@ -139,6 +157,12 @@
    "smooth": 0.3,
    "source": "drylib.materials"
   },
+  "Cobweb": {
+   "albedo": "#CFCCC4",
+   "metallic": 0.0,
+   "smooth": 0.1,
+   "source": "Batch42_L1_BackOfHouse/common42.py"
+  },
   "Coir_Mat": {
    "albedo": "#7A6248",
    "metallic": 0.0,
@@ -150,6 +174,18 @@
    "metallic": 0.0,
    "smooth": 0.28,
    "source": "drylib.materials"
+  },
+  "Copper_Pipe": {
+   "albedo": "#B87450",
+   "metallic": 1.0,
+   "smooth": 0.5,
+   "source": "Batch42_L1_BackOfHouse/common42.py"
+  },
+  "Cork": {
+   "albedo": "#9A7652",
+   "metallic": 0.0,
+   "smooth": 0.1,
+   "source": "Batch42_L1_BackOfHouse/common42.py"
   },
   "Emissive": {
    "albedo": "#D6C98E",
@@ -247,6 +283,12 @@
    "smooth": 0.3,
    "source": "Batch30_L1_CafeLockup/build.py"
   },
+  "Fabric_Dustsheet": {
+   "albedo": "#CEC5B0",
+   "metallic": 0.0,
+   "smooth": 0.08,
+   "source": "Batch42_L1_BackOfHouse/common42.py"
+  },
   "Fabric_Felt": {
    "albedo": "#2E3A4A",
    "metallic": 0.0,
@@ -270,6 +312,12 @@
    "metallic": 0.0,
    "smooth": 0.32,
    "source": "drylib.materials"
+  },
+  "Fabric_Rug": {
+   "albedo": "#7A3B31",
+   "metallic": 0.0,
+   "smooth": 0.06,
+   "source": "Batch43_L1_UpperFloor/placement.json"
   },
   "Fabric_Sack": {
    "albedo": "#9A968A",
@@ -305,6 +353,12 @@
    "albedo": "#C8C0B1",
    "metallic": 0.0,
    "smooth": 0.55,
+   "source": "Batch29_L1_Jeweller/build.py"
+  },
+  "Floor_Vinyl": {
+   "albedo": "#8A8578",
+   "metallic": 0.0,
+   "smooth": 0.38,
    "source": "Batch29_L1_Jeweller/build.py"
   },
   "Foliage_Autumn": {
@@ -354,6 +408,18 @@
    "metallic": 0.0,
    "smooth": 0.95,
    "source": "Batch24_L1_Vehicles/build.py"
+  },
+  "Glass_Clear": {
+   "albedo": "#C9D3D0",
+   "metallic": 0.0,
+   "smooth": 0.94,
+   "source": "Batch43_L1_UpperFloor/placement.json"
+  },
+  "Glass_Green_Shade": {
+   "albedo": "#2F5E40",
+   "metallic": 0.0,
+   "smooth": 0.9,
+   "source": "Batch43_L1_UpperFloor/placement.json"
   },
   "Glass_Laminated": {
    "albedo": "#DCEDE6",
@@ -427,11 +493,29 @@
    "smooth": 0.15,
    "source": "Batch34_L1_Viaduct/build.py"
   },
+  "Laminate_Worktop": {
+   "albedo": "#7E7B75",
+   "metallic": 0.0,
+   "smooth": 0.46,
+   "source": "Batch42_L1_BackOfHouse/common42.py"
+  },
   "Lead_Sheet": {
    "albedo": "#7C8184",
    "metallic": 0.0,
    "smooth": 0.32,
    "source": "drylib.materials"
+  },
+  "Leather_Brown": {
+   "albedo": "#5C3D2B",
+   "metallic": 0.0,
+   "smooth": 0.48,
+   "source": "Batch43_L1_UpperFloor/placement.json"
+  },
+  "Leather_Green": {
+   "albedo": "#35503F",
+   "metallic": 0.0,
+   "smooth": 0.4,
+   "source": "Batch43_L1_UpperFloor/placement.json"
   },
   "Lens_Clear": {
    "albedo": "#D9DEE0",
@@ -444,6 +528,12 @@
    "metallic": 0.0,
    "smooth": 0.93,
    "source": "Batch24_L1_Vehicles/build.py"
+  },
+  "Melamine_White": {
+   "albedo": "#D6D4CB",
+   "metallic": 0.0,
+   "smooth": 0.38,
+   "source": "Batch42_L1_BackOfHouse/common42.py"
   },
   "Mesh_Orange": {
    "albedo": "#D9601E",
@@ -577,6 +667,12 @@
    "smooth": 0.42,
    "source": "drylib.materials"
   },
+  "Paint_Signal_Red": {
+   "albedo": "#A9302B",
+   "metallic": 0.0,
+   "smooth": 0.55,
+   "source": "Batch42_L1_BackOfHouse/common42.py"
+  },
   "Paint_Tool_Black": {
    "albedo": "#35373B",
    "metallic": 0.0,
@@ -601,6 +697,12 @@
    "smooth": 0.7,
    "source": "Batch24_L1_Vehicles/build.py"
   },
+  "Paint_White_Gloss": {
+   "albedo": "#DAD6CB",
+   "metallic": 0.0,
+   "smooth": 0.55,
+   "source": "Batch43_L1_UpperFloor/placement.json"
+  },
   "Paper_Band": {
    "albedo": "#D6CDB2",
    "metallic": 0.0,
@@ -613,11 +715,35 @@
    "smooth": 0.14,
    "source": "drylib.materials"
   },
+  "Paper_Checklist": {
+   "albedo": "#E9E5D8",
+   "metallic": 0.0,
+   "smooth": 0.12,
+   "source": "Batch43_L1_UpperFloor/placement.json"
+  },
   "Paper_Label": {
    "albedo": "#E6E2D2",
    "metallic": 0.0,
    "smooth": 0.15,
    "source": "drylib.materials"
+  },
+  "Paper_Photo": {
+   "albedo": "#8A8478",
+   "metallic": 0.0,
+   "smooth": 0.35,
+   "source": "Batch43_L1_UpperFloor/placement.json"
+  },
+  "Paper_Rota": {
+   "albedo": "#E9E5D8",
+   "metallic": 0.0,
+   "smooth": 0.12,
+   "source": "Batch43_L1_UpperFloor/placement.json"
+  },
+  "Paper_SafeNote": {
+   "albedo": "#EFE3A6",
+   "metallic": 0.0,
+   "smooth": 0.12,
+   "source": "Batch43_L1_UpperFloor/placement.json"
   },
   "Plastic_Barrier_Red": {
    "albedo": "#B02B26",
@@ -817,6 +943,18 @@
    "smooth": 0.45,
    "source": "drylib.materials"
   },
+  "SM_Fit_Batten_A": {
+   "albedo": "#F4F7FF",
+   "metallic": 0.0,
+   "smooth": 0.3,
+   "source": "Batch42_L1_BackOfHouse/build.py"
+  },
+  "SM_Fit_ExitSign_A": {
+   "albedo": "#3DDC84",
+   "metallic": 0.0,
+   "smooth": 0.3,
+   "source": "Batch42_L1_BackOfHouse/build.py"
+  },
   "Sand_Bedding": {
    "albedo": "#9C8A66",
    "metallic": 0.0,
@@ -1008,6 +1146,18 @@
    "metallic": 1.0,
    "smooth": 0.4,
    "source": "Batch28_L1_Backdrop/lib.py"
+  },
+  "Wood_Beech": {
+   "albedo": "#B48A62",
+   "metallic": 0.0,
+   "smooth": 0.4,
+   "source": "Batch42_L1_BackOfHouse/common42.py"
+  },
+  "Wood_Pine": {
+   "albedo": "#B39366",
+   "metallic": 0.0,
+   "smooth": 0.22,
+   "source": "Batch42_L1_BackOfHouse/common42.py"
   },
   "Wood_Veneer": {
    "albedo": "#7A573C",

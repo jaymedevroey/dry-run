@@ -235,6 +235,121 @@ namespace DryRun.EditorTools
 
         static bool skybox;
 
+        // M6-L1 interior: the jeweller's inside by day and by night from a standing eye, and the street at night into both
+        // display windows, as JPG (1600 x 900) in Builds/l1-ref/show; and the triangles in view from the day start (the
+        // bus shelter), counted with each LODGroup at the level the player camera would show.
+        public const string ShowFolder = "Builds/l1-ref/show";
+
+        [MenuItem("Dry Run/L1 Art/Capture Interior")]
+        public static void CaptureInterior()
+        {
+            EditorSceneManager.OpenScene(L1Builder.ScenePath);
+            ShaderUtil.allowAsyncCompilation = false;
+            Directory.CreateDirectory(ShowFolder);
+            L1ArtLighting art = Object.FindAnyObjectByType<L1ArtLighting>(FindObjectsInactive.Include);
+            if (art == null) throw new System.InvalidOperationException("No L1_Art: run Dry Run > L1 Art > Import and Place");
+            // The rooms as they are, without the day people and the night guard standing in the view (edit mode does not
+            // run their phase groups, so both would show).
+            var people = new[] { "Level/Day", "Level/Security/Guard", "Player" }.Select(GameObject.Find).Where(g => g != null).ToList();
+            foreach (GameObject g in people) g.SetActive(false);
+            const float e0 = Eye, e1 = 3.2f + Eye, eb = -2.6f + Eye;
+            (string name, Vector3 from, Vector3 to, bool dayToo)[] views =
+            {
+                ("showroom_frontdoor", new Vector3(0.3f, e0, 1.7f), new Vector3(6f, 1.1f, 4f), true),
+                ("showroom_canaldoor", new Vector3(-0.6f, e0, 3.0f), new Vector3(7f, 1.1f, 2.5f), true),
+                ("showroom_staffdoor", new Vector3(7.1f, e0, 5.3f), new Vector3(1.5f, 1.1f, 1.2f), true),
+                ("backhall", new Vector3(4.0f, e0, 6.6f), new Vector3(8.3f, 1.0f, 8.6f), true),
+                ("strongroom", new Vector3(11.2f, e0, 6.4f), new Vector3(12.1f, 0.7f, 9.2f), true),
+                ("stairs", new Vector3(9.6f, e0, 6.5f), new Vector3(9.6f, 2.4f, 10.2f), true),
+                ("office", new Vector3(2.7f, e1, 5.4f), new Vector3(0.6f, 3.9f, 1.0f), true),
+                ("workshop", new Vector3(4.6f, e1, 3.3f), new Vector3(4.2f, 4.0f, 0.4f), true),
+                ("staffroom", new Vector3(11.0f, e1, 6.4f), new Vector3(12.6f, 4.2f, 9.1f), true),
+                ("cellar", new Vector3(7.9f, eb, 4.0f), new Vector3(4.2f, -1.9f, 9.1f), true),
+                ("street_shopwindow", new Vector3(2.9f, e0, -3.2f), new Vector3(2.9f, 1.3f, 1.0f), false),
+                ("street_canalwindow", new Vector3(-4.2f, e0, 4.5f), new Vector3(0.5f, 1.2f, 4.5f), false),
+            };
+
+            var written = new List<string>();
+            foreach (bool day in new[] { true, false })
+            {
+                L1ArtImport.SetState(art, day);
+                sky = art.Background;
+                skybox = art.Sky != null;
+                Shot("warmup", views[0].from, LookAt(views[0].from, views[0].to), PlayerFovV, 640, 360);
+                File.Delete($"{Folder}/warmup.png");
+                foreach (var v in views)
+                {
+                    if (day && !v.dayToo) continue;
+                    string png = Shot("int_" + v.name, v.from, LookAt(v.from, v.to), PlayerFovV, 1600, 900, 0f, 600f);
+                    var image = new Texture2D(2, 2);
+                    image.LoadImage(File.ReadAllBytes(png));
+                    string to = $"{ShowFolder}/int_{v.name}_{(day ? "day" : "night")}.jpg";
+                    File.WriteAllBytes(to, image.EncodeToJPG(88));
+                    Object.DestroyImmediate(image);
+                    File.Delete(png);
+                    written.Add(to);
+                }
+            }
+
+            skybox = false;
+            L1ArtImport.SetState(art, false);
+            art.mode = L1ArtLighting.Mode.FollowPhase;
+            foreach (GameObject g in people) g.SetActive(true);
+            written.Add(TrianglesInView(new Vector3(-9.7f, Eye, -4.0f), new Vector3(0f, 55f, 0f), 75f));
+            File.WriteAllLines($"{ShowFolder}/views.txt", written);
+            Debug.Log($"[DryRun] L1 interior views: {written.Count - 1} pictures in {ShowFolder}");
+        }
+
+        // Triangles a 16:9 camera at the stand would draw (frustum test on bounds, no occlusion): each LODGroup at the
+        // level its screen height selects, everything else whole. The vehicles and the total, written to triangles.txt.
+        static string TrianglesInView(Vector3 at, Vector3 euler, float fov)
+        {
+            var holder = new GameObject("TriangleCamera");
+            var cam = holder.AddComponent<Camera>();
+            cam.transform.SetPositionAndRotation(at, Quaternion.Euler(euler));
+            cam.fieldOfView = fov;
+            cam.aspect = 16f / 9f;
+            cam.farClipPlane = 600f;
+            Plane[] planes = GeometryUtility.CalculateFrustumPlanes(cam);
+            var inLod = new HashSet<Renderer>();
+            long total = 0, vehicles = 0;
+            var perVehicle = new List<string>();
+            foreach (LODGroup g in Object.FindObjectsByType<LODGroup>(FindObjectsInactive.Exclude))
+            {
+                LOD[] lods = g.GetLODs();
+                foreach (LOD l in lods) foreach (Renderer r in l.renderers) if (r != null) inLod.Add(r);
+                Vector3 centre = g.transform.TransformPoint(g.localReferencePoint);
+                float distance = Vector3.Distance(at, centre);
+                float height = g.size * Mathf.Abs(g.transform.lossyScale.y) / (2f * distance * Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad)) * QualitySettings.lodBias;
+                int level = -1;
+                for (int i = 0; i < lods.Length; i++) if (height >= lods[i].screenRelativeTransitionHeight) { level = i; break; }
+                if (level < 0) continue;
+                long tris = 0;
+                foreach (Renderer r in lods[level].renderers)
+                    if (r != null && r.enabled && GeometryUtility.TestPlanesAABB(planes, r.bounds)) tris += Triangles(r);
+                total += tris;
+                if (g.name.Contains("Vehicles_")) { vehicles += tris; perVehicle.Add($"{g.name.Split('|')[0]} {distance:0.0} m LOD{level + (g.name.Contains("Vehicles_") ? 1 : 0)} {tris}"); }
+            }
+
+            foreach (Renderer r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+                if (r.enabled && !inLod.Contains(r) && GeometryUtility.TestPlanesAABB(planes, r.bounds)) total += Triangles(r);
+            Object.DestroyImmediate(holder);
+            string file = $"{ShowFolder}/triangles.txt";
+            File.WriteAllLines(file, new[] { $"stand {at} yaw {euler.y} fov {fov} (bus shelter, the day start); lod bias {QualitySettings.lodBias}",
+                $"triangles in view: {total}", $"vehicles: {vehicles}" }.Concat(perVehicle));
+            Debug.Log($"[DryRun] L1 triangles in view from the bus shelter: {total}, vehicles {vehicles}");
+            return file;
+        }
+
+        static long Triangles(Renderer r)
+        {
+            Mesh m = r.GetComponent<MeshFilter>() != null ? r.GetComponent<MeshFilter>().sharedMesh : (r as SkinnedMeshRenderer)?.sharedMesh;
+            if (m == null) return 0;
+            long n = 0;
+            for (int i = 0; i < m.subMeshCount; i++) n += m.GetIndexCount(i) / 3;
+            return n;
+        }
+
         static Vector3 LookAt(Vector3 from, Vector3 to) => Quaternion.LookRotation(to - from, Vector3.up).eulerAngles;
 
         static IEnumerable<Vector3> Corners(Bounds b, float y)

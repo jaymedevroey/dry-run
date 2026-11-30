@@ -706,7 +706,9 @@ namespace DryRun.EditorTools
                 }
                 else if (name.StartsWith("Cellar Racking"))
                 {
-                    v = MinMax(new Vector3(3.72f, basement.y - 0.05f, opening.z - 0.9f), new Vector3(4.45f, basement.y + 1.2f, opening.z + 0.65f));
+                    // The west bay of the longspan racking on the cellar's north wall (Batch42): its foot is empty below
+                    // 1.13 m, from the west wall to 0.45 m past the opening, behind the bay's front at the opening.
+                    v = MinMax(new Vector3(3.75f, basement.y - 0.05f, opening.z + 0.02f), new Vector3(opening.x + 0.45f, basement.y + 1.13f, 9.27f));
                     Racking(basement.parent.Find("Furniture") ?? Group("Furniture", basement.parent), v, basement.y);
                 }
                 else if (!h["volume"].IsNull)
@@ -756,10 +758,10 @@ namespace DryRun.EditorTools
         {
             Transform rack = Group("Cellar Racking", parent);
             const float post = 0.05f;
-            foreach (float z in new[] { v.min.z - post, v.max.z })
-                Box("Upright", rack, new Vector3(v.min.x, y, z), new Vector3(v.max.x, y + 1.9f, z + post), Prop);
-            Box("Shelf", rack, new Vector3(v.min.x, y + 1.2f, v.min.z), new Vector3(v.max.x, y + 1.24f, v.max.z), Prop);
-            Box("Shelf", rack, new Vector3(v.min.x, y + 1.85f, v.min.z), new Vector3(v.max.x, y + 1.89f, v.max.z), Prop);
+            foreach (float x in new[] { v.min.x - post, v.max.x })
+                Box("Upright", rack, new Vector3(x, y, v.min.z), new Vector3(x + post, y + 2.3f, v.max.z), Prop);
+            Box("Deck", rack, new Vector3(v.min.x, v.max.y, v.min.z), new Vector3(v.max.x, v.max.y + 0.11f, v.max.z), Prop);
+            Box("Deck", rack, new Vector3(v.min.x, y + 1.74f, v.min.z), new Vector3(v.max.x, y + 1.78f, v.max.z), Prop);
         }
 
         // ---------------------------------------------------------------- police (LEVEL_L1 9; GDD 13.5)
