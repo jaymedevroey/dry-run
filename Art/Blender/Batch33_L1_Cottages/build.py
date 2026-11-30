@@ -10,7 +10,9 @@ placement.json; review renders in Builds/art-review/Batch33_L1_Cottages/round<N>
 Both plans are trapezoids: the east walls follow the foot of the viaduct, 0.2 m east per metre north. Each building
 is drawn with the kit in the rectangle of its front wall, then every vertex at its east end is slid east along the
 ridge by 0.2 m per metre north (`slant`). A slide along x keeps every kit face planar: faces normal to x move whole,
-faces that contain the x direction stay in their plane. Chimneys are drawn after the slide.
+faces that contain the x direction stay in their plane, except the east slope of B14's roof (its ridge runs north to
+south and stays straight while its east eaves follow the slant): those faces are split into triangles (`untwist`).
+Chimneys are drawn after the slide.
 """
 
 import json
@@ -37,7 +39,7 @@ BLOCK = os.path.join(REPO, "docs", "level", "L1_block.json")
 REF = os.path.join(REPO, "docs", "reference", "tutorial-surroundings", "concept_01.png")
 N13 = "SM_L1_Cottages_RailwayCottage"
 N14 = "SM_L1_Cottages_BrickBlock"
-CROP = (1580, 300, 900, 700)            # x, y, w, h in concept_01 pixels: the cottage, the brick block, the yard's east side
+CROP = (1580, 100, 900, 900)            # x, y, w, h in concept_01 pixels: the cottage, the brick block and its roof, the yard's east side
 SLANT = 0.2                             # the east walls: x grows 0.2 m per metre north (B13 and B14 footprints)
 # eye points, level (x, y, z): eye and target
 EYES = {
@@ -77,13 +79,35 @@ def slant(m, start, x_from, z_front):
     return n
 
 
-def pots(m, x, y, top_z, n, span, r=0.11, h=0.58, heights=None):
-    """A row of n clay pots along x on a stack top at top_z (the kit's pot profile, slimmer, so six fit in a row)."""
+def pots(m, x, y, top_z, n, span, r=0.11, h=0.58, heights=None, along="x"):
+    """A row of n clay pots along x (or y) on a stack top at top_z (the kit's pot profile, slimmer, so six fit in a
+    row)."""
     for i in range(n):
         s = -span / 2 + span * (i + 0.5) / n
         hh = h * (heights[i % len(heights)] if heights else 1.0)
         prof = [(a * r, b * hh) for a, b in POT_PROFILE]
-        SH.lathe(m, prof, "Clay_Pot", segs=10, at=Matrix.Translation((x + s, y, top_z - 0.01)))
+        at = (x + s, y, top_z - 0.01) if along == "x" else (x, y + s, top_z - 0.01)
+        SH.lathe(m, prof, "Clay_Pot", segs=10, at=Matrix.Translation(at))
+
+
+def untwist(m, start, tol=0.002):
+    """Split into triangles every face made since vertex index `start` that the slide left out of plane by more than
+    tol metres."""
+    import bmesh
+    bm = m.bm
+    bm.verts.ensure_lookup_table()
+    bad = []
+    for f in bm.faces:
+        if len(f.verts) < 4 or all(v.index < start for v in f.verts):
+            continue
+        f.normal_update()
+        c = f.calc_center_median()
+        if max(abs((v.co - c).dot(f.normal)) for v in f.verts) > tol:
+            bad.append(f)
+    if bad:
+        bmesh.ops.triangulate(bm, faces=bad)
+    bm.verts.index_update()
+    return len(bad)
 
 
 def moss(m, spots, slot="Foliage_Green"):
@@ -113,8 +137,9 @@ def tie_plate(m, u, z, r=0.10):
 
 def build_b13(b, ops):
     """One house 5.3 m wide (LEVEL_L1 18, decision 22): the west part white painted render over brick, flaking; the
-    east part red-brown brick; slate roof with a stone-coped gable to the yard (west) and a brick gable at the
-    viaduct (east) carrying the six-pot stack; front openings O45 to O51 from the JSON."""
+    east part red-brown brick; slate roof at the JSON pitch with a plain verge over a brick gable to the yard (west)
+    carrying a small capped stack, and a brick gable at the viaduct (east) carrying the six-pot stack (the concept
+    image; the JSON's stone-coped yard gable is not built); front openings O45 to O51 from the JSON."""
     fp = [tuple(p) for p in b["footprint"]]          # SW, SE (front), NE, NW (back)
     sw, se, ne, nw = fp
     piv = centroid(fp)
@@ -176,12 +201,13 @@ def build_b13(b, ops):
         K.plinth(m, dr.u1 + 0.20, L, height=0.38, proj=0.035)
         K.string_course(m, 0.0, L, 2.36, height=0.17, proj=0.06, returns=(False, False))
         patches(m, [(4.62, 0.52, 0.26, 0.16), (2.98, 2.62, 0.18, 0.12)])
-        # roof: coped gable to the yard, brick gable at the viaduct (slid onto the slant), rooflight, rainwater
-        rf = K.gable_roof(m, L, D, eaves, ridge, overhang=ov, verge=0.08, ends=("coped", "gable"))
+        # roof: plain verge over a brick gable to the yard (the verge stops 0.06 m out, clear of the stair's clear
+        # width at x 12.7), brick gable at the viaduct (slid onto the slant), rooflight, rainwater
+        rf = K.gable_roof(m, L, D, eaves, ridge, overhang=ov, verge=0.06, ends=("gable", "gable"))
         p = math.radians(rf["pitch_deg"])
         info["pitch_deg"] = round(rf["pitch_deg"], 2)
         e_hi = eaves - ov * math.tan(p) - 0.06 / math.cos(p)
-        g = K.gutter(m, 0.24, L + 0.04, e_hi - 0.01, proj=ov - 0.12)
+        g = K.gutter(m, -0.06, L + 0.04, e_hi - 0.01, proj=ov - 0.12)
         K.downpipe(m, split, e_hi - 0.02, 0.0, off=0.075, gutter_y=g["outlet_y"])
         K.downpipe(m, L - 0.18, e_hi - 0.02, 0.0, gutter_y=g["outlet_y"])
         K.rooflight(m, D, eaves, ridge, 3.25, 1.35, width=0.55, height=0.80, side="front", length=L)
@@ -209,15 +235,22 @@ def build_b13(b, ops):
     K.chimney(m, cx, cz, ridge - 0.6, ch["top"], width=1.80, depth=0.62, pots=0)
     pots(m, cx, cz, ch["top"], 6, 1.50, r=0.105, h=0.56, heights=(1.0, 1.08, 0.95, 1.0, 1.12, 0.97))
     moss(m, [(cx - 0.5, cz - 0.33, ch["top"] - 0.31, 0.3, 0.06, 0.05)])
+    # the yard gable's stack (the image: a short brick stack with a stone cap at the west end of the ridge), flush
+    # with the yard face so nothing stands proud over the fire escape
+    wx = sw[0] + 0.36
+    K.chimney(m, wx, 1.9, ridge - 0.9, ridge + 0.85, width=0.72, depth=0.86, pots=0)
+    info["notes"].append(f"yard gable stack at x {wx}, z 1.9, top {ridge + 0.85} (not in the JSON; the image)")
     m.pop()
     return m, info
 
 # ---------------------------------------------------------------- B14: the brick block
 
 def build_b14(b, ops):
-    """Three storeys of soot-stained brick behind the cottage: its west gable is the yard's east wall (flat and free
-    where the fire escape's landing runs, LEVEL_L1 20.2), with the five small sashes O52 to O56; slate roof, ridge east
-    to west, gable ends; the south face shows above the cottage's back slope."""
+    """Three storeys of soot-stained brick behind the cottage: its west face is the yard's east wall (flat and free
+    where the fire escape's landing runs, LEVEL_L1 20.2), with the five small sashes O52 to O56. Slate roof with the
+    ridge north to south (the concept image; the JSON says east to west): the yard face is an eaves wall with a
+    gutter, the slope falling to the yard; plain brick gables north and south; the stack at the JSON x on
+    the south end of the yard slope. The south gable shows above the cottage's back slope."""
     fp = [tuple(p) for p in b["footprint"]]          # SW, SE (south face), NE, NW
     sw, se, ne, nw = fp
     piv = centroid(fp)
@@ -235,21 +268,9 @@ def build_b14(b, ops):
         patches(m, [(3.4, 7.15, 0.22, 0.14)])
         tie_plate(m, 1.6, 7.25)
         tie_plate(m, 4.6, 7.25)
-        rf = K.gable_roof(m, L, D, eaves, ridge, overhang=ov, verge=0.10, ends=("gable", "gable"))
-        p = math.radians(rf["pitch_deg"])
-        info["pitch_deg"] = round(rf["pitch_deg"], 2)
-        e_hi = eaves - ov * math.tan(p) - 0.06 / math.cos(p)
-        g = K.gutter(m, -0.06, L + 0.06, e_hi - 0.01, proj=ov - 0.12)
-        # downpipe onto the cottage's back slope (its slates meet this face at the cottage eaves, 5.3 m)
-        K.downpipe(m, 5.9, e_hi - 0.02, 5.40, gutter_y=g["outlet_y"])
-        moss(m, [(1.2, g["outlet_y"], e_hi - 0.06, 0.35, 0.10, 0.08), (3.0, g["outlet_y"], e_hi - 0.06, 0.20, 0.10, 0.1),
-                 (5.2, g["outlet_y"], e_hi - 0.06, 0.45, 0.10, 0.07)])
     with K.at(m, K.facade_frame((se[0], nw[1]), nw)):          # north face (back), drawn square
         K.wall(m, L, eaves, [], "brick")
-        g = K.gutter(m, -0.06, L + 0.06, e_hi - 0.01, proj=ov - 0.12)
-        K.downpipe(m, L - 0.30, e_hi - 0.02, 0.0, gutter_y=g["outlet_y"])
         patches(m, [(2.0, 1.2, 0.3, 0.18)])
-        moss(m, [(2.4, g["outlet_y"], e_hi - 0.06, 0.40, 0.10, 0.08)])
     # west gable: the yard's east wall. Openings from the JSON; nothing proud between the landing (+3.2 m) and
     # 2 m above it where the landing runs (level z 4.8 to 6.0): O52's sill is flush (timber sill only).
     o = {k: K.opening_from_json(v, nw, sw) for k, v in ops.items() if v["building"] == "B14"}
@@ -265,15 +286,37 @@ def build_b14(b, ops):
         tie_plate(m, 1.2, 5.25)
         tie_plate(m, 3.6, 7.05)
         tie_plate(m, 6.2, 7.05)
+        # roof over this frame: u = 0 north .. D south, y = 0 yard face .. L east (drawn square, slid below). Eaves
+        # to the yard: the gutter hangs at 7.6 m, 3.3 m over the landing's balustrade (4.3 m); its one downpipe
+        # runs down the north end (level z 11.15), clear of the landing (z 4.8 to 6.0), the stair and the rear range
+        rf = K.gable_roof(m, D, L, eaves, ridge, overhang=ov, verge=0.10, ends=("gable", "gable"))
+        p = math.radians(rf["pitch_deg"])
+        info["pitch_deg"] = round(rf["pitch_deg"], 2)
+        e_hi = eaves - ov * math.tan(p) - 0.06 / math.cos(p)
+        g = K.gutter(m, -0.10, D + 0.10, e_hi - 0.01, proj=ov - 0.12)
+        K.downpipe(m, 0.35, e_hi - 0.02, 0.0, gutter_y=g["outlet_y"])
+        gy, tp = g["outlet_y"], math.tan(p)
+        moss(m, [(1.4, gy, e_hi - 0.06, 0.35, 0.10, 0.08), (3.3, gy, e_hi - 0.06, 0.20, 0.10, 0.10),
+                 (5.6, gy, e_hi - 0.06, 0.45, 0.10, 0.07),
+                 (2.2, 0.08, eaves + 0.08 * tp - 0.01, 0.40, 0.16, 0.035),
+                 (4.9, 0.12, eaves + 0.12 * tp - 0.01, 0.30, 0.14, 0.03)])
     with K.at(m, K.facade_frame(se, (se[0], nw[1]))):          # east face at the viaduct, drawn square
         K.wall(m, D - 2 * K.WALL_T, eaves, [], "brick", u0=K.WALL_T)
+        g = K.gutter(m, -0.10, D + 0.10, e_hi - 0.01, proj=ov - 0.12)
+        K.downpipe(m, 0.45, e_hi - 0.02, 0.0, gutter_y=g["outlet_y"])
     moved = slant(m, start, se[0] - K.WALL_T - 0.01 - piv[0], sw[1] - piv[1])
     info["slanted_vertices"] = moved
+    info["untwisted_faces"] = untwist(m, start)
     ch = b["roof"]["chimneys"][0]
-    cx, cz = ch["pos"]
-    info["notes"].append("chimney 1.2 x 0.75 m (JSON 0.9 x 0.9): the image's stack carries its four pots in a row")
-    K.chimney(m, cx, cz, ch["top"] - 3.0, ch["top"], width=1.20, depth=0.75, pots=0)
-    pots(m, cx, cz, ch["top"], 4, 0.92, r=0.10, h=0.60, heights=(1.0, 1.1, 0.94, 1.04))
+    cx, cz = ch["pos"][0], sw[1] + 0.60
+    info["notes"].append("roof ridge north-south at x 15.95 (JSON: east-west at z 8.0): the concept image; brick gables "
+                         "north and south (plain, no coping)")
+    info["notes"].append(f"chimney centre z {cz} (JSON {ch['pos'][1]}): the image puts the stack at the south end of the "
+                         "yard slope, against the south gable")
+    info["notes"].append("chimney 0.8 x 1.2 m, long side north-south (JSON 0.9 x 0.9): the image's stack shows its "
+                         "broad face to the yard, four pots in a row")
+    K.chimney(m, cx, cz, eaves - 0.25, ch["top"], width=0.80, depth=1.20, pots=0)
+    pots(m, cx, cz, ch["top"], 4, 0.92, r=0.10, h=0.60, heights=(1.0, 1.1, 0.94, 1.04), along="y")
     m.pop()
     return m, info
 # ---------------------------------------------------------------- review set (never exported)
