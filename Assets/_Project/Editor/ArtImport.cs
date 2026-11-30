@@ -51,9 +51,14 @@ namespace DryRun.EditorTools
 
         // A batch 08 or batch 05 model file (not its LODs), any batch 04 file or an L1 vehicle (batch 24, drylib.rig
         // export_nested: doors and wheels on their pivots): imported with its hierarchy.
+        // M6-L1 interior: the L1 import copies the reused batch 04, 05 and 08 models to Art/L1/<batch>/ (the same rules as
+        // their own folders), and the back of house (42) and the first floor (43) are exported nested, LODs included.
         public static bool Nested(string path) =>
             ((path.StartsWith(NestedFolder, StringComparison.Ordinal) || path.StartsWith(SafeLootFolder, StringComparison.Ordinal)) && !path.Contains("_LOD")) ||
-            path.StartsWith(SecurityFolder, StringComparison.Ordinal) || (path.StartsWith(L1VehiclesFolder, StringComparison.Ordinal) && !path.Contains("_LOD"));
+            path.StartsWith(SecurityFolder, StringComparison.Ordinal) || (path.StartsWith(L1VehiclesFolder, StringComparison.Ordinal) && !path.Contains("_LOD")) ||
+            path.StartsWith(Folder + "L1/Batch04_", StringComparison.Ordinal) ||
+            ((path.StartsWith(Folder + "L1/Batch05_", StringComparison.Ordinal) || path.StartsWith(Folder + "L1/Batch08_", StringComparison.Ordinal)) && !path.Contains("_LOD")) ||
+            path.StartsWith(Folder + "L1/Batch42_", StringComparison.Ordinal) || path.StartsWith(Folder + "L1/Batch43_", StringComparison.Ordinal);
 
         public static bool Applies(string path) =>
             path.StartsWith(Folder, StringComparison.Ordinal) && path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase);

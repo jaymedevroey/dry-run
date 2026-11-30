@@ -48,6 +48,8 @@ namespace DryRun.Level
             data.renderPostProcessing = true;
             Temporal(data, TaaSharpening);
             data.renderShadows = true;
+            // Local post volumes stand on the player layer, which every gameplay query leaves out (L1's interior volume).
+            data.volumeLayerMask = data.volumeLayerMask | (1 << PlayerFactory.PlayerLayer);
             data.SetRenderer(RendererIndex);
         }
 

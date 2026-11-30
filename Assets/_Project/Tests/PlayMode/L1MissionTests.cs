@@ -453,6 +453,42 @@ namespace DryRun.Tests
             StringAssert.Contains("guard", heist.Outcome);
         }
 
+        // ---------------------------------------------------------------- broken glass shows (lesson 17: a hole is visible)
+
+        // The crowbar through the canal window and the shop window, and a tool through the basement pane: in each opening
+        // the art's glass goes with the gameplay pane (GlassPane.art, Lock.glassArt; wired by the L1 art import).
+        [UnityTest]
+        public IEnumerator Broken_Panes_Leave_No_Art_Glass_In_The_Opening()
+        {
+            yield return Load(LevelPhase.Night);
+            if (GameObject.Find("L1_Art") == null) Assert.Inconclusive("Built without the art (DRYRUN_L1_NO_ART=1)");
+            L1Quiet.Mission();
+            Inventory inventory = Inventory.Of(bot.Player);
+            Assert.IsTrue(inventory.SetLoadout(new[] { ToolId.Crowbar }));
+            inventory.Equip(1);
+            foreach (var (path, stand, yaw) in new[]
+            {
+                ("Level/Traversals/Shop Window (smash)/Pane", new Vector3(2.9f, 0.02f, -1.1f), 0f),
+                ("Canal Pane", new Vector3(-2.3f, 0.02f, 4.55f), 90f),
+            })
+            {
+                GlassPane pane = path.Contains("/") ? At<GlassPane>(path) : Object.FindObjectsByType<GlassPane>(FindObjectsInactive.Include).Single(p => p.name == path);
+                Assert.IsNotEmpty(pane.art, $"{pane.name}: no art glass is wired to it");
+                Assert.IsTrue(pane.art.All(r => r.enabled), $"{pane.name}: its art glass shows while whole");
+                bot.Player.Teleport(stand, yaw);
+                yield return bot.Wait(0.1f);
+                yield return bot.Hold(pane.pane, inventory.Equipped.glazingSeconds + 0.3f);
+                Assert.IsTrue(pane.Broken, $"{pane.name} did not break");
+                Assert.IsTrue(pane.art.All(r => !r.enabled), $"{pane.name}: art glass still stands in the broken opening");
+            }
+
+            TraversalLink basement = At<TraversalLink>("Level/Traversals/Basement Window");
+            Lock glazing = basement.barriers[1];
+            Assert.IsNotEmpty(glazing.glassArt, "The basement pane has no art glass wired to it");
+            glazing.Unlock(true, LockOpener.Tool);
+            Assert.IsTrue(glazing.glassArt.All(r => !r.enabled), "Art glass still stands in the broken basement pane");
+        }
+
         // ---------------------------------------------------------------- determinism (lesson 12)
 
         [UnityTest]

@@ -8336,10 +8336,11 @@
      1.6,
      0.63
     ],
-    "yaw": 180,
+    "yaw": 0,
     "model": "SM_Safe_A",
     "tier": 3,
-    "where": "against the north wall, door facing south"
+    "where": "against the north wall, door facing south",
+    "yaw_note": "model yaw: SM_Safe_A faces its local -z, so its door faces south at yaw 0 (was 180, which turned the model into the north wall; Batch42)"
    },
    "maglocks": [
     {

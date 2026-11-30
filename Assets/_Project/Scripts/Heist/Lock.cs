@@ -21,6 +21,9 @@ namespace DryRun.Heist
         public bool oneSided;
         public Vector3 insidePoint;       // world space, mirrored across the lock from outsidePoint
         public Vector3 outsidePoint;
+        // M6-L1: a glazing lock's art glass (the pane or the sash's glass, wired by the L1 art import): a cut or a smash is
+        // visible damage, so the glass goes when a tool defeats the lock.
+        public Renderer[] glassArt = new Renderer[0];
 
         public bool IsLocked { get; private set; }
         public bool WasForced { get; private set; }
@@ -70,6 +73,9 @@ namespace DryRun.Heist
             IsLocked = false;
             WasForced |= forced;
             UnlockedBy = by;
+            if (glazing && forced && glassArt != null)
+                foreach (Renderer r in glassArt)
+                    if (r != null) r.enabled = false;
         }
 
         // Back to a fresh locked lock: for tests and for a run restart that keeps the object.
