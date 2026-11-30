@@ -167,11 +167,11 @@ def emb_height(s, t):
 CAM = (BLOCK["camera"]["pos"][0], BLOCK["camera"]["pos"][2])
 # round 2b: the rows' ridges (ground + 8 m) climb from 4.9 to 4.3 degrees below the camera's level between 200 and
 # 600 m, so each row shows over the one before it in the 90 px strip the frame leaves above the block's own roofs
-# round 2e: beyond 620 m the valley's far side rises again, wooded, to the old ground level: from the concept camera
+# round 2e: beyond 620 m the valley's far side rises again, wooded, a low ridge 11 m under the town: from the concept camera
 # only its foot shows (at the top edge of the frame); from the block's high windows and the roofs it fills the band
 # between the railway and the sky, so the block never stands against an empty horizon
 PROFILE = [(148.0, 0.0), (200.0, -5.6), (250.0, -9.6), (300.0, -13.4), (400.0, -20.5), (500.0, -27.2), (600.0, -33.4),
-           (640.0, -35.0), (700.0, -27.0), (760.0, -12.0), (810.0, -3.0), (840.0, 0.0)]
+           (640.0, -35.0), (700.0, -29.0), (760.0, -19.0), (810.0, -13.0), (840.0, -11.0)]
 D_END = 835.0                  # the valley ground ends here, behind the far tree line
 HOLLOW = (-8.0, 50.0)          # the church stands in a shallow hollow (depth, radius)
 CHURCH_LANE = 2.6              # Church Street: no houses within this many degrees of the church's bearing, so the
