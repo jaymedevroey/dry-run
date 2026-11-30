@@ -342,7 +342,7 @@ def placement(rigs, blk):
 
 CROPS = {"V01": (1780, 740, 600, 330), "V02": (1350, 1120, 440, 230), "V03": (1950, 1030, 360, 200),
          "V04": (100, 820, 360, 220)}
-VIEWS = ("front34", "rear34", "side", "wheel", "head", "tail", "night", "zebra")
+VIEWS = ("front34", "rear34", "side", "wheel", "head", "tail", "night", "zebra", "front")
 TILE = (520, 292)
 
 
@@ -485,6 +485,8 @@ def review(scene, rigs, mats, out, log, only_views=None):
                 loc = Vector((-W / 2, -L / 2, 0)) + d * 2.5
                 loc.z = 1.65
                 R.camera(scene, "Cam", loc, Vector((0, -L * 0.08, 0.66)), fov=cam_fov)
+            elif v == "front":
+                R.camera(scene, "Cam", Vector((0, L / 2 + 3.2, 1.25)), Vector((0, 0, 0.75)), fov=34.0)
             elif v == "side":
                 R.camera(scene, "Cam", Vector((9.0, 0, 0.8 + (sp["H"] - 1.4) / 2)),
                          Vector((0, 0, 0.8 + (sp["H"] - 1.4) / 2)), ortho=L * 1.12 * 720 / 1280)

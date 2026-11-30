@@ -43,7 +43,7 @@ def wheel(centre, side, w):
     rot = Matrix.Identity(4) if side > 0 else Matrix.Rotation(math.pi, 4, "Z")
     M = Matrix.Translation(Vector(centre)) @ rot
     out = G.Mesh()
-    segs = w.get("segs", 30)
+    segs = w.get("segs", 28)
     out.merge(G.lathe(tyre_profile(w), segs, "Tyre_Rubber", mat=M))
     rim_slot = w.get("rim_slot", METAL)
     # barrel with the outer flange

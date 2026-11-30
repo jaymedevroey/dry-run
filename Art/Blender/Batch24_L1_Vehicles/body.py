@@ -56,6 +56,10 @@ class Hull:
                 z = max(z, self.R + math.sqrt(max(self.Ra * self.Ra - d * d, 0.0)))
         return z
 
+    def well_f(self, s):
+        d = min(abs(s - sa) for sa in self.axles) - self.Ra
+        return 1.0 - sstep(0.02, 0.22, d)
+
     def side_y(self, s, z):
         h = self.h
         W = self.Wh(s)
@@ -80,11 +84,11 @@ class Hull:
         zl = min(max(zsill, self.arch(s)), zfix - 0.02)
         y = lambda z: self.side_y(s, z)
         yw = self.Wh(s) - h.get("well", 0.30)
-        if no_well:
-            ys0 = y(zl)
-            pts = [(0.0, zf), (ys0 * 0.80, zf), (ys0 * 0.93, zf + (zl - zf) * 0.55), (ys0 - 0.015, zl)]
-        else:
-            pts = [(0.0, zf), (yw, zf), (yw, zl), (y(zl) - 0.015, zl)]
+        ys0 = y(zl)
+        flat = [(0.0, zf), (ys0 * 0.80, zf), (ys0 * 0.93, zf + (zl - zf) * 0.55), (ys0 - 0.015, zl)]
+        well = [(0.0, zf), (yw, zf), (yw, zl), (ys0 - 0.015, zl)]
+        wf = 0.0 if no_well else self.well_f(s)
+        pts = [(G.lerp(a[0], b[0], wf), G.lerp(a[1], b[1], wf)) for a, b in zip(flat, well)]
         lab = ["under", "under", "well", "welltop"]
         nlo = h.get("n_lo", 4)
         for k in range(nlo):
@@ -160,12 +164,12 @@ class Hull:
                 out.append(self.cap_section(False, math.pi / 2 * k / N))
         ss = set()
         a, b = self.s0r, self.s0f
-        n = max(2, int(math.ceil((b - a) / h.get("step", 0.12))))
+        n = max(2, int(math.ceil((b - a) / h.get("step", 0.15))))
         for k in range(n + 1):
             ss.add(round(a + (b - a) * k / n, 5))
         for sa in self.axles:
-            for k in range(13):
-                ss.add(round(sa + self.Ra * math.cos(math.pi * k / 12), 5))
+            for k in range(11):
+                ss.add(round(sa + self.Ra * math.cos(math.pi * k / 10), 5))
             ss.add(round(sa + self.Ra + 0.004, 5))
             ss.add(round(sa - self.Ra - 0.004, 5))
         for x in h.get("breaks", ()):
