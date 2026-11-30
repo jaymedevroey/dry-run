@@ -554,6 +554,7 @@ def main():
             R.world(scene, "#9EADBD", 0.8)
         else:
             R.world(scene, "#0A0D16", 0.15)
+        MAT.set_emit_scale(mats, 0.5 if key == "day" else 0.05)
         scene.view_settings.exposure = EXPOSURE[key]
 
     shots = {}

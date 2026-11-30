@@ -165,9 +165,9 @@ def window_lights(J, coll, scene, key):
         y = (o["sill"] + o["head"]) / 2
         w = o.get("width") or 0.9
         h = o["head"] - o["sill"]
-        pos = Vector((cx + n.x * 0.6, cz + n.y * 0.6))
+        pos = Vector((cx + n.x * 1.4, cz + n.y * 1.4))
         if key == "day":
-            l = R.light(scene, coll, "Win_" + k, "AREA", B(pos.x, y, pos.y), B(cx - n.x, y - 0.4, cz - n.y), power=260.0,
+            l = R.light(scene, coll, "Win_" + k, "AREA", B(pos.x, y, pos.y), B(cx - n.x, y - 0.4, cz - n.y), power=420.0,
                         colour="#DCE4EE", size=max(w, h) * 1.1)
         else:
             warm = k in ("O05", "O06", "O07")

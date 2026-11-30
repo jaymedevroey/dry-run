@@ -107,6 +107,8 @@ def instances(J):
     add("Hall_Extinguisher", "Upper Hall", 8.3, F, 8.2, 270)
     add("Hall_Cupboard", "Upper Hall", 4.25, F, 9.075, 180)
     add("Hall_Printer", "Upper Hall", 5.6, F, 9.075, 180)
+    add("Office_Frame_Canal", "Upper Hall", 3.7, F + 1.6, 7.6, 90, note="a print on the hall's west wall")
+    add("Office_Frame_Photo", "Upper Hall", 5.9, F + 1.6, 4.0, 270, note="over the radiator end, arm east wall")
     add("Socket_Double", "Upper Hall", 5.95, F + 0.3, 9.3, 180)
     add("Pendant", "Upper Hall", 4.5, C, 5.0, 0, light_key="pendant")
     add("Pendant", "Upper Hall", 6.3, C, 7.7, 0, light_key="pendant")
