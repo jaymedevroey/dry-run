@@ -1,15 +1,16 @@
 {
   "batch": "Batch23_L1_StreetFurniture",
-  "round": 3,
+  "round": 6,
   "models": {
     "SM_L1_Furniture_StreetLamp": {
       "role": "Street lamp on the quay walkway: black cast iron, fluted column, four-sided lantern, lit warm",
       "kind": "hero",
-      "triangles": 3716,
+      "triangles": 3988,
       "budget": 8000,
       "within_budget": true,
       "material_slots": [
         "Cast_Iron_Black",
+        "Glass_Window",
         "Emit_Lamp_Warm"
       ],
       "unknown_slots": [],
@@ -62,10 +63,10 @@
       "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_StreetLamp.fbx",
       "degenerate_faces": 0,
       "open_edges": 0,
-      "parts": 34,
+      "parts": 39,
       "notes": [
         "ladder bar and its ball ends project 0.086 m beyond the 0.35 m footprint on x (hardware)",
-        "light source: lantern centre, local Unity (0, 3.47, 0); the four panes are the Emit_Lamp_Warm emitter"
+        "light source: lantern centre, local Unity (0, 3.47, 0); clear panes (Glass_Window), the frosted bulb inside is the Emit_Lamp_Warm emitter"
       ],
       "footprint": {
         "builder": "docs/level/L1_block.json P01, P02: 0.35 x 4.1 x 0.35",
@@ -102,33 +103,35 @@
       }
     },
     "SM_L1_Furniture_BusShelter": {
-      "role": "Bus shelter on the quay: dark grey steel frame, glass back and north end, flat roof of three glass panels",
+      "role": "Bus shelter on the quay: dark steel frame, clear laminated glass back and north end in channels, glazed mono-pitch roof, perch rail, timetable case",
       "kind": "hero",
-      "triangles": 5488,
+      "triangles": 7158,
       "budget": 8000,
       "within_budget": true,
       "material_slots": [
-        "Steel_Painted",
-        "Glass_Laminated",
+        "Cast_Iron_Black",
         "Stainless_Brushed",
-        "Paper_Label",
-        "Plastic_Dark"
+        "Glass_Laminated",
+        "Plastic_Dark",
+        "Plastic_White",
+        "Steel_Painted",
+        "Paper_Label"
       ],
       "unknown_slots": [],
       "bounds_unity": {
         "min": [
-          -0.7,
+          -0.7044,
           0.0,
           -2.6
         ],
         "max": [
-          0.7,
-          2.3,
+          0.699,
+          2.2987,
           2.6
         ],
         "size": [
-          1.4,
-          2.3,
+          1.4034,
+          2.2987,
           5.2
         ]
       },
@@ -145,17 +148,21 @@
         }
       ],
       "grid": {
-        "extents_on_grid": true,
-        "extents_off_grid_axes": [],
+        "extents_on_grid": false,
+        "extents_off_grid_axes": [
+          "x",
+          "y"
+        ],
         "pivot_on_grid": null
       },
       "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_BusShelter.fbx",
       "degenerate_faces": 0,
-      "open_edges": 48,
-      "parts": 192,
+      "open_edges": 52,
+      "parts": 296,
       "notes": [
         "open side faces east (+x, the road); glass back on the west (canal) side and at the north end",
-        "timetable case on the inside of the north back pane: 'BUS TIMES', route numbers and ink rows only"
+        "roof falls 70 mm to the back; frit dots (Plastic_White) at 1.47 to 1.50 m on the inner faces",
+        "timetable case: 'QUAY ROAD', route numbers and ink rows only (invented, no operator)"
       ],
       "footprint": {
         "builder": "docs/level/L1_block.json P07: 1.4 x 2.3 x 5.2, open east side",
@@ -176,19 +183,19 @@
         ],
         "core_bounds_unity": {
           "min": [
-            -0.7,
+            -0.7044,
             0.0,
             -2.6
           ],
           "max": [
-            0.7,
-            2.3,
+            0.6991,
+            2.2988,
             2.6
           ]
         },
-        "core_max_deviation_mm": 0.0,
-        "beyond_footprint_mm": 0.0,
-        "match": true
+        "core_max_deviation_mm": 4.42,
+        "beyond_footprint_mm": 4.42,
+        "match": false
       }
     },
     "SM_L1_Furniture_ShelterBench": {
@@ -375,7 +382,7 @@
     "SM_L1_Furniture_Bollard": {
       "role": "Black steel bollard at the pavement edge",
       "kind": "prop",
-      "triangles": 432,
+      "triangles": 768,
       "budget": 3000,
       "within_budget": true,
       "material_slots": [
@@ -567,7 +574,7 @@
     "SM_L1_Furniture_SignPole": {
       "role": "Galvanised sign pole with no sign plate, two empty band clips",
       "kind": "prop",
-      "triangles": 736,
+      "triangles": 816,
       "budget": 3000,
       "within_budget": true,
       "material_slots": [
