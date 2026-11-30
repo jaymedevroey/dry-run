@@ -331,7 +331,7 @@ namespace DryRun.EditorTools
         // Emitters (assemble.py EMIT_DAY, EMIT_NIGHT, EMIT_COLOUR; ART_PIPELINE 3): colour and day and night strength.
         static readonly Dictionary<string, (string colour, float day, float night)> Emitters = new Dictionary<string, (string, float, float)>
         {
-            ["Emit_Window_Warm"] = ("#FFC98A", 0.35f, 3.0f),
+            ["Emit_Window_Warm"] = ("#FFC98A", 0.9f, 3.0f),
             ["Emit_Lamp_Warm"] = ("#FFD9A0", 0.0f, 6.0f),
             ["Emit_Tunnel_Warm"] = ("#FFD8A8", 0.6f, 5.0f),
             ["Emit_Signal_Red"] = ("#FF2A1A", 3.0f, 4.0f),
@@ -349,7 +349,7 @@ namespace DryRun.EditorTools
         public static bool ReuseLibrary = Environment.GetEnvironmentVariable("DRYRUN_L1_REUSE_LIBRARY") == "1";
         static readonly string[] Reused = { "Wood_Veneer", "Stainless_Brushed", "Steel_Painted", "Glass_Laminated", "Plastic_Dark", "Plastic_White", "Steel_Painted_Secure", "Galvanised" };
 
-        const float EmissionScale = 0.6f;
+        const float EmissionScale = 0.4f;
         static readonly Dictionary<string, Material> made = new Dictionary<string, Material>();
         static readonly HashSet<string> reuseFailed = new HashSet<string>();
 
@@ -413,6 +413,8 @@ namespace DryRun.EditorTools
             m.SetFloat("_Cull", (float)CullMode.Back);
             m.SetFloat("_AlphaClip", 0f);
             m.SetTexture("_BaseMap", null);
+            m.SetTexture("_BumpMap", null);
+            m.SetTextureScale("_BaseMap", Vector2.one);
             m.SetColor("_EmissionColor", Color.black);
             m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
 
@@ -437,6 +439,7 @@ namespace DryRun.EditorTools
                 m.renderQueue = (int)RenderQueue.AlphaTest;
             }
 
+            if (!glass && !card) Detail(m, slot, albedo, weather);
             m.SetFloat("_WeatherMode", weather);
             if (weather == 1)
             {
@@ -471,6 +474,80 @@ namespace DryRun.EditorTools
             EditorUtility.SetDirty(m);
             made[key] = m;
             return m;
+        }
+
+        // Surface detail from the project's own texture bake (TextureBake: the jeweller's class maps, ART_BIBLE 4), laid
+        // over the slot colour: the map's mean is divided out, so the slot's albedo stays the mean. Tile sizes as the
+        // maps are drawn (bricks 225 x 75 mm in 2.25 m, slabs 600 mm in 2.4 m); L1 UVs are metres, the streets' and the
+        // yard's ground (the 'Wet' meshes) half a UV per metre.
+        static readonly Dictionary<string, (string surface, float tile, float bump)> DetailOf = new Dictionary<string, (string, float, float)>
+        {
+            ["Brick_RedBrown"] = ("Brick", 2.25f, 0.8f), ["Facade_Brick_Windowed"] = ("Brick", 2.25f, 0.6f),
+            ["Stone_Flag"] = ("Paving", 2.4f, 0.8f), ["Concrete_Slab"] = ("Paving", 4.8f, 0.6f),
+            ["Asphalt"] = ("Asphalt", 2f, 0.6f), ["Asphalt_Patch"] = ("Asphalt", 2f, 0.6f), ["Bitumen_Seal"] = ("Asphalt", 2f, 0.4f),
+            ["Render_Buff"] = ("PlasterFront", 2f, 0.6f), ["Render_White"] = ("PlasterFront", 2f, 0.6f), ["Facade_Render_Windowed"] = ("PlasterFront", 2f, 0.4f),
+            ["Stone_Ashlar_Buff"] = ("Concrete", 2f, 0.6f), ["Stone_Dressed"] = ("Concrete", 2f, 0.4f), ["Stone_Quay"] = ("Concrete", 1.5f, 0.8f),
+            ["Ashlar_Sooted"] = ("Concrete", 2f, 0.6f), ["Stone_Sooted"] = ("Concrete", 2f, 0.6f), ["Granite_Kerb"] = ("Concrete", 1f, 0.5f),
+            ["Setts_Gravel"] = ("Paving", 1.2f, 0.8f), ["Slate_Roof"] = ("Concrete", 1f, 0.5f), ["Roof_Felt"] = ("Asphalt", 2f, 0.4f),
+            ["Lead_Sheet"] = ("Concrete", 2f, 0.3f), ["Mud_Wet"] = ("Concrete", 2f, 0.6f), ["Ground_Earth"] = ("Concrete", 3f, 0.5f),
+            ["Timber_Painted_Dark"] = ("Paint", 1f, 0.3f), ["Timber_Painted_Light"] = ("Paint", 1f, 0.3f), ["Timber_Hardwood"] = ("Veneer", 1f, 0.4f),
+            ["Wood_Veneer"] = ("Veneer", 1f, 0.4f), ["Steel_Painted"] = ("Paint", 1f, 0.3f), ["Cast_Iron_Black"] = ("Paint", 1f, 0.3f),
+        };
+
+        static Dictionary<string, Color> surfaceMean;
+
+        static void EnsureDetail()
+        {
+            if (surfaceMean != null) return;
+            surfaceMean = new Dictionary<string, Color>();
+            var wanted = new HashSet<string>(DetailOf.Values.Select(v => v.surface));
+            var maps = TextureBake.BakeAll().Where(m => wanted.Any(s => m.name == $"TG_{s}_BC" || m.name == $"TG_{s}_N")).ToList();
+            foreach (TextureBake.Map map in maps.Where(m => m.kind == TextureBake.MapKind.BaseColor))
+            {
+                double r = 0, g = 0, b = 0;
+                foreach (Color32 c in map.pixels)
+                {
+                    Color l = ((Color)c).linear;
+                    r += l.r;
+                    g += l.g;
+                    b += l.b;
+                }
+
+                int n = map.pixels.Length;
+                surfaceMean[map.name] = new Color((float)(r / n), (float)(g / n), (float)(b / n));
+            }
+
+            TextureBake.Write(maps);
+            foreach (string s in wanted)
+            {
+                string path = $"{TextureBake.Folder}/TG_{s}_N.png";
+                if (AssetImporter.GetAtPath(path) is TextureImporter ti && ti.textureType != TextureImporterType.NormalMap)
+                {
+                    ti.textureType = TextureImporterType.NormalMap;
+                    ti.SaveAndReimport();
+                }
+            }
+        }
+
+        static void Detail(Material m, string slot, Color albedo, int weather)
+        {
+            if (!DetailOf.TryGetValue(slot, out var d)) return;
+            EnsureDetail();
+            Texture2D bc = TextureBake.Load($"TG_{d.surface}_BC"), n = TextureBake.Load($"TG_{d.surface}_N");
+            if (bc == null || !surfaceMean.TryGetValue($"TG_{d.surface}_BC", out Color mean)) return;
+            Color target = albedo.linear;
+            var tint = new Color(Mathf.Min(4f, target.r / Mathf.Max(1e-3f, mean.r)), Mathf.Min(4f, target.g / Mathf.Max(1e-3f, mean.g)),
+                                 Mathf.Min(4f, target.b / Mathf.Max(1e-3f, mean.b)));
+            m.SetColor("_BaseColor", tint.gamma);
+            m.SetTexture("_BaseMap", bc);
+            float uvPerMetre = weather == 1 ? 0.5f : 1f;
+            m.SetTextureScale("_BaseMap", Vector2.one / (d.tile * uvPerMetre));
+            if (n != null)
+            {
+                m.SetTexture("_BumpMap", n);
+                m.SetFloat("_BumpScale", d.bump);
+                m.EnableKeyword("_NORMALMAP");
+            }
         }
 
         static void Opaque(Material m)
@@ -733,7 +810,7 @@ namespace DryRun.EditorTools
 
             var doors = level.GetComponentsInChildren<Door>(true).Where(d => d.pivot != null).ToList();
             var dressed = new List<string>();
-            foreach (Placed p in placed.Where(q => q.zone.name == "jeweller" && q.row.moving))
+            foreach (Placed p in placed.Where(q => q.zone.name == "jeweller" && q.row.moving || q.zone.name == "yard" && q.row.model.Contains("Gate")))
             {
                 Door door = doors.OrderBy(d => (d.pivot.position - p.go.transform.position).magnitude).FirstOrDefault();
                 if (door == null || (door.pivot.position - p.go.transform.position).magnitude > 1.5f)
@@ -845,10 +922,15 @@ namespace DryRun.EditorTools
             Transform group = LevelKit.Group("Night Lights", root);
             var lights = new List<Light>();
             int shadows = 0;
+            // The grey-box's own night lights stay (PhaseLighting owns them): an art lamp within 1.5 m of one adds none.
+            PhaseLighting phase = level.GetComponentInChildren<PhaseLighting>(true);
+            var greybox = phase != null && phase.nightOnly != null ? phase.nightOnly.Where(l => l != null).Select(l => l.transform.position).ToList() : new List<Vector3>();
+            int shared = 0;
             foreach (Placed p in placed)
             {
                 if (!LampLights.TryGetValue(p.row.model, out var spec)) continue;
                 Vector3 pos = p.go.transform.TransformPoint(spec.offset);
+                if (greybox.Any(g => (g - pos).magnitude < 1.5f)) { shared++; continue; }
                 bool street = spec.watts >= 60f;
                 bool near = Vector2.Distance(new Vector2(pos.x, pos.z), BlockCentre) < 35f;
                 lights.Add(PointLight(group, "Lamp " + p.row.id, pos, LampColour, 0.3f * Mathf.Sqrt(spec.watts), 1.1f * Mathf.Sqrt(spec.watts),
@@ -857,7 +939,7 @@ namespace DryRun.EditorTools
 
             // The lit shop window: the display lighting behind the jeweller's window (O03) stays on at night.
             lights.Add(PointLight(group, "Shop Window O03", new Vector3(2.9f, 2.3f, 0.9f), new Color(1f, 0.93f, 0.82f), 2.2f, 4.5f, false));
-            report.Add($"night lights: {lights.Count} ({shadows} with shadows)");
+            report.Add($"night lights: {lights.Count} ({shadows} with shadows); {shared} lamps lit by the grey-box's own light");
             return lights;
         }
 
@@ -891,8 +973,8 @@ namespace DryRun.EditorTools
             // Overcast late afternoon (assemble.py KEYS day): a weak low sun at azimuth 250, elevation 14, haze from 150 m.
             art.day = new L1ArtLighting.Key
             {
-                sky = Hex("#8A909A"), equator = Hex("#B9B7B2"), ground = Hex("#55565A"), ambientIntensity = 1.0f,
-                sunColor = Hex("#F4E8D8"), sunIntensity = 0.9f, sunShadowStrength = 0.55f, sunEuler = new Vector3(14f, 70f, 0f),
+                sky = Hex("#8A909A"), equator = Hex("#B9B7B2"), ground = Hex("#55565A"), ambientIntensity = 1.2f,
+                sunColor = Hex("#F4E8D8"), sunIntensity = 0.4f, sunShadowStrength = 0.4f, sunEuler = new Vector3(14f, 70f, 0f),
                 fogColor = Hex("#B3AEA6"), fogStart = 90f, fogEnd = 850f, background = Hex("#B4B3AF"),
             };
             // Night: dark blue ambient, a faint moon, light fog.
