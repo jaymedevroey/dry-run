@@ -209,8 +209,10 @@ def _putty(m, x0, x1, z0, z1, y, w=0.011, d=0.006, slot=LIGHT):
 
 
 def sash(m, x0, x1, z0, z1, y0, y1, bottom=0.05, top=0.045, stile=0.045, bar=0.02, bars=1, horns=False,
-         slot=LIGHT):
-    """One sash: stiles, rails, `bars` vertical glazing bars, its panes, putty fillets outside."""
+         slot=LIGHT, glass=None):
+    """One sash: stiles, rails, `bars` vertical glazing bars, its panes (into the model `glass` when given: a pane
+    the game can break), putty fillets outside."""
+    gm = glass if glass is not None else m
     m.box((x0, y0, z0), (x0 + stile, y1, z1), slot, bevel=0.003)
     m.box((x1 - stile, y0, z0), (x1, y1, z1), slot, bevel=0.003)
     m.box((x0 + stile, y0, z1 - top), (x1 - stile, y1, z1), slot, bevel=0.003)
@@ -227,7 +229,7 @@ def sash(m, x0, x1, z0, z1, y0, y1, bottom=0.05, top=0.045, stile=0.045, bar=0.0
     for i in range(len(cuts) - 1):
         a = cuts[i] + (bar / 2 if i > 0 else 0.0)
         b = cuts[i + 1] - (bar / 2 if i < len(cuts) - 2 else 0.0)
-        m.box((a - 0.004, ym - 0.002, gz0 - 0.004), (b + 0.004, ym + 0.002, gz1 + 0.004), GLASS)
+        gm.box((a - 0.004, ym - 0.002, gz0 - 0.004), (b + 0.004, ym + 0.002, gz1 + 0.004), GLASS)
         _putty(m, a, b, gz0, gz1, ym - 0.002, slot=slot)
 
 
@@ -240,7 +242,7 @@ def sash_geometry(o, y0=0.015):
             "travel": round(sz1 - (zm + 0.017) - 0.02, 3)}
 
 
-def sash_window(m, o, y0=0.015, lower_into=None, slot=LIGHT):
+def sash_window(m, o, y0=0.015, lower_into=None, slot=LIGHT, upper_glass=None):
     """A sash window 2 over 2 inside the 0.10 m shell wall (frame y0 .. y0 + 0.07): box frame with pulley stiles,
     head, sloped timber sill and parting beads, the upper sash outside, the lower sash inside. lower_into: build the
     lower sash into that model (the stair window's sash slides up)."""
@@ -254,7 +256,8 @@ def sash_window(m, o, y0=0.015, lower_into=None, slot=LIGHT):
     m.box((x0 + 0.055, y0 - 0.034, z0 + 0.012), (x1 - 0.055, y0 - 0.022, z0 + 0.03), slot)          # sill nose
     for x in (x0 + 0.055, x1 - 0.067):                                                                # parting beads
         m.box((x, y0 + 0.031, z0 + 0.03), (x + 0.012, y0 + 0.039, z1 - 0.055), slot)
-    sash(m, sx0 + 0.002, sx1 - 0.002, zm - 0.017, sz1, y0 + 0.002, y0 + 0.030, bottom=0.034, horns=True, slot=slot)
+    sash(m, sx0 + 0.002, sx1 - 0.002, zm - 0.017, sz1, y0 + 0.002, y0 + 0.030, bottom=0.034, horns=True, slot=slot,
+         glass=upper_glass)
     t = lower_into if lower_into is not None else m
     sash(t, sx0 + 0.002, sx1 - 0.002, sz0, zm + 0.017, y0 + 0.040, y0 + 0.068, bottom=0.07, top=0.034, slot=slot)
     for x in (sx0 + 0.12, sx1 - 0.14):                                                                # sash lifts
