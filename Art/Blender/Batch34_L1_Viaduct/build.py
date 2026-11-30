@@ -40,6 +40,10 @@ from drylib import materials as MAT     # noqa: E402
 from drylib import render as R          # noqa: E402
 from drylib import shapes as SH         # noqa: E402
 
+sys.path.insert(0, HERE)
+import beyond as BY                     # noqa: E402
+import ivy as IV                        # noqa: E402
+
 BATCH = "Batch34_L1_Viaduct"
 BLOCK = os.path.join(REPO, "docs", "level", "L1_block.json")
 REF = os.path.join(REPO, "docs", "reference", "tutorial-surroundings", "concept_01.png")
@@ -62,6 +66,14 @@ NEW_CLASSES = {
                              unity="M_Stain_Lime (new: lime bloom run from weep holes on brick, 3 mm proud strips)"),
     "Stain_Damp":       dict(albedo="#4F423C", metallic=0.0, smooth=0.55, kind="plain",
                              unity="M_Stain_Damp (new: dark wet run-off streaks under the string course, 3 mm proud)"),
+    "Soot_Black":       dict(albedo="#2E2A27", metallic=0.0, smooth=0.20, kind="plain",
+                             unity="M_Soot_Black (new, smallfixes: soot film along the underpass vault's crown, 4 mm "
+                                   "inside the brick; matte warm black)"),
+    "Ivy_Shade":        dict(albedo="#262B1C", metallic=0.0, smooth=0.15, kind="plain",
+                             unity="M_Ivy_Shade (new, smallfixes: the dark under-layer of the viaduct's ivy, an opaque "
+                                   "sheet 2 to 12 cm in front of the masonry behind the leaf cards; deep green-black)"),
+    "Paint_Road_White": dict(albedo="#D2D0C8", metallic=0.0, smooth=0.45, kind="plain",
+                             unity="same slot as Batch25 (road markings beyond the underpass)"),
 }
 MAT.CLASSES.update(NEW_CLASSES)
 TUNNEL_ON = ("#FFE2BC", 5.0)
@@ -73,7 +85,7 @@ A_E, B_E = (15.22, -60.0), (39.22, 60.0)     # east face, south end on the left 
 FLEN = math.hypot(24.0, 120.0)
 KU = FLEN / 120.0                            # face length per metre of level z
 T_PERP = 9.0 / KU                            # thickness square to the faces
-FOOT = -2.6
+FOOT = -6.0                                  # smallfixes: deep enough for every terrain and the canal bed
 STRING_Z, STRING_H = 5.28, 0.32              # LEVEL_L1 11: 5.6 m to the string course (its top)
 PARAPET_Z, COPING_Z, TOP_Z = 5.6, 6.45, 6.6  # B15 parapet_top 6.6
 FILL_Z = 6.85                                # earth under the ballast (K10, ballast to 7.0 and above)
@@ -256,8 +268,6 @@ PILASTERS_W = [(62.0, 62.9), (74.3, 75.8), (87.2, 88.7)] + [(c - 0.7, c + 0.7) f
                                                             (8.0, 17.0, 26.0, 35.0, 44.0, 53.0, 97.0, 106.0, 115.0)]
 PILASTERS_E = [(c - 0.7, c + 0.7) for c in (10.0, 28.0, 46.0, 64.0, 82.0, 100.0, 118.0)]
 PIL_PROUD = 0.28
-END_X = 26.0                                 # K14: the underpass ends in a wall at x 26 (pos 28, 4 m thick)
-BEND = (23.0, 26.0, -4.0, 0.4, 3.2)          # the dead-end turn north: x0, x1, n0, n1, soffit
 
 
 def build_mass(m, road, canal):
@@ -266,9 +276,6 @@ def build_mass(m, road, canal):
     quay stone (canal), the underpass end and turn in dark ashlar."""
     def solid(a):
         SH.plate(a, [(6.22, -60.0), (15.22, -60.0), (39.22, 60.0), (30.22, 60.0)], FOOT, STRING_Z, BRICK)
-
-    def k14(b):
-        b.box((25.0, -11.0, -0.5), (30.0, 1.0, STRING_Z), BRICK)
 
     def road_cut(b):
         ol = road.outline(25, -0.30)
@@ -280,12 +287,7 @@ def build_mass(m, road, canal):
             if abs(pa[0] - pb[0]) < 1e-6:
                 return ASHLAR
             return BRICK
-        prism_x(b, ol, 12.0, END_X, slot, ASHLAR)
-
-    def bend_cut(b):
-        x0, x1, n0, n1, top = BEND
-        ol = [(n0, -0.30), (n1, -0.30), (n1, top), (n0, top)]
-        prism_x(b, ol, x0, x1, lambda i, pa, pb: ("Asphalt", ASHLAR, BRICK, ASHLAR)[i], ASHLAR)
+        prism_x(b, ol, 12.0, 34.0, slot, ASHLAR)     # right through the viaduct (smallfixes: no end wall)
 
     def canal_cut(b):
         ol = canal.outline(25, -3.0)
@@ -298,7 +300,7 @@ def build_mass(m, road, canal):
             return BRICK
         prism_x(b, ol, 0.0, 50.0, slot, QUAY)
 
-    carve(m, solid, [("UNION", k14), ("DIFFERENCE", road_cut), ("DIFFERENCE", bend_cut), ("DIFFERENCE", canal_cut)])
+    carve(m, solid, [("DIFFERENCE", road_cut), ("DIFFERENCE", canal_cut)])
 
 
 def ring(m, arch, xface, sgn, count=31, depth=0.50, key=0.12, proud=0.045, back=0.45, joint=0.008, header=True):
@@ -419,10 +421,11 @@ def build_wall(road, canal, piv):
                      (T_PERP - PARAPET_T + 0.05, 6.40), (T_PERP - 2.0, FILL_Z), (2.0, FILL_Z),
                      (PARAPET_T - 0.05, 6.40)], 0.0, FLEN, GREEN, at=K._yz_frame(0.0))
     ue = lambda n: (n + 60.0) * KU
-    e_arch = [(ue(canal.n0 - canal.hs), ue(canal.n0 + canal.hs))]
+    e_arch = [(ue(canal.n0 - canal.hs), ue(canal.n0 + canal.hs)), (ue(road.n0 - road.hs), ue(road.n0 + road.hs))]
     with K.at(m, K.facade_frame(A_E, B_E)):
         face_dressing(m, PILASTERS_E, e_arch, rng, west=False)
     ring(m, canal, xe, -1.0, count=19, depth=0.5, key=0.12, header=False)
+    ring(m, road, xe, -1.0)                         # the far mouth of the road arch
     m.pop()
     return m
 
@@ -468,47 +471,46 @@ def build_tunnel_light(road, piv_x, h):
 
 
 def build_underpass(road, piv):
-    m = K.new_model("SM_L1_Viaduct_Underpass", role="L1 G17 underpass floor, footway and kerb, the dead end (K14) "
-                                                     "with its light")
+    m = K.new_model("SM_L1_Viaduct_Underpass", role="L1 G17 underpass at full length: floor, footway and kerb, "
+                                                     "drainage, soot, lime and damp on the barrel, the conduit")
     m.push(Matrix.Translation((-piv[0], -piv[1], 0.0)))
-    s, nn = road.n0 - road.hs, road.n0 + road.hs
-    kerb_n = -3.6
-    # carriageway (wet asphalt) from the face line to the end wall, and on into the turn
-    SH.plate(m, [(xw(s), s), (END_X, s), (END_X, kerb_n), (xw(kerb_n), kerb_n)], -0.30, -0.12, "Asphalt")
-    x0, x1, n0, n1, top = BEND
-    SH.plate(m, [(x0 + 0.15, kerb_n), (x1, kerb_n), (x1, n1), (x0 + 0.15, n1)], -0.30, -0.12, "Asphalt")
-    # footway on the north side up to the turn, granite kerb on its edge and round its end
-    SH.plate(m, [(xw(kerb_n + 0.15), kerb_n + 0.15), (x0, kerb_n + 0.15), (x0, nn), (xw(nn), nn)], -0.30, 0.0,
-             "Stone_Flag")
-    SH.plate(m, [(xw(kerb_n), kerb_n), (x0 + 0.15, kerb_n), (x0 + 0.15, kerb_n + 0.15), (xw(kerb_n + 0.15),
-                                                                                        kerb_n + 0.15)],
-             -0.30, 0.0, "Granite_Kerb")
-    SH.plate(m, [(x0, kerb_n + 0.15), (x0 + 0.15, kerb_n + 0.15), (x0 + 0.15, nn), (x0, nn)], -0.30, 0.0,
-             "Granite_Kerb")
-    # a drainage channel along the south wall: cast-iron grating
-    for i in range(int((END_X - xw(s) - 0.6) // 1.0)):
-        xa = xw(s) + 0.4 + i * 1.0
-        m.box((xa, s + 0.05, -0.125), (xa + 0.92, s + 0.33, -0.115), "Cast_Iron_Black")
-    # the light on the end wall, lighting the turn
-    with K.at(m, Matrix(((0, 0, -1, END_X), (-1, 0, 0, -7.2), (0, 1, 0, 2.9), (0, 0, 0, 1)))):
-        bulkhead(m)
+    V = __import__("types").SimpleNamespace(**globals())
+    BY.underpass_floor(V, m, road)
+    BY.tunnel_dressing(V, m, road, random.Random(3420))
     m.pop()
     return m
 
 
 # ---------------------------------------------------------------- barrier X04
 
-def build_barrier(road, piv):
-    """In the west facade frame: the boom on its hinge post (south) resting in a fork post (north), 7.0 m long, axis
-    at 0.95 m (X04 boom_y), red and white bands; three guard-rail panels under it; a road-closed sign."""
-    m = geo.Model("SM_L1_Viaduct_Barrier", kind="hero", role="L1 X04 underpass barrier")
-    gnd = lambda u: ground_h(n_of(u))
+FAR_FRAME = ((28.4, -1.2), (28.4, -11.0))    # the far mouth's barrier line, u = -1.2 - level z, y east
+
+
+def far_gnd(u):
+    n = FAR_FRAME[0][1] - u
+    return 0.0 if n > -3.6 or n < -9.6 else -0.12
+
+
+def build_barrier(road, piv, far=False):
+    """In a facade frame (street side -y): the boom on its hinge post (south) resting in a fork post (north), 7.0 m
+    long, axis at 0.95 m (X04 boom_y), red and white bands; three guard-rail panels under it; a road-closed sign.
+    far: the same barrier across the far mouth (west face of the frame towards the tunnel), with mesh fence panels
+    closing both footways."""
+    if far:
+        m = geo.Model("SM_L1_Viaduct_BarrierFar", kind="hero", role="L1 barrier and fencing across the far mouth of "
+                                                                 "the underpass")
+        gnd, frame, hinge_u = far_gnd, K.facade_frame(*FAR_FRAME), 8.7
+    else:
+        m = geo.Model("SM_L1_Viaduct_Barrier", kind="hero", role="L1 X04 underpass barrier")
+        gnd, frame, hinge_u = (lambda u: ground_h(n_of(u))), K.facade_frame(A_W, B_W), road.u1 - 0.40
     yb = -0.47
-    hinge_u = road.u1 - 0.40
     rest_u = hinge_u - 6.40
     by = 0.95
     m.push(Matrix.Translation((-piv[0], -piv[1], 0.0)))
-    with K.at(m, K.facade_frame(A_W, B_W)):
+    with K.at(m, frame):
+        if far:
+            BY.heras(m, 0.22, rest_u - 0.12, -0.28, gnd)
+            BY.heras(m, hinge_u + 0.30, 9.55, -0.28, gnd)
         # hinge housing
         g = gnd(hinge_u)
         m.box((hinge_u - 0.17, -0.38, g), (hinge_u + 0.17, -0.06, by - 0.10), "Paint_Enclosure_Grey", bevel=0.01)
@@ -617,66 +619,6 @@ def clump(m, c, rx, ry, rz, slot, rng, nu=8, nv=4, flat=0.45, amp=0.28):
         for j in range(len(rings) - 1):
             face((rings[j][k], rings[j + 1][k], rings[j + 1][k2], rings[j][k2]))
     m.parts += 1
-
-
-def ivy_drape(m, u0, u1, drop, rng, autumn=0.06, y_wall=-0.17, deep=()):
-    """Ivy hanging over the coping and down the face (facade frame): strands of small flattened leaf masses, longest
-    in the middle, with a ragged foot; a roll of leaves over the coping. deep: [(ua, ub, y)] where the face stands
-    out further (a pier and its string course)."""
-    seed = rng.random() * 50.0
-    width = u1 - u0
-    ns = max(2, int(width / 0.50))
-    for i in range(ns + 1):
-        t = i / ns
-        u = u0 + width * t + (rng.random() - 0.5) * 0.15
-        e = math.sin(math.pi * min(max(t, 0.02), 0.98)) ** 0.7
-        ln = drop * (0.2 + 0.8 * e) * (0.65 + 0.35 * (0.5 + 0.5 * NOISE.noise(Vector((t * 6.0, seed, 0.0)))))
-        yw = y_wall
-        for ua, ub, yd in deep:
-            if ua - 0.3 < u < ub + 0.3:
-                yw = min(yw, yd)
-        # over the coping
-        clump(m, (u, 0.15 + rng.random() * 0.25, TOP_Z + 0.08), 0.34, 0.32, 0.17, GREEN, rng, nu=8, nv=3,
-              flat=0.3, amp=0.25)
-        h = TOP_Z - 0.05 - rng.random() * 0.1
-        k = 0
-        while h > TOP_Z - ln:
-            if k > 1 and rng.random() < 0.14:
-                h -= 0.25
-                k += 1
-                continue
-            taper = max(0.55, 1.0 - k * 0.05)
-            rz = (0.20 + rng.random() * 0.16) * taper
-            rx = (0.26 + rng.random() * 0.18) * taper
-            ry = 0.08 + rng.random() * 0.08
-            slot = AUTUMN if rng.random() < autumn else GREEN
-            c = (u + (rng.random() - 0.5) * 0.30, yw - ry * 0.9 - rng.random() * 0.06, h)
-            if h > STRING_Z - 0.05:
-                c = (c[0], min(c[1], -0.20 - ry), h)
-            clump(m, c, rx, ry, rz, slot, rng, nu=8, nv=4, flat=1.0, amp=0.32)
-            h -= (0.30 + rng.random() * 0.12) * taper
-            k += 1
-
-
-def build_ivy(piv):
-    m = K.new_model("SM_L1_Viaduct_Ivy", role="L1 B15 ivy hanging over the parapet and down the face")
-    rng = random.Random(3417)
-    m.push(Matrix.Translation((-piv[0], -piv[1], 0.0)))
-    deep = [(a, b, -PIL_PROUD - 0.20) for a, b in PILASTERS_W]
-    with K.at(m, K.facade_frame(A_W, B_W)):
-        # the big drape over the pier between the arches (view D), over the road arch's south shoulder, a few
-        # over the canal arch and along the wall, and a ragged fringe over the coping on the visible stretch
-        for u0, u1, drop in ((71.2, 78.9, 3.3), (66.6, 69.8, 1.1), (55.0, 59.8, 1.5), (80.4, 83.6, 1.5),
-                             (88.6, 92.4, 2.3), (44.0, 47.2, 1.2), (96.0, 99.5, 1.8), (34.0, 36.5, 0.9)):
-            ivy_drape(m, u0, u1, drop, rng, deep=deep)
-        u = 24.0
-        while u < 104.0:
-            w = 1.0 + rng.random() * 2.0
-            if rng.random() < 0.55:
-                ivy_drape(m, u, u + w, 0.35 + rng.random() * 0.45, rng, autumn=0.15, deep=deep)
-            u += w + 0.6 + rng.random() * 1.8
-    m.pop()
-    return m
 
 
 def build_scrub(piv):
@@ -841,6 +783,11 @@ EYES = {
     "eye_quay_end": ((9.0, 1.65, -14.8), (16.0, 2.2, -14.4)),
 }
 
+def types_ns(**kw):
+    import types
+    return types.SimpleNamespace(**kw)
+
+
 def soften(obj):
     """Leaf masses read as soft lumps, not cut stone: every edge smooth, the weighted custom normals that
     export.finish applies (it keeps edges above 40 degrees sharp) cleared back to smooth vertex normals."""
@@ -898,20 +845,44 @@ def main():
     inst.append({"model": wall.name, "id": "B15", "ids": ["B15", "X05", "X08 (the pier's wall)", "O57 (ring)",
                                                           "O59 (ring and barrel)"],
                  "position": [piv_wall[0], 0.0, piv_wall[1]], "yaw": 0.0, "scale": 1.0, "solid": True,
-                 "note": "pivot: B15 footprint centroid on level y 0; the mass reaches down to y -2.6 under the "
-                         "water and the ground"})
-    for fol in (build_ivy(piv_wall), build_scrub(piv_wall)):
-        models.append((fol, piv_wall))
-        inst.append({"model": fol.name, "id": "B15", "position": [piv_wall[0], 0.0, piv_wall[1]], "yaw": 0.0,
-                     "scale": 1.0, "solid": False, "note": "foliage masses, no collision"})
+                 "note": "pivot: B15 footprint centroid on level y 0; the mass reaches down to y -6.0 under the "
+                         "water and the ground; the road barrel runs right through (no end wall)"})
+    inst.append({"model": "SM_L1_Viaduct_Ivy", "id": "B15", "position": [piv_wall[0], 0.0, piv_wall[1]], "yaw": 0.0,
+                 "scale": 1.0, "solid": False, "keep": True,
+                 "note": "finished ivy and bramble cover of leaf cards on the Batch35 slots Foliage_Card_Green and "
+                         "Foliage_Card_Autumn, with Bark stems and the Ivy_Shade under-layer: not a stand-in mass, "
+                         "place as is (no library swap); no collision"})
+    scrub = build_scrub(piv_wall)
+    models.append((scrub, piv_wall))
+    inst.append({"model": scrub.name, "id": "B15", "position": [piv_wall[0], 0.0, piv_wall[1]], "yaw": 0.0,
+                 "scale": 1.0, "solid": False, "note": "foliage stand-in masses (library swap), no collision"})
     piv_up = (21.5, -6.1)
     up = build_underpass(road, piv_up)
     models.append((up, piv_up))
-    inst.append({"model": up.name, "id": "G17", "ids": ["G17", "K14 (the end wall's light; the wall itself is "
-                                                         "carved in SM_L1_Viaduct_Wall)"],
-                 "position": [piv_up[0], 0.0, piv_up[1]], "yaw": 0.0, "scale": 1.0, "solid": False,
-                 "lit": ["Emit_Tunnel_Warm (the bulkhead on the end wall)"],
-                 "note": "behind the barrier: never walked; floor top -0.12, footway 0.0"})
+    inst.append({"model": up.name, "id": "G17", "position": [piv_up[0], 0.0, piv_up[1]], "yaw": 0.0, "scale": 1.0,
+                 "solid": False, "note": "behind the barrier: never walked; floor top -0.12, footway 0.0; runs "
+                                         "from the west face to the east face"})
+    V = __import__("types").SimpleNamespace(**globals())
+    piv_by = (37.0, -6.1)
+    by_m = BY.build_beyond(V, road, piv_by)
+    models.append((by_m, piv_by))
+    inst.append({"model": by_m.name, "id": "K14", "position": [piv_by[0], 0.0, piv_by[1]], "yaw": 0.0,
+                 "scale": 1.0, "solid": False,
+                 "lit": ["Emit_Window_Warm (two windows)"],
+                 "note": "replaces K14's dead end: the road beyond the far mouth, yard walls, cross street and two "
+                         "house fronts; beyond the far barrier, never walked"})
+    piv_bf = (FAR_FRAME[0][0], -6.1)
+    barf, _, _ = build_barrier(road, piv_bf, far=True)
+    models.append((barf, piv_bf))
+    inst.append({"model": barf.name, "id": "K14", "position": [piv_bf[0], 0.0, piv_bf[1]], "yaw": 0.0,
+                 "scale": 1.0, "solid": True,
+                 "note": "boom barrier, guard-rail panels and mesh fence panels across the far mouth (x 27.9 to "
+                         "28.2); out of reach behind X04"})
+    lamp = BY.build_lamp()
+    models.append((lamp, (BY.LAMP_POS[0], BY.LAMP_POS[1])))
+    inst.append({"model": lamp.name, "id": "K14", "position": [BY.LAMP_POS[0], 0.0, BY.LAMP_POS[1]], "yaw": 0.0,
+                 "scale": 1.0, "solid": False, "lit": ["Emit_Lamp_Warm (the bowl)"],
+                 "note": "street lamp of the cross street beyond the underpass; arm over the carriageway (west)"})
     d = (Vector(B_W) - Vector(A_W)) / FLEN
     nin = Vector((-d.y, d.x))
     uc = (road.u0 + road.u1) / 2
@@ -925,8 +896,9 @@ def main():
                          "boom axis 0.95, hinge post south, rest post north"})
     lamps, lights = [], []
     tl, tl_pos = None, []
-    for pid in ("P73", "P74"):
-        pr = props[pid]
+    tunnel_lights = [("P73", props["P73"]), ("P74", props["P74"]),
+                     ("G17", {"pos": [25.5, 3.6, -3.5], "note": "third bulkhead, no inventory id"})]
+    for pid, pr in tunnel_lights:
         m_l, p, outv = build_tunnel_light(road, 0.0, pr["pos"][1])
         if tl is None:
             tl = m_l
@@ -942,29 +914,49 @@ def main():
         lamps.append(lw)
         lights.append({"id": pid, "position": [round(lw[0], 3), round(lw[2], 3), round(lw[1], 3)],
                        "type": "point", "colour": TUNNEL_ON[0], "range": 9.0, "note": "0.28 m below the diffuser"})
-    lw = (END_X - 0.4, -7.2, 2.75)
+    hx, hz = BY.LAMP_HEAD
+    lw = (BY.LAMP_POS[0] + hx, BY.LAMP_POS[1], hz - 0.08)
     lamps.append(lw)
-    lights.append({"id": "K14", "position": [lw[0], lw[2], lw[1]], "type": "point", "colour": TUNNEL_ON[0],
-                   "range": 7.0, "note": "the light on the underpass end wall (in SM_L1_Viaduct_Underpass)"})
+    lights.append({"id": "K14", "position": [round(lw[0], 3), round(lw[2], 3), round(lw[1], 3)], "type": "point",
+                   "colour": "#FFD9A0", "range": 12.0, "note": "SM_L1_Viaduct_StreetLamp, below its hood"})
 
     total = 0
     for m, piv in models:
         obj = K.realize(m, coll, mats)
-        if m.name in ("SM_L1_Viaduct_Ivy", "SM_L1_Viaduct_Scrub"):
+        if m.name == "SM_L1_Viaduct_Scrub":
             soften(obj)
         fbx = E.export_fbx(m, export_dir)
         met = E.metrics(m, fbx, REPO)
         metrics[m.name] = met
-        n_inst = 2 if piv is None else 1
+        n_inst = 3 if piv is None else 1
         total += met["triangles"] * n_inst
         log(f"{m.name}: {met['triangles']} tris of {met['budget']} (x{n_inst}), slots {met['material_slots']}, "
             f"open edges {met['open_edges']}, degenerate {met['degenerate_faces']}, size {met['bounds_unity']['size']}")
         if piv is not None:
             obj.location = (piv[0], piv[1], 0.0)
     tl.obj.location = (tl_pos[0][0], tl_pos[0][2], tl_pos[0][1])
-    dup = tl.obj.copy()
-    coll.objects.link(dup)
-    dup.location = (tl_pos[1][0], tl_pos[1][2], tl_pos[1][1])
+    for p in tl_pos[1:]:
+        dup = tl.obj.copy()
+        coll.objects.link(dup)
+        dup.location = (p[0], p[2], p[1])
+    # the ivy: leaf cards meshed with Batch35's code, exported as it builds them
+    IV.materials_for(mats)
+    P = dict(TOP_Z=TOP_Z, COPING_Z=COPING_Z, STRING_Z=STRING_Z, STRING_H=STRING_H, PIL_PROUD=PIL_PROUD,
+             PARAPET_T=PARAPET_T, FILL_Z=FILL_Z, arches=[road, canal], n_of=n_of,
+             ground=lambda u: ground_h(n_of(u)), u_range=(0.3, FLEN - 0.3),
+             piers=[(a, b) for a, b in PILASTERS_W
+                    if not any(x - 0.2 < b and a < y + 0.2 for x, y in ((road.u0, road.u1), (canal.u0, canal.u1)))],
+             curtains=[(75.0, 4.5, 2.2), (58.0, 5.0, 1.4), (42.0, 6.0, 1.0), (92.0, 4.0, 1.6), (106.0, 5.0, 1.0),
+                       (24.0, 6.0, 0.8)])
+    Mf = Matrix.Translation((-piv_wall[0], -piv_wall[1], 0.0)) @ K.facade_frame(A_W, B_W)
+    ivy_ob, ist = IV.build(P, Mf, piv_wall, coll, mats)
+    ivy_m = types_ns(name="SM_L1_Viaduct_Ivy", obj=ivy_ob)
+    fbx = E.export_fbx(ivy_m, export_dir)
+    ivy_ob.location = (piv_wall[0], piv_wall[1], 0.0)
+    metrics["SM_L1_Viaduct_Ivy"] = dict(ist, fbx=os.path.relpath(fbx, REPO).replace("\\", "/"),
+                                        material_slots=IV.SLOTS)
+    total += ist["triangles"]
+    log(f"SM_L1_Viaduct_Ivy: {ist}")
     log(f"total triangles in the zone {total}")
     placement = {"batch": BATCH, "units": "metres, level (Unity) axes: x east, y up, z north; yaw about +y",
                  "instances": inst, "lights": lights,
