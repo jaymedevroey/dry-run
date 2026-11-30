@@ -2,6 +2,8 @@
 
 `Tools/blender/drylib/kit_l1.py` (import as `from drylib import kit_l1 as K`). Materials: `mats = MAT.build_l1()`
 builds every class plus the kit slots; `MAT.set_l1_emission(mats, "night")` lights the two `Emit_*` slots for review.
+Weathering is in the materials: an optional vertex colour attribute `Weather` on any mesh adds soot (R) and moss or
+algae (G); the quay's algae band also follows object z below -0.5 m (coping at 0), slate moss grows below z 7.8 m.
 Every function draws into a `geo.Model` `m` in its current frame and returns a dict (`slots`, and `opening`, `lit`,
 `pitch_deg`, `top` or `outlet_y` where named). Facade frame: u along the wall left to right seen from outside, outer
 face at y = 0, wall into +y, z up from the pavement; push it with `with K.at(m, K.facade_frame(a, b)):` where a and b

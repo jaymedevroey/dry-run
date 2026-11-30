@@ -746,12 +746,12 @@ def build_loot_details(mats):
 # below the reflection. Surface detail (brick courses, slate courses, ashlar and paving joints, soot, moss) is
 # procedural colour and bump in build_l1_details(), never geometry. The kit (drylib/kit_l1.py) uses only these slots.
 L1_CLASSES = {
-    "Stone_Ashlar_Buff":    dict(albedo="#BFA98F", metallic=0.0, smooth=0.22, kind="ashlar",   unity="M_Stone_Ashlar_Buff (new: buff sandstone ashlar of the jeweller's front, 600 x 300 mm blocks on 6 mm joints, soot below the cornice and sills)"),
+    "Stone_Ashlar_Buff":    dict(albedo="#B9A48F", metallic=0.0, smooth=0.22, kind="ashlar",   unity="M_Stone_Ashlar_Buff (new: buff sandstone ashlar of the jeweller's front, 600 x 300 mm blocks on 6 mm joints, soot below the cornice and sills)"),
     "Stone_Dressed":        dict(albedo="#CDBDA8", metallic=0.0, smooth=0.25, kind="dressed",  unity="M_Stone_Dressed (new: tooled stone of heads, sills, copings, quoins, string courses and cornices; lighter than the ashlar, weathered)"),
     "Render_Buff":          dict(albedo="#BCAE98", metallic=0.0, smooth=0.18, kind="render",   unity="M_Render_Buff (new: buff lime render, stained under sills and at the foot, flaking patches)"),
     "Render_White":         dict(albedo="#CEC7BD", metallic=0.0, smooth=0.20, kind="render",   unity="M_Render_White (new: white painted render, dirty grey-white, stained and flaking)"),
-    "Brick_RedBrown":       dict(albedo="#745A50", metallic=0.0, smooth=0.18, kind="brick",    unity="M_Brick_RedBrown (new: red-brown stock brick, Flemish-look stretcher courses 215 x 65 mm on 10 mm mortar joints, brick-to-brick variation, soot)"),
-    "Slate_Roof":           dict(albedo="#6E6D70", metallic=0.0, smooth=0.40, kind="slate",    unity="M_Slate_Roof (new: Welsh slate, 250 mm gauge courses parallel to the eaves, staggered joints, moss towards the eaves)"),
+    "Brick_RedBrown":       dict(albedo="#765C4F", metallic=0.0, smooth=0.18, kind="brick",    unity="M_Brick_RedBrown (new: red-brown stock brick, Flemish-look stretcher courses 215 x 65 mm on 10 mm mortar joints, brick-to-brick variation, soot)"),
+    "Slate_Roof":           dict(albedo="#5E5A56", metallic=0.0, smooth=0.40, kind="slate",    unity="M_Slate_Roof (new: Welsh slate, 250 mm gauge courses parallel to the eaves, staggered joints, moss towards the eaves)"),
     "Clay_Ridge":           dict(albedo="#735044", metallic=0.0, smooth=0.30, kind="clay",     unity="M_Clay_Ridge (new: red clay ridge and hip tiles)"),
     "Clay_Pot":             dict(albedo="#A6654B", metallic=0.0, smooth=0.25, kind="clay",     unity="M_Clay_Pot (new: terracotta chimney pots, sooted at the rim)"),
     "Lead_Sheet":           dict(albedo="#7C8184", metallic=0.0, smooth=0.32, kind="lead",     unity="M_Lead_Sheet (new: weathered lead with white-grey patina: valleys, flashings, dormer cheeks' aprons; dielectric, the patina is the surface)"),
@@ -759,9 +759,9 @@ L1_CLASSES = {
     "Timber_Painted_Light": dict(albedo="#D9D5CB", metallic=0.0, smooth=0.45, kind="timber",   unity="M_Timber_Painted_Light (new: off-white paint on timber: sash frames, glazing bars, casements)"),
     "Glass_Window":         dict(albedo="#C9D3D0", metallic=0.0, smooth=0.94, kind="glass",    unity="M_Glass_Window (new variant of M_Glass: single float glazing of sashes and shop windows, a little dirt)"),
     "Cast_Iron_Black":      dict(albedo="#2E3031", metallic=0.0, smooth=0.38, kind="iron",     unity="M_Cast_Iron_Black (new: black-painted cast iron: gutters, downpipes, railings, lamp posts; rust bloom at joints)"),
-    "Stone_Flag":           dict(albedo="#968B7E", metallic=0.0, smooth=0.30, kind="flags",    unity="M_Stone_Flag (new: sandstone paving flags 600 x 450 mm, joints, tone per flag)"),
+    "Stone_Flag":           dict(albedo="#857B70", metallic=0.0, smooth=0.30, kind="flags",    unity="M_Stone_Flag (new: sandstone paving flags 600 x 450 mm, joints, tone per flag)"),
     "Granite_Kerb":         dict(albedo="#7A797A", metallic=0.0, smooth=0.35, kind="granite",  unity="M_Granite_Kerb (new: grey granite kerb and coping, speckle)"),
-    "Stone_Quay":           dict(albedo="#7D7063", metallic=0.0, smooth=0.25, kind="quay",     unity="M_Stone_Quay (new: quay wall blocks 900 x 450 mm, darker and greener towards the water)"),
+    "Stone_Quay":           dict(albedo="#6C655D", metallic=0.0, smooth=0.25, kind="quay",     unity="M_Stone_Quay (new: rock-faced quay wall blocks 500 x 220 mm, green-black run-off streaks from the coping, algae band towards the water)"),
     "Asphalt":              dict(albedo="#55524F", metallic=0.0, smooth=0.30, kind="asphalt",  unity="M_Asphalt (new: worn asphalt, aggregate speckle, patched)"),
     "Concrete_Slab":        dict(albedo="#8F887F", metallic=0.0, smooth=0.28, kind="concrete", unity="M_Concrete_Slab (new: yard slabs 1.2 m on joints, stained)"),
     "Boarding_Ply":         dict(albedo="#A88C68", metallic=0.0, smooth=0.25, kind="ply",      unity="M_Boarding_Ply (new: weathered exterior plywood boarding, grain)"),
@@ -867,6 +867,8 @@ def _l1_detail(m, name, spec):
     rough0 = 1.0 - spec["smooth"]
     if kind in ("plain", "glass"):
         return
+    if kind in ("brick", "slate", "flags", "quay", "ashlar"):
+        return _l1_weathered(m, name, spec)
     H, S, P, N, nz = surface_coords(nt)
     big = _noise(nt, P, 0.45, 3.0, 0.55)       # metre-scale weathering
     mid = _noise(nt, P, 3.0, 3.0, 0.5)
@@ -1009,3 +1011,172 @@ def build_l1(mats=None):
         if name not in mats:
             mats[name] = build(name, spec)
     return build_l1_details(mats)
+
+
+# ---------------------------------------------------------------- L1 kit weathering (integrator follow-up, round 7)
+# Brick, slate, flags, quay and ashlar re-sampled from concept_01: per-unit tone variation (a random value per brick,
+# slate or flag), soot and run-off below sills and eaves (review renders: Cycles ambient occlusion and vertical
+# streaks; Unity: the baked AO and the optional vertex colour), moss and lichen on slates heaviest low on the roof and
+# in valleys, flags in courses of two widths with random lengths and dark worn joints, a green algae band on the quay
+# towards the water. Optional vertex colour attribute "Weather" on any kit mesh: R adds soot, G adds moss or algae.
+
+def _floor(nt, v):
+    return _math(nt, "FLOOR", v)
+
+
+def _frac(nt, v):
+    return _math(nt, "FRACT", v)
+
+
+def _cellrand(nt, a, b, seed=0.0):
+    wn = nt.nodes.new("ShaderNodeTexWhiteNoise")
+    wn.noise_dimensions = "3D"
+    nt.links.new(_combine(nt, a, b, seed), wn.inputs["Vector"])
+    return wn.outputs["Value"]
+
+
+def _ramp4(nt, fac, stops):
+    r = nt.nodes.new("ShaderNodeValToRGB")
+    cr = r.color_ramp
+    cr.elements[0].position, cr.elements[0].color = stops[0][0], stops[0][1]
+    cr.elements[1].position, cr.elements[1].color = stops[-1][0], stops[-1][1]
+    for pos, c in stops[1:-1]:
+        e = cr.elements.new(pos)
+        e.color = c
+    nt.links.new(fac, r.inputs["Fac"])
+    return r.outputs["Color"]
+
+
+def _edge01(nt, f, w):
+    """0 within w of either end of a 0..1 fraction f, 1 inside (soft)."""
+    return _math(nt, "MINIMUM", _map(nt, f, 0.0, w), _map(nt, f, 1.0, 1.0 - w))
+
+
+def _units(nt, H, S, width, row):
+    """Running-bond units on surface coordinates: (row id, unit id, fraction along, fraction up)."""
+    r = _floor(nt, _math(nt, "DIVIDE", S, row))
+    off = _math(nt, "MULTIPLY", _math(nt, "FLOORED_MODULO", r, 2.0), width / 2)
+    xx = _math(nt, "DIVIDE", _math(nt, "ADD", H, off), width)
+    return r, _floor(nt, xx), _frac(nt, xx), _frac(nt, _math(nt, "DIVIDE", S, row))
+
+
+def _weather_attr(nt):
+    att = nt.nodes.new("ShaderNodeAttribute")
+    att.attribute_type = "GEOMETRY"
+    att.attribute_name = "Weather"
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(att.outputs["Color"], sep.inputs["Color"])
+    return sep.outputs[0], sep.outputs[1]
+
+
+def _occlusion(nt, dist):
+    ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+    ao.samples = 8
+    ao.inputs["Distance"].default_value = dist
+    return _math(nt, "SUBTRACT", 1.0, ao.outputs["AO"], clamp=True)      # 0 open, 1 occluded
+
+
+def _l1_weathered(m, name, spec):
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    base = hex_lin(spec["albedo"])
+    kind = spec["kind"]
+    H, S, P, N, nz = surface_coords(nt)
+    pz = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(P, pz.inputs["Vector"])
+    X, Y, Z = pz.outputs["X"], pz.outputs["Y"], pz.outputs["Z"]
+    wR, wG = _weather_attr(nt)
+    fine = _noise(nt, P, 40.0, 2.0, 0.5)
+    big = _noise(nt, P, 0.35, 3.0, 0.55)
+    streak = _noise(nt, _combine(nt, _math(nt, "MULTIPLY", H, 3.0), _math(nt, "MULTIPLY", S, 0.22)), 1.0, 4.0, 0.62)
+    occ = _occlusion(nt, 0.45)
+    rough = None
+    if kind == "brick":
+        r, c, fx, fy = _units(nt, H, S, 0.225, 0.075)
+        t = _cellrand(nt, r, c)
+        col = _ramp4(nt, t, [(0.0, hex_lin("#4E3E37")), (0.15, _shade(base, 0.86)), (0.6, base),
+                             (0.88, hex_lin("#7E6A5C")), (1.0, hex_lin("#736A64"))])
+        inside = _math(nt, "MULTIPLY", _edge01(nt, fx, 0.04), _edge01(nt, fy, 0.12))
+        mortar = _math(nt, "SUBTRACT", 1.0, inside)
+        col = _mix_rgb(nt, col, hex_lin("#7A7168"), mortar)
+        soot = _math(nt, "ADD", _map(nt, streak, 0.5, 0.78, 0.0, 0.55), _math(nt, "MULTIPLY", occ, 1.1))
+        soot = _math(nt, "ADD", soot, _math(nt, "ADD", _map(nt, big, 0.55, 0.75, 0.0, 0.3), wR), clamp=True)
+        col = _mix_rgb(nt, col, hex_lin("#2B2522"), _math(nt, "MULTIPLY", soot, 0.75))
+        _bump(nt, bsdf, _math(nt, "ADD", _math(nt, "MULTIPLY", mortar, -1.0), _math(nt, "MULTIPLY", fine, 0.2)), 0.6, 0.006)
+        rough = _math(nt, "ADD", 1.0 - spec["smooth"], _math(nt, "MULTIPLY", mortar, 0.06))
+    elif kind == "slate":
+        r, c, fx, fy = _units(nt, H, S, 0.30, 0.25)
+        t = _cellrand(nt, r, c)
+        col = _ramp4(nt, t, [(0.0, hex_lin("#46423F")), (0.25, _shade(base, 0.88)), (0.65, base),
+                             (0.9, hex_lin("#6E6962")), (1.0, hex_lin("#5A5658"))])
+        joint = _math(nt, "SUBTRACT", 1.0, _edge01(nt, fx, 0.02))
+        tail = _map(nt, fy, 0.08, 0.0)                         # the shadowed lower edge of each course
+        col = _mix_rgb(nt, col, hex_lin("#26231F"), _math(nt, "MAXIMUM", joint, _math(nt, "MULTIPLY", tail, 0.7)))
+        low = _map(nt, Z, 7.8, 4.6, 0.1, 1.0)                  # lower on the roof (eaves) gets more moss
+        where = _math(nt, "ADD", _math(nt, "ADD", _math(nt, "MULTIPLY", low, 0.75), _math(nt, "MULTIPLY", occ, 1.6)),
+                      wG, clamp=True)
+        patch = _map(nt, _noise(nt, P, 2.2, 5.0, 0.65), 0.42, 0.68)
+        moss = _math(nt, "MULTIPLY", patch, where, clamp=True)
+        moss = _math(nt, "MAXIMUM", moss, _math(nt, "MULTIPLY", tail, _math(nt, "MULTIPLY", patch, 0.6)))
+        col = _mix_rgb(nt, col, _mix_rgb(nt, hex_lin("#4E4A2E"), hex_lin("#665E3A"), fine), moss)
+        vor = _node(nt, "ShaderNodeTexVoronoi", Scale=14.0)
+        nt.links.new(P, vor.inputs["Vector"])
+        lichen = _math(nt, "MULTIPLY", _map(nt, vor.outputs["Distance"], 0.18, 0.1), _map(nt, big, 0.4, 0.7))
+        col = _mix_rgb(nt, col, hex_lin("#8E8A72"), _math(nt, "MULTIPLY", lichen, 0.7))
+        height = _math(nt, "ADD", fy, _math(nt, "MULTIPLY", joint, -0.5))
+        _bump(nt, bsdf, _math(nt, "ADD", height, _math(nt, "MULTIPLY", moss, 0.6)), 0.6, 0.008)
+        rough = _math(nt, "ADD", 1.0 - spec["smooth"], _math(nt, "MULTIPLY", moss, 0.35))
+    elif kind == "flags":
+        per = 1.05
+        yy = _math(nt, "FLOORED_MODULO", Y, per)
+        isb = _math(nt, "GREATER_THAN", yy, 0.6)
+        w = _math(nt, "SUBTRACT", 0.6, _math(nt, "MULTIPLY", isb, 0.15))
+        yl = _math(nt, "SUBTRACT", yy, _math(nt, "MULTIPLY", isb, 0.6))
+        row = _math(nt, "ADD", _math(nt, "MULTIPLY", _floor(nt, _math(nt, "DIVIDE", Y, per)), 2.0), isb)
+        L = _math(nt, "ADD", 0.48, _math(nt, "MULTIPLY", _cellrand(nt, row, 3.0), 0.5))
+        xx = _math(nt, "DIVIDE", _math(nt, "ADD", X, _math(nt, "MULTIPLY", _cellrand(nt, row, 9.0), 3.0)), L)
+        fid = _floor(nt, xx)
+        fx = _frac(nt, xx)
+        dx = _math(nt, "MULTIPLY", _math(nt, "MINIMUM", fx, _math(nt, "SUBTRACT", 1.0, fx)), L)
+        dy = _math(nt, "MINIMUM", yl, _math(nt, "SUBTRACT", w, yl))
+        d = _math(nt, "MINIMUM", dx, dy)
+        joint = _map(nt, d, 0.008, 0.004)
+        t = _cellrand(nt, row, fid, 5.0)
+        col = _ramp4(nt, t, [(0.0, _shade(base, 0.8)), (0.3, _shade(base, 0.92)), (0.65, base),
+                             (0.9, _shade(base, 1.1)), (1.0, hex_lin("#857C74"))])
+        worn = _math(nt, "MULTIPLY", _map(nt, d, 0.0, 0.07, 1.0, 0.0), 0.55)
+        col = _mix_rgb(nt, col, hex_lin("#3A332D"), _math(nt, "MAXIMUM", worn, joint))
+        col = _mix_rgb(nt, col, _shade(base, 0.6), _map(nt, big, 0.55, 0.8, 0.0, 0.4))
+        _bump(nt, bsdf, _math(nt, "ADD", _math(nt, "MULTIPLY", joint, -1.0),
+                              _math(nt, "ADD", _math(nt, "MULTIPLY", worn, -0.3), _math(nt, "MULTIPLY", fine, 0.2))),
+              0.5, 0.005)
+        rough = _math(nt, "SUBTRACT", 1.0 - spec["smooth"], _math(nt, "MULTIPLY", worn, 0.15))
+    elif kind in ("quay", "ashlar"):
+        wd, rw, jw = (0.50, 0.22, 0.012) if kind == "quay" else (0.60, 0.30, 0.006)
+        r, c, fx, fy = _units(nt, H, S, wd, rw)
+        t = _cellrand(nt, r, c)
+        lo, hi = (0.78, 1.15) if kind == "quay" else (0.88, 1.08)
+        col = _ramp4(nt, t, [(0.0, _shade(base, lo)), (0.5, base), (1.0, _shade(base, hi))])
+        inside = _math(nt, "MULTIPLY", _edge01(nt, fx, jw / wd), _edge01(nt, fy, jw / rw))
+        jcol = hex_lin("#4E483F") if kind == "quay" else hex_lin("#9C8E7B")
+        col = _mix_rgb(nt, col, jcol, _math(nt, "SUBTRACT", 1.0, inside))
+        stain = _math(nt, "ADD", _map(nt, streak, 0.48, 0.8, 0.0, 0.6), _math(nt, "MULTIPLY", occ, 1.0))
+        stain = _math(nt, "ADD", stain, _math(nt, "ADD", _map(nt, big, 0.5, 0.75, 0.0, 0.35), wR), clamp=True)
+        col = _mix_rgb(nt, col, hex_lin("#3A332C") if kind == "quay" else hex_lin("#4E453D"),
+                       _math(nt, "MULTIPLY", stain, 0.7))
+        if kind == "quay":       # algae band: object z below the coping (pavement 0) or the vertex colour G
+            band = _math(nt, "MAXIMUM", _map(nt, Z, -0.5, -1.5), wG)
+            alg = _math(nt, "MULTIPLY", band, _map(nt, _noise(nt, P, 3.0, 4.0, 0.6), 0.25, 0.6, 0.55, 1.0), clamp=True)
+            col = _mix_rgb(nt, col, _mix_rgb(nt, hex_lin("#3E4A2A"), hex_lin("#2C3222"), _map(nt, Z, -1.0, -1.8)), alg)
+            runs = _math(nt, "MULTIPLY", _map(nt, streak, 0.55, 0.75), _map(nt, big, 0.3, 0.6, 0.4, 1.0))
+            col = _mix_rgb(nt, col, hex_lin("#33392A"), _math(nt, "MULTIPLY", runs, 0.75))     # run-off from the coping
+            rough = _math(nt, "SUBTRACT", 1.0 - spec["smooth"], _math(nt, "MULTIPLY", alg, 0.35))
+            fine = _math(nt, "ADD", fine, _math(nt, "MULTIPLY", _noise(nt, P, 9.0, 4.0, 0.6), 1.5))   # rock face
+        else:                    # splash zone: darker and greener in the bottom 0.6 m
+            splash = _math(nt, "MAXIMUM", _map(nt, Z, 0.6, 0.0, 0.0, 0.6), _math(nt, "MULTIPLY", wG, 0.8))
+            col = _mix_rgb(nt, col, hex_lin("#5B5540"), _math(nt, "MULTIPLY", splash, _map(nt, fine, 0.3, 0.7, 0.6, 1.0)))
+        _bump(nt, bsdf, _math(nt, "ADD", _math(nt, "MULTIPLY", inside, 1.0), _math(nt, "MULTIPLY", fine, 0.3)), 0.45,
+              0.006)
+    nt.links.new(col, bsdf.inputs["Base Color"])
+    if rough is not None:
+        nt.links.new(rough, bsdf.inputs["Roughness"])
