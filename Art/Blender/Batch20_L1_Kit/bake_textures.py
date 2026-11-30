@@ -739,7 +739,7 @@ def r_timber(c, p):
     band = np.exp(-((c.y[:, None] / c.tw - 0.08) / 0.04) ** 2).astype(F)          # hand height, see above
     rub = band * sstep(0.45, 0.85, nz(c, 0.12, c.s(8), sy=0.02, octaves=3))
     under = hexl("#3D3732") if dark else hexl("#BDB5A7")
-    col = mix(col, under, rub * 0.4)
+    col = mix(col, under, rub * (0.4 if dark else 0.28))
     if not dark:
         col = mix(col, base * 0.92, sstep(0.55, 1.0, nz(c, 0.3, c.s(3), octaves=4)) * 0.12)
     h = (0.00003 * brush + 0.00001 * drag - 0.00004 * rub).astype(F)
@@ -980,12 +980,12 @@ def r_vinyl(c, p):
     vein = (1.0 - sstep(0.0, 0.03, np.abs(m - 0.5))) * sstep(0.3, 0.7, nz(c, 0.4, c.s(2), octaves=3))
     cloud = nz(c, 0.15, c.s(3), octaves=4)
     col = base[None, None, :] * (0.95 + 0.1 * cloud)[..., None]
-    col = mix(col, hexl("#6C675D"), vein * 0.35)
+    col = mix(col, hexl("#6C675D"), vein * 0.45)
     fleck = nz(c, 0.003, c.s(4), octaves=1)
     col = mix(col, hexl("#A8A397"), sstep(0.88, 1.0, fleck) * 0.4)
     col = mix(col, hexl("#625E56"), sstep(0.12, 0.0, fleck) * 0.3)
-    trail = sstep(0.55, 0.95, nz(c, 0.5, c.s(5), sy=0.06, octaves=4)) * sstep(0.35, 0.8, nz(c, 1.0, c.s(6), octaves=2))
-    col = mix(col, hexl("#5E5A52"), trail * 0.22)
+    trail = sstep(0.6, 1.0, nz(c, 0.4, c.s(5), sy=0.05, octaves=4)) * (0.6 + 0.4 * nz(c, 0.25, c.s(6), octaves=2))
+    col = mix(col, hexl("#5E5A52"), trail * 0.15)
     rng = np.random.default_rng(c.s(7))
     heel, scr = [], []
     for _ in range(10):
@@ -1131,8 +1131,8 @@ def r_velvet(c, p):
     """Velvet: dense short pile, no visible weave; soft crush marks change the tone and sheen."""
     base = hexl(p["albedo"])
     pile = nz(c, 0.0012, c.s(1), octaves=2)
-    crush = nz(c, 0.06, c.s(2), sy=0.03, octaves=4)
-    col = base[None, None, :] * (0.9 + 0.2 * crush + 0.06 * (pile - 0.5))[..., None]
+    crush = nz(c, 0.03, c.s(2), sy=0.015, octaves=4)
+    col = base[None, None, :] * (0.94 + 0.12 * crush + 0.06 * (pile - 0.5))[..., None]
     h = (0.00002 * pile + 0.00003 * crush).astype(F)
     sm = p["smooth"] + 0.06 * (crush - 0.5)
     return dict(alb=col, h=h, sm=sm.astype(F), wet=c.full(0.0), ao=(0.92 + 0.08 * pile).astype(F))
@@ -1183,7 +1183,7 @@ def r_leather(c, p):
     mott = nz(c, 0.04, c.s(4), octaves=4)
     col = base[None, None, :] * (0.9 + 0.12 * fine + 0.05 * coarse + 0.1 * (mott - 0.5))[..., None]
     col = col * (1.0 - 0.12 * crease)[..., None]
-    h = (0.00006 * fine + 0.00005 * coarse - 0.00008 * crease).astype(F)
+    h = (0.0001 * fine + 0.00006 * coarse - 0.0001 * crease).astype(F)
     sm = p["smooth"] + 0.08 * (fine - 0.7) - 0.05 * crease
     return dict(alb=col, h=h, sm=sm.astype(F), wet=c.full(0.0), ao=(0.8 + 0.2 * fine * coarse).astype(F))
 
@@ -1602,7 +1602,7 @@ def proof_int(slots, rnd):
             bpy.ops.render.render(write_still=True)
             img = _img_to_np(path)
             if tag != "tiles" or not wall:
-                img = _overlay(img, R / scale, wall and tag == "3m", close)
+                img = _overlay(img, R / scale, wall and tag == "3m", close or scale < 1.3)
             panels.append(img)
             panels.append(np.full((R, 8, 3), 0.02, np.float32))
         row = np.concatenate(panels[:-1], 1)

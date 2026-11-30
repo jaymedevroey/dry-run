@@ -67,3 +67,4 @@ the brass strips, metallic), Floor_Vinyl, Floor_Boards, Wood_Veneer, Fabric_Line
 Fabric_Rug, Leather_Brown; manifest entries carry "interior": true and smoothness wet = dry. Grain and boards run
 along V. Mask B indoors is 0 or a little dirt under 0.4 (never a puddle). Timber_Painted_Dark and _Light carry no
 chips: brush marks along V and a soft rubbed band at v 0.0 to 0.15 of their 1 m tile (hand height over a floor at v = 0).
+Contact sheet of a proof round: `make_int_sheet.ps1 -Dir Builds\art-review\Batch20_L1_Kit\int_round<N> -Out <jpg>`.

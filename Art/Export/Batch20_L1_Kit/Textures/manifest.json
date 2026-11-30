@@ -148,6 +148,66 @@
    "bytes": 4760947,
    "note": "1.2 m square slabs on a grid"
   },
+  "Fabric_Linen": {
+   "albedo": "T_L1_Fabric_Linen_Albedo.png",
+   "normal": "T_L1_Fabric_Linen_Normal.png",
+   "mask": "T_L1_Fabric_Linen_Mask.png",
+   "size": 512,
+   "tile_m": [
+    0.25,
+    0.25
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#D3C7AD",
+   "smoothness_dry": 0.12,
+   "smoothness_wet": 0.12,
+   "mean_smoothness": 0.123,
+   "bytes": 361229,
+   "note": "plain weave, 128 threads each way per tile",
+   "interior": true
+  },
+  "Fabric_Rug": {
+   "albedo": "T_L1_Fabric_Rug_Albedo.png",
+   "normal": "T_L1_Fabric_Rug_Normal.png",
+   "mask": "T_L1_Fabric_Rug_Mask.png",
+   "size": 512,
+   "tile_m": [
+    0.5,
+    0.5
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#7A3B31",
+   "smoothness_dry": 0.05,
+   "smoothness_wet": 0.05,
+   "mean_smoothness": 0.055,
+   "bytes": 410755,
+   "note": "short-pile rug field, tufts 3.9 mm",
+   "interior": true
+  },
+  "Fabric_Velvet_Navy": {
+   "albedo": "T_L1_Fabric_Velvet_Navy_Albedo.png",
+   "normal": "T_L1_Fabric_Velvet_Navy_Normal.png",
+   "mask": "T_L1_Fabric_Velvet_Navy_Mask.png",
+   "size": 512,
+   "tile_m": [
+    0.25,
+    0.25
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#1F2638",
+   "smoothness_dry": 0.14,
+   "smoothness_wet": 0.14,
+   "mean_smoothness": 0.14,
+   "bytes": 541683,
+   "note": "navy velvet, pile and crush marks, no weave",
+   "interior": true
+  },
   "Facade_Brick_Windowed": {
    "albedo": "T_L1_Facade_Brick_Windowed_Albedo.png",
    "normal": "T_L1_Facade_Brick_Windowed_Normal.png",
@@ -224,6 +284,26 @@
    "mean_smoothness": 0.594,
    "bytes": 10635521,
    "note": "polished terrazzo, chips 5 to 15 mm; brass strips 3 mm on a 1.2 m grid at u, v = 0 and 1.2 m; mask R = the brass (metallic)",
+   "interior": true
+  },
+  "Floor_Vinyl": {
+   "albedo": "T_L1_Floor_Vinyl_Albedo.png",
+   "normal": "T_L1_Floor_Vinyl_Normal.png",
+   "mask": "T_L1_Floor_Vinyl_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    2.0,
+    2.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#8A8578",
+   "smoothness_dry": 0.38,
+   "smoothness_wet": 0.38,
+   "mean_smoothness": 0.365,
+   "bytes": 1181191,
+   "note": "sheet vinyl, faint marbled print, scuff trails along U, welded seam at u = 0 (every 2 m); mask B = dirt (under 0.4)",
    "interior": true
   },
   "Granite_Kerb": {
@@ -320,6 +400,26 @@
    "mean_smoothness": 0.298,
    "bytes": 2107747,
    "note": ""
+  },
+  "Leather_Brown": {
+   "albedo": "T_L1_Leather_Brown_Albedo.png",
+   "normal": "T_L1_Leather_Brown_Normal.png",
+   "mask": "T_L1_Leather_Brown_Mask.png",
+   "size": 512,
+   "tile_m": [
+    0.4,
+    0.4
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#5C3D2B",
+   "smoothness_dry": 0.42,
+   "smoothness_wet": 0.42,
+   "mean_smoothness": 0.417,
+   "bytes": 1123382,
+   "note": "pebble-grain upholstery leather, soft sheen",
+   "interior": true
   },
   "Mud_Wet": {
    "albedo": "T_L1_Mud_Wet_Albedo.png",
@@ -624,7 +724,7 @@
    "smoothness_dry": 0.45,
    "smoothness_wet": 0.7,
    "mean_smoothness": 0.447,
-   "bytes": 214284,
+   "bytes": 209685,
    "note": "off-white satin paint, brush marks along V, a few soft rubs to a grey undercoat; no chips"
   },
   "Weather_Grime": {
@@ -686,5 +786,5 @@
    "interior": true
   }
  },
- "total_bytes": 200598808
+ "total_bytes": 204212449
 }
