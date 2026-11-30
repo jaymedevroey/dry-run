@@ -132,8 +132,25 @@ def main():
         built[name].placements.append((iid, pos, yaw, "placement.json"))
     for name, m in built.items():
         metrics[name] = E.metrics(m, os.path.join(C.EXPORT, name + ".fbx"), C.REPO)
+    ex = built[f"SM_L1_{C.ZONE}_Excavator"]
+    bx = metrics[ex.name]["bounds_unity"]
+    jb = C.EXC["size"]
+    over = {ax: round(max(0.0, s - j), 3) for ax, s, j in zip("xyz", bx["size"], jb)}
+    p44_note = {"json_box_size": jb, "model_bounds_min": bx["min"], "model_bounds_max": bx["max"],
+                "model_size": bx["size"], "exceeds_json_box_by_m": over,
+                "why": "integrator ruling (round 5): the JSON box was a grey-box placeholder and P44 is unreachable set "
+                       "dressing behind the fence, so the excavator is posed and sized as concept_01 shows it: full-size "
+                       "machine, boom raised to about 4.8 m, upper body slewed so the bucket rests on the plate P49",
+                "pose": ex.notes}
+    import mathutils
+    tj = C.terrace_joints()
+    mw = mathutils.Matrix.Translation(C.to_b(C.EXC["pos"])) @ mathutils.Matrix.Rotation(-math.radians(C.EXC["yaw"]), 4, "Z")
+    dmin = min(min(C._seg_dist((mw @ v.co).x, (mw @ v.co).y, a, b) for a, b in zip(tj, tj[1:]))
+               for v in ex.obj.data.vertices if v.co.z < 2.3)
+    p44_note["clearance_to_terrace_fence_line_m"] = round(dmin, 3)
+    log(f"P44 bounds {bx['size']}, over the JSON box {over}, fence clearance {dmin:.3f} m, {ex.notes}")
     placement = {
-        "batch": C.BATCH,
+        "notes": {"P44": p44_note},        "batch": C.BATCH,
         "zone": C.ZONE,
         "frame": "level coordinates (docs/level/L1_block.json): x east, y up, z north, metres; yaw degrees about +y "
                  "as Unity (local +z turns towards +x); FBX read by Unity as (x, z, y) of Blender, scale 1",

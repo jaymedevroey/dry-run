@@ -234,8 +234,8 @@ QUAY_Z0 = 18.4
 FENCE_Z = 18.25                   # mesh fence line behind the barriers and across the pavement
 FENCE_ACROSS = [-10.4 + i * (6.95 / 3) for i in range(4)]       # joints, 3 panels to x -3.45
 FENCE_PAVE = [-3.45, -1.85, -0.25]                              # joints, 2 orange-mesh panels
-TERRACE_OFFSET = 1.05             # terrace fence line west of the house fronts
-TERRACE_Z0 = 18.6
+TERRACE_OFFSET = 0.75             # terrace fence line west of the house fronts (round 5: clears the full-size P44)
+TERRACE_Z0 = 18.75
 QUAY_FENCE_X = -9.9
 GAP = 0.11                        # gap between panel ends at a joint (the foot's holes 0.15 apart)
 FOOT_H = 0.14
@@ -280,7 +280,7 @@ PUDDLE_DEPTH = 0.045
 
 def _rects():
     """Flatten zones: (pos, yaw, half x, half z, margin, value or None for the base level)."""
-    return [(EXC["pos"], EXC["yaw"], 1.25, 3.25, 0.5, None),
+    return [(EXC["pos"], EXC["yaw"], 1.25, 1.8, 0.5, None),
             (TRENCH["pos"], TRENCH["yaw"], 0.8, 5.25, 0.6, None),
             (SPOIL["pos"], SPOIL["yaw"], 1.1, 4.5, 0.4, None),
             (PAL1["pos"], PAL1["yaw"], 0.6, 0.5, 0.35, None),

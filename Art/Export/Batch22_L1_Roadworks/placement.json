@@ -1,4 +1,38 @@
 {
+ "notes": {
+  "P44": {
+   "json_box_size": [
+    2.5,
+    2.9,
+    6.5
+   ],
+   "model_bounds_min": [
+    -1.2594,
+    -0.035,
+    -1.8282
+   ],
+   "model_bounds_max": [
+    3.952,
+    4.8923,
+    2.4589
+   ],
+   "model_size": [
+    5.2114,
+    4.9273,
+    4.287
+   ],
+   "exceeds_json_box_by_m": {
+    "x": 2.711,
+    "y": 2.027,
+    "z": 0.0
+   },
+   "why": "integrator ruling (round 5): the JSON box was a grey-box placeholder and P44 is unreachable set dressing behind the fence, so the excavator is posed and sized as concept_01 shows it: full-size machine, boom raised to about 4.8 m, upper body slewed so the bucket rests on the plate P49",
+   "pose": [
+    "slew -61.1 deg (Blender, about +Z; target bearing needs -61.1); bucket centre at level (-3.00, 32.30), reach 3.70 m, resting 0.02 m above the track base; clearance to the terrace fence line 0.24 m"
+   ],
+   "clearance_to_terrace_fence_line_m": 0.236
+  }
+ },
  "batch": "Batch22_L1_Roadworks",
  "zone": "Roadworks",
  "frame": "level coordinates (docs/level/L1_block.json): x east, y up, z north, metres; yaw degrees about +y as Unity (local +z turns towards +x); FBX read by Unity as (x, z, y) of Blender, scale 1",
@@ -170,24 +204,24 @@
    "role": "P45 Trench"
   },
   "SM_L1_Roadworks_Excavator": {
-   "triangles": 4920,
+   "triangles": 5408,
    "slots": [
     "Paint_Plant_Black",
     "Mud_Wet",
     "Paint_Plant_Yellow",
-    "Stainless_Brushed",
     "Plastic_Dark",
-    "Glass_Window"
+    "Glass_Window",
+    "Stainless_Brushed"
    ],
    "bounds_size": [
-    2.4,
-    2.8622,
-    5.5259
+    5.2114,
+    4.9273,
+    4.287
    ],
    "role": "P44 Excavator"
   },
   "SM_L1_Roadworks_Ground": {
-   "triangles": 12908,
+   "triangles": 12906,
    "slots": [
     "Granite_Kerb",
     "Stone_Flag",
@@ -610,9 +644,9 @@
    "model": "SM_L1_Roadworks_MeshPanel_C",
    "id": "X01",
    "position": [
-    -0.7155,
-    -0.15,
-    20.3388
+    -0.3984,
+    0.0,
+    20.4888
    ],
    "yaw": 276.48,
    "scale": [
@@ -626,11 +660,11 @@
    "model": "SM_L1_Roadworks_MeshPanel_C",
    "id": "X01",
    "position": [
-    -0.1923,
-    -0.15,
-    23.7971
+    0.1309,
+    0.0,
+    23.9459
    ],
-   "yaw": 280.724,
+   "yaw": 280.932,
    "scale": [
     1,
     1,
@@ -642,25 +676,9 @@
    "model": "SM_L1_Roadworks_MeshPanel_C",
    "id": "X01",
    "position": [
-    0.4765,
-    -0.15,
-    27.2325
-   ],
-   "yaw": 281.31,
-   "scale": [
-    1,
-    1,
-    1
-   ],
-   "solid": true
-  },
-  {
-   "model": "SM_L1_Roadworks_MeshPanel_C",
-   "id": "X01",
-   "position": [
-    1.1629,
-    -0.15,
-    30.6646
+    0.806,
+    0.0,
+    27.3801
    ],
    "yaw": 281.31,
    "scale": [
@@ -674,9 +692,9 @@
    "model": "SM_L1_Roadworks_MeshPanel_C",
    "id": "X01",
    "position": [
-    1.8493,
-    -0.15,
-    34.0966
+    1.4924,
+    0.0,
+    30.8122
    ],
    "yaw": 281.31,
    "scale": [
@@ -690,9 +708,25 @@
    "model": "SM_L1_Roadworks_MeshPanel_C",
    "id": "X01",
    "position": [
-    2.5357,
-    -0.15,
-    37.5286
+    2.1788,
+    0.0,
+    34.2442
+   ],
+   "yaw": 281.31,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true
+  },
+  {
+   "model": "SM_L1_Roadworks_MeshPanel_C",
+   "id": "X01",
+   "position": [
+    2.8652,
+    0.0,
+    37.6762
    ],
    "yaw": 281.31,
    "scale": [
@@ -706,11 +740,11 @@
    "model": "SM_L1_Roadworks_FenceClamp",
    "id": "X01",
    "position": [
-    -0.518,
-    0.2,
-    22.0776
+    -0.2009,
+    0.35,
+    22.2276
    ],
-   "yaw": 280.724,
+   "yaw": 280.932,
    "scale": [
     1,
     1,
@@ -722,11 +756,11 @@
    "model": "SM_L1_Roadworks_FenceClamp",
    "id": "X01",
    "position": [
-    -0.518,
-    1.55,
-    22.0776
+    -0.2009,
+    1.7,
+    22.2276
    ],
-   "yaw": 280.724,
+   "yaw": 280.932,
    "scale": [
     1,
     1,
@@ -738,9 +772,9 @@
    "model": "SM_L1_Roadworks_FenceClamp",
    "id": "X01",
    "position": [
-    0.1333,
-    0.2,
-    25.5165
+    0.4628,
+    0.35,
+    25.6641
    ],
    "yaw": 281.31,
    "scale": [
@@ -754,9 +788,9 @@
    "model": "SM_L1_Roadworks_FenceClamp",
    "id": "X01",
    "position": [
-    0.1333,
-    1.55,
-    25.5165
+    0.4628,
+    1.7,
+    25.6641
    ],
    "yaw": 281.31,
    "scale": [
@@ -770,9 +804,9 @@
    "model": "SM_L1_Roadworks_FenceClamp",
    "id": "X01",
    "position": [
-    0.8197,
-    0.2,
-    28.9485
+    1.1492,
+    0.35,
+    29.0962
    ],
    "yaw": 281.31,
    "scale": [
@@ -786,9 +820,9 @@
    "model": "SM_L1_Roadworks_FenceClamp",
    "id": "X01",
    "position": [
-    0.8197,
-    1.55,
-    28.9485
+    1.1492,
+    1.7,
+    29.0962
    ],
    "yaw": 281.31,
    "scale": [
@@ -802,9 +836,9 @@
    "model": "SM_L1_Roadworks_FenceClamp",
    "id": "X01",
    "position": [
-    1.5061,
-    0.2,
-    32.3806
+    1.8356,
+    0.35,
+    32.5282
    ],
    "yaw": 281.31,
    "scale": [
@@ -818,9 +852,9 @@
    "model": "SM_L1_Roadworks_FenceClamp",
    "id": "X01",
    "position": [
-    1.5061,
-    1.55,
-    32.3806
+    1.8356,
+    1.7,
+    32.5282
    ],
    "yaw": 281.31,
    "scale": [
@@ -834,9 +868,9 @@
    "model": "SM_L1_Roadworks_FenceClamp",
    "id": "X01",
    "position": [
-    2.1925,
-    0.2,
-    35.8126
+    2.522,
+    0.35,
+    35.9602
    ],
    "yaw": 281.31,
    "scale": [
@@ -850,9 +884,9 @@
    "model": "SM_L1_Roadworks_FenceClamp",
    "id": "X01",
    "position": [
-    2.1925,
-    1.55,
-    35.8126
+    2.522,
+    1.7,
+    35.9602
    ],
    "yaw": 281.31,
    "scale": [
@@ -1122,9 +1156,9 @@
    "model": "SM_L1_Roadworks_FenceFoot",
    "id": "X01",
    "position": [
-    -0.913,
-    -0.12,
-    18.6
+    -0.596,
+    0.0,
+    18.75
    ],
    "yaw": 276.48,
    "scale": [
@@ -1138,11 +1172,11 @@
    "model": "SM_L1_Roadworks_FenceFoot",
    "id": "X01",
    "position": [
-    -0.518,
-    -0.15,
-    22.078
+    -0.201,
+    0.0,
+    22.228
    ],
-   "yaw": 280.724,
+   "yaw": 280.932,
    "scale": [
     1,
     1,
@@ -1154,9 +1188,9 @@
    "model": "SM_L1_Roadworks_FenceFoot",
    "id": "X01",
    "position": [
-    0.133,
-    -0.15,
-    25.517
+    0.463,
+    0.0,
+    25.664
    ],
    "yaw": 281.31,
    "scale": [
@@ -1170,9 +1204,9 @@
    "model": "SM_L1_Roadworks_FenceFoot",
    "id": "X01",
    "position": [
-    0.82,
-    -0.15,
-    28.949
+    1.149,
+    0.0,
+    29.096
    ],
    "yaw": 281.31,
    "scale": [
@@ -1186,9 +1220,9 @@
    "model": "SM_L1_Roadworks_FenceFoot",
    "id": "X01",
    "position": [
-    1.506,
-    -0.15,
-    32.381
+    1.836,
+    0.0,
+    32.528
    ],
    "yaw": 281.31,
    "scale": [
@@ -1202,9 +1236,9 @@
    "model": "SM_L1_Roadworks_FenceFoot",
    "id": "X01",
    "position": [
-    2.193,
-    -0.15,
-    35.813
+    2.522,
+    0.0,
+    35.96
    ],
    "yaw": 281.31,
    "scale": [
@@ -1218,9 +1252,9 @@
    "model": "SM_L1_Roadworks_FenceFoot",
    "id": "X01",
    "position": [
-    2.879,
-    -0.15,
-    39.245
+    3.208,
+    0.0,
+    39.392
    ],
    "yaw": 281.31,
    "scale": [
