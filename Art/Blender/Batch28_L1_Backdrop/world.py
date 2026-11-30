@@ -395,7 +395,7 @@ def tree_list(houses, seed=7):
     add("Tree_K05", "K05", 50.0, 95.0, 1.0)
     add("Tree_Bare", "K03", 20.8, 69.5, 1.0, 40.0)
     # K06: trees and scrub on both banks of the railway, thickest by the near row
-    for s, t, sc in ((32, -7.6, 1.0), (44, 8.5, 1.1), (51, -8.2, 0.9), (58, 9.0, 1.15), (66, -7.4, 1.05), (73, 8.2, 0.95)):
+    for s, t, sc in ((38, -8.4, 0.7), (44, 8.5, 0.9), (58, 9.0, 0.95), (66, -8.0, 0.75), (73, 8.2, 0.8)):
         x, z = P(s, t)
         add("Tree_Scrub", "K06", x, z, sc)
     # K06 beyond the railway: a belt of trees and scrub between the bank and the first streets
@@ -438,7 +438,7 @@ def tree_list(houses, seed=7):
                 add(rnd.choice(models), "K09", x, z, rnd.uniform(0.8, 1.3))
             x += rnd.uniform(11.0, 22.0)
     # gardens behind the near row and the block
-    for x, z, m, sc in ((15.8, 30.5, "Tree_Belt", 0.7), (16.6, 49.0, "Tree_Yellow", 0.65), (18.6, 60.5, "Tree_Belt", 0.8),
+    for x, z, m, sc in ((16.6, 49.0, "Tree_Yellow", 0.6), (18.6, 60.5, "Tree_Far", 0.7),
                         (7.6, 12.6, "Tree_Far", 0.55)):
         add(m, "X09", x, z, sc)
     # street trees on Canal Side north, in the pavement

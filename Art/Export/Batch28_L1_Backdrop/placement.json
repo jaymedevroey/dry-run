@@ -79,8 +79,8 @@
    "model": "SM_L1_Backdrop_LitWindows",
    "id": "K09,X09",
    "position": [
-    55.0,
-    0.2,
+    55.9,
+    0.1,
     146.0
    ],
    "yaw": 0.0,
@@ -460,8 +460,8 @@
     -0.5,
     49.0
    ],
-   "yaw": 99.0,
-   "scale": 0.65,
+   "yaw": 322.8,
+   "scale": 0.6,
    "solid": false,
    "night_only": false
   },
@@ -469,12 +469,12 @@
    "model": "SM_L1_Backdrop_Tree_Yellow",
    "id": "K09",
    "position": [
-    10.026,
+    1.441,
     -0.5,
-    134.784
+    111.883
    ],
-   "yaw": 71.6,
-   "scale": 0.874,
+   "yaw": 94.6,
+   "scale": 0.842,
    "solid": false,
    "night_only": false
   },
@@ -482,25 +482,12 @@
    "model": "SM_L1_Backdrop_Tree_Yellow",
    "id": "K09",
    "position": [
-    1.002,
-    -0.529,
-    155.618
+    8.772,
+    -0.69,
+    177.285
    ],
-   "yaw": 337.1,
-   "scale": 0.832,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_Tree_Yellow",
-   "id": "K09",
-   "position": [
-    -0.843,
-    -0.897,
-    198.199
-   ],
-   "yaw": 191.1,
-   "scale": 0.823,
+   "yaw": 322.3,
+   "scale": 0.936,
    "solid": false,
    "night_only": false
   },
@@ -830,15 +817,54 @@
    "night_only": false
   },
   {
+   "model": "SM_L1_Backdrop_Tree_Tall",
+   "id": "K09",
+   "position": [
+    9.322,
+    -0.5,
+    89.201
+   ],
+   "yaw": 347.2,
+   "scale": 0.851,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Backdrop_Tree_Tall",
+   "id": "K09",
+   "position": [
+    1.002,
+    -0.529,
+    155.618
+   ],
+   "yaw": 58.0,
+   "scale": 0.836,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Backdrop_Tree_Tall",
+   "id": "K09",
+   "position": [
+    -0.843,
+    -0.897,
+    198.199
+   ],
+   "yaw": 95.2,
+   "scale": 0.958,
+   "solid": false,
+   "night_only": false
+  },
+  {
    "model": "SM_L1_Backdrop_Tree_Scrub",
    "id": "K06",
    "position": [
-    21.543,
-    3.644,
-    32.869
+    21.936,
+    2.936,
+    38.909
    ],
    "yaw": 234.3,
-   "scale": 1.0,
+   "scale": 0.7,
    "solid": false,
    "night_only": false
   },
@@ -851,19 +877,6 @@
     41.479
    ],
    "yaw": 26.1,
-   "scale": 1.1,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_Tree_Scrub",
-   "id": "K06",
-   "position": [
-    24.681,
-    3.113,
-    51.618
-   ],
-   "yaw": 192.9,
    "scale": 0.9,
    "solid": false,
    "night_only": false
@@ -876,8 +889,8 @@
     3.55,
     55.109
    ],
-   "yaw": 131.6,
-   "scale": 1.15,
+   "yaw": 192.9,
+   "scale": 0.95,
    "solid": false,
    "night_only": false
   },
@@ -885,12 +898,12 @@
    "model": "SM_L1_Backdrop_Tree_Scrub",
    "id": "K06",
    "position": [
-    28.407,
-    3.821,
-    66.17
+    27.819,
+    3.29,
+    66.287
    ],
-   "yaw": 20.9,
-   "scale": 1.05,
+   "yaw": 131.6,
+   "scale": 0.75,
    "solid": false,
    "night_only": false
   },
@@ -902,8 +915,8 @@
     4.05,
     69.974
    ],
-   "yaw": 182.7,
-   "scale": 0.95,
+   "yaw": 20.9,
+   "scale": 0.8,
    "solid": false,
    "night_only": false
   },
@@ -911,12 +924,12 @@
    "model": "SM_L1_Backdrop_Tree_Scrub",
    "id": "K06",
    "position": [
-    45.757,
+    46.719,
     -0.5,
-    25.487
+    7.438
    ],
-   "yaw": 227.0,
-   "scale": 0.937,
+   "yaw": 150.5,
+   "scale": 0.721,
    "solid": false,
    "night_only": false
   },
@@ -924,9 +937,48 @@
    "model": "SM_L1_Backdrop_Tree_Scrub",
    "id": "K06",
    "position": [
-    63.08,
+    49.972,
     -0.5,
-    73.504
+    21.479
+   ],
+   "yaw": 44.6,
+   "scale": 0.907,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Backdrop_Tree_Scrub",
+   "id": "K06",
+   "position": [
+    53.512,
+    -0.5,
+    35.285
+   ],
+   "yaw": 142.8,
+   "scale": 0.844,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Backdrop_Tree_Scrub",
+   "id": "K06",
+   "position": [
+    52.085,
+    -0.5,
+    57.764
+   ],
+   "yaw": 51.9,
+   "scale": 0.772,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Backdrop_Tree_Scrub",
+   "id": "K06",
+   "position": [
+    57.237,
+    -0.5,
+    70.173
    ],
    "yaw": 205.6,
    "scale": 0.726,
@@ -937,9 +989,9 @@
    "model": "SM_L1_Backdrop_Tree_Scrub",
    "id": "K06",
    "position": [
-    58.756,
+    57.889,
     -0.5,
-    88.402
+    84.196
    ],
    "yaw": 222.8,
    "scale": 0.841,
@@ -950,9 +1002,9 @@
    "model": "SM_L1_Backdrop_Tree_Scrub",
    "id": "K06",
    "position": [
-    67.864,
+    66.687,
     -0.5,
-    117.911
+    113.925
    ],
    "yaw": 87.9,
    "scale": 0.875,
@@ -1067,9 +1119,9 @@
    "model": "SM_L1_Backdrop_Tree_Belt",
    "id": "K06",
    "position": [
-    66.605,
+    65.604,
     -0.5,
-    102.895
+    98.9
    ],
    "yaw": 332.4,
    "scale": 0.816,
@@ -1080,38 +1132,12 @@
    "model": "SM_L1_Backdrop_Tree_Belt",
    "id": "K06",
    "position": [
-    75.761,
+    74.406,
     -0.5,
-    133.13
+    129.239
    ],
    "yaw": 103.7,
    "scale": 0.882,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_Tree_Belt",
-   "id": "X09",
-   "position": [
-    15.8,
-    -0.5,
-    30.5
-   ],
-   "yaw": 322.8,
-   "scale": 0.7,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_Tree_Belt",
-   "id": "X09",
-   "position": [
-    18.6,
-    -0.5,
-    60.5
-   ],
-   "yaw": 293.6,
-   "scale": 0.8,
    "solid": false,
    "night_only": false
   },
@@ -1795,11 +1821,24 @@
    "model": "SM_L1_Backdrop_Tree_Far",
    "id": "X09",
    "position": [
+    18.6,
+    -0.5,
+    60.5
+   ],
+   "yaw": 99.0,
+   "scale": 0.7,
+   "solid": false,
+   "night_only": false
+  },
+  {
+   "model": "SM_L1_Backdrop_Tree_Far",
+   "id": "X09",
+   "position": [
     7.6,
     -0.5,
     12.6
    ],
-   "yaw": 51.7,
+   "yaw": 293.6,
    "scale": 0.55,
    "solid": false,
    "night_only": false
@@ -1808,38 +1847,12 @@
    "model": "SM_L1_Backdrop_Tree_Far",
    "id": "K09",
    "position": [
-    9.322,
+    10.026,
     -0.5,
-    89.201
+    134.784
    ],
-   "yaw": 172.8,
-   "scale": 0.993,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_Tree_Far",
-   "id": "K09",
-   "position": [
-    1.441,
-    -0.5,
-    111.883
-   ],
-   "yaw": 182.2,
-   "scale": 0.853,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_Tree_Far",
-   "id": "K09",
-   "position": [
-    8.772,
-    -0.69,
-    177.285
-   ],
-   "yaw": 135.7,
-   "scale": 0.866,
+   "yaw": 134.0,
+   "scale": 0.847,
    "solid": false,
    "night_only": false
   },
@@ -1851,8 +1864,8 @@
     -1.09,
     221.977
    ],
-   "yaw": 347.8,
-   "scale": 0.972,
+   "yaw": 309.0,
+   "scale": 0.81,
    "solid": false,
    "night_only": false
   },
@@ -1873,48 +1886,9 @@
    "model": "SM_L1_Backdrop_Bush_Ivy",
    "id": "K06",
    "position": [
-    42.111,
+    77.753,
     -0.5,
-    8.359
-   ],
-   "yaw": 86.6,
-   "scale": 0.805,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_Bush_Ivy",
-   "id": "K06",
-   "position": [
-    49.281,
-    -0.5,
-    42.966
-   ],
-   "yaw": 79.6,
-   "scale": 0.712,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_Bush_Ivy",
-   "id": "K06",
-   "position": [
-    53.425,
-    -0.5,
-    60.051
-   ],
-   "yaw": 42.4,
-   "scale": 0.736,
-   "solid": false,
-   "night_only": false
-  },
-  {
-   "model": "SM_L1_Backdrop_Bush_Ivy",
-   "id": "K06",
-   "position": [
-    79.343,
-    -0.5,
-    153.688
+    149.83
    ],
    "yaw": 123.1,
    "scale": 0.741,

@@ -1,6 +1,6 @@
 {
  "batch": "Batch28_L1_Backdrop",
- "triangles_total_placed": 129260,
+ "triangles_total_placed": 129760,
  "budget": 200000,
  "slots": {
   "Brick_RedBrown": {
@@ -374,15 +374,15 @@
     "K09",
     "X09"
    ],
-   "triangles": 588,
+   "triangles": 936,
    "instances": 1,
-   "triangles_placed": 588,
+   "triangles_placed": 936,
    "material_slots": [
     "Emit_Window_Warm"
    ],
    "size_unity": [
-    357.2,
-    6.4,
+    369.42,
+    8.47,
     333.07
    ],
    "pivot": "plan centre of the bounds on their base",
@@ -396,9 +396,9 @@
    "ids": [
     "K09"
    ],
-   "triangles": 25526,
+   "triangles": 25370,
    "instances": 1,
-   "triangles_placed": 25526,
+   "triangles_placed": 25370,
    "material_slots": [
     "Facade_Brick_Windowed",
     "Brick_RedBrown",
@@ -414,7 +414,7 @@
     336.25
    ],
    "pivot": "plan centre of the bounds on their base",
-   "open_edges": 4532,
+   "open_edges": 4516,
    "degenerate_faces": 0,
    "night_only": false,
    "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Terraces.fbx"
@@ -551,7 +551,7 @@
    ],
    "size_unity": [
     824.7,
-    35.56,
+    36.22,
     826.47
    ],
    "pivot": "plan centre of the bounds on their base",
@@ -574,9 +574,9 @@
     "Foliage_Autumn"
    ],
    "size_unity": [
-    21.27,
-    19.37,
-    22.72
+    22.71,
+    18.99,
+    24.3
    ],
    "pivot": "authored origin (trunk foot, post foot, mast foot)",
    "open_edges": 96,
@@ -598,9 +598,9 @@
     "Foliage_Autumn_Rust"
    ],
    "size_unity": [
-    17.29,
-    14.8,
-    18.41
+    18.31,
+    14.56,
+    18.89
    ],
    "pivot": "authored origin (trunk foot, post foot, mast foot)",
    "open_edges": 80,
@@ -622,9 +622,9 @@
     "Foliage_Autumn_Yellow"
    ],
    "size_unity": [
-    16.68,
+    17.28,
     14.59,
-    15.11
+    16.06
    ],
    "pivot": "authored origin (trunk foot, post foot, mast foot)",
    "open_edges": 80,
@@ -647,7 +647,7 @@
    ],
    "size_unity": [
     14.47,
-    13.09,
+    12.44,
     13.77
    ],
    "pivot": "authored origin (trunk foot, post foot, mast foot)",
@@ -662,8 +662,8 @@
     "K09"
    ],
    "triangles": 324,
-   "instances": 14,
-   "triangles_placed": 4536,
+   "instances": 13,
+   "triangles_placed": 4212,
    "material_slots": [
     "Bark",
     "Foliage_Autumn_Yellow",
@@ -671,7 +671,7 @@
    ],
    "size_unity": [
     14.48,
-    13.14,
+    12.38,
     14.15
    ],
    "pivot": "authored origin (trunk foot, post foot, mast foot)",
@@ -686,8 +686,8 @@
     "K09"
    ],
    "triangles": 344,
-   "instances": 24,
-   "triangles_placed": 8256,
+   "instances": 27,
+   "triangles_placed": 9288,
    "material_slots": [
     "Bark",
     "Foliage_Autumn",
@@ -695,8 +695,8 @@
     "Foliage_Autumn_Yellow"
    ],
    "size_unity": [
-    15.75,
-    15.77,
+    15.89,
+    15.68,
     15.9
    ],
    "pivot": "authored origin (trunk foot, post foot, mast foot)",
@@ -711,8 +711,8 @@
     "K06"
    ],
    "triangles": 632,
-   "instances": 18,
-   "triangles_placed": 11376,
+   "instances": 20,
+   "triangles_placed": 12640,
    "material_slots": [
     "Bark",
     "Foliage_Green",
@@ -721,7 +721,7 @@
    "size_unity": [
     12.44,
     10.6,
-    10.51
+    10.71
    ],
    "pivot": "authored origin (trunk foot, post foot, mast foot)",
    "open_edges": 64,
@@ -735,8 +735,8 @@
     "K06"
    ],
    "triangles": 632,
-   "instances": 4,
-   "triangles_placed": 2528,
+   "instances": 2,
+   "triangles_placed": 1264,
    "material_slots": [
     "Bark",
     "Foliage_Autumn",
@@ -744,8 +744,8 @@
     "Foliage_Autumn_Yellow"
    ],
    "size_unity": [
-    14.29,
-    14.12,
+    14.71,
+    13.27,
     16.06
    ],
    "pivot": "authored origin (trunk foot, post foot, mast foot)",
@@ -760,16 +760,16 @@
     "K09"
    ],
    "triangles": 220,
-   "instances": 57,
-   "triangles_placed": 12540,
+   "instances": 56,
+   "triangles_placed": 12320,
    "material_slots": [
     "Bark",
     "Foliage_Autumn",
     "Foliage_Green"
    ],
    "size_unity": [
-    10.84,
-    10.98,
+    11.19,
+    10.71,
     12.33
    ],
    "pivot": "authored origin (trunk foot, post foot, mast foot)",
@@ -806,8 +806,8 @@
     "K10"
    ],
    "triangles": 60,
-   "instances": 39,
-   "triangles_placed": 2340,
+   "instances": 36,
+   "triangles_placed": 2160,
    "material_slots": [
     "Foliage_Green",
     "Foliage_Autumn"

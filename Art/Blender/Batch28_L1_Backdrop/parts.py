@@ -404,7 +404,7 @@ def far_houses(m, houses, lit, seed=3):
         if r < 140 and rnd.random() < 0.08:
             fd = h["facing"] * (d / 4 + 0.3)
             fr.box(m, -0.7, 0.7, fd - 0.6, fd + 0.6, ev - 0.4, ev + 1.1, "Slate_Roof")
-        if lit is not None and rnd.random() < 0.09:
+        if lit is not None and rnd.random() < 0.12:
             side = rnd.choice((-1, 1))
             col = rnd.choice((-1.2, 1.2))
             y0, y1 = rnd.choice(((0.92, 2.28), (3.52, 4.78)))
@@ -582,7 +582,7 @@ def broadleaf(m, seed, height, crown, trunk_r, slots, branches=5, extra_blobs=2,
     """trunk, main branches, foliage masses; `bare` is the share of branch ends left without leaves"""
     m.recentre = False
     rnd = random.Random(seed)
-    fork = height * rnd.uniform(0.28, 0.36)
+    fork = height * rnd.uniform(0.22, 0.28)
     top = (lean * 0.5, fork, 0.0)
     m.cyl((0, -0.4, 0), top, trunk_r, "Bark", segs=7, r1=trunk_r * 0.72)
     ends = []
@@ -611,9 +611,9 @@ def broadleaf(m, seed, height, crown, trunk_r, slots, branches=5, extra_blobs=2,
         m.blob(c, (r, r * 0.78, r), slots[idx % len(slots)], subdiv=subdiv, seed=seed * 100 + idx,
                rough=0.12 if subdiv > 1 else 0.16)
     # inner crown mass: hides the bare middle when the tree is seen from above
-    ri = crown * 0.36
-    m.blob((top[0], fork + (height - fork) * 0.5, 0.0), (ri, (height - fork) * 0.36, ri), slots[0], subdiv=subdiv,
-           seed=seed * 13, rough=0.1)
+    ri = crown * 0.4
+    m.blob((top[0], fork + (height - fork) * 0.44, 0.0), (ri, (height - fork) * 0.42, ri), slots[0], subdiv=subdiv,
+           seed=seed * 13, rough=0.1, flat_bottom=0.7)
     for j in range(extra_blobs):
         r = crown * rnd.uniform(0.26, 0.32)
         c = (top[0] + rnd.uniform(-1, 1) * crown * 0.15, height - r * 0.75, rnd.uniform(-1, 1) * crown * 0.15)
@@ -743,12 +743,13 @@ def horizon(m):
         i = 0
         while i < len(cols):
             kind = "roof" if rnd.random() < 0.1 else "tree"
-            n = rnd.randint(2, 5) if kind == "tree" else rnd.randint(4, 9)
+            n = rnd.randint(4, 9) if kind == "tree" else rnd.randint(4, 9)
             hc = rnd.uniform(hmin, hmax)
+            base = hmin * 0.8
             for j in range(n):
                 f = (j + 0.5) / n
                 if kind == "tree":
-                    y = max(hmin * 0.6, hc * (1 - (2 * f - 1) ** 2) ** 0.6) + rnd.uniform(-0.6, 0.6)
+                    y = base + (hc - base) * (1 - (2 * f - 1) ** 2) ** 0.35 + rnd.uniform(-0.3, 0.3)
                     sl = "Foliage_Autumn" if rnd.random() < 0.3 else "Foliage_Green"
                 else:
                     y = hmin * 0.55 + (1.4 if (j % 3 == 1) else 0.4) + (2.2 if j == n // 2 and rnd.random() < 0.5 else 0.0)

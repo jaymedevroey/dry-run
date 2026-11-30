@@ -371,6 +371,7 @@ EYES = {
     "F1_fire_escape_landing": (11.7, 4.9, 5.4),
     "J1_office_window_O05": (-0.69, 4.85, 1.07),
     "J2_workshop_window_O07": (5.0, 4.85, -0.15),
+    "X_overview": (-22.0, 30.0, -30.0),
 }
 
 LOOKS = {
@@ -380,6 +381,7 @@ LOOKS = {
     "look_F1_north": ("F1_fire_escape_landing", 20.0, -6.0),
     "look_J1_northwest": ("J1_office_window_O05", -45.0, -2.0),
     "look_E7_northeast": ("E7_quay_north_corner", 35.0, -4.0),
+    "overview": ("X_overview", 28.0, 7.0),
 }
 
 # ---------------------------------------------------------------- self checks (closed view, grounding)
@@ -391,6 +393,8 @@ def checks(out, placed):
     dg = bpy.context.evaluated_depsgraph_get()
     res = {"closed_view": {}, "grounding": {}}
     for name, eye in EYES.items():
+        if name.startswith("X_"):
+            continue
         o = L.B(eye)
         miss, kinds = [], {}
         for b in range(-110, 111, 2):
@@ -465,9 +469,9 @@ def render_view(name, out, samples):
 
 def views_list():
     v = [("concept", "day"), ("concept_night", "night")]
-    v += [("pano_" + k, "day") for k in EYES]
+    v += [("pano_" + k, "day") for k in EYES if not k.startswith("X_")]
     v += [(k, "day") for k in LOOKS]
-    v += [("look_E1_north_night", "night"), ("look_E7_northeast_night", "night")]
+    v += [("look_E1_north_night", "night"), ("look_E7_northeast_night", "night"), ("overview_night", "night")]
     return v
 
 
