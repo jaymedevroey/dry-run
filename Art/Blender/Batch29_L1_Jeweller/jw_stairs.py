@@ -14,10 +14,10 @@ import jwlib as J
 
 STEP_RISE = 0.18
 MAIN = dict(tread="Floor_Vinyl", nose="Galvanised", riser="Timber_Painted_Light", string="Timber_Painted_Light",
-            soffit="Render_White", rail="Wood_Veneer", bracket="Brass_Aged", landing="Floor_Vinyl")
+            soffit="Plaster_Int_Staff", rail="Wood_Veneer", bracket="Brass_Aged", landing="Floor_Vinyl")
 BASE = dict(tread="Concrete_Slab", nose="Galvanised", riser="Concrete_Slab", string="Concrete_Slab",
             soffit="Concrete_Slab", rail="Galvanised", bracket="Galvanised", landing="Concrete_Slab")
-SPINES = [((9.5, 7.3, 9.7, 9.2), 0.0, 6.2, "Render_Buff"), ((9.5, 7.3, 9.7, 8.85), -2.6, 0.0, "Brick_RedBrown")]
+SPINES = [((9.5, 7.3, 9.7, 9.2), 0.0, 6.2, "Plaster_Int_Staff"), ((9.5, 7.3, 9.7, 8.85), -2.6, 0.0, "Brick_RedBrown")]
 
 
 def frame(low, high):
