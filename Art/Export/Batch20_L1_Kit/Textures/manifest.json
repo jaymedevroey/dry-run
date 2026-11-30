@@ -15,6 +15,25 @@
   "moss": "T_L1_Weather_Moss_*: blend over the slot by Weather.G x Mask.B"
  },
  "slots": {
+  "Ashlar_Sooted": {
+   "albedo": "T_L1_Ashlar_Sooted_Albedo.png",
+   "normal": "T_L1_Ashlar_Sooted_Normal.png",
+   "mask": "T_L1_Ashlar_Sooted_Mask.png",
+   "size": 2048,
+   "tile_m": [
+    2.4,
+    2.4
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#8E897F",
+   "smoothness_dry": 0.22,
+   "smoothness_wet": 0.55,
+   "mean_smoothness": 0.219,
+   "bytes": 11319554,
+   "note": ""
+  },
   "Asphalt": {
    "albedo": "T_L1_Asphalt_Albedo.png",
    "normal": "T_L1_Asphalt_Normal.png",
@@ -31,8 +50,65 @@
    "smoothness_dry": 0.3,
    "smoothness_wet": 0.75,
    "mean_smoothness": 0.296,
-   "bytes": 18537257,
+   "bytes": 18542509,
    "note": ""
+  },
+  "Asphalt_Patch": {
+   "albedo": "T_L1_Asphalt_Patch_Albedo.png",
+   "normal": "T_L1_Asphalt_Patch_Normal.png",
+   "mask": "T_L1_Asphalt_Patch_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    2.0,
+    2.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#2A2928",
+   "smoothness_dry": 0.32,
+   "smoothness_wet": 0.75,
+   "mean_smoothness": 0.326,
+   "bytes": 4393073,
+   "note": ""
+  },
+  "Ballast": {
+   "albedo": "T_L1_Ballast_Albedo.png",
+   "normal": "T_L1_Ballast_Normal.png",
+   "mask": "T_L1_Ballast_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    2.0,
+    2.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#5E5853",
+   "smoothness_dry": 0.25,
+   "smoothness_wet": 0.55,
+   "mean_smoothness": 0.25,
+   "bytes": 5370699,
+   "note": ""
+  },
+  "Boarding_Ply": {
+   "albedo": "T_L1_Boarding_Ply_Albedo.png",
+   "normal": "T_L1_Boarding_Ply_Normal.png",
+   "mask": "T_L1_Boarding_Ply_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    2.44,
+    2.44
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#A88C68",
+   "smoothness_dry": 0.25,
+   "smoothness_wet": 0.55,
+   "mean_smoothness": 0.23,
+   "bytes": 782040,
+   "note": "two 1220 x 2440 sheets side by side, screws at 300 mm"
   },
   "Brick_RedBrown": {
    "albedo": "T_L1_Brick_RedBrown_Albedo.png",
@@ -53,6 +129,63 @@
    "bytes": 14338876,
    "note": "stretcher bond 215 x 65 mm bricks on 10 mm recessed mortar (225 x 75 module), 12 x 36 per tile"
   },
+  "Concrete_Slab": {
+   "albedo": "T_L1_Concrete_Slab_Albedo.png",
+   "normal": "T_L1_Concrete_Slab_Normal.png",
+   "mask": "T_L1_Concrete_Slab_Mask.png",
+   "size": 2048,
+   "tile_m": [
+    4.8,
+    4.8
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#847E75",
+   "smoothness_dry": 0.28,
+   "smoothness_wet": 0.65,
+   "mean_smoothness": 0.279,
+   "bytes": 4760947,
+   "note": "1.2 m square slabs on a grid"
+  },
+  "Facade_Brick_Windowed": {
+   "albedo": "T_L1_Facade_Brick_Windowed_Albedo.png",
+   "normal": "T_L1_Facade_Brick_Windowed_Normal.png",
+   "mask": "T_L1_Facade_Brick_Windowed_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    7.2,
+    7.2
+   ],
+   "tiles_u": true,
+   "tiles_v": false,
+   "albedo_srgb": true,
+   "mean_albedo": "#6E4536",
+   "smoothness_dry": 0.25,
+   "smoothness_wet": 0.55,
+   "mean_smoothness": 0.312,
+   "bytes": 263599,
+   "note": "far facades: 2.4 m bays, sashes 0.9 to 2.3 m and 3.5 to 4.8 m above v = 0; tiles in U only"
+  },
+  "Facade_Render_Windowed": {
+   "albedo": "T_L1_Facade_Render_Windowed_Albedo.png",
+   "normal": "T_L1_Facade_Render_Windowed_Normal.png",
+   "mask": "T_L1_Facade_Render_Windowed_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    7.2,
+    7.2
+   ],
+   "tiles_u": true,
+   "tiles_v": false,
+   "albedo_srgb": true,
+   "mean_albedo": "#9C9282",
+   "smoothness_dry": 0.22,
+   "smoothness_wet": 0.55,
+   "mean_smoothness": 0.285,
+   "bytes": 752518,
+   "note": "as Facade_Brick_Windowed on render; tiles in U only"
+  },
   "Granite_Kerb": {
    "albedo": "T_L1_Granite_Kerb_Albedo.png",
    "normal": "T_L1_Granite_Kerb_Normal.png",
@@ -70,6 +203,101 @@
    "smoothness_wet": 0.7,
    "mean_smoothness": 0.345,
    "bytes": 3480843,
+   "note": ""
+  },
+  "Grass_Bank": {
+   "albedo": "T_L1_Grass_Bank_Albedo.png",
+   "normal": "T_L1_Grass_Bank_Normal.png",
+   "mask": "T_L1_Grass_Bank_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    2.0,
+    2.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#4C5436",
+   "smoothness_dry": 0.15,
+   "smoothness_wet": 0.45,
+   "mean_smoothness": 0.158,
+   "bytes": 4245352,
+   "note": ""
+  },
+  "Grass_Wet": {
+   "albedo": "T_L1_Grass_Wet_Albedo.png",
+   "normal": "T_L1_Grass_Wet_Normal.png",
+   "mask": "T_L1_Grass_Wet_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    2.0,
+    2.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#4A5332",
+   "smoothness_dry": 0.35,
+   "smoothness_wet": 0.55,
+   "mean_smoothness": 0.359,
+   "bytes": 4247024,
+   "note": ""
+  },
+  "Gravel_Towpath": {
+   "albedo": "T_L1_Gravel_Towpath_Albedo.png",
+   "normal": "T_L1_Gravel_Towpath_Normal.png",
+   "mask": "T_L1_Gravel_Towpath_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    2.0,
+    2.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#6C675D",
+   "smoothness_dry": 0.3,
+   "smoothness_wet": 0.65,
+   "mean_smoothness": 0.323,
+   "bytes": 4226724,
+   "note": ""
+  },
+  "Ground_Earth": {
+   "albedo": "T_L1_Ground_Earth_Albedo.png",
+   "normal": "T_L1_Ground_Earth_Normal.png",
+   "mask": "T_L1_Ground_Earth_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    2.0,
+    2.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#4E4438",
+   "smoothness_dry": 0.3,
+   "smoothness_wet": 0.65,
+   "mean_smoothness": 0.298,
+   "bytes": 2107747,
+   "note": ""
+  },
+  "Mud_Wet": {
+   "albedo": "T_L1_Mud_Wet_Albedo.png",
+   "normal": "T_L1_Mud_Wet_Normal.png",
+   "mask": "T_L1_Mud_Wet_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    2.0,
+    2.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#45372A",
+   "smoothness_dry": 0.4,
+   "smoothness_wet": 0.8,
+   "mean_smoothness": 0.417,
+   "bytes": 1650283,
    "note": ""
   },
   "Render_Buff": {
@@ -109,6 +337,63 @@
    "mean_smoothness": 0.197,
    "bytes": 5929669,
    "note": ""
+  },
+  "Roof_Felt": {
+   "albedo": "T_L1_Roof_Felt_Albedo.png",
+   "normal": "T_L1_Roof_Felt_Normal.png",
+   "mask": "T_L1_Roof_Felt_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    2.0,
+    2.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#383939",
+   "smoothness_dry": 0.35,
+   "smoothness_wet": 0.75,
+   "mean_smoothness": 0.338,
+   "bytes": 3455613,
+   "note": "1 m rolls along U, lap steps"
+  },
+  "Roof_Felt_Mineral": {
+   "albedo": "T_L1_Roof_Felt_Mineral_Albedo.png",
+   "normal": "T_L1_Roof_Felt_Mineral_Normal.png",
+   "mask": "T_L1_Roof_Felt_Mineral_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    2.0,
+    2.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#6E6C66",
+   "smoothness_dry": 0.18,
+   "smoothness_wet": 0.6,
+   "mean_smoothness": 0.169,
+   "bytes": 4102862,
+   "note": "1 m rolls along U, 75 mm selvedge"
+  },
+  "Setts_Gravel": {
+   "albedo": "T_L1_Setts_Gravel_Albedo.png",
+   "normal": "T_L1_Setts_Gravel_Normal.png",
+   "mask": "T_L1_Setts_Gravel_Mask.png",
+   "size": 2048,
+   "tile_m": [
+    2.2,
+    2.2
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#5C574F",
+   "smoothness_dry": 0.3,
+   "smoothness_wet": 0.7,
+   "mean_smoothness": 0.214,
+   "bytes": 12512998,
+   "note": "worn setts 110 mm courses under gravel"
   },
   "Slate_Roof": {
    "albedo": "T_L1_Slate_Roof_Albedo.png",
@@ -164,7 +449,7 @@
    "smoothness_dry": 0.25,
    "smoothness_wet": 0.55,
    "mean_smoothness": 0.25,
-   "bytes": 14623458,
+   "bytes": 14619661,
    "note": "tooled sandstone, no joints (the pieces are single stones)"
   },
   "Stone_Flag": {
@@ -204,7 +489,102 @@
    "mean_smoothness": 0.236,
    "bytes": 8204003,
    "note": "rock-faced blocks, 220 mm courses, 380 to 720 mm long"
+  },
+  "Stone_Sooted": {
+   "albedo": "T_L1_Stone_Sooted_Albedo.png",
+   "normal": "T_L1_Stone_Sooted_Normal.png",
+   "mask": "T_L1_Stone_Sooted_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    2.0,
+    2.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#9A9286",
+   "smoothness_dry": 0.25,
+   "smoothness_wet": 0.55,
+   "mean_smoothness": 0.25,
+   "bytes": 4216151,
+   "note": ""
+  },
+  "Timber_Painted_Dark": {
+   "albedo": "T_L1_Timber_Painted_Dark_Albedo.png",
+   "normal": "T_L1_Timber_Painted_Dark_Normal.png",
+   "mask": "T_L1_Timber_Painted_Dark_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    1.0,
+    1.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#3B3F41",
+   "smoothness_dry": 0.45,
+   "smoothness_wet": 0.7,
+   "mean_smoothness": 0.419,
+   "bytes": 626069,
+   "note": ""
+  },
+  "Timber_Painted_Light": {
+   "albedo": "T_L1_Timber_Painted_Light_Albedo.png",
+   "normal": "T_L1_Timber_Painted_Light_Normal.png",
+   "mask": "T_L1_Timber_Painted_Light_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    1.0,
+    1.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#D9D5CB",
+   "smoothness_dry": 0.45,
+   "smoothness_wet": 0.7,
+   "mean_smoothness": 0.412,
+   "bytes": 713131,
+   "note": ""
+  },
+  "Weather_Grime": {
+   "albedo": "T_L1_Weather_Grime_Albedo.png",
+   "normal": "T_L1_Weather_Grime_Normal.png",
+   "mask": "T_L1_Weather_Grime_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    4.0,
+    4.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": false,
+   "mean_albedo": null,
+   "smoothness_dry": 0.0,
+   "smoothness_wet": 0.0,
+   "mean_smoothness": 0.02,
+   "bytes": 1261117,
+   "note": "linear multiply map (white = no change), for the Weather vertex colour R; B = the same mask"
+  },
+  "Weather_Moss": {
+   "albedo": "T_L1_Weather_Moss_Albedo.png",
+   "normal": "T_L1_Weather_Moss_Normal.png",
+   "mask": "T_L1_Weather_Moss_Mask.png",
+   "size": 1024,
+   "tile_m": [
+    1.0,
+    1.0
+   ],
+   "tiles_u": true,
+   "tiles_v": true,
+   "albedo_srgb": true,
+   "mean_albedo": "#5B6034",
+   "smoothness_dry": 0.12,
+   "smoothness_wet": 0.3,
+   "mean_smoothness": 0.11,
+   "bytes": 4935879,
+   "note": "moss albedo, normal, mask for the Weather vertex colour G; mask B = coverage at a given strength"
   }
  },
- "total_bytes": 99693761
+ "total_bytes": 175638596
 }

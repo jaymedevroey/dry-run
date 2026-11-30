@@ -349,9 +349,9 @@ def _ashlar(c, p, sooted=False):
     stain = soot_layer(c, 10, width=0.4, length=2.5, blotch=1.0)
     lich = sstep(0.62, 0.8, nz(c, 0.15, c.s(12), octaves=4)) * sstep(0.4, 0.8, nz(c, 1.0, c.s(13)))
     col = mix(col, hexl("#857C68"), lich * 0.25)
-    col = mix(col, hexl("#5A4E42") if not sooted else hexl("#2A2724"), stain * (0.25 if not sooted else 0.7))
+    col = mix(col, hexl("#5A4E42") if not sooted else hexl("#2A2724"), stain * (0.25 if not sooted else 0.5))
     if sooted:
-        col = mix(col, hexl("#36312C"), sstep(0.3, 0.9, nz(c, 0.6, c.s(14))) * 0.4)
+        col = mix(col, hexl("#36312C"), (0.12 + 0.12 * nz(c, 0.6, c.s(14)))[...])
     h = (0.0015 * arris + 0.0004 * (sp - 0.5) + 0.0003 * bed)
     h = np.where(face > 0.5, h, -0.005).astype(F)
     h = blur(h, 0.8)
@@ -379,9 +379,11 @@ def _dressed(c, p, sooted=False):
     bl = sstep(0.55, 0.9, nz(c, 0.7, c.s(4)))
     col = mix(col, hexl("#6E6458"), bl * 0.15)
     stain = soot_layer(c, 10, width=0.15, length=1.2, blotch=0.8)
-    col = mix(col, hexl("#5A5046") if not sooted else hexl("#2C2926"), stain * (0.28 if not sooted else 0.65))
+    col = mix(col, hexl("#5A5046") if not sooted else hexl("#2C2926"), stain * (0.28 if not sooted else 0.45))
+    if sooted:
+        col = mix(col, hexl("#3A3530"), 0.18)
     lich = sstep(0.66, 0.82, nz(c, 0.08, c.s(12), octaves=4)) * sstep(0.45, 0.8, nz(c, 0.8, c.s(13)))
-    col = mix(col, hexl("#7A7664"), lich * 0.4)
+    col = mix(col, hexl("#7A7664"), lich * 0.2)
     h = (0.0004 * tool + 0.0004 * sp - 0.0003 * lich).astype(F)
     sm = (p["smooth"] + 0.03 * (sp - 0.5)).astype(F)
     wet = np.clip(0.3 + 0.4 * stain + 0.2 * tone, 0, 1)
@@ -571,7 +573,7 @@ def r_asphalt(c, p):
             patch = np.maximum(patch, inside.astype(F))
             seal = np.maximum(seal, sstep(0.05, 0.02, np.abs(edge)))
         col = mix(col, col * 0.78, patch * 0.8)
-        col = mix(col, hexl("#1A1918"), seal * 0.7)
+        col = mix(col, hexl("#1A1918"), seal * 0.4)
     oil = sstep(0.88, 0.95, nz(c, 0.3, c.s(8), octaves=4))
     col = mix(col, hexl("#1E1D1C"), oil * 0.45)
     pud, dep = _puddles(c, 9, 1.1, 0.14)
@@ -591,8 +593,8 @@ def r_concrete(c, p):
     col *= (0.88 + 0.24 * mott)[..., None]
     agg = sstep(0.75, 0.9, speckle(c, 0.005, 3))
     col = mix(col, hexl("#A39C92"), agg * 0.4)
-    stain = sstep(0.55, 0.9, nz(c, 0.7, c.s(4), octaves=5))
-    col = mix(col, base * 0.55, stain * 0.5)
+    stain = sstep(0.4, 1.0, nz(c, 0.7, c.s(4), octaves=5))
+    col = mix(col, base * 0.6, stain * 0.3)
     rust = sstep(0.93, 0.97, nz(c, 0.08, c.s(5), octaves=3))
     col = mix(col, hexl("#6A4A35"), rust * 0.5)
     chip = nz(c, 0.03, c.s(6), octaves=3)
@@ -636,8 +638,8 @@ def r_gravel(c, p):
     f1, f2, rnd = worley(c, 0.014, c.s(1))
     col = mix(base * 0.7, base * 1.3, rnd[..., 0]) * (0.75 + 0.25 * sstep(0.9, 0.3, f1))[..., None]
     col = mix(col, col * np.array([1.1, 0.98, 0.85], F), sstep(0.7, 1.0, rnd[..., 1]))
-    fines = sstep(0.5, 0.8, nz(c, 0.3, c.s(2), octaves=5))
-    col = mix(col, hexl("#4A4339"), fines * 0.6)
+    fines = sstep(0.4, 1.0, nz(c, 0.3, c.s(2), octaves=5))
+    col = mix(col, hexl("#4A4339"), fines * 0.35)
     cs = courses(c, [0.11] * int(round(c.tw / 0.11)), c.s(3), lengths=(0.12, 0.22))
     sett = sstep(0.68, 0.72, nz(c, 0.6, c.s(4), octaves=4)) * sstep(0.008, 0.016, cs["d"])
     col = mix(col, hexl("#5C574F") * (0.85 + 0.3 * cs["rnd"][..., 0])[..., None], sett)
@@ -656,7 +658,7 @@ def r_grass(c, p):
     b2 = nz(c, 0.02, c.s(2), sy=0.006, octaves=2)
     blades = np.maximum(b1, b2)
     clump = nz(c, 0.25, c.s(3), octaves=5)
-    col = ramp(np.clip(blades * 0.6 + clump * 0.4, 0, 1), [(0.0, base * 0.55), (0.5, base), (1.0, base * 1.35)])
+    col = ramp(np.clip(blades * 0.75 + clump * 0.25, 0, 1), [(0.0, base * 0.6), (0.5, base), (1.0, base * 1.3)])
     straw = sstep(0.6, 0.85, nz(c, 0.4, c.s(4), octaves=5)) * sstep(0.5, 0.9, b1)
     col = mix(col, hexl("#7E7450"), straw * 0.6)
     earth = sstep(0.82, 0.92, nz(c, 0.5, c.s(5), octaves=5))
@@ -729,9 +731,9 @@ def r_timber(c, p):
     grain = nz(c, 0.5, c.s(1), sy=0.004, octaves=3)
     brush = nz(c, 0.15, c.s(2), sy=0.002, octaves=2)
     col = base[None, None, :] * (0.95 + 0.06 * grain + 0.04 * brush)[..., None]
-    dirt = sstep(0.5, 0.9, nz(c, 0.3, c.s(3), octaves=5))
-    col = mix(col, (base * 0.75) if not dark else (base * 1.25), dirt * 0.35)
-    chips = sstep(0.9, 0.93, nz(c, 0.05, c.s(4), octaves=4))
+    dirt = sstep(0.5, 1.0, nz(c, 0.3, c.s(3), octaves=5))
+    col = mix(col, (base * 0.8) if not dark else (base * 1.2), dirt * 0.25)
+    chips = sstep(0.96, 0.98, nz(c, 0.05, c.s(4), octaves=4))
     under = hexl("#7D7A72") if dark else hexl("#8A8072")
     col = mix(col, under, chips)
     h = (0.0002 * grain + 0.0001 * brush - 0.0005 * chips).astype(F)
@@ -748,7 +750,7 @@ def r_ply(c, p):
     fine = nz(c, 0.05, c.s(3), sy=0.6, octaves=3)
     col = base[None, None, :] * (0.86 + 0.12 * figure + 0.1 * fine)[..., None]
     silver = sstep(0.4, 0.85, nz(c, 0.6, c.s(4), octaves=5))
-    col = mix(col, hexl("#8E877C"), silver * 0.55)
+    col = mix(col, hexl("#8E877C"), silver * 0.7)
     foot = sstep(0.4, 0.0, cs["fy"] * c.tw) * nz(c, 0.15, c.s(5), sy=0.4)
     col = mix(col, hexl("#55504A"), foot * 0.6)
     joint = sstep(0.004, 0.002, cs["dx"])
@@ -776,8 +778,8 @@ def r_felt(c, p):
     col *= (0.94 + 0.12 * wr)[..., None]
     col = mix(col, hexl("#55524C"), sstep(0.55, 0.9, nz(c, 0.6, c.s(4), octaves=5)) * 0.35)
     col = mix(col, col * 0.6, (1 - lap) * 0.8)
-    moss = sstep(0.8, 0.9, nz(c, 0.25, c.s(5), octaves=5)) * (0.5 + 0.5 * sstep(0.2, 0.0, yl))
-    col = mix(col, mix(hexl("#3E3F24"), hexl("#6A6438"), grit), moss * 0.85)
+    moss = sstep(0.86, 0.95, nz(c, 0.25, c.s(5), octaves=5)) * (0.5 + 0.5 * sstep(0.2, 0.0, yl))
+    col = mix(col, mix(hexl("#3E3F24"), hexl("#6A6438"), grit), moss * 0.6)
     pud, dep = _puddles(c, 6, 0.8, 0.12)
     h = (0.002 * lap + 0.0006 * wr + 0.0004 * grit + 0.002 * moss + dep).astype(F)
     sm = (p["smooth"] + 0.04 * (wr - 0.5) - 0.2 * moss).astype(F)
@@ -1174,8 +1176,7 @@ def main():
             entries[s] = bake(s)
         write_manifest(entries)
     if a.proof:
-        ps = [s for s in slots if s in PRIORITY] if not a.only else slots
-        sheet = proof(ps, a.proof)
+        sheet = proof(slots, a.proof)
         print(f"[proof] sheet {sheet}", flush=True)
 
 
