@@ -1,0 +1,412 @@
+{
+ "batch": "Batch26_L1_FarBankSouth",
+ "axes": "Unity: x east, y up, z north, metres; yaw in degrees about +y (0 = model +z north); position = the model's pivot (plan centre on its base; the lamp: its wall fixing)",
+ "collision": "FarBank layer: no colliders (LEVEL_L1 12.1); 'solid' says only whether a person would bump into it",
+ "instances": [
+  {
+   "model": "SM_L1_FarBankSouth_EastWarehouse",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_EastWarehouse.fbx",
+   "id": "B17",
+   "position": [
+    8.9,
+    -2.2,
+    -33.5
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "collider": false,
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_FarBankSouth_LinkBlock",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_LinkBlock.fbx",
+   "id": "B18",
+   "position": [
+    4.3,
+    -1.5,
+    -33.75
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "collider": false,
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_FarBankSouth_GabledWarehouse",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_GabledWarehouse.fbx",
+   "id": "B19",
+   "position": [
+    1.05,
+    -1.5,
+    -35.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "collider": false,
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_FarBankSouth_Terrace",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_Terrace.fbx",
+   "id": "B16",
+   "position": [
+    -9.0,
+    -0.5,
+    -36.2
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "collider": false,
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_FarBankSouth_WaterWall",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_WaterWall.fbx",
+   "id": "P75",
+   "position": [
+    -9.5,
+    -1.5,
+    -27.2
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "collider": false,
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_FarBankSouth_GardenWalls",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_GardenWalls.fbx",
+   "id": "P76",
+   "position": [
+    -9.0,
+    -1.5,
+    -29.7
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "collider": false,
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_FarBankSouth_GateWall",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_GateWall.fbx",
+   "id": "P77",
+   "position": [
+    -15.75,
+    -1.5,
+    -29.7
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "collider": false,
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_FarBankSouth_Towpath",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_Towpath.fbx",
+   "id": "G18",
+   "position": [
+    -10.8,
+    -1.5,
+    -28.25
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "collider": false,
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_FarBankSouth_GapTrees",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_GapTrees.fbx",
+   "id": "P79",
+   "position": [
+    -2.75,
+    -1.5,
+    -33.5
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "collider": false,
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_FarBankSouth_BareTree",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_BareTree.fbx",
+   "id": "P80",
+   "position": [
+    -8.5,
+    -0.5,
+    -45.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "collider": false,
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_FarBankSouth_Narrowboat",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_Narrowboat.fbx",
+   "id": "P82",
+   "position": [
+    -12.0,
+    -2.2,
+    -25.8
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "collider": false,
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_FarBankSouth_CanalArch",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_CanalArch.fbx",
+   "id": "O59",
+   "position": [
+    18.5,
+    -2.2,
+    -21.1
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "collider": false,
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_FarBankSouth_QuayEnd",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_QuayEnd.fbx",
+   "id": "X08",
+   "position": [
+    14.9,
+    -2.2,
+    -15.6
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "collider": false,
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_FarBankSouth_CanalBeyond",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_CanalBeyond.fbx",
+   "id": "G20",
+   "position": [
+    27.0,
+    -2.2,
+    -21.1
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "collider": false,
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_FarBankSouth_TerraceBeyond",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_TerraceBeyond.fbx",
+   "id": "K15",
+   "position": [
+    42.0,
+    0.0,
+    -21.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": true,
+   "collider": false,
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_FarBankSouth_WallLamp",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_WallLamp.fbx",
+   "id": "P84",
+   "position": [
+    5.6,
+    0.6,
+    -27.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "collider": false,
+   "layer": "FarBank",
+   "light": {
+    "kind": "point",
+    "position": [
+     5.6,
+     0.76,
+     -26.7
+    ],
+    "colour": "#FFC98A",
+    "range": 6.0,
+    "note": "lit by day and by night (view B)"
+   }
+  },
+  {
+   "model": "SM_L1_FarBankSouth_WallLamp",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_WallLamp.fbx",
+   "id": "P84",
+   "position": [
+    8.9,
+    0.6,
+    -27.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "collider": false,
+   "layer": "FarBank",
+   "light": {
+    "kind": "point",
+    "position": [
+     8.9,
+     0.76,
+     -26.7
+    ],
+    "colour": "#FFC98A",
+    "range": 6.0,
+    "note": "lit by day and by night (view B)"
+   }
+  },
+  {
+   "model": "SM_L1_FarBankSouth_WallLamp",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_WallLamp.fbx",
+   "id": "P84",
+   "position": [
+    12.2,
+    0.6,
+    -27.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "collider": false,
+   "layer": "FarBank",
+   "light": {
+    "kind": "point",
+    "position": [
+     12.2,
+     0.76,
+     -26.7
+    ],
+    "colour": "#FFC98A",
+    "range": 6.0,
+    "note": "lit by day and by night (view B)"
+   }
+  },
+  {
+   "model": "SM_L1_FarBankSouth_WallLamp",
+   "fbx": "Art/Export/Batch26_L1_FarBankSouth/SM_L1_FarBankSouth_WallLamp.fbx",
+   "id": "P84",
+   "position": [
+    2.35,
+    1.6,
+    -29.5
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "solid": false,
+   "collider": false,
+   "layer": "FarBank",
+   "light": {
+    "kind": "point",
+    "position": [
+     2.35,
+     1.76,
+     -29.2
+    ],
+    "colour": "#FFC98A",
+    "range": 6.0,
+    "note": "lit by day and by night (view B)"
+   }
+  }
+ ]
+}

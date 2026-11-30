@@ -1,0 +1,684 @@
+{
+  "batch": "Batch23_L1_StreetFurniture",
+  "round": 3,
+  "models": {
+    "SM_L1_Furniture_StreetLamp": {
+      "role": "Street lamp on the quay walkway: black cast iron, fluted column, four-sided lantern, lit warm",
+      "kind": "hero",
+      "triangles": 3716,
+      "budget": 8000,
+      "within_budget": true,
+      "material_slots": [
+        "Cast_Iron_Black",
+        "Emit_Lamp_Warm"
+      ],
+      "unknown_slots": [],
+      "bounds_unity": {
+        "min": [
+          -0.261,
+          0.0,
+          -0.175
+        ],
+        "max": [
+          0.261,
+          4.1,
+          0.175
+        ],
+        "size": [
+          0.522,
+          4.1,
+          0.35
+        ]
+      },
+      "pivot": "local origin; placed at the builder transform listed under placements",
+      "placements": [
+        {
+          "instance": "P01",
+          "unity_position": [
+            -10.8,
+            0.0,
+            0.1
+          ],
+          "unity_yaw": 0
+        },
+        {
+          "instance": "P02",
+          "unity_position": [
+            -9.5,
+            0.0,
+            14.5
+          ],
+          "unity_yaw": 0
+        }
+      ],
+      "grid": {
+        "extents_on_grid": false,
+        "extents_off_grid_axes": [
+          "x",
+          "z"
+        ],
+        "pivot_on_grid": null
+      },
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_StreetLamp.fbx",
+      "degenerate_faces": 0,
+      "open_edges": 0,
+      "parts": 34,
+      "notes": [
+        "ladder bar and its ball ends project 0.086 m beyond the 0.35 m footprint on x (hardware)",
+        "light source: lantern centre, local Unity (0, 3.47, 0); the four panes are the Emit_Lamp_Warm emitter"
+      ],
+      "footprint": {
+        "builder": "docs/level/L1_block.json P01, P02: 0.35 x 4.1 x 0.35",
+        "unity_min": [
+          -0.175,
+          0.0,
+          -0.175
+        ],
+        "unity_max": [
+          0.175,
+          4.1,
+          0.175
+        ],
+        "unity_size": [
+          0.35,
+          4.1,
+          0.35
+        ],
+        "core_bounds_unity": {
+          "min": [
+            -0.175,
+            0.0,
+            -0.175
+          ],
+          "max": [
+            0.175,
+            4.1,
+            0.175
+          ]
+        },
+        "core_max_deviation_mm": 0.0,
+        "beyond_footprint_mm": 86.0,
+        "match": true
+      }
+    },
+    "SM_L1_Furniture_BusShelter": {
+      "role": "Bus shelter on the quay: dark grey steel frame, glass back and north end, flat roof of three glass panels",
+      "kind": "hero",
+      "triangles": 5488,
+      "budget": 8000,
+      "within_budget": true,
+      "material_slots": [
+        "Steel_Painted",
+        "Glass_Laminated",
+        "Stainless_Brushed",
+        "Paper_Label",
+        "Plastic_Dark"
+      ],
+      "unknown_slots": [],
+      "bounds_unity": {
+        "min": [
+          -0.7,
+          0.0,
+          -2.6
+        ],
+        "max": [
+          0.7,
+          2.3,
+          2.6
+        ],
+        "size": [
+          1.4,
+          2.3,
+          5.2
+        ]
+      },
+      "pivot": "local origin; placed at the builder transform listed under placements",
+      "placements": [
+        {
+          "instance": "P07",
+          "unity_position": [
+            -10.15,
+            0.0,
+            -7.5
+          ],
+          "unity_yaw": 0
+        }
+      ],
+      "grid": {
+        "extents_on_grid": true,
+        "extents_off_grid_axes": [],
+        "pivot_on_grid": null
+      },
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_BusShelter.fbx",
+      "degenerate_faces": 0,
+      "open_edges": 48,
+      "parts": 192,
+      "notes": [
+        "open side faces east (+x, the road); glass back on the west (canal) side and at the north end",
+        "timetable case on the inside of the north back pane: 'BUS TIMES', route numbers and ink rows only"
+      ],
+      "footprint": {
+        "builder": "docs/level/L1_block.json P07: 1.4 x 2.3 x 5.2, open east side",
+        "unity_min": [
+          -0.7,
+          0.0,
+          -2.6
+        ],
+        "unity_max": [
+          0.7,
+          2.3,
+          2.6
+        ],
+        "unity_size": [
+          1.4,
+          2.3,
+          5.2
+        ],
+        "core_bounds_unity": {
+          "min": [
+            -0.7,
+            0.0,
+            -2.6
+          ],
+          "max": [
+            0.7,
+            2.3,
+            2.6
+          ]
+        },
+        "core_max_deviation_mm": 0.0,
+        "beyond_footprint_mm": 0.0,
+        "match": true
+      }
+    },
+    "SM_L1_Furniture_ShelterBench": {
+      "role": "Backless bench in the bus shelter: five hardwood slats on three steel supports",
+      "kind": "hero",
+      "triangles": 2400,
+      "budget": 8000,
+      "within_budget": true,
+      "material_slots": [
+        "Timber_Hardwood",
+        "Steel_Painted",
+        "Galvanised"
+      ],
+      "unknown_slots": [],
+      "bounds_unity": {
+        "min": [
+          -0.225,
+          0.0,
+          -1.2
+        ],
+        "max": [
+          0.225,
+          0.455,
+          1.2
+        ],
+        "size": [
+          0.45,
+          0.455,
+          2.4
+        ]
+      },
+      "pivot": "local origin; placed at the builder transform listed under placements",
+      "placements": [
+        {
+          "instance": "P08",
+          "unity_position": [
+            -10.4,
+            0.0,
+            -8.2
+          ],
+          "unity_yaw": 0
+        }
+      ],
+      "grid": {
+        "extents_on_grid": false,
+        "extents_off_grid_axes": [
+          "x",
+          "y"
+        ],
+        "pivot_on_grid": null
+      },
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_ShelterBench.fbx",
+      "degenerate_faces": 0,
+      "open_edges": 48,
+      "parts": 60,
+      "notes": [
+        "carriage bolt heads stand 5 mm proud of the slats (hardware)"
+      ],
+      "footprint": {
+        "builder": "docs/level/L1_block.json P08: 0.45 x 0.45 x 2.4",
+        "unity_min": [
+          -0.225,
+          0.0,
+          -1.2
+        ],
+        "unity_max": [
+          0.225,
+          0.45,
+          1.2
+        ],
+        "unity_size": [
+          0.45,
+          0.45,
+          2.4
+        ],
+        "core_bounds_unity": {
+          "min": [
+            -0.225,
+            0.0,
+            -1.2
+          ],
+          "max": [
+            0.225,
+            0.45,
+            1.2
+          ]
+        },
+        "core_max_deviation_mm": 0.0,
+        "beyond_footprint_mm": 5.0,
+        "match": true
+      }
+    },
+    "SM_L1_Furniture_LitterBin": {
+      "role": "Round litter bin: dark steel bands, vertical timber slats, open top with a galvanised liner",
+      "kind": "hero",
+      "triangles": 4520,
+      "budget": 8000,
+      "within_budget": true,
+      "material_slots": [
+        "Cast_Iron_Black",
+        "Timber_Hardwood",
+        "Steel_Painted",
+        "Galvanised"
+      ],
+      "unknown_slots": [],
+      "bounds_unity": {
+        "min": [
+          -0.3766,
+          0.0,
+          -0.3766
+        ],
+        "max": [
+          0.3766,
+          1.1,
+          0.3766
+        ],
+        "size": [
+          0.7532,
+          1.1,
+          0.7532
+        ]
+      },
+      "pivot": "local origin; placed at the builder transform listed under placements",
+      "placements": [
+        {
+          "instance": "P09",
+          "unity_position": [
+            -10.3,
+            0.0,
+            -3.3
+          ],
+          "unity_yaw": 0
+        }
+      ],
+      "grid": {
+        "extents_on_grid": false,
+        "extents_off_grid_axes": [
+          "x",
+          "z"
+        ],
+        "pivot_on_grid": null
+      },
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_LitterBin.fbx",
+      "degenerate_faces": 0,
+      "open_edges": 0,
+      "parts": 80,
+      "notes": [
+        "24 slats between a cast base and a top band; slat screws stand 4 mm proud (hardware)"
+      ],
+      "footprint": {
+        "builder": "docs/level/L1_block.json P09: 0.75 x 1.1 x 0.75",
+        "unity_min": [
+          -0.375,
+          0.0,
+          -0.375
+        ],
+        "unity_max": [
+          0.375,
+          1.1,
+          0.375
+        ],
+        "unity_size": [
+          0.75,
+          1.1,
+          0.75
+        ],
+        "core_bounds_unity": {
+          "min": [
+            -0.375,
+            0.0,
+            -0.375
+          ],
+          "max": [
+            0.375,
+            1.1,
+            0.375
+          ]
+        },
+        "core_max_deviation_mm": 0.0,
+        "beyond_footprint_mm": 1.61,
+        "match": true
+      }
+    },
+    "SM_L1_Furniture_Bollard": {
+      "role": "Black steel bollard at the pavement edge",
+      "kind": "prop",
+      "triangles": 432,
+      "budget": 3000,
+      "within_budget": true,
+      "material_slots": [
+        "Cast_Iron_Black"
+      ],
+      "unknown_slots": [],
+      "bounds_unity": {
+        "min": [
+          -0.06,
+          0.0,
+          -0.06
+        ],
+        "max": [
+          0.06,
+          0.6,
+          0.06
+        ],
+        "size": [
+          0.12,
+          0.6,
+          0.12
+        ]
+      },
+      "pivot": "local origin; placed at the builder transform listed under placements",
+      "placements": [
+        {
+          "instance": "P10",
+          "unity_position": [
+            -0.4,
+            0.0,
+            -3.1
+          ],
+          "unity_yaw": 0
+        },
+        {
+          "instance": "P11",
+          "unity_position": [
+            0.6,
+            0.0,
+            -3.1
+          ],
+          "unity_yaw": 0
+        },
+        {
+          "instance": "no id",
+          "unity_position": [
+            1.8,
+            0.0,
+            -3.1
+          ],
+          "unity_yaw": 0
+        }
+      ],
+      "grid": {
+        "extents_on_grid": false,
+        "extents_off_grid_axes": [
+          "x",
+          "z"
+        ],
+        "pivot_on_grid": null
+      },
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_Bollard.fbx",
+      "degenerate_faces": 0,
+      "open_edges": 0,
+      "parts": 1,
+      "notes": [],
+      "footprint": {
+        "builder": "docs/level/L1_block.json P10, P11: 0.12 x 0.6 x 0.12",
+        "unity_min": [
+          -0.06,
+          0.0,
+          -0.06
+        ],
+        "unity_max": [
+          0.06,
+          0.6,
+          0.06
+        ],
+        "unity_size": [
+          0.12,
+          0.6,
+          0.12
+        ],
+        "core_bounds_unity": {
+          "min": [
+            -0.06,
+            0.0,
+            -0.06
+          ],
+          "max": [
+            0.06,
+            0.6,
+            0.06
+          ]
+        },
+        "core_max_deviation_mm": 0.0,
+        "beyond_footprint_mm": 0.0,
+        "match": true
+      }
+    },
+    "SM_L1_Furniture_CycleHoop": {
+      "role": "Black steel cycle hoop, a bent 60 mm tube set in the pavement",
+      "kind": "prop",
+      "triangles": 736,
+      "budget": 3000,
+      "within_budget": true,
+      "material_slots": [
+        "Cast_Iron_Black"
+      ],
+      "unknown_slots": [],
+      "bounds_unity": {
+        "min": [
+          -0.156,
+          0.0,
+          -0.036
+        ],
+        "max": [
+          0.156,
+          0.6,
+          0.036
+        ],
+        "size": [
+          0.312,
+          0.6,
+          0.072
+        ]
+      },
+      "pivot": "local origin; placed at the builder transform listed under placements",
+      "placements": [
+        {
+          "instance": "P12",
+          "unity_position": [
+            2.9,
+            0.0,
+            -3.1
+          ],
+          "unity_yaw": 0
+        }
+      ],
+      "grid": {
+        "extents_on_grid": false,
+        "extents_off_grid_axes": [
+          "x",
+          "z"
+        ],
+        "pivot_on_grid": null
+      },
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_CycleHoop.fbx",
+      "degenerate_faces": 0,
+      "open_edges": 0,
+      "parts": 3,
+      "notes": [
+        "ground collars 6 mm beyond the 60 mm footprint depth (hardware)"
+      ],
+      "footprint": {
+        "builder": "docs/level/L1_block.json P12: 0.3 x 0.6 x 0.06",
+        "unity_min": [
+          -0.15,
+          0.0,
+          -0.03
+        ],
+        "unity_max": [
+          0.15,
+          0.6,
+          0.03
+        ],
+        "unity_size": [
+          0.3,
+          0.6,
+          0.06
+        ],
+        "core_bounds_unity": {
+          "min": [
+            -0.15,
+            0.0,
+            -0.03
+          ],
+          "max": [
+            0.15,
+            0.6,
+            0.03
+          ]
+        },
+        "core_max_deviation_mm": 0.0,
+        "beyond_footprint_mm": 6.0,
+        "match": true
+      }
+    },
+    "SM_L1_Furniture_SignPole": {
+      "role": "Galvanised sign pole with no sign plate, two empty band clips",
+      "kind": "prop",
+      "triangles": 736,
+      "budget": 3000,
+      "within_budget": true,
+      "material_slots": [
+        "Galvanised",
+        "Plastic_Dark"
+      ],
+      "unknown_slots": [],
+      "bounds_unity": {
+        "min": [
+          -0.0425,
+          0.0,
+          -0.0425
+        ],
+        "max": [
+          0.0425,
+          2.4,
+          0.068
+        ],
+        "size": [
+          0.085,
+          2.4,
+          0.1105
+        ]
+      },
+      "pivot": "local origin; placed at the builder transform listed under placements",
+      "placements": [
+        {
+          "instance": "P13",
+          "unity_position": [
+            16.3,
+            0.0,
+            -3.0
+          ],
+          "unity_yaw": 0
+        }
+      ],
+      "grid": {
+        "extents_on_grid": false,
+        "extents_off_grid_axes": [
+          "x",
+          "z"
+        ],
+        "pivot_on_grid": null
+      },
+      "fbx": "Art/Export/Batch23_L1_StreetFurniture/SM_L1_Furniture_SignPole.fbx",
+      "degenerate_faces": 0,
+      "open_edges": 0,
+      "parts": 10,
+      "notes": [
+        "two empty band clips (lugs to the north) project 28 mm beyond the footprint (hardware)"
+      ],
+      "footprint": {
+        "builder": "docs/level/L1_block.json P13: 0.08 x 2.4 x 0.08",
+        "unity_min": [
+          -0.04,
+          0.0,
+          -0.04
+        ],
+        "unity_max": [
+          0.04,
+          2.4,
+          0.04
+        ],
+        "unity_size": [
+          0.08,
+          2.4,
+          0.08
+        ],
+        "core_bounds_unity": {
+          "min": [
+            -0.04,
+            0.0,
+            -0.04
+          ],
+          "max": [
+            0.04,
+            2.4,
+            0.04
+          ]
+        },
+        "core_max_deviation_mm": 0.0,
+        "beyond_footprint_mm": 28.0,
+        "match": true
+      }
+    }
+  },
+  "materials_added": {
+    "Cast_Iron_Black": {
+      "albedo_srgb": "#2C2D2F",
+      "metallic": 0.0,
+      "smoothness": 0.5,
+      "status": "kit stand-in",
+      "what": "kit slot (stand-in): black painted cast iron and steel; lamp posts, bollards, bin bands, cycle hoop"
+    },
+    "Emit_Lamp_Warm": {
+      "albedo_srgb": "#E6DCC4",
+      "metallic": 0.0,
+      "smoothness": 0.6,
+      "status": "kit stand-in",
+      "what": "kit slot (stand-in): street and wall lamp glass, frosted; lit street-light #FFC58A x4",
+      "lit": {
+        "colour": "#FFC58A",
+        "hdr_strength": 2.5
+      }
+    },
+    "Timber_Hardwood": {
+      "albedo_srgb": "#6E4A34",
+      "metallic": 0.0,
+      "smoothness": 0.38,
+      "status": "new",
+      "what": "new M_Timber_Hardwood: oiled hardwood slats, weathered red-brown, straight grain along the slat: the shelter bench and the litter bin"
+    }
+  }
+}
