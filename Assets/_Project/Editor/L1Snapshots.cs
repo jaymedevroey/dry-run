@@ -11,7 +11,7 @@ namespace DryRun.EditorTools
     // M6-L1 grey-box pictures, to Builds/L1 (not committed): the comparison camera of the JSON at the concept image's size
     // with Level/Backdrop/FarBank hidden, eye-level views (1.65 m) from every scouting stand and both starts, a plan per
     // floor and one view per room. Everything but the night start is by day light.
-    public static class L1Snapshots
+    public static partial class L1Snapshots
     {
         const string Folder = "Builds/L1";
         const float Eye = 1.65f;
