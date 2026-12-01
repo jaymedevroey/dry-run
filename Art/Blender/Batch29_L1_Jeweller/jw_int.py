@@ -504,7 +504,10 @@ def floor_finishes(m, plan, floor):
         dd = (B - A).normalized()
         nn = left(dd) * HW
         pts = [tuple(A - nn), tuple(B - nn), tuple(B + nn), tuple(A + nn)]
-        solid(m, pts, y_f - FIN, y_f + 0.004, "Floor_Boards" if floor != "basement" else "Galvanised")
+        # 2 mm proud, under the door kits' sills (Batch02: the steel and security frames' stainless plate is 4 mm, the
+        # timber frames' strip 3 mm). At 4 mm it shared the plate's plane and the two fought (walk 01-12: a jagged pale
+        # edge across the upper stair door).
+        solid(m, pts, y_f - FIN, y_f + 0.002, "Floor_Boards" if floor != "basement" else "Galvanised")
         n += 1
     return n
 
@@ -684,8 +687,11 @@ def trims(m, plan, floor, room):
     elif kind == "office":
         k += sweep(m, plan, floor, poly, [(0, y), (0.018, y), (0.018, y + 0.13), (0.01, y + 0.15), (0, y + 0.15)],
                    LIGHT, y, y + 0.15)
-        k += sweep(m, plan, floor, poly, [(0, y + 2.25), (0.016, y + 2.25), (0.02, y + 2.265), (0.016, y + 2.28),
-                                          (0, y + 2.282)], LIGHT, y + 2.25, y + 2.29)
+        # Picture rail (walk 01-12: the 16 mm rail in the wall's own white read as a stray line): a moulded walnut rail
+        # 48 mm high and 24 mm proud, in the door architraves' veneer, so it reads as the joinery it is.
+        k += sweep(m, plan, floor, poly, [(0, y + 2.25), (0.012, y + 2.25), (0.016, y + 2.256), (0.024, y + 2.266),
+                                          (0.024, y + 2.282), (0.018, y + 2.29), (0.020, y + 2.298), (0.012, y + 2.298),
+                                          (0.008, y + 2.294), (0, y + 2.294)], VENEER, y + 2.25, y + 2.3)
     elif kind == "staff":
         k += sweep(m, plan, floor, poly, [(0, y), (0.015, y), (0.015, y + 0.09), (0.008, y + 0.1), (0, y + 0.1)],
                    DARK, y, y + 0.1)
@@ -801,8 +807,10 @@ def conduit_run(m, pts, r=0.012):
 
 
 def conduit(m, plan, floor):
-    """Exposed grey conduit in the staff rooms: a drop to a switch box beside every staff-side door jamb, a run
-    along the wall under the ceiling."""
+    """Exposed grey conduit in the back-of-house rooms: from a switch box beside every staff-side door jamb straight up
+    into a round conduit box on the ceiling, where the wiring enters the ceiling void (walk 01-12: the old run along
+    the wall under the ceiling ended in mid-air). The finished rooms (office: 'office' trim) have their wiring
+    chased into the plaster and a flush switch plate only."""
     y_f, y_c = LEVELS[floor]
     n = 0
     for d in plan.doors[floor]:
@@ -814,16 +822,19 @@ def conduit(m, plan, floor):
             r = plan.room_at(floor, p.x + nn.x * side * 0.05, p.y + nn.y * side * 0.05)
             if not r or r["zone"] not in ("staff", "secure") or r["name"] == "Strong Room":
                 continue
-            top = y_c - 0.10
-            reach = 1.6
-            while reach > 0.3:
-                q = A - dd * reach + nn * side * (HW + 0.06)
-                if plan.room_at(floor, q.x, q.y) is r:
-                    break
-                reach -= 0.1
-            run_to = A - dd * (reach - 0.05) + nn * side * (HW + 0.014)
-            conduit_run(m, [(p.x, p.y, y_f + 1.32), (p.x, p.y, top), (run_to.x, run_to.y, top)])
             f0 = A - dd * 0.18 + nn * side * HW
+            if FINISH[r["name"]][3] == "office":
+                c1, c2 = f0 - dd * 0.043, f0 - dd * 0.043 + dd * 0.086 + nn * side * 0.008
+                m.box((min(c1.x, c2.x), min(c1.y, c2.y), y_f + 1.157), (max(c1.x, c2.x), max(c1.y, c2.y), y_f + 1.243),
+                      "Plastic_White_Aged", bevel=0.002)
+                n += 1
+                continue
+            box_r, box_h = 0.04, 0.045
+            centre = A - dd * 0.18 + nn * side * (HW + box_r + 0.002)
+            conduit_run(m, [(p.x, p.y, y_f + 1.30), (p.x, p.y, y_c - box_h)])
+            m.cyl((centre.x, centre.y, y_c - box_h), (centre.x, centre.y, y_c), box_r, CONDUIT, segs=16)
+            m.cyl((centre.x, centre.y, y_c - box_h - 0.004), (centre.x, centre.y, y_c - box_h), box_r * 0.8, CONDUIT,
+                  segs=16)
             c1, c2 = f0 - dd * 0.045, f0 - dd * 0.045 + dd * 0.09 + nn * side * 0.035
             m.box((min(c1.x, c2.x), min(c1.y, c2.y), y_f + 1.18), (max(c1.x, c2.x), max(c1.y, c2.y), y_f + 1.30),
                   "Plastic_White_Aged", bevel=0.004)
