@@ -1812,12 +1812,57 @@ namespace DryRun.EditorTools
             ("CanalSide", new Vector3(-5f, 3f, 9f), new Vector3(12f, 10f, 18f)),
         };
 
-        static void Probes(L1ArtLighting art, List<string> report, List<string> problems)
+        // Lighting pass: every room of the jeweller gets its own box-projected probe, so the cases' glass, the terrazzo and
+        // the brass reflect their room and not the street (room boxes from the level's RoomVolumes, one per room name).
+        static List<(string name, Vector3 centre, Vector3 size, bool room)> AllProbeBoxes(Transform level)
         {
+            var boxes = ProbeBoxes.Select(b => (b.name, b.centre, b.size, false)).ToList();
+            L1Layout layout = level != null ? level.GetComponentInChildren<L1Layout>(true) : null;
+            var rooms = new SortedDictionary<string, Bounds>();
+            if (level != null)
+                foreach (RoomVolume v in level.GetComponentsInChildren<RoomVolume>(true))
+                {
+                    if (layout != null && Array.IndexOf(layout.outsideAreas, v.roomName) >= 0) continue;
+                    if (rooms.TryGetValue(v.roomName, out Bounds b)) { b.Encapsulate(v.bounds); rooms[v.roomName] = b; }
+                    else rooms[v.roomName] = v.bounds;
+                }
+
+            foreach (var r in rooms) boxes.Add(("Room " + r.Key, r.Value.center, r.Value.size, true));
+            return boxes;
+        }
+
+        public static void Probes(L1ArtLighting art, List<string> report, List<string> problems)
+        {
+            // Every earlier group goes first: LevelKit.Group adds a new one each call, and a probe left from an earlier run
+            // (enabled, no texture of this run) blended black into the wet street's reflections.
+            for (int c = art.transform.childCount - 1; c >= 0; c--)
+                if (art.transform.GetChild(c).name == "Reflection Probes") UnityEngine.Object.DestroyImmediate(art.transform.GetChild(c).gameObject);
             Transform group = LevelKit.Group("Reflection Probes", art.transform);
             var probes = new List<ReflectionProbe>();
-            foreach (var b in ProbeBoxes)
+            GameObject levelRoot = GameObject.Find("Level");
+            var allBoxes = AllProbeBoxes(levelRoot != null ? levelRoot.transform : null);
+            foreach (var b in allBoxes)
             {
+                if (b.room)
+                {
+                    var inside = new GameObject("Probe " + b.name).AddComponent<ReflectionProbe>();
+                    inside.transform.SetParent(group, false);
+                    float floor = b.centre.y - b.size.y * 0.5f;
+                    inside.transform.position = new Vector3(b.centre.x, floor + 1.6f, b.centre.z);
+                    inside.center = b.centre - inside.transform.position;
+                    inside.size = b.size + new Vector3(0.1f, 0f, 0.1f);
+                    inside.mode = ReflectionProbeMode.Custom;
+                    inside.boxProjection = true;
+                    inside.blendDistance = 0.3f;
+                    inside.resolution = 128;
+                    inside.hdr = true;
+                    inside.clearFlags = ReflectionProbeClearFlags.Skybox;
+                    inside.importance = 3;
+                    inside.farClipPlane = 100f;
+                    probes.Add(inside);
+                    continue;
+                }
+
                 var probe = new GameObject("Probe " + b.name).AddComponent<ReflectionProbe>();
                 probe.transform.SetParent(group, false);
                 probe.transform.position = new Vector3(b.centre.x, 1.6f, b.centre.z);
@@ -1851,7 +1896,7 @@ namespace DryRun.EditorTools
                 var textures = new Texture[probes.Count];
                 for (int i = 0; i < probes.Count; i++)
                 {
-                    string path = $"{MaterialFolder}/Probes/P_L1_{ProbeBoxes[i].name}_{(day ? "Day" : "Night")}.exr";
+                    string path = $"{MaterialFolder}/Probes/P_L1_{allBoxes[i].name.Replace(' ', '_')}_{(day ? "Day" : "Night")}.exr";
                     // one bounce only: every probe empty and off while one bakes, so no earlier bake (of this run or the
                     // last) feeds back into it; the scene reflects the fallback sky meanwhile
                     foreach (ReflectionProbe q in probes)

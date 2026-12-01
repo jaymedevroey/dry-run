@@ -67,6 +67,10 @@ namespace DryRun.Tests
             Directory.CreateDirectory(OutFolder);
             int msaaBefore = -1;
             Time.captureFramerate = 50;
+#if UNITY_EDITOR
+            bool timingStats = UnityEditor.PlayerSettings.enableFrameTimingStats;
+            UnityEditor.PlayerSettings.enableFrameTimingStats = true;
+#endif
             try
             {
                 foreach (bool day in new[] { false, true })
@@ -91,13 +95,101 @@ namespace DryRun.Tests
                     }
                     var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
                     view.targetTexture = rt;
+                    string offList = Environment.GetEnvironmentVariable("DRYRUN_CAP_OFF") ?? "";
+                    var off = new HashSet<string>(offList.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
+                    RenderProbe.SwitchOff(view, off);
+                    // DRYRUN_CAP_PEOPLE=0: the staff, customers and guard out of the picture (renderers only), for lighting comparisons.
+                    if (Environment.GetEnvironmentVariable("DRYRUN_CAP_PEOPLE") == "0")
+                    {
+                        foreach (var c in UnityEngine.Object.FindObjectsByType<DryRun.Heist.Civilian>(FindObjectsInactive.Include))
+                            foreach (Renderer r in c.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+                        foreach (var g in UnityEngine.Object.FindObjectsByType<DryRun.Heist.Guard>(FindObjectsInactive.Include))
+                            foreach (Renderer r in g.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+                    }
                     foreach (Stand s in stands)
                     {
                         if (s.day != day) continue;
                         view.fieldOfView = s.fov;
                         Vector3 fwd = Quaternion.Euler(0f, s.yaw, 0f) * Vector3.forward;
                         Place(player, s.eye, s.yaw, s.pitch);
-                        for (int i = 0; i < Settle; i++) yield return null;
+                        // Frame and GPU time over the last 20 settle frames (FrameTimingManager), what is in view.
+                        var cpu = new List<double>();
+                        var gpu = new List<double>();
+                        var timings = new FrameTiming[1];
+                        using (var gpuRecorder = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "GPU Frame Time"))
+                        using (var mainRecorder = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Internal, "Main Thread"))
+                            for (int i = 0; i < Settle; i++)
+                            {
+                                yield return null;
+                                if (i < Settle - 20) continue;
+                                FrameTimingManager.CaptureFrameTimings();
+                                if (FrameTimingManager.GetLatestTimings(1, timings) > 0 && timings[0].gpuFrameTime > 0)
+                                {
+                                    cpu.Add(timings[0].cpuFrameTime);
+                                    gpu.Add(timings[0].gpuFrameTime);
+                                }
+                                else
+                                {
+                                    if (mainRecorder.Valid && mainRecorder.LastValue > 0) cpu.Add(mainRecorder.LastValue / 1e6);
+                                    if (gpuRecorder.Valid && gpuRecorder.LastValue > 0) gpu.Add(gpuRecorder.LastValue / 1e6);
+                                }
+                            }
+
+                        File.AppendAllText($"{OutFolder}/stats.csv", string.Format(CultureInfo.InvariantCulture, "{0};{1};{2};cpu {3:F2} ms;gpu {4:F2} ms;tris {5};shadowed lights {6};probes {7};off {8}\n",
+                            tag, s.name, day ? "day" : "night", Median(cpu), Median(gpu), RenderProbe.TrianglesInView(view), RenderProbe.ShadowedLightsInView(view), RenderProbe.ProbeState(), offList));
+
+                        File.WriteAllLines($"{OutFolder}/refl_{s.name}_{(day ? "day" : "night")}.txt", RenderProbe.ReflectionState(s.eye + fwd * 6f - Vector3.up * 1.6f));
+                        File.WriteAllLines($"{OutFolder}/tris_{s.name}_{(day ? "day" : "night")}.txt",
+                            RenderProbe.Heaviest.GetRange(0, Math.Min(15, RenderProbe.Heaviest.Count)).ConvertAll(h => $"{h.tris} {h.name}"));
+
+                        // A static stand (move below 0) keeps -move frames from one place: the frame-to-frame difference
+                        // is the flicker alone (TAA jitter, noise, dithering), written to flicker.csv.
+                        if (s.move < 0f)
+                        {
+                            int count = Mathf.RoundToInt(-s.move);
+                            Color32[] previous = null;
+                            var diffs = new List<double>();
+                            var sparkles = new List<double>();
+                            for (int i = 0; i < count; i++)
+                            {
+                                yield return null;
+                                Color32[] now = Pixels(rt);
+                                if (previous != null)
+                                {
+                                    double sum = 0; int big = 0;
+                                    for (int p = 0; p < now.Length; p++)
+                                    {
+                                        int d = Math.Abs(Luma(now[p]) - Luma(previous[p]));
+                                        sum += d;
+                                        if (d > 6) big++;
+                                    }
+                                    diffs.Add(sum / now.Length);
+                                    sparkles.Add(100.0 * big / now.Length);
+                                    if (i == count - 1)
+                                    {
+                                        // where it flickers: the last frame pair's difference, ten times
+                                        var heat = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+                                        var px = new Color32[now.Length];
+                                        for (int p = 0; p < now.Length; p++)
+                                        {
+                                            byte v = (byte)Math.Min(255, 10 * Math.Abs(Luma(now[p]) - Luma(previous[p])));
+                                            px[p] = new Color32(v, v, v, 255);
+                                        }
+                                        heat.SetPixels32(px);
+                                        heat.Apply();
+                                        File.WriteAllBytes($"{OutFolder}/{tag}_{s.name}_{(day ? "day" : "night")}_flicker.png", heat.EncodeToPNG());
+                                        UnityEngine.Object.Destroy(heat);
+                                    }
+                                }
+                                previous = now;
+                                if (i == count - 1) Save(rt, $"{OutFolder}/{tag}_{s.name}_{(day ? "day" : "night")}.png");
+                            }
+
+                            File.AppendAllText($"{OutFolder}/flicker.csv", string.Format(CultureInfo.InvariantCulture, "{0};{1};{2};mean diff {3:F3};pixels over 6 {4:F3} %;off {5}\n",
+                                tag, s.name, day ? "day" : "night", Average(diffs), Average(sparkles), offList));
+                            continue;
+                        }
+
                         int frames = s.move > 0f ? MoveFrames : 0;
                         int[] keep = s.keep ?? new[] { frames };
                         for (int i = 0; i <= frames; i++)
@@ -110,6 +202,7 @@ namespace DryRun.Tests
                         }
                     }
 
+                    RenderProbe.Restore();
                     view.targetTexture = null;
                     UnityEngine.Object.Destroy(rt);
                 }
@@ -118,6 +211,9 @@ namespace DryRun.Tests
             {
                 if (msaaBefore > 0) CameraRig.SetPipelineMsaa(msaaBefore);
                 Time.captureFramerate = 0;
+#if UNITY_EDITOR
+                UnityEditor.PlayerSettings.enableFrameTimingStats = timingStats;
+#endif
             }
 
             Scene empty = SceneManager.CreateScene("After L1 capture");
@@ -131,6 +227,36 @@ namespace DryRun.Tests
             Transform pivot = player.cameraPivot;
             player.transform.SetPositionAndRotation(eye - (pivot.position - player.transform.position), Quaternion.Euler(0f, yaw, 0f));
             pivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+        }
+
+        static int Luma(Color32 c) => (c.r * 54 + c.g * 183 + c.b * 19) >> 8;
+
+        static double Median(List<double> v)
+        {
+            if (v.Count == 0) return -1;
+            v.Sort();
+            return v[v.Count / 2];
+        }
+
+        static double Average(List<double> v)
+        {
+            if (v.Count == 0) return -1;
+            double s = 0;
+            foreach (double x in v) s += x;
+            return s / v.Count;
+        }
+
+        static Color32[] Pixels(RenderTexture rt)
+        {
+            RenderTexture before = RenderTexture.active;
+            RenderTexture.active = rt;
+            var image = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+            image.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+            image.Apply();
+            RenderTexture.active = before;
+            Color32[] pixels = image.GetPixels32();
+            UnityEngine.Object.Destroy(image);
+            return pixels;
         }
 
         static void Save(RenderTexture rt, string path)

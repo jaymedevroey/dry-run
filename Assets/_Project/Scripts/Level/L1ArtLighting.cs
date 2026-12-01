@@ -52,7 +52,24 @@ namespace DryRun.Level
         public Light[] nightLights = new Light[0];
         public Light[] allDayLights = new Light[0];             // the underpass's lamps: on by day as by night
         public Light[] dayLights = new Light[0];                // the jeweller's shop lights: on while the shop is open
-        public Volume interiorVolume;                           // the jeweller's inside: darker at night (weight 1), off by day
+        public Volume interiorVolume;                           // the jeweller's inside: its own exposure by day and by night
+        public VolumeProfile interiorDayProfile, interiorNightProfile;   // none for day: the volume is off by day
+
+        [Serializable]
+        public struct Zone
+        {
+            public Volume volume;
+            public VolumeProfile day, night;
+        }
+
+        public Zone[] exposureZones = new Zone[0];             // rooms with their own exposure inside the jeweller (L1Lighting)
+
+        // The jeweller's ceiling fittings cast soft shadows while the camera is inside (or within InsideMargin of) the
+        // building; from the street, where only the windows show them, they do not (some 30 shadowed lights otherwise).
+        public Light[] interiorShadowLights = new Light[0];
+        public Bounds insideBounds;
+        const float InsideMargin = 1.5f;
+        bool? shadowsOn;
         public Renderer[] hiddenGreybox = new Renderer[0];     // grey-box visuals the art replaces (bookkeeping for re-runs)
         public GameObject[] attached = new GameObject[0];      // art moving parts riding on grey-box door and link pivots
         public ReflectionProbe[] probes = new ReflectionProbe[0];   // street, quay and yard: wet ground and glass reflect them
@@ -75,9 +92,33 @@ namespace DryRun.Level
 
         void Start() => ApplyCameras();
 
+        void LateUpdate()
+        {
+            Camera view = Camera.main;
+            if (view == null || interiorShadowLights.Length == 0) return;
+            Bounds near = insideBounds;
+            near.Expand(2f * InsideMargin);
+            bool on = near.Contains(view.transform.position);
+            if (shadowsOn == on) return;
+            shadowsOn = on;
+            foreach (Light l in interiorShadowLights)
+                if (l != null) l.shadows = on ? LightShadows.Soft : LightShadows.None;
+        }
+
+        void OnDestroy()
+        {
+            if (Application.isPlaying) PhaseLighting.ForcedDay = null;
+        }
+
         public void Apply(bool isDay)
         {
             IsDay = isDay;
+            // The baked bounce light (L1Lighting: one probe scenario per state) follows the state.
+            if (Application.isPlaying) PhaseLighting.ForcedDay = isDay;
+            string scenario = isDay ? PhaseLighting.DayScenario : PhaseLighting.NightScenario;
+            ProbeVolumeBakingSet set = ProbeReferenceVolume.instance.currentBakingSet;
+            if (set != null && set.HasBakedData(scenario) && ProbeReferenceVolume.instance.lightingScenario != scenario)
+                ProbeReferenceVolume.instance.lightingScenario = scenario;
             foreach (Swap s in swaps)
                 if (s.renderer != null) s.renderer.sharedMaterials = isDay ? s.day : s.night;
             foreach (GameObject g in nightOnly)
@@ -88,7 +129,20 @@ namespace DryRun.Level
                 if (l != null) l.enabled = true;
             foreach (Light l in dayLights)
                 if (l != null) l.enabled = isDay;
-            if (interiorVolume != null) interiorVolume.weight = isDay ? 0f : 1f;
+            if (interiorVolume != null)
+            {
+                VolumeProfile inside = isDay ? interiorDayProfile : interiorNightProfile;
+                if (inside != null) interiorVolume.sharedProfile = inside;
+                interiorVolume.weight = isDay && interiorDayProfile == null ? 0f : 1f;
+            }
+
+            foreach (Zone z in exposureZones)
+            {
+                if (z.volume == null) continue;
+                VolumeProfile p = isDay ? z.day : z.night;
+                z.volume.sharedProfile = p;
+                z.volume.weight = p != null ? 1f : 0f;
+            }
             foreach (Light l in replacedGreyboxLights)
                 if (l != null) l.enabled = false;
 

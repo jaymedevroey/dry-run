@@ -17,7 +17,7 @@ namespace DryRun.Level
     public sealed class CameraRig : MonoBehaviour
     {
         public const int RendererIndex = 0;
-        public const float TaaSharpening = 0.25f;
+        public const float TaaSharpening = 0.15f, TaaBlend = 0.94f;
 
         public Camera View { get; private set; }
 
@@ -57,7 +57,12 @@ namespace DryRun.Level
         {
             data.antialiasing = AntialiasingMode.TemporalAntiAliasing;
             data.antialiasingQuality = AntialiasingQuality.High;
-            data.taaSettings.quality = TemporalAAQuality.High;
+            // The L1 lighting pass measured the grain (L1PlayCaptureTests, a still camera, frame-to-frame difference): it was
+            // TAA's own jitter, too little averaged (the default takes 10 % of each new frame) and sharpened on top. Very
+            // High (bicubic history, better clamp) with 6 % per frame cut the flickering pixels from 0.76 % to 0.2 % on the
+            // street by day; SSAO, soft shadows, bloom, fog and film grain changed nothing.
+            data.taaSettings.quality = TemporalAAQuality.VeryHigh;
+            data.taaSettings.baseBlendFactor = TaaBlend;
             data.taaSettings.contrastAdaptiveSharpening = sharpening;
         }
 

@@ -455,6 +455,32 @@ namespace DryRun.Tests
 
         // ---------------------------------------------------------------- broken glass shows (lesson 17: a hole is visible)
 
+        // The lighting pass: the baked bounce light loads with the phase, and switching the art's state (the dev walk's F2)
+        // takes the probe scenario with it, both ways.
+        [UnityTest]
+        public IEnumerator Baked_Probe_Scenario_Follows_The_State_Both_Ways()
+        {
+            yield return Load(LevelPhase.Night);
+            L1ArtLighting art = UnityEngine.Object.FindAnyObjectByType<L1ArtLighting>();
+            if (art == null) Assert.Inconclusive("Built without the art (DRYRUN_L1_NO_ART=1)");
+            // The probe system starts with the first rendered frame; a batch-mode run has no screen, so the player's camera
+            // renders to a texture here, as the game renders to the screen.
+            Camera view = bot.Player.cameraPivot.GetComponent<Camera>();
+            var target = new RenderTexture(320, 180, 24);
+            view.targetTexture = target;
+            for (int i = 0; i < 120 && RenderProbe.ProbeState() == "no probe data"; i++) yield return null;
+            if (RenderProbe.ProbeState() == "no probe data") Assert.Inconclusive("Built without the lighting bake (DRYRUN_L1_NO_BAKE=1)");
+            StringAssert.EndsWith("/Night", RenderProbe.ProbeState(), "the night phase loads the Night probes");
+            art.Apply(true);
+            for (int i = 0; i < 5; i++) yield return null;
+            StringAssert.EndsWith("/Day", RenderProbe.ProbeState(), "switching to day takes the Day probes (PhaseLighting must not pull it back)");
+            art.Apply(false);
+            for (int i = 0; i < 5; i++) yield return null;
+            StringAssert.EndsWith("/Night", RenderProbe.ProbeState(), "and back to night");
+            view.targetTexture = null;
+            UnityEngine.Object.Destroy(target);
+        }
+
         // The crowbar through the canal window and the shop window, and a tool through the basement pane: in each opening
         // the art's glass goes with the gameplay pane (GlassPane.art, Lock.glassArt; wired by the L1 art import).
         [UnityTest]
