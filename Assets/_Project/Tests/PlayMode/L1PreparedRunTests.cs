@@ -304,6 +304,8 @@ namespace DryRun.Tests
             Vector3 stand = L1NightBot.StandFor(fuse, new Vector3(4.4f, -2.6f, 1.6f), "Utility");
             yield return bot.Walk(stand);
             yield return bot.Use(fuse);
+            bot.Bot.Input.frame.crouch = true;
+            Assert.IsNull(HeistState.Instance.Kind, "No alarm before the cut: " + HeistState.Instance.AlarmReason);
             Assert.IsFalse(HeistState.Instance.PowerOn, "The power is cut");
             float cut = L1NightBot.Now;
             bot.Note("the power is cut: every zone and camera dead until he repairs it");
@@ -464,6 +466,90 @@ namespace DryRun.Tests
             yield return bot.Open(gate);
             yield return bot.Walk(gateOutside);
             yield return DriveOff(bot, new Vector3(11.5f, 0f, -3.5f));
+            AssertClean(52000);
+        }
+
+        // ---------------------------------------------------------------- route D
+
+        public static readonly string[] RouteDIntel = CardIntel.Concat(new[] { "Doors/Side Door", "Security/Camera Showroom", "Security/Camera Back Hall", "Rooms/Utility", "Getaway Spots/Yard Mouth" }).Where(id => id != "Getaway Spots/Street").ToArray();
+
+        // Night only, route D: the side door opened without the code, the fuse box reached inside the 30 s of the
+        // entry route (showroom, staff door picked, back hall, stairwell, cellar, utility), his card lifted at the repair,
+        // the strong room by card, the value, and out by the side door to the yard mouth.
+        // Finding (01-12-2026), measured with this test un-ignored: the bot reaches the fuse box 28.7 s after the side door
+        // opened (upright where no camera reaches; crouched it does not make the 30 s), cuts the power and lifts the card at
+        // the repair. The guard repairs 9 to 13 s after any cut, and AlarmPanel.OnPowerBack starts the side door's entry
+        // delay again because it was running when the power went: Z2 trips 30 s after the repair (power back t=67.9,
+        // 'Z2 Side door: entry delay ran out' t=97.9) while he is still on his way back up the stairs the bot has to take.
+        // The strong room by card, the take and the way out by the side door need at least 31 s after the repair even with
+        // the stairs free, and nothing in D's intel unsets the panel.
+        [UnityTest, Timeout(1200000)]
+        [Ignore("Route D cannot be done clean: the guard's repair restarts the side door's 30 s entry delay (AlarmPanel.OnPowerBack) and Z2 trips 30 s later, before the strong room, the take and the side door can be done (measured: power back t=67.9, Z2 at t=97.9)")]
+        public IEnumerator Route_D_Night_With_Granted_Intel_Is_Clean()
+        {
+            route = "route D (night, granted intel)";
+            yield return NightGranted(RouteDIntel, "Doors/Side Door", "Getaway Spots/Yard Mouth", ToolId.LockPick);
+            L1NightBot bot = running;
+            Door side = L1NightBot.At<Door>("Level/Doors/Side Door");
+            Door staff = L1NightBot.At<Door>("Level/Doors/Staff Door");
+            Door stair = L1NightBot.At<Door>("Level/Doors/Stair Door");
+            Door basement = L1NightBot.At<Door>("Level/Doors/Basement Stair Door");
+            Door utility = L1NightBot.At<Door>("Level/Doors/Utility Door");
+            Door strong = L1NightBot.At<Door>("Level/Doors/Strong Room Door");
+
+            yield return bot.Walk(SideOutside);
+            yield return bot.Pick(side);
+
+            // 1. When he is upstairs: in, and to the fuse box inside the entry delay.
+            yield return bot.GuardGoesUp("the side door");
+            yield return bot.Timed("in by the side door past the showroom camera",
+                new[] { L1NightBot.To(SideOutside, 0.6f), L1NightBot.To(SideInside, 0.6f), L1NightBot.To(new Vector3(7.9f, 0f, 2.5f)) }, side);
+            yield return bot.Open(side);
+            float opened = L1NightBot.Now;
+            yield return bot.Walk(SideInside);
+            yield return bot.Close(side);
+            // Upright where no camera reaches (the showroom's east side, the stairs, the basement): 3.2 m/s, heard
+            // 3.5 m away, and he is a floor up.
+            bot.Bot.Input.frame.crouch = false;
+            yield return bot.Walk(new Vector3(7.9f, 0f, 2.5f));
+            yield return bot.Walk(StaffSouth);
+            yield return bot.Pick(staff);
+            bot.Bot.Input.frame.crouch = true;
+            yield return CrossBackHall(bot, staff, stair);
+            bot.Bot.Input.frame.crouch = false;
+            yield return bot.Walk(BasementLanding);
+            yield return bot.Open(basement);
+            yield return bot.Walk(CellarStand);
+            yield return bot.Close(basement);
+            yield return bot.Walk(CellarByUtility);
+            yield return bot.Open(utility);
+            yield return bot.Walk(UtilityByDoor);
+            yield return bot.Close(utility);
+            float left = AlarmPanel.Instance.EntryDelayRemaining;
+            bot.Note($"at the fuse box {L1NightBot.F(L1NightBot.Now - opened)} s after the side door opened, {L1NightBot.F(left)} s of the entry delay left");
+            yield return CutThePowerAndLiftHisCard(bot);
+            float back = L1NightBot.Now;
+            bot.Note($"the power is back; the entry delay runs again: {L1NightBot.F(AlarmPanel.Instance.EntryDelayRemaining)} s");
+
+            // 2. The strong room by card, the value, and out by the side door before the delay runs out.
+            yield return bot.GuardGoesUp("the strong room");
+            yield return UtilityToStrongRoom(bot, utility, basement, strong);
+            yield return TakeTheStrongRoom(bot, StrongHome);
+            yield return bot.Open(strong);
+            yield return bot.Walk(new Vector3(9.9f, 0f, 6.3f));
+            yield return bot.Close(strong);
+            yield return bot.Walk(new Vector3(9.1f, 0f, 6.75f));
+            yield return bot.Open(stair);
+            yield return bot.Walk(new Vector3(7.8f, 0f, 7.5f));
+            yield return bot.Close(stair);
+            yield return bot.Walk(StaffNorth);
+            yield return bot.Open(staff);
+            yield return bot.Walk(new Vector3(7.6f, 0f, 4.9f));
+            yield return bot.Close(staff);
+            yield return bot.Walk(new Vector3(7.9f, 0f, 2.5f));
+            yield return Retreat(bot, side);
+            yield return DriveOff(bot, new Vector3(9.5f, 0f, -1.8f));
+            bot.Note($"drove off {L1NightBot.F(L1NightBot.Now - back)} s after the power came back");
             AssertClean(52000);
         }
 
