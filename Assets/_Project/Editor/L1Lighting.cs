@@ -103,6 +103,29 @@ namespace DryRun.EditorTools
             report.Add($"data: probe volumes {bytes / 1048576.0:0.0} MB, reflection probes {probeBytes / 1048576.0:0.0} MB (generated, not in git)");
         }
 
+        // Every light of the level with its state lists, type, intensity, range, shadows and layer (Builds/L1/lights.txt).
+        public static void DumpLights()
+        {
+            EditorSceneManager.OpenScene(L1Builder.ScenePath, OpenSceneMode.Single);
+            L1ArtLighting art = Object.FindAnyObjectByType<L1ArtLighting>(FindObjectsInactive.Include);
+            Transform level = GameObject.Find("Level").transform;
+            PhaseLighting phase = level.GetComponentInChildren<PhaseLighting>(true);
+            Bounds inside = InsideBounds(art);
+            var lines = new List<string>();
+            foreach (Light l in level.GetComponentsInChildren<Light>(true).Concat(art.GetComponentsInChildren<Light>(true)))
+            {
+                string list = art.dayLights.Contains(l) ? "day" : art.nightLights.Contains(l) ? "night" : art.allDayLights.Contains(l) ? "always"
+                    : phase.nightOnly.Contains(l) ? "phase-night" : phase.dayOnly.Contains(l) ? "phase-day" : art.replacedGreyboxLights.Contains(l) ? "replaced" : "-";
+                Vector3 p = l.transform.position;
+                lines.Add(FormattableString.Invariant($"{list};{(inside.Contains(p) ? "in" : "out")};{l.type};{l.intensity:0.00};{l.range:0.0};{l.shadows};{l.renderingLayerMask};{l.lightmapBakeType};({p.x:0.0},{p.y:0.0},{p.z:0.0});{PathOf(l.transform)}"));
+            }
+
+            Directory.CreateDirectory("Builds/L1");
+            File.WriteAllLines("Builds/L1/lights.txt", lines.OrderBy(x => x));
+        }
+
+        static string PathOf(Transform t) => t.parent == null ? t.name : PathOf(t.parent) + "/" + t.name;
+
         // ---------------------------------------------------------------- set-up
 
         static void Prepare(Transform level, L1ArtLighting art, PhaseLighting phase, List<string> report)
@@ -145,21 +168,117 @@ namespace DryRun.EditorTools
             if (art.sun != null) baked.Add(art.sun);
             if (phase != null) { Add(phase.nightOnly); Add(phase.dayOnly); if (phase.sun != null) baked.Add(phase.sun); }
             foreach (Light l in art.replacedGreyboxLights) if (l != null) baked.Remove(l);
-            int mixed = 0, interiorLights = 0;
+            int mixed = 0, interiorLights = 0, outsideOnly = 0, shadowed = 0;
+            var shadowLights = new List<Light>();
             foreach (Light l in level.GetComponentsInChildren<Light>(true).Concat(artRoot.GetComponentsInChildren<Light>(true)))
             {
                 l.lightmapBakeType = baked.Contains(l) ? LightmapBakeType.Mixed : LightmapBakeType.Realtime;
                 if (baked.Contains(l)) mixed++;
-                bool through = l.name.Contains("Display") || l.name.Contains("Window") || l.name.Contains("Shopfront");
+                // Inside lamps light the inside only, so none reaches the pavement through a wall. Outside lamps without
+                // shadows light the outside only (nothing stops them at a wall); with shadows, and the window displays,
+                // they light both, as they shine through glass.
+                bool through = l.name.Contains("Display") || l.name.Contains("Window") || l.name.Contains("Shopfront") || l.name.Contains("Spill") ||
+                               System.Text.RegularExpressions.Regex.IsMatch(l.name, @"^O\d\d\b");
                 bool lampInside = l.type != LightType.Directional && inside.Contains(l.transform.position) && !through;
-                l.renderingLayerMask = lampInside ? (int)InteriorLayer : -1;
+                bool openOutside = l.type != LightType.Directional && !lampInside && !through && l.shadows == LightShadows.None;
+                l.renderingLayerMask = lampInside ? (int)InteriorLayer : openOutside ? (int)ExteriorLayer : -1;
                 if (lampInside) interiorLights++;
+                if (openOutside) outsideOnly++;
+
+                // The rooms' ceiling fittings cast soft shadows (case feet, sills, the island under its downlights: the
+                // contact shading the flat look lacked); small LEDs, signs and lamps in cases do not.
+                if (lampInside && !CeilingFitting.IsMatch(l.name)) l.shadows = LightShadows.None;
+                if (lampInside && CeilingFitting.IsMatch(l.name))
+                {
+                    shadowLights.Add(l);
+                    l.shadows = LightShadows.Soft;
+                    l.shadowStrength = 1f;
+                    var data = new SerializedObject(l.GetUniversalAdditionalLightData());
+                    SerializedProperty tier = data.FindProperty("m_AdditionalLightsShadowResolutionTier");
+                    if (tier != null) { tier.intValue = 0; data.ApplyModifiedPropertiesWithoutUndo(); }     // 512 px: some 60 shadow slices share the 4096 atlas
+                    shadowed++;
+                }
             }
 
-            report.Add($"lights: {mixed} mixed (direct real-time, bounce baked), {interiorLights} interior lamps on the Interior layer only");
+            art.interiorShadowLights = shadowLights.ToArray();
+            art.insideBounds = inside;
+            report.Add($"lights: {shadowed} interior ceiling fittings cast soft shadows while the camera is in the jeweller");
+
+            report.Add($"lights: {mixed} mixed (direct real-time, bounce baked), {interiorLights} interior lamps on the Interior layer only, {outsideOnly} unshadowed outside lamps on the Exterior layer only");
 
             BuildVolumes(level, artRoot, inside);
+            InteriorExposure(art, report);
         }
+
+        // Exposure per zone. With the bounce baked the inside by day is lit by its windows and its own fittings, and at the
+        // street's exposure the staff room and the upper hall burnt out.
+        // Post exposure (absolute, as the street's +0.35 by day and +1.1 at night): the showroom by day, the back of house
+        // (every other room of the jeweller: white plaster under battens) by day; at night both keep the import's value.
+        public static float ShowroomDayExposure = 0.0f, BackDayExposure = -0.8f;
+
+        static void InteriorExposure(L1ArtLighting art, List<string> report)
+        {
+            if (art.interiorVolume == null) return;
+            VolumeProfile night = art.interiorNightProfile != null ? art.interiorNightProfile : art.interiorVolume.sharedProfile;
+            art.interiorNightProfile = night;
+            art.interiorDayProfile = ExposureProfile("VP_L1_InteriorDay", ShowroomDayExposure);
+            art.interiorVolume.blendDistance = 0.6f;
+
+            // The back of house: one volume over its rooms' boxes (a box collider per room volume), above the jeweller's.
+            Transform root = art.interiorVolume.transform.parent;
+            Transform old = root.Find("BackOfHouseVolume");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var go = new GameObject("BackOfHouseVolume") { layer = art.interiorVolume.gameObject.layer };
+            go.transform.SetParent(root, false);
+            Transform level = GameObject.Find("Level").transform;
+            L1Layout layout = level.GetComponentInChildren<L1Layout>(true);
+            int boxes = 0;
+            foreach (RoomVolume v in level.GetComponentsInChildren<RoomVolume>(true))
+            {
+                if (v.roomName == "Showroom" || layout != null && Array.IndexOf(layout.outsideAreas, v.roomName) >= 0) continue;
+                var box = go.AddComponent<BoxCollider>();
+                box.isTrigger = true;
+                box.center = v.bounds.center;
+                box.size = v.bounds.size;
+                boxes++;
+            }
+
+            var volume = go.AddComponent<Volume>();
+            volume.isGlobal = false;
+            volume.priority = 6f;
+            volume.blendDistance = 0.6f;
+            art.exposureZones = new[]
+            {
+                new L1ArtLighting.Zone { volume = volume, day = ExposureProfile("VP_L1_BackDay", BackDayExposure), night = night },
+            };
+            EditorUtility.SetDirty(art);
+            report.Add(FormattableString.Invariant($"exposure: street +0.35 by day, +1.1 at night; showroom {ShowroomDayExposure:+0.00;-0.00} by day, back of house ({boxes} room boxes) {BackDayExposure:+0.00;-0.00} by day, both {L1ArtImport.InteriorNightExposure:+0.00;-0.00} at night; 0.6 m blend at the doors"));
+        }
+
+        static VolumeProfile ExposureProfile(string name, float exposure)
+        {
+            string path = LightingPass.Folder + "/Profiles/" + name + ".asset";
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+
+            if (!profile.TryGet(out ColorAdjustments adjust))
+            {
+                adjust = profile.Add<ColorAdjustments>(true);
+                AssetDatabase.AddObjectToAsset(adjust, profile);
+            }
+
+            adjust.postExposure.Override(exposure);
+            EditorUtility.SetDirty(adjust);
+            EditorUtility.SetDirty(profile);
+            return profile;
+        }
+
+        static readonly System.Text.RegularExpressions.Regex CeilingFitting =
+            new System.Text.RegularExpressions.Regex("Downlight|Batten|Pendant|BareBulb");
 
         static Bounds InsideBounds(L1ArtLighting art)
         {
@@ -213,8 +332,9 @@ namespace DryRun.EditorTools
 
         static void BuildVolumes(Transform level, Transform artRoot, Bounds inside)
         {
+            for (int c = artRoot.childCount - 1; c >= 0; c--)     // LevelKit.Group adds a group per call: earlier ones go
+                if (artRoot.GetChild(c).name == "Probe Volumes") Object.DestroyImmediate(artRoot.GetChild(c).gameObject);
             Transform group = LevelKit.Group("Probe Volumes", artRoot);
-            for (int c = group.childCount - 1; c >= 0; c--) Object.DestroyImmediate(group.GetChild(c).gameObject);
 
             // Outside: probes where there is geometry, 1.5 m apart at the finest (subdivision level 1 of 0.5 m bricks).
             var global = new GameObject("Probe Volume Global").AddComponent<ProbeVolume>();
