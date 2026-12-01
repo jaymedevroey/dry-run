@@ -783,13 +783,13 @@ SECURITY = {
     "showcase": {"name": "Showcase", "pos": [4.5, 0.0, 0.9], "tier": 1, "keyLevel": 1, "note": "access door of the closed-back window display, showroom side"},
     "key_cards": [{"name": "Key card L1", "level": 1, "room": "Staff Room", "pos": [12.5, FFL1 + 0.92, 6.6], "where": "kitchen counter"},
                   {"name": "Key card L2", "level": 2, "room": None, "pos": None, "where": "on the night guard's belt, at his back (Pickpocket)"}],
-    "notes": [{"name": "Safe code note", "room": "Office", "pos": [1.5, FFL1 + 0.74, 1.6], "where": "office desk, next to the cash box"},
+    "notes": [{"name": "Safe code note", "room": "Office", "pos": [1.5, FFL1 + 0.74, 1.95], "where": "office desk, next to the cash box"},
               {"name": "Rota", "room": "Staff Room", "pos": [12.65, FFL1 + 1.5, 8.0], "where": "notice board on the east wall; night guard, his route and belt card"}]}
 LOOT = [
     {"name": "Jewellery trays (3)", "value": 36000, "each": 12000, "room": "Strong Room", "pos": [11.8, 0.8, 8.95], "where": "in the safe, middle shelf"},
     {"name": "Gold bar case", "value": 8000, "room": "Strong Room", "pos": [12.5, 0.9, 8.0], "where": "strong room shelf on the east wall, 0.9 m board"},
     {"name": "Watch boxes (2)", "value": 8000, "each": 4000, "room": "Strong Room", "pos": [12.5, 0.9, 7.0], "where": "strong room shelf on the east wall, 0.9 m board (the stockroom's stock since 30-11)"},
-    {"name": "Cash box", "value": 1500, "room": "Office", "pos": [1.5, FFL1 + 0.74, 1.3], "where": "office desk"},
+    {"name": "Cash box", "value": 1500, "room": "Office", "pos": [1.5, FFL1 + 0.74, 1.65], "where": "office desk"},
     {"name": "Display watch", "value": 1500, "room": "Showroom", "pos": [3.4, 0.94, 0.5], "where": "window display bed, behind the laminated pane, the shutter and the showcase lock"}]
 GUARD = {"sight": {"fov": 90, "range": 11, "eye": 1.6}, "speed": 1.4, "dwell_s": 3,
          "night_route": [
@@ -805,7 +805,7 @@ DAY = {"people": [
                                                             {"room": "Showroom", "pos": [2.3, 0, 4.8], "facing": 0, "hold_s": 40, "what": "wall case"}]},
     {"name": "Jeweller", "role": "staff", "stops": [{"room": "Workshop", "pos": [4.2, FFL1, 1.7], "facing": 180, "hold_s": 90, "what": "bench under the window (behind the bench stool: the bench kit of Batch43 and its stool reach z 1.33)"},
                                                       {"room": "Back Hall", "pos": [5.0, 0, 8.7], "facing": 0, "hold_s": 20, "what": "packing bench"}]},
-    {"name": "Manager", "role": "staff", "stops": [{"room": "Office", "pos": [2.0, FFL1, 1.9], "facing": 180, "hold_s": 120, "what": "desk"},
+    {"name": "Manager", "role": "staff", "stops": [{"room": "Office", "pos": [2.45, FFL1, 2.55], "facing": 180, "hold_s": 120, "what": "desk, beside his chair"},
                                                      {"room": "Showroom", "pos": [6.2, 0, 5.0], "facing": 200, "hold_s": 45, "what": "floor, by the staff door"}]},
     {"name": "Day Guard", "role": "guard", "stops": [{"room": "Showroom", "pos": [0.9, 0, 1.6], "facing": 225, "hold_s": 25, "what": "post, facing the door"},
                                                        {"room": "Showroom", "pos": [0.9, 0, 1.6], "facing": 60, "hold_s": 25, "what": "post, facing the floor"}]},
@@ -818,7 +818,7 @@ DAY = {"people": [
     "note": "Six people as in the old level. The manager's trip to the floor crosses the office door, the stair doors and the staff door: "
             "the tailgate window is at the staff door when he walks back."}
 HIDING = [
-    {"name": "Office Desk Knee-hole", "room": "Office", "stance": "crouch", "opening": [2.3, FFL1, 1.6]},
+    {"name": "Office Desk Knee-hole", "room": "Office", "stance": "crouch", "opening": [2.5, FFL1, 1.95]},
     {"name": "Staff Locker", "room": "Staff Room", "stance": "stand", "opening": [11.9, FFL1, 8.7]},
     {"name": "Cellar Racking", "room": "Cellar", "stance": "crouch", "opening": [5.0, FFLB, 8.6]},
     {"name": "Bins", "room": "Yard", "stance": "crouch", "opening": [10.4, 0.0, 2.1], "volume": [8.4, 1.55, 10.85, 2.3]}]

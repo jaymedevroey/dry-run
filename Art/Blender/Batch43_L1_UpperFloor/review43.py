@@ -185,8 +185,10 @@ VIEWS = {
     "office_far_corner": ((-0.85, EYE, 2.45), (2.7, F + 0.9, 5.2), 75, "Office from the canted corner (O05)"),
     "office_ne_from_sw": ((0.1, EYE, 0.55), (1.8, F + 1.0, 5.7), 75, "Office from the south-west, towards the "
                           "bookcase and the door"),
-    "office_desk_visitor": ((0.15, EYE, 1.35), (2.1, F + 0.74, 1.25), 70, "The desk from the visitor's side"),
-    "office_desk_manager": ((2.2, F + 1.2, 2.15), (1.9, F + 0.78, 1.05), 75, "The desk from the manager's chair "
+    "office_desk_visitor": ((0.9, EYE, 0.35), (2.0, F + 0.74, 1.6), 70, "The desk from the visitor's side"),
+    "office_desk_walk": ((2.75, F + 1.85, 3.15), (1.55, F + 0.35, 1.25), 75, "The desk and both chairs from the "
+                         "north-east, as on the walk of 01-12"),
+    "office_desk_manager": ((1.95, F + 1.2, 2.5), (1.95, F + 0.78, 1.4), 75, "The desk from the manager's chair "
                             "(seated eye 1.2 m)"),
     "workshop_from_door": ((4.75, EYE, 3.45), (4.2, F + 0.85, 0.3), 75, "Workshop from its door"),
     "workshop_far_corner": ((3.25, EYE, 3.35), (5.6, F + 0.9, 0.4), 75, "Workshop from its north-west corner"),

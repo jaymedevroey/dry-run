@@ -228,8 +228,12 @@ def clearance(J, insts, foot):
         if hits:
             res["problems"].append(f"{name}: {hits}")
     # hiding mouths
-    for name, poly in (("Office Desk Knee-hole: crouch approach in front of the opening (x 2.0..2.6, z 1.68..2.3)",
-                        [(2.0, 1.68), (2.6, 1.68), (2.6, 2.3), (2.0, 2.3)]),
+    kh = next(h for h in J["jeweller"]["hiding"] if h["name"] == "Office Desk Knee-hole")["opening"]
+    kx, kz = kh[0], kh[2]
+    front = LY.DESK_Z + 0.41                             # the desk's front edge (its pivot plus half its 0.81 m depth)
+    for name, poly in ((f"Office Desk Knee-hole: crouch approach at the opening (a 0.6 m body: x {kx - 0.3:.2f}..{kx + 0.3:.2f}, "
+                        f"z {front:.2f}..{kz + 0.35:.2f})",
+                        [(kx - 0.3, front), (kx + 0.3, front), (kx + 0.3, kz + 0.35), (kx - 0.3, kz + 0.35)]),
                        ("Staff Locker: standing approach in front of locker 07 (x 11.65..12.15, z 8.1..8.62; its "
                         "door face is at z 8.695, the JSON opening z 8.7)",
                         [(11.65, 8.1), (12.15, 8.1), (12.15, 8.62), (11.65, 8.62)])):

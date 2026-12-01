@@ -68,27 +68,27 @@
   },
   {
    "route": "Office: guard stop to the knee-hole's mouth",
-   "min_clear_m": 2.186,
+   "min_clear_m": 2.813,
    "at": [
-    2.2638,
-    2.4699
+    1.4495,
+    2.9875
    ],
    "between": [
-    "Office_WallClock",
-    "Office_Desk"
+    "Office_Bookcase",
+    "Office_Chair_Manager"
    ],
    "ok": true
   },
   {
    "route": "Office: door to the bookcase and filing cabinets",
-   "min_clear_m": 2.957,
+   "min_clear_m": 2.803,
    "at": [
-    0.4168,
-    4.6868
+    1.45,
+    4.85
    ],
    "between": [
     "Office_Chair_Manager",
-    "Office_FilingCabinet"
+    "Office_Bookcase"
    ],
    "ok": true
   },
@@ -180,7 +180,7 @@
  ],
  "hiding": [
   {
-   "zone": "Office Desk Knee-hole: crouch approach in front of the opening (x 2.0..2.6, z 1.68..2.3)",
+   "zone": "Office Desk Knee-hole: crouch approach at the opening (a 0.6 m body: x 2.20..2.80, z 2.02..2.30)",
    "clear": true,
    "blocked_by": []
   },

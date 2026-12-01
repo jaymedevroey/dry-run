@@ -196,7 +196,7 @@ house next to it, the lock-up shop B04.
 | Ground | Back Hall | Staff | 4.6 x 3.2 m | 14.7 m2 | Hall 2.2 x 3.2 and Strong Room 2.2 x 3.2 | Packing bench; staff door from the showroom, stair door east |
 | Ground | Stairwell | Staff | 2.2 x 4.2 m | 9.2 m2 | same | Dog-leg stair, two 40 degree flights per storey, half landings at +1.6 and -1.3 m |
 | Ground | Strong Room | Secure | 1.8 x 3.2 m | 5.8 m2 | Stockroom 1.8 x 3.2 | Safe against the north wall, gold bar case and watch boxes on the east wall shelf; entered from the stairwell |
-| First | Office | Staff | 4.1 x 5.8 m (with B04's upper floor; canted south-west corner) | 22.4 m2 | 2.4 x 5.8 m plus the wedge, 17.2 m2 | Manager: desk with the cash box and the safe code note; windows O05, O06 (B01), O13, O14 (B04) |
+| First | Office | Staff | 4.1 x 5.8 m (with B04's upper floor; canted south-west corner) | 22.4 m2 | 2.4 x 5.8 m plus the wedge, 17.2 m2 | Manager: desk with the cash box and the safe code note; windows O05, O06 (B01), O13, O14 (B04). Desk 1.15 m off the south wall (01-12, was 0.76 m): the manager's chair behind it facing the monitor, pushed in at the knee-hole's west part; the visitor's chair in front of it; the knee-hole's mouth (2.5, 1.95) east of the chair |
 | First | Workshop | Staff | 2.8 x 3.4 m | 9.5 m2 | 2.2 x 4.0 | Bench under window O07 |
 | First | Upper Hall | Staff | L: an arm in B01 2.8 x 2.4 m, the part in B03 4.6 x 3.2 m | 21.3 m2 | Upper Hall 2.2 x 5.0 and Upper Landing 2.2 x 3.2 | Office door, workshop door, stair door |
 | First | Stairwell | Staff | 2.2 x 4.2 m | 9.2 m2 | same | Stair window O10 in its south wall |
@@ -364,7 +364,7 @@ Zones as in section 4 (30-11 plan). Six people, from `jeweller.day` in the JSON:
 | --- | --- |
 | Shop Assistant | Till behind the sales counter (7.5, 3.1) 60 s; wall case (2.3, 4.8) 40 s |
 | Jeweller | Bench in the workshop upstairs (4.2, 1.0) 90 s; packing bench in the back hall (5.0, 8.7) 20 s. His trip opens the workshop, upper stair and stair doors |
-| Manager | Office desk (2.0, 1.9) 120 s; showroom floor by the staff door (6.2, 5.0) 45 s. His trip opens the office, both stair and staff doors |
+| Manager | Office desk, beside his chair (2.45, 2.55) 120 s; showroom floor by the staff door (6.2, 5.0) 45 s. His trip opens the office, both stair and staff doors |
 | Day Guard | Post inside the front door (0.9, 1.6): 25 s facing the door, 25 s facing the floor |
 | Customer A | Display island (3.5, 1.9), canal window display (-0.2, 4.4), sales counter (5.6, 3.1) |
 | Customer B | Consultation table in the former lock-up (-0.1, 4.6) 90 s; window display back (3.0, 1.5) 25 s |

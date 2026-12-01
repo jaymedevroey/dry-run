@@ -15,7 +15,7 @@ from kit43 import (BOOK, BRASS, GLASS, GSHADE, LAMP, LEATHER, LEATHER_G, NYLON, 
                    cord, hsh, rig, socket_plate, wear_default)
 
 DESK_W, DESK_D, DESK_H = 1.75, 0.80, 0.74
-DESK_AT = (1.975, 1.26)          # level x, z of the desk's pivot (yaw 0: its front, the knee-hole, faces north)
+DESK_AT = (1.975, 1.61)          # level x, z of the desk's pivot (yaw 0: its front, the knee-hole, faces north)
 
 
 def brass_pull(p, cx, cz, yf, w=0.10):
