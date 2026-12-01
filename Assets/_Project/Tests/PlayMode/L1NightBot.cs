@@ -34,9 +34,11 @@ namespace DryRun.Tests
         {
             Player = GameObject.Find("Player").GetComponent<FirstPersonController>();
             Bot = new Bot(Player);
-            Guard = GameObject.Find("Level/Security/Guard").GetComponent<Guard>();
+            // By day there is no night guard and no watch: the bot walks, looks and times the cameras.
+            GameObject guard = GameObject.Find("Level/Security/Guard");
+            Guard = guard != null ? guard.GetComponent<Guard>() : null;
             Cameras = UnityEngine.Object.FindObjectsByType<SecurityCamera>(FindObjectsInactive.Exclude);
-            Watch = L1RunWatch.Begin(this);
+            if (Guard != null) Watch = L1RunWatch.Begin(this);
             Bot.Input.frame.crouch = true;
         }
 
@@ -62,7 +64,10 @@ namespace DryRun.Tests
             while (!condition())
             {
                 Assert.Less(Now - start, max, $"Waited more than {max} s for {what}");
-                Assert.IsNull(HeistState.Instance.Kind, "Alarm while waiting for " + what + ": " + HeistState.Instance.AlarmReason);
+                if (Session.Phase == LevelPhase.Night)
+                    Assert.IsNull(HeistState.Instance.Kind, "Alarm while waiting for " + what + ": " + HeistState.Instance.AlarmReason);
+                else if (Recon.Instance != null)
+                    Assert.AreEqual(Recon.State.Visiting, Recon.Instance.Current, $"The day visit while waiting for {what}: {Recon.Instance.LastWitness}");
                 yield return null;
             }
 
@@ -111,6 +116,67 @@ namespace DryRun.Tests
         // ---- moving and acting ----------------------------------------------------------------------------------
 
         public IEnumerator Walk(Vector3 to, float timeout = 40f) => Bot.WalkTo(to, timeout);
+
+        // By day the shop floor is full of people who stop where they like: a step blocked by one of them is waited out
+        // (a second at a time, sidestepping) instead of failing the walk.
+        public IEnumerator PatientWalk(Vector3 target, float timeout = 90f)
+        {
+            Assert.IsTrue(UnityEngine.AI.NavMesh.SamplePosition(target, out UnityEngine.AI.NavMeshHit goal, 1f, UnityEngine.AI.NavMesh.AllAreas), $"Target {target} is not on the NavMesh");
+            var path = new UnityEngine.AI.NavMeshPath();
+            float start = Now, anchorTime = Now;
+            Vector3 anchor = Player.transform.position;
+            int side = 1;
+            while (true)
+            {
+                Vector3 p = Player.transform.position;
+                Vector3 flat = goal.position - p;
+                flat.y = 0f;
+                if (flat.magnitude < 0.3f && Mathf.Abs(p.y - goal.position.y) < 0.6f) break;
+                Assert.Less(Now - start, timeout, $"Patient walk to {target} took too long, at {p} in {Bot.Room}");
+                UnityEngine.AI.NavMesh.SamplePosition(p, out UnityEngine.AI.NavMeshHit here, 1f, UnityEngine.AI.NavMesh.AllAreas);
+                UnityEngine.AI.NavMesh.CalculatePath(here.position, goal.position, UnityEngine.AI.NavMesh.AllAreas, path);
+                Vector3 aim = path.corners.Length > 1 ? path.corners[1] : goal.position;
+                Vector3 to = aim - p;
+                to.y = 0f;
+                float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+                if (Now - anchorTime > 1.5f)
+                {
+                    if ((p - anchor).magnitude < 0.25f)
+                    {
+                        // Blocked: step aside for a moment, then try again.
+                        Player.SetLook(yaw + 90f * side, 0f);
+                        Bot.Input.frame.move = Vector2.up;
+                        for (float s = 0f; s < 0.4f; s += Time.deltaTime) yield return null;
+                        Bot.Input.frame.move = Vector2.zero;
+                        for (float s = 0f; s < 1f; s += Time.deltaTime) yield return null;
+                        side = -side;
+                    }
+
+                    anchor = Player.transform.position;
+                    anchorTime = Now;
+                    continue;
+                }
+
+                if (Physics.Linecast(p + Vector3.up, aim + Vector3.up, out RaycastHit hit, ~(1 << PlayerFactory.PlayerLayer), QueryTriggerInteraction.Ignore) && hit.distance < 1.6f)
+                {
+                    Door door = hit.collider.GetComponentInParent<Door>();
+                    if (door != null && !door.IsOpen && !door.IsMoving)
+                    {
+                        Bot.LookAt(door.leaf.bounds.center);
+                        Bot.Input.frame.interact = true;
+                        yield return null;
+                        continue;
+                    }
+                }
+
+                Player.SetLook(yaw, 0f);
+                Bot.Input.frame.move = Vector2.up;
+                yield return null;
+            }
+
+            Bot.Input.frame.move = Vector2.zero;
+            yield return null;
+        }
 
         public IEnumerator Walk(IList<Leg> legs)
         {

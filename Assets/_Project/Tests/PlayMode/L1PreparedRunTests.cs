@@ -104,7 +104,7 @@ namespace DryRun.Tests
             Assert.IsNotNull(HeistState.Instance.Police, "The police respond");
         }
 
-        IEnumerator DriveOff(L1NightBot bot, Vector3 near)
+        static IEnumerator DriveOff(L1NightBot bot, Vector3 near)
         {
             Getaway van = Object.FindAnyObjectByType<Getaway>();
             Vector3 stand = L1NightBot.StandFor(van, near, null);
@@ -131,7 +131,7 @@ namespace DryRun.Tests
 
         // From inside the strong room with its door shut: the safe by code, then trays, gold case and watch boxes, each
         // from the nearest stand that reaches it, timed to the strong room camera's sweep.
-        IEnumerator TakeTheStrongRoom(L1NightBot bot, Vector3 home)
+        static IEnumerator TakeTheStrongRoom(L1NightBot bot, Vector3 home)
         {
             Safe safe = L1NightBot.At<Safe>("Level/Jeweller/Ground/Furniture/Safe");
             Assert.IsTrue(Inventory.Of(bot.Player).KnowsSafeCode, "The safe code is known from the note's intel");
@@ -150,7 +150,7 @@ namespace DryRun.Tests
             }
         }
 
-        IEnumerator Reach(L1NightBot bot, Component thing, Vector3 home)
+        static IEnumerator Reach(L1NightBot bot, Component thing, Vector3 home)
         {
             Vector3 stand = L1NightBot.StandFor(thing, home, "Strong Room");
             var legs = new[] { L1NightBot.To(stand, 0.3f), L1NightBot.To(home) };
@@ -183,7 +183,12 @@ namespace DryRun.Tests
         {
             route = "route A (night, granted intel)";
             yield return NightGranted(RouteAIntel, "Doors/Side Door", "Getaway Spots/Yard Mouth", ToolId.LockPick);
-            L1NightBot bot = running;
+            yield return RouteANight(running);
+            AssertClean(52000);
+        }
+
+        static IEnumerator RouteANight(L1NightBot bot)
+        {
             Door side = L1NightBot.At<Door>("Level/Doors/Side Door");
             Door staff = L1NightBot.At<Door>("Level/Doors/Staff Door");
             Door stair = L1NightBot.At<Door>("Level/Doors/Stair Door");
@@ -277,6 +282,177 @@ namespace DryRun.Tests
             yield return bot.Walk(new Vector3(7.9f, 0f, 2.5f));
             yield return Retreat(bot, side);
             yield return DriveOff(bot, new Vector3(9.5f, 0f, -1.8f));
+        }
+
+        // ---------------------------------------------------------------- route A from the day visit
+
+        static Civilian Person(string name) =>
+            Object.FindObjectsByType<Civilian>(FindObjectsInactive.Exclude).FirstOrDefault(c => c.name == name);
+
+        static string RoomOf(Component c) => c != null ? RoomVolume.At(c.transform.position + Vector3.up * 0.5f)?.roomName : null;
+
+        // Looks at the subject from where the bot stands until the Observer has it (its dwell, read from 2.5 m when it
+        // has to be read), and fails if it never does.
+        static IEnumerator Learn(L1NightBot bot, string id, bool must = true)
+        {
+            IntelSubject subject = Object.FindObjectsByType<IntelSubject>(FindObjectsInactive.Exclude).FirstOrDefault(s => s.id == id);
+            Assert.IsNotNull(subject, "No active subject " + id);
+            bot.Bot.Input.frame.move = Vector2.zero;
+            IntelRecord want = subject.Describe();
+            float t = 0f;
+            while (t < 3f)
+            {
+                IntelRecord got = Session.Intel.Get(id);
+                if (got != null && (want.facts == null || got.facts == want.facts)) break;
+                bot.Bot.LookAt(subject.Focus);
+                t += Time.deltaTime;
+                yield return null;
+            }
+
+            if (Session.Intel.Get(id) == null)
+            {
+                if (!must)
+                {
+                    bool b = Physics.Linecast(bot.Player.EyePosition, subject.Focus, out RaycastHit h, Sight.ThroughGlassMask, QueryTriggerInteraction.Ignore);
+                    bot.Note($"{subject.label} not learned from {bot.Player.transform.position}: line {(b ? "blocked by " + h.collider.name + " (" + h.collider.transform.parent?.name + ")" : "clear")}");
+                    yield break;
+                }
+
+                bool blocked = Physics.Linecast(bot.Player.EyePosition, subject.Focus, out RaycastHit hit, Sight.ThroughGlassMask, QueryTriggerInteraction.Ignore);
+                Assert.Fail($"{subject.label} not learned from {bot.Player.transform.position} ({Vector3.Distance(bot.Player.EyePosition, subject.Focus):0.0} m, range {subject.Range:0.0}): line {(blocked ? "blocked by " + hit.collider.name + " (" + hit.collider.transform.parent?.name + ") at " + hit.point : "clear")}");
+            }
+            bot.Note($"learned {subject.label} in {L1NightBot.F(t)} s from {bot.Bot.Room}");
+        }
+
+        static void AssertVisiting(string what) =>
+            Assert.AreEqual(Recon.State.Visiting, Recon.Instance.Current, $"{what}: {Recon.Instance.LastWitness} saw the bot");
+
+        // Route A from the day visit: the bot earns by day exactly the facts the night test is granted (RouteAIntel),
+        // plans on the plan board through its buttons, and the same night follows without any grant.
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator Route_A_From_The_Day_Visit_Through_The_Plan_Board_Is_Clean()
+        {
+            route = "route A (day visit, plan board, night)";
+            Time.captureFramerate = 50;
+            Session.Begin(LevelPhase.Day);
+            yield return LoadScene();
+            Assert.IsNotNull(Recon.Instance, "The day visit");
+            var day = new L1NightBot();
+            day.Bot.Input.frame.crouch = false;
+            float dayStart = L1NightBot.Now;
+            L1Layout layout = L1Layout.Find();
+            Civilian manager = Person("Manager"), jeweller = Person("Jeweller");
+            Assert.IsNotNull(manager, "The manager");
+            Assert.IsNotNull(jeweller, "The jeweller");
+
+            // 1. The yard mouth stand: the side door and its lock, the van's bay.
+            yield return day.Walk(layout.scouting.First(s => s.name == "Yard mouth, by the bins").position, 60f);
+            yield return Learn(day, "Doors/Side Door");
+            yield return Learn(day, "Getaway Spots/Yard Mouth");
+
+            // 2. In by the front door as a customer: the keypad by the side door and the showroom camera.
+            yield return day.PatientWalk(new Vector3(0.6f, 0f, -1.2f));
+            yield return day.PatientWalk(new Vector3(0.3f, 0f, 1.2f));      // past the day guard at his post (0.9, 1.6)
+            yield return day.PatientWalk(new Vector3(0.1f, 0f, 2.5f));
+            yield return day.PatientWalk(new Vector3(1.5f, 0f, 3.0f));
+            yield return day.PatientWalk(new Vector3(7.6f, 0f, 1.4f));
+            yield return Learn(day, "Security/Alarm/Keypad");
+            yield return Learn(day, "Security/Camera Showroom");
+
+            // 3. Staff only: through the staff door under the back hall camera (its camera seen from the hall's north
+            // end, out of its cone), up the stairwell to the staff room: the closing checklist and the rota. The
+            // manager is at his desk and the jeweller at his bench, both upstairs facing their work.
+            yield return day.WaitUntil(() => RoomOf(manager) == "Office" && RoomOf(jeweller) == "Workshop" && jeweller.Dwelling && manager.Dwelling,
+                "the manager at his desk and the jeweller at his bench", 300f);
+            yield return day.PatientWalk(StaffSouth);
+            day.Bot.Input.frame.crouch = true;
+            yield return day.Timed("through the staff door under the back hall camera (day)",
+                new[] { L1NightBot.To(new Vector3(7.15f, 0f, 5.6f)), L1NightBot.To(StaffNorth), L1NightBot.To(HallNorth) });
+            yield return day.Walk(new Vector3(7.15f, 0f, 5.6f));
+            yield return day.Walk(StaffNorth);
+            yield return day.Walk(HallNorth);
+            // Upright for the look: crouched, the packing bench along the north wall hides the camera.
+            day.Bot.Input.frame.crouch = false;
+            yield return day.Bot.Wait(0.3f);
+            yield return Learn(day, "Security/Camera Back Hall");
+            day.Bot.Input.frame.crouch = true;
+            yield return day.Bot.Wait(0.3f);
+            yield return day.Timed("to the stair door under the back hall camera (day)",
+                new[] { L1NightBot.To(HallEast), L1NightBot.To(StairWest), L1NightBot.To(StairEast) });
+            yield return day.Walk(HallEast);
+            yield return day.Walk(StairWest);
+            yield return day.Walk(StairEast);
+            day.Bot.Input.frame.crouch = false;
+            yield return day.Walk(new Vector3(12.0f, 3.2f, 8.1f));
+            yield return Learn(day, "Pickups/Notice Board/Rota");
+            yield return Learn(day, "Security/Alarm/Day Board/Closing Checklist");
+            Assert.IsNotNull(Session.Intel.Get("Security/Guard"), "The rota reveals the night guard");
+            AssertVisiting("the staff room");
+
+            // 4. The office while the manager is on the shop floor: the safe code note on his desk.
+            yield return day.WaitUntil(() => RoomOf(manager) == "Showroom" && manager.Dwelling && RoomOf(jeweller) == "Workshop",
+                "the manager on the shop floor", 300f);
+            yield return day.Walk(new Vector3(1.9f, 3.2f, 2.6f));
+            yield return Learn(day, "Pickups/Safe Code Note");
+            AssertVisiting("the office");
+
+            // 5. Back down and out through the hall under its camera, while the manager is still on the floor.
+            yield return day.Walk(StairEast);
+            day.Bot.Input.frame.crouch = true;
+            yield return day.Timed("back to the hall's north end under the back hall camera (day)",
+                new[] { L1NightBot.To(StairWest), L1NightBot.To(HallEast), L1NightBot.To(HallNorth) });
+            yield return day.Walk(StairWest);
+            yield return day.Walk(HallEast);
+            yield return day.Walk(HallNorth);
+            yield return day.Timed("back through the staff door under the back hall camera (day)",
+                new[] { L1NightBot.To(StaffNorth), L1NightBot.To(new Vector3(7.15f, 0f, 5.6f)), L1NightBot.To(new Vector3(7.6f, 0f, 4.6f)) });
+            yield return day.Walk(StaffNorth);
+            yield return day.Walk(new Vector3(7.15f, 0f, 5.6f));
+            yield return day.Walk(new Vector3(7.6f, 0f, 4.6f));
+            day.Bot.Input.frame.crouch = false;
+            AssertVisiting("back among the customers");
+
+            // Exactly the facts the night test is granted, as they are.
+            foreach (string id in RouteAIntel)
+            {
+                IntelRecord got = Session.Intel.Get(id);
+                Assert.IsNotNull(got, "Earned by day: " + id);
+            }
+
+            day.Note($"the day visit took {L1NightBot.F(L1NightBot.Now - dayStart)} s, {day.Waits.Count} waits, longest {L1NightBot.F(day.LongestWait)} s ({day.LongestWaitWhat}); intel {Session.Intel.Count} records");
+
+            // 6. Leave, and plan on the board: the side door, the yard mouth, a lock pick.
+            Recon.Instance.Leave();
+            float waited = 0f;
+            while (!(Session.Phase == LevelPhase.Planning && GameObject.Find("Player") != null && GameObject.Find("Player").GetComponent<PlanBoard>() != null && GameObject.Find("Player").GetComponent<PlanBoard>().IsOpen))
+            {
+                Assert.Less(waited += Time.deltaTime, 10f, "The plan board");
+                yield return null;
+            }
+
+            PlanBoard board = GameObject.Find("Player").GetComponent<PlanBoard>();
+            var hand = new Bot(board.GetComponent<FirstPersonController>(), drivesUi: true);
+            for (int i = 0; i < 5; i++) yield return null;
+            yield return hand.Click("plan-entry:Doors/Side Door");
+            yield return hand.Click("plan-getaway:Getaway Spots/Yard Mouth");
+            yield return hand.Click("plan-tool-LockPick");
+            Assert.IsTrue(board.Model.Has(ToolId.LockPick));
+            yield return hand.Click("plan-start");
+            waited = 0f;
+            while (!(Session.Phase == LevelPhase.Night && HeistState.Instance != null && HeistState.Instance.Current == HeistState.Phase.Stealth && GameObject.Find("Level/Security/Guard") != null))
+            {
+                Assert.Less(waited += Time.deltaTime, 10f, "The night");
+                yield return null;
+            }
+
+            yield return null;
+            yield return null;
+            Assert.AreEqual("Doors/Side Door", Session.Plan.entryId);
+            AssertEverythingLive();
+            running = new L1NightBot();
+            Inventory.Of(running.Player).Equip(1);
+            Assert.IsTrue(Inventory.Of(running.Player).KnowsSafeCode, "The safe code from the note read by day");
+            yield return RouteANight(running);
             AssertClean(52000);
         }
 
