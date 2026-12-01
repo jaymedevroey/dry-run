@@ -32,6 +32,9 @@ namespace DryRun.EditorTools
             ("office_visitor", new Vector3(0.6f, 4.85f, 0.45f), new Vector3(2.2f, 3.9f, 1.9f), true, false),
             ("office_west", new Vector3(2.6f, 4.85f, 3.0f), new Vector3(-1.2f, 5.2f, 3.6f), true, false),
             ("workshop", new Vector3(4.6f, 4.85f, 3.3f), new Vector3(4.6f, 4.6f, 0.1f), true, false),
+            // the back-of-house conduit beside the door jambs, up to its ceiling box
+            ("conduit_workshop", new Vector3(4.4f, 4.6f, 2.0f), new Vector3(4.0f, 5.6f, 3.5f), false, true),
+            ("conduit_upperhall", new Vector3(4.4f, 4.6f, 4.9f), new Vector3(3.1f, 5.6f, 4.15f), false, true),
             ("upperhall", new Vector3(8.0f, 4.85f, 8.8f), new Vector3(3.6f, 4.6f, 4.4f), true, false),
             ("staffroom", new Vector3(11.0f, 4.85f, 6.4f), new Vector3(12.6f, 4.6f, 9.1f), true, false),
             ("strongroom_door", new Vector3(8.75f, 1.65f, 6.75f), new Vector3(10.8f, 1.25f, 6.75f), true, true),
