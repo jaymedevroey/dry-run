@@ -128,8 +128,8 @@ namespace DryRun.Tests
         {
             yield return Load();
             Transform art = GameObject.Find("L1_Art").transform;
-            // "trees": the tree pass plants its library shrubs in the indoor plants' pots too (the showroom and office plants).
-            var own = new HashSet<string> { "jeweller", "showroom", "back", "upper", "InteriorLights", "trees" };
+            // (No "trees": the indoor pot plants keep their own leaves, L1ArtImport TreeKeep; walk 2, 01-12.)
+            var own = new HashSet<string> { "jeweller", "showroom", "back", "upper", "InteriorLights" };
             // (Not the generated room boxes behind the neighbours' own windows, L1WindowInteriors: no model file to probe.)
             MeshProbes(r => !own.Contains(ZoneOf(r.transform, art)) && r.transform.IsChildOf(art) && r.name != "WindowInteriors");
             Assert.Greater(probes.Count, 10, "Control: the neighbours' art is probed");
@@ -194,10 +194,11 @@ namespace DryRun.Tests
             bot.Input.frame.crouch = true;
             yield return bot.Wait(0.4f);
             Assert.IsTrue(bot.Player.IsCrouching);
-            // A player beside the chair looks into the knee-hole past it, at the near end of the space under the desk.
-            bot.LookAt(new Vector3(spot.volume.max.x - 0.08f, spot.volume.center.y, spot.volume.min.z + 0.15f));
+            // A player beside the chair looks into the knee-hole past it, at the near end of the space under the desk (its
+            // north end, 0.15 m in: the knee-hole now lies under the desk one sees, whose top hides its far end; walk 2).
+            bot.LookAt(new Vector3(spot.volume.max.x - 0.08f, spot.volume.center.y, spot.volume.max.z - 0.15f));
             yield return null;
-            Assert.IsTrue(Physics.Raycast(bot.Player.EyePosition, (new Vector3(spot.volume.max.x - 0.08f, spot.volume.center.y, spot.volume.min.z + 0.15f) - bot.Player.EyePosition).normalized,
+            Assert.IsTrue(Physics.Raycast(bot.Player.EyePosition, (new Vector3(spot.volume.max.x - 0.08f, spot.volume.center.y, spot.volume.max.z - 0.15f) - bot.Player.EyePosition).normalized,
                 out RaycastHit aim, 3f, ~(1 << PlayerFactory.PlayerLayer), QueryTriggerInteraction.Collide) && aim.collider.gameObject == spot.gameObject,
                 $"From beside the chair the knee-hole is not what the player looks at ({aim.collider?.name})");
             bot.Input.frame.interact = true;

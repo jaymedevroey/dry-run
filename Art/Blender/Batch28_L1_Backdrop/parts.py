@@ -436,8 +436,10 @@ def streets(m):
     # the lane row's street, in front of the row behind the block, running on north into the first terrace street
     pts = [W.P0(s, 5.25) for s in range(int(W.LANE_ROW_S[0]) - 4, 96, 6)]
     ribbon(m, pts, 3.25, [2.0] * len(pts), [2.0] * len(pts))
-    # canal head and the step down to the far bank's towpath level along z 58
-    m.prism([(-165.0, 58.0), (-11.2, 58.0), (-11.2, 58.4), (-165.0, 58.4)], -2.4, -0.05, "Stone_Quay")
+    # the step down to the far bank's towpath level along z 58, west of the towpath's retaining wall (x -27). It once
+    # ran on across the water as the canal head: since the canal runs on past the bridge (Batch36), that piece stood as
+    # a stone wall right behind the bridge's arch, and from the quay the canal still ended on it (walk 2, 01-12)
+    m.prism([(-165.0, 58.0), (-27.0, 58.0), (-27.0, 58.4), (-165.0, 58.4)], -2.4, -0.05, "Stone_Quay")
     m.prism([(-11.6, 50.0), (-11.2, 50.0), (-11.2, 58.0), (-11.6, 58.0)], -2.4, 0.0, "Stone_Quay")
 
 

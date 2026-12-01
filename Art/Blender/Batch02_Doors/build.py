@@ -455,7 +455,12 @@ def frame_model(kind):
         m.box((JH, -0.012, 0.0), (JL, 0.012, 0.003), SS, bevel=0.0008, skip=("-z",), core=False)
         fz = 0.0
     else:
-        m.box((JH, -0.1, 0.0), (JL, 0.1, 0.004), SS, bevel=0.0012, skip=("-z",), core=False)
+        # Threshold plate: a satin aluminium plate with chamfered nosings and two black rubber anti-slip inserts along
+        # it, ending at the linings. As a bright stainless plate it read as a white strip lying on the floor (walk 2,
+        # 01-12, the stair door).
+        m.box((JH, -0.1, 0.0), (JL, 0.1, 0.004), "Aluminium_Cast", bevel=0.003, skip=("-z",), core=False)
+        for y in (-0.045, 0.045):
+            m.box((JH + 0.01, y - 0.009, 0.004), (JL - 0.01, y + 0.009, 0.0048), PD, skip=("-z",), core=False)
         fz = 0.004
     m.box((-0.014, -0.036, fz), (0.29, 0.036, fz + 0.002), SS, bevel=0.0006, skip=("-z",), core=False)
     m.cyl((0, 0, fz + 0.002), (0, 0, LZ0), 0.014, SS, segs=16, caps=(False, True), core=False)

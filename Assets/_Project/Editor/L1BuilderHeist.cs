@@ -222,11 +222,14 @@ namespace DryRun.EditorTools
             Transform fb = basement.parent.Find("Furniture") ?? Group("Furniture", basement.parent);
             float y1 = first.y, y0 = basement.y;
 
-            // Office desk: top at 0.74 m, a pedestal at its west end, the knee-hole open to the east.
-            Vector3 cash = J["jeweller"]["loot"].Items.First(l => l["name"].S == "Cash box")["pos"].V3;
-            Box("Office Desk Top", f1, new Vector3(cash.x - 0.6f, y1 + 0.70f, cash.z - 0.35f), new Vector3(cash.x + 0.6f, y1 + 0.74f, cash.z + 0.45f), FurnitureMat);
-            Box("Office Desk Pedestal", f1, new Vector3(cash.x - 0.6f, y1, cash.z - 0.35f), new Vector3(cash.x - 0.2f, y1 + 0.70f, cash.z + 0.45f), FurnitureMat);
-            Box("Office Desk Modesty", f1, new Vector3(cash.x - 0.2f, y1 + 0.3f, cash.z - 0.35f), new Vector3(cash.x + 0.6f, y1 + 0.70f, cash.z - 0.32f), FurnitureMat);
+            // Office desk on the footprint of the desk one sees (JSON hiding "desk", Batch43's single pedestal desk): top at
+            // 0.74 m, the 0.45 m pedestal at its west end, the modesty panel on the window (south) side, the end panel at
+            // the east end; the knee-hole between them open to the north, towards the manager's chair.
+            Rect desk = OfficeDesk();
+            Box("Office Desk Top", f1, new Vector3(desk.xMin, y1 + 0.70f, desk.yMin), new Vector3(desk.xMax, y1 + 0.74f, desk.yMax), FurnitureMat);
+            Box("Office Desk Pedestal", f1, new Vector3(desk.xMin, y1, desk.yMin), new Vector3(desk.xMin + DeskPedestal, y1 + 0.70f, desk.yMax), FurnitureMat);
+            Box("Office Desk Modesty", f1, new Vector3(desk.xMin + DeskPedestal, y1 + 0.3f, desk.yMin), new Vector3(desk.xMax, y1 + 0.70f, desk.yMin + 0.03f), FurnitureMat);
+            Box("Office Desk End", f1, new Vector3(desk.xMax - 0.035f, y1, desk.yMin + 0.01f), new Vector3(desk.xMax, y1 + 0.70f, desk.yMax - 0.02f), FurnitureMat);
 
             // Staff room kitchen counter on the east wall under the card, 0.9 m high.
             Vector3 card = J["jeweller"]["security"]["key_cards"].Items.First(c => c["level"].I == 1)["pos"].V3;
@@ -235,6 +238,15 @@ namespace DryRun.EditorTools
             // Strong room shelf on the east wall, its board at 0.9 m.
             Vector3 gold = J["jeweller"]["loot"].Items.First(l => l["name"].S == "Gold bar case")["pos"].V3;
             Box("Strong Room Shelf", f0, new Vector3(12.25f, ground.y, 6.55f), new Vector3(12.7f, gold.y - 0.02f, 8.35f), FurnitureMat);
+        }
+
+        const float DeskPedestal = 0.45f;
+
+        // The office desk's footprint (x, z) from the knee-hole's JSON entry.
+        static Rect OfficeDesk()
+        {
+            L1Json d = J["jeweller"]["hiding"].Items.First(h => h["name"].S.StartsWith("Office Desk"))["desk"];
+            return Rect.MinMaxRect(d[0].F, d[1].F, d[2].F, d[3].F);
         }
 
         // ---------------------------------------------------------------- the safe and the loot (LEVEL_L1 6)
@@ -738,8 +750,10 @@ namespace DryRun.EditorTools
                 Bounds v;
                 if (name.StartsWith("Office Desk"))
                 {
-                    Vector3 cash = J["jeweller"]["loot"].Items.First(l => l["name"].S == "Cash box")["pos"].V3;
-                    v = MinMax(new Vector3(cash.x - 0.18f, first.y - 0.05f, cash.z - 0.3f), new Vector3(cash.x + 0.58f, first.y + 0.69f, cash.z + 0.43f));
+                    // the knee-hole: between the pedestal and the end panel, behind the modesty panel, to the desk's front
+                    Rect desk = OfficeDesk();
+                    v = MinMax(new Vector3(desk.xMin + DeskPedestal + 0.02f, first.y - 0.05f, desk.yMin + 0.04f), new Vector3(desk.xMax - 0.05f, first.y + 0.69f, desk.yMax));
+                    if (!desk.Contains(new Vector2(opening.x, opening.z))) problems.Add($"Hiding {name}: the opening is not at the desk");
                 }
                 else if (name.StartsWith("Staff Locker"))
                 {

@@ -92,7 +92,9 @@ namespace DryRun.EditorTools
         };
 
         // Kept as modelled: the far silhouette and potted plants (assemble.py TREE_KEEP).
-        static readonly string[] TreeKeep = { "Backdrop_Horizon", "CafeLockup_Planter", "CafeLockup_TerraceTable" };
+        // The indoor pot plants (the showroom's, Batch41; the office's rubber plant, Batch43) keep their own green leaves:
+        // the tree pass had put the outside library's autumn shrubs in their pots (walk 2, 01-12).
+        static readonly string[] TreeKeep = { "Backdrop_Horizon", "CafeLockup_Planter", "CafeLockup_TerraceTable", "Showroom_Plant", "Office_Plant" };
         public static bool KeepsFoliage(string model) => TreeKeep.Any(model.Contains) || KeptByPlacement.Contains(model);
 
         // A zone's placement.json row marked "keep": true is finished foliage (the viaduct's leaf-card ivy), not a stand-in.
@@ -1613,6 +1615,8 @@ namespace DryRun.EditorTools
             ["SM_L1_FarBankSouth_WallLamp"] = (new Vector3(0f, 0.1f, 0.25f), 25f),
             ["SM_L1_FarBankWest_P84_WallLamp"] = (new Vector3(0f, 0f, -0.3f), 25f),
             ["SM_L1_FarBankWest_B22_Lamp"] = (new Vector3(0f, 3.4f, 0f), 60f),
+            // the two lamp columns on the lane from the bridge to the chapel (Batch36 westbank.py), at the lantern
+            ["SM_L1_Surround_LaneLamp"] = (new Vector3(0f, 3.85f, 0f), 40f),
             ["SM_L1_Jeweller_P03_WallLantern"] = (new Vector3(0f, -0.1f, 0.2f), 30f),
             ["SM_L1_Jeweller_Bulkhead"] = (new Vector3(0f, -0.12f, 0f), 15f),
         };

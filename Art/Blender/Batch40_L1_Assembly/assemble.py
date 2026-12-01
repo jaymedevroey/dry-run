@@ -446,7 +446,8 @@ def stage_build(zones):
 TREES = "Batch35_L1_Trees"
 NEAR_M = 60.0
 BLOCK_CENTRE = (3.0, 3.0)                       # level (x, z) of the middle of the jeweller's block
-TREE_KEEP = ("Backdrop_Horizon", "CafeLockup_Planter", "CafeLockup_TerraceTable")   # far silhouette; potted plants
+TREE_KEEP = ("Backdrop_Horizon", "CafeLockup_Planter", "CafeLockup_TerraceTable",
+             "Showroom_Plant", "Office_Plant")   # far silhouette; potted plants (the indoor ones: L1ArtImport TreeKeep)
 TREE_HINTS = [("Oak", ["Oak_Large_Autumn"]), ("Bare", ["Bare_Large_A", "Bare_Large_B"]),
               ("Tall", ["RowTree_Tall_A", "RowTree_Tall_B", "RowTree_Tall_C"]),
               ("P81_Tree", ["RowTree_Tall_A", "RowTree_Tall_B", "RowTree_Tall_C"]),

@@ -122,10 +122,10 @@ def build_near(items):
     rnd = random.Random(3602)
     fb = "FarBank"
     m = world_model("CanalNorth", "architecture", ["G21", "K13"])
-    CN.canal(m, WB.ground)
+    CN.canal(m, WB.surface)
     items.append(Item(m, m.ids, [((0.0, 0.0, 0.0), 0.0, 1.0)], layer=fb, note="canal beyond the bridge: full width round the bend west, towpath, quays"))
     m = world_model("Footbridge", "prop", ["O64"])
-    CN.footbridge(m, WB.ground)
+    CN.footbridge(m, WB.surface)
     items.append(Item(m, m.ids, [((0.0, 0.0, 0.0), 0.0, 1.0)], layer=fb, note="cast-iron footbridge over the west run"))
     m = world_model("Tunnel", "architecture", ["O64"])
     CN.tunnel(m)
@@ -141,6 +141,9 @@ def build_near(items):
     WB.lane(m)
     WB.footpath(m, rnd)
     items.append(Item(m, m.ids, [((0.0, 0.0, 0.0), 0.0, 1.0)], layer=fb, note="lane from the bridge to the chapel"))
+    m = world_model("LaneLamp", "prop", ["G23"])
+    WB.lane_lamp(m)
+    items.append(Item(m, m.ids, WB.lane_lamp_rows(), layer=fb, note="lamp column on the lane, lit at night (light at the lantern, L1ArtImport)"))
     names = {"LaneRow": "B23", "CanalCottage": "B24", "LaneCottages": "B25", "Chapel": "B26", "Mill": "B27", "Wharf": "B28",
              "BackRow": "B29"}
     models = {k: world_model(k, "architecture", [v]) for k, v in names.items()}
@@ -149,9 +152,10 @@ def build_near(items):
         items.append(Item(mm, mm.ids, [((0.0, 0.0, 0.0), 0.0, 1.0)], layer=fb, note="west bank building"))
     for model, pos, yaw in CN.railing_rows():
         EXTERN.append(("Batch21_L1_QuayCanal", model, pos, yaw, 1.0, ["P88"], "quay railing carried on past the roadworks"))
-    # a narrowboat moored on the outer quay of the bend: seen through the bridge arch, the canal is clearly in use
-    bx, bz = CN.P(CN.R_OUT - 1.3, 30.0)
-    EXTERN.append(("Batch27_L1_FarBankWest", "SM_L1_FarBankWest_P83_Narrowboat", (round(bx, 3), -2.2, round(bz, 3)), -30.0, 1.0,
+    # a narrowboat moored against the soft outer bank of the bend, behind the footbridge: from the quay, the pavements
+    # and the roadworks the line through the bridge's arch lands on it, so the canal is seen to go on and be in use
+    bx, bz = CN.P(CN.R_OUT - 1.3, CN.BOAT_TH)
+    EXTERN.append(("Batch27_L1_FarBankWest", "SM_L1_FarBankWest_P83_Narrowboat", (round(bx, 3), -2.2, round(bz, 3)), -CN.BOAT_TH, 1.0,
                    ["P83"], "narrowboat moored in the bend"))
     trees = WB.plant(rnd)
     for model, pos, yaw, s in trees:
@@ -218,6 +222,7 @@ VIEWS = {
     # name: eye (level x, y, z), yaw (0 north, 90 east), pitch (+ down), horizontal fov
     "bank_from_quay": ((-10.2, 1.65, 16.4), -45.0, 1.0, 80.0),
     "bend_through_arch": ((-10.6, 1.65, 38.0), -14.0, 0.0, 70.0),
+    "arch_from_roadworks": ((-10.3, 1.65, 17.0), -11.6, 0.0, 40.0),
     "bend_from_above": ((0.0, 55.0, 15.0), -38.0, 38.0, 80.0),
     "lane_to_chapel": ((-32.0, 1.95, 52.5), -90.0, 1.0, 70.0),
     "far_roof_west": ((5.0, 8.0, 5.0), 270.0, 0.0, 90.0),
