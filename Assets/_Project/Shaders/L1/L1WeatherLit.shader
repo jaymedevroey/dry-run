@@ -84,6 +84,8 @@ Shader "DryRun/L1 Weather Lit"
         _FootGrime("Grime at the foot of walls", Range(0, 1)) = 0
         _WaterFlow("Animated water ripple (0 off)", Float) = 0
         _PlanarReflection("Planar reflection of the canal (0 off)", Range(0, 1)) = 0
+        _CoplanarFactor("Depth offset factor of an applied layer (0 off, negative: nearer)", Float) = 0
+        _CoplanarUnits("Depth offset units of an applied layer", Float) = 0
 
         [ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
         // Editmode props
@@ -132,6 +134,7 @@ Shader "DryRun/L1 Weather Lit"
             Blend[_SrcBlend][_DstBlend], [_SrcBlendAlpha][_DstBlendAlpha]
             ZWrite[_ZWrite]
             Cull[_Cull]
+            Offset [_CoplanarFactor], [_CoplanarUnits]
             AlphaToMask[_AlphaToMask]
 
             HLSLPROGRAM
@@ -269,6 +272,7 @@ Shader "DryRun/L1 Weather Lit"
             ZWrite On
             ColorMask R
             Cull[_Cull]
+            Offset [_CoplanarFactor], [_CoplanarUnits]
 
             HLSLPROGRAM
             #pragma target 2.0
@@ -312,6 +316,7 @@ Shader "DryRun/L1 Weather Lit"
             // Render State Commands
             ZWrite On
             Cull[_Cull]
+            Offset [_CoplanarFactor], [_CoplanarUnits]
 
             HLSLPROGRAM
             #pragma target 2.0
@@ -430,6 +435,7 @@ Shader "DryRun/L1 Weather Lit"
             Name "MotionVectors"
             Tags { "LightMode" = "MotionVectors" }
             ColorMask RG
+            Offset [_CoplanarFactor], [_CoplanarUnits]
 
             HLSLPROGRAM
             #pragma shader_feature_local _ALPHATEST_ON

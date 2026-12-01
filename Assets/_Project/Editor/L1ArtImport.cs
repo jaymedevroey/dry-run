@@ -429,6 +429,40 @@ namespace DryRun.EditorTools
         static readonly string[] Reused = { "Wood_Veneer", "Stainless_Brushed", "Steel_Painted", "Glass_Laminated", "Plastic_Dark", "Plastic_White", "Steel_Painted_Secure", "Galvanised" };
 
         const float EmissionScale = 0.4f;
+
+        // M6 L1 render pass, coplanar layers: Jayme saw small things flash on his first walk (the stair door's threshold
+        // "very brightly"). The flicker map (L1RenderMeasureTests.Flicker_Map) found them all to be two faces in one plane
+        // whose winner changes with TAA's sub-pixel jitter: the steel frame's threshold on the shell's floor boards, the
+        // wall case's brass on its felt, papers on the cork board and signs on the papers, the ring trays' velvet in their
+        // veneer, certificates and devices on the plaster, the zone shells' brass and cast iron on their painted timber and
+        // the timber on brick and render. Most pairs lie inside one model, where no placement can part them. An applied
+        // layer gets a polygon offset towards the camera in every depth pass (DryRun/L1 Weather Lit _CoplanarFactor and
+        // _CoplanarUnits): it wins the tie in every frame. Measured: units alone (12 a layer, microns of the float depth)
+        // changed nothing, the pairs are near ties, not exact ones; a slope factor of 1 a layer cleared them indoors but
+        // pulled the zone shells' painted timber through the brick of their reveals 40 m away. So the factor only inside
+        // the jeweller (its fit-out and door kits, dressIndoor: a material of their own, '_Layer'), units everywhere.
+        // Layer 2 lies on layer 1, which lies on everything else (0). The models' owners still part the faces at source.
+        public const float CoplanarFactor = 1f, CoplanarUnits = 12f;
+
+        public static int CoplanarLayer(string slot)
+        {
+            switch (slot)
+            {
+                case "Brass_Aged":
+                case "Stainless_Brushed":
+                case "Plastic_Dark":
+                case "Cast_Iron_Black":
+                    return 2;
+                case "Paper_Label":
+                case "Plastic_White":
+                case "Plastic_White_Aged":
+                case "Fabric_Velvet":
+                case "Timber_Painted_Light":
+                case "Timber_Painted_Dark":
+                    return 1;
+            }
+            return slot.StartsWith("Sign_", StringComparison.Ordinal) ? 2 : 0;
+        }
         static readonly Dictionary<string, Material> made = new Dictionary<string, Material>();
         static readonly HashSet<string> reuseFailed = new HashSet<string>();
 
@@ -446,9 +480,12 @@ namespace DryRun.EditorTools
             if (!textured) uvPerMetre = 0.5f;
             // a kit set dressed indoors (the cellar's brick, the strong room's slab) is dry: its own material
             bool dryKit = dressIndoor && Kit.TryGetValue(slot, out KitEntry ke) && !ke.interior;
+            // an applied layer inside the jeweller (its fit-out and door kits) gets the slope factor too: its own material
+            int layer = CoplanarLayer(slot);
+            bool indoorLayer = dressIndoor && layer > 0;
             string key = slot + (weather == 1 ? "_Wet" : weather == 2 ? "_Weather" : "") + (uvPerMetre > 0.75f ? "_Prop" : "") + (dryKit ? "_In" : "") +
                          (emitter ? night ? "_Night" : dayOff ? "_DayLow" : "_Day" : "") + (dim < 1f ? $"_Dim{Mathf.RoundToInt(dim * 100f)}" : "") +
-                         (shutterSteel ? "_Shutter" : "");
+                         (shutterSteel ? "_Shutter" : "") + (indoorLayer ? "_Layer" : "");
             if (made.TryGetValue(key, out Material done) && done != null) return done;
 
             if (ReuseLibrary && weather == 0 && !emitter && Reused.Contains(slot) && !reuseFailed.Contains(slot))
@@ -507,6 +544,8 @@ namespace DryRun.EditorTools
             m.SetTexture("_BumpMap", null);
             m.SetFloat("_WaterFlow", 0f);
             m.SetFloat("_PlanarReflection", 0f);
+            m.SetFloat("_CoplanarFactor", indoorLayer ? -CoplanarFactor * layer : 0f);
+            m.SetFloat("_CoplanarUnits", -CoplanarUnits * layer);
             m.SetTextureScale("_BaseMap", Vector2.one);
             m.SetColor("_EmissionColor", Color.black);
             m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;

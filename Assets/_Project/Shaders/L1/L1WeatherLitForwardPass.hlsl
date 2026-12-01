@@ -319,7 +319,10 @@ void LitPassFragment(
         half3 l1Probe = GlossyEnvironmentReflection(l1Reflect, inputData.positionWS, l1Water.perceptualRoughness, 1.0h, inputData.normalizedScreenSpaceUV);
         float2 l1Uv = (inputData.normalizedScreenSpaceUV + inputData.normalWS.xz * _L1PlanarDistortion - _L1PlanarReflectionRect.xy) / _L1PlanarReflectionRect.zw;
         l1Uv.x = 1.0 - l1Uv.x;
-        half3 l1Planar = SAMPLE_TEXTURE2D_LOD(_L1PlanarReflectionTex, sampler_L1PlanarReflectionTex, saturate(l1Uv), 0).rgb;
+        // alpha 0 where the reflection drew nothing (it clears to transparent and draws no sky): the probe's sky there,
+        // the sky the water shows wherever the reflection is off, so both agree and the sky never goes black
+        half4 l1Mirror = SAMPLE_TEXTURE2D_LOD(_L1PlanarReflectionTex, sampler_L1PlanarReflectionTex, saturate(l1Uv), 0);
+        half3 l1Planar = lerp(l1Probe, l1Mirror.rgb, saturate(l1Mirror.a));
         half3 l1Spec = EnvironmentBRDFSpecular(l1Water, l1Fresnel) * surfaceData.occlusion * _PlanarReflection;
         color.rgb = max(half3(0, 0, 0), color.rgb + (l1Planar - l1Probe) * l1Spec);
     }

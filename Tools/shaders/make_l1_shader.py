@@ -21,7 +21,9 @@
 #   _PlanarReflection: canal water mirrors the planar reflection (L1PlanarReflection: a camera mirrored about the
 #     water plane renders _L1PlanarReflectionTex while the canal is in view; _L1PlanarReflectionOn 0 otherwise). Its
 #     colour replaces the reflection probe's in the surface's specular environment term, on fragments within 0.12 m of
-#     _L1PlanarReflectionPlane only (roof puddles and the sump share the canal's material), shifted by the ripple's slope.
+#     _L1PlanarReflectionPlane only (roof puddles and the sump share the canal's material), shifted by the ripple's slope;
+#     where its alpha is 0 (nothing drawn: the sky) the probe's colour stays.
+#   _CoplanarFactor, _CoplanarUnits: a polygon offset in the camera's depth passes for an applied layer (L1ArtImport).
 #   Globals _L1Enclosure*: an enclosed volume (the viaduct underpass) the open-sky ambient and the probes cannot see
 #     into: indirect light (ambient and reflections) and the main light (the day's veiled sun, the night's moon: both stand
 #     for the sky) fade with the depth past its mouth plane; the punctual lights (its lamps) still light it.
@@ -250,7 +252,10 @@ enclosure = """    half4 color = UniversalFragmentPBR(inputData, surfaceData);
         half3 l1Probe = GlossyEnvironmentReflection(l1Reflect, inputData.positionWS, l1Water.perceptualRoughness, 1.0h, inputData.normalizedScreenSpaceUV);
         float2 l1Uv = (inputData.normalizedScreenSpaceUV + inputData.normalWS.xz * _L1PlanarDistortion - _L1PlanarReflectionRect.xy) / _L1PlanarReflectionRect.zw;
         l1Uv.x = 1.0 - l1Uv.x;
-        half3 l1Planar = SAMPLE_TEXTURE2D_LOD(_L1PlanarReflectionTex, sampler_L1PlanarReflectionTex, saturate(l1Uv), 0).rgb;
+        // alpha 0 where the reflection drew nothing (it clears to transparent and draws no sky): the probe's sky there,
+        // the sky the water shows wherever the reflection is off, so both agree and the sky never goes black
+        half4 l1Mirror = SAMPLE_TEXTURE2D_LOD(_L1PlanarReflectionTex, sampler_L1PlanarReflectionTex, saturate(l1Uv), 0);
+        half3 l1Planar = lerp(l1Probe, l1Mirror.rgb, saturate(l1Mirror.a));
         half3 l1Spec = EnvironmentBRDFSpecular(l1Water, l1Fresnel) * surfaceData.occlusion * _PlanarReflection;
         color.rgb = max(half3(0, 0, 0), color.rgb + (l1Planar - l1Probe) * l1Spec);
     }
@@ -284,6 +289,8 @@ s = s.replace("        [ToggleUI] _ReceiveShadows", """        // L1 weathering 
         _FootGrime("Grime at the foot of walls", Range(0, 1)) = 0
         _WaterFlow("Animated water ripple (0 off)", Float) = 0
         _PlanarReflection("Planar reflection of the canal (0 off)", Range(0, 1)) = 0
+        _CoplanarFactor("Depth offset factor of an applied layer (0 off, negative: nearer)", Float) = 0
+        _CoplanarUnits("Depth offset units of an applied layer", Float) = 0
 
         [ToggleUI] _ReceiveShadows""", 1)
 s = s.replace('#include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"', '#include "L1WeatherLitInput.hlsl"')
@@ -304,6 +311,16 @@ while True:
     j += 1
 s = s[:start] + s[j + 1:].lstrip("\r\n")
 s = re.sub(r'\s*CustomEditor "[^"]*"', "", s)
+# coplanar layers: a polygon offset that pulls an applied layer (a threshold on the floor, a trim on felt, paper on a board)
+# in front of the surface it lies on, in every pass that writes or tests the camera's depth alike (ShadowCaster keeps
+# its own bias); L1ArtImport.CoplanarLayers sets it per material
+for name, anchor in (("ForwardLit", "Cull[_Cull]"), ("DepthOnly", "Cull[_Cull]"), ("DepthNormals", "Cull[_Cull]"), ("MotionVectors", "ColorMask RG")):
+    k = s.index('Name "%s"' % name)
+    a = s.index(anchor, k)
+    end = s.index("\n", a) + 1
+    indent = s[s.rindex("\n", 0, a) + 1:a]
+    s = s[:end] + indent + "Offset [_CoplanarFactor], [_CoplanarUnits]\n" + s[end:]
+assert s.count("Offset [_CoplanarFactor], [_CoplanarUnits]") == 4
 assert "GBuffer" not in s and "L1WeatherLitInput.hlsl" in s and "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl" not in s
 write("L1WeatherLit.shader", (HEAD % "Shaders/Lit.shader") + s)
 print("ok")

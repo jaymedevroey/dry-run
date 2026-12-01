@@ -32,6 +32,8 @@ namespace DryRun.EditorTools
             "SM_Door_Sign_StaffOnly_A", "SM_Door_Sign_Workshop_A",
         };
 
+        public const float FrameLift = 0.004f;
+
         static readonly string[] DeviceModels = { "SM_Sec_Camera_A", "SM_Sec_GlassBreak_A", "SM_Sec_Contact_Window_A", "SM_Sec_BellBox_A", "SM_Sec_Contact_HeavyDuty_A" };
 
         // Added to ReferencedModels: the kits are copied like any reused model.
@@ -98,7 +100,11 @@ namespace DryRun.EditorTools
                     Transform parent = at.onPivot ? onPivot ??= Side(door.pivot) : onRoot ??= Side(holder);
                     GameObject go = KitModel(batch, at.model, parent, problems);
                     if (go == null) return;
-                    go.transform.localPosition = at.local;
+                    // M6 L1 render pass: the frames' flush threshold lay in the floor's plane and flashed through it with TAA's
+                    // jitter (Jayme: the stair door "flickers very brightly"; the flicker map: 30 % of its pixels); a frame
+                    // stands FrameLift proud of the floor, as a fitted threshold plate does. The kit's source still has it
+                    // flush (Batch02, SM_Door_Frame_*): its owner moves it up there.
+                    go.transform.localPosition = at.local + (at.model.StartsWith("SM_Door_Frame_", StringComparison.Ordinal) ? Vector3.up * FrameLift : Vector3.zero);
                     go.transform.localRotation = Quaternion.Euler(0f, at.localYaw, 0f);
                     Dressed(go, swaps, problems, report);
                 }
