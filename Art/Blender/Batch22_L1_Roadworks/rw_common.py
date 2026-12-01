@@ -34,6 +34,7 @@ MUD, EARTH, WATER = "Mud_Wet", "Spoil_Earth", "Water_Muddy"
 YEL, BLK = "Paint_Plant_Yellow", "Paint_Plant_Black"
 RED, WHITE, ORANGE = "Plastic_Barrier_Red", "Plastic_Barrier_White", "Mesh_Orange"
 TIMBER, FILM, PIPE, SAND = "Timber_Rough", "Film_Wrap", "Plastic_Pipe_Terracotta", "Sand_Bedding"
+MESH_CARD = "Galvanised_Mesh"
 
 NEW_SLOTS = {
     MUD:    dict(albedo="#45372A", metallic=0.0, smooth=0.40, kind="mud",
@@ -60,6 +61,9 @@ NEW_SLOTS = {
                  what="terracotta PVC sewer pipe in the trench bottom"),
     SAND:   dict(albedo="#9C8A66", metallic=0.0, smooth=0.15, kind="earth",
                  what="pipe bedding sand in the trench bottom"),
+    MESH_CARD: dict(albedo="#A7ABAE", metallic=1.0, smooth=0.42, kind="plain",
+                    what="the fence panels' welded mesh at a distance (LOD1, LOD2): one two-sided card, Galvanised with "
+                         "an alpha map of the 4 mm wires, one mesh cell per UV unit; alpha-blended in Unity"),
 }
 KIT_STANDINS = {
     ASPHALT: dict(albedo="#3D3D3F", metallic=0.0, smooth=0.45, kind="asphalt"),

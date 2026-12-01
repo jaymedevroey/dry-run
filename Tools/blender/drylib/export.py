@@ -46,6 +46,13 @@ def finish(model, collection, materials):
             else:
                 u, v = c.x, c.y * (1 if n.z > 0 else -1)
             loop[uv].uv = (u * scale, v * scale)
+    cards = getattr(model, "card_uv", None)
+    if cards:
+        # geo.Model.card: a card's own UVs (one cell of its alpha map per unit) in place of the metre projection
+        for f in bm.faces:
+            if all(loop.vert in cards for loop in f.loops):
+                for loop in f.loops:
+                    loop[uv].uv = cards[loop.vert]
     small = sum(1 for f in bm.faces if f.calc_area() < 1e-8)
     boundary = sum(1 for e in bm.edges if len(e.link_faces) < 2)
     mesh = bpy.data.meshes.new(model.name)

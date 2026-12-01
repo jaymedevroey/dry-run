@@ -66,6 +66,9 @@ def road_plate(p):
     return m
 
 
+BURY = 0.03
+
+
 def spoil(p):
     """Spoil heap 2.2 x 9.0 m, up to 0.6 m: lumpy mound of dug clay, slabs of broken asphalt, four kerbs laid aside."""
     hx, hy, hmax = 1.1, 4.5, p["size"][1]
@@ -84,7 +87,13 @@ def spoil(p):
         lump += 0.12 * noise.noise(Vector((x * 5, y * 5, 2.2)))
         return max(0.0, hmax * bell * min(1.0, lump))
 
-    grid = [[m._vert((x, y, h(x, y) if 0 < i < nx and 0 < j < ny else 0.0), True) for i, x in enumerate(xs)]
+    # Walk 2: the mound's skirt lay on the ground's own plane (the border at 0, the flanks where the bell runs out at
+    # 0) and the mud flashed through it. Every point under 6 cm now runs down into the ground, the border 3 cm under it,
+    # as a heap of dug clay settles into the mud it was tipped on.
+    def lift(z):
+        return z - BURY * (1.0 - min(1.0, z / 0.06))
+
+    grid = [[m._vert((x, y, lift(h(x, y)) if 0 < i < nx and 0 < j < ny else -BURY), True) for i, x in enumerate(xs)]
             for j, y in enumerate(ys)]
     sl = m.slot(C.EARTH)
     for j in range(ny):
@@ -173,7 +182,10 @@ def trench(p):
 # ---------------------------------------------------------------- ground G14
 
 def _columns_west():
-    xs = [-11.2, -10.98, COP0, COP1]
+    # Walk 2: the ground no longer carries the quay's coping strip (x -11.2 to -10.75 at level 0): Batch21's coping
+    # (SM_L1_Quay_Coping_West) lies there in the same plane and the two flashed through each other. G14 starts at the
+    # coping's inner edge.
+    xs = [COP1]
     x = -10.6
     while x < -9.55:
         xs.append(x)

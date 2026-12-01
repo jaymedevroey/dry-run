@@ -619,6 +619,20 @@ namespace DryRun.EditorTools
                 m.EnableKeyword("_NORMALMAP");
                 m.SetTextureScale("_BaseMap", new Vector2(1f, 1f / (SlatPitch * uvPerMetre)));
             }
+            // Batch22's fence panels at a distance (their _LOD1 and _LOD2): the welded mesh as one two-sided card, the
+            // wires in the alpha of a map of one mesh cell per UV unit. Alpha-blended, so the mip chain's averaged
+            // alpha turns the wires into an even veil where they are under a pixel (walk 2: real wire and alpha-cut
+            // wire both shimmer there); specular is scaled by the alpha with the rest (no premultiply).
+            // Batch34's guard-rail panels likewise (Galvanised_Bars: the 18 mm bars on their about 120 mm spacing).
+            if (slot == "Galvanised_Mesh" || slot == "Galvanised_Bars")
+            {
+                m.SetTexture("_BaseMap", slot == "Galvanised_Mesh" ? GridMap("T_L1_WeldMesh", 0.004f / 0.0745f, 0.004f / 0.2215f) : GridMap("T_L1_RailBars", 0.018f / 0.12f, 0f));
+                m.SetTextureScale("_BaseMap", Vector2.one);
+                m.SetColor("_BaseColor", new Color(albedo.r, albedo.g, albedo.b, 1f));
+                Transparent(m);
+                m.SetFloat("_Cull", (float)CullMode.Off);
+            }
+
             if (card)
             {
                 string atlas = slot.EndsWith("Autumn", StringComparison.Ordinal) ? "T_L1_LeafAtlas_Autumn.png" : "T_L1_LeafAtlas_Green.png";
@@ -989,6 +1003,62 @@ namespace DryRun.EditorTools
 
             slats = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             return slats;
+        }
+
+        static readonly Dictionary<string, Texture2D> gridMaps = new Dictionary<string, Texture2D>();
+
+        // One cell of a wire grid (geo.Model.card in the Blender batches): the fence panels' welded mesh (Batch22
+        // rw_fence.panel: 4 mm wire on a 74.5 x 221.5 mm cell), the guard-rail bars (Batch34: 18 mm on about 120 mm,
+        // no cross wires); the wires on the cell's edges (UV integers), wireU and wireV their width in cells: white,
+        // alpha the share of the texel the wires cover, so every mip level keeps the wire's true coverage instead of a
+        // cut-out that comes and goes.
+        static Texture2D GridMap(string name, float wireU, float wireV)
+        {
+            if (gridMaps.TryGetValue(name, out Texture2D done) && done != null) return done;
+            const int w = 64, h = 256;
+            string path = $"{MaterialFolder}/{name}.png";
+            if (!File.Exists(path))
+            {
+                // the share of the texel [a, b] (cell units) inside a wire of width t centred on 0 (and on 1)
+                float Cover(float a, float b, float t)
+                {
+                    float c = Mathf.Max(0f, Mathf.Min(b, t * 0.5f) - Mathf.Max(a, -t * 0.5f)) + Mathf.Max(0f, Mathf.Min(b, 1f + t * 0.5f) - Mathf.Max(a, 1f - t * 0.5f));
+                    return c / (b - a);
+                }
+
+                var px = new Color32[w * h];
+                for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float cu = Cover(x / (float)w, (x + 1) / (float)w, wireU), cv = Cover(y / (float)h, (y + 1) / (float)h, wireV);
+                    float a = 1f - (1f - cu) * (1f - cv);
+                    px[y * w + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(255f * a));
+                }
+
+                var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                tex.SetPixels32(px);
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            }
+
+            if (AssetImporter.GetAtPath(path) is TextureImporter ti && (!ti.alphaIsTransparency || !ti.mipmapEnabled || ti.anisoLevel != 8 || ti.wrapMode != TextureWrapMode.Repeat))
+            {
+                ti.textureType = TextureImporterType.Default;
+                ti.sRGBTexture = true;
+                ti.alphaSource = TextureImporterAlphaSource.FromInput;
+                ti.alphaIsTransparency = true;
+                ti.mipmapEnabled = true;
+                ti.mipmapFilter = TextureImporterMipFilter.BoxFilter;
+                ti.wrapMode = TextureWrapMode.Repeat;
+                ti.filterMode = FilterMode.Trilinear;
+                ti.anisoLevel = 8;
+                ti.textureCompression = TextureImporterCompression.Uncompressed;
+                ti.SaveAndReimport();
+            }
+
+            gridMaps[name] = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            return gridMaps[name];
         }
 
         // The ripple's slope (lighting follow-up: 0.16 moved the canal's pixels by under one level a second, and Jayme saw
