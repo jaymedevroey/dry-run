@@ -9,6 +9,12 @@ authored in world position. Water -2.2, towpath -1.5 (as G19), outer quay coping
 
 A first version carried a broad lock just past the bridge: through the bridge's arch its narrowing read as a wall
 across the canal, the very thing the walk complained of, so the lock was dropped for the bend.
+
+Second walk (01-12): from the quay, the pavements and the roadworks the line through the arch crosses the bend and lands
+on its outer bank about 95 m off, and a vertical quay wall there filled the opening above the water: at eye level the
+canal still ended on a wall. Past the bridge's own quay (SOFT_TH) the outer bank is now a soft bank, a low stone toe
+0.35 m over the water and a grass slope up to the town (westbank.surface), with the narrowboat moored against it and the
+footbridge in front of it, both on the sight lines through the arch.
 """
 
 import math
@@ -25,7 +31,11 @@ R_IN, R_OUT = LY.CURVE_R             # water from 53.6 to 66.4 (12.8 m, as the w
 R_TOW, R_WALL = R_IN - 2.5, R_IN - 3.0
 TH_END = LY.CURVE_END                # degrees from east towards north
 RUN = LY.RUN_LEN
-FOOT_TH = 45.0
+FOOT_TH = 30.0                       # in front of the moored boat, on the sight lines through the bridge's arch
+SOFT_TH = (16.0, 26.0)               # the outer quay wall turns into a soft bank between these angles
+TOE = -1.85                          # top of the soft bank's stone toe (0.35 m over the water)
+BANK_RISE = 9.0                      # radial run of the soft bank's slope from the toe to the town's ground
+BOAT_TH = 42.0                       # the narrowboat moored on the soft bank
 
 QUAY, STONE, GRAVEL, GRASS = "Stone_Quay", "Stone_Dressed", "Gravel_Towpath", "Grass_Bank"
 WATER, IRON, BRICK = "Water_Canal", "Cast_Iron_Black", "Brick_RedBrown"
@@ -43,6 +53,17 @@ def th_at_z(r, z):
 def outer_top(th):
     """the outer quay's coping: level with the street at the bridge, rising to the town's ground"""
     return 0.0 + 0.6 * max(0.0, min(1.0, (th - 6.0) / 14.0))
+
+
+def soft(th):
+    """0 where the outer bank is a quay wall, 1 where it is a soft bank (smooth between SOFT_TH)"""
+    t = max(0.0, min(1.0, (th - SOFT_TH[0]) / (SOFT_TH[1] - SOFT_TH[0])))
+    return t * t * (3 - 2 * t)
+
+
+def outer_edge(th):
+    """top of the outer edge: the quay's coping, going down to the soft bank's toe"""
+    return outer_top(th) + (TOE - outer_top(th)) * soft(th)
 
 
 def poly(m, pts, slot, up=True):
@@ -117,7 +138,7 @@ def canal(m, ground):
         wall(m, tow[k], tow[k + 1], TOW - 0.3, -0.9, BRICK, t=0.5)
         coping(m, tow[k], tow[k + 1], -0.9, w=0.5, h=0.08, over=0.04)
         # outer: quay wall to the coping
-        ya, yb = outer_top(ths[k + 1]), outer_top(ths[k])
+        ya, yb = outer_edge(ths[k + 1]), outer_edge(ths[k])
         wall(m, outer[k + 1], outer[k], BED, None, QUAY, t=0.4, ya=ya - 0.1, yb=yb - 0.1)
         coping(m, outer[k + 1], outer[k], max(ya, yb) - 0.1, w=0.5, h=0.12)
     # the east quay between the bridge and the bend's start
@@ -136,21 +157,34 @@ def canal(m, ground):
     t0, t1 = Q(0, half + 2.5), Q(RUN, half + 2.5)
     poly(m, [(t0[0], TOW, t0[1]), (t1[0], TOW, t1[1]), (c[0], TOW, c[1]), (d[0], TOW, d[1])], GRAVEL)
     wall(m, t0, t1, TOW - 0.3, -0.9, BRICK, t=0.5)
-    wall(m, Q(RUN, -half), Q(0, -half), BED, outer_top(TH_END) - 0.1, QUAY, t=0.4)
-    # grass strips over the west ground's edge: inner, behind the retaining wall; outer, behind the coping
-    for pts, r0, r1, y_of in ((back, R_WALL, R_WALL - 3.5, None), (outer, R_OUT + 0.5, R_OUT + 4.5, None)):
-        k0 = tw0 if r0 == R_WALL else to0
-        rows = []
-        for k in range(n + 1):
-            th = k0 + (TH_END - k0) * k / n
-            pa, pb = P(r0, th), P(r1, th)
-            rows.append((pa, pb))
-        for k in range(n):
-            (a0, b0), (a1, b1) = rows[k], rows[k + 1]
-            if max(a0[0], b0[0], a1[0], b1[0]) > -11.3:
-                continue                   # Batch28's ground beyond x -11.2
-            g = lambda p: ground(*p) + 0.05
-            poly(m, [(a0[0], g(a0), a0[1]), (b0[0], g(b0), b0[1]), (b1[0], g(b1), b1[1]), (a1[0], g(a1), a1[1])], GRASS)
+    wall(m, Q(RUN, -half), Q(0, -half), BED, outer_edge(TH_END) - 0.1, QUAY, t=0.4)
+    coping(m, Q(RUN, -half), Q(0, -half), outer_edge(TH_END) - 0.1, w=0.5, h=0.12)
+    # grass over the west ground's edge: inner, a strip behind the retaining wall; outer, the whole slope of the soft
+    # bank in rings (the ground's grid lies 0.3 m under it there, westbank.sink), a strip behind the quay's coping
+    rings_out = [R_OUT + 0.5 + (BANK_RISE + 0.5) * i / 5 for i in range(6)]
+    for radii in ([R_WALL, R_WALL - 3.5], rings_out):
+        k0 = tw0 if radii[0] == R_WALL else to0
+        for j in range(len(radii) - 1):
+            r0, r1 = radii[j], radii[j + 1]
+            rows = []
+            for k in range(n + 1):
+                th = k0 + (TH_END - k0) * k / n
+                rows.append((P(r0, th), P(r1, th), th))
+            for k in range(n):
+                (a0, b0, t0), (a1, b1, t1) = rows[k], rows[k + 1]
+                if max(a0[0], b0[0], a1[0], b1[0]) > -11.3:
+                    continue                   # Batch28's ground beyond x -11.2
+                if radii is rings_out and j > 0 and max(soft(t0), soft(t1)) <= 0.0:
+                    continue                   # behind the quay wall the strip next to the coping is enough
+                g = lambda p: ground(*p) + 0.05
+                poly(m, [(a0[0], g(a0), a0[1]), (b0[0], g(b0), b0[1]), (b1[0], g(b1), b1[1]), (a1[0], g(a1), a1[1])], GRASS)
+    # the same on the run's outer side, from its toe up the slope
+    for j in range(5):
+        v0, v1 = -half - 0.5 - (BANK_RISE + 0.5) * j / 5, -half - 0.5 - (BANK_RISE + 0.5) * (j + 1) / 5
+        for i in range(4):
+            u0, u1 = RUN * i / 4, RUN * (i + 1) / 4
+            pts = [Q(u0, v0), Q(u1, v0), Q(u1, v1), Q(u0, v1)]
+            poly(m, [(p[0], ground(*p) + 0.05, p[1]) for p in pts], GRASS)
 
 
 def footbridge(m, ground):
@@ -221,7 +255,7 @@ def railing_rows():
     r = R_OUT + 0.25
     th = math.degrees((2.35 - (C[1] - last)) / r)
     dth = math.degrees(2.35 / r)
-    while th + dth <= 62.0:
+    while th + dth <= SOFT_TH[0]:          # along the quay wall only: the soft bank has no railing
         p, q = P(r, th), P(r, th + dth)
         y = outer_top(th) + 0.02
         rows.append(("SM_L1_Quay_RailPost", (p[0], y, p[1]), 0.0))

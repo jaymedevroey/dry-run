@@ -49,7 +49,71 @@ def run_uv(x, z):
     return (x - sx) * ux + (z - sz) * uz, (x - sx) * -uz + (z - sz) * ux
 
 
+# Second walk (01-12): bumps of about a metre vanished under the overcast light and the bank read flat from the quay.
+# The bank opposite the quay now has form at the scale the eye reads from 15 to 40 m: from the towpath wall it slopes up
+# to a ridge about 2 m over the towpath wall's top, rises again in mounds under the tree groups, and the gravel path
+# runs in a dip cut through the ridge (geometry only; the ground's material is unchanged).
+MOUNDS = [(-38.5, 26.0, 5.5, 1.3), (-49.5, 21.0, 6.5, 1.8), (-45.0, 13.5, 4.5, 1.0), (-31.5, 40.0, 3.5, 0.5),
+          (-33.5, 18.0, 3.0, 0.5)]
+FORM_KEEP_OUT = [(-45.0, -35.6, 41.9, 49.9), (-56.0, -46.6, 41.9, 49.9), (-67.5, -58.5, 5.5, 37.7)]
+
+
+def path_dist(x, z):
+    best = 99.0
+    for a, b in zip(PATH, PATH[1:]):
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        L2 = dx * dx + dz * dz
+        t = max(0.0, min(1.0, ((x - a[0]) * dx + (z - a[1]) * dz) / L2))
+        best = min(best, math.hypot(x - a[0] - dx * t, z - a[1] - dz * t))
+    return best
+
+
+def form(x, z):
+    """the bank's landform opposite the quay (metres over the old ground): ridge, mounds under the trees, the path's dip"""
+    zone = smooth(10.5, 15.0, z) * (1.0 - smooth(46.0, 50.0, z)) * smooth(-27.0, -28.0, x)
+    if zone <= 0.0:
+        return 0.0
+    for a, b, c, d in FORM_KEEP_OUT:
+        dx = max(a - x, 0.0, x - b)
+        dz = max(c - z, 0.0, z - d)
+        zone *= smooth(0.5, 3.5, math.hypot(dx, dz))
+    ridge = 1.5 * smooth(-27.0, -31.5, x) * (1.0 - smooth(-34.0, -44.0, x))
+    mounds = sum(h * math.exp(-((x - mx) ** 2 + (z - mz) ** 2) / (r * r)) for mx, mz, r, h in MOUNDS)
+    dip = 0.8 * (1.0 - smooth(0.8, 4.0, path_dist(x, z)))
+    return zone * (ridge + mounds - dip)
+
+
+def outer_bank(x, z):
+    """(distance from the outer water's edge, softness 0..1) for a point outside the bend or the run, else None"""
+    r_in, r_out = LY.CURVE_R
+    half = (r_out - r_in) / 2
+    r, th = LY.curve_polar(x, z)
+    u, v = run_uv(x, z)
+    if z < 55.0:
+        return None
+    if -1.0 <= u <= LY.RUN_LEN + 1.0 and v < -half:
+        return -v - half, CN.soft(LY.CURVE_END)
+    if -2.0 <= th <= LY.CURVE_END and r > r_out:
+        return r - r_out, CN.soft(max(0.0, th))
+    return None
+
+
+def sink(x, z):
+    """the ground's grid lies this far under the soft bank's grass rings (canal.py), so the coarse grid never pokes
+    through them"""
+    ob = outer_bank(x, z)
+    if ob is None:
+        return 0.0
+    d, s = ob
+    return 0.3 * s * (1.0 - smooth(CN.BANK_RISE + 0.2, CN.BANK_RISE + 1.0, d))
+
+
 def ground(x, z):
+    """the west bank's ground mesh: the surface, under the soft bank's grass by sink"""
+    return surface(x, z) - sink(x, z)
+
+
+def surface(x, z):
     """the west bank surface"""
     r_in, r_out = LY.CURVE_R
     r_wall = r_in - 3.0
@@ -60,18 +124,21 @@ def ground(x, z):
     base = 0.3 + 0.2 * smooth(56.0, 64.0, z)
     lump = 1.6 * (n01(x, z, 0.11, 0.07, 0.09, 0.05) - 0.5) + 0.6 * (n01(x, z, 0.31, 0.23, 0.27, 0.19, 1.3) - 0.5)
     lump += 0.9 * smooth(-45.0, -60.0, x) * (n01(x, z, 0.05, 0.03, 0.04, 0.02, 2.1) - 0.3)
-    inner = base + lump * smooth(-30.0, -36.0, x)
+    inner = base + lump * smooth(-30.0, -36.0, x) + form(x, z)
     # the lane and its verges
     if -31.0 > x > LANE_X[0] - 6.0:
         k = 1.0 - smooth(2.4, 4.5, abs(z - 52.5))
         inner = inner + (lane_h(x) - inner) * k
     r, th = LY.curve_polar(x, z)
     u, v = run_uv(x, z)
-    outside = z >= 55.0 and ((-2.0 <= th <= LY.CURVE_END and r > r_out) or (-1.0 <= u <= LY.RUN_LEN + 1.0 and v < -half))
-    if outside:
-        # the outer bank of the bend: at the coping's height by the water, the town's ground further back
-        top = CN.outer_top(max(0.0, min(LY.CURVE_END, th)))
-        h = top + (inner - top) * smooth(r_out + 1.0, r_out + 9.0, r)
+    ob = outer_bank(x, z)
+    if ob is not None:
+        # the outer bank of the bend: at the coping's (or the soft bank's toe's) height by the water, the town's ground
+        # further back, a little higher where the bank is soft so that its slope reads from the quay
+        d, s = ob
+        top = CN.outer_edge(max(0.0, min(LY.CURVE_END, th)))
+        town = inner + 0.8 * s
+        h = top + (town - top) * smooth(0.5 + 0.5 * (1.0 - s), CN.BANK_RISE + 0.5 - 0.5 * (1.0 - s), d)
     else:
         # the inner bank, down to the towpath's retaining wall (x -27 along the arm, r 50.6 round the bend)
         d = -27.0 - x if z < LY.CURVE_C[1] else 99.0
@@ -79,7 +146,7 @@ def ground(x, z):
             d = min(d, r_wall - r) if z >= LY.CURVE_C[1] else d
         if -1.0 <= u <= LY.RUN_LEN + 1.0 and v > half:
             d = min(d, v - (half + 3.0))
-        h = bank_top() + (inner - bank_top()) * smooth(0.0, 3.5, d)
+        h = bank_top() + (inner - bank_top()) * smooth(0.0, 3.5 + 1.5 * smooth(10.5, 15.0, z) * (1.0 - smooth(46.0, 50.0, z)), d)
     # edges: Batch28's ground east of x -11.2 and north of z 128, the skirt west of x -80 and south of z 0
     h = h + (-0.2 - h) * smooth(-14.2, -11.2, x) * smooth(56.0, 62.0, z)
     h = h + (LY.BASE_FAR - h) * smooth(-72.0, -80.0, x)
@@ -116,7 +183,7 @@ def lines(lo, hi, step, required):
 
 
 def ground_mesh(m):
-    xs = lines(LY.WEST_EDGE, -11.2, 2.5, (-38.3, -27.0, -30.5, -31.0))
+    xs = lines(LY.WEST_EDGE, -11.2, 2.5, (-38.3, -27.0, -28.2, -29.4, -30.5, -31.0, -33.8))
     zs = lines(0.0, 140.0, 2.5, (12.3, 50.3, 54.7, 58.0, LY.CURVE_C[1]))
     verts = {}
     n = 0
@@ -175,13 +242,23 @@ def lane(m):
                 m.box((x1, zw, y0), (x, zw + 0.3, lane_h(x) + 0.95), BRICK)
                 m.box((x1, zw - 0.04, lane_h(x) + 0.95), (x, zw + 0.34, lane_h(x) + 1.05), STONE)
             x = x1
-    # two lamp columns on the lane (cast iron, lit lantern)
-    for lx, lz in ((-37.0, LANE_Z[1] + 0.6), (-58.0, LANE_Z[0] - 0.6)):
-        y = lane_h(lx)
-        m.cyl((lx, lz, y - 0.2), (lx, lz, y + 3.6), 0.07, IRON, segs=8)
-        m.cyl((lx, lz, y - 0.2), (lx, lz, y + 0.6), 0.13, IRON, segs=8)
-        m.box((lx - 0.2, lz - 0.2, y + 3.6), (lx + 0.2, lz + 0.2, y + 4.1), "Emit_Lamp_Warm")
-        m.box((lx - 0.25, lz - 0.25, y + 4.1), (lx + 0.25, lz + 0.25, y + 4.2), IRON)
+
+
+# two lamp columns on the lane (cast iron, lit lantern): a model of their own, placed at their feet, so that the import
+# gives each its light at the lantern (L1ArtImport LampLights; walk 2: they glowed at night and lit nothing)
+LANE_LAMPS = [(-37.0, LANE_Z[1] + 0.6), (-58.0, LANE_Z[0] - 0.6)]
+
+
+def lane_lamp(m):
+    """one lamp column, its foot at the origin (the lane's surface); lantern 3.6 to 4.1 m up"""
+    m.cyl((0.0, 0.0, -0.2), (0.0, 0.0, 3.6), 0.07, IRON, segs=8)
+    m.cyl((0.0, 0.0, -0.2), (0.0, 0.0, 0.6), 0.13, IRON, segs=8)
+    m.box((-0.2, -0.2, 3.6), (0.2, 0.2, 4.1), "Emit_Lamp_Warm")
+    m.box((-0.25, -0.25, 4.1), (0.25, 0.25, 4.2), IRON)
+
+
+def lane_lamp_rows():
+    return [((lx, lane_h(lx), lz), 0.0, 1.0) for lx, lz in LANE_LAMPS]
 
 
 PATH = [(-28.6, 13.0), (-31.0, 18.5), (-34.5, 24.0), (-35.0, 30.0), (-33.2, 36.0), (-35.0, 42.0), (-37.5, 49.9)]
@@ -369,7 +446,8 @@ def buildings(models, rnd):
     m.box((-57.75, 85.75, mb + 27.0), (-54.35, 89.15, mb + 27.6), STONE)
     m.box((-57.6, 85.9, mb + 6.0), (-54.5, 89.0, mb + 6.35), STONE)
     # the wharf warehouse on the outside of the bend, its loading doors to the water
-    building(models["Wharf"], -24.0, -12.0, 110.0, 119.0, 8.4, 11.0, False, "W", 3, rnd, doors=(0, 2), chimneys=1, lit_p=0.1)
+    # (second walk: moved 7 m north, off the soft bank's slope, to stand on its top)
+    building(models["Wharf"], -23.5, -11.5, 117.0, 126.0, 8.4, 11.0, False, "W", 3, rnd, doors=(0, 2), chimneys=1, lit_p=0.1)
     # the terrace west of the trees, its fronts looking east over the bank
     m = models["BackRow"]
     for i in range(6):
@@ -390,7 +468,7 @@ NEAR_M = 58.0
 def clear_of(x, z, r):
     """no tree here: buildings, lane, gardens' houses, the canal and its sides, the towpath wall"""
     boxes = [(-58.5, -37.5, 55.6, 64.1), (-37.5, -30.7, 63.7, 70.9), (-45.0, -35.6, 41.9, 49.9), (-56.0, -46.6, 41.9, 49.9),
-             (-78.5, -68.0, 46.9, 58.1), (-54.5, -37.5, 75.5, 92.5), (-58.0, -54.0, 85.5, 89.5), (-24.5, -11.5, 109.5, 119.5),
+             (-78.5, -68.0, 46.9, 58.1), (-54.5, -37.5, 75.5, 92.5), (-58.0, -54.0, 85.5, 89.5), (-24.0, -11.0, 116.5, 126.5),
              (-67.5, -58.5, 5.5, 37.7), (LANE_X[0] - 1.0, LANE_X[1], LANE_Z[0] - 0.5, LANE_Z[1] + 0.5),
              (-38.5, -26.0, -1.0, 12.5)]
     for a, b, c, d in boxes:
