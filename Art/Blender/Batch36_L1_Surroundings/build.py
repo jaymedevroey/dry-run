@@ -2,7 +2,9 @@
 a player can stand the empty world shows.
 
 Far layer (far.py, K16 to K19): the ground skirt where no other zone has ground, the hill ring that closes the horizon
-round the full circle, far terrace streets and woods on them.
+round the full circle, far terrace streets and woods on them. Near layer: the canal beyond the bridge and its bend
+(canal.py, G21, O64), the quay railing carried on (rows of batch 21's models, P88), the west bank (westbank.py: ground,
+walls, lane, buildings B23 to B29, rows of batch 35's trees). The layout and what other zones cover: layout.py.
 
     blender.exe --background --factory-startup --python Art/Blender/Batch36_L1_Surroundings/build.py -- --round 1
     options: --no-render

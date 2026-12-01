@@ -1,5 +1,5 @@
 """Batch36 west bank (replaces Batch27's flat lawn P81 and K13's hillside): uneven ground from the towpath wall back to
-the town, a lane from the humpback bridge B22 west between houses to a chapel, a lock cottage, a mill on the bend,
+the town, a lane from the humpback bridge B22 west between houses to a chapel, a canal cottage, a mill inside the bend,
 a terrace whose fronts look east through the trees, garden walls and hedges, and Batch35 trees of mixed species and
 sizes at irregular spacing with undergrowth (placement rows naming the library models).
 
@@ -58,7 +58,7 @@ def ground(x, z):
     if LY.in_curve(x, z, 3.0, 0.0) or LY.in_run(x, z, 3.0, 0.0):
         return -2.4
     base = 0.3 + 0.2 * smooth(56.0, 64.0, z)
-    lump = 1.1 * (n01(x, z, 0.11, 0.07, 0.09, 0.05) - 0.5) + 0.5 * (n01(x, z, 0.31, 0.23, 0.27, 0.19, 1.3) - 0.5)
+    lump = 1.6 * (n01(x, z, 0.11, 0.07, 0.09, 0.05) - 0.5) + 0.6 * (n01(x, z, 0.31, 0.23, 0.27, 0.19, 1.3) - 0.5)
     lump += 0.9 * smooth(-45.0, -60.0, x) * (n01(x, z, 0.05, 0.03, 0.04, 0.02, 2.1) - 0.3)
     inner = base + lump * smooth(-30.0, -36.0, x)
     # the lane and its verges
@@ -416,7 +416,8 @@ def plant(rnd):
         trees.append((x, z))
 
     # groups on the bank: centres, spread, count
-    groups = [(-33.0, 17.0, 3.0, 2), (-37.5, 26.5, 4.5, 3), (-31.5, 36.0, 2.5, 1), (-41.0, 38.5, 3.5, 2),
+    groups = [(-30.6, 27.5, 1.2, 1), (-30.9, 43.0, 1.2, 1), (-30.4, 21.0, 1.0, 1),
+              (-33.0, 17.0, 3.0, 2), (-37.5, 26.5, 4.5, 3), (-31.5, 36.0, 2.5, 1), (-41.0, 38.5, 3.5, 2),
               (-50.0, 22.0, 5.0, 3), (-34.0, 46.5, 2.0, 1), (-47.0, 12.5, 4.0, 2), (-29.5, 58.5, 1.5, 1),
               (-58.0, 66.0, 3.0, 2), (-64.0, 84.0, 5.0, 3), (-20.0, 95.0, 2.5, 2), (-55.0, 96.0, 3.0, 2),
               (-14.5, 100.5, 2.0, 2), (-30.0, 128.0, 3.0, 2), (-34.0, 118.0, 3.0, 2),
@@ -450,7 +451,7 @@ def plant(rnd):
         name = rnd.choice(SHRUB)
         far = math.hypot(x - 3.0, z - 3.0) > NEAR_M
         rows.append(("SM_L1_Trees_" + name + ("_Far" if far else ""), (x, ground(x, z), z), rnd.uniform(0, 360), rnd.uniform(0.8, 1.35)))
-    # hedges: along the lane's south verge west of the cottages, along the field fence, round the lock cottage garden
+    # hedges: along the lane's south verge west of the cottages, along the field fence, round the canal cottage garden
     hedges = [((-58.0, 49.4), (-66.0, 49.4)), ((-57.8, 1.0), (-57.8, 29.0)), ((-37.6, 71.4), (-32.0, 71.4)),
               ((-35.5, 33.4), (-56.5, 33.4))]
     for a, b in hedges:
