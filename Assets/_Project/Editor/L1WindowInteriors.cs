@@ -25,7 +25,7 @@ namespace DryRun.EditorTools
         const float Behind = 0.04f;
 
         // Zones whose buildings are seen, never entered (LEVEL_L1: access "see").
-        static readonly HashSet<string> Zones = new HashSet<string> { "cafe", "terrace", "cottages", "farbank-south", "farbank-west", "backdrop", "yard", "viaduct", "quay" };
+        static readonly HashSet<string> Zones = new HashSet<string> { "cafe", "terrace", "cottages", "farbank-south", "farbank-west", "backdrop", "surroundings", "yard", "viaduct", "quay" };
 
         // Seen, never entered: a seen-only zone, and not a part of the jeweller (its plan of 30-11 took over the lock-up
         // shop B04, whose windows now look into real rooms).

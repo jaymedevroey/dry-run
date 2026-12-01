@@ -62,12 +62,10 @@ def coll(name):
 
 def build_models():
     ms = {}
-    for f in (MD.b20, MD.b21, MD.b22, MD.b22_lamp, MD.p78, MD.p84_lamp, MD.p83, MD.g19, MD.p81_bank,
-              MD.p81_undergrowth, MD.tree_low, MD.k13_hillside, MD.k13_canal_end, MD.k13_house):
+    # 01-12 walk: the lawn P81 (bank, undergrowth, tree rows, back belt) and K13 (hillside, canal end wall, trees,
+    # houses) are replaced by Batch36_L1_Surroundings (the west bank, the canal beyond the bridge and its lock)
+    for f in (MD.b20, MD.b21, MD.b22, MD.b22_lamp, MD.p78, MD.p84_lamp, MD.p83, MD.g19):
         m = f()
-        ms[m.name] = m
-    for k in MD.TREE_SPECS:
-        m = MD.tree_model(k)
         ms[m.name] = m
     return ms
 
@@ -76,8 +74,7 @@ def placements():
     Z = MD.ZONE
     P = []
     for n, ids in (("B20_CornerWarehouse", "B20"), ("B21_HoistWarehouse", "B21"), ("B22_HumpbackBridge", "B22"),
-                   ("P78_YardWall", "P78"), ("G19_Towpath", "G19"), ("P81_Bank", "P81"),
-                   ("P81_Undergrowth", "P81"), ("K13_Hillside", "K13"), ("K13_CanalEnd", "K13")):
+                   ("P78_YardWall", "P78"), ("G19_Towpath", "G19")):
         P.append(MD.Placed(Z + n, ids, None))
     P.append(MD.Placed(Z + "B22_Lamp", "B22", MD.bridge_lamp_pos(), 0.0, 1.0, "lamp on the bridge parapet, lit"))
     P.append(MD.Placed(Z + "P83_Narrowboat", "P83", (-22.8, -2.2, 7.0), 0.0, 1.0, "bow south, cabin windows lit"))
@@ -85,15 +82,6 @@ def placements():
              ((-26.5, 1.4, -7.6), 270.0, "B21 by the south loading door"), ((-26.5, 1.4, 9.15), 270.0, "B21 by the north loading door")]
     for pos, yaw, note in lamps:
         P.append(MD.Placed(Z + "P84_WallLamp", "P84", pos, yaw, 1.0, note + ", lit"))
-    for x, z, key, yaw, s in MD.P81_TREES:
-        P.append(MD.Placed(Z + "P81_Tree_" + key, "P81", (x, MD.bank_h(x, z), z), float(yaw), s))
-    for i, (x, z, s) in enumerate(MD.K13_TREES):
-        P.append(MD.Placed(Z + "K13_TreeLow", "K13", (x, MD.hill_h(x, z), z), float((i * 67) % 360), s))
-    for i, (x, z, s) in enumerate(MD.BACK_BELT):
-        P.append(MD.Placed(Z + "K13_TreeLow", "P81", (x, MD.bank_h(x, z), z), float((i * 131) % 360), s,
-                           "back belt behind the tree row"))
-    for x, z, yaw in MD.K13_HOUSES:
-        P.append(MD.Placed(Z + "K13_House", "K13", (x, MD.hill_h(x, z), z), yaw, 1.0, "roof among the trees"))
     return P
 
 

@@ -530,6 +530,27 @@ road arch); the far edges of both canal arms are bounded along their whole lengt
 | --- | --- |
 | Left for step 4 | The low garden walls, the lamps and the narrowboats do not close any view; they are dressing |
 
+### 12.2 Surroundings after the first walk (01-12, `Batch36_L1_Surroundings`)
+
+Jayme's first free walk found the far bank a flat lawn with one kind of tree in rows, nothing behind it, the bridge
+leading nowhere, the canal ending at a wall past the bridge, the quay railing stopping at the barriers, and from the air
+the world ending in grey. Batch 36 (zone `surroundings`, art only, no collision, no gameplay data changed) replaces
+P81 and K13 of batch 27 and closes every horizon:
+
+| Id | What | Where (x, z) |
+| --- | --- | --- |
+| G21, O63 | The canal runs on: lower pound to a broad lock (bottom and top mitre gates with balance beams, chamber 4.6 x 20 m), the upper pound 2.4 m higher bends west round the mill and runs out of sight past a footbridge (O64) to a road tunnel | x -24 to -11.2 from z 58; lock z 66 to 86; bend round (-37.6, 90), r 15.5 to 24.5; run z 105.5 to 114.5 to x -84 |
+| P88 | Quay railing carried on (batch 21 posts and runs) along the near quay past the roadworks to the bridge, and north of the bridge to the lock | x -11.0, z 17.5 to 48 and 55.4 to 62.5 |
+| G22, P89 | West bank ground, uneven (lumps up to about 1 m, mud patches), a brick towpath wall with coping, garden walls, a field fence | x -80 to -27 (to -8 north of z 58), z 0 to 128 |
+| G23 | Lane from the bridge's west end between houses to a chapel, setts, low walls, two lamps; a gravel path across the green with two benches and bramble drifts | z 50.3 to 54.7, x -31 to -69 |
+| B23 to B29 | Lane row (4 houses), lock cottage, two pairs of cottages, chapel at the lane's end, four-storey mill with a 27 m chimney on the bend, wharf warehouse on the outer bank, a terrace of six whose fronts look east through the trees | see `Art/Blender/Batch36_L1_Surroundings/westbank.py` |
+| P81, K13 | Batch 35 library trees of eight species and three sizes in groups with clearings, garden trees, shrubs in drifts, hedges | placement rows naming batch 35 |
+| K16 to K19 | The skirt (ground wherever no other zone has ground, also under the slits of the south far bank), the hill ring round the full circle (rises from 392 m to a crest of 18 to 38 m at 410 m, inside the player's 450 m far clip), far terrace streets with lit windows at night and woods; every model ends in `_Far` (no shadows) | 0 to 420 m from (2, 0) |
+
+Batch 28 leaves a hole for it (x -80 to -11.2, z 58 to 128). Checked by `L1SurroundingsTests` (PlayMode): from 18 stands
+(streets, quay, yard, fire escape, the jeweller's windows on both floors, the roof), eight views each, by day and by
+night, no ray below 2 degrees above eye level meets nothing (report `Builds/L1/void_sweep.txt`).
+
 ## 13. Lighting
 
 | | Day (the image) | Night (derived) |

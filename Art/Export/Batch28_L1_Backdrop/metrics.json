@@ -1,6 +1,6 @@
 {
  "batch": "Batch28_L1_Backdrop",
- "triangles_total_placed": 203074,
+ "triangles_total_placed": 200819,
  "budget": 200000,
  "slots": {
   "Brick_RedBrown": {
@@ -256,9 +256,9 @@
  "models": {
   "SM_L1_Trees_Autumn_Medium_A_Far": {
    "role": "Batch35 library model placed by this batch",
-   "instances": 17,
+   "instances": 14,
    "triangles": 393,
-   "triangles_placed": 6681,
+   "triangles_placed": 5502,
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_A_Far.fbx"
   },
   "SM_L1_Trees_Autumn_Medium_B_Far": {
@@ -270,16 +270,16 @@
   },
   "SM_L1_Trees_Autumn_Medium_C_Far": {
    "role": "Batch35 library model placed by this batch",
-   "instances": 46,
+   "instances": 49,
    "triangles": 355,
-   "triangles_placed": 16330,
+   "triangles_placed": 17395,
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Autumn_Medium_C_Far.fbx"
   },
   "SM_L1_Trees_Bare_Large_A_Far": {
    "role": "Batch35 library model placed by this batch",
-   "instances": 26,
+   "instances": 27,
    "triangles": 507,
-   "triangles_placed": 13182,
+   "triangles_placed": 13689,
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_A_Far.fbx"
   },
   "SM_L1_Trees_Bare_Large_B": {
@@ -291,9 +291,9 @@
   },
   "SM_L1_Trees_Bare_Large_B_Far": {
    "role": "Batch35 library model placed by this batch",
-   "instances": 26,
+   "instances": 24,
    "triangles": 449,
-   "triangles_placed": 11674,
+   "triangles_placed": 10776,
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_Bare_Large_B_Far.fbx"
   },
   "SM_L1_Trees_Garden_Small_A": {
@@ -326,9 +326,9 @@
   },
   "SM_L1_Trees_RowTree_Tall_A_Far": {
    "role": "Batch35 library model placed by this batch",
-   "instances": 3,
+   "instances": 4,
    "triangles": 313,
-   "triangles_placed": 939,
+   "triangles_placed": 1252,
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_A_Far.fbx"
   },
   "SM_L1_Trees_RowTree_Tall_B_Far": {
@@ -340,9 +340,9 @@
   },
   "SM_L1_Trees_RowTree_Tall_C_Far": {
    "role": "Batch35 library model placed by this batch",
-   "instances": 4,
+   "instances": 5,
    "triangles": 439,
-   "triangles_placed": 1756,
+   "triangles_placed": 2195,
    "fbx": "Art/Export/Batch35_L1_Trees/SM_L1_Trees_RowTree_Tall_C_Far.fbx"
   },
   "SM_L1_Trees_Shrub_B": {
@@ -380,9 +380,9 @@
     "K09",
     "X09"
    ],
-   "triangles": 6576,
+   "triangles": 6346,
    "instances": 1,
-   "triangles_placed": 6576,
+   "triangles_placed": 6346,
    "material_slots": [
     "Grass_Wet"
    ],
@@ -392,7 +392,7 @@
     502.0
    ],
    "pivot": "plan centre of the bounds on their base",
-   "open_edges": 278,
+   "open_edges": 318,
    "degenerate_faces": 0,
    "night_only": false,
    "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Terrain.fbx"
@@ -503,9 +503,9 @@
     "K09",
     "X09"
    ],
-   "triangles": 9144,
+   "triangles": 8734,
    "instances": 1,
-   "triangles_placed": 9144,
+   "triangles_placed": 8734,
    "material_slots": [
     "Asphalt",
     "Stone_Flag",
@@ -518,7 +518,7 @@
     500.46
    ],
    "pivot": "plan centre of the bounds on their base",
-   "open_edges": 3648,
+   "open_edges": 3484,
    "degenerate_faces": 0,
    "night_only": false,
    "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Streets.fbx"
@@ -529,19 +529,19 @@
     "K09",
     "X09"
    ],
-   "triangles": 2244,
+   "triangles": 2118,
    "instances": 1,
-   "triangles_placed": 2244,
+   "triangles_placed": 2118,
    "material_slots": [
     "Emit_Window_Warm"
    ],
    "size_unity": [
-    473.14,
+    473.82,
     3.86,
     333.06
    ],
    "pivot": "plan centre of the bounds on their base",
-   "open_edges": 4416,
+   "open_edges": 4164,
    "degenerate_faces": 0,
    "night_only": true,
    "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_LitWindows.fbx"
@@ -551,9 +551,9 @@
    "ids": [
     "K09"
    ],
-   "triangles": 20350,
+   "triangles": 19150,
    "instances": 1,
-   "triangles_placed": 20350,
+   "triangles_placed": 19150,
    "material_slots": [
     "Facade_Brick_Windowed",
     "Brick_RedBrown",
@@ -564,12 +564,12 @@
     "Render_Buff"
    ],
    "size_unity": [
-    475.25,
-    10.05,
+    475.54,
+    10.27,
     336.25
    ],
    "pivot": "plan centre of the bounds on their base",
-   "open_edges": 3540,
+   "open_edges": 3364,
    "degenerate_faces": 0,
    "night_only": false,
    "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Terraces.fbx"
@@ -719,8 +719,8 @@
     "K09"
    ],
    "triangles": 134,
-   "instances": 53,
-   "triangles_placed": 7102,
+   "instances": 49,
+   "triangles_placed": 6566,
    "material_slots": [
     "Cast_Iron_Black",
     "Emit_Lamp_Warm"

@@ -360,7 +360,7 @@ namespace DryRun.EditorTools
             return shrunk.Contains(b.center);
         }
 
-        static readonly string[] SkippedZones = { "farbank-south", "farbank-west", "backdrop" };
+        static readonly string[] SkippedZones = { "farbank-south", "farbank-west", "backdrop", "surroundings" };
 
         static bool Contributes(Renderer r, Transform level, Transform artRoot, HashSet<GameObject> attached)
         {
