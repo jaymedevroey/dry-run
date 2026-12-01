@@ -25,7 +25,16 @@ namespace DryRun.Tests
         const string ScenePath = "Assets/_Project/Scenes/L1.unity";
         const string StandsPath = "Builds/L1/play_stands.txt";
         const string OutFolder = "Builds/L1/play";
-        const int Width = 1920, Height = 1080, Settle = 40, MoveFrames = 50;
+        const int Settle = 40, MoveFrames = 50;
+        // DRYRUN_CAP_SIZE=WxH: another picture size (the shape of a player's window), default 1920x1080.
+        static int Width => Size(0, 1920);
+        static int Height => Size(1, 1080);
+
+        static int Size(int i, int fallback)
+        {
+            string[] p = Environment.GetEnvironmentVariable("DRYRUN_CAP_SIZE")?.Split('x');
+            return p != null && p.Length == 2 && int.TryParse(p[i], out int v) && v > 0 ? v : fallback;
+        }
 
         struct Stand
         {

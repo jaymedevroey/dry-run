@@ -53,7 +53,7 @@ and the canal ends, which the concept image does not show. They carry no label i
 | B01 | Jeweller, corner block | street corner, canted door face to the south-west, shop-window face to the south | ashlar sandstone, buff, weathered; raised quoins at every corner; moulded string course at 3.5 m; cornice and stone gutter at the eaves | lit inside on both floors; cast-iron downpipe at the south-east corner | 2 storeys, eaves 6.4, ridge 7.8, hipped | enter | yes |
 | B02 | Jeweller, side passage (lean-to) | east side of the corner block, on the street line | rendered masonry, buff, stained; conduits and three service boxes on the street face | wall lamp over the side door lit | 1 storeys, eaves 3.6, ridge 3.6, flat | enter | yes |
 | B03 | Jeweller, rear range | across the back of the yard and behind the corner block | rendered masonry, buff | first-floor window lit, lamp over the fire exit | 2 storeys, eaves 6.4, ridge 6.4, flat | enter | inferred |
-| B04 | Lock-up shop (brick, dormer) | Canal Side, between the jeweller's door face and the cafe | red-brown brick, stone window heads and sills; dark painted timber shopfront | shop window lit warm | 2 storeys, eaves 5.8, ridge 7.2, mono-pitch, the west slope of the corner roof | see | yes |
+| B04 | Lock-up shop (brick, dormer) | Canal Side, between the jeweller's door face and the cafe | red-brown brick, stone window heads and sills; dark painted timber shopfront | shop window lit warm | 2 storeys, eaves 5.8, ridge 7.2, mono-pitch, the west slope of the corner roof | enter | yes |
 | B05 | Cafe | Canal Side, next to the lock-up shop | white painted brick above; dark grey painted timber shopfront with a continuous fascia | open, interior lit warm, tables laid | 2 storeys, eaves 5.4, ridge 6.8, gabled, ridge parallel to the street | see | yes |
 | B06 | Terrace house 1 (brick shop, lit doorway) | Canal Side; the roadworks barrier stands in front of it | red-brown brick, stone dressings; dark shopfront; stone door surround | wall lamp over the door lit | 2 storeys, eaves 5.2, ridge 6.5, gabled, ridge parallel to the street | see | yes |
 | B07 | Terrace house 2 (brick, dark shopfront) | Canal Side, north of the roadworks barriers | red-brown brick, dark timber shopfront | dark, no lit windows | 2 storeys, eaves 5.0, ridge 6.3, gabled, ridge parallel to the street | see | yes |
@@ -77,7 +77,7 @@ Notes:
 
 - B02: visible: street face and the front 1.5 m of the roof; the rest of its depth is inferred (hidden behind the air conditioning units and the stair)
 - B03: seen in the image: only the south wall east of x 8.5 (fire exit, stair window, wall lamp). Everything else of this range is hidden behind the corner block's roof and is inferred
-- B04: depth 2.3 m: a facade shell in front of the jeweller's showroom, not enterable
+- B04: depth 2.3 m. Since 30-11 part of the jeweller on both floors: its ground floor is the west end of the showroom, its upper floor the office; its shop door is the jeweller's Canal Door, its shop window the second display
 - B07: behind the roadworks: set dressing. Eaves heights fall with distance as drawn in the image (forced perspective)
 - B08: behind the roadworks: set dressing. Eaves heights fall with distance as drawn in the image (forced perspective)
 - B09: behind the roadworks: set dressing. Eaves heights fall with distance as drawn in the image (forced perspective)
@@ -103,7 +103,7 @@ Notes:
 | O08 | Side door | Jeweller, side passage, street level | grey steel security door, lever handle and escutcheon, stone surround | shut | door, solid; 1.10 wide, sill 0.00, head 2.10 | enter | yes |
 | O09 | Fire exit, first floor | Jeweller, rear range, first floor or above | grey steel security door | shut | door, solid; 1.10 wide, sill 3.20, head 5.30 | enter | yes |
 | O10 | Stair window, first floor | Jeweller, rear range, first floor or above | painted timber sash, stone sill | lit, dim | window, sash 2 over 2; 0.90 wide, sill 4.20, head 5.60 | enter | yes |
-| O11 | Lock-up shop door | Lock-up shop, street level | dark painted timber | shut | door, part glazed; 0.90 wide, sill 0.00, head 2.10 | see | yes |
+| O11 | Lock-up shop door | Lock-up shop, street level | dark painted timber, glazed upper panel | shut | door, part glazed; 1.10 wide, sill 0.00, head 2.10 | enter | yes |
 | O12 | Lock-up shop window | Lock-up shop, street level | four large panes in dark painted timber, stall riser below | lit warm; goods on low tables | shop window; 2.10 wide, sill 0.60, head 2.60 | see | yes |
 | O13 | Lock-up shop, first-floor window south | Lock-up shop, first floor or above | white painted sash, stone head and sill | dark | window, sash 2 over 2; 0.90 wide, sill 3.90, head 5.30 | see | yes |
 | O14 | Lock-up shop, first-floor window north | Lock-up shop, first floor or above | white painted sash, stone head and sill | dark | window, sash 2 over 2; 0.90 wide, sill 3.90, head 5.30 | see | yes |
@@ -205,8 +205,8 @@ Notes:
 | P36 | Junction box | street face of the side passage, low, west | pale plastic box | - | service box; 0.15 x 0.25 x 0.10 at (6.2, -0.1) | see | yes |
 | P37 | Wheelie bin, green | yard mouth | green plastic body and lid, four castors, label | lid shut, wet | bin 1100 l; 1.25 x 1.35 x 1.00 at (8.9, 1.0) | reach | yes |
 | P38 | Wheelie bin, grey | yard mouth | dark grey body, green lid, four castors, label | lid shut, wet | bin 1100 l; 1.25 x 1.35 x 1.00 at (10.2, 1.0) | reach | yes |
-| P39 | Fire escape stair | east side of the yard, against the cottages; foot at the street, head at the landing | black painted steel, open grating treads, two flat-bar handrails | wet, rusting | stair; 0.80 x 3.20 x 3.80 at (12.3, 3.1) | enter | yes |
-| P40 | Fire escape landing | first floor, in front of the fire exit | black painted steel grating deck, bar balustrade 1.1 m | wet | landing; 2.20 x 1.10 x 1.00 at (11.7, 5.5) | enter | yes |
+| P39 | Fire escape stair | east side of the yard, against the cottages; foot at the street, head at the landing | black painted steel, open grating treads, two flat-bar handrails | wet, rusting | stair; 0.80 x 3.20 x 3.80 at (12.3, 2.9) | enter | yes |
+| P40 | Fire escape landing | first floor, in front of the fire exit | black painted steel grating deck, bar balustrade 1.1 m | wet | landing; 3.70 x 1.10 x 1.20 at (10.9, 5.4) | enter | yes |
 | P41 | Stair gate | foot of the fire escape, 0.9 m back from the street line | black steel bars with spear heads, one hinged leaf between two posts | shut, padlocked | gate; 1.00 x 2.45 x 0.08 at (12.3, 0.9) | enter | yes |
 | P42 | Stair cage panel | yard side of the fire escape, from the gate post north to where the stair is out of reach | black steel bars with spear heads, fixed | - | fence; 0.06 x 2.45 x 2.40 at (11.8, 2.1) | see | yes |
 | P43 | Yard clutter under the stair | yard, under the fire escape | an old bicycle frame, a pallet, sacks | wet | clutter; 1.00 x 0.90 x 1.60 at (11.0, 3.4) | reach | yes |
@@ -336,7 +336,7 @@ Notes:
 | K11 | Wooded horizon | beyond the boundary | blue-grey tree line in haze | - | far | see | yes |
 | K12 | Sky | beyond the boundary | full overcast, layered grey cloud, a paler band low in the east | late afternoon, soft light without shadows | - | see | yes |
 | K13 | Tree belt and hillside beyond the bridge | north of the humpback bridge: what is seen over its parapet and under its arch | trees in haze on rising ground, a roof or two between them | hazy | far | see | view C |
-| K14 | Underpass end | east of the underpass, seen through the road arch | the road bends under the railway: a dark stone wall with one more tunnel light | dark | far | see | view D |
+| K14 | Underpass and the street beyond | east of the underpass, seen through the road arch past the boundary barrier X04; never walked | the road runs on under the railway to a street beyond: a second road-closed barrier at the far mouth, yard walls, a cross street, two house fronts, one more street lamp | dark, barriered | far | see | view D |
 | K15 | Quay and houses beyond the canal arch | east of the viaduct, seen under the canal arch | stone quay wall with a railing, a brick terrace above it | dim, one window lit | far | see | view D |
 
 Notes:
@@ -350,9 +350,10 @@ Notes:
 - K07: position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)
 - K08: position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)
 - K09: position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)
-- K10: position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)
+- K10: route is the authority (centre line, level coordinates): off the viaduct on an 80 m curve, then east-north-east, as the concept shows; pos and size are the earlier straight stand-in the grey-box still uses. Position is for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)
 - K11: position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)
 - K12: position and size are for a player on the ground; from the comparison camera the far backdrop does not line up (LEVEL_L1 2)
+- K14: no end wall since the viaduct rebuild (Batch34: Beyond, BarrierFar, StreetLamp are filed under this id). The player is held at the near mouth by X04's collider; pos and size are the volume of the street beyond, the grey-box's stand-in
 
 ## Weather, light and mood (all of it is content)
 

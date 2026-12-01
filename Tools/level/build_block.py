@@ -720,12 +720,16 @@ FURNITURE = [
      "note": "glass-topped island in the middle of the floor; the walking loop runs round it"},
     {"name": "Sales Counter", "kind": "counter", "room": "Showroom", "floor": "ground", "rect": [6.2, 2.0, 6.8, 4.2], "height": 0.95,
      "note": "till on the staff side (east), 1.4 m behind it to the east wall, open at both ends"},
-    {"name": "Wall Case", "kind": "wall case", "room": "Showroom", "floor": "ground", "rect": [1.1, 5.35, 3.5, 5.9], "height": 0.95,
-     "note": "glazed counter case against the north wall (the former west counter)"},
-    {"name": "Tower Case", "kind": "tower case", "room": "Showroom", "floor": "ground", "rect": [0.5, 5.3, 1.1, 5.9], "height": 1.9,
-     "note": "against the north wall, where the party wall to the lock-up stood"},
-    {"name": "Consultation Table", "kind": "table", "room": "Showroom", "floor": "ground", "rect": [-0.7, 5.0, 0.5, 5.9], "height": 0.75,
-     "note": "in the former lock-up, against its north wall beside the canal window display; chairs on its south side; no hiding spot (GDD 13.7)"}]
+    # The north wall run (walk of 01-12): one fitted system of 1.1 m modules and half modules, 0.6 m deep on one front
+    # line (z 5.3), counters 0.95, tall cases to the 2.1 m top line (Batch41 sr_models: MODULE, COUNTER_H, TOP_LINE).
+    {"name": "Wall Case", "kind": "wall case", "room": "Showroom", "floor": "ground", "rect": [0.85, 5.3, 3.05, 5.9], "height": 0.95,
+     "note": "glazed counter case against the north wall, two modules; the wall cabinet over it has the same width"},
+    {"name": "Tower Case", "kind": "tower case", "room": "Showroom", "floor": "ground", "rect": [0.3, 5.3, 0.85, 5.9], "height": 2.1,
+     "note": "tall case, half a module, at the west end of the wall case"},
+    {"name": "Watch Case", "kind": "tower case", "room": "Showroom", "floor": "ground", "rect": [3.05, 5.3, 3.6, 5.9], "height": 2.1,
+     "note": "tall case, half a module, at the east end of the wall case"},
+    {"name": "Consultation Desk", "kind": "desk", "room": "Showroom", "floor": "ground", "rect": [-0.8, 5.3, 0.3, 5.9], "height": 0.75,
+     "note": "fitted at the west end of the north wall run, out of the doors' walking lines; one chair tucked under it; no hiding spot (GDD 13.7)"}]
 # The walking loops the 1.4 m aisle rule is measured on (centre lines of the aisles, closed polygons).
 SHOWROOM_FLOOR = {"area_min_m2": 50.0, "aisle_min": 1.4, "pocket_min": 1.2, "loops": [
     {"name": "Round the island", "points": [[1.5, 1.7], [5.4, 1.7], [5.4, 4.4], [1.5, 4.4]]},
@@ -812,7 +816,7 @@ DAY = {"people": [
     {"name": "Customer A", "role": "customer", "stops": [{"room": "Showroom", "pos": [3.5, 0, 1.9], "facing": 0, "hold_s": 25, "what": "display island"},
                                                            {"room": "Showroom", "pos": [-0.2, 0, 4.4], "facing": 270, "hold_s": 20, "what": "canal window display"},
                                                            {"room": "Showroom", "pos": [5.6, 0, 3.1], "facing": 90, "hold_s": 20, "what": "sales counter"}]},
-    {"name": "Customer B", "role": "customer", "stops": [{"room": "Showroom", "pos": [-0.1, 0, 4.6], "facing": 0, "hold_s": 90, "what": "consultation table, former lock-up"},
+    {"name": "Customer B", "role": "customer", "stops": [{"room": "Showroom", "pos": [-0.1, 0, 4.6], "facing": 0, "hold_s": 90, "what": "consultation desk, west end of the north wall run"},
                                                            {"room": "Showroom", "pos": [3.0, 0, 1.5], "facing": 180, "hold_s": 25, "what": "window display back"}]}],
     "sight": {"fov": 100, "range": 9, "eye": 1.6},
     "note": "Six people as in the old level. The manager's trip to the floor crosses the office door, the stair doors and the staff door: "

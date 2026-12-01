@@ -648,7 +648,7 @@ def main():
         bpy.context.view_layer.update()
         fbx = RG.export_nested(r, export_dir)
         trip = RG.roundtrip(r, fbx, log)
-        lods = RG.export_lods_nested(r, export_dir)
+        lods = RG.export_lods_nested(r, export_dir, keep_normals=True)
         metrics[r.name] = rig_metrics(r, fbx, trip, lods)
         e = metrics[r.name]
         log(f"{r.name}: {e['triangles']} tris, size {e['size_unity']}, footprint dev "

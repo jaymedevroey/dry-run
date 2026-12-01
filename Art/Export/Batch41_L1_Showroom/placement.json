@@ -57,9 +57,9 @@
       "id": "Wall Case",
       "room": "Showroom",
       "position": [
-        2.3,
+        1.95,
         0,
-        5.625
+        5.6
       ],
       "yaw": 0,
       "scale": 1.0,
@@ -71,28 +71,59 @@
       "id": "Wall Case",
       "room": "Showroom",
       "position": [
-        2.3,
-        1.3,
+        1.95,
+        1.35,
         5.9
       ],
       "yaw": 0,
       "scale": 1.0,
       "solid": false,
-      "note": "wall-hung over the Wall Case, inside its outline; pivot on the wall face"
+      "note": "wall-hung over the Wall Case: the same 2.2 m and module joint, 1.35 to the 2.1 m top line; pivot on the wall face"
     },
     {
-      "model": "SM_L1_Showroom_Case_Watch",
-      "id": "Watch Case",
+      "model": "SM_L1_Showroom_Case_Tall",
+      "id": "Tower Case",
       "room": "Showroom",
       "position": [
-        4.1,
+        0.575,
         0,
-        5.675
+        5.6
       ],
       "yaw": 0,
       "scale": 1.0,
       "solid": true,
-      "note": "not in the JSON: the larger room's watch case, x 3.6..4.6 against the north wall; outside both loops' 1.38 m body (see check). The plan's former lock-up has no free wall for it"
+      "json": "jeweller.furniture 'Tower Case'",
+      "note": "the run's west tall case: busts and earrings"
+    },
+    {
+      "model": "SM_L1_Showroom_Case_Tall",
+      "id": "Watch Case",
+      "room": "Showroom",
+      "position": [
+        3.325,
+        0,
+        5.6
+      ],
+      "yaw": 0,
+      "scale": 1.0,
+      "solid": true,
+      "json": "jeweller.furniture 'Watch Case'",
+      "note": "the run's east tall case: watches"
+    },
+    {
+      "model": "SM_L1_Showroom_Desk_Consultation",
+      "id": "Consultation Desk",
+      "room": "Showroom",
+      "position": [
+        -0.25,
+        0,
+        5.6
+      ],
+      "yaw": 0,
+      "scale": 1.0,
+      "solid": true,
+      "json": "jeweller.furniture 'Consultation Desk'",
+      "note": "fitted at the west end of the run, out of both doors' walking lines; no hiding spot (GDD 13.7)"
     },
     {
       "model": "SM_L1_Showroom_Counter_Sales",
@@ -124,71 +155,20 @@
       "note": "open back: reached from the showroom"
     },
     {
-      "model": "SM_Case_Tower_A",
-      "id": "Tower Case",
-      "room": "Showroom",
-      "position": [
-        0.8,
-        0,
-        5.6
-      ],
-      "yaw": 180,
-      "scale": 1.0,
-      "solid": true,
-      "batch": "Batch01_ShowroomFitout",
-      "fbx": "Art/Export/Batch01_ShowroomFitout/SM_Case_Tower_A.fbx",
-      "json": "jeweller.furniture 'Tower Case'",
-      "material_override": {
-        "Stainless_Brushed": "Brass_Aged"
-      },
-      "note": "hinged glass door to the room; suggested slot override so its trim matches the brass of the new cases"
-    },
-    {
-      "model": "SM_Table_Consultation_A",
-      "id": "Consultation Table",
-      "room": "Showroom",
-      "position": [
-        -0.1,
-        0,
-        5.45
-      ],
-      "yaw": 0,
-      "scale": 1.0,
-      "solid": true,
-      "batch": "Batch01_ShowroomFitout",
-      "fbx": "Art/Export/Batch01_ShowroomFitout/SM_Table_Consultation_A.fbx",
-      "json": "jeweller.furniture 'Consultation Table'",
-      "note": "no hiding spot (GDD 13.7)"
-    },
-    {
       "model": "SM_Prop_Chair_Consultation_A",
-      "id": "Customer Chair 1",
+      "id": "Customer Chair",
       "room": "Showroom",
       "position": [
-        -0.4,
+        0.06,
         0,
-        4.72
+        5.24
       ],
       "yaw": 0,
       "scale": 1.0,
       "solid": true,
       "batch": "Batch01_ShowroomFitout",
-      "fbx": "Art/Export/Batch01_ShowroomFitout/SM_Prop_Chair_Consultation_A.fbx"
-    },
-    {
-      "model": "SM_Prop_Chair_Consultation_A",
-      "id": "Customer Chair 2",
-      "room": "Showroom",
-      "position": [
-        0.25,
-        0,
-        4.72
-      ],
-      "yaw": 0,
-      "scale": 1.0,
-      "solid": true,
-      "batch": "Batch01_ShowroomFitout",
-      "fbx": "Art/Export/Batch01_ShowroomFitout/SM_Prop_Chair_Consultation_A.fbx"
+      "fbx": "Art/Export/Batch01_ShowroomFitout/SM_Prop_Chair_Consultation_A.fbx",
+      "note": "tucked under the consultation desk, in its knee hole (x -0.4..0.28)"
     },
     {
       "model": "SM_Case_Window_Door_A",
@@ -279,7 +259,7 @@
       "position": [
         6.55,
         0.118,
-        2.9
+        2.86
       ],
       "yaw": 90,
       "scale": 1.0,
@@ -381,8 +361,8 @@
       "id": "Showroom",
       "room": "Showroom",
       "position": [
-        -0.1,
-        1.35,
+        -0.6,
+        1.3,
         5.9
       ],
       "yaw": 0,
@@ -493,12 +473,12 @@
     },
     {
       "model": "SM_L1_Showroom_Pendant",
-      "id": "Consultation Table",
+      "id": "Consultation Desk",
       "room": "Showroom",
       "position": [
-        -0.1,
+        -0.17,
         3.0,
-        5.45
+        5.55
       ],
       "yaw": 0,
       "scale": 1.0,
@@ -526,7 +506,7 @@
       "id": "Downlight 1",
       "room": "Showroom",
       "position": [
-        1.7,
+        1.4,
         3.0,
         5.1
       ],
@@ -541,7 +521,7 @@
       "id": "Downlight 2",
       "room": "Showroom",
       "position": [
-        2.9,
+        2.5,
         3.0,
         5.1
       ],
@@ -1191,658 +1171,8 @@
       "id": "Wall Case",
       "room": "Showroom",
       "position": [
-        1.33,
+        1.07,
         0.632,
-        5.5
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_RingTray",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        1.715,
-        0.632,
-        5.5
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_RingTray",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        2.1,
-        0.632,
-        5.5
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_WatchTray",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        2.5,
-        0.632,
-        5.5
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_WatchTray",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        2.885,
-        0.632,
-        5.5
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_WatchTray",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        3.27,
-        0.632,
-        5.5
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_ChainPad",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        1.3,
-        0.632,
-        5.76
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_ChainPad",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        1.55,
-        0.632,
-        5.76
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_ChainPad",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        1.8,
-        0.632,
-        5.76
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_EarringStand",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        2.1,
-        0.632,
-        5.77
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_BangleStand",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        2.45,
-        0.632,
-        5.77
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_RingCones",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        2.7,
-        0.632,
-        5.76
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_PendantBar",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        2.95,
-        0.632,
-        5.77
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_EarringStand",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        3.2,
-        0.632,
-        5.77
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_RingBox",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        3.4,
-        0.632,
-        5.76
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_PriceTicket",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        1.33,
-        0.632,
-        5.405
-      ],
-      "yaw": 0.0,
-      "scale": 1.0,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_PriceTicket",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        2.1,
-        0.632,
-        5.405
-      ],
-      "yaw": 0.0,
-      "scale": 1.0,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_PriceTicket",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        2.5,
-        0.632,
-        5.405
-      ],
-      "yaw": 0.0,
-      "scale": 1.0,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_PriceTicket",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        3.27,
-        0.632,
-        5.405
-      ],
-      "yaw": 0.0,
-      "scale": 1.0,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_PriceTicket",
-      "id": "Wall Case",
-      "room": "Showroom",
-      "position": [
-        1.55,
-        0.632,
-        5.68
-      ],
-      "yaw": 0.0,
-      "scale": 1.0,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_Bust",
-      "id": "Wall Case (upper)",
-      "room": "Showroom",
-      "position": [
-        1.48,
-        1.36,
-        5.78
-      ],
-      "yaw": 0,
-      "scale": 0.45,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_Bust",
-      "id": "Wall Case (upper)",
-      "room": "Showroom",
-      "position": [
-        1.98,
-        1.36,
-        5.78
-      ],
-      "yaw": 0,
-      "scale": 0.45,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_EarringStand",
-      "id": "Wall Case (upper)",
-      "room": "Showroom",
-      "position": [
-        2.62,
-        1.36,
-        5.77
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_Bust",
-      "id": "Wall Case (upper)",
-      "room": "Showroom",
-      "position": [
-        3.1,
-        1.36,
-        5.78
-      ],
-      "yaw": 0,
-      "scale": 0.45,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_RingBox",
-      "id": "Wall Case (upper)",
-      "room": "Showroom",
-      "position": [
-        1.5,
-        1.608,
-        5.76
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_RingBox",
-      "id": "Wall Case (upper)",
-      "room": "Showroom",
-      "position": [
-        1.78,
-        1.608,
-        5.76
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_PendantBar",
-      "id": "Wall Case (upper)",
-      "room": "Showroom",
-      "position": [
-        2.12,
-        1.608,
-        5.77
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_BangleStand",
-      "id": "Wall Case (upper)",
-      "room": "Showroom",
-      "position": [
-        2.7,
-        1.608,
-        5.77
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_RingCones",
-      "id": "Wall Case (upper)",
-      "room": "Showroom",
-      "position": [
-        3.15,
-        1.608,
-        5.76
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_ChainPad",
-      "id": "Wall Case (upper)",
-      "room": "Showroom",
-      "position": [
-        1.6,
-        1.848,
-        5.77
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_RingTray",
-      "id": "Wall Case (upper)",
-      "room": "Showroom",
-      "position": [
-        2.02,
-        1.848,
-        5.77
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_WatchTray",
-      "id": "Wall Case (upper)",
-      "room": "Showroom",
-      "position": [
-        2.72,
-        1.848,
-        5.77
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_ChainPad",
-      "id": "Wall Case (upper)",
-      "room": "Showroom",
-      "position": [
-        3.17,
-        1.848,
-        5.77
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_PriceTicket",
-      "id": "Wall Case (upper)",
-      "room": "Showroom",
-      "position": [
-        2.42,
-        1.608,
-        5.7
-      ],
-      "yaw": 0.0,
-      "scale": 1.0,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_PriceTicket",
-      "id": "Wall Case (upper)",
-      "room": "Showroom",
-      "position": [
-        3.32,
-        1.608,
-        5.7
-      ],
-      "yaw": 0.0,
-      "scale": 1.0,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_WatchTray",
-      "id": "Watch Case",
-      "room": "Showroom",
-      "position": [
-        3.79,
-        0.832,
-        5.62
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_WatchTray",
-      "id": "Watch Case",
-      "room": "Showroom",
-      "position": [
-        4.41,
-        0.832,
-        5.62
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_WatchPillow",
-      "id": "Watch Case",
-      "room": "Showroom",
-      "position": [
-        3.8,
-        0.832,
-        5.78
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_WatchPillow",
-      "id": "Watch Case",
-      "room": "Showroom",
-      "position": [
-        4.1,
-        0.832,
-        5.76
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_WatchPillow",
-      "id": "Watch Case",
-      "room": "Showroom",
-      "position": [
-        4.4,
-        0.832,
-        5.78
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_WatchTray",
-      "id": "Watch Case",
-      "room": "Showroom",
-      "position": [
-        3.86,
-        1.068,
-        5.67
-      ],
-      "yaw": 3,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_WatchPillow",
-      "id": "Watch Case",
-      "room": "Showroom",
-      "position": [
-        4.25,
-        1.068,
-        5.67
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_WatchPillow",
-      "id": "Watch Case",
-      "room": "Showroom",
-      "position": [
-        4.43,
-        1.068,
-        5.67
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_WatchTray",
-      "id": "Watch Case",
-      "room": "Showroom",
-      "position": [
-        4.1,
-        1.298,
-        5.67
-      ],
-      "yaw": -2,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_WatchPillow",
-      "id": "Watch Case",
-      "room": "Showroom",
-      "position": [
-        4.45,
-        1.298,
-        5.67
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_WatchPillow",
-      "id": "Watch Case",
-      "room": "Showroom",
-      "position": [
-        3.74,
-        1.298,
-        5.67
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_PriceTicket",
-      "id": "Watch Case",
-      "room": "Showroom",
-      "position": [
-        3.86,
-        0.832,
-        5.56
-      ],
-      "yaw": 0.0,
-      "scale": 1.0,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_PriceTicket",
-      "id": "Watch Case",
-      "room": "Showroom",
-      "position": [
-        4.34,
-        0.832,
-        5.56
-      ],
-      "yaw": 0.0,
-      "scale": 1.0,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_Bust",
-      "id": "Tower Case",
-      "room": "Showroom",
-      "position": [
-        0.8,
-        0.832,
-        5.66
-      ],
-      "yaw": 0,
-      "scale": 0.8,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_RingCones",
-      "id": "Tower Case",
-      "room": "Showroom",
-      "position": [
-        0.66,
-        0.832,
-        5.44
-      ],
-      "yaw": 0,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_EarringStand",
-      "id": "Tower Case",
-      "room": "Showroom",
-      "position": [
-        0.96,
-        0.832,
         5.45
       ],
       "yaw": 0,
@@ -1850,13 +1180,624 @@
       "solid": false
     },
     {
+      "model": "SM_L1_Showroom_Stock_RingTray",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        1.4,
+        0.632,
+        5.45
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_RingTray",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        1.73,
+        0.632,
+        5.45
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_WatchTray",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        2.17,
+        0.632,
+        5.45
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_WatchTray",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        2.5,
+        0.632,
+        5.45
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_WatchTray",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        2.83,
+        0.632,
+        5.45
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_ChainPad",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        1.0,
+        0.632,
+        5.74
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_ChainPad",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        1.25,
+        0.632,
+        5.74
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_ChainPad",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        1.5,
+        0.632,
+        5.74
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_EarringStand",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        1.76,
+        0.632,
+        5.75
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_BangleStand",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        2.12,
+        0.632,
+        5.75
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_RingCones",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        2.38,
+        0.632,
+        5.74
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_PendantBar",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        2.62,
+        0.632,
+        5.75
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_EarringStand",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        2.84,
+        0.632,
+        5.75
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_RingBox",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        2.98,
+        0.632,
+        5.74
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_PriceTicket",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        1.07,
+        0.632,
+        5.355
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_PriceTicket",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        1.73,
+        0.632,
+        5.355
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_PriceTicket",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        2.17,
+        0.632,
+        5.355
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_PriceTicket",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        2.83,
+        0.632,
+        5.355
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_PriceTicket",
+      "id": "Wall Case",
+      "room": "Showroom",
+      "position": [
+        1.25,
+        0.632,
+        5.66
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_Bust",
+      "id": "Wall Case (upper)",
+      "room": "Showroom",
+      "position": [
+        1.15,
+        1.41,
+        5.77
+      ],
+      "yaw": 0,
+      "scale": 0.45,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_Bust",
+      "id": "Wall Case (upper)",
+      "room": "Showroom",
+      "position": [
+        1.65,
+        1.41,
+        5.77
+      ],
+      "yaw": 0,
+      "scale": 0.45,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_EarringStand",
+      "id": "Wall Case (upper)",
+      "room": "Showroom",
+      "position": [
+        2.25,
+        1.41,
+        5.76
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_Bust",
+      "id": "Wall Case (upper)",
+      "room": "Showroom",
+      "position": [
+        2.75,
+        1.41,
+        5.77
+      ],
+      "yaw": 0,
+      "scale": 0.45,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_RingBox",
+      "id": "Wall Case (upper)",
+      "room": "Showroom",
+      "position": [
+        1.1,
+        1.728,
+        5.75
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_RingBox",
+      "id": "Wall Case (upper)",
+      "room": "Showroom",
+      "position": [
+        1.35,
+        1.728,
+        5.75
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_PendantBar",
+      "id": "Wall Case (upper)",
+      "room": "Showroom",
+      "position": [
+        1.7,
+        1.728,
+        5.76
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_BangleStand",
+      "id": "Wall Case (upper)",
+      "room": "Showroom",
+      "position": [
+        2.25,
+        1.728,
+        5.76
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_RingCones",
+      "id": "Wall Case (upper)",
+      "room": "Showroom",
+      "position": [
+        2.75,
+        1.728,
+        5.75
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_PriceTicket",
+      "id": "Wall Case (upper)",
+      "room": "Showroom",
+      "position": [
+        2.0,
+        1.728,
+        5.68
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_PriceTicket",
+      "id": "Wall Case (upper)",
+      "room": "Showroom",
+      "position": [
+        2.95,
+        1.728,
+        5.68
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_RingCones",
+      "id": "Tower Case",
+      "room": "Showroom",
+      "position": [
+        0.475,
+        0.632,
+        5.5
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_EarringStand",
+      "id": "Tower Case",
+      "room": "Showroom",
+      "position": [
+        0.675,
+        0.632,
+        5.55
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_Bust",
+      "id": "Tower Case",
+      "room": "Showroom",
+      "position": [
+        0.575,
+        0.958,
+        5.62
+      ],
+      "yaw": 0,
+      "scale": 0.45,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_Bust",
+      "id": "Tower Case",
+      "room": "Showroom",
+      "position": [
+        0.575,
+        1.358,
+        5.62
+      ],
+      "yaw": 0,
+      "scale": 0.45,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_PendantBar",
+      "id": "Tower Case",
+      "room": "Showroom",
+      "position": [
+        0.495,
+        1.728,
+        5.62
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_RingBox",
+      "id": "Tower Case",
+      "room": "Showroom",
+      "position": [
+        0.695,
+        1.728,
+        5.55
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
       "model": "SM_L1_Showroom_Stock_PriceTicket",
       "id": "Tower Case",
       "room": "Showroom",
       "position": [
-        0.8,
-        0.832,
+        0.575,
+        0.632,
         5.38
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_WatchTray",
+      "id": "Watch Case",
+      "room": "Showroom",
+      "position": [
+        3.325,
+        0.632,
+        5.45
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_WatchPillow",
+      "id": "Watch Case",
+      "room": "Showroom",
+      "position": [
+        3.205,
+        0.632,
+        5.7
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_WatchPillow",
+      "id": "Watch Case",
+      "room": "Showroom",
+      "position": [
+        3.445,
+        0.632,
+        5.7
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_WatchPillow",
+      "id": "Watch Case",
+      "room": "Showroom",
+      "position": [
+        3.185,
+        0.958,
+        5.55
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_WatchPillow",
+      "id": "Watch Case",
+      "room": "Showroom",
+      "position": [
+        3.325,
+        0.958,
+        5.55
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_WatchPillow",
+      "id": "Watch Case",
+      "room": "Showroom",
+      "position": [
+        3.465,
+        0.958,
+        5.55
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_WatchTray",
+      "id": "Watch Case",
+      "room": "Showroom",
+      "position": [
+        3.325,
+        1.358,
+        5.55
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_WatchPillow",
+      "id": "Watch Case",
+      "room": "Showroom",
+      "position": [
+        3.225,
+        1.728,
+        5.55
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_WatchPillow",
+      "id": "Watch Case",
+      "room": "Showroom",
+      "position": [
+        3.425,
+        1.728,
+        5.55
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_PriceTicket",
+      "id": "Watch Case",
+      "room": "Showroom",
+      "position": [
+        3.225,
+        0.632,
+        5.36
+      ],
+      "yaw": 0.0,
+      "scale": 1.0,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_PriceTicket",
+      "id": "Watch Case",
+      "room": "Showroom",
+      "position": [
+        3.425,
+        0.632,
+        5.36
       ],
       "yaw": 0.0,
       "scale": 1.0,
@@ -1868,45 +1809,6 @@
       "room": "Showroom",
       "position": [
         6.33,
-        0.632,
-        3.38
-      ],
-      "yaw": 90,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_RingTray",
-      "id": "Sales Counter",
-      "room": "Showroom",
-      "position": [
-        6.33,
-        0.632,
-        3.7
-      ],
-      "yaw": 90,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_RingTray",
-      "id": "Sales Counter",
-      "room": "Showroom",
-      "position": [
-        6.33,
-        0.632,
-        4.02
-      ],
-      "yaw": 90,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_ChainPad",
-      "id": "Sales Counter",
-      "room": "Showroom",
-      "position": [
-        6.53,
         0.632,
         3.33
       ],
@@ -1915,11 +1817,102 @@
       "solid": false
     },
     {
+      "model": "SM_L1_Showroom_Stock_RingTray",
+      "id": "Sales Counter",
+      "room": "Showroom",
+      "position": [
+        6.33,
+        0.632,
+        3.65
+      ],
+      "yaw": 90,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_RingTray",
+      "id": "Sales Counter",
+      "room": "Showroom",
+      "position": [
+        6.33,
+        0.632,
+        3.97
+      ],
+      "yaw": 90,
+      "scale": 1,
+      "solid": false
+    },
+    {
       "model": "SM_L1_Showroom_Stock_ChainPad",
       "id": "Sales Counter",
       "room": "Showroom",
       "position": [
         6.53,
+        0.632,
+        3.28
+      ],
+      "yaw": 90,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_ChainPad",
+      "id": "Sales Counter",
+      "room": "Showroom",
+      "position": [
+        6.53,
+        0.632,
+        3.5
+      ],
+      "yaw": 90,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_ChainPad",
+      "id": "Sales Counter",
+      "room": "Showroom",
+      "position": [
+        6.53,
+        0.632,
+        3.72
+      ],
+      "yaw": 90,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_ChainPad",
+      "id": "Sales Counter",
+      "room": "Showroom",
+      "position": [
+        6.53,
+        0.632,
+        3.94
+      ],
+      "yaw": 90,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_RingBox",
+      "id": "Sales Counter",
+      "room": "Showroom",
+      "position": [
+        6.7,
+        0.632,
+        3.3
+      ],
+      "yaw": 90,
+      "scale": 1,
+      "solid": false
+    },
+    {
+      "model": "SM_L1_Showroom_Stock_RingBox",
+      "id": "Sales Counter",
+      "room": "Showroom",
+      "position": [
+        6.7,
         0.632,
         3.55
       ],
@@ -1928,26 +1921,13 @@
       "solid": false
     },
     {
-      "model": "SM_L1_Showroom_Stock_ChainPad",
+      "model": "SM_L1_Showroom_Stock_RingBox",
       "id": "Sales Counter",
       "room": "Showroom",
       "position": [
-        6.53,
+        6.7,
         0.632,
-        3.77
-      ],
-      "yaw": 90,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_ChainPad",
-      "id": "Sales Counter",
-      "room": "Showroom",
-      "position": [
-        6.53,
-        0.632,
-        3.99
+        3.8
       ],
       "yaw": 90,
       "scale": 1,
@@ -1960,46 +1940,7 @@
       "position": [
         6.7,
         0.632,
-        3.35
-      ],
-      "yaw": 90,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_RingBox",
-      "id": "Sales Counter",
-      "room": "Showroom",
-      "position": [
-        6.7,
-        0.632,
-        3.6
-      ],
-      "yaw": 90,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_RingBox",
-      "id": "Sales Counter",
-      "room": "Showroom",
-      "position": [
-        6.7,
-        0.632,
-        3.85
-      ],
-      "yaw": 90,
-      "scale": 1,
-      "solid": false
-    },
-    {
-      "model": "SM_L1_Showroom_Stock_RingBox",
-      "id": "Sales Counter",
-      "room": "Showroom",
-      "position": [
-        6.7,
-        0.632,
-        4.1
+        4.05
       ],
       "yaw": 90,
       "scale": 1,
@@ -2012,7 +1953,7 @@
       "position": [
         6.24,
         0.632,
-        3.38
+        3.33
       ],
       "yaw": 90,
       "scale": 1.0,
@@ -2025,7 +1966,7 @@
       "position": [
         6.24,
         0.632,
-        4.02
+        3.97
       ],
       "yaw": 90,
       "scale": 1.0,
@@ -2299,7 +2240,7 @@
       "name": "Showroom Downlight 1",
       "type": "spot",
       "position": [
-        1.7,
+        1.4,
         2.97,
         5.1
       ],
@@ -2321,7 +2262,7 @@
       "name": "Showroom Downlight 2",
       "type": "spot",
       "position": [
-        2.9,
+        2.5,
         2.97,
         5.1
       ],
@@ -2725,9 +2666,9 @@
       "name": "Wall Case LED 1",
       "type": "point",
       "position": [
-        1.7,
+        1.4,
         0.8,
-        5.62
+        5.6
       ],
       "colour": "#FFF6E8",
       "intensity": 0.6,
@@ -2740,9 +2681,9 @@
       "name": "Wall Case LED 2",
       "type": "point",
       "position": [
-        2.9,
+        2.5,
         0.8,
-        5.62
+        5.6
       ],
       "colour": "#FFF6E8",
       "intensity": 0.6,
@@ -2755,9 +2696,9 @@
       "name": "Upper Wall Case LED 1",
       "type": "point",
       "position": [
-        1.7,
-        1.95,
-        5.76
+        1.4,
+        1.9,
+        5.75
       ],
       "colour": "#FFF6E8",
       "intensity": 0.6,
@@ -2770,9 +2711,9 @@
       "name": "Upper Wall Case LED 2",
       "type": "point",
       "position": [
-        2.9,
-        1.95,
-        5.76
+        2.5,
+        1.9,
+        5.75
       ],
       "colour": "#FFF6E8",
       "intensity": 0.6,
@@ -2785,9 +2726,9 @@
       "name": "Watch Case LED 1",
       "type": "point",
       "position": [
-        4.1,
-        1.35,
-        5.68
+        3.325,
+        1.55,
+        5.6
       ],
       "colour": "#FFF6E8",
       "intensity": 0.6,
@@ -2802,7 +2743,7 @@
       "position": [
         6.5,
         0.8,
-        3.7
+        3.65
       ],
       "colour": "#FFF6E8",
       "intensity": 0.6,
@@ -2815,8 +2756,8 @@
       "name": "Tower Case LED 1",
       "type": "point",
       "position": [
-        0.8,
-        1.3,
+        0.575,
+        1.55,
         5.6
       ],
       "colour": "#FFF6E8",
@@ -2875,16 +2816,16 @@
       "name": "Consultation Pendant",
       "type": "point",
       "position": [
-        -0.1,
+        -0.17,
         1.55,
-        5.45
+        5.55
       ],
       "colour": "#FFE9C8",
       "intensity": 1.5,
       "range": 2.5,
       "day": true,
       "night": false,
-      "fitting": "Consultation Table"
+      "fitting": "Consultation Desk"
     }
   ],
   "night": {
@@ -2906,12 +2847,11 @@
     "SM_L1_Showroom_Case_Island": 1,
     "SM_L1_Showroom_Case_Wall": 1,
     "SM_L1_Showroom_Case_WallUpper": 1,
-    "SM_L1_Showroom_Case_Watch": 1,
+    "SM_L1_Showroom_Case_Tall": 2,
+    "SM_L1_Showroom_Desk_Consultation": 1,
     "SM_L1_Showroom_Counter_Sales": 1,
     "SM_L1_Showroom_O12_Display": 1,
-    "SM_Case_Tower_A": 1,
-    "SM_Table_Consultation_A": 1,
-    "SM_Prop_Chair_Consultation_A": 2,
+    "SM_Prop_Chair_Consultation_A": 1,
     "SM_Case_Window_Door_A": 1,
     "SM_Prop_WatchStand_A": 1,
     "SM_Loot_Watch_Display_A": 1,
@@ -2932,16 +2872,16 @@
     "SM_L1_Showroom_O03_BackFacing": 1,
     "SM_Fit_Downlight_A": 17,
     "SM_Fit_Downlight_Security_A": 1,
-    "SM_L1_Showroom_Stock_RingTray": 13,
-    "SM_L1_Showroom_Stock_WatchTray": 11,
-    "SM_L1_Showroom_Stock_ChainPad": 16,
+    "SM_L1_Showroom_Stock_RingTray": 12,
+    "SM_L1_Showroom_Stock_WatchTray": 8,
+    "SM_L1_Showroom_Stock_ChainPad": 14,
     "SM_L1_Showroom_Stock_EarringStand": 8,
-    "SM_L1_Showroom_Stock_RingBox": 11,
+    "SM_L1_Showroom_Stock_RingBox": 12,
     "SM_L1_Showroom_Stock_BangleStand": 4,
     "SM_L1_Showroom_Stock_RingCones": 6,
-    "SM_L1_Showroom_Stock_PendantBar": 3,
+    "SM_L1_Showroom_Stock_PendantBar": 4,
     "SM_L1_Showroom_Stock_PriceTicket": 24,
-    "SM_L1_Showroom_Stock_Bust": 7,
+    "SM_L1_Showroom_Stock_Bust": 8,
     "SM_L1_Showroom_Stock_WatchPillow": 11
   },
   "models": {
@@ -2977,14 +2917,14 @@
         "Emit_Diffuser"
       ],
       "size_unity": [
-        2.4,
+        2.2,
         0.95,
-        0.55
+        0.6
       ],
       "footprint_match": true
     },
     "SM_L1_Showroom_Case_WallUpper": {
-      "triangles": 514,
+      "triangles": 410,
       "budget": 3000,
       "slots": [
         "Wood_Veneer",
@@ -2994,14 +2934,14 @@
         "Emit_Diffuser"
       ],
       "size_unity": [
-        2.3,
-        0.8,
-        0.28
+        2.2,
+        0.75,
+        0.3
       ],
       "footprint_match": true
     },
-    "SM_L1_Showroom_Case_Watch": {
-      "triangles": 1534,
+    "SM_L1_Showroom_Case_Tall": {
+      "triangles": 1414,
       "budget": 8000,
       "slots": [
         "Steel_Painted",
@@ -3013,9 +2953,25 @@
         "Emit_Diffuser"
       ],
       "size_unity": [
-        1.0,
-        1.6,
-        0.45
+        0.55,
+        2.1,
+        0.6
+      ],
+      "footprint_match": true
+    },
+    "SM_L1_Showroom_Desk_Consultation": {
+      "triangles": 586,
+      "budget": 8000,
+      "slots": [
+        "Steel_Painted",
+        "Wood_Veneer",
+        "Brass_Aged",
+        "Fabric_Felt"
+      ],
+      "size_unity": [
+        1.1,
+        0.75,
+        0.6
       ],
       "footprint_match": true
     },
@@ -3277,9 +3233,9 @@
         "Paper_Band"
       ],
       "size_unity": [
-        0.57,
+        0.58,
         0.822,
-        1.15
+        1.0573
       ],
       "footprint_match": null
     },
@@ -3508,15 +3464,15 @@
         "piece": "Wall Case",
         "model": "SM_L1_Showroom_Case_Wall",
         "json_rect": [
-          1.1,
-          5.35,
-          3.5,
+          0.85,
+          5.3,
+          3.05,
           5.9
         ],
         "model_rect": [
-          1.1,
-          5.35,
-          3.5,
+          0.85,
+          5.3,
+          3.05,
           5.9
         ],
         "beyond_mm": 0.0,
@@ -3526,41 +3482,61 @@
       },
       {
         "piece": "Tower Case",
-        "model": "SM_Case_Tower_A",
+        "model": "SM_L1_Showroom_Case_Tall",
         "json_rect": [
-          0.5,
+          0.3,
           5.3,
-          1.1,
+          0.85,
           5.9
         ],
         "model_rect": [
-          0.5,
+          0.3,
           5.3,
-          1.1,
+          0.85,
           5.9
         ],
         "beyond_mm": 0.0,
-        "height": 1.5,
-        "json_height": 1.9,
+        "height": 2.1,
+        "json_height": 2.1,
         "ok": true
       },
       {
-        "piece": "Consultation Table",
-        "model": "SM_Table_Consultation_A",
+        "piece": "Watch Case",
+        "model": "SM_L1_Showroom_Case_Tall",
         "json_rect": [
-          -0.7,
-          5.0,
-          0.5,
+          3.05,
+          5.3,
+          3.6,
           5.9
         ],
         "model_rect": [
-          -0.651,
-          5.049,
-          0.451,
-          5.851
+          3.05,
+          5.3,
+          3.6,
+          5.9
         ],
         "beyond_mm": 0.0,
-        "height": 0.755,
+        "height": 2.1,
+        "json_height": 2.1,
+        "ok": true
+      },
+      {
+        "piece": "Consultation Desk",
+        "model": "SM_L1_Showroom_Desk_Consultation",
+        "json_rect": [
+          -0.8,
+          5.3,
+          0.3,
+          5.9
+        ],
+        "model_rect": [
+          -0.8,
+          5.3,
+          0.3,
+          5.9
+        ],
+        "beyond_mm": 0.0,
+        "height": 0.75,
         "json_height": 0.75,
         "ok": true
       }
@@ -3638,9 +3614,9 @@
             4.4
           ]
         ],
-        "min_width_m": 1.85,
+        "min_width_m": 1.8,
         "at": [
-          3.5,
+          3.05,
           4.4
         ],
         "ok": true

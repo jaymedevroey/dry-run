@@ -372,6 +372,87 @@ namespace DryRun.EditorTools
             return n;
         }
 
+        // ---------------------------------------------------------------- vehicles at each LOD (walk-assets, 01-12)
+        // Every Batch24 vehicle by day with its LODGroup forced to LOD0, LOD1 and LOD2 in turn, from the review views of
+        // Batch24 build.py (front34 and rear34: 2.5 m off the corner along (1, 1.15), eye 1.65, the 50 degree lens), to
+        // ShowFolder as <prefix>_veh_<model>_<view>_lod<n>.jpg (1280 x 720), for the side-by-side with the Blender render.
+        [MenuItem("Dry Run/L1 Art/Capture Vehicles")]
+        public static void CaptureVehicles()
+        {
+            EditorSceneManager.OpenScene(L1Builder.ScenePath);
+            ShaderUtil.allowAsyncCompilation = false;
+            Directory.CreateDirectory(ShowFolder);
+            L1ArtLighting art = Object.FindAnyObjectByType<L1ArtLighting>(FindObjectsInactive.Include);
+            if (art == null) throw new System.InvalidOperationException("No L1_Art: run Dry Run > L1 Art > Import and Place");
+            L1ArtImport.SetState(art, true);
+            sky = art.Background;
+            skybox = art.Sky != null;
+            var written = new List<string>();
+            var groups = Object.FindObjectsByType<LODGroup>(FindObjectsInactive.Exclude).Where(g => g.name.StartsWith("SM_L1_Vehicles_", System.StringComparison.Ordinal)).OrderBy(g => g.name).ToList();
+            foreach (LODGroup g in groups)
+            {
+                string model = g.name.Split('|')[0].Substring("SM_L1_Vehicles_".Length);
+                Transform t = g.transform;
+                var b = new Bounds(Vector3.zero, Vector3.zero);
+                bool any = false;
+                foreach (Renderer r in g.GetLODs()[0].renderers)
+                {
+                    if (r == null) continue;
+                    Mesh m = r.GetComponent<MeshFilter>()?.sharedMesh;
+                    if (m == null) continue;
+                    foreach (Vector3 c in Corners(m.bounds))
+                    {
+                        Vector3 p = t.InverseTransformPoint(r.transform.TransformPoint(c));
+                        if (!any) { b = new Bounds(p, Vector3.zero); any = true; } else b.Encapsulate(p);
+                    }
+                }
+
+                float w = b.size.x, l = b.size.z;
+                Vector3 d = new Vector3(1f, 0f, 1.15f).normalized;
+                var views = new (string name, Vector3 eye, Vector3 at)[]
+                {
+                    ("front34", new Vector3(w / 2, 0f, l / 2) + d * 2.5f + Vector3.up * 1.65f, new Vector3(0f, 0.62f, l * 0.08f)),
+                    ("rear34", new Vector3(-w / 2, 0f, -l / 2) - d * 2.5f + Vector3.up * 1.65f, new Vector3(0f, 0.66f, -l * 0.08f)),
+                };
+                // The level's LODGroup holds only LOD1 and LOD2 (L1ArtInterior.Lods: LOD0 is never drawn in the game); the
+                // renderers of each level are switched here by hand, the group off, and put back as they were.
+                LOD[] lods = g.GetLODs();
+                var inLods = new HashSet<Renderer>(lods.SelectMany(x => x.renderers).Where(r => r != null));
+                Renderer[] all = g.GetComponentsInChildren<Renderer>(true);
+                var level = new[] { all.Where(r => !inLods.Contains(r)).ToArray(), lods[lods.Length - 2].renderers, lods[lods.Length - 1].renderers };
+                var was = all.ToDictionary(r => r, r => r.enabled);
+                g.enabled = false;
+                foreach (var v in views)
+                    for (int lod = 0; lod < 3; lod++)
+                    {
+                        foreach (Renderer r in all) r.enabled = System.Array.IndexOf(level[lod], r) >= 0;
+                        Vector3 eye = t.TransformPoint(v.eye + Vector3.up * b.min.y), at = t.TransformPoint(v.at + Vector3.up * b.min.y);
+                        string png = Shot("veh", eye, LookAt(eye, at), 50f, 1280, 720, 0f, 600f);
+                        var image = new Texture2D(2, 2);
+                        image.LoadImage(File.ReadAllBytes(png));
+                        string to = $"{ShowFolder}/{ShowPrefix}_veh_{model}_{v.name}_lod{lod}.jpg";
+                        File.WriteAllBytes(to, image.EncodeToJPG(90));
+                        Object.DestroyImmediate(image);
+                        File.Delete(png);
+                        written.Add(to);
+                    }
+
+                foreach (Renderer r in all) r.enabled = was[r];
+                g.enabled = true;
+            }
+
+            skybox = false;
+            L1ArtImport.SetState(art, false);
+            art.mode = L1ArtLighting.Mode.FollowPhase;
+            File.WriteAllLines($"{ShowFolder}/vehicles.txt", written);
+            Debug.Log($"[DryRun] L1 vehicle views: {written.Count} pictures in {ShowFolder}");
+        }
+
+        static IEnumerable<Vector3> Corners(Bounds b)
+        {
+            for (int i = 0; i < 8; i++)
+                yield return new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
+        }
         static Vector3 LookAt(Vector3 from, Vector3 to) => Quaternion.LookRotation(to - from, Vector3.up).eulerAngles;
 
         static IEnumerable<Vector3> Corners(Bounds b, float y)

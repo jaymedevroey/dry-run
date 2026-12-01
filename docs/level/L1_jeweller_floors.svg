@@ -91,9 +91,10 @@
 <polygon points="966.4,258.2 1032.4,258.2 1032.4,146.0 966.4,146.0" fill="#f1c9c2" stroke="#1c2530" stroke-width="5.0"/>
 <polygon points="689.2,373.7 761.8,373.7 761.8,340.7 689.2,340.7" fill="#c9c2b2" stroke="#1c2530" stroke-width="1.0"/>
 <polygon points="814.6,390.2 834.4,390.2 834.4,317.6 814.6,317.6" fill="#c9c2b2" stroke="#1c2530" stroke-width="1.0"/>
-<polygon points="646.3,279.7 725.5,279.7 725.5,261.5 646.3,261.5" fill="#c9c2b2" stroke="#1c2530" stroke-width="1.0"/>
-<polygon points="626.5,281.3 646.3,281.3 646.3,261.5 626.5,261.5" fill="#c9c2b2" stroke="#1c2530" stroke-width="1.0"/>
-<polygon points="586.9,291.2 626.5,291.2 626.5,261.5 586.9,261.5" fill="#c9c2b2" stroke="#1c2530" stroke-width="1.0"/>
+<polygon points="638.0,281.3 710.6,281.3 710.6,261.5 638.0,261.5" fill="#c9c2b2" stroke="#1c2530" stroke-width="1.0"/>
+<polygon points="619.9,281.3 638.0,281.3 638.0,261.5 619.9,261.5" fill="#c9c2b2" stroke="#1c2530" stroke-width="1.0"/>
+<polygon points="710.6,281.3 728.8,281.3 728.8,261.5 710.6,261.5" fill="#c9c2b2" stroke="#1c2530" stroke-width="1.0"/>
+<polygon points="583.6,281.3 619.9,281.3 619.9,261.5 583.6,261.5" fill="#c9c2b2" stroke="#1c2530" stroke-width="1.0"/>
 <polygon points="652.9,452.9 758.5,452.9 758.5,426.5 652.9,426.5" fill="#c8b48a" stroke="#1c2530" stroke-width="1.0"/>
 <polygon points="570.4,337.4 570.4,274.7 586.9,274.7 586.9,337.4" fill="#e2d5b5" stroke="#1c2530" stroke-width="1.0"/>
 <polygon points="930.1,215.3 963.1,215.3 963.1,152.6 930.1,152.6" fill="#e9e4d6" stroke="#8a8f96" stroke-width="1.0"/>
@@ -207,9 +208,9 @@
 <text x="999.4" y="184.9" font-size="12" fill="#1c2530" text-anchor="middle" font-weight="bold" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Strong Room</text>
 <text x="999.4" y="197.9" font-size="10" fill="#3d434b" text-anchor="middle" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">1.8 x 3.2 m</text>
 <text x="999.4" y="209.9" font-size="10" fill="#3d434b" text-anchor="middle" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">5.8 m2 clear</text>
-<circle cx="709.0" cy="264.8" r="4.0" fill="#b3261e" stroke="#1c2530" stroke-width="1.0"/>
-<circle cx="735.4" cy="152.6" r="4.0" fill="#b3261e" stroke="#1c2530" stroke-width="1.0"/>
-<circle cx="973.0" cy="152.6" r="4.0" fill="#b3261e" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="709.0" cy="266.5" r="4.0" fill="#b3261e" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="737.0" cy="154.2" r="4.0" fill="#b3261e" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="974.7" cy="250.0" r="4.0" fill="#b3261e" stroke="#1c2530" stroke-width="1.0"/>
 <polygon points="987.0,171.2 1011.8,171.2 1011.8,150.5 987.0,150.5" fill="#4a4f57" stroke="#1c2530" stroke-width="1.0"/>
 <circle cx="879.0" cy="431.4" r="3.0" fill="#a8741a" stroke="#1c2530" stroke-width="1.0"/>
 <text x="874.0" y="426.4" font-size="8" fill="#1c2530" text-anchor="end" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">keypad</text>
@@ -361,10 +362,10 @@
 <text x="1546.5" y="177.3" font-size="8" fill="#1c2530" text-anchor="end" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">checklist, rota</text>
 <circle cx="1546.5" cy="238.4" r="3.0" fill="#a8741a" stroke="#1c2530" stroke-width="1.0"/>
 <text x="1541.5" y="233.4" font-size="8" fill="#1c2530" text-anchor="end" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Key card L1</text>
-<circle cx="1183.5" cy="403.4" r="3.0" fill="#a8741a" stroke="#1c2530" stroke-width="1.0"/>
-<text x="1178.5" y="398.4" font-size="8" fill="#1c2530" text-anchor="end" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Safe code note</text>
-<circle cx="1183.5" cy="413.3" r="3.0" fill="#d4a017" stroke="#1c2530" stroke-width="1.0"/>
-<circle cx="1209.9" cy="403.4" r="3.0" fill="#2e7d32" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="1183.5" cy="391.9" r="3.0" fill="#a8741a" stroke="#1c2530" stroke-width="1.0"/>
+<text x="1178.5" y="386.9" font-size="8" fill="#1c2530" text-anchor="end" stroke="#f4f1e8" stroke-width="3" paint-order="stroke">Safe code note</text>
+<circle cx="1183.5" cy="401.8" r="3.0" fill="#d4a017" stroke="#1c2530" stroke-width="1.0"/>
+<circle cx="1216.5" cy="391.9" r="3.0" fill="#2e7d32" stroke="#1c2530" stroke-width="1.0"/>
 <circle cx="1526.7" cy="169.1" r="3.0" fill="#2e7d32" stroke="#1c2530" stroke-width="1.0"/>
 <polygon points="1526.7,423.2 1553.1,423.2 1553.1,297.8 1526.7,297.8" fill="none" stroke="#8a8f96" stroke-width="1.0"/>
 <polygon points="1434.3,297.8 1556.4,297.8 1556.4,258.2 1434.3,258.2" fill="none" stroke="#8a8f96" stroke-width="1.0"/>

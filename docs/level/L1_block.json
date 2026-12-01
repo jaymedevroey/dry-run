@@ -8714,7 +8714,7 @@
        ],
        "facing": 0,
        "hold_s": 90,
-       "what": "consultation table, former lock-up"
+       "what": "consultation desk, west end of the north wall run"
       },
       {
        "room": "Showroom",
@@ -8913,13 +8913,13 @@
     "room": "Showroom",
     "floor": "ground",
     "rect": [
-     1.1,
-     5.35,
-     3.5,
+     0.85,
+     5.3,
+     3.05,
      5.9
     ],
     "height": 0.95,
-    "note": "glazed counter case against the north wall (the former west counter)"
+    "note": "glazed counter case against the north wall, two modules; the wall cabinet over it has the same width"
    },
    {
     "name": "Tower Case",
@@ -8927,27 +8927,41 @@
     "room": "Showroom",
     "floor": "ground",
     "rect": [
-     0.5,
+     0.3,
      5.3,
-     1.1,
+     0.85,
      5.9
     ],
-    "height": 1.9,
-    "note": "against the north wall, where the party wall to the lock-up stood"
+    "height": 2.1,
+    "note": "tall case, half a module, at the west end of the wall case"
    },
    {
-    "name": "Consultation Table",
-    "kind": "table",
+    "name": "Watch Case",
+    "kind": "tower case",
     "room": "Showroom",
     "floor": "ground",
     "rect": [
-     -0.7,
-     5.0,
-     0.5,
+     3.05,
+     5.3,
+     3.6,
+     5.9
+    ],
+    "height": 2.1,
+    "note": "tall case, half a module, at the east end of the wall case"
+   },
+   {
+    "name": "Consultation Desk",
+    "kind": "desk",
+    "room": "Showroom",
+    "floor": "ground",
+    "rect": [
+     -0.8,
+     5.3,
+     0.3,
      5.9
     ],
     "height": 0.75,
-    "note": "in the former lock-up, against its north wall beside the canal window display; chairs on its south side; no hiding spot (GDD 13.7)"
+    "note": "fitted at the west end of the north wall run, out of the doors' walking lines; one chair tucked under it; no hiding spot (GDD 13.7)"
    }
   ],
   "showroom_floor": {

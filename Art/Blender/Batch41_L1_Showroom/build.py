@@ -1,5 +1,5 @@
 """Batch 41, L1 showroom fit-out (30-11 plan: B01 + B04 + B02 in one 9.4 x 5.8 m room). Cases, counters, the O12
-open-backed display, stock, dressing and light fittings, reusing Batch01 (tower, table, chairs, showcase door),
+open-backed display, stock, dressing and light fittings, reusing Batch01 (a chair, the showcase door),
 Batch04 (downlights), Batch05 (display watch and its stand) and Batch29 (the O03 display).
 
     blender.exe --background --factory-startup --python Art/Blender/Batch41_L1_Showroom/build.py -- --round 1
@@ -135,9 +135,7 @@ def run_check(data, insts, bounds, extra_solids):
         x0, z0, x1, z1 = f["rect"]
         over = max(x0 - r[0], z0 - r[1], r[2] - x1, r[3] - z1, 0.0)
         h = bounds[inst["model"]][1].z * inst.get("scale", 1.0)
-        # Batch01's consultation table carries a 5 mm felt pad above its 0.75 m builder top (render-only dressing)
-        tol = 0.0055 if inst["model"] == "SM_Table_Consultation_A" else 1e-4
-        ok = over <= 0.0015 and h <= f["height"] + tol
+        ok = over <= 0.0015 and h <= f["height"] + 1e-4
         out["furniture_fit"].append({"piece": f["name"], "model": inst["model"], "json_rect": f["rect"],
                                      "model_rect": [round(v, 3) for v in r], "beyond_mm": round(over * 1000, 1),
                                      "height": round(h, 3), "json_height": f["height"], "ok": ok})
@@ -291,14 +289,15 @@ VIEWS = {
     "loop2_east_north": ((7.5, 1.65, 1.3), (7.3, 1.0, 5.6)),
     "loop2_north_west": ((7.5, 1.65, 5.05), (4.0, 0.9, 5.0)),
     "case_island": ((3.5, 1.65, 2.1), (3.5, 0.6, 3.0)),
-    "case_wall": ((2.3, 1.65, 4.75), (2.3, 1.0, 5.75)),
-    "case_watch": ((4.1, 1.65, 4.85), (4.1, 1.1, 5.7)),
-    "case_tower": ((0.8, 1.65, 4.8), (0.8, 1.05, 5.65)),
+    "case_wall": ((1.95, 1.65, 4.75), (1.95, 1.0, 5.75)),
+    "case_watch": ((3.325, 1.65, 4.85), (3.325, 1.2, 5.7)),
+    "case_tower": ((0.575, 1.65, 4.8), (0.575, 1.2, 5.65)),
+    "wall_run": ((1.4, 1.75, 3.3), (1.4, 1.1, 5.9)),
     "case_counter": ((5.5, 1.65, 3.6), (6.5, 0.7, 3.7)),
     "case_o12_inside": ((-0.1, 1.65, 4.2), (-1.0, 0.8, 4.5)),
     "case_o03_back": ((3.2, 1.65, 1.8), (3.4, 1.0, 0.9)),
     "counter_staff": ((7.6, 1.65, 2.2), (6.4, 0.9, 3.0)),
-    "consultation": ((1.4, 1.65, 3.8), (-0.3, 0.7, 5.4)),
+    "consultation": ((1.4, 1.65, 3.8), (-0.25, 0.7, 5.5)),
     "street_o12": ((-3.6, 1.65, 4.55), (-1.0, 1.0, 4.55)),
     "street_o03": ((2.9, 1.65, -2.2), (2.9, 1.2, 0.6)),
     "close_island": ((3.15, 1.25, 2.05), (3.35, 0.62, 2.95)),
@@ -490,11 +489,6 @@ def main():
         for s in getattr(o, "material_slots", []):
             if s.material and s.material.name == "Emit_Diffuser":
                 s.material = mats["Emit_Night"]
-    # tower trim override (suggested in placement): brass in the review as in the game
-    tower = reused["SM_Case_Tower_A"].objects[0]
-    for s in tower.material_slots:
-        if s.material and s.material.name == "Stainless_Brushed":
-            s.material = mats["Brass_Aged"]
     R.setup_cycles(scene, samples=samples, res=(1280, 720))
     scene.cycles.use_adaptive_sampling = True
     lcoll = bpy.data.collections.new("Lights")
