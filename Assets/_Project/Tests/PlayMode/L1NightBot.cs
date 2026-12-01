@@ -123,7 +123,7 @@ namespace DryRun.Tests
 
         public IEnumerator Open(Door door)
         {
-            Assert.IsFalse(door.IsLocked, door.name + " is still locked");
+            Assert.IsFalse(door.IsLocked && !door.Lock.OpensWithCard(Inventory.Of(Player).KeyLevel), door.name + " is still locked");
             if (door.IsOpen) yield break;
             yield return Bot.Interact(door.leaf);
             yield return Bot.Wait(0.45f);
@@ -173,6 +173,30 @@ namespace DryRun.Tests
             var current = Player.GetComponent<Interactor>().Current as Component;
             return current != null && (current.transform == thing.transform || current.transform.IsChildOf(thing.transform) ||
                                        thing.transform.IsChildOf(current.transform));
+        }
+
+        // Through a traversal (a window, a grille): from the end nearest the bot, its padlock picked first if it holds.
+        public IEnumerator Climb(TraversalLink link)
+        {
+            TraversalEnd end = null;
+            foreach (TraversalEnd e in UnityEngine.Object.FindObjectsByType<TraversalEnd>(FindObjectsInactive.Exclude))
+                if (e.link == link && (end == null || Vector3.Distance(e.transform.position, Player.transform.position) < Vector3.Distance(end.transform.position, Player.transform.position)))
+                    end = e;
+            Assert.IsNotNull(end, "No end of " + link.name);
+            Collider handle = end.GetComponentInChildren<Collider>(true);
+            Lock barrier = link.BarrierFacing(Player.transform.position);
+            if (barrier != null && barrier.IsLocked && !barrier.OpensFromInside(Player.transform.position))
+            {
+                float seconds = barrier.SecondsWith(Inventory.Of(Player).Equipped) + 0.3f;
+                Assert.Greater(seconds, 0.3f, barrier.Id + ": the lock pick cannot open it");
+                yield return Bot.Hold(handle, seconds);
+                Assert.IsFalse(barrier.IsLocked, barrier.Id + " was not picked");
+                Note($"picked {barrier.Id}");
+            }
+
+            float start = Now;
+            yield return Bot.Use(handle);
+            Note($"through {link.name} in {F(Now - start)} s, now in {Bot.Room}");
         }
 
         // A crouched stand in the room from which the interact ray reaches the thing, nearest to the given point.

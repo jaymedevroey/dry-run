@@ -65,7 +65,10 @@ namespace DryRun.Tests
 
         // The fixture's grant: the level is loaded once to describe the subjects as they are, then the night is loaded
         // with those records in Session.Intel and the plan set.
-        IEnumerator NightGranted(string[] intel, string entry, string getaway, params ToolId[] tools)
+        IEnumerator NightGranted(string[] intel, string entry, string getaway, params ToolId[] tools) => NightGranted(intel, new string[0], entry, getaway, tools);
+
+        // unlatched: the traversals whose last barrier the player left unlatched by day (a day preparation, Session.Unlatched).
+        IEnumerator NightGranted(string[] intel, string[] unlatched, string entry, string getaway, params ToolId[] tools)
         {
             Time.captureFramerate = 50;
             Session.Begin(LevelPhase.Night);
@@ -74,8 +77,10 @@ namespace DryRun.Tests
             foreach (IntelSubject s in Object.FindObjectsByType<IntelSubject>(FindObjectsInactive.Include))
                 if (intel.Contains(s.id)) records.Add(s.Describe());
             CollectionAssert.AreEquivalent(intel, records.Select(r => r.id).ToArray(), "Every granted fact names a subject of L1");
+            string[] latches = unlatched.Select(path => L1NightBot.At<TraversalLink>(path).barriers.Last().Id).ToArray();
 
             Session.Begin(LevelPhase.Night);
+            foreach (string id in latches) Session.Unlatched.Add(id);
             foreach (IntelRecord r in records) Session.Intel.Learn(r);
             Session.Plan = new Plan { entryId = entry, getawayId = getaway, loadout = tools.ToList() };
             yield return LoadScene();
@@ -272,6 +277,193 @@ namespace DryRun.Tests
             yield return bot.Walk(new Vector3(7.9f, 0f, 2.5f));
             yield return Retreat(bot, side);
             yield return DriveOff(bot, new Vector3(9.5f, 0f, -1.8f));
+            AssertClean(52000);
+        }
+
+        // ---------------------------------------------------------------- routes C and B: the card from the repair
+
+        // The strong room's door contact (Z6, forced door) trips on a door last unlocked by a tool while the panel is
+        // live, and only the keypad in the showroom unsets the panel: routes that stay out of the showroom open the strong
+        // room with the guard's level 2 card. They get it where he stands still with his back to the room: at the fuse
+        // box, repairing the power the bot cut (4 s). The bot waits in the corner of the utility by its door, out of his
+        // cone on the way in, at the box and on the way out.
+        static readonly Vector3 UtilityCorner = new Vector3(3.3f, -2.6f, 3.2f);
+        static readonly Vector3 UtilityByDoor = new Vector3(4.95f, -2.6f, 2.8f);
+        static readonly Vector3 CellarByUtility = new Vector3(4.95f, -2.6f, 4.45f);
+        static readonly Vector3 CellarByStairs = new Vector3(7.7f, -2.6f, 6.75f);
+
+        public static readonly string[] CardIntel =
+        {
+            "Security/Alarm/Fuse Box", "Security/Alarm/Keypad", "Pickups/Notice Board/Rota", "Security/Guard", "Security/Guard/Belt Card",
+            "Pickups/Safe Code Note", "Getaway Spots/Street",
+        };
+
+        static IEnumerator CutThePowerAndLiftHisCard(L1NightBot bot)
+        {
+            FuseBox fuse = Object.FindAnyObjectByType<FuseBox>();
+            Vector3 stand = L1NightBot.StandFor(fuse, new Vector3(4.4f, -2.6f, 1.6f), "Utility");
+            yield return bot.Walk(stand);
+            yield return bot.Use(fuse);
+            Assert.IsFalse(HeistState.Instance.PowerOn, "The power is cut");
+            float cut = L1NightBot.Now;
+            bot.Note("the power is cut: every zone and camera dead until he repairs it");
+            yield return bot.Walk(UtilityCorner);
+
+            Guard guard = bot.Guard;
+            Vector3 last = guard.transform.position;
+            float still = 0f;
+            yield return bot.WaitUntil(() =>
+            {
+                Vector3 now = guard.transform.position;
+                still = (now - last).sqrMagnitude < 1e-6f ? still + Time.deltaTime : 0f;
+                last = now;
+                return guard.Current == Guard.State.RestorePower && bot.Watch.GuardRoom == "Utility" && still > 0.2f;
+            }, "the guard at the fuse box", 40f);
+            float arrived = L1NightBot.Now;
+            Vector3 forward = guard.transform.forward;
+            forward.y = 0f;
+            Vector3 behind = guard.transform.position - forward.normalized * 0.9f;
+            Assert.IsTrue(UnityEngine.AI.NavMesh.SamplePosition(behind, out UnityEngine.AI.NavMeshHit hit, 0.5f, UnityEngine.AI.NavMesh.AllAreas), "Room behind him");
+            bot.Note($"he is at the box {L1NightBot.F(arrived - cut)} s after the cut, facing {forward}; behind him at {hit.position}");
+            yield return bot.Walk(hit.position, 5f);
+            yield return bot.Use(guard.GetComponentInChildren<Pickpocket>(true));
+            Assert.GreaterOrEqual(Inventory.Of(bot.Player).KeyLevel, 2, "His level 2 card lifted");
+            bot.Note($"card lifted {L1NightBot.F(L1NightBot.Now - arrived)} s into his {L1NightBot.F(guard.repairTime)} s repair");
+            yield return bot.Walk(UtilityCorner, 5f);
+            yield return bot.WaitUntil(() => HeistState.Instance.PowerOn && bot.Watch.GuardRoom != "Utility" && bot.Watch.GuardRoom != "Cellar", "the guard to leave the basement", 40f);
+        }
+
+        // From the utility to inside the strong room, its door opened by card and shut.
+        static IEnumerator UtilityToStrongRoom(L1NightBot bot, Door utility, Door basement, Door strong)
+        {
+            yield return bot.Walk(UtilityByDoor);
+            yield return bot.Open(utility);
+            yield return bot.Walk(CellarByUtility);
+            yield return bot.Close(utility);
+            yield return bot.Walk(CellarByStairs);
+            yield return bot.Open(basement);
+            yield return bot.Walk(BasementLanding);
+            yield return bot.Close(basement);
+            yield return bot.Walk(StrongOutside);
+            yield return bot.Open(strong);
+            Assert.AreEqual(LockOpener.Card, strong.Lock.UnlockedBy, "Opened by card");
+            yield return bot.Walk(StrongHome);
+            yield return bot.Close(strong);
+        }
+
+        static IEnumerator StrongRoomToUtility(L1NightBot bot, Door utility, Door basement, Door strong)
+        {
+            yield return bot.Open(strong);
+            yield return bot.Walk(new Vector3(9.9f, 0f, 6.3f));
+            yield return bot.Close(strong);
+            yield return bot.Walk(BasementLanding);
+            yield return bot.Open(basement);
+            yield return bot.Walk(CellarStand);
+            yield return bot.Close(basement);
+            yield return bot.Walk(CellarByUtility);
+            yield return bot.Open(utility);
+            yield return bot.Walk(UtilityByDoor);
+            yield return bot.Close(utility);
+        }
+
+        // Night only, route C, the intel granted and the basement pane left unlatched by day: the grille's padlock, the
+        // pane, the utility; the power cut and his card lifted at the box; cellar, basement stairs, the strong room by card;
+        // the value, and out the same way to the van in the street.
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator Route_C_Night_With_Granted_Intel_Is_Clean()
+        {
+            route = "route C (night, granted intel)";
+            string[] intel = CardIntel.Concat(new[] { "Traversals/Basement Window", "Traversals/Basement Window/Basement Pane", "Rooms/Utility" }).ToArray();
+            yield return NightGranted(intel, new[] { "Level/Traversals/Basement Window" }, "Traversals/Basement Window", "Getaway Spots/Street", ToolId.LockPick);
+            L1NightBot bot = running;
+            TraversalLink window = L1NightBot.At<TraversalLink>("Level/Traversals/Basement Window");
+            Door utility = L1NightBot.At<Door>("Level/Doors/Utility Door");
+            Door basement = L1NightBot.At<Door>("Level/Doors/Basement Stair Door");
+            Door strong = L1NightBot.At<Door>("Level/Doors/Strong Room Door");
+            Assert.IsFalse(window.barriers.Last().IsLocked, "The pane was left unlatched by day");
+
+            // 1. The grille's padlock (6 s) at the plinth; through the pane into the utility.
+            yield return bot.Walk(window.StartPoint);
+            yield return bot.Climb(window);
+            Assert.AreEqual("Utility", bot.Bot.Room);
+
+            // 2. When he is upstairs: the power cut, his card lifted at the box.
+            yield return bot.GuardGoesUp("the fuse box");
+            yield return CutThePowerAndLiftHisCard(bot);
+
+            // 3. Next time he is upstairs: the strong room by card; the value the time after, and out.
+            yield return bot.GuardGoesUp("the strong room");
+            bot.InWindow("the strong room", 14f);
+            yield return UtilityToStrongRoom(bot, utility, basement, strong);
+            bot.Note($"in the strong room with its door shut, {L1NightBot.F(bot.WindowLeft)} s before he comes down");
+            yield return bot.GuardGoesUp("the value and the way out");
+            bot.InWindow("the value and the way out", 18f);
+            yield return TakeTheStrongRoom(bot, StrongHome);
+            yield return StrongRoomToUtility(bot, utility, basement, strong);
+            yield return bot.Walk(window.EndPoint);
+            yield return bot.Climb(window);
+            yield return DriveOff(bot, new Vector3(9.5f, 0f, -3.8f));
+            AssertClean(52000);
+        }
+
+        // Night only, route B, the intel granted and the stair window left unlatched by day: the gate's padlock, the fire
+        // escape, the stair window into the stairwell; down to the utility, the power cut and his card; the strong room by
+        // card, the value, and out by the window and the fire escape to the van in the street.
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator Route_B_Night_With_Granted_Intel_Is_Clean()
+        {
+            route = "route B (night, granted intel)";
+            string[] intel = CardIntel.Concat(new[] { "Traversals/Stair Gate", "Traversals/Stair Window/Sash" }).ToArray();
+            yield return NightGranted(intel, new[] { "Level/Traversals/Stair Window" }, "Traversals/Stair Gate", "Getaway Spots/Street", ToolId.LockPick);
+            L1NightBot bot = running;
+            Door gate = L1NightBot.At<Door>("Level/Traversals/Stair Gate");
+            TraversalLink window = L1NightBot.At<TraversalLink>("Level/Traversals/Stair Window");
+            Door utility = L1NightBot.At<Door>("Level/Doors/Utility Door");
+            Door basement = L1NightBot.At<Door>("Level/Doors/Basement Stair Door");
+            Door strong = L1NightBot.At<Door>("Level/Doors/Strong Room Door");
+            Vector3 gateOutside = new Vector3(gate.Lock.outsidePoint.x, 0f, gate.Lock.outsidePoint.z);
+            Vector3 gateInside = new Vector3(gate.Lock.insidePoint.x, 0f, gate.Lock.insidePoint.z + 0.6f);
+
+            // 1. The gate's padlock (6 s), shut behind; the bot waits at the foot of the fire escape: on its landing he
+            // would see it through the stair window's glass as he takes the stairs.
+            yield return bot.Walk(gateOutside);
+            yield return bot.Pick(gate);
+            yield return bot.Open(gate);
+            yield return bot.Walk(gateInside);
+            yield return bot.Close(gate);
+
+            // 2. When he is upstairs: up the fire escape, in by the window and down the stairwell to the utility, the
+            // power cut, his card.
+            yield return bot.GuardGoesUp("the stair window");
+            bot.InWindow("the fire escape, the stair window and the stairs down", 18f);
+            yield return bot.Walk(window.StartPoint);
+            yield return bot.Climb(window);
+            yield return bot.Walk(BasementLanding);
+            yield return bot.Open(basement);
+            yield return bot.Walk(CellarStand);
+            yield return bot.Close(basement);
+            yield return bot.Walk(CellarByUtility);
+            yield return bot.Open(utility);
+            yield return bot.Walk(UtilityByDoor);
+            yield return bot.Close(utility);
+            yield return CutThePowerAndLiftHisCard(bot);
+
+            // 3. As C: the strong room by card, the value the next time, then up the stairwell and out by the window.
+            yield return bot.GuardGoesUp("the strong room");
+            bot.InWindow("the strong room", 14f);
+            yield return UtilityToStrongRoom(bot, utility, basement, strong);
+            yield return bot.GuardGoesUp("the value and the way out");
+            bot.InWindow("the value and the way out", 14f);
+            yield return TakeTheStrongRoom(bot, StrongHome);
+            yield return bot.Open(strong);
+            yield return bot.Walk(new Vector3(9.9f, 0f, 6.3f));
+            yield return bot.Close(strong);
+            yield return bot.Walk(window.EndPoint);
+            yield return bot.Climb(window);
+            yield return bot.Walk(gateInside);
+            yield return bot.Open(gate);
+            yield return bot.Walk(gateOutside);
+            yield return DriveOff(bot, new Vector3(11.5f, 0f, -3.5f));
             AssertClean(52000);
         }
 
