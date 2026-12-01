@@ -47,7 +47,7 @@ namespace DryRun.Heist
         // Secure zone: out at once.
         public void ReportSeen(ZoneAccess zone, string by)
         {
-            if (Over || zone == ZoneAccess.Public) return;
+            if (Over || zone == ZoneAccess.Public || Admin.On) return;   // admin mode: the visit goes anywhere
             LastWitness = by;
             if (zone == ZoneAccess.Secure || (warnedBefore && Current == State.Visiting))
             {
@@ -84,7 +84,7 @@ namespace DryRun.Heist
         // Thrown out at once: the visit ends, intel is kept, heat +1 (GDD 12). Also called for a theft seen (13.9).
         public void Eject(string by, string reason)
         {
-            if (Over) return;
+            if (Over || Admin.On) return;
             if (!string.IsNullOrEmpty(by)) LastWitness = by;
             EjectReason = reason;
             Session.AddHeat(1);

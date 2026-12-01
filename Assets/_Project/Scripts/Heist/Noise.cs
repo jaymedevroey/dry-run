@@ -34,7 +34,8 @@ namespace DryRun.Heist
         // Raises Emitted, then Heard.
         public static void Emit(in NoiseEvent e)
         {
-            Emitted?.Invoke(e.Position, e.Radius);
+            // Admin mode: the player's own noise still plays and shows, but no guard hears it.
+            if (!(Admin.On && e.ByPlayer)) Emitted?.Invoke(e.Position, e.Radius);
             Heard?.Invoke(e);
         }
     }

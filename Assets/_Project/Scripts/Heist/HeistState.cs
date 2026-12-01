@@ -212,6 +212,7 @@ namespace DryRun.Heist
         public void RaiseAlarm(AlarmKind kind, string reason, Vector3? source)
         {
             if (Session.Phase != LevelPhase.Night || Current == Phase.Ended) return;
+            if (Admin.On) return;   // admin mode: sensors, panels and panic buttons start nothing
             if (Current == Phase.Alarm && !(kind == AlarmKind.Loud && Kind == AlarmKind.Silent)) return;
             Current = Phase.Alarm;
             AlarmReason = reason;
@@ -310,6 +311,7 @@ namespace DryRun.Heist
         void End(bool arrested, string outcome)
         {
             if (Current == Phase.Ended) return;
+            if (Admin.On && arrested) return;   // admin mode: the night cannot be lost
             bool alarmed = Current == Phase.Alarm;
             int stage = police != null ? police.Stage : 0;
             bool seen = police != null && police.PlayerSeen;

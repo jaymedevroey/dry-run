@@ -8,7 +8,8 @@ namespace DryRun.Level
 {
     // M6-L1: puts the player on the day or night start of the JSON at load (the night start when the plan names no
     // entry; HeistState puts him at the planned entry). Dev keys: F2 switches day and night light where he stands (light
-    // only, and off while a mission runs), F3 puts him back on the start of the current phase. In a scene without a
+    // only; with a mission it is off, or in admin mode loads the other phase), F3 puts him back on the start of the
+    // current phase. In a scene without a
     // HeistState (an older build) it is the plain grey-box walk.
     [DefaultExecutionOrder(-1100)]
     public sealed class L1Walk : MonoBehaviour
@@ -60,8 +61,13 @@ namespace DryRun.Level
         // Day and night light without a reload: nothing else in the grey-box depends on the phase.
         public void SwitchPhase()
         {
-            // With a mission the phase is the mission's (people, guard, alarm): F2 is off.
-            if (mission) return;
+            // With a mission the phase is the mission's (people, guard, alarm): F2 is off, except in admin mode, where it
+            // loads the other phase of the level and keeps the player where he stands.
+            if (mission)
+            {
+                if (Admin.On) AdminMode.LoadPhaseInPlace(Session.Phase == LevelPhase.Day ? LevelPhase.Night : LevelPhase.Day);
+                return;
+            }
 
             Session.Phase = Session.Phase == LevelPhase.Day ? LevelPhase.Night : LevelPhase.Day;
             if (lighting != null)
