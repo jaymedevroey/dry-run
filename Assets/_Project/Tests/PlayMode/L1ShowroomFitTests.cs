@@ -68,7 +68,7 @@ namespace DryRun.Tests
             foreach (string name in Counters.Concat(Talls).Concat(new[] { "Consultation Desk" }))
             {
                 Bounds b = Box(name);
-                float length = Mathf.Max(b.size.x, b.size.z);
+                float length = name == "Sales Counter" ? b.size.z : b.size.x;     // along its run (the sales counter runs north)
                 Assert.IsTrue(Whole(length, Module * 0.5f), $"{name}: {length:0.000} m long, not whole half modules of {Module} m");
             }
 
@@ -126,8 +126,9 @@ namespace DryRun.Tests
             yield return Load();
             const float width = 1.2f;
             int mask = ~(1 << PlayerFactory.PlayerLayer);
-            // From 1 m inside each doorway to the island loop's west leg (LEVEL_L1 4.3): the walking line into the room.
-            foreach (var (door, to) in new[] { ("Front Door", new Vector3(1.5f, 0f, 1.7f)), ("Canal Door", new Vector3(1.5f, 0f, 2.9f)) })
+            // From 1 m inside each doorway to the middle of the island loop's west leg (LEVEL_L1 4.3): the walking line
+            // into the room, past the window display's back on one side and the desk and the canal display on the other.
+            foreach (var (door, to) in new[] { ("Front Door", new Vector3(1.5f, 0f, 2.9f)), ("Canal Door", new Vector3(1.5f, 0f, 2.9f)) })
             {
                 Door d = GameObject.Find("Level/Doors/" + door)?.GetComponent<Door>();
                 Assert.IsNotNull(d, $"No {door}");
