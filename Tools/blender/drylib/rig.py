@@ -367,10 +367,62 @@ def roundtrip(rig, fbx, log):
     return res
 
 
-def export_lods_nested(rig, folder, ratios=(0.5, 0.25), keep_below=60):
+def _project_normals(ob, src, inset=0.1, max_angle=60.0):
+    """Custom normals of ob from the shading of src (its LOD0): each corner samples src's smooth corner normals at a
+    point drawn a tenth of the way to its face's centre (so a corner on a crease samples its own side), interpolated
+    over the nearest src face. A sample more than max_angle off the face's own normal (the nearest face is another
+    panel) keeps the face normal."""
+    from mathutils.bvhtree import BVHTree
+    from mathutils.interpolate import poly_3d_calc
+    bpy.context.view_layer.update()
+    sm, om = src.data, ob.data
+    mw_s, mw_o = src.matrix_world, ob.matrix_world
+    rot_s = mw_s.to_3x3().inverted().transposed()
+    rot_o_inv = mw_o.to_3x3().transposed()                 # world normal back to ob's frame (inverse of inv-transpose)
+    sv = [mw_s @ v.co for v in sm.vertices]
+    polys = [list(p.vertices) for p in sm.polygons]
+    tree = BVHTree.FromPolygons(sv, polys)
+    scn = [(rot_s @ Vector(c.vector)).normalized() for c in sm.corner_normals]
+    cos_max = math.cos(math.radians(max_angle))
+    out = [None] * len(om.loops)
+    for poly in om.polygons:
+        corners = [mw_o @ om.vertices[om.loops[li].vertex_index].co for li in poly.loop_indices]
+        centre = sum(corners, Vector()) / len(corners)
+        fn = (mw_o.to_3x3().inverted().transposed() @ poly.normal).normalized()
+        for li, c in zip(poly.loop_indices, corners):
+            q = c.lerp(centre, inset)
+            hit = tree.find_nearest(q)
+            n = fn
+            if hit[2] is not None:
+                sp = sm.polygons[hit[2]]
+                w = poly_3d_calc([sv[i] for i in sp.vertices], hit[0])
+                s = Vector()
+                for wi, sl in zip(w, sp.loop_indices):
+                    s += scn[sl] * wi
+                if s.length > 1e-6 and s.normalized().dot(fn) > cos_max:
+                    n = s.normalized()
+            out[li] = (rot_o_inv @ n).normalized()
+    om.normals_split_custom_set(out)
+
+
+def _apply(ob, kind, **settings):
+    """One modifier on ob, set up and applied at once."""
+    bpy.context.view_layer.update()
+    mod = ob.modifiers.new(kind.title(), kind)
+    for k, v in settings.items():
+        setattr(mod, k, v)
+    with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+
+
+def export_lods_nested(rig, folder, ratios=(0.5, 0.25), keep_below=60, keep_normals=False):
     """LOD1 and LOD2 that keep the hierarchy: every visible part decimated on its own (a part under keep_below
     triangles, an LED or a lens, is copied whole), under a root and parents of the same names with a _LOD<k> suffix,
-    so a door, lid or camera head keeps its pivot and state at a distance. One nested FBX per level."""
+    so a door, lid or camera head keeps its pivot and state at a distance. One nested FBX per level.
+    keep_normals: each decimated part takes LOD0's shading normals as custom normals (nearest corner with the best
+    matching face normal), so a smooth glossy panel stays smooth at a distance. Without it the collapse leaves long
+    triangles whose recomputed vertex normals lean across the panel: dents and smeared reflections on car paint
+    (Batch24, walk of 01-12)."""
     out = []
     src = [p for p in rig.parts if not p.hidden]
     base = tris([p.obj for p in src])
@@ -391,12 +443,18 @@ def export_lods_nested(rig, folder, ratios=(0.5, 0.25), keep_below=60):
             ob.matrix_basis = p.rest.copy()
             n0 = tris([ob])
             if n0 >= keep_below:
-                mod = ob.modifiers.new("Decimate", "DECIMATE")
-                mod.decimate_type = "COLLAPSE"
-                mod.ratio = ratio
-                mod.use_collapse_triangulate = True
-                with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
-                    bpy.ops.object.modifier_apply(modifier=mod.name)
+                left = ratio
+                if keep_normals:
+                    # near-coplanar faces merged first (half a degree, never across a material, seam or sharp edge),
+                    # which costs no shading; the collapse then only takes what is still over the target
+                    _apply(ob, "DECIMATE", decimate_type="DISSOLVE", angle_limit=math.radians(0.5),
+                           delimit={"NORMAL", "MATERIAL", "SEAM", "SHARP", "UV"})
+                    _apply(ob, "TRIANGULATE", quad_method="BEAUTY", ngon_method="BEAUTY")
+                    left = min(1.0, ratio * n0 / max(1, tris([ob])))
+                if left < 0.97:
+                    _apply(ob, "DECIMATE", decimate_type="COLLAPSE", ratio=left, use_collapse_triangulate=True)
+                if keep_normals:
+                    _project_normals(ob, p.obj)
             made[p.short] = ob
             objs.append(ob)
         for o in bpy.context.scene.objects:

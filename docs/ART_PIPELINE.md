@@ -49,6 +49,7 @@ powershell -File Art\Blender\Batch08b_LootBag\run.ps1 -Script build.py -Argument
 | UVs | Box projection in metres: props and hero props 1024 px/m (1 UV per metre on a 1024 texture), architecture 512 px/m (ART_BIBLE 7) |
 | Faces | Closed solids; a face is only left out where it lies against the floor, a wall or the ceiling (`geo.cyl` caps every cylinder end that is not on the floor). No zero-thickness faces. N-gons are triangulated so every face carries tangents |
 | Budgets | Prop 3 k triangles, hero prop 8 k (ART_BIBLE 7) |
+| LODs of glossy smooth bodies | `drylib.rig.export_lods_nested(..., keep_normals=True)`: near-flat faces dissolved first (0.5 degrees), the collapse only for the rest, and every LOD corner takes LOD0's shading normal as a custom normal. A plain collapse leaves long triangles whose recomputed normals lean across a panel: dents and smeared reflections on car paint (Batch24, walk of 01-12). Check: `Art/Blender/Batch24_L1_Vehicles/lodviews.py` renders LOD0, LOD1 and LOD2 from the same cameras |
 | Names | `SM_<Category>_<Name>_<Variant>` (ART_BIBLE 8) |
 
 ## 3. Material contract
