@@ -214,7 +214,7 @@ namespace DryRun.EditorTools
         // street's exposure the staff room and the upper hall burnt out.
         // Post exposure (absolute, as the street's +0.35 by day and +1.1 at night): the showroom by day, the back of house
         // (every other room of the jeweller: white plaster under battens) by day; at night both keep the import's value.
-        public static float ShowroomDayExposure = 0.0f, BackDayExposure = -0.8f;
+        public static float ShowroomDayExposure = 0.3f, BackDayExposure = -1.0f;
 
         static void InteriorExposure(L1ArtLighting art, List<string> report)
         {
