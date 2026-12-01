@@ -9,7 +9,8 @@ using UnityEngine.TestTools;
 
 namespace DryRun.Tests
 {
-    // M6 L1 look: the street's vehicles read as vehicles (lit, the right way up at every level of detail).
+    // M6 L1 look: the street's vehicles read as vehicles (lit, the right way up at every level of detail); the lighting
+    // follow-up: the day sky is the reference world's.
     public class L1LookTests
     {
         const string ScenePath = "Assets/_Project/Scenes/L1.unity";
@@ -151,6 +152,24 @@ namespace DryRun.Tests
             Object.Destroy(rt);
             Debug.Log("[DryRun] vehicles lit by day:\n" + string.Join("\n", report));
             Assert.IsEmpty(failures, string.Join("\n", failures) + "\n" + string.Join("\n", report));
+        }
+
+        // The day's sky light is the Blender review world's (zenith, horizon, ground at strength 1.3): with the old, dimmer
+        // equator the street by day read as dusk next to the reference.
+        [UnityTest]
+        public IEnumerator Day_Sky_Light_Is_The_Reference_World()
+        {
+            yield return Load(LevelPhase.Day);
+            float gain = Mathf.Pow(1.3f, 1f / 2.2f);
+            void Same(string what, Color actual, string hex)
+            {
+                ColorUtility.TryParseHtmlString(hex, out Color c);
+                Color want = c * gain;
+                Assert.That(Mathf.Abs(actual.r - want.r) + Mathf.Abs(actual.g - want.g) + Mathf.Abs(actual.b - want.b), Is.LessThan(0.01f), $"{what}: {actual} against {want}");
+            }
+            Same("sky", RenderSettings.ambientSkyColor, "#7A8089");
+            Same("equator", RenderSettings.ambientEquatorColor, "#B9B7B2");
+            Same("ground", RenderSettings.ambientGroundColor, "#45464A");
         }
     }
 }

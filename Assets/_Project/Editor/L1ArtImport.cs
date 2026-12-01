@@ -1680,6 +1680,12 @@ namespace DryRun.EditorTools
             return c;
         }
 
+        // The Blender review world by day (Batch40 assemble.py KEYS["day"]): its colours at strength 1.3. The trilight
+        // ambient takes display colours, which Unity linearises after the gain: 1.3 in linear light is 1.3^(1/2.2) on them.
+        public const string DayZenith = "#7A8089", DayHorizon = "#B9B7B2", DayGround = "#45464A";
+        public const float DaySkyStrength = 1.3f;
+        public static readonly float DayAmbientGain = Mathf.Pow(DaySkyStrength, 1f / 2.2f);
+
         static void Keys(L1ArtLighting art, Transform level)
         {
             PhaseLighting phase = level.GetComponentInChildren<PhaseLighting>(true);
@@ -1687,9 +1693,13 @@ namespace DryRun.EditorTools
             // Overcast wet late afternoon (concept_01): a dim diffuse key from a low veiled sun at azimuth 250, elevation 14,
             // soft weak shadows, a grey cloud deck, cool grey haze from 110 m (look round 4: from 55 m it washed out the
             // first rows of the backdrop town, which keep their colour in the concept).
+            // The sky light is the Blender review world's (Batch40 assemble.py KEYS day: zenith, horizon, ground at strength
+            // 1.3), so the bake gets the same sky as the reference renders: lighting follow-up, the old trilight's equator
+            // (#94918B at 1.15) gave walls and the wet street about 40 % less sky than the horizon band does in Blender, and
+            // the day read as dusk next to the reference.
             art.day = new L1ArtLighting.Key
             {
-                sky = Hex("#878B90"), equator = Hex("#94918B"), ground = Hex("#4A4946"), ambientIntensity = 1.15f,
+                sky = Hex(DayZenith), equator = Hex(DayHorizon), ground = Hex(DayGround), ambientIntensity = DayAmbientGain,
                 sunColor = Hex("#E9E1D6"), sunIntensity = 0.32f, sunShadowStrength = 0.45f, sunEuler = new Vector3(14f, 70f, 0f),
                 fogColor = Hex("#A29F9A"), fogStart = 110f, fogEnd = 760f, background = Hex("#A29F9A"),
             };
@@ -1715,7 +1725,7 @@ namespace DryRun.EditorTools
             art.enclosurePlane = new Vector4(mouth.x, mouth.y, mouth.z, -18.22f / new Vector3(1f, 0f, -0.2f).magnitude);
             art.enclosurePlane2 = new Vector4(-mouth.x, -mouth.y, -mouth.z, 27.22f / new Vector3(1f, 0f, -0.2f).magnitude);
             art.enclosureParams = new Vector4(2.5f, 0.14f, 0f, 0f);
-            art.day.reflection = SkyCube("Day", Hex("#8A8F96"), Hex("#A7A9AA"), Hex("#3E3E3E"), 1.0f);
+            art.day.reflection = SkyCube("Day", Hex(DayZenith), Hex(DayHorizon), Hex(DayGround), DaySkyStrength);
             art.day.reflectionIntensity = 1f;
             art.night.reflection = SkyCube("Night", Hex("#1C2638"), Hex("#34384A"), Hex("#0C0D10"), 0.8f);
             art.night.reflectionIntensity = 1f;
