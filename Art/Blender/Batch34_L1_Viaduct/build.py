@@ -52,6 +52,12 @@ ZONE_CROP = (1900, 250, 788, 900)            # x, y, w, h in concept_01 pixels: 
 
 # ---------------------------------------------------------------- new slots (this zone only)
 NEW_CLASSES = {
+    "Galvanised_Mesh":  dict(albedo="#A7ABAE", metallic=1.0, smooth=0.42, kind="plain",
+                             unity="Batch22's welded-mesh card (LOD1, LOD2 of the far barrier's fence panels)"),
+    "Galvanised_Bars":  dict(albedo="#A7ABAE", metallic=1.0, smooth=0.42, kind="plain",
+                             unity="M_L1_Galvanised_Bars (new: the guard-rail panels' 18 mm bar infill at a distance, "
+                                   "LOD1 and LOD2 of both barriers: one two-sided card, an alpha map of one bar per "
+                                   "bar spacing; alpha-blended)"),
     "Emit_Tunnel_Warm": dict(albedo="#E2DED4", metallic=0.0, smooth=0.50, kind="plain",
                              unity="M_Tunnel_Warm (new emitter: opal diffuser of the underpass bulkheads P73, P74 and "
                                    "the light at the underpass end; off: opal; lit #FFE2BC HDR 5)"),
@@ -494,17 +500,22 @@ def far_gnd(u):
     return 0.0 if n > -3.6 or n < -9.6 else -0.12
 
 
-def build_barrier(road, piv, far=False):
+def build_barrier(road, piv, far=False, lod=0):
     """In a facade frame (street side -y): the boom on its hinge post (south) resting in a fork post (north), 7.0 m
     long, axis at 0.95 m (X04 boom_y), red and white bands; three guard-rail panels under it; a road-closed sign.
     far: the same barrier across the far mouth (west face of the frame towards the tunnel), with mesh fence panels
-    closing both footways."""
+    closing both footways.
+    lod 1 and 2 (the _LOD1 and _LOD2 files, from 4 m in Unity): the guard-rail panels' bar infill as one
+    Galvanised_Bars card per panel and the fence panels' mesh as Galvanised_Mesh cards (geo.Model.card). Walk 2: from
+    the street the near barrier's 18 mm bars stood over the far one's 12 m behind, both under a pixel, and the two
+    grids shimmered through each other (the street stand's third flashing object)."""
+    suffix = f"_LOD{lod}" if lod else ""
     if far:
-        m = geo.Model("SM_L1_Viaduct_BarrierFar", kind="hero", role="L1 barrier and fencing across the far mouth of "
-                                                                 "the underpass")
+        m = geo.Model("SM_L1_Viaduct_BarrierFar" + suffix, kind="hero", role="L1 barrier and fencing across the far "
+                                                                          "mouth of the underpass")
         gnd, frame, hinge_u = far_gnd, K.facade_frame(*FAR_FRAME), 8.7
     else:
-        m = geo.Model("SM_L1_Viaduct_Barrier", kind="hero", role="L1 X04 underpass barrier")
+        m = geo.Model("SM_L1_Viaduct_Barrier" + suffix, kind="hero", role="L1 X04 underpass barrier")
         gnd, frame, hinge_u = (lambda u: ground_h(n_of(u))), K.facade_frame(A_W, B_W), road.u1 - 0.40
     yb = -0.47
     rest_u = hinge_u - 6.40
@@ -512,8 +523,8 @@ def build_barrier(road, piv, far=False):
     m.push(Matrix.Translation((-piv[0], -piv[1], 0.0)))
     with K.at(m, frame):
         if far:
-            BY.heras(m, 0.22, rest_u - 0.12, -0.28, gnd)
-            BY.heras(m, hinge_u + 0.30, 9.55, -0.28, gnd)
+            BY.heras(m, 0.22, rest_u - 0.12, -0.28, gnd, lod=lod)
+            BY.heras(m, hinge_u + 0.30, 9.55, -0.28, gnd, lod=lod)
         # hinge housing
         g = gnd(hinge_u)
         m.box((hinge_u - 0.17, -0.38, g), (hinge_u + 0.17, -0.06, by - 0.10), "Paint_Enclosure_Grey", bevel=0.01)
@@ -563,7 +574,11 @@ def build_barrier(road, piv, far=False):
             m.box((pa + 0.035, yp - 0.015, z1 - 0.035), (pb - 0.035, yp + 0.015, z1), "Galvanised", bevel=0.003)
             m.box((pa + 0.035, yp - 0.015, z0), (pb - 0.035, yp + 0.015, z0 + 0.035), "Galvanised", bevel=0.003)
             nb = int((pw - 0.07) // 0.125)
-            for j in range(1, nb + 1):
+            if lod:
+                # one bar spacing per UV unit, the bars on the integers (the posts at 0 and nb + 1)
+                m.card(pa + 0.035, pb - 0.035, z0 + 0.035, z1 - 0.035, yp, "Galvanised_Bars", (pw - 0.07) / (nb + 1),
+                       1.0, ov=z0 - 0.5)
+            for j in range(1, nb + 1) if not lod else ():
                 uu = pa + 0.035 + j * (pw - 0.07) / (nb + 1)
                 m.cyl((uu, yp, z0 + 0.035), (uu, yp, z1 - 0.035), 0.009, "Galvanised", segs=6)
             # clip joining this panel to the next
@@ -877,6 +892,8 @@ def main():
     piv_bf = (FAR_FRAME[0][0], -6.1)
     barf, _, _ = build_barrier(road, piv_bf, far=True)
     models.append((barf, piv_bf))
+    for lod in (1, 2):
+        models.append((build_barrier(road, piv_bf, far=True, lod=lod)[0], piv_bf))
     inst.append({"model": barf.name, "id": "K14", "position": [piv_bf[0], 0.0, piv_bf[1]], "yaw": 0.0,
                  "scale": 1.0, "solid": True,
                  "note": "boom barrier, guard-rail panels and mesh fence panels across the far mouth (x 27.9 to "
@@ -893,6 +910,8 @@ def main():
     piv_bar = (round(bp.x, 3), round(bp.y, 3))
     bar, hinge_u, rest_u = build_barrier(road, piv_bar)
     models.append((bar, piv_bar))
+    for lod in (1, 2):
+        models.append((build_barrier(road, piv_bar, lod=lod)[0], piv_bar))
     inst.append({"model": bar.name, "id": "X04", "position": [piv_bar[0], 0.0, piv_bar[1]], "yaw": 0.0,
                  "scale": 1.0, "solid": True,
                  "note": "authored on the barrier line (0.2 to 0.5 m in front of the portal, parallel to the face); "

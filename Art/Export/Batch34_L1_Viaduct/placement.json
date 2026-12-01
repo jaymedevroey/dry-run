@@ -220,6 +220,18 @@
     }
   ],
   "new_slots": {
+    "Galvanised_Mesh": {
+      "albedo": "#A7ABAE",
+      "metallic": 1.0,
+      "smoothness": 0.42,
+      "unity": "Batch22's welded-mesh card (LOD1, LOD2 of the far barrier's fence panels)"
+    },
+    "Galvanised_Bars": {
+      "albedo": "#A7ABAE",
+      "metallic": 1.0,
+      "smoothness": 0.42,
+      "unity": "M_L1_Galvanised_Bars (new: the guard-rail panels' 18 mm bar infill at a distance, LOD1 and LOD2 of both barriers: one two-sided card, an alpha map of one bar per bar spacing; alpha-blended)"
+    },
     "Emit_Tunnel_Warm": {
       "albedo": "#E2DED4",
       "metallic": 0.0,

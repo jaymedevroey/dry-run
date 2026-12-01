@@ -270,6 +270,12 @@ def _room(m, u, width, sill, head, lit, dress, y0, depth=0.45):
     if dress is None:
         return
     kind, frac = dress if isinstance(dress, tuple) else (dress, 0.45)
+    if kind == "roller":
+        # a roller blind drawn down over the top `frac`: one sheet (walk 2: the venetian slats, 25 mm on a 40 mm
+        # pitch, are under a pixel from about 30 m and shimmered over the room behind them on the far house fronts)
+        zlow = head - frac * (head - sill)
+        m.box((u + 0.01, y0 + 0.03, zlow), (u + width - 0.01, y0 + 0.036, head - 0.01), LIGHT, core=False)
+        return
     if kind == "blind":
         z = head
         zlow = head - frac * (head - sill)
@@ -304,7 +310,8 @@ def sash_window(m, u, sill, size="M", width=None, height=None, lit=False, dress=
     """A sash window 2 over 2 in the opening u..u+width, sill..sill+height (size S, M or L from SASH, or explicit
     width and height): box frame at `reveal` behind the face, upper sash outside the lower one, a meeting rail, one
     glazing bar per sash, glass; a stone head ('stone', or None; head_depth high: keep its top below the eaves' slates) and a stone sill; behind it a room panel, lit
-    (Emit_Window_Warm) or dark, with dress 'blind', 'curtain', ('blind', fraction) or None. Returns its Opening."""
+    (Emit_Window_Warm) or dark, with dress 'blind', 'curtain', ('blind', fraction), ('roller', fraction) or None.
+    Returns its Opening."""
     w, h = SASH[size] if width is None else (width, height)
     o = Opening(u, w, sill, sill + h, "window, sash 2 over 2")
     y0, y1 = reveal, reveal + FRAME_D
