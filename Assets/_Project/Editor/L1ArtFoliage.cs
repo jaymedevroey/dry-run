@@ -13,7 +13,7 @@ namespace DryRun.EditorTools
     // Library/L1Art/<model>.json in the model's own frame. L1ArtImport plants the library trees from them per instance.
     public sealed class L1ArtFoliagePostprocessor : AssetPostprocessor
     {
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;     // 4: the indoor pot plants keep their leaves
 
         void OnPostprocessModel(GameObject root)
         {

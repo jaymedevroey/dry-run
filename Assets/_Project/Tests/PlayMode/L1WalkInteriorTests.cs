@@ -128,8 +128,8 @@ namespace DryRun.Tests
         {
             yield return Load();
             Transform art = GameObject.Find("L1_Art").transform;
-            // "trees": the tree pass plants its library shrubs in the indoor plants' pots too (the showroom and office plants).
-            var own = new HashSet<string> { "jeweller", "showroom", "back", "upper", "InteriorLights", "trees" };
+            // (No "trees": the indoor pot plants keep their own leaves, L1ArtImport TreeKeep; walk 2, 01-12.)
+            var own = new HashSet<string> { "jeweller", "showroom", "back", "upper", "InteriorLights" };
             // (Not the generated room boxes behind the neighbours' own windows, L1WindowInteriors: no model file to probe.)
             MeshProbes(r => !own.Contains(ZoneOf(r.transform, art)) && r.transform.IsChildOf(art) && r.name != "WindowInteriors");
             Assert.Greater(probes.Count, 10, "Control: the neighbours' art is probed");
