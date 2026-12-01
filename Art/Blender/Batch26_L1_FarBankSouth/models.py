@@ -454,18 +454,37 @@ def xe(y):
 def canal_beyond():
     m = new("CanalBeyond", (27.0, -21.1, -2.2), ["G20"], role="Canal beyond the viaduct: water, stone quay walls with "
             "copings, flagged quay strips and railings either side")
-    S.plate(m, ccw([(13.3, -24.6), (39.3, -24.6), (40.7, -17.6), (14.7, -17.6)]), -2.25, -2.2, WATER)
-    for y0, y1, edge in ((-17.6, -14.6, -17.6), (-27.6, -24.6, -24.6)):
+    # 01-12 walk: beyond the viaduct the canal no longer ends at the terrace's quay wall; it turns south along the
+    # terrace's back (a leg x 32.5 to 39.3) and passes out of sight under a road at z -58
+    S.plate(m, ccw([(13.3, -24.6), (32.5, -24.6), (32.5, -58.0), (39.3, -58.0), (39.3, -24.6), (40.7, -17.6),
+                    (14.7, -17.6)]), -2.25, -2.2, WATER)
+    for y0, y1, edge, xend in ((-17.6, -14.6, -17.6, 41.0), (-27.6, -24.6, -24.6, 32.5)):
         xa = xe(y1) - 0.6
-        xb = 39.3 + (y0 + 24.6) * 0.2 if y0 < -20 else 40.7 + (y1 + 17.6) * 0.2
-        m.box((xa, y0, -2.6), (41.0, y1, -0.1), QUAY, skip=("-z",))
-        m.box((xa, y0, -0.1), (41.0, y1, 0.0), FLAG)
-
+        m.box((xa, y0, -2.6), (xend, y1, -0.1), QUAY, skip=("-z",))
+        m.box((xa, y0, -0.1), (xend, y1, 0.0), FLAG)
         ry = edge + (0.3 if edge > -20 else -0.3)
-        railing(m, (xe(ry) + 0.4, ry), (40.4 + (ry + 21.1) * 0.2 - 0.6, ry))
+        railing(m, (xe(ry) + 0.4, ry), ((40.4 + (ry + 21.1) * 0.2 - 0.6) if xend > 40 else 32.2, ry))
+    # the leg's quays: the inner one (west) a flagged strip with its railing, the outer one along the terrace
+    m.box((28.8, -58.0, -2.6), (32.5, -27.6, -0.1), QUAY, skip=("-z",))
+    m.box((28.8, -58.0, -0.1), (32.5, -27.6, 0.0), FLAG)
+    railing(m, (32.2, -27.9), (32.2, -57.6))
+    m.box((39.3, -58.0, -2.6), (42.0, -27.6, -0.1), QUAY, skip=("-z",))
+    m.box((39.3, -58.0, -0.1), (42.0, -27.6, 0.0), FLAG)
     # copings proud of the quay faces
     m.box((xe(-17.6) - 0.6, -17.68, -0.12), (40.6, -17.4, 0.03), QUAY)
-    m.box((xe(-24.6) - 0.6, -24.8, -0.12), (39.3, -24.52, 0.03), QUAY)
+    m.box((xe(-24.6) - 0.6, -24.8, -0.12), (32.68, -24.52, 0.03), QUAY)
+    m.box((32.4, -58.0, -0.12), (32.68, -24.6, 0.03), QUAY)
+    m.box((39.12, -58.0, -0.12), (39.4, -27.6, 0.03), QUAY)
+    # the road over the leg's end: a brick wall with a stone band and a dark arch mouth over the water
+    m.box((28.8, -62.0, -2.6), (42.0, -58.0, 1.6), BR)
+    m.box((28.9, -58.1, 1.6), (42.1, -57.9, 1.85), ST)
+    m.box((28.9, -62.0, 1.85), (42.1, -58.0, 2.6), BR)
+    m.box((33.0, -58.02, -2.2), (38.8, -58.01, 0.6), "Paint_Boat_Black")
+    for k in range(7):
+        a0, a1 = math.pi * k / 7, math.pi * (k + 1) / 7
+        xa_, xb_ = 35.9 + 3.3 * math.cos(a0), 35.9 + 3.3 * math.cos(a1)
+        ya_, yb_ = -0.4 + 1.2 * math.sin(a0), -0.4 + 1.2 * math.sin(a1)
+        m.box((min(xa_, xb_) - 0.15, -58.12, min(ya_, yb_) - 0.1), (max(xa_, xb_) + 0.15, -58.0, max(ya_, yb_) + 0.3), ST)
     return m
 
 

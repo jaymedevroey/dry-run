@@ -196,6 +196,7 @@ HOLES = [
     (12.8, 30.0, -17.6, 12.0),    # cottages, brick block, viaduct (B15), underpass (G17) and its end wall (K14)
     (12.8, 40.0, -24.6, -17.6),   # canal beyond the viaduct (G20) up to K15
     (-80.0, -11.2, 58.0, 140.0),  # the canal beyond the bridge and its bend, the west bank (Batch36)
+    (28.8, 42.0, -62.0, -24.6),   # the canal beyond the viaduct turning south along the terrace (Batch26)
 ]
 
 

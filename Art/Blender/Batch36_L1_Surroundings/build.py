@@ -147,6 +147,10 @@ def build_near(items):
         items.append(Item(mm, mm.ids, [((0.0, 0.0, 0.0), 0.0, 1.0)], layer=fb, note="west bank building"))
     for model, pos, yaw in CN.railing_rows():
         EXTERN.append(("Batch21_L1_QuayCanal", model, pos, yaw, 1.0, ["P88"], "quay railing carried on past the roadworks"))
+    # a narrowboat moored on the outer quay of the bend: seen through the bridge arch, the canal is clearly in use
+    bx, bz = CN.P(CN.R_OUT - 1.3, 30.0)
+    EXTERN.append(("Batch27_L1_FarBankWest", "SM_L1_FarBankWest_P83_Narrowboat", (round(bx, 3), -2.2, round(bz, 3)), -30.0, 1.0,
+                   ["P83"], "narrowboat moored in the bend"))
     trees = WB.plant(rnd)
     for model, pos, yaw, s in trees:
         EXTERN.append(("Batch35_L1_Trees", model, pos, round(yaw, 1), round(s, 3), ["P81", "K13"], "west bank planting"))

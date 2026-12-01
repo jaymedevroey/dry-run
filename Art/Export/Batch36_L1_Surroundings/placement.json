@@ -2351,6 +2351,24 @@
    "note": "quay railing carried on past the roadworks"
   },
   {
+   "model": "SM_L1_FarBankWest_P83_Narrowboat",
+   "batch": "Batch27_L1_FarBankWest",
+   "id": "P83",
+   "ids": [
+    "P83"
+   ],
+   "position": [
+    -21.222,
+    -2.2,
+    98.55
+   ],
+   "yaw": -30.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "narrowboat moored in the bend"
+  },
+  {
    "model": "SM_L1_Trees_Autumn_Medium_A",
    "batch": "Batch35_L1_Trees",
    "id": "P81",
