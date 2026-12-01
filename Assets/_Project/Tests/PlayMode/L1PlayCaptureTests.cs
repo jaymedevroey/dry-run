@@ -138,6 +138,7 @@ namespace DryRun.Tests
                         File.AppendAllText($"{OutFolder}/stats.csv", string.Format(CultureInfo.InvariantCulture, "{0};{1};{2};cpu {3:F2} ms;gpu {4:F2} ms;tris {5};shadowed lights {6};probes {7};off {8}\n",
                             tag, s.name, day ? "day" : "night", Median(cpu), Median(gpu), RenderProbe.TrianglesInView(view), RenderProbe.ShadowedLightsInView(view), RenderProbe.ProbeState(), offList));
 
+                        File.WriteAllLines($"{OutFolder}/refl_{s.name}_{(day ? "day" : "night")}.txt", RenderProbe.ReflectionState(s.eye + fwd * 6f - Vector3.up * 1.6f));
                         File.WriteAllLines($"{OutFolder}/tris_{s.name}_{(day ? "day" : "night")}.txt",
                             RenderProbe.Heaviest.GetRange(0, Math.Min(15, RenderProbe.Heaviest.Count)).ConvertAll(h => $"{h.tris} {h.name}"));
 

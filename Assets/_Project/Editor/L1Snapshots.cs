@@ -425,6 +425,11 @@ namespace DryRun.EditorTools
             camera.clearFlags = skybox ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
             camera.backgroundColor = sky;
             CameraRig.Configure(camera);
+            // TAA builds its picture over frames; an edit-mode Render is one frame with no history (the TAA history only
+            // advances with Time.frameCount, which stands still here), so a single TAA frame shows raw jitter aliasing the
+            // player never sees. These stills use SMAA, which needs no history; the play-mode harness
+            // (L1PlayCaptureTests) is the one that shows the game's own TAA after 40 frames.
+            CameraRig.SetAntialiasing(camera, "smaa");
             if (orthographicSize > 0f)
             {
                 camera.orthographic = true;

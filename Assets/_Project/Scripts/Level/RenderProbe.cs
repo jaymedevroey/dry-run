@@ -76,6 +76,32 @@ namespace DryRun.Level
                         if (f != null) yield return f;
         }
 
+        // The reflection probes and what the renderer nearest a point blends (for the capture harness's notes).
+        public static List<string> ReflectionState(Vector3 at)
+        {
+            var lines = new List<string>();
+            foreach (ReflectionProbe p in Object.FindObjectsByType<ReflectionProbe>(FindObjectsInactive.Include))
+                lines.Add($"{p.name} enabled {p.isActiveAndEnabled} tex {(p.texture != null ? p.texture.name : "none")} custom {(p.customBakedTexture != null ? p.customBakedTexture.name : "none")} imp {p.importance} bounds {p.bounds}");
+            Renderer best = null;
+            float d = float.MaxValue;
+            foreach (Renderer r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+            {
+                float x = r.bounds.SqrDistance(at);
+                if (x < d && r.bounds.size.magnitude > 4f) { d = x; best = r; }
+            }
+
+            if (best != null)
+            {
+                var list = new List<ReflectionProbeBlendInfo>();
+                best.GetClosestReflectionProbes(list);
+                lines.Add($"renderer {best.name} usage {best.reflectionProbeUsage} layer mask {best.renderingLayerMask} probes: " + string.Join(", ", list.ConvertAll(b => $"{b.probe.name} {b.weight:0.00}")));
+                foreach (Material m in best.sharedMaterials)
+                    if (m != null) lines.Add($"  material {m.name} wet {(m.HasProperty("_Wetness") ? m.GetFloat("_Wetness") : -1)} puddle {(m.HasProperty("_PuddleStrength") ? m.GetFloat("_PuddleStrength") : -1)} keywords {string.Join(" ", m.shaderKeywords)}");
+            }
+
+            return lines;
+        }
+
         // Which baked probe data is in use: the baking set and its scenario, or none.
         public static string ProbeState()
         {
