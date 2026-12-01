@@ -52,8 +52,8 @@ def run_uv(x, z):
 # Second walk (01-12): bumps of about a metre vanished under the overcast light and the bank read flat from the quay.
 # The bank opposite the quay now has form at the scale the eye reads from 15 to 40 m: from the towpath wall it slopes up
 # to a ridge about 2 m over the towpath wall's top, rises again in mounds under the tree groups, and the gravel path
-# runs in a dip cut through the ridge (geometry only; the ground's material is unchanged).
-MOUNDS = [(-38.5, 26.0, 5.5, 1.3), (-49.5, 21.0, 6.5, 1.8), (-45.0, 13.5, 4.5, 1.0), (-31.5, 40.0, 3.5, 0.5),
+# runs in a dip cut through the ridge, about 1 m deep (geometry only; the ground's material is unchanged).
+MOUNDS = [(-41.0, 25.5, 4.5, 1.3), (-49.5, 21.0, 6.5, 1.8), (-45.0, 13.5, 4.5, 1.0), (-31.5, 40.0, 3.5, 0.5),
           (-33.5, 18.0, 3.0, 0.5)]
 FORM_KEEP_OUT = [(-45.0, -35.6, 41.9, 49.9), (-56.0, -46.6, 41.9, 49.9), (-67.5, -58.5, 5.5, 37.7)]
 
@@ -79,7 +79,7 @@ def form(x, z):
         zone *= smooth(0.5, 3.5, math.hypot(dx, dz))
     ridge = 1.5 * smooth(-27.0, -31.5, x) * (1.0 - smooth(-34.0, -44.0, x))
     mounds = sum(h * math.exp(-((x - mx) ** 2 + (z - mz) ** 2) / (r * r)) for mx, mz, r, h in MOUNDS)
-    dip = 0.8 * (1.0 - smooth(0.8, 4.0, path_dist(x, z)))
+    dip = 1.1 * (1.0 - smooth(0.8, 3.2, path_dist(x, z)))
     return zone * (ridge + mounds - dip)
 
 
