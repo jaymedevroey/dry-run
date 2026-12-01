@@ -265,6 +265,72 @@ namespace DryRun.Tests
             Assert.IsFalse(planar.Rendering, $"the canal behind walls: no reflection render ({planar.sightLines} lines of sight)");
         }
 
+        // M6 L1 render pass: the canal looks the same one kerb up. Jayme saw it mirrored from the road and a flat grey sheet
+        // from the pavement: the reflection's lines of sight were cut by the railing's box wall from one height and not
+        // the other, and it switched off (L1RenderMeasureTests.Kerb_Sweep, by day the water's mean luma 52 on the road and
+        // 13 on the pavement). The eye crosses the kerb in 5 cm steps along two lines, looking at the water and along it:
+        // the reflection renders at every step, and the water's mean luma (its pixels by object id) moves by at most 4 of
+        // 255 a step and 6 from the last road step to the first pavement step.
+        [UnityTest]
+        public IEnumerator Canal_Water_Is_Continuous_Across_The_Kerb()
+        {
+            yield return Load(LevelPhase.Day);
+            L1PlanarReflection planar = art.GetComponent<L1PlanarReflection>();
+            Assert.IsNotNull(planar);
+            Camera view = PlacePlayer(QuayEye, 270f, 15f);
+            const int w = 960, h = 540;
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
+            view.targetTexture = rt;
+            var water = new HashSet<Renderer>(planar.water.Where(r => r != null));
+            var ids = new ObjectIdBuffer(w, h);
+            var report = new List<string>();
+            var failures = new List<string>();
+            try
+            {
+                foreach (var (z, yaw, pitch) in new[] { (-6f, 270f, 15f), (16f, 350f, 10f) })
+                {
+                    double previous = -1, lastRoad = -1;
+                    for (int i = 0; i <= 12; i++)
+                    {
+                        float x = -9.1f - 0.05f * i;      // the kerb is at x -9.4: road at y -0.12, walkway at 0
+                        float ground = x > -9.4f + 1e-3f ? -0.12f : 0f;
+                        view = PlacePlayer(new Vector3(x, ground + 1.65f, z), yaw, pitch);
+                        for (int f = 0; f < (i == 0 ? 30 : 6); f++) yield return null;
+                        Color32[] px = Pixels(rt);
+                        int[] id = ids.Render(view, false);
+                        double sum = 0;
+                        int n = 0;
+                        for (int p = 0; p < px.Length; p++)
+                        {
+                            if (id[p] == 0 || !water.Contains(ids.owners[id[p]])) continue;
+                            sum += px[p].r * 54 + px[p].g * 183 + px[p].b * 19 >> 8;
+                            n++;
+                        }
+                        double luma = n > 0 ? sum / n : -1;
+                        report.Add($"z {z} x {x:0.00} eye {ground + 1.65f:0.00}: water {n} px, mean luma {luma:0.0}, reflection {(planar.Rendering ? "on" : "off")}");
+                        if (!planar.Rendering) failures.Add($"z {z} x {x:0.00}: the reflection is off with the canal in view");
+                        if (n < 2000) failures.Add($"z {z} x {x:0.00}: only {n} water pixels in view");
+                        if (previous >= 0 && System.Math.Abs(luma - previous) > 4) failures.Add($"z {z} x {x:0.00}: the water's luma jumps {previous:0.0} -> {luma:0.0}");
+                        if (ground < 0f) lastRoad = luma;
+                        else if (lastRoad >= 0)
+                        {
+                            if (System.Math.Abs(luma - lastRoad) > 6) failures.Add($"z {z}: road {lastRoad:0.0} against pavement {luma:0.0} across the kerb");
+                            lastRoad = -1;
+                        }
+                        previous = luma;
+                    }
+                }
+            }
+            finally
+            {
+                ids.Dispose();
+                view.targetTexture = null;
+                Object.Destroy(rt);
+            }
+            Debug.Log("[DryRun] canal across the kerb:\n" + string.Join("\n", report));
+            Assert.IsEmpty(failures, string.Join("\n", failures) + "\n" + string.Join("\n", report));
+        }
+
         // The canal is calm but not still: over one second the water's pixels change (the ripple scrolls and the
         // reflection wavers with it) far more than the quay wall's, which change only by the anti-aliasing's jitter.
         [UnityTest]

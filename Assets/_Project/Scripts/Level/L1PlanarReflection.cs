@@ -91,8 +91,9 @@ namespace DryRun.Level
 
         // A canal surface in view, and the eye above the water. Each surface's footprint at the water plane is clipped
         // against the frustum's planes (an AABB test against the planes one by one passes the long canal boxes that lie
-        // behind and beside the camera); then lines of sight to the clipped footprint's corners, its centre and the
-        // points halfway between: one clear line is enough.
+        // behind and beside the camera); the clipped footprints give the screen rectangle. Then lines of sight to the
+        // water the screen shows (Unoccluded): one clear line is enough. A positive answer holds for HoldFrames frames, so
+        // a line of sight that comes and goes at the edge of a wall does not switch the reflection on and off.
         public bool InView(Camera view)
         {
             Seen = null;
@@ -100,25 +101,36 @@ namespace DryRun.Level
             if (view.transform.position.y <= planeY + clipOffset) return false;
             GeometryUtility.CalculateFrustumPlanes(view, frustum);
             float x0 = 1f, y0 = 1f, x1 = 0f, y1 = 0f;
+            inFrustum.Clear();
             foreach (Renderer r in water)
             {
                 if (r == null || !r.enabled || !r.gameObject.activeInHierarchy || !FootprintInFrustum(r.bounds)) continue;
+                inFrustum.Add(r);
                 foreach (Vector3 v in polygon)
                 {
                     Vector3 s = view.WorldToViewportPoint(v);
                     x0 = Mathf.Min(x0, s.x); x1 = Mathf.Max(x1, s.x);
                     y0 = Mathf.Min(y0, s.y); y1 = Mathf.Max(y1, s.y);
                 }
-                if (Seen == null && Unoccluded(view.transform.position)) Seen = r;
             }
 
-            if (Seen == null) return false;
             x0 = Mathf.Clamp01(x0 - RectPad); y0 = Mathf.Clamp01(y0 - RectPad);
             x1 = Mathf.Clamp01(x1 + RectPad); y1 = Mathf.Clamp01(y1 + RectPad);
-            if (x1 - x0 < 0.02f || y1 - y0 < 0.02f) return false;
+            if (inFrustum.Count == 0 || x1 - x0 < 0.02f || y1 - y0 < 0.02f)
+            {
+                held = 0;
+                return false;
+            }
             ScreenRect = Rect.MinMaxRect(x0, y0, x1, y1);
-            return true;
+            Seen = Unoccluded(view);
+            if (Seen != null) held = HoldFrames;
+            else if (held > 0) held--;
+            return Seen != null || held > 0;
         }
+
+        public const int HoldFrames = 15;
+        int held;
+        readonly System.Collections.Generic.List<Renderer> inFrustum = new System.Collections.Generic.List<Renderer>(8);
 
         readonly System.Collections.Generic.List<Vector3> polygon = new System.Collections.Generic.List<Vector3>(16);
         readonly System.Collections.Generic.List<Vector3> clipped = new System.Collections.Generic.List<Vector3>(16);
@@ -148,46 +160,46 @@ namespace DryRun.Level
         }
 
         public int sightLines;     // lines of sight cast in the last test (the cost measurement reads it)
-        const int Grid = 7;        // targets per side over the clipped footprint's extent
+        const int GridX = 9, GridY = 7;    // screen points over the water's rectangle
         readonly RaycastHit[] hits = new RaycastHit[8];
         readonly System.Collections.Generic.Dictionary<Collider, bool> seeThrough = new System.Collections.Generic.Dictionary<Collider, bool>();
 
-        // Lines of sight to a 7 x 7 grid over the clipped footprint (the points inside it) and its centre, at the water:
-        // the water seen from the street is a thin band at a grazing angle past the quay edge, which a few corners miss.
-        // Glass does not stop a line (the canal seen through the shelter or the canal window).
-        bool Unoccluded(Vector3 eye)
+        // M6 L1 render pass: lines of sight to the water the screen shows, not to a grid over its footprint. Jayme found the
+        // canal grey from the road and mirrored from the pavement, one kerb up: from the road every grid point lay behind
+        // the quay edge or past the 1.1 m railing's box wall (L1RenderMeasureTests.Kerb_Sweep: off on the road, on from the
+        // kerb, the water's mean luma jumping from 52 to 13 by day). Now the targets are where rays through a 9 x 7 grid of
+        // the water's screen rectangle meet the water plane inside a canal surface: what the eye could see, near or far.
+        Renderer Unoccluded(Camera view)
         {
-            Vector3 centre = Vector3.zero, lo = new Vector3(float.MaxValue, 0f, float.MaxValue), hi = new Vector3(float.MinValue, 0f, float.MinValue);
-            foreach (Vector3 v in polygon)
+            Vector3 eye = view.transform.position;
+            Rect r = ScreenRect;
+            for (int k = 0; k < GridX * GridY; k++)
             {
-                centre += v;
-                lo = Vector3.Min(lo, v);
-                hi = Vector3.Max(hi, v);
-            }
-            centre /= polygon.Count;
-            if (Clear(eye, centre)) return true;
-            for (int i = 0; i < Grid; i++)
-                for (int j = 0; j < Grid; j++)
+                // centre first, then outwards (rows nearest the rectangle's middle first)
+                int i = k % GridX, j = k / GridX;
+                float u = Mathf.Lerp(r.xMin, r.xMax, Order(i, GridX)), v = Mathf.Lerp(r.yMin, r.yMax, Order(j, GridY));
+                Ray ray = view.ViewportPointToRay(new Vector3(u, v, 0f));
+                if (ray.direction.y >= -1e-4f) continue;
+                float t = (planeY - ray.origin.y) / ray.direction.y;
+                if (t <= 0f || t > farClip) continue;
+                Vector3 p = ray.origin + ray.direction * t;
+                foreach (Renderer w in inFrustum)
                 {
-                    var p = new Vector3(Mathf.Lerp(lo.x, hi.x, (i + 0.5f) / Grid), planeY, Mathf.Lerp(lo.z, hi.z, (j + 0.5f) / Grid));
-                    if (Inside(p) && Clear(eye, p)) return true;
+                    Bounds b = w.bounds;
+                    if (p.x < b.min.x || p.x > b.max.x || p.z < b.min.z || p.z > b.max.z) continue;
+                    if (Clear(eye, p)) return w;
+                    break;
                 }
-            return false;
+            }
+            return null;
         }
 
-        bool Inside(Vector3 p)
+        // 0.5, then alternately either side of it towards the edges
+        static float Order(int i, int n)
         {
-            // the clipped footprint is convex: p is inside when it lies on the same side of every edge
-            float sign = 0f;
-            for (int i = 0; i < polygon.Count; i++)
-            {
-                Vector3 a = polygon[i], b = polygon[(i + 1) % polygon.Count];
-                float c = (b.x - a.x) * (p.z - a.z) - (b.z - a.z) * (p.x - a.x);
-                if (Mathf.Abs(c) < 1e-6f) continue;
-                if (sign == 0f) sign = Mathf.Sign(c);
-                else if (Mathf.Sign(c) != sign) return false;
-            }
-            return true;
+            int step = (i + 1) / 2;
+            float off = (i % 2 == 1 ? -step : step) / (float)n;
+            return Mathf.Clamp01(0.5f + off);
         }
 
         bool Clear(Vector3 eye, Vector3 target)
@@ -203,6 +215,9 @@ namespace DryRun.Level
             return true;
         }
 
+        // Glass does not stop a line (the canal seen through the shelter or the canal window), nor do the open barriers:
+        // the boundary's box walls on the railing and fence lines (LEVEL_L1 11: a gameplay wall, the visible barrier stands
+        // on it and carries its own collider where it is solid) and the railings' and mesh fences' boxes.
         bool SeeThrough(Collider c)
         {
             if (seeThrough.TryGetValue(c, out bool through)) return through;
@@ -211,6 +226,11 @@ namespace DryRun.Level
             if (r != null)
                 foreach (Material m in r.sharedMaterials)
                     if (m == null || m.renderQueue < 2450) through = false;
+            for (Transform t = c.transform; t != null && !through; t = t.parent)
+            {
+                string n = t.name;
+                through = n == "Boundary" || n.Contains("Railing") || n.Contains("MeshPanel") || n.Contains("Mesh panels") || n.Contains("Guard rail");
+            }
             seeThrough[c] = through;
             return through;
         }
@@ -248,8 +268,11 @@ namespace DryRun.Level
             reflection.targetTexture = target;
             reflection.cullingMask = layers;
             reflection.depth = view.depth - 1f;      // before the main camera, in the same frame
-            reflection.clearFlags = view.clearFlags;
-            reflection.backgroundColor = view.backgroundColor;
+            // no sky: transparent black, and the water's shader keeps its probe's sky where the alpha is 0, so the sky in the
+            // canal is the same with the reflection on or off (off whenever the canal is out of sight), the oblique
+            // near plane's skewed far plane cannot cut it away, and the skybox is not drawn twice.
+            reflection.clearFlags = CameraClearFlags.SolidColor;
+            reflection.backgroundColor = new Color(0f, 0f, 0f, 0f);
             reflection.fieldOfView = view.fieldOfView;
             reflection.nearClipPlane = view.nearClipPlane;
             reflection.farClipPlane = Mathf.Min(farClip, view.farClipPlane);
