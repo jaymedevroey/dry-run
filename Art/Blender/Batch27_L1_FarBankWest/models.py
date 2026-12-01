@@ -354,10 +354,10 @@ def p83():
 
 def g19():
     m = new("G19_Towpath", "architecture", (-25.25, -1.5, 14.25), ["G19"])
-    m.box((-26.5, -29.5, -1.8), (-24.3, 58.0, -1.5), GRAVEL, skip=("-z",))
+    # 01-12 walk: the towpath runs on north of the bridge to the lock's ramp (Batch36 canal.py, from z 62)
+    m.box((-26.5, -29.5, -1.8), (-24.3, 62.0, -1.5), GRAVEL, skip=("-z",))
     m.box((-24.3, -29.5, -1.8), (-24.0, -27.0, -1.5), GRAVEL, skip=("-z",))
     m.box((-24.3, -27.0, -2.7), (-24.0, 57.7, -1.44), QUAY, skip=("-z",))
-    m.box((-26.5, 57.7, -2.7), (-24.0, 58.0, -1.44), QUAY, skip=("-z",))
     return m
 
 

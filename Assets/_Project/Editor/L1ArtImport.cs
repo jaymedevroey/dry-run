@@ -77,6 +77,8 @@ namespace DryRun.EditorTools
             new Zone("farbank-south", "Batch26_L1_FarBankSouth", farBank: true),
             new Zone("farbank-west", "Batch27_L1_FarBankWest", farBank: true),
             new Zone("backdrop", "Batch28_L1_Backdrop"),
+            // The 01-12 walk: the ground skirt and hill ring round the level, the canal beyond the bridge, the west bank.
+            new Zone("surroundings", "Batch36_L1_Surroundings"),
             new Zone("jeweller", "Batch29_L1_Jeweller"),
             new Zone("cafe", "Batch30_L1_CafeLockup"),
             new Zone("terrace", "Batch31_L1_TerraceRow"),

@@ -1,0 +1,4938 @@
+{
+ "batch": "Batch36_L1_Surroundings",
+ "frame": "level coordinates (Unity): x east, y up, z north, metres; yaw in degrees about +y; FBX per ART_PIPELINE 2 (Blender (x, y, z) = Unity (x, z, y))",
+ "collision": "none: everything here is outside the playable polygon (solid false on every row)",
+ "far": "models ending in _Far cast no shadows (L1ArtImport); rows with keep true are finished foliage, not stand-ins for the Batch35 library",
+ "instances": [
+  {
+   "model": "SM_L1_Surround_Land_0_Far",
+   "id": "K16",
+   "ids": [
+    "K16",
+    "K17"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)"
+  },
+  {
+   "model": "SM_L1_Surround_Land_1_Far",
+   "id": "K16",
+   "ids": [
+    "K16",
+    "K17"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)"
+  },
+  {
+   "model": "SM_L1_Surround_Land_2_Far",
+   "id": "K16",
+   "ids": [
+    "K16",
+    "K17"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)"
+  },
+  {
+   "model": "SM_L1_Surround_Land_3_Far",
+   "id": "K16",
+   "ids": [
+    "K16",
+    "K17"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)"
+  },
+  {
+   "model": "SM_L1_Surround_Land_4_Far",
+   "id": "K16",
+   "ids": [
+    "K16",
+    "K17"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)"
+  },
+  {
+   "model": "SM_L1_Surround_Land_5_Far",
+   "id": "K16",
+   "ids": [
+    "K16",
+    "K17"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)"
+  },
+  {
+   "model": "SM_L1_Surround_Land_6_Far",
+   "id": "K16",
+   "ids": [
+    "K16",
+    "K17"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)"
+  },
+  {
+   "model": "SM_L1_Surround_Land_7_Far",
+   "id": "K16",
+   "ids": [
+    "K16",
+    "K17"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)"
+  },
+  {
+   "model": "SM_L1_Surround_Woods_0_Far",
+   "id": "K17",
+   "ids": [
+    "K17",
+    "K19"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)",
+   "keep": true
+  },
+  {
+   "model": "SM_L1_Surround_Woods_1_Far",
+   "id": "K17",
+   "ids": [
+    "K17",
+    "K19"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)",
+   "keep": true
+  },
+  {
+   "model": "SM_L1_Surround_Woods_2_Far",
+   "id": "K17",
+   "ids": [
+    "K17",
+    "K19"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)",
+   "keep": true
+  },
+  {
+   "model": "SM_L1_Surround_Woods_3_Far",
+   "id": "K17",
+   "ids": [
+    "K17",
+    "K19"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)",
+   "keep": true
+  },
+  {
+   "model": "SM_L1_Surround_Woods_4_Far",
+   "id": "K17",
+   "ids": [
+    "K17",
+    "K19"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)",
+   "keep": true
+  },
+  {
+   "model": "SM_L1_Surround_Woods_5_Far",
+   "id": "K17",
+   "ids": [
+    "K17",
+    "K19"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)",
+   "keep": true
+  },
+  {
+   "model": "SM_L1_Surround_Woods_6_Far",
+   "id": "K17",
+   "ids": [
+    "K17",
+    "K19"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)",
+   "keep": true
+  },
+  {
+   "model": "SM_L1_Surround_Woods_7_Far",
+   "id": "K17",
+   "ids": [
+    "K17",
+    "K19"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)",
+   "keep": true
+  },
+  {
+   "model": "SM_L1_Surround_Town_2_Far",
+   "id": "K18",
+   "ids": [
+    "K18"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)"
+  },
+  {
+   "model": "SM_L1_Surround_Town_3_Far",
+   "id": "K18",
+   "ids": [
+    "K18"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)"
+  },
+  {
+   "model": "SM_L1_Surround_Town_4_Far",
+   "id": "K18",
+   "ids": [
+    "K18"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)"
+  },
+  {
+   "model": "SM_L1_Surround_Town_5_Far",
+   "id": "K18",
+   "ids": [
+    "K18"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)"
+  },
+  {
+   "model": "SM_L1_Surround_Town_6_Far",
+   "id": "K18",
+   "ids": [
+    "K18"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)"
+  },
+  {
+   "model": "SM_L1_Surround_Town_7_Far",
+   "id": "K18",
+   "ids": [
+    "K18"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "far layer, world position; no shadows (_Far)"
+  },
+  {
+   "model": "SM_L1_Surround_CanalNorth",
+   "id": "G21",
+   "ids": [
+    "G21",
+    "K13"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "canal beyond the bridge: full width round the bend west, towpath, quays",
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_Surround_Footbridge",
+   "id": "O64",
+   "ids": [
+    "O64"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "cast-iron footbridge over the west run",
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_Surround_Tunnel",
+   "id": "O64",
+   "ids": [
+    "O64"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "road over the run's end past the bend, a tunnel mouth",
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_Surround_WestGround",
+   "id": "G22",
+   "ids": [
+    "G22",
+    "P81",
+    "K13"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "west bank ground, uneven",
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_Surround_BankWall",
+   "id": "P89",
+   "ids": [
+    "P89"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "towpath wall, garden walls, field fence",
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_Surround_Lane",
+   "id": "G23",
+   "ids": [
+    "G23"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "lane from the bridge to the chapel",
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_Surround_LaneRow",
+   "id": "B23",
+   "ids": [
+    "B23"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "west bank building",
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_Surround_CanalCottage",
+   "id": "B24",
+   "ids": [
+    "B24"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "west bank building",
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_Surround_LaneCottages",
+   "id": "B25",
+   "ids": [
+    "B25"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "west bank building",
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_Surround_Chapel",
+   "id": "B26",
+   "ids": [
+    "B26"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "west bank building",
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_Surround_Mill",
+   "id": "B27",
+   "ids": [
+    "B27"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "west bank building",
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_Surround_Wharf",
+   "id": "B28",
+   "ids": [
+    "B28"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "west bank building",
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_Surround_BackRow",
+   "id": "B29",
+   "ids": [
+    "B29"
+   ],
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "note": "west bank building",
+   "layer": "FarBank"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    17.5
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    19.85
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    19.85
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    22.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    22.2
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    24.55
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    24.55
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    26.9
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    26.9
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    29.25
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    29.25
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    31.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    31.6
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    33.95
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    33.95
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    36.3
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    36.3
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    38.65
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    38.65
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    41.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    41.0
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    43.35
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    43.35
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    45.7
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    45.7
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.0,
+    48.05
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.02,
+    55.4
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.02,
+    55.4
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.02,
+    57.75
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.02,
+    57.75
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.02,
+    60.1
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.02,
+    60.1
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.02,
+    62.45
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.02,
+    62.45
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.02,
+    64.8
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0,
+    0.02,
+    64.8
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -10.9599,
+    0.02,
+    67.1499
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -10.9599,
+    0.02,
+    67.1499
+   ],
+   "yaw": -92.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0419,
+    0.02,
+    69.4984
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.0419,
+    0.02,
+    69.4984
+   ],
+   "yaw": -94.02,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.2066,
+    0.02,
+    71.8425
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.2066,
+    0.02,
+    71.8425
+   ],
+   "yaw": -96.04,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.4538,
+    0.065,
+    74.1793
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.4538,
+    0.065,
+    74.1793
+   ],
+   "yaw": -98.06,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.7832,
+    0.1515,
+    76.506
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -11.7832,
+    0.1515,
+    76.506
+   ],
+   "yaw": -100.08,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -12.1945,
+    0.2381,
+    78.8196
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -12.1945,
+    0.2381,
+    78.8196
+   ],
+   "yaw": -102.1,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -12.6871,
+    0.3247,
+    81.1173
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -12.6871,
+    0.3247,
+    81.1173
+   ],
+   "yaw": -104.12,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -13.2603,
+    0.4113,
+    83.3962
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -13.2603,
+    0.4113,
+    83.3962
+   ],
+   "yaw": -106.14,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -13.9135,
+    0.4979,
+    85.6534
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -13.9135,
+    0.4979,
+    85.6534
+   ],
+   "yaw": -108.16,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -14.6459,
+    0.5844,
+    87.8863
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -14.6459,
+    0.5844,
+    87.8863
+   ],
+   "yaw": -110.18,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -15.4566,
+    0.62,
+    90.0919
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -15.4566,
+    0.62,
+    90.0919
+   ],
+   "yaw": -112.2,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -16.3445,
+    0.62,
+    92.2676
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -16.3445,
+    0.62,
+    92.2676
+   ],
+   "yaw": -114.22,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -17.3085,
+    0.62,
+    94.4106
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -17.3085,
+    0.62,
+    94.4106
+   ],
+   "yaw": -116.24,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -18.3475,
+    0.62,
+    96.5183
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -18.3475,
+    0.62,
+    96.5183
+   ],
+   "yaw": -118.26,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -19.4602,
+    0.62,
+    98.5881
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -19.4602,
+    0.62,
+    98.5881
+   ],
+   "yaw": -120.28,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -20.6451,
+    0.62,
+    100.6173
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -20.6451,
+    0.62,
+    100.6173
+   ],
+   "yaw": -122.3,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -21.9008,
+    0.62,
+    102.6036
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -21.9008,
+    0.62,
+    102.6036
+   ],
+   "yaw": -124.32,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -23.2257,
+    0.62,
+    104.5443
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -23.2257,
+    0.62,
+    104.5443
+   ],
+   "yaw": -126.34,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -24.6183,
+    0.62,
+    106.4371
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -24.6183,
+    0.62,
+    106.4371
+   ],
+   "yaw": -128.36,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -26.0767,
+    0.62,
+    108.2797
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -26.0767,
+    0.62,
+    108.2797
+   ],
+   "yaw": -130.38,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -27.5991,
+    0.62,
+    110.0697
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -27.5991,
+    0.62,
+    110.0697
+   ],
+   "yaw": -132.4,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -29.1837,
+    0.62,
+    111.8049
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -29.1837,
+    0.62,
+    111.8049
+   ],
+   "yaw": -134.42,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -30.8285,
+    0.62,
+    113.4831
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -30.8285,
+    0.62,
+    113.4831
+   ],
+   "yaw": -136.44,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -32.5314,
+    0.62,
+    115.1024
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -32.5314,
+    0.62,
+    115.1024
+   ],
+   "yaw": -138.46,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -34.2904,
+    0.62,
+    116.6606
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -34.2904,
+    0.62,
+    116.6606
+   ],
+   "yaw": -140.48,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -36.1031,
+    0.62,
+    118.1559
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -36.1031,
+    0.62,
+    118.1559
+   ],
+   "yaw": -142.5,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -37.9675,
+    0.62,
+    119.5863
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -37.9675,
+    0.62,
+    119.5863
+   ],
+   "yaw": -144.52,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -39.8811,
+    0.62,
+    120.9501
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -39.8811,
+    0.62,
+    120.9501
+   ],
+   "yaw": -146.54,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -41.8417,
+    0.62,
+    122.2456
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -41.8417,
+    0.62,
+    122.2456
+   ],
+   "yaw": -148.56,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -43.8466,
+    0.62,
+    123.4711
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailRun_2350",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -43.8466,
+    0.62,
+    123.4711
+   ],
+   "yaw": -150.58,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_Quay_RailPost",
+   "batch": "Batch21_L1_QuayCanal",
+   "id": "P88",
+   "ids": [
+    "P88"
+   ],
+   "position": [
+    -45.8935,
+    0.62,
+    124.6253
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "quay railing carried on past the roadworks"
+  },
+  {
+   "model": "SM_L1_FarBankWest_P83_Narrowboat",
+   "batch": "Batch27_L1_FarBankWest",
+   "id": "P83",
+   "ids": [
+    "P83"
+   ],
+   "position": [
+    -21.222,
+    -2.2,
+    98.55
+   ],
+   "yaw": -30.0,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "narrowboat moored in the bend"
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_A",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -29.7019,
+    0.1413,
+    26.3555
+   ],
+   "yaw": 223.3,
+   "scale": 1.009,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -29.9405,
+    0.2178,
+    40.8894
+   ],
+   "yaw": 344.8,
+   "scale": 0.842,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -33.1126,
+    0.8402,
+    15.8109
+   ],
+   "yaw": 95.2,
+   "scale": 0.844,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -38.7076,
+    0.756,
+    18.5584
+   ],
+   "yaw": 276.2,
+   "scale": 0.817,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -37.6773,
+    0.0003,
+    31.9125
+   ],
+   "yaw": 215.3,
+   "scale": 0.782,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -37.7941,
+    0.2531,
+    26.3842
+   ],
+   "yaw": 223.5,
+   "scale": 0.941,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_C",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -44.4664,
+    -0.2274,
+    34.9895
+   ],
+   "yaw": 77.1,
+   "scale": 1.084,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_A",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -30.7828,
+    0.2972,
+    33.1858
+   ],
+   "yaw": 131.8,
+   "scale": 0.734,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -38.3349,
+    -0.3943,
+    38.901
+   ],
+   "yaw": 289.7,
+   "scale": 1.092,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -45.1634,
+    0.4392,
+    22.7544
+   ],
+   "yaw": 132.1,
+   "scale": 0.829,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -51.9539,
+    0.2031,
+    18.7619
+   ],
+   "yaw": 290.3,
+   "scale": 1.115,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -46.3375,
+    0.3428,
+    15.9179
+   ],
+   "yaw": 45.1,
+   "scale": 0.809,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -31.9109,
+    0.3932,
+    47.493
+   ],
+   "yaw": 240.8,
+   "scale": 0.901,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_C",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -44.0519,
+    0.0495,
+    10.0544
+   ],
+   "yaw": 82.8,
+   "scale": 1.092,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_C",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -49.8809,
+    -0.1526,
+    8.5705
+   ],
+   "yaw": 244.8,
+   "scale": 0.932,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Oak_Large_Autumn_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -30.7646,
+    0.3794,
+    58.7861
+   ],
+   "yaw": 77.0,
+   "scale": 1.023,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -57.8758,
+    1.6223,
+    68.5242
+   ],
+   "yaw": 358.1,
+   "scale": 0.927,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Oak_Large_Autumn_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -65.889,
+    1.904,
+    65.83
+   ],
+   "yaw": 22.6,
+   "scale": 0.984,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -60.5767,
+    0.9007,
+    84.3851
+   ],
+   "yaw": 326.2,
+   "scale": 1.075,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Oak_Large_Autumn_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -67.3716,
+    0.9366,
+    86.7721
+   ],
+   "yaw": 212.9,
+   "scale": 0.88,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -64.6085,
+    1.1811,
+    79.0796
+   ],
+   "yaw": 235.9,
+   "scale": 1.119,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -14.4608,
+    0.5645,
+    97.6267
+   ],
+   "yaw": 32.8,
+   "scale": 1.115,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -52.7641,
+    1.334,
+    100.1327
+   ],
+   "yaw": 179.6,
+   "scale": 1.076,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -58.6732,
+    0.8827,
+    93.358
+   ],
+   "yaw": 92.0,
+   "scale": 0.779,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -12.806,
+    0.1885,
+    103.0089
+   ],
+   "yaw": 105.1,
+   "scale": 0.863,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -29.5087,
+    0.5,
+    128.1529
+   ],
+   "yaw": 276.0,
+   "scale": 0.908,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -31.2852,
+    0.1601,
+    134.7508
+   ],
+   "yaw": 176.5,
+   "scale": 0.73,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -29.839,
+    0.5757,
+    117.1306
+   ],
+   "yaw": 239.8,
+   "scale": 0.773,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Oak_Large_Autumn_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -34.5578,
+    0.231,
+    123.6163
+   ],
+   "yaw": 129.7,
+   "scale": 1.109,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -64.794,
+    1.0642,
+    95.6578
+   ],
+   "yaw": 358.1,
+   "scale": 0.757,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -71.8494,
+    0.2734,
+    97.7961
+   ],
+   "yaw": 342.7,
+   "scale": 0.859,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -11.8972,
+    -0.1042,
+    123.9652
+   ],
+   "yaw": 83.3,
+   "scale": 0.778,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -46.5722,
+    0.718,
+    130.9607
+   ],
+   "yaw": 298.6,
+   "scale": 0.926,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -51.7112,
+    0.6995,
+    134.4985
+   ],
+   "yaw": 359.5,
+   "scale": 0.995,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -58.6789,
+    0.5235,
+    132.7554
+   ],
+   "yaw": 347.5,
+   "scale": 1.043,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -76.4751,
+    0.2721,
+    67.427
+   ],
+   "yaw": 139.4,
+   "scale": 0.723,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -73.6283,
+    0.7508,
+    61.0022
+   ],
+   "yaw": 121.7,
+   "scale": 1.073,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -70.2628,
+    1.3632,
+    28.9858
+   ],
+   "yaw": 235.3,
+   "scale": 0.745,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -76.2205,
+    0.1283,
+    24.4706
+   ],
+   "yaw": 331.2,
+   "scale": 1.108,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Bare_Large_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -75.0028,
+    0.4141,
+    32.4601
+   ],
+   "yaw": 288.4,
+   "scale": 1.055,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_RowTree_Tall_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -75.0037,
+    0.1991,
+    8.7911
+   ],
+   "yaw": 189.3,
+   "scale": 1.009,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Autumn_Medium_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -72.5568,
+    -0.176,
+    1.3461
+   ],
+   "yaw": 338.8,
+   "scale": 0.724,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Garden_Small_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -51.364,
+    -0.4424,
+    38.0416
+   ],
+   "yaw": 245.9,
+   "scale": 1.063,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Garden_Small_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -49.7673,
+    0.4785,
+    65.9091
+   ],
+   "yaw": 305.5,
+   "scale": 0.871,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Garden_Small_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -43.1493,
+    0.4178,
+    67.7104
+   ],
+   "yaw": 194.0,
+   "scale": 0.83,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Garden_Small_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -72.6233,
+    0.4017,
+    44.7675
+   ],
+   "yaw": 33.7,
+   "scale": 0.919,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Garden_Small_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -63.5785,
+    0.4974,
+    41.8904
+   ],
+   "yaw": 147.8,
+   "scale": 0.973,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Garden_Small_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -70.5229,
+    0.7663,
+    11.2888
+   ],
+   "yaw": 69.2,
+   "scale": 1.032,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Garden_Small_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -70.8899,
+    1.2723,
+    23.4666
+   ],
+   "yaw": 169.1,
+   "scale": 0.845,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Garden_Small_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -30.079,
+    0.2673,
+    72.8022
+   ],
+   "yaw": 269.2,
+   "scale": 0.914,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Garden_Small_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -58.8331,
+    0.9997,
+    110.0866
+   ],
+   "yaw": 334.2,
+   "scale": 1.198,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -33.2139,
+    0.2081,
+    133.9549
+   ],
+   "yaw": 179.1,
+   "scale": 1.158,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -63.4365,
+    1.4733,
+    99.4354
+   ],
+   "yaw": 329.1,
+   "scale": 1.201,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -31.1255,
+    0.2978,
+    32.8865
+   ],
+   "yaw": 4.6,
+   "scale": 0.808,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -43.0103,
+    -0.3013,
+    35.0457
+   ],
+   "yaw": 15.9,
+   "scale": 1.308,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -77.474,
+    0.0365,
+    66.464
+   ],
+   "yaw": 89.4,
+   "scale": 1.008,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -16.782,
+    0.5126,
+    107.4919
+   ],
+   "yaw": 81.1,
+   "scale": 1.07,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -31.2362,
+    0.5971,
+    115.7773
+   ],
+   "yaw": 332.9,
+   "scale": 1.214,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -29.159,
+    -0.0935,
+    42.2398
+   ],
+   "yaw": 293.9,
+   "scale": 1.2,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -75.9157,
+    0.303,
+    27.5425
+   ],
+   "yaw": 5.9,
+   "scale": 1.068,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -70.8999,
+    0.4223,
+    88.7082
+   ],
+   "yaw": 177.5,
+   "scale": 1.302,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -74.8551,
+    0.2312,
+    9.5829
+   ],
+   "yaw": 273.9,
+   "scale": 0.83,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -36.2625,
+    0.1924,
+    31.4267
+   ],
+   "yaw": 31.0,
+   "scale": 0.962,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -37.3684,
+    0.49,
+    122.7185
+   ],
+   "yaw": 1.2,
+   "scale": 0.88,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -62.6718,
+    1.0083,
+    86.5125
+   ],
+   "yaw": 338.7,
+   "scale": 1.222,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -53.1973,
+    1.3847,
+    96.0528
+   ],
+   "yaw": 243.6,
+   "scale": 0.855,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -15.9468,
+    0.5887,
+    97.1499
+   ],
+   "yaw": 148.1,
+   "scale": 1.258,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -25.6174,
+    0.5,
+    124.0546
+   ],
+   "yaw": 142.6,
+   "scale": 0.884,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -30.4204,
+    0.3032,
+    23.4901
+   ],
+   "yaw": 93.9,
+   "scale": 0.8,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -77.6441,
+    -0.2,
+    8.1127
+   ],
+   "yaw": 334.2,
+   "scale": 0.875,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -31.2978,
+    0.3506,
+    25.6575
+   ],
+   "yaw": 77.0,
+   "scale": 1.014,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -61.7311,
+    1.6721,
+    70.8351
+   ],
+   "yaw": 287.9,
+   "scale": 0.828,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -75.1076,
+    0.4558,
+    30.3473
+   ],
+   "yaw": 80.3,
+   "scale": 1.337,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -71.8291,
+    0.7312,
+    42.2589
+   ],
+   "yaw": 203.7,
+   "scale": 1.287,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -31.5395,
+    0.2882,
+    36.0312
+   ],
+   "yaw": 25.3,
+   "scale": 1.111,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -28.4629,
+    -0.4463,
+    31.0594
+   ],
+   "yaw": 353.6,
+   "scale": 1.276,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -36.5823,
+    -0.082,
+    33.3743
+   ],
+   "yaw": 87.0,
+   "scale": 0.888,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -28.4042,
+    -0.4755,
+    36.3898
+   ],
+   "yaw": 85.0,
+   "scale": 1.29,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -26.3548,
+    0.5008,
+    120.7169
+   ],
+   "yaw": 106.8,
+   "scale": 1.342,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -33.5996,
+    0.2381,
+    123.7989
+   ],
+   "yaw": 57.9,
+   "scale": 1.207,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -30.2767,
+    0.287,
+    30.3628
+   ],
+   "yaw": 224.3,
+   "scale": 0.966,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -71.4589,
+    1.1914,
+    31.5708
+   ],
+   "yaw": 90.2,
+   "scale": 1.181,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -48.4229,
+    0.3394,
+    135.9725
+   ],
+   "yaw": 75.2,
+   "scale": 0.991,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -61.4693,
+    0.3756,
+    134.7155
+   ],
+   "yaw": 111.9,
+   "scale": 0.864,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -52.1521,
+    -0.3713,
+    38.4758
+   ],
+   "yaw": 217.7,
+   "scale": 1.082,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -70.9216,
+    0.7517,
+    42.7291
+   ],
+   "yaw": 87.9,
+   "scale": 1.132,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -42.0419,
+    0.0482,
+    10.7136
+   ],
+   "yaw": 83.2,
+   "scale": 1.097,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -45.6412,
+    0.3789,
+    15.9493
+   ],
+   "yaw": 114.4,
+   "scale": 1.229,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -72.9461,
+    0.6828,
+    59.4433
+   ],
+   "yaw": 282.8,
+   "scale": 0.896,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -48.7444,
+    0.8498,
+    131.8878
+   ],
+   "yaw": 150.4,
+   "scale": 1.269,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -63.1287,
+    0.761,
+    38.866
+   ],
+   "yaw": 249.6,
+   "scale": 1.291,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -38.2188,
+    0.8415,
+    17.2999
+   ],
+   "yaw": 185.7,
+   "scale": 1.003,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -38.7191,
+    0.5873,
+    121.9009
+   ],
+   "yaw": 229.4,
+   "scale": 1.329,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -68.5078,
+    1.2309,
+    30.7291
+   ],
+   "yaw": 60.9,
+   "scale": 1.293,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_A_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -51.3841,
+    0.5466,
+    135.3838
+   ],
+   "yaw": 243.8,
+   "scale": 1.263,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -28.5264,
+    -0.4144,
+    22.5209
+   ],
+   "yaw": 259.4,
+   "scale": 1.137,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -41.294,
+    -0.1178,
+    72.8805
+   ],
+   "yaw": 59.3,
+   "scale": 0.921,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -27.7363,
+    -0.7778,
+    69.1501
+   ],
+   "yaw": 132.3,
+   "scale": 1.174,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -49.4347,
+    0.4105,
+    21.7118
+   ],
+   "yaw": 251.7,
+   "scale": 0.931,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -13.1316,
+    0.3028,
+    102.2926
+   ],
+   "yaw": 295.5,
+   "scale": 0.913,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -28.9208,
+    -0.2124,
+    35.7464
+   ],
+   "yaw": 94.2,
+   "scale": 1.138,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_B_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -69.7631,
+    1.795,
+    63.99
+   ],
+   "yaw": 132.7,
+   "scale": 0.851,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Shrub_C_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -54.0531,
+    1.3641,
+    70.1265
+   ],
+   "yaw": 192.3,
+   "scale": 0.905,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -60.0,
+    0.7032,
+    49.4
+   ],
+   "yaw": -181.8,
+   "scale": 0.927,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -64.0,
+    0.7378,
+    49.4
+   ],
+   "yaw": -182.8,
+   "scale": 1.0,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -57.8,
+    -0.2638,
+    2.75
+   ],
+   "yaw": -92.7,
+   "scale": 0.871,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -57.8,
+    -0.1046,
+    6.25
+   ],
+   "yaw": -86.0,
+   "scale": 0.878,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -57.8,
+    0.2063,
+    9.75
+   ],
+   "yaw": -93.2,
+   "scale": 1.015,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -57.8,
+    0.2401,
+    13.25
+   ],
+   "yaw": -90.8,
+   "scale": 0.983,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -57.8,
+    0.3849,
+    16.75
+   ],
+   "yaw": -93.2,
+   "scale": 1.089,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -57.8,
+    0.8423,
+    20.25
+   ],
+   "yaw": -91.5,
+   "scale": 0.933,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -57.8,
+    1.0416,
+    23.75
+   ],
+   "yaw": -87.7,
+   "scale": 0.956,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -57.8,
+    0.863,
+    27.25
+   ],
+   "yaw": -92.5,
+   "scale": 0.941,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -36.2,
+    -0.2269,
+    71.4
+   ],
+   "yaw": -1.3,
+   "scale": 0.902,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -33.4,
+    0.1751,
+    71.4
+   ],
+   "yaw": 2.0,
+   "scale": 0.964,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -37.25,
+    -0.1493,
+    33.4
+   ],
+   "yaw": -176.3,
+   "scale": 0.981,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -40.75,
+    -0.2378,
+    33.4
+   ],
+   "yaw": -177.1,
+   "scale": 1.023,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -44.25,
+    -0.0445,
+    33.4
+   ],
+   "yaw": -179.0,
+   "scale": 1.099,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -47.75,
+    -0.0482,
+    33.4
+   ],
+   "yaw": -176.4,
+   "scale": 0.907,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -51.25,
+    -0.0015,
+    33.4
+   ],
+   "yaw": -181.5,
+   "scale": 0.89,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  },
+  {
+   "model": "SM_L1_Trees_Hedge_Section_Far",
+   "batch": "Batch35_L1_Trees",
+   "id": "P81",
+   "ids": [
+    "P81",
+    "K13"
+   ],
+   "position": [
+    -54.75,
+    0.4978,
+    33.4
+   ],
+   "yaw": -178.2,
+   "scale": 0.979,
+   "solid": false,
+   "layer": "FarBank",
+   "note": "west bank planting"
+  }
+ ],
+ "models": {
+  "SM_L1_Surround_Land_0_Far": {
+   "triangles": 810,
+   "ids": [
+    "K16",
+    "K17"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Land_0_Far.fbx"
+  },
+  "SM_L1_Surround_Land_1_Far": {
+   "triangles": 810,
+   "ids": [
+    "K16",
+    "K17"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Land_1_Far.fbx"
+  },
+  "SM_L1_Surround_Land_2_Far": {
+   "triangles": 1404,
+   "ids": [
+    "K16",
+    "K17"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Land_2_Far.fbx"
+  },
+  "SM_L1_Surround_Land_3_Far": {
+   "triangles": 2532,
+   "ids": [
+    "K16",
+    "K17"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Land_3_Far.fbx"
+  },
+  "SM_L1_Surround_Land_4_Far": {
+   "triangles": 3314,
+   "ids": [
+    "K16",
+    "K17"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Land_4_Far.fbx"
+  },
+  "SM_L1_Surround_Land_5_Far": {
+   "triangles": 3514,
+   "ids": [
+    "K16",
+    "K17"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Land_5_Far.fbx"
+  },
+  "SM_L1_Surround_Land_6_Far": {
+   "triangles": 2494,
+   "ids": [
+    "K16",
+    "K17"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Land_6_Far.fbx"
+  },
+  "SM_L1_Surround_Land_7_Far": {
+   "triangles": 882,
+   "ids": [
+    "K16",
+    "K17"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Land_7_Far.fbx"
+  },
+  "SM_L1_Surround_Woods_0_Far": {
+   "triangles": 1780,
+   "ids": [
+    "K17",
+    "K19"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Woods_0_Far.fbx"
+  },
+  "SM_L1_Surround_Woods_1_Far": {
+   "triangles": 1680,
+   "ids": [
+    "K17",
+    "K19"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Woods_1_Far.fbx"
+  },
+  "SM_L1_Surround_Woods_2_Far": {
+   "triangles": 4200,
+   "ids": [
+    "K17",
+    "K19"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Woods_2_Far.fbx"
+  },
+  "SM_L1_Surround_Woods_3_Far": {
+   "triangles": 4220,
+   "ids": [
+    "K17",
+    "K19"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Woods_3_Far.fbx"
+  },
+  "SM_L1_Surround_Woods_4_Far": {
+   "triangles": 3880,
+   "ids": [
+    "K17",
+    "K19"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Woods_4_Far.fbx"
+  },
+  "SM_L1_Surround_Woods_5_Far": {
+   "triangles": 4940,
+   "ids": [
+    "K17",
+    "K19"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Woods_5_Far.fbx"
+  },
+  "SM_L1_Surround_Woods_6_Far": {
+   "triangles": 3680,
+   "ids": [
+    "K17",
+    "K19"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Woods_6_Far.fbx"
+  },
+  "SM_L1_Surround_Woods_7_Far": {
+   "triangles": 2320,
+   "ids": [
+    "K17",
+    "K19"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Woods_7_Far.fbx"
+  },
+  "SM_L1_Surround_Town_2_Far": {
+   "triangles": 4140,
+   "ids": [
+    "K18"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Town_2_Far.fbx"
+  },
+  "SM_L1_Surround_Town_3_Far": {
+   "triangles": 5990,
+   "ids": [
+    "K18"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Town_3_Far.fbx"
+  },
+  "SM_L1_Surround_Town_4_Far": {
+   "triangles": 8656,
+   "ids": [
+    "K18"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Town_4_Far.fbx"
+  },
+  "SM_L1_Surround_Town_5_Far": {
+   "triangles": 5088,
+   "ids": [
+    "K18"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Town_5_Far.fbx"
+  },
+  "SM_L1_Surround_Town_6_Far": {
+   "triangles": 8300,
+   "ids": [
+    "K18"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Town_6_Far.fbx"
+  },
+  "SM_L1_Surround_Town_7_Far": {
+   "triangles": 2500,
+   "ids": [
+    "K18"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Town_7_Far.fbx"
+  },
+  "SM_L1_Surround_CanalNorth": {
+   "triangles": 2366,
+   "ids": [
+    "G21",
+    "K13"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_CanalNorth.fbx"
+  },
+  "SM_L1_Surround_Footbridge": {
+   "triangles": 912,
+   "ids": [
+    "O64"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Footbridge.fbx"
+  },
+  "SM_L1_Surround_Tunnel": {
+   "triangles": 168,
+   "ids": [
+    "O64"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Tunnel.fbx"
+  },
+  "SM_L1_Surround_WestGround": {
+   "triangles": 2372,
+   "ids": [
+    "G22",
+    "P81",
+    "K13"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_WestGround.fbx"
+  },
+  "SM_L1_Surround_BankWall": {
+   "triangles": 1120,
+   "ids": [
+    "P89"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_BankWall.fbx"
+  },
+  "SM_L1_Surround_Lane": {
+   "triangles": 1740,
+   "ids": [
+    "G23"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Lane.fbx"
+  },
+  "SM_L1_Surround_LaneRow": {
+   "triangles": 6649,
+   "ids": [
+    "B23"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_LaneRow.fbx"
+  },
+  "SM_L1_Surround_CanalCottage": {
+   "triangles": 2060,
+   "ids": [
+    "B24"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_CanalCottage.fbx"
+  },
+  "SM_L1_Surround_LaneCottages": {
+   "triangles": 4904,
+   "ids": [
+    "B25"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_LaneCottages.fbx"
+  },
+  "SM_L1_Surround_Chapel": {
+   "triangles": 1622,
+   "ids": [
+    "B26"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Chapel.fbx"
+  },
+  "SM_L1_Surround_Mill": {
+   "triangles": 8680,
+   "ids": [
+    "B27"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Mill.fbx"
+  },
+  "SM_L1_Surround_Wharf": {
+   "triangles": 4192,
+   "ids": [
+    "B28"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_Wharf.fbx"
+  },
+  "SM_L1_Surround_BackRow": {
+   "triangles": 10008,
+   "ids": [
+    "B29"
+   ],
+   "fbx": "Art/Export/Batch36_L1_Surroundings/SM_L1_Surround_BackRow.fbx"
+  }
+ },
+ "zone_triangles": 123927
+}
