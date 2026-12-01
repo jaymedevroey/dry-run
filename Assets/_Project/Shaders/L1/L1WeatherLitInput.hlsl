@@ -51,6 +51,7 @@ half _Saturation;
 half _FootGrime;
 half _WaterFlow;
 half _UVSwap;
+half _PlanarReflection;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -336,6 +337,13 @@ float4 _L1EnclosureMax;
 float4 _L1EnclosurePlane;
 float4 _L1EnclosurePlane2;   // a second mouth (xyz 0: none); the depth is the nearer mouth's
 float4 _L1EnclosureParams;
+
+// the planar reflection of the canal (L1PlanarReflection): rendered mirrored left to right, at the main camera's view
+TEXTURE2D(_L1PlanarReflectionTex);  SAMPLER(sampler_L1PlanarReflectionTex);
+float _L1PlanarReflectionOn;
+float _L1PlanarReflectionPlane;
+float _L1PlanarDistortion;
+float4 _L1PlanarReflectionRect;   // the viewport rectangle the reflection covers (x, y min; width, height)
 
 // 0 outside the enclosure or at its mouth, 1 at full depth
 half L1EnclosureDepth(float3 p)

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using DryRun.Level;
+using DryRun.Player;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -10,7 +11,8 @@ using UnityEngine.TestTools;
 namespace DryRun.Tests
 {
     // M6 L1 look: the street's vehicles read as vehicles (lit, the right way up at every level of detail); the lighting
-    // follow-up: the day sky is the reference world's, the showroom takes the day sky through its panes.
+    // follow-up: the day sky is the reference world's, the showroom takes the day sky through its panes, the canal mirrors
+    // its surroundings through a planar reflection that renders only while the canal is in view, and its water moves.
     public class L1LookTests
     {
         const string ScenePath = "Assets/_Project/Scenes/L1.unity";
@@ -196,6 +198,120 @@ namespace DryRun.Tests
             Assert.IsTrue(sky.All(l => !l.enabled), "the window sky is off at night");
             art.Apply(true);
             Assert.IsTrue(sky.All(l => l.enabled), "and on again by day");
+        }
+
+        static readonly Vector3 QuayEye = new Vector3(-10.2f, 1.65f, -15f);
+
+        Camera PlacePlayer(Vector3 eye, float yaw, float pitch)
+        {
+            FirstPersonController player = Object.FindAnyObjectByType<FirstPersonController>();
+            Assert.IsNotNull(player);
+            player.enabled = false;
+            var cc = player.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            Transform pivot = player.cameraPivot;
+            player.transform.SetPositionAndRotation(eye - (pivot.position - player.transform.position), Quaternion.Euler(0f, yaw, 0f));
+            pivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+            return pivot.GetComponent<Camera>();
+        }
+
+        // From the quay the canal mirrors the viaduct and the warehouses: the reflection camera renders a picture with
+        // structure in it (not one flat sky colour) at a reduced resolution; with the canal out of the frustum, or in it
+        // but behind walls, it does not render at all.
+        [UnityTest]
+        public IEnumerator Canal_Mirrors_Its_Surroundings_Only_While_In_View()
+        {
+            yield return Load(LevelPhase.Day);
+            L1PlanarReflection planar = art.GetComponent<L1PlanarReflection>();
+            Assert.IsNotNull(planar, "L1_Art carries the canal's planar reflection");
+            Camera view = PlacePlayer(QuayEye, 97f, 2f);
+            for (int i = 0; i < 5; i++) yield return null;
+            Assert.IsTrue(planar.Rendering, "the canal is in view from the quay");
+            Assert.IsNotNull(planar.ReflectionCamera);
+            Assert.IsTrue(planar.ReflectionCamera.enabled);
+            Assert.AreEqual(0, planar.ReflectionCamera.cullingMask & (1 << 4 | 1 << PlayerFactory.PlayerLayer), "no water or player in the reflection");
+            RenderTexture rt = planar.Target;
+            Assert.LessOrEqual(rt.width, view.pixelWidth * 0.5f + 1, "reduced resolution");
+            RenderTexture.active = rt;
+            var image = new Texture2D(rt.width, rt.height, TextureFormat.RGBAHalf, false, true);
+            image.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+            image.Apply();
+            RenderTexture.active = null;
+            Color[] px = image.GetPixels();
+            Object.Destroy(image);
+            // the picture covers the water's part of the screen: the viaduct, the quay and the warehouses mirrored
+            Assert.Less(planar.ScreenRect.width * planar.ScreenRect.height, 0.9f, $"cut down to the water's rectangle {planar.ScreenRect}");
+            var lum = new List<float>();
+            for (int y = 0; y < rt.height; y++)
+                for (int x = 0; x < rt.width; x++)
+                {
+                    Color c = px[y * rt.width + x];
+                    lum.Add(0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b);
+                }
+            float mean = lum.Average(), sd = Mathf.Sqrt(lum.Select(l => (l - mean) * (l - mean)).Average());
+            Debug.Log($"[DryRun] planar reflection {rt.width}x{rt.height}: mean {mean:0.000}, sd {sd:0.000}");
+            Assert.Greater(sd, 0.2f * mean, $"the reflection has structure (mean {mean:0.000}, sd {sd:0.000})");
+
+            // in the showroom looking up at its ceiling: no canal surface in the frustum
+            view = PlacePlayer(new Vector3(0.05f, 1.65f, 1.15f), 66f, -60f);
+            for (int i = 0; i < 3; i++) yield return null;
+            Assert.IsFalse(planar.Rendering, $"the canal out of view: no reflection render (main {Camera.main?.name} at {Camera.main?.transform.position} " +
+                $"yaw {Camera.main?.transform.eulerAngles.y:0}, player camera {view.name} at {view.transform.position}, {view.pixelWidth}x{view.pixelHeight} fov {view.fieldOfView:0}; sees {planar.Seen?.name} {planar.Seen?.bounds})");
+            Assert.IsFalse(planar.ReflectionCamera.enabled);
+
+            // in the cellar looking north: the canal lies in the frustum, behind the cellar's walls and the ground
+            view = PlacePlayer(new Vector3(3.7f, -0.95f, 0.75f), 12.5f, 4.5f);
+            for (int i = 0; i < 3; i++) yield return null;
+            Assert.IsFalse(planar.Rendering, $"the canal behind walls: no reflection render ({planar.sightLines} lines of sight)");
+        }
+
+        // The canal is calm but not still: over one second the water's pixels change (the ripple scrolls and the
+        // reflection wavers with it) far more than the quay wall's, which change only by the anti-aliasing's jitter.
+        [UnityTest]
+        public IEnumerator Canal_Water_Moves()
+        {
+            yield return Load(LevelPhase.Day);
+            Camera view = PlacePlayer(QuayEye, 97f, 2f);
+            var rt = new RenderTexture(960, 540, 24, RenderTextureFormat.ARGB32);
+            view.targetTexture = rt;
+            for (int i = 0; i < 40; i++) yield return null;
+            Color32[] a = Pixels(rt);
+            for (int i = 0; i < 50; i++) yield return null;
+            Color32[] b = Pixels(rt);
+            view.targetTexture = null;
+            Object.Destroy(rt);
+            // water: right of the railing, below the bridge (rows from the bottom); wall: the warehouse front above it
+            double water = Diff(a, b, 960, 0.58f, 0.92f, 0.06f, 0.36f), wall = Diff(a, b, 960, 0.72f, 0.95f, 0.55f, 0.75f);
+            Debug.Log($"[DryRun] canal motion over 1 s: water {water:0.00}, wall {wall:0.00} (mean luma change)");
+            Assert.Greater(water, 0.8, $"the water moves (water {water:0.00}, wall {wall:0.00})");
+            Assert.Greater(water, 2.5 * wall, $"more than the jitter (water {water:0.00}, wall {wall:0.00})");
+        }
+
+        static Color32[] Pixels(RenderTexture rt)
+        {
+            RenderTexture.active = rt;
+            var image = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+            image.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+            image.Apply();
+            RenderTexture.active = null;
+            Color32[] px = image.GetPixels32();
+            Object.Destroy(image);
+            return px;
+        }
+
+        static double Diff(Color32[] a, Color32[] b, int width, float x0, float x1, float y0, float y1)
+        {
+            int height = a.Length / width;
+            double sum = 0;
+            int n = 0;
+            for (int y = (int)(y0 * height); y < (int)(y1 * height); y++)
+                for (int x = (int)(x0 * width); x < (int)(x1 * width); x++)
+                {
+                    Color32 p = a[y * width + x], q = b[y * width + x];
+                    sum += System.Math.Abs((p.r * 54 + p.g * 183 + p.b * 19 >> 8) - (q.r * 54 + q.g * 183 + q.b * 19 >> 8));
+                    n++;
+                }
+            return n > 0 ? sum / n : 0;
         }
     }
 }

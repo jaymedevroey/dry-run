@@ -83,6 +83,7 @@ Shader "DryRun/L1 Weather Lit"
         _Saturation("Albedo saturation", Range(0, 1.5)) = 1
         _FootGrime("Grime at the foot of walls", Range(0, 1)) = 0
         _WaterFlow("Animated water ripple (0 off)", Float) = 0
+        _PlanarReflection("Planar reflection of the canal (0 off)", Range(0, 1)) = 0
 
         [ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
         // Editmode props
