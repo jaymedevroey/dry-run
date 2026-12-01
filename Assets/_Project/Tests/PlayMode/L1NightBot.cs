@@ -417,6 +417,8 @@ namespace DryRun.Tests
         public string GuardRoom;
         public float CameUpAt = -1f;
         public float IntoHallAt = -1f;
+        public string StairsFrom;
+        public readonly List<string> GuardAlerts = new List<string>();
         public readonly Dictionary<string, float> Peaks = new Dictionary<string, float>();
         public readonly Dictionary<string, string> PeakWhere = new Dictionary<string, string>();
         public float CameraMarginSeconds = float.MaxValue;
@@ -467,7 +469,10 @@ namespace DryRun.Tests
             string room = RoomVolume.At(bot.Guard.transform.position + Vector3.up * 0.5f)?.roomName;
             if (room != GuardRoom)
             {
-                if (room == "Upper Hall" && GuardRoom == "Stairwell") CameUpAt = Time.timeSinceLevelLoad;
+                // His round: up from the back hall. Back from a repair in the basement he goes up and on to wherever
+                // his round had got to, which may be straight down again: that is no window.
+                if (room == "Stairwell") StairsFrom = GuardRoom;
+                if (room == "Upper Hall" && GuardRoom == "Stairwell" && StairsFrom == "Back Hall") CameUpAt = Time.timeSinceLevelLoad;
                 if (room == "Back Hall" && GuardRoom == "Showroom") IntoHallAt = Time.timeSinceLevelLoad;
                 Debug.Log($"[DryRun] L1 night watch: t={L1NightBot.F(Time.timeSinceLevelLoad)} guard {GuardRoom} -> {room} ({bot.Guard.Current}); bot in {bot.Bot.Room}");
                 GuardRoom = room;
@@ -476,6 +481,8 @@ namespace DryRun.Tests
             if (bot.Guard.Current != lastState)
             {
                 Debug.Log($"[DryRun] L1 night watch: t={L1NightBot.F(Time.timeSinceLevelLoad)} guard {lastState} -> {bot.Guard.Current} at {bot.Guard.transform.position}");
+                if (bot.Guard.Current != Guard.State.Patrol && bot.Guard.Current != Guard.State.RestorePower)
+                    GuardAlerts.Add($"t={L1NightBot.F(Time.timeSinceLevelLoad)} {bot.Guard.Current} at {bot.Guard.transform.position}");
                 lastState = bot.Guard.Current;
             }
 

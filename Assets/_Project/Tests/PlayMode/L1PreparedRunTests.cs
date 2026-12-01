@@ -120,6 +120,7 @@ namespace DryRun.Tests
             Assert.AreEqual(HeistState.Phase.Ended, heist.Current, "He drove off");
             Assert.IsNull(heist.Kind, "No alarm of either kind all night: " + heist.AlarmReason);
             Assert.AreEqual(0, running.Watch.Alarms.Count, "No alarm: " + string.Join("; ", running.Watch.Alarms));
+            Assert.AreEqual(0, running.Watch.GuardAlerts.Count, "The guard never left his round but to repair the power: " + string.Join("; ", running.Watch.GuardAlerts));
             Assert.AreEqual(RunOutcome.Clean, heist.Result, heist.Outcome);
             Assert.AreEqual("CLEAN GETAWAY", Hud.EndTitleFor(heist.Result), "The end screen says clean");
             StringAssert.StartsWith("Clean", Hud.EndTextFor(heist));
