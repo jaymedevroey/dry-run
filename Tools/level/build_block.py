@@ -822,7 +822,10 @@ DAY = {"people": [
     "note": "Six people as in the old level. The manager's trip to the floor crosses the office door, the stair doors and the staff door: "
             "the tailgate window is at the staff door when he walks back."}
 HIDING = [
-    {"name": "Office Desk Knee-hole", "room": "Office", "stance": "crouch", "opening": [2.5, FFL1, 1.95]},
+    # desk: the office desk's footprint (x0, z0, x1, z1), Batch43's single pedestal desk as placed (pivot 1.975, 1.61,
+    # 1.75 x 0.80 m, pedestal at the west end, the knee-hole open to the north); the grey-box desk and the knee-hole's
+    # volume are built on it (walk 2, 01-12: they stood on the cash box, 0.5 to 0.75 m west of the desk one sees)
+    {"name": "Office Desk Knee-hole", "room": "Office", "stance": "crouch", "opening": [2.5, FFL1, 1.95], "desk": [1.1, 1.21, 2.85, 2.01]},
     {"name": "Staff Locker", "room": "Staff Room", "stance": "stand", "opening": [11.9, FFL1, 8.7]},
     {"name": "Cellar Racking", "room": "Cellar", "stance": "crouch", "opening": [5.0, FFLB, 8.6]},
     {"name": "Bins", "room": "Yard", "stance": "crouch", "opening": [10.4, 0.0, 2.1], "volume": [8.4, 1.55, 10.85, 2.3]}]
