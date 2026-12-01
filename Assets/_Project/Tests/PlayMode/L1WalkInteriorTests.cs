@@ -194,10 +194,11 @@ namespace DryRun.Tests
             bot.Input.frame.crouch = true;
             yield return bot.Wait(0.4f);
             Assert.IsTrue(bot.Player.IsCrouching);
-            // A player beside the chair looks into the knee-hole past it, at the near end of the space under the desk.
-            bot.LookAt(new Vector3(spot.volume.max.x - 0.08f, spot.volume.center.y, spot.volume.min.z + 0.15f));
+            // A player beside the chair looks into the knee-hole past it, at the near end of the space under the desk (its
+            // north end, 0.15 m in: the knee-hole now lies under the desk one sees, whose top hides its far end; walk 2).
+            bot.LookAt(new Vector3(spot.volume.max.x - 0.08f, spot.volume.center.y, spot.volume.max.z - 0.15f));
             yield return null;
-            Assert.IsTrue(Physics.Raycast(bot.Player.EyePosition, (new Vector3(spot.volume.max.x - 0.08f, spot.volume.center.y, spot.volume.min.z + 0.15f) - bot.Player.EyePosition).normalized,
+            Assert.IsTrue(Physics.Raycast(bot.Player.EyePosition, (new Vector3(spot.volume.max.x - 0.08f, spot.volume.center.y, spot.volume.max.z - 0.15f) - bot.Player.EyePosition).normalized,
                 out RaycastHit aim, 3f, ~(1 << PlayerFactory.PlayerLayer), QueryTriggerInteraction.Collide) && aim.collider.gameObject == spot.gameObject,
                 $"From beside the chair the knee-hole is not what the player looks at ({aim.collider?.name})");
             bot.Input.frame.interact = true;
