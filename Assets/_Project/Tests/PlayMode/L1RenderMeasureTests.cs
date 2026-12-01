@@ -91,10 +91,18 @@ namespace DryRun.Tests
             player.enabled = false;
             var cc = player.GetComponent<CharacterController>();
             if (cc != null) cc.enabled = false;
+            // their lights too (walk 2: a guard's torch, still on with the guard hidden, swept the back hall's coats and
+            // wall during the pan at a place that changed with the build's navmesh: pan_backhall read 7 or 114)
             foreach (var c in UnityEngine.Object.FindObjectsByType<DryRun.Heist.Civilian>(FindObjectsInactive.Include))
+            {
                 foreach (Renderer r in c.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+                foreach (Light l in c.GetComponentsInChildren<Light>(true)) l.enabled = false;
+            }
             foreach (var g in UnityEngine.Object.FindObjectsByType<DryRun.Heist.Guard>(FindObjectsInactive.Include))
+            {
                 foreach (Renderer r in g.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+                foreach (Light l in g.GetComponentsInChildren<Light>(true)) l.enabled = false;
+            }
             frameTarget = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
             view.targetTexture = frameTarget;
             string offList = Environment.GetEnvironmentVariable("DRYRUN_CAP_OFF") ?? "";
@@ -172,10 +180,14 @@ namespace DryRun.Tests
             }
 
             // The luma of pixel p (at distance d) of this frame where it lies in frame o, bilinear; false where o shows
-            // another object there or something nearer (it was hidden) or it is off o's picture.
-            public bool Reproject(int p, float d, Cam o, int[] oIds, float[] oDepth, int[] oLuma, int id, out float luma)
+            // another object there or something nearer (it was hidden) or it is off o's picture. inside: all four texels
+            // of the bilinear sample show the object (walk 2: on a moving camera the sample of a pixel at an object's
+            // edge mixed in the neighbour's luma, and every high-contrast silhouette counted as flashing; the strict
+            // counts take only such samples, the plain counts stay as they were for comparison).
+            public bool Reproject(int p, float d, Cam o, int[] oIds, float[] oDepth, int[] oLuma, int id, out float luma, out bool inside)
             {
                 luma = 0f;
+                inside = false;
                 int x = p % Width, y = p / Width;
                 float nx = (x + 0.5f) / Width * 2f - 1f, ny = (y + 0.5f) / Height * 2f - 1f;
                 var v = new Vector3((nx + projection.m02) * d / projection.m00, (ny + projection.m12) * d / projection.m11, -d);
@@ -191,6 +203,7 @@ namespace DryRun.Tests
                 int x0 = (int)ox, y0 = (int)oy;
                 float fx = ox - x0, fy = oy - y0;
                 int i = y0 * Width + x0;
+                inside = oIds[i] == id && oIds[i + 1] == id && oIds[i + Width] == id && oIds[i + Width + 1] == id;
                 luma = Mathf.Lerp(Mathf.Lerp(oLuma[i], oLuma[i + 1], fx), Mathf.Lerp(oLuma[i + Width], oLuma[i + Width + 1], fx), fy);
                 return true;
             }
@@ -198,7 +211,7 @@ namespace DryRun.Tests
 
         class ObjectStat
         {
-            public long px, low, high;
+            public long px, low, high, pxS, lowS, highS;
             public int maxJump;
         }
 
@@ -235,7 +248,7 @@ namespace DryRun.Tests
                         int[] fixedIds = null, front = null;
                         var heat = new int[n];
                         var stats = new Dictionary<int, ObjectStat>();
-                        long evaluated = 0, lowAll = 0, highAll = 0, sparkle = 0, sparklePairs = 0;
+                        long evaluated = 0, lowAll = 0, highAll = 0, sparkle = 0, sparklePairs = 0, evaluatedS = 0, lowS = 0, highS = 0;
                         Color32[] pairA = null, pairB = null;
                         int pairAt = s.frames / 2;
                         for (int f = 0; f < s.frames; f++)
@@ -280,16 +293,19 @@ namespace DryRun.Tests
                                 int id = i1[p];
                                 // the same surface point in the frames before and after (still: the same pixel)
                                 float a, b;
+                                bool inA = true, inB = true;
                                 if (still)
                                 {
                                     a = luma[s0][p];
                                     b = luma[slot][p];
                                 }
-                                else if (id == 0 || !cams[s1].Reproject(p, d1[p], cams[s0], ids[s0], depth[s0], luma[s0], id, out a)
-                                         || !cams[s1].Reproject(p, d1[p], cams[slot], ids[slot], depth[slot], luma[slot], id, out b))
+                                else if (id == 0 || !cams[s1].Reproject(p, d1[p], cams[s0], ids[s0], depth[s0], luma[s0], id, out a, out inA)
+                                         || !cams[s1].Reproject(p, d1[p], cams[slot], ids[slot], depth[slot], luma[slot], id, out b, out inB))
                                     continue;
                                 if (!stats.TryGetValue(id, out ObjectStat st)) stats[id] = st = new ObjectStat();
+                                bool strict = inA && inB;
                                 st.px++;
+                                if (strict) st.pxS++;
                                 int up = (int)Math.Min(l1[p] - a, l1[p] - b);
                                 int down = (int)Math.Min(a - l1[p], b - l1[p]);
                                 int jump = Math.Max(up, down);
@@ -298,6 +314,11 @@ namespace DryRun.Tests
                                 heat[p]++;
                                 if (jump > st.maxJump) st.maxJump = jump;
                                 if (jump > High) st.high++;
+                                if (strict)
+                                {
+                                    st.lowS++;
+                                    if (jump > High) st.highS++;
+                                }
                             }
                         }
 
@@ -308,10 +329,13 @@ namespace DryRun.Tests
                             evaluated += kv.Value.px;
                             lowAll += kv.Value.low;
                             highAll += kv.Value.high;
+                            evaluatedS += kv.Value.pxS;
+                            lowS += kv.Value.lowS;
+                            highS += kv.Value.highS;
                         }
                         long waterPx = stats.Where(kv => Water(kv.Key)).Sum(kv => kv.Value.px), waterLow = stats.Where(kv => Water(kv.Key)).Sum(kv => kv.Value.low);
                         double perM(long x, long of) => of > 0 ? 1e6 * x / of : 0;
-                        File.AppendAllText($"{OutFolder}/flicker_stands.csv", F($"{tag};{s.name};{when};{s.mode} {s.rate};{s.frames};flash16 {perM(lowAll, evaluated):0} per Mpx-frame;flash40 {perM(highAll, evaluated):0} per Mpx-frame;sparkle {(sparklePairs > 0 ? 100.0 * sparkle / (sparklePairs * (double)n) : -1):0.000} %;water flash16 {perM(waterLow, waterPx):0}\n"));
+                        File.AppendAllText($"{OutFolder}/flicker_stands.csv", F($"{tag};{s.name};{when};{s.mode} {s.rate};{s.frames};flash16 {perM(lowAll, evaluated):0} per Mpx-frame;flash40 {perM(highAll, evaluated):0} per Mpx-frame;sparkle {(sparklePairs > 0 ? 100.0 * sparkle / (sparklePairs * (double)n) : -1):0.000} %;water flash16 {perM(waterLow, waterPx):0};strict16 {perM(lowS, evaluatedS):0};strict40 {perM(highS, evaluatedS):0}\n"));
 
                         var rows = stats.Where(kv => kv.Key > 0 && !Water(kv.Key) && kv.Value.low > 0)
                             .OrderByDescending(kv => kv.Value.low).Take(25).ToList();
@@ -350,7 +374,7 @@ namespace DryRun.Tests
                                     under = F($"under it {idBuffer.names[top.Key]} ({top.Value} px)");
                                 }
                             }
-                            lines.Add(F($"{tag};{s.name};{when};{++rank};{idBuffer.names[kv.Key]};{owner.transform.position.x:0.00} {owner.bounds.center.y:0.00} {owner.bounds.center.z:0.00};size {owner.bounds.size.magnitude:0.00};px-frames {st.px};flash16 {st.low};flash40 {st.high};rate16 {1000.0 * st.low / Math.Max(1, st.px):0.0} per k;max {st.maxJump};{glass};{under};{owner.transform.parent?.name}"));
+                            lines.Add(F($"{tag};{s.name};{when};{++rank};{idBuffer.names[kv.Key]};{owner.transform.position.x:0.00} {owner.bounds.center.y:0.00} {owner.bounds.center.z:0.00};size {owner.bounds.size.magnitude:0.00};px-frames {st.px};flash16 {st.low};flash40 {st.high};rate16 {1000.0 * st.low / Math.Max(1, st.px):0.0} per k;max {st.maxJump};{glass};{under};{owner.transform.parent?.name};strict16 {st.lowS};strict40 {st.highS}"));
                         }
                         File.AppendAllLines($"{OutFolder}/flicker_objects.csv", lines);
 

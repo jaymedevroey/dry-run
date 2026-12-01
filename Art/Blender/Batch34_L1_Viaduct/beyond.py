@@ -247,7 +247,7 @@ def houses(V, m, rng):
             K.sash_window(m, win_u, 0.85, width=1.05, height=1.60, lit=(hno, 0) in lit, dress="curtain")
             for i, uu in enumerate((u0 + 0.75, u0 + half - 1.75)):
                 K.sash_window(m, uu, 3.45, width=0.95, height=1.40, lit=(hno, i + 1) in lit,
-                              dress=("blind", 0.4) if i else "curtain")
+                              dress=("roller", 0.4) if i else "curtain")
             # party-wall line: a downpipe between the houses, house number plate
             m.box((u0 + 0.30, -0.012, 2.62), (u0 + 0.46, 0.0, 2.80), "Plastic_White")
         K.gutter(m, -0.05, L + 0.05, EAVES + 0.02, proj=0.20)
@@ -297,8 +297,10 @@ def build_lamp():
     return m
 
 
-def heras(m, u0, u1, yp, gnd, h=2.0):
-    """Mesh fence panels (galvanised tube frame, welded mesh) on rubber feet from u0 to u1 along a frame's u, at y yp."""
+def heras(m, u0, u1, yp, gnd, h=2.0, lod=0):
+    """Mesh fence panels (galvanised tube frame, welded mesh) on rubber feet from u0 to u1 along a frame's u, at y yp.
+    lod > 0: the welded mesh as one Galvanised_Mesh card per panel (geo.Model.card; walk 2, the wire under a pixel
+    shimmers from a distance), one mesh cell per UV unit."""
     n = max(1, int(math.ceil((u1 - u0) / 3.45)))
     pw = (u1 - u0) / n
     for k in range(n):
@@ -312,6 +314,10 @@ def heras(m, u0, u1, yp, gnd, h=2.0):
         m.cyl((a, yp, z0), (b, yp, z0), 0.02, "Galvanised", segs=8)
         m.cyl((a, yp, z1), (b, yp, z1), 0.02, "Galvanised", segs=8)
         nv = int((b - a) / 0.10)
+        if lod:
+            m.card(a, b, z0, z1, yp, "Galvanised_Mesh", (b - a) / nv, 0.30)
+            m.box((b - 0.01, yp - 0.03, z1 - 0.25), (b + 0.07, yp + 0.03, z1 - 0.18), "Galvanised")
+            continue
         for j in range(1, nv):
             uu = a + j * (b - a) / nv
             m.box((uu - 0.002, yp - 0.002, z0), (uu + 0.002, yp + 0.002, z1), "Galvanised")

@@ -45,7 +45,7 @@
     "Plastic_Dark"
    ],
    "bounds_size": [
-    1.2451,
+    1.2413,
     1.032,
     0.478
    ],
@@ -59,7 +59,7 @@
     "Plastic_Dark"
    ],
    "bounds_size": [
-    1.2451,
+    1.2413,
     1.032,
     0.478
    ],
@@ -102,6 +102,88 @@
     0.044
    ],
    "role": "X01 roadworks boundary, fence panel"
+  },
+  "SM_L1_Roadworks_MeshPanel_A_LOD1": {
+   "triangles": 126,
+   "slots": [
+    "Galvanised",
+    "Galvanised_Mesh"
+   ],
+   "bounds_size": [
+    2.2067,
+    1.97,
+    0.044
+   ],
+   "role": "X01 roadworks boundary, fence panel, LOD1 (mesh card)"
+  },
+  "SM_L1_Roadworks_MeshPanel_A_LOD2": {
+   "triangles": 126,
+   "slots": [
+    "Galvanised",
+    "Galvanised_Mesh"
+   ],
+   "bounds_size": [
+    2.2067,
+    1.97,
+    0.044
+   ],
+   "role": "X01 roadworks boundary, fence panel, LOD2 (mesh card)"
+  },
+  "SM_L1_Roadworks_MeshPanel_B_Orange_LOD1": {
+   "triangles": 1842,
+   "slots": [
+    "Galvanised",
+    "Galvanised_Mesh",
+    "Mesh_Orange",
+    "Plastic_Dark"
+   ],
+   "bounds_size": [
+    1.5,
+    1.97,
+    0.0556
+   ],
+   "role": "X01 roadworks boundary, fence panel, LOD1 (mesh card)"
+  },
+  "SM_L1_Roadworks_MeshPanel_B_Orange_LOD2": {
+   "triangles": 1842,
+   "slots": [
+    "Galvanised",
+    "Galvanised_Mesh",
+    "Mesh_Orange",
+    "Plastic_Dark"
+   ],
+   "bounds_size": [
+    1.5,
+    1.97,
+    0.0556
+   ],
+   "role": "X01 roadworks boundary, fence panel, LOD2 (mesh card)"
+  },
+  "SM_L1_Roadworks_MeshPanel_C_LOD1": {
+   "triangles": 126,
+   "slots": [
+    "Galvanised",
+    "Galvanised_Mesh"
+   ],
+   "bounds_size": [
+    3.39,
+    1.97,
+    0.044
+   ],
+   "role": "X01 roadworks boundary, fence panel, LOD1 (mesh card)"
+  },
+  "SM_L1_Roadworks_MeshPanel_C_LOD2": {
+   "triangles": 126,
+   "slots": [
+    "Galvanised",
+    "Galvanised_Mesh"
+   ],
+   "bounds_size": [
+    3.39,
+    1.97,
+    0.044
+   ],
+   "role": "X01 roadworks boundary, fence panel, LOD2 (mesh card)"
   },
   "SM_L1_Roadworks_FenceFoot": {
    "triangles": 264,
@@ -221,18 +303,18 @@
    "role": "P44 Excavator"
   },
   "SM_L1_Roadworks_Ground": {
-   "triangles": 12906,
+   "triangles": 12228,
    "slots": [
-    "Granite_Kerb",
     "Stone_Flag",
     "Asphalt",
     "Mud_Wet",
     "Spoil_Earth",
     "Water_Muddy",
-    "Concrete_Slab"
+    "Concrete_Slab",
+    "Granite_Kerb"
    ],
    "bounds_size": [
-    17.281,
+    16.8305,
     2.262,
     32.5
    ],
@@ -1532,6 +1614,12 @@
    "metallic": 0.0,
    "smooth": 0.15,
    "what": "pipe bedding sand in the trench bottom"
+  },
+  "Galvanised_Mesh": {
+   "albedo": "#A7ABAE",
+   "metallic": 1.0,
+   "smooth": 0.42,
+   "what": "the fence panels' welded mesh at a distance (LOD1, LOD2): one two-sided card, Galvanised with an alpha map of the 4 mm wires, one mesh cell per UV unit; alpha-blended in Unity"
   }
  },
  "slots_kit_standin": [

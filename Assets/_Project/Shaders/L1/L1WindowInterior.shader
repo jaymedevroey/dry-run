@@ -158,12 +158,16 @@ Shader "DryRun/L1 Window Interior"
                 float b = Hash(seed + 11.1);
                 float blind = kind > 0.5 ? (b < 0.5 ? 0.12 : 0.0) : (b < 0.25 ? 0.0 : b < 0.5 ? 0.35 : b < 0.75 ? 0.6 : 0.95);
                 bool curtains = kind < 0.5 && Hash(seed + 12.7) < 0.5;
+                // slats or folds, faded to their mean where a period comes under about two pixels (walk 2: the 83 mm
+                // slats stepped in and out of the pixels of a window 45 m off and the pane flashed); the derivatives
+                // are taken here, outside the branch
+                float folds = i.uv.x * W * 40.0 / 6.2832, slats = i.uv.y * H * 12.0;
+                half fadeF = (half)saturate(fwidth(folds) * 2.0 - 0.5), fadeS = (half)saturate(fwidth(slats) * 2.0 - 0.5);
                 if (i.uv.y > 1.0 - blind || (curtains && (i.uv.x < 0.14 || i.uv.x > 0.86)))
                 {
                     half glow = lit ? (half)(_LampIntensity * 0.22) : 0;
                     col = _BlindColor.rgb * (_LampColor.rgb * glow + _Ambient.rgb * 1.2);
-                    // slats or folds
-                    col *= curtains && blind == 0 ? (half)(0.8 + 0.2 * sin(i.uv.x * W * 40.0)) : (half)(0.85 + 0.15 * step(0.5, frac(i.uv.y * H * 12.0)));
+                    col *= curtains && blind == 0 ? (half)(0.8 + 0.2 * sin(folds * 6.2832) * (1.0h - fadeF)) : (half)(0.85 + 0.15 * lerp(step(0.5, frac(slats)), 0.5, fadeS));
                 }
 
                 col *= _Exposure;

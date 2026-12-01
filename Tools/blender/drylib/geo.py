@@ -190,5 +190,22 @@ class Model:
             face((po[i][0], po[i][1], pi[i][1], pi[i][0]), tangent)
         self.parts += 1
 
+    def card(self, x0, x1, z0, z1, y, slot, du, dv, ou=None, ov=None, core=True):
+        """A two-sided card (one quad, no thickness) in the local x-z plane at y, from x0 to x1 and z0 to z1, for a
+        repeating alpha map in Unity (walk 2: welded mesh and bar infill seen from a distance, where real wire under a
+        pixel shimmers). Its UVs are not the metre projection: u = (x - ou) / du, v = (z - ov) / dv (ou, ov default to
+        x0, z0), one cell of the map per UV unit; export.finish writes them."""
+        ou = x0 if ou is None else ou
+        ov = z0 if ov is None else ov
+        if not hasattr(self, "card_uv"):
+            self.card_uv = {}
+        vs = []
+        for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1)):
+            v = self._vert((x, y, z), core)
+            self.card_uv[v] = ((x - ou) / du, (z - ov) / dv)
+            vs.append(v)
+        self.bm.faces.new(vs).material_index = self.slot(slot)
+        self.parts += 1
+
     def core_bounds(self):
         return tuple(self.core_min), tuple(self.core_max)

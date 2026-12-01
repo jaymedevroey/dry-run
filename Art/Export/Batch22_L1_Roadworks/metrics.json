@@ -21,12 +21,12 @@
     -0.245
    ],
    "max": [
-    0.6226,
+    0.6187,
     1.032,
     0.233
    ],
    "size": [
-    1.2451,
+    1.2413,
     1.032,
     0.478
    ]
@@ -135,12 +135,12 @@
     -0.245
    ],
    "max": [
-    0.6226,
+    0.6187,
     1.032,
     0.233
    ],
    "size": [
-    1.2451,
+    1.2413,
     1.032,
     0.478
    ]
@@ -521,6 +521,316 @@
   "degenerate_faces": 0,
   "open_edges": 0,
   "parts": 58,
+  "notes": [],
+  "footprint": {
+   "builder": "X01 mesh panel at a 3.500 m joint pitch",
+   "match": null
+  }
+ },
+ "SM_L1_Roadworks_MeshPanel_A_LOD1": {
+  "role": "X01 roadworks boundary, fence panel, LOD1 (mesh card)",
+  "kind": "prop",
+  "triangles": 126,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Galvanised",
+   "Galvanised_Mesh"
+  ],
+  "unknown_slots": [
+   "Galvanised_Mesh"
+  ],
+  "bounds_unity": {
+   "min": [
+    -1.1033,
+    0.03,
+    -0.025
+   ],
+   "max": [
+    1.1033,
+    2.0,
+    0.019
+   ],
+   "size": [
+    2.2067,
+    1.97,
+    0.044
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "x",
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": null
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_MeshPanel_A_LOD1.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 4,
+  "parts": 6,
+  "notes": [],
+  "footprint": {
+   "builder": "X01 mesh panel at a 2.317 m joint pitch",
+   "match": null
+  }
+ },
+ "SM_L1_Roadworks_MeshPanel_A_LOD2": {
+  "role": "X01 roadworks boundary, fence panel, LOD2 (mesh card)",
+  "kind": "prop",
+  "triangles": 126,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Galvanised",
+   "Galvanised_Mesh"
+  ],
+  "unknown_slots": [
+   "Galvanised_Mesh"
+  ],
+  "bounds_unity": {
+   "min": [
+    -1.1033,
+    0.03,
+    -0.025
+   ],
+   "max": [
+    1.1033,
+    2.0,
+    0.019
+   ],
+   "size": [
+    2.2067,
+    1.97,
+    0.044
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "x",
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": null
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_MeshPanel_A_LOD2.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 4,
+  "parts": 6,
+  "notes": [],
+  "footprint": {
+   "builder": "X01 mesh panel at a 2.317 m joint pitch",
+   "match": null
+  }
+ },
+ "SM_L1_Roadworks_MeshPanel_B_Orange_LOD1": {
+  "role": "X01 roadworks boundary, fence panel, LOD1 (mesh card)",
+  "kind": "prop",
+  "triangles": 1842,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Galvanised",
+   "Galvanised_Mesh",
+   "Mesh_Orange",
+   "Plastic_Dark"
+  ],
+  "unknown_slots": [
+   "Galvanised_Mesh",
+   "Mesh_Orange"
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.75,
+    0.03,
+    -0.0316
+   ],
+   "max": [
+    0.75,
+    2.0,
+    0.024
+   ],
+   "size": [
+    1.5,
+    1.97,
+    0.0556
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": null
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_MeshPanel_B_Orange_LOD1.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 4,
+  "parts": 149,
+  "notes": [],
+  "footprint": {
+   "builder": "X01 mesh panel at a 1.600 m joint pitch",
+   "match": null
+  }
+ },
+ "SM_L1_Roadworks_MeshPanel_B_Orange_LOD2": {
+  "role": "X01 roadworks boundary, fence panel, LOD2 (mesh card)",
+  "kind": "prop",
+  "triangles": 1842,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Galvanised",
+   "Galvanised_Mesh",
+   "Mesh_Orange",
+   "Plastic_Dark"
+  ],
+  "unknown_slots": [
+   "Galvanised_Mesh",
+   "Mesh_Orange"
+  ],
+  "bounds_unity": {
+   "min": [
+    -0.75,
+    0.03,
+    -0.0316
+   ],
+   "max": [
+    0.75,
+    2.0,
+    0.024
+   ],
+   "size": [
+    1.5,
+    1.97,
+    0.0556
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": null
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_MeshPanel_B_Orange_LOD2.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 4,
+  "parts": 149,
+  "notes": [],
+  "footprint": {
+   "builder": "X01 mesh panel at a 1.600 m joint pitch",
+   "match": null
+  }
+ },
+ "SM_L1_Roadworks_MeshPanel_C_LOD1": {
+  "role": "X01 roadworks boundary, fence panel, LOD1 (mesh card)",
+  "kind": "prop",
+  "triangles": 126,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Galvanised",
+   "Galvanised_Mesh"
+  ],
+  "unknown_slots": [
+   "Galvanised_Mesh"
+  ],
+  "bounds_unity": {
+   "min": [
+    -1.695,
+    0.03,
+    -0.025
+   ],
+   "max": [
+    1.695,
+    2.0,
+    0.019
+   ],
+   "size": [
+    3.39,
+    1.97,
+    0.044
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "x",
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": null
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_MeshPanel_C_LOD1.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 4,
+  "parts": 6,
+  "notes": [],
+  "footprint": {
+   "builder": "X01 mesh panel at a 3.500 m joint pitch",
+   "match": null
+  }
+ },
+ "SM_L1_Roadworks_MeshPanel_C_LOD2": {
+  "role": "X01 roadworks boundary, fence panel, LOD2 (mesh card)",
+  "kind": "prop",
+  "triangles": 126,
+  "budget": 3000,
+  "within_budget": true,
+  "material_slots": [
+   "Galvanised",
+   "Galvanised_Mesh"
+  ],
+  "unknown_slots": [
+   "Galvanised_Mesh"
+  ],
+  "bounds_unity": {
+   "min": [
+    -1.695,
+    0.03,
+    -0.025
+   ],
+   "max": [
+    1.695,
+    2.0,
+    0.019
+   ],
+   "size": [
+    3.39,
+    1.97,
+    0.044
+   ]
+  },
+  "pivot": "local origin; placed at the builder transform listed under placements",
+  "placements": [],
+  "grid": {
+   "extents_on_grid": false,
+   "extents_off_grid_axes": [
+    "x",
+    "y",
+    "z"
+   ],
+   "pivot_on_grid": null
+  },
+  "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_MeshPanel_C_LOD2.fbx",
+  "degenerate_faces": 0,
+  "open_edges": 4,
+  "parts": 6,
   "notes": [],
   "footprint": {
    "builder": "X01 mesh panel at a 3.500 m joint pitch",
@@ -1061,7 +1371,6 @@
   ],
   "unknown_slots": [
    "Timber_Rough",
-   "Concrete_Slab",
    "Film_Wrap"
   ],
   "bounds_unity": {
@@ -1155,7 +1464,6 @@
   ],
   "unknown_slots": [
    "Timber_Rough",
-   "Concrete_Slab",
    "Film_Wrap"
   ],
   "bounds_unity": {
@@ -1338,9 +1646,7 @@
    "Granite_Kerb"
   ],
   "unknown_slots": [
-   "Spoil_Earth",
-   "Asphalt",
-   "Granite_Kerb"
+   "Spoil_Earth"
   ],
   "bounds_unity": {
    "min": [
@@ -1534,8 +1840,7 @@
   "unknown_slots": [
    "Paint_Plant_Black",
    "Mud_Wet",
-   "Paint_Plant_Yellow",
-   "Glass_Window"
+   "Paint_Plant_Yellow"
   ],
   "bounds_unity": {
    "min": [
@@ -1591,30 +1896,26 @@
  "SM_L1_Roadworks_Ground": {
   "role": "G14 roadworks ground",
   "kind": "architecture",
-  "triangles": 12906,
+  "triangles": 12228,
   "budget": 40000,
   "within_budget": true,
   "material_slots": [
-   "Granite_Kerb",
    "Stone_Flag",
    "Asphalt",
    "Mud_Wet",
    "Spoil_Earth",
    "Water_Muddy",
-   "Concrete_Slab"
+   "Concrete_Slab",
+   "Granite_Kerb"
   ],
   "unknown_slots": [
-   "Granite_Kerb",
-   "Stone_Flag",
-   "Asphalt",
    "Mud_Wet",
    "Spoil_Earth",
-   "Water_Muddy",
-   "Concrete_Slab"
+   "Water_Muddy"
   ],
   "bounds_unity": {
    "min": [
-    -11.2,
+    -10.7495,
     -2.25,
     17.5
    ],
@@ -1624,7 +1925,7 @@
     50.0
    ],
    "size": [
-    17.281,
+    16.8305,
     2.262,
     32.5
    ]
@@ -1651,7 +1952,7 @@
    "pivot_on_grid": true
   },
   "fbx": "Art/Export/Batch22_L1_Roadworks/SM_L1_Roadworks_Ground.fbx",
-  "degenerate_faces": 0,
+  "degenerate_faces": 1,
   "open_edges": 0,
   "parts": 58,
   "notes": [],

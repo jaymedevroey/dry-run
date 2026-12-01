@@ -409,6 +409,18 @@
    "smooth": 0.42,
    "source": "drylib.materials"
   },
+  "Galvanised_Bars": {
+   "albedo": "#A7ABAE",
+   "metallic": 1.0,
+   "smooth": 0.42,
+   "source": "Batch34_L1_Viaduct/build.py"
+  },
+  "Galvanised_Mesh": {
+   "albedo": "#A7ABAE",
+   "metallic": 1.0,
+   "smooth": 0.42,
+   "source": "Batch22_L1_Roadworks/placement.json"
+  },
   "Glass_Car_Tint": {
    "albedo": "#1E2326",
    "metallic": 0.0,

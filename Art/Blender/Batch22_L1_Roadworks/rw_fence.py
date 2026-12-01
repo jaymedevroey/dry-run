@@ -62,9 +62,11 @@ def barrier(colour):
         y0 = sy * 0.215
         m.box((-hx + 0.05, min(y0, y0 + sy * 0.018), 0.30), (hx - 0.05, max(y0, y0 + sy * 0.018), 0.34), slot, bevel=0.004)
     # interlocking knuckles: +x end low and high, -x end in the middle (they nest at the 1.15 m pitch)
-    for x, spans in ((0.575, ((0.12, 0.30), (0.62, 0.80))), (-0.575, ((0.34, 0.58),))):
+    # The male knuckles are a size under the female ones (walk 2: two units on uneven ground overlapped their
+    # knuckles' spans, and the same cylinder in the same place flashed white through red with TAA's jitter).
+    for x, spans, r in ((0.575, ((0.12, 0.30), (0.62, 0.80)), 0.046), (-0.575, ((0.34, 0.58),), 0.05)):
         for z0, z1 in spans:
-            m.cyl((x, 0.0, z0), (x, 0.0, z1), 0.05, slot, segs=10)
+            m.cyl((x, 0.0, z0), (x, 0.0, z1), r, slot, segs=10)
             m.box((min(x, x - math.copysign(0.07, x)), -0.04, z0), (max(x, x - math.copysign(0.07, x)), 0.04, z1), slot)
     m.cyl((0.575, 0.0, 0.10), (0.575, 0.0, 0.84), 0.016, C.PDARK, segs=8)       # connecting pin
     m.cyl((0.575, 0.0, 0.84), (0.575, 0.0, 0.86), 0.03, C.PDARK, segs=8)
@@ -92,13 +94,20 @@ TUBE_R = 0.019
 LEG = 0.03          # bottom of the legs above the ground, inside the foot's holes
 
 
-def panel(name, pitch, orange=False):
+def panel(name, pitch, orange=False, lod=0):
     """Temporary fence panel: galvanised 38 mm tube frame, welded mesh of 4 mm wire at 75 x 225 mm modelled as real
-    wire (square section), legs into the rubber feet. orange: orange barrier mesh tied over the lower 1.2 m."""
+    wire (square section), legs into the rubber feet. orange: orange barrier mesh tied over the lower 1.2 m.
+    lod 1 and 2 (the _LOD1 and _LOD2 files, from 4 m in Unity): the same tubes and the welded
+    mesh as one two-sided card in the wires' mid plane (slot Galvanised_Mesh, an alpha map of one mesh cell per UV
+    unit; card_uv below). Walk 2: the real 4 mm wire is under a pixel from about 4 m, and a panel seen along the fence
+    line packs its wires into moire that TAA cannot hold (the roadworks stand, 7300 flashes on one panel); the card's
+    mipmapped alpha averages the wires into an even veil instead."""
     L = pitch - C.GAP
     hx = L / 2
-    m = geo.Model(f"SM_L1_{C.ZONE}_{name}", "prop", footprint=None,
-                  builder=f"X01 mesh panel at a {pitch:.3f} m joint pitch", role="X01 roadworks boundary, fence panel")
+    suffix = f"_LOD{lod}" if lod else ""
+    m = geo.Model(f"SM_L1_{C.ZONE}_{name}{suffix}", "prop", footprint=None,
+                  builder=f"X01 mesh panel at a {pitch:.3f} m joint pitch", role="X01 roadworks boundary, fence panel"
+                  + (f", LOD{lod} (mesh card)" if lod else ""))
     xp = hx - TUBE_R
     for sx in (-1, 1):
         m.cyl((sx * xp, 0, LEG), (sx * xp, 0, PANEL_H), TUBE_R, C.GALV, segs=8)
@@ -107,10 +116,17 @@ def panel(name, pitch, orange=False):
     w = 0.002
     z0, z1 = 0.16 + TUBE_R, PANEL_H - 0.03 - TUBE_R
     nv = max(2, int(round((2 * xp) / 0.075)))
+    nh = max(2, int(round((z1 - z0) / 0.225)))
+    if lod:
+        # u: one vertical wire spacing per unit, v: one horizontal spacing per unit, the wires on the integers
+        m.card(-xp, xp, z0 - 0.004, z1 + 0.004, 2 * w, C.MESH_CARD, 2 * xp / nv, (z1 - z0) / nh, ou=-xp, ov=z0)
+        m.box((-0.06, -0.025, PANEL_H - 0.11), (0.06, -0.021, PANEL_H - 0.05), C.GALV)
+        if orange:
+            orange_mesh(m, xp, 0.2, 1.4)
+        return m
     for i in range(1, nv):
         x = -xp + 2 * xp * i / nv
         m.box((x - w, -w, z0 - 0.004), (x + w, w, z1 + 0.004), C.GALV)
-    nh = max(2, int(round((z1 - z0) / 0.225)))
     for j in range(nh + 1):
         z = z0 + (z1 - z0) * j / nh
         m.box((-xp, w, z - w), (xp, 3 * w, z + w), C.GALV)
