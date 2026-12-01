@@ -160,7 +160,7 @@ namespace DryRun.Level
             return tris;
         }
 
-        static bool LodShown(LODGroup g, Renderer r, Camera camera)
+        public static bool LodShown(LODGroup g, Renderer r, Camera camera)
         {
             LOD[] lods = g.GetLODs();
             float size = g.size * Mathf.Max(Mathf.Abs(g.transform.lossyScale.x), Mathf.Abs(g.transform.lossyScale.y), Mathf.Abs(g.transform.lossyScale.z));
