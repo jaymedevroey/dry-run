@@ -1,6 +1,6 @@
 {
  "batch": "Batch28_L1_Backdrop",
- "triangles_total_placed": 203074,
+ "triangles_total_placed": 203118,
  "budget": 200000,
  "slots": {
   "Brick_RedBrown": {
@@ -380,9 +380,9 @@
     "K09",
     "X09"
    ],
-   "triangles": 6576,
+   "triangles": 6620,
    "instances": 1,
-   "triangles_placed": 6576,
+   "triangles_placed": 6620,
    "material_slots": [
     "Grass_Wet"
    ],
@@ -392,7 +392,7 @@
     502.0
    ],
    "pivot": "plan centre of the bounds on their base",
-   "open_edges": 278,
+   "open_edges": 290,
    "degenerate_faces": 0,
    "night_only": false,
    "fbx": "Art/Export/Batch28_L1_Backdrop/SM_L1_Backdrop_Terrain.fbx"

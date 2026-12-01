@@ -149,7 +149,34 @@ def terrain(m):
             if f.normal.z < 0:
                 f.normal_flip()
             kept += 1
+    cut_jeweller(m)
     return kept, len(xs), len(zs)
+
+
+def cut_jeweller(m):
+    """The jeweller has a basement (LEVEL_L1 4): the ground at -0.2 must not run through it. On the first walk (01-12)
+    the grass plane lay across the basement stair at -0.2, a dark green floor where the flight goes down. The terrain
+    is cut on every edge line of the jeweller's parts and every face inside a part's footprint goes."""
+    import bmesh
+    bm = m.bm
+    parts = [W.poly_xy(b["footprint"]) for b in W.BLOCK["buildings"] if b["id"] in W.BLOCK["jeweller"]["parts"]]
+    xs = [p[0] for q in parts for p in q]
+    zs = [p[1] for q in parts for p in q]
+    box = (min(xs) - 0.1, max(xs) + 0.1, min(zs) - 0.1, max(zs) + 0.1)
+
+    def near():
+        fs = [f for f in bm.faces if min(v.co.x for v in f.verts) <= box[1] and max(v.co.x for v in f.verts) >= box[0]
+              and min(v.co.y for v in f.verts) <= box[3] and max(v.co.y for v in f.verts) >= box[2]]
+        return list({v for f in fs for v in f.verts}) + list({e for f in fs for e in f.edges}) + fs
+
+    for q in parts:
+        for i in range(len(q)):
+            a, b = q[i], q[(i + 1) % len(q)]
+            bmesh.ops.bisect_plane(bm, geom=near(), dist=1e-6, plane_co=(a[0], a[1], 0.0),
+                                   plane_no=(-(b[1] - a[1]), b[0] - a[0], 0.0))
+    kill = [f for f in bm.faces if any(W.inside(q, *f.calc_center_median().xy) for q in parts)]
+    bmesh.ops.delete(bm, geom=kill, context="FACES")
+    return len(kill)
 
 # ---------------------------------------------------------------- railway (K10)
 
