@@ -56,11 +56,18 @@ namespace DryRun.EditorTools
             Renderer[] r0 = go.GetComponentsInChildren<Renderer>(true);
             GameObject g1 = (GameObject)PrefabUtility.InstantiatePrefab(lod1, go.transform);
             GameObject g2 = (GameObject)PrefabUtility.InstantiatePrefab(lod2, go.transform);
-            foreach (GameObject g in new[] { g1, g2 })
+            // Each LOD file keeps its own root pose relative to LOD0's: the placement replaced LOD0's root pose, so the
+            // others sit under it with (LOD0 root)^-1 x (their root). Batch24's _LOD1/_LOD2 files carry the Blender axis
+            // conversion on their root (270, 180, 0) where the LOD0 file has an empty root; reset to identity, the
+            // vehicles stood on their noses, 4.5 m tall black boxes seen from below.
+            GameObject source = PrefabUtility.GetCorrespondingObjectFromSource(go);
+            Matrix4x4 inverse0 = source != null ? LocalMatrix(source.transform).inverse : Matrix4x4.identity;
+            foreach ((GameObject g, GameObject asset) in new[] { (g1, lod1), (g2, lod2) })
             {
-                g.transform.localPosition = Vector3.zero;
-                g.transform.localRotation = Quaternion.identity;
-                g.transform.localScale = Vector3.one;
+                Matrix4x4 m = inverse0 * LocalMatrix(asset.transform);
+                g.transform.localPosition = m.GetPosition();
+                g.transform.localRotation = m.rotation;
+                g.transform.localScale = m.lossyScale;
             }
 
             Renderer[] r1 = g1.GetComponentsInChildren<Renderer>(true), r2 = g2.GetComponentsInChildren<Renderer>(true);
@@ -79,6 +86,8 @@ namespace DryRun.EditorTools
             group.fadeMode = LODFadeMode.None;
             return true;
         }
+
+        static Matrix4x4 LocalMatrix(Transform t) => Matrix4x4.TRS(t.localPosition, t.localRotation, t.localScale);
 
         // ---------------------------------------------------------------- printed cards
         // A batch's 'textures' {Key: png} print on the slot Paper_<Key> (Paper_Rota, Paper_Checklist, Paper_SafeNote,

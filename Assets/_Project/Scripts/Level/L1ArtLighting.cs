@@ -52,6 +52,7 @@ namespace DryRun.Level
         public Light[] nightLights = new Light[0];
         public Light[] allDayLights = new Light[0];             // the underpass's lamps: on by day as by night
         public Light[] dayLights = new Light[0];                // the jeweller's shop lights: on while the shop is open
+        public Light[] windowSky = new Light[0];                // baked area lights inside the showroom's panes: the day sky (L1Lighting)
         public Volume interiorVolume;                           // the jeweller's inside: its own exposure by day and by night
         public VolumeProfile interiorDayProfile, interiorNightProfile;   // none for day: the volume is off by day
 
@@ -128,6 +129,8 @@ namespace DryRun.Level
             foreach (Light l in allDayLights)
                 if (l != null) l.enabled = true;
             foreach (Light l in dayLights)
+                if (l != null) l.enabled = isDay;
+            foreach (Light l in windowSky)
                 if (l != null) l.enabled = isDay;
             if (interiorVolume != null)
             {

@@ -13,8 +13,9 @@ namespace DryRun.Level
         static Volume overrideVolume;
         static readonly List<(Light light, LightShadows was)> softened = new List<(Light, LightShadows)>();
         static readonly List<(ScriptableRendererFeature feature, bool was)> features = new List<(ScriptableRendererFeature, bool)>();
+        static readonly List<Behaviour> disabled = new List<Behaviour>();
 
-        // Passes by name: ssao, taa, sharpen, grain, bloom, softshadows, fog, post, shadows.
+        // Passes by name: ssao, taa, sharpen, grain, bloom, softshadows, fog, post, shadows, planar (the canal's planar reflection).
         public static void SwitchOff(Camera camera, ICollection<string> off)
         {
             Restore();
@@ -33,6 +34,9 @@ namespace DryRun.Level
             }
             if (off.Contains("post")) data.renderPostProcessing = false;
             if (off.Contains("fog")) RenderSettings.fog = false;
+            if (off.Contains("planar"))
+                foreach (L1PlanarReflection p in Object.FindObjectsByType<L1PlanarReflection>(FindObjectsInactive.Exclude))
+                    if (p.enabled) { disabled.Add(p); p.enabled = false; }
             if (off.Contains("shadows")) data.renderShadows = false;
             if (off.Contains("ssao"))
                 foreach (ScriptableRendererFeature f in RendererFeatures())
@@ -59,6 +63,8 @@ namespace DryRun.Level
             features.Clear();
             foreach (var (l, was) in softened) if (l != null) l.shadows = was;
             softened.Clear();
+            foreach (Behaviour b in disabled) if (b != null) b.enabled = true;
+            disabled.Clear();
             if (overrideVolume != null) Object.Destroy(overrideVolume.gameObject);
             overrideVolume = null;
         }

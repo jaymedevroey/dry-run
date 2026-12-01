@@ -160,6 +160,7 @@ namespace DryRun.EditorTools
                     if (m != null && m.IsKeywordEnabled("_EMISSION")) m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
 
             report.Add($"renderers: {contributing} contribute to the bake, {interior} on the Interior layer");
+            WindowSky(level, art, report);
 
             // The phase's lights bake their bounce (Mixed); the rest (alarm strobes, torches, LEDs) stay real-time only.
             var baked = new HashSet<Light>();
@@ -170,8 +171,10 @@ namespace DryRun.EditorTools
             foreach (Light l in art.replacedGreyboxLights) if (l != null) baked.Remove(l);
             int mixed = 0, interiorLights = 0, outsideOnly = 0, shadowed = 0;
             var shadowLights = new List<Light>();
+            var sky = new HashSet<Light>(art.windowSky.Where(l => l != null));
             foreach (Light l in level.GetComponentsInChildren<Light>(true).Concat(artRoot.GetComponentsInChildren<Light>(true)))
             {
+                if (sky.Contains(l)) continue;     // WindowSky set them up: baked only, Interior layer
                 l.lightmapBakeType = baked.Contains(l) ? LightmapBakeType.Mixed : LightmapBakeType.Realtime;
                 if (baked.Contains(l)) mixed++;
                 // Inside lamps light the inside only, so none reaches the pavement through a wall. Outside lamps without
@@ -208,6 +211,60 @@ namespace DryRun.EditorTools
 
             BuildVolumes(level, artRoot, inside);
             InteriorExposure(art, report);
+        }
+
+        // Daylight through the showroom's windows. The reference render (Batch41 build.py, day) lights the room through
+        // its panes with rectangular "sky" area lights; the bake's sky alone, through the shop window, the canal window
+        // and the fanlight, left the room to its downlights. One baked rectangle light per pane of the jeweller's shell
+        // that opens the showroom to the outside, 4 cm inside the glass, the pane's size, facing into the room, the
+        // reference's sky colour; Baked only (URP renders no area light in real time: the light lives in the Day probe
+        // scenario, so it costs nothing at run time), on by day only, so the Night scenario has none. Inside the glass
+        // and facing in, it cannot light the pavement: the exterior probes behind it see its back.
+        public static float WindowSkyIntensity = 6f;
+        const string WindowSkyGroup = "Window Sky";
+
+        static void WindowSky(Transform level, L1ArtLighting art, List<string> report)
+        {
+            for (int c = art.transform.childCount - 1; c >= 0; c--)
+                if (art.transform.GetChild(c).name == WindowSkyGroup) Object.DestroyImmediate(art.transform.GetChild(c).gameObject);
+            var rooms = level.GetComponentsInChildren<RoomVolume>(true).Where(v => v.roomName == "Showroom").Select(v => v.bounds).ToList();
+            if (rooms.Count == 0) { art.windowSky = new Light[0]; return; }
+            Bounds main = rooms.OrderByDescending(b => b.size.x * b.size.z).First();
+            Transform jeweller = art.transform.Find("jeweller");
+            Transform group = LevelKit.Group(WindowSkyGroup, art.transform);
+            var lights = new List<Light>();
+            var notes = new List<string>();
+            foreach (Renderer r in jeweller != null ? jeweller.GetComponentsInChildren<Renderer>(true) : new Renderer[0])
+            {
+                if (!r.name.EndsWith("_Pane", StringComparison.Ordinal) && !r.transform.name.Contains("_Pane")) continue;
+                if (!r.sharedMaterials.Any(m => m != null && m.name.Contains("Glass"))) continue;
+                Bounds b = r.bounds;
+                if (!rooms.Any(room => { Bounds e = room; e.Expand(1.0f); return e.Contains(b.center); })) continue;
+                bool alongX = b.size.x <= b.size.z;     // the pane's thin axis is its normal
+                float thin = Mathf.Min(b.size.x, b.size.z);
+                if (thin > 0.05f) { notes.Add($"{r.name} not axis-aligned ({b.size.x:0.00} x {b.size.z:0.00}), no sky light"); continue; }
+                Vector3 inward = alongX ? new Vector3(Mathf.Sign(main.center.x - b.center.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(main.center.z - b.center.z));
+                float width = alongX ? b.size.z : b.size.x;
+                var l = new GameObject("Window Sky " + r.name.Split('_').FirstOrDefault(s => System.Text.RegularExpressions.Regex.IsMatch(s, @"^O\d\d$"))).AddComponent<Light>();
+                l.transform.SetParent(group, false);
+                l.transform.position = b.center + inward * 0.04f;
+                l.transform.rotation = Quaternion.LookRotation(inward, Vector3.up);
+                l.type = LightType.Rectangle;
+                l.areaSize = new Vector2(width, b.size.y);
+                l.color = new Color(0.86f, 0.89f, 0.93f);     // #DCE3EC, the reference's panels
+                l.intensity = WindowSkyIntensity;
+                l.lightmapBakeType = LightmapBakeType.Baked;
+                l.shadows = LightShadows.Soft;
+                l.renderingLayerMask = (int)InteriorLayer;
+                l.enabled = art.IsDay;
+                lights.Add(l);
+                notes.Add(FormattableString.Invariant($"{l.name}: {width:0.00} x {b.size.y:0.00} m at ({l.transform.position.x:0.00}, {l.transform.position.y:0.00}, {l.transform.position.z:0.00}) facing {inward}"));
+            }
+
+            art.windowSky = lights.ToArray();
+            EditorUtility.SetDirty(art);
+            report.Add(FormattableString.Invariant($"window sky: {lights.Count} baked area lights in the showroom's panes at {WindowSkyIntensity:0.0} (day scenario only)"));
+            report.AddRange(notes.Select(n => "  " + n));
         }
 
         // Exposure per zone. With the bounce baked the inside by day is lit by its windows and its own fittings, and at the

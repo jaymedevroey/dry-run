@@ -307,6 +307,22 @@ void LitPassFragment(
         half3 l1Direct = LightingPhysicallyBased(l1Brdf, l1Main, inputData.normalWS, inputData.viewDirectionWS);
         color.rgb = max(half3(0, 0, 0), color.rgb - l1Direct * l1Depth * (1.0h - (half)_L1EnclosureParams.y));
     }
+    // the canal mirrors its surroundings: the planar reflection takes the place of the probe's reflection in URP's
+    // environment specular term (GlossyEnvironmentReflection x EnvironmentBRDFSpecular x occlusion), the ripple's
+    // slope shifting it, so the viaduct and the far bank waver in the water
+    if (_PlanarReflection > 0.0h && _L1PlanarReflectionOn > 0.5 && abs(inputData.positionWS.y - _L1PlanarReflectionPlane) < 0.12)
+    {
+        BRDFData l1Water;
+        InitializeBRDFData(surfaceData, l1Water);
+        half3 l1Reflect = reflect(-inputData.viewDirectionWS, inputData.normalWS);
+        half l1Fresnel = Pow4(1.0h - saturate(dot(inputData.normalWS, inputData.viewDirectionWS)));
+        half3 l1Probe = GlossyEnvironmentReflection(l1Reflect, inputData.positionWS, l1Water.perceptualRoughness, 1.0h, inputData.normalizedScreenSpaceUV);
+        float2 l1Uv = (inputData.normalizedScreenSpaceUV + inputData.normalWS.xz * _L1PlanarDistortion - _L1PlanarReflectionRect.xy) / _L1PlanarReflectionRect.zw;
+        l1Uv.x = 1.0 - l1Uv.x;
+        half3 l1Planar = SAMPLE_TEXTURE2D_LOD(_L1PlanarReflectionTex, sampler_L1PlanarReflectionTex, saturate(l1Uv), 0).rgb;
+        half3 l1Spec = EnvironmentBRDFSpecular(l1Water, l1Fresnel) * surfaceData.occlusion * _PlanarReflection;
+        color.rgb = max(half3(0, 0, 0), color.rgb + (l1Planar - l1Probe) * l1Spec);
+    }
     color.rgb = MixFog(color.rgb, inputData.fogCoord);
     color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));
 

@@ -18,6 +18,10 @@
 #   _Saturation: the albedo's saturation (1 as authored; under 1 towards its luminance: a set too vivid for its slot).
 #   _FootGrime: splash-back and soot at the foot of walls (vertical faces, the lowest metre above the street, y 0).
 #   _WaterFlow: canal water, the normal map scrolled in two layers at two angles and speeds by time (0: off).
+#   _PlanarReflection: canal water mirrors the planar reflection (L1PlanarReflection: a camera mirrored about the
+#     water plane renders _L1PlanarReflectionTex while the canal is in view; _L1PlanarReflectionOn 0 otherwise). Its
+#     colour replaces the reflection probe's in the surface's specular environment term, on fragments within 0.12 m of
+#     _L1PlanarReflectionPlane only (roof puddles and the sump share the canal's material), shifted by the ripple's slope.
 #   Globals _L1Enclosure*: an enclosed volume (the viaduct underpass) the open-sky ambient and the probes cannot see
 #     into: indirect light (ambient and reflections) and the main light (the day's veiled sun, the night's moon: both stand
 #     for the sky) fade with the depth past its mouth plane; the punctual lights (its lamps) still light it.
@@ -45,6 +49,8 @@ half _TintVariation;
 half _Saturation;
 half _FootGrime;
 half _WaterFlow;
+half _UVSwap;
+half _PlanarReflection;
 """
 t = t.replace("half _Surface;\n", "half _Surface;\n" + props, 1)
 assert "_WeatherColorR" in t
@@ -76,6 +82,13 @@ float4 _L1EnclosureMax;
 float4 _L1EnclosurePlane;
 float4 _L1EnclosurePlane2;   // a second mouth (xyz 0: none); the depth is the nearer mouth's
 float4 _L1EnclosureParams;
+
+// the planar reflection of the canal (L1PlanarReflection): rendered mirrored left to right, at the main camera's view
+TEXTURE2D(_L1PlanarReflectionTex);  SAMPLER(sampler_L1PlanarReflectionTex);
+float _L1PlanarReflectionOn;
+float _L1PlanarReflectionPlane;
+float _L1PlanarDistortion;
+float4 _L1PlanarReflectionRect;   // the viewport rectangle the reflection covers (x, y min; width, height)
 
 // 0 outside the enclosure or at its mouth, 1 at full depth
 half L1EnclosureDepth(float3 p)
@@ -208,8 +221,12 @@ slope = """#if defined(REQUIRES_WORLD_SPACE_TANGENT_INTERPOLATOR)
     }
 #endif
 """
+uvswap = ("    // _UVSwap: the texture's V along the mesh's U (Floor_Boards: the shell's boards run along U, the set's along V)\n"
+          "    output.uv = TRANSFORM_TEX(_UVSwap > 0.5 ? input.texcoord.yx : input.texcoord, _BaseMap);\n")
+assert f.count("    output.uv = TRANSFORM_TEX(input.texcoord, _BaseMap);\n") == 1
+f = f.replace("    output.uv = TRANSFORM_TEX(input.texcoord, _BaseMap);\n", uvswap, 1)
 f = f.replace("    InitializeStandardLitSurfaceData(input.uv, surfaceData);\n",
-              slope + "    InitializeStandardLitSurfaceData(input.uv, surfaceData);\n    ApplyWeather(input.weatherColour, input.uv, input.positionWS, normalize(input.normalWS.xyz), surfaceData);\n", 1)
+              slope + "    InitializeStandardLitSurfaceData(input.uv, surfaceData);\n    if (_UVSwap > 0.5h) surfaceData.normalTS.xy = surfaceData.normalTS.yx;   // the swap mirrors the tangent frame\n    ApplyWeather(input.weatherColour, input.uv, input.positionWS, normalize(input.normalWS.xyz), surfaceData);\n", 1)
 enclosure = """    half4 color = UniversalFragmentPBR(inputData, surfaceData);
     // inside an enclosure the main light (it stands for the sky) fades with depth, as the ambient does
     half l1Depth = L1EnclosureDepth(inputData.positionWS);
@@ -221,9 +238,25 @@ enclosure = """    half4 color = UniversalFragmentPBR(inputData, surfaceData);
         half3 l1Direct = LightingPhysicallyBased(l1Brdf, l1Main, inputData.normalWS, inputData.viewDirectionWS);
         color.rgb = max(half3(0, 0, 0), color.rgb - l1Direct * l1Depth * (1.0h - (half)_L1EnclosureParams.y));
     }
+    // the canal mirrors its surroundings: the planar reflection takes the place of the probe's reflection in URP's
+    // environment specular term (GlossyEnvironmentReflection x EnvironmentBRDFSpecular x occlusion), the ripple's
+    // slope shifting it, so the viaduct and the far bank waver in the water
+    if (_PlanarReflection > 0.0h && _L1PlanarReflectionOn > 0.5 && abs(inputData.positionWS.y - _L1PlanarReflectionPlane) < 0.12)
+    {
+        BRDFData l1Water;
+        InitializeBRDFData(surfaceData, l1Water);
+        half3 l1Reflect = reflect(-inputData.viewDirectionWS, inputData.normalWS);
+        half l1Fresnel = Pow4(1.0h - saturate(dot(inputData.normalWS, inputData.viewDirectionWS)));
+        half3 l1Probe = GlossyEnvironmentReflection(l1Reflect, inputData.positionWS, l1Water.perceptualRoughness, 1.0h, inputData.normalizedScreenSpaceUV);
+        float2 l1Uv = (inputData.normalizedScreenSpaceUV + inputData.normalWS.xz * _L1PlanarDistortion - _L1PlanarReflectionRect.xy) / _L1PlanarReflectionRect.zw;
+        l1Uv.x = 1.0 - l1Uv.x;
+        half3 l1Planar = SAMPLE_TEXTURE2D_LOD(_L1PlanarReflectionTex, sampler_L1PlanarReflectionTex, saturate(l1Uv), 0).rgb;
+        half3 l1Spec = EnvironmentBRDFSpecular(l1Water, l1Fresnel) * surfaceData.occlusion * _PlanarReflection;
+        color.rgb = max(half3(0, 0, 0), color.rgb + (l1Planar - l1Probe) * l1Spec);
+    }
 """
 f = f.replace("    half4 color = UniversalFragmentPBR(inputData, surfaceData);\n", enclosure, 1)
-for k in ("L1EnclosureDepth(inputData.positionWS)", "half4 color               : COLOR", "weatherColour             : COLOR", "output.weatherColour", "ApplyWeather(", "_SlopeProject", "#define REQUIRES_WORLD_SPACE_POS_INTERPOLATOR"):
+for k in ("L1EnclosureDepth(inputData.positionWS)", "_L1PlanarReflectionTex", "half4 color               : COLOR", "weatherColour             : COLOR", "output.weatherColour", "ApplyWeather(", "_SlopeProject", "#define REQUIRES_WORLD_SPACE_POS_INTERPOLATOR"):
     assert k in f, k
 write("L1WeatherLitForwardPass.hlsl", (HEAD % "Shaders/LitForwardPass.hlsl") + f)
 
@@ -245,10 +278,12 @@ s = s.replace("        [ToggleUI] _ReceiveShadows", """        // L1 weathering 
         _MossScale("Moss UV scale", Float) = 1
         _SlopeProject("Slope projection (roof slates)", Float) = 0
         _SlopeTile("Slope projection metres per tile", Float) = 2
+        _UVSwap("Swap U and V (texture V along mesh U)", Float) = 0
         _TintVariation("World tint variation", Range(0, 0.5)) = 0
         _Saturation("Albedo saturation", Range(0, 1.5)) = 1
         _FootGrime("Grime at the foot of walls", Range(0, 1)) = 0
         _WaterFlow("Animated water ripple (0 off)", Float) = 0
+        _PlanarReflection("Planar reflection of the canal (0 off)", Range(0, 1)) = 0
 
         [ToggleUI] _ReceiveShadows""", 1)
 s = s.replace('#include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"', '#include "L1WeatherLitInput.hlsl"')
