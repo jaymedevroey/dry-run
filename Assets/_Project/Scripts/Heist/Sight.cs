@@ -24,7 +24,7 @@ namespace DryRun.Heist
         {
             Vector3 chest = Chest(target);
             distance = Vector3.Distance(eye, chest);
-            if (distance > range) return false;
+            if (distance > range || Admin.On) return false;   // admin mode: nothing sees the player
             HidingSpot spot = HidingSpot.Hiding(target);
             if (spot != null && !spot.ExposedTo(eye)) return false;
             return Visible(eye, forward, fov, chest) || Visible(eye, forward, fov, target.EyePosition);
@@ -39,6 +39,7 @@ namespace DryRun.Heist
         // opening: the searcher reaches in under the desk or the cloth (GDD 13.7).
         public static bool ClearLine(Vector3 eye, FirstPersonController target)
         {
+            if (Admin.On) return false;   // admin mode: nobody gets hold of the player
             HidingSpot found = HidingSpot.FoundIn(target);
             if (found != null && found.AtOpening(eye)) return true;
             return !Physics.Linecast(eye, Chest(target), Mask, QueryTriggerInteraction.Ignore) ||

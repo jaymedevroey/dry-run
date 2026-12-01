@@ -30,6 +30,19 @@ namespace DryRun.Player
         public HidingSpot HiddenIn { get; private set; }
         public float crawlSpeed = 1f;
         public bool Frozen { get; set; }
+        // Developer admin flight (AdminMode): the capsule is off and AdminMode moves the body; no walking, crouching or
+        // footsteps while it lasts.
+        public bool Flying
+        {
+            get => flying;
+            set
+            {
+                if (flying == value) return;
+                flying = value;
+                verticalVelocity = 0f;
+                if (!IsTraversing) controller.enabled = !value;
+            }
+        }
         public bool IsGrounded => controller.enabled && controller.isGrounded;
         public float Yaw { get; private set; }
         public float Pitch { get; private set; }
@@ -44,6 +57,7 @@ namespace DryRun.Player
         float eyeHeight;
         float eyeOverride = -1f;
         bool wasGrounded;
+        bool flying;
         float stride;
 
         void Awake()
@@ -77,7 +91,7 @@ namespace DryRun.Player
                 return;
             }
 
-            if (!IsTraversing)
+            if (!IsTraversing && !flying)
             {
                 UpdateCrouch(input.crouch);
                 Move(input.move, input.sprint);
@@ -105,7 +119,7 @@ namespace DryRun.Player
 
             controller.enabled = false;
             transform.position = position;
-            controller.enabled = true;
+            controller.enabled = !flying;
             verticalVelocity = 0f;
             SetLook(yaw, 0f);
         }
@@ -134,7 +148,7 @@ namespace DryRun.Player
 
             eyeOverride = -1f;
             verticalVelocity = 0f;
-            controller.enabled = true;
+            controller.enabled = !flying;
             IsTraversing = false;
         }
 
@@ -178,7 +192,7 @@ namespace DryRun.Player
             }
 
             verticalVelocity = 0f;
-            controller.enabled = true;
+            controller.enabled = !flying;
             IsTraversing = false;
         }
 
