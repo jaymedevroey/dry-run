@@ -11,7 +11,20 @@ ROOM = "Showroom"
 
 # Showroom furniture of the JSON -> the instance that fills it
 JSON_FIT = {"Display Island": P + "Case_Island", "Sales Counter": P + "Counter_Sales", "Wall Case": P + "Case_Wall",
-            "Tower Case": "SM_Case_Tower_A", "Consultation Table": "SM_Table_Consultation_A"}
+            "Tower Case": P + "Case_Tall", "Watch Case": P + "Case_Tall", "Consultation Desk": P + "Desk_Consultation"}
+
+# The north wall run (walk of 01-12), one system (sr_models MODULE): from the canal display's room edge eastward the
+# consultation desk (one module), a tall case (half), the wall case (two modules) with the wall cabinet over it, a tall
+# case (half). All 0.6 m deep on one front line (z 5.3); the run ends at x 3.6, clear of both loops' 1.38 m body.
+RUN_Z = 5.6
+DESK_X = (-0.8, 0.3)
+TALL_W_X = (0.3, 0.85)
+WALL_X = (0.85, 3.05)
+TALL_E_X = (3.05, 3.6)
+
+
+def mid(r):
+    return round((r[0] + r[1]) / 2, 4)
 
 
 def _i(model, pos, yaw=0.0, solid=False, ident=None, reuse=None, scale=1.0, **kw):
@@ -27,22 +40,22 @@ def _i(model, pos, yaw=0.0, solid=False, ident=None, reuse=None, scale=1.0, **kw
 def furniture():
     out = [
         _i(P + "Case_Island", (3.5, 0, 3.0), 0, True, "Display Island", json="jeweller.furniture 'Display Island'"),
-        _i(P + "Case_Wall", (2.3, 0, 5.625), 0, True, "Wall Case", json="jeweller.furniture 'Wall Case'"),
-        _i(P + "Case_WallUpper", (2.3, 1.3, 5.9), 0, False, "Wall Case",
-           note="wall-hung over the Wall Case, inside its outline; pivot on the wall face"),
-        _i(P + "Case_Watch", (4.1, 0, 5.675), 0, True, "Watch Case",
-           note="not in the JSON: the larger room's watch case, x 3.6..4.6 against the north wall; outside both "
-                "loops' 1.38 m body (see check). The plan's former lock-up has no free wall for it"),
+        _i(P + "Case_Wall", (mid(WALL_X), 0, RUN_Z), 0, True, "Wall Case", json="jeweller.furniture 'Wall Case'"),
+        _i(P + "Case_WallUpper", (mid(WALL_X), 1.35, 5.9), 0, False, "Wall Case",
+           note="wall-hung over the Wall Case: the same 2.2 m and module joint, 1.35 to the 2.1 m top line; pivot on "
+                "the wall face"),
+        _i(P + "Case_Tall", (mid(TALL_W_X), 0, RUN_Z), 0, True, "Tower Case", json="jeweller.furniture 'Tower Case'",
+           note="the run's west tall case: busts and earrings"),
+        _i(P + "Case_Tall", (mid(TALL_E_X), 0, RUN_Z), 0, True, "Watch Case", json="jeweller.furniture 'Watch Case'",
+           note="the run's east tall case: watches"),
+        _i(P + "Desk_Consultation", (mid(DESK_X), 0, RUN_Z), 0, True, "Consultation Desk",
+           json="jeweller.furniture 'Consultation Desk'",
+           note="fitted at the west end of the run, out of both doors' walking lines; no hiding spot (GDD 13.7)"),
         _i(P + "Counter_Sales", (6.5, 0, 3.1), 0, True, "Sales Counter", json="jeweller.furniture 'Sales Counter'"),
         _i(P + "O12_Display", (-1.0, 0, 4.55), 0, True, "O12",
            json="jeweller.floors.ground.windows 'Canal window' display", note="open back: reached from the showroom"),
-        _i("SM_Case_Tower_A", (0.8, 0, 5.6), 180, True, "Tower Case", B01, json="jeweller.furniture 'Tower Case'",
-           material_override={"Stainless_Brushed": "Brass_Aged"},
-           note="hinged glass door to the room; suggested slot override so its trim matches the brass of the new cases"),
-        _i("SM_Table_Consultation_A", (-0.1, 0, 5.45), 0, True, "Consultation Table", B01,
-           json="jeweller.furniture 'Consultation Table'", note="no hiding spot (GDD 13.7)"),
-        _i("SM_Prop_Chair_Consultation_A", (-0.4, 0, 4.72), 0, True, "Customer Chair 1", B01),
-        _i("SM_Prop_Chair_Consultation_A", (0.25, 0, 4.72), 0, True, "Customer Chair 2", B01),
+        _i("SM_Prop_Chair_Consultation_A", (0.06, 0, 5.24), 0, True, "Customer Chair", B01,
+           note="tucked under the consultation desk, in its knee hole (x -0.4..0.28)"),
         _i("SM_Case_Window_Door_A", (4.45, 0.9, 0.98), 0, False, "Showcase", B01,
            json="jeweller.security.showcase", note="access door on the showroom face of Batch29's O03 display back "
            "(face at z 0.96); hinge at x 4.45, leaf to -x; card level 1"),
@@ -61,14 +74,14 @@ def dressing():
         _i(P + "SalesCounter_Dressing", cs, 0, False, "Sales Counter",
            note="authored in the counter's frame: same pivot and yaw as the counter",
            printed_text=["counter sign: REPAIRS", "ledger: ruled lines"]),
-        _i(P + "StepStool", (6.55, 0.118, 2.9), 90, False, "Sales Counter", note="in the counter's north staff bay"),
+        _i(P + "StepStool", (6.55, 0.118, 2.86), 90, False, "Sales Counter", note="in the counter's north staff bay"),
         _i(P + "WasteBin", (6.55, 0.118, 2.3), 0, False, "Sales Counter", note="in the counter's south staff bay"),
         _i(P + "WallClock", (7.15, 2.45, 5.9), 0, False, note="north wall over the staff door"),
         _i(P + "Mirror", (5.75, 1.15, 0.1), 180, False, note="south pier between the shop window and the side door"),
         _i(P + "Radiator", (5.75, 0, 0.1), 180, False, note="under the mirror; 0.1 m deep, outside the loop body"),
         _i(P + "Certificate", (3.88, 1.72, 5.9), 0, False, printed_text=["CERTIFICATE", "Canal Street Guild of Goldsmiths, member"]),
         _i(P + "Certificate", (4.32, 1.72, 5.9), 0, False, printed_text=["CERTIFICATE", "Diploma in Watch Repair, A. Hale"]),
-        _i(P + "Certificate", (-0.1, 1.35, 5.9), 0, False, printed_text=["CERTIFICATE", "Registered Valuer"]),
+        _i(P + "Certificate", (-0.6, 1.3, 5.9), 0, False, printed_text=["CERTIFICATE", "Registered Valuer"]),
         _i(P + "Sign_Hanging", (6.5, 3.0, 3.1), 90, False, printed_text=["WATCH REPAIRS - VALUATIONS (both faces)"],
            note="bottom at 2.05 m, over the counter only"),
         _i(P + "DoorMat", (-0.05, 0, 1.07), FRONT_YAW, False, "Front Door"),
@@ -78,7 +91,7 @@ def dressing():
         _i(P + "OverDoorHeater", (-0.394, 2.75, 0.866), FRONT_YAW, False, "Front Door",
            note="on the canted wall over the transom (head 2.7)"),
         _i(P + "BrollyStand", (-0.78, 0, 1.77), 0, True, "Front Door", note="against the canted wall north of the door"),
-        _i(P + "Pendant", (-0.1, 3.0, 5.45), 0, False, "Consultation Table"),
+        _i(P + "Pendant", (-0.17, 3.0, 5.55), 0, False, "Consultation Desk"),
         _i(P + "O03_BackFacing", (2.44, 0, 0.96), 0, False, "O03",
            note="fixed to the showroom face of Batch29's display back (z 0.96), west of the showcase door; 34 mm "
                 "deep at most, the island loop's body starts at z 1.01",
@@ -87,7 +100,7 @@ def dressing():
     return out
 
 
-DOWNLIGHTS = [(1.7, 5.1), (2.9, 5.1), (4.1, 5.0), (2.7, 3.0), (4.3, 3.0), (6.5, 2.6), (6.5, 3.7), (1.3, 1.9),
+DOWNLIGHTS = [(1.4, 5.1), (2.5, 5.1), (4.1, 5.0), (2.7, 3.0), (4.3, 3.0), (6.5, 2.6), (6.5, 3.7), (1.3, 1.9),
               (5.3, 1.3), (7.5, 1.2), (7.5, 4.9), (5.3, 4.6), (0.2, 2.1), (0.4, 3.9), (0.8, 5.1)]
 O12_DOWN = [(-0.95, 4.0), (-0.95, 5.1)]
 SECURITY = (3.5, 3.0)
@@ -123,16 +136,16 @@ def lights():
     spot("Security Downlight", (SECURITY[0], 2.96, SECURITY[1]), "#FFE6C2", 8.0, 6.0, 50, True, True,
          "Security Downlight")
     for name, pts, fit in (("Island Case", [(3.0, 0.8, 3.0), (4.0, 0.8, 3.0)], "Display Island"),
-                           ("Wall Case", [(1.7, 0.8, 5.62), (2.9, 0.8, 5.62)], "Wall Case"),
-                           ("Upper Wall Case", [(1.7, 1.95, 5.76), (2.9, 1.95, 5.76)], "Wall Case"),
-                           ("Watch Case", [(4.1, 1.35, 5.68)], "Watch Case"),
-                           ("Sales Counter Case", [(6.5, 0.8, 3.7)], "Sales Counter"),
-                           ("Tower Case", [(0.8, 1.3, 5.6)], "Tower Case")):
+                           ("Wall Case", [(1.4, 0.8, 5.6), (2.5, 0.8, 5.6)], "Wall Case"),
+                           ("Upper Wall Case", [(1.4, 1.9, 5.75), (2.5, 1.9, 5.75)], "Wall Case"),
+                           ("Watch Case", [(mid(TALL_E_X), 1.55, 5.6)], "Watch Case"),
+                           ("Sales Counter Case", [(6.5, 0.8, 3.65)], "Sales Counter"),
+                           ("Tower Case", [(mid(TALL_W_X), 1.55, 5.6)], "Tower Case")):
         for k, p in enumerate(pts):
             point(f"{name} LED {k + 1}", p, "#FFF6E8", 0.6, 0.8, True, False, fit)
     for k, z in enumerate((3.95, 4.55, 5.15)):
         point(f"O12 Display LED {k + 1}", (-1.12, 0.75, z), "#FFF6E8", 0.6, 0.9, True, True, "O12")
-    point("Consultation Pendant", (-0.1, 1.55, 5.45), "#FFE9C8", 1.5, 2.5, True, False, "Consultation Table")
+    point("Consultation Pendant", (-0.17, 1.55, 5.55), "#FFE9C8", 1.5, 2.5, True, False, "Consultation Desk")
     return L
 
 
@@ -179,46 +192,44 @@ def stock():
         add(m, x, d, z, 0, 1, "Display Island")
     tickets("Display Island", d, [(2.63, 2.555), (3.30, 2.555), (3.69, 2.555), (4.38, 2.555), (2.84, 2.85),
                                    (4.035, 2.85), (3.14, 3.16), (3.88, 3.17)])
-    # wall case (customers south): two rows per bay
-    rows = [("RingTray", 1.33, 5.5), ("RingTray", 1.715, 5.5), ("RingTray", 2.10, 5.5),
-            ("WatchTray", 2.50, 5.5), ("WatchTray", 2.885, 5.5), ("WatchTray", 3.27, 5.5),
-            ("ChainPad", 1.3, 5.76), ("ChainPad", 1.55, 5.76), ("ChainPad", 1.8, 5.76), ("EarringStand", 2.1, 5.77),
-            ("BangleStand", 2.45, 5.77), ("RingCones", 2.7, 5.76), ("PendantBar", 2.95, 5.77),
-            ("EarringStand", 3.2, 5.77), ("RingBox", 3.4, 5.76)]
+    # wall case (x 0.85..3.05, deck 0.632; customers south): two rows per module
+    rows = [("RingTray", 1.07, 5.45), ("RingTray", 1.40, 5.45), ("RingTray", 1.73, 5.45),
+            ("WatchTray", 2.17, 5.45), ("WatchTray", 2.50, 5.45), ("WatchTray", 2.83, 5.45),
+            ("ChainPad", 1.0, 5.74), ("ChainPad", 1.25, 5.74), ("ChainPad", 1.5, 5.74), ("EarringStand", 1.76, 5.75),
+            ("BangleStand", 2.12, 5.75), ("RingCones", 2.38, 5.74), ("PendantBar", 2.62, 5.75),
+            ("EarringStand", 2.84, 5.75), ("RingBox", 2.98, 5.74)]
     for m, x, z in rows:
         add(m, x, d, z, 0, 1, "Wall Case")
-    tickets("Wall Case", d, [(1.33, 5.405), (2.10, 5.405), (2.50, 5.405), (3.27, 5.405), (1.55, 5.68)])
-    # upper wall case: floor of the case 1.36, shelves 1.608 and 1.848
-    for m, x, y, z, s in (("Bust", 1.48, 1.36, 5.78, 0.45), ("Bust", 1.98, 1.36, 5.78, 0.45),
-                          ("EarringStand", 2.62, 1.36, 5.77, 1), ("Bust", 3.1, 1.36, 5.78, 0.45),
-                          ("RingBox", 1.5, 1.608, 5.76, 1), ("RingBox", 1.78, 1.608, 5.76, 1),
-                          ("PendantBar", 2.12, 1.608, 5.77, 1), ("BangleStand", 2.7, 1.608, 5.77, 1),
-                          ("RingCones", 3.15, 1.608, 5.76, 1), ("ChainPad", 1.6, 1.848, 5.77, 1),
-                          ("RingTray", 2.02, 1.848, 5.77, 1), ("WatchTray", 2.72, 1.848, 5.77, 1),
-                          ("ChainPad", 3.17, 1.848, 5.77, 1)):
+    tickets("Wall Case", d, [(1.07, 5.355), (1.73, 5.355), (2.17, 5.355), (2.83, 5.355), (1.25, 5.66)])
+    # wall cabinet (floor 1.41, shelf 1.728 on the 1.72 line)
+    for m, x, y, z, s in (("Bust", 1.15, 1.41, 5.77, 0.45), ("Bust", 1.65, 1.41, 5.77, 0.45),
+                          ("EarringStand", 2.25, 1.41, 5.76, 1), ("Bust", 2.75, 1.41, 5.77, 0.45),
+                          ("RingBox", 1.1, 1.728, 5.75, 1), ("RingBox", 1.35, 1.728, 5.75, 1),
+                          ("PendantBar", 1.7, 1.728, 5.76, 1), ("BangleStand", 2.25, 1.728, 5.76, 1),
+                          ("RingCones", 2.75, 1.728, 5.75, 1)):
         add(m, x, y, z, 0, s, "Wall Case (upper)")
-    tickets("Wall Case (upper)", 1.608, [(2.42, 5.7), (3.32, 5.7)])
-    # watch case: deck 0.832, shelves 1.068 and 1.298
-    for m, x, y, z, yw in (("WatchTray", 3.79, 0.832, 5.62, 0), ("WatchTray", 4.41, 0.832, 5.62, 0),
-                           ("WatchPillow", 3.8, 0.832, 5.78, 0), ("WatchPillow", 4.1, 0.832, 5.76, 0),
-                           ("WatchPillow", 4.4, 0.832, 5.78, 0),
-                           ("WatchTray", 3.86, 1.068, 5.67, 3), ("WatchPillow", 4.25, 1.068, 5.67, 0),
-                           ("WatchPillow", 4.43, 1.068, 5.67, 0), ("WatchTray", 4.1, 1.298, 5.67, -2),
-                           ("WatchPillow", 4.45, 1.298, 5.67, 0), ("WatchPillow", 3.74, 1.298, 5.67, 0)):
+    tickets("Wall Case (upper)", 1.728, [(2.0, 5.68), (2.95, 5.68)])
+    # tall cases (deck 0.632, shelves 0.958, 1.358, 1.728)
+    xw, xe = mid(TALL_W_X), mid(TALL_E_X)
+    for m, x, y, z, s in (("RingCones", xw - 0.1, 0.632, 5.5, 1), ("EarringStand", xw + 0.1, 0.632, 5.55, 1),
+                          ("Bust", xw, 0.958, 5.62, 0.45), ("Bust", xw, 1.358, 5.62, 0.45),
+                          ("PendantBar", xw - 0.08, 1.728, 5.62, 1), ("RingBox", xw + 0.12, 1.728, 5.55, 1)):
+        add(m, x, y, z, 0, s, "Tower Case")
+    tickets("Tower Case", 0.632, [(xw, 5.38)])
+    for m, x, y, z, yw in (("WatchTray", xe, 0.632, 5.45, 0), ("WatchPillow", xe - 0.12, 0.632, 5.7, 0),
+                           ("WatchPillow", xe + 0.12, 0.632, 5.7, 0),
+                           ("WatchPillow", xe - 0.14, 0.958, 5.55, 0), ("WatchPillow", xe, 0.958, 5.55, 0),
+                           ("WatchPillow", xe + 0.14, 0.958, 5.55, 0), ("WatchTray", xe, 1.358, 5.55, 0),
+                           ("WatchPillow", xe - 0.1, 1.728, 5.55, 0), ("WatchPillow", xe + 0.1, 1.728, 5.55, 0)):
         add(m, x, y, z, yw, 1, "Watch Case")
-    tickets("Watch Case", 0.832, [(3.86, 5.56), (4.34, 5.56)])
-    # tower (Batch01, deck 0.832, door to the south)
-    add("Bust", 0.8, 0.832, 5.66, 0, 0.8, "Tower Case")
-    add("RingCones", 0.66, 0.832, 5.44, 0, 1, "Tower Case")
-    add("EarringStand", 0.96, 0.832, 5.45, 0, 1, "Tower Case")
-    tickets("Tower Case", 0.832, [(0.8, 5.38)])
+    tickets("Watch Case", 0.632, [(xe - 0.1, 5.36), (xe + 0.1, 5.36)])
     # sales counter showcase (north section, customers west)
-    for m, x, z in (("RingTray", 6.33, 3.38), ("RingTray", 6.33, 3.70), ("RingTray", 6.33, 4.02),
-                    ("ChainPad", 6.53, 3.33), ("ChainPad", 6.53, 3.55), ("ChainPad", 6.53, 3.77),
-                    ("ChainPad", 6.53, 3.99), ("RingBox", 6.7, 3.35), ("RingBox", 6.7, 3.6), ("RingBox", 6.7, 3.85),
-                    ("RingBox", 6.7, 4.1)):
+    for m, x, z in (("RingTray", 6.33, 3.33), ("RingTray", 6.33, 3.65), ("RingTray", 6.33, 3.97),
+                    ("ChainPad", 6.53, 3.28), ("ChainPad", 6.53, 3.5), ("ChainPad", 6.53, 3.72),
+                    ("ChainPad", 6.53, 3.94), ("RingBox", 6.7, 3.3), ("RingBox", 6.7, 3.55), ("RingBox", 6.7, 3.8),
+                    ("RingBox", 6.7, 4.05)):
         add(m, x, d, z, 90, 1, "Sales Counter")
-    tickets("Sales Counter", d, [(6.24, 3.38), (6.24, 4.02)], 90)
+    tickets("Sales Counter", d, [(6.24, 3.33), (6.24, 3.97)], 90)
     # O12 (faces the street, west): busts on the risers, pieces on the blocks, boxes on the bed
     for yc, blocks in ((3.95, ("WatchPillow", "RingCones")), (4.55, ("WatchPillow", "WatchPillow")),
                        (5.15, ("BangleStand", "WatchPillow"))):

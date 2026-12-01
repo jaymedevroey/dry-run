@@ -1,5 +1,5 @@
 """Batch 41 models: the showroom's cases and counters (on Batch01's shopfitting assemblies, so the finish level matches
-the reused tower, table and chairs), the O12 open-backed display, and the dressing that makes the shop a place someone
+the reused chair), the O12 open-backed display, and the dressing that makes the shop a place someone
 works in. Every model is authored in level orientation (Blender x east, y north, z up) with its pivot at the plan
 centre of its base, unless the docstring says it hangs on a wall (pivot on the wall face, model in front of it, -y)
 or from the ceiling (pivot on the ceiling, model below it). Free-standing dressing faces -y at yaw 0."""
@@ -43,6 +43,25 @@ BORROWED = {
     "Fabric_Linen": dict(albedo="#D3C7AD", metallic=0.0, smooth=0.20, kind="plain", unity="Batch29 M_Fabric_Linen"),
     "Foliage_Green": dict(albedo="#4F5B36", metallic=0.0, smooth=0.20, kind="plain", unity="L1 kit M_Foliage_Green"),
 }
+
+
+# One shopfitter's system (walk of 01-12: the cases were of random sizes). Every case and counter is built from these:
+# module widths of 1.1 m and half a module (0.55 m); one plinth (Batch01's 0.1 m, set back 0.05 m); one counter height
+# (0.95 m, deck at 0.62 m); wall units 0.6 m deep on one front line; tall cases and the wall-hung cabinets end on one
+# top line (2.1 m, the door heads); the same brass trim; the tall cases' glass shelves on the counter line, the wall
+# cabinets' underside and the wall cabinets' shelf line, so the lines run through the whole wall.
+MODULE = 1.1
+HALF = MODULE / 2
+COUNTER_H = 0.95
+DECK = 0.62
+CARCASS = 0.60
+WALL_D = 0.6
+TOP_LINE = 2.1
+CANOPY = 0.08
+UPPER_Z0 = 1.35
+UPPER_D = 0.3
+SHELF_LINES = (COUNTER_H, UPPER_Z0, 1.72)
+DESK_H = 0.75
 
 
 def load_b01():
@@ -106,28 +125,31 @@ def case_island():
 
 
 def case_wall():
-    m = geo.Model(PRE + "Case_Wall", kind="hero", footprint=((-1.2, -0.275, 0), (1.2, 0.275, 0.95)),
-                  builder="L1_block.json jeweller.furniture 'Wall Case' rect [1.1, 5.35, 3.5, 5.9], height 0.95",
-                  role="Wall counter case against the north wall: cupboards and sliding glass doors to the room "
-                       "(south), felt back against the wall, brass frame, LED profile")
+    L, D = 2 * MODULE, WALL_D
+    m = geo.Model(PRE + "Case_Wall", kind="hero", footprint=((-L / 2, -D / 2, 0), (L / 2, D / 2, COUNTER_H)),
+                  builder="L1_block.json jeweller.furniture 'Wall Case' rect [0.85, 5.3, 3.05, 5.9], height 0.95",
+                  role="Wall counter case against the north wall, two 1.1 m modules: cupboards and sliding glass doors "
+                       "to the room (south), felt back against the wall, brass frame, LED profile")
     m.push(rz(90))        # canonical staff -x -> south (the room), customer +x -> the wall
-    B01.cabinet(m, 2.4, 0.55, 0.60, "plinth", (2, 1, "door"), modules=2)
-    m.box((-0.275, -1.2, 0.60), (0.275, 1.2, 0.62), WV, bevel=0.002)
-    B01.vitrine(m, 2.4, 0.55, 0.62, 0.95, modules=2, staff="sliding")
-    hx = 0.275
-    m.box((hx - 0.03, -1.18, 0.632), (hx - 0.02, -0.012, 0.895), FF)
-    m.box((hx - 0.03, 0.012, 0.632), (hx - 0.02, 1.18, 0.895), FF)
-    led(m, hx - 0.034, hx - 0.024, -1.2 + 0.03, 1.2 - 0.03, 0.902, 0.905)
+    B01.cabinet(m, L, D, CARCASS, "plinth", (2, 1, "door"), modules=2)
+    m.box((-D / 2, -L / 2, CARCASS), (D / 2, L / 2, DECK), WV, bevel=0.002)
+    B01.vitrine(m, L, D, DECK, COUNTER_H, modules=2, staff="sliding")
+    hx = D / 2
+    m.box((hx - 0.03, -L / 2 + 0.02, DECK + 0.012), (hx - 0.02, -0.012, COUNTER_H - 0.055), FF)
+    m.box((hx - 0.03, 0.012, DECK + 0.012), (hx - 0.02, L / 2 - 0.02, COUNTER_H - 0.055), FF)
+    led(m, hx - 0.034, hx - 0.024, -L / 2 + 0.03, L / 2 - 0.03, 0.902, 0.905)
     m.pop()
     return m
 
 
 def case_wall_upper():
-    m = geo.Model(PRE + "Case_WallUpper", kind="prop", footprint=((-1.15, -0.28, 0), (1.15, 0.0, 0.8)),
-                  builder="none: wall-hung over the Wall Case, inside its outline (no floor footprint)",
-                  role="Wall-hung glazed cabinet over the wall case: veneer carcass, felt back, two glass shelves on "
-                       "brass studs, sliding glass front in a brass track, LED strip under the top")
-    L, D, H, t = 2.3, 0.28, 0.8, 0.018
+    L, D, H, t = 2 * MODULE, UPPER_D, TOP_LINE - UPPER_Z0, 0.018
+    m = geo.Model(PRE + "Case_WallUpper", kind="prop", footprint=((-L / 2, -D, 0), (L / 2, 0.0, H)),
+                  builder="none: wall-hung over the Wall Case, its 2.2 m and its module joint, from 1.35 m to the "
+                          "2.1 m top line (no floor footprint)",
+                  role="Wall-hung glazed cabinet over the wall case: veneer carcass, felt back, a glass shelf on "
+                       "brass studs on the 1.72 m shelf line, sliding glass front in a brass track, LED strip under "
+                       "the top")
     hx = L / 2
     m.box((-hx, -t, 0), (hx, 0.0, H), WV, skip=("+y",))                                  # back on the wall
     m.box((-hx + t, -t - 0.004, 0.06), (hx - t, -t, H - 0.06), FF)                         # felt back
@@ -136,7 +158,7 @@ def case_wall_upper():
     for x0, x1 in ((-hx, -hx + t), (hx - t, hx)):
         m.box((x0, -D, 0.06), (x1, -t, H - 0.06), WV, bevel=0.0015)
     m.box((-0.009, -D + 0.04, 0.06), (0.009, -t, H - 0.06), WV)                             # centre division
-    for z in (0.30, 0.54):
+    for z in (SHELF_LINES[2] - UPPER_Z0,):
         for a, b in ((-hx + t, -0.009), (0.009, hx - t)):
             m.box((a + 0.002, -D + 0.045, z), (b - 0.002, -t - 0.004, z + 0.008), GL)
             for xs in (a + 0.04, b - 0.04):
@@ -147,64 +169,103 @@ def case_wall_upper():
     m.box((-hx + t, -D + 0.006, 0.075), (0.02, -D + 0.012, H - 0.075), GL)
     m.box((-0.02, -D + 0.018, 0.075), (hx - t, -D + 0.024, H - 0.075), GL)
     for x in (-0.04, 0.04):
-        m.box((x - 0.012, -D + 0.0005 + (0.018 if x > 0 else 0.0), 0.35), (x + 0.012, -D + 0.006 + (0.018 if x > 0 else 0.0), 0.42), BR)
+        m.box((x - 0.012, -D + 0.0005 + (0.018 if x > 0 else 0.0), 0.2), (x + 0.012, -D + 0.006 + (0.018 if x > 0 else 0.0), 0.27), BR)
     m.box((-hx + 0.03, -D + 0.04, H - 0.072), (hx - 0.03, -D + 0.05, H - 0.06), BR)        # LED profile
     led(m, -hx + 0.035, hx - 0.035, -D + 0.041, -D + 0.049, H - 0.075, H - 0.072)
     return m
 
 
-def case_watch():
-    m = geo.Model(PRE + "Case_Watch", kind="hero", footprint=((-0.5, -0.225, 0), (0.5, 0.225, 1.6)),
-                  builder="none in the JSON: the larger room's watch case, north wall x 3.6..4.6 (outside both loops' "
-                          "1.38 m body)",
-                  role="Watch cabinet: cupboard base, hinged glass door on brass patch fittings, two glass shelves, lit "
-                       "canopy; the tower case's family at wall depth")
-    m.push(rz(90))
-    B01.cabinet(m, 1.0, 0.45, 0.80, "plinth", (2, 1, "door"), modules=1)
-    m.box((-0.225, -0.5, 0.80), (0.225, 0.5, 0.82), WV, bevel=0.002)
-    B01.vitrine(m, 1.0, 0.45, 0.82, 1.52, modules=1, staff="hinged", top="canopy")
-    hx = 0.225
-    m.box((hx - 0.03, -0.48, 0.832), (hx - 0.02, 0.48, 1.49), FF)
-    for z in (1.06, 1.29):
-        m.box((-hx + 0.03, -0.47, z), (hx - 0.032, 0.47, z + 0.008), GL)
-        for ys in (-0.45, 0.45):
+def case_tall():
+    L, D = HALF, WALL_D
+    m = geo.Model(PRE + "Case_Tall", kind="hero", footprint=((-L / 2, -D / 2, 0), (L / 2, D / 2, TOP_LINE)),
+                  builder="L1_block.json jeweller.furniture 'Tower Case' rect [0.3, 5.3, 0.85, 5.9] and 'Watch Case' "
+                          "rect [3.05, 5.3, 3.6, 5.9], height 2.1",
+                  role="Tall case, half a module: the wall counter's cupboard base and deck, a hinged glass door on "
+                       "brass patch fittings to the room, glass shelves on the counter line, the wall cabinets' "
+                       "underside and their shelf line, lit canopy up to the 2.1 m top line")
+    m.push(rz(90))        # canonical staff -x -> south (the room), customer +x -> the wall
+    B01.cabinet(m, L, D, CARCASS, "plinth", (1, 1, "door"), modules=1)
+    m.box((-D / 2, -L / 2, CARCASS), (D / 2, L / 2, DECK), WV, bevel=0.002)
+    B01.vitrine(m, L, D, DECK, TOP_LINE - CANOPY, modules=1, staff="hinged", top="canopy")
+    hx = D / 2
+    m.box((hx - 0.03, -L / 2 + 0.02, DECK + 0.012), (hx - 0.02, L / 2 - 0.02, TOP_LINE - CANOPY - 0.03), FF)
+    for z in SHELF_LINES:
+        m.box((-hx + 0.03, -L / 2 + 0.03, z), (hx - 0.032, L / 2 - 0.03, z + 0.008), GL)
+        for ys in (-L / 2 + 0.05, L / 2 - 0.05):
             m.box((hx - 0.045, ys - 0.01, z - 0.012), (hx - 0.032, ys + 0.01, z), BR)
-    led(m, hx - 0.034, hx - 0.024, -0.5 + 0.03, 0.5 - 0.03, 1.502, 1.505)
+    led(m, hx - 0.034, hx - 0.024, -L / 2 + 0.03, L / 2 - 0.03, TOP_LINE - CANOPY - 0.018, TOP_LINE - CANOPY - 0.015)
     m.pop()
-    m.box((-0.5, -0.225, 1.52), (0.5, 0.225, 1.6), WV, bevel=0.002)
+    m.box((-L / 2, -D / 2, TOP_LINE - CANOPY), (L / 2, D / 2, TOP_LINE), WV, bevel=0.002)
+    return m
+
+
+def desk_consultation():
+    L, D, H = MODULE, WALL_D, DESK_H
+    m = geo.Model(PRE + "Desk_Consultation", kind="hero", footprint=((-L / 2, -D / 2, 0), (L / 2, D / 2, H)),
+                  builder="L1_block.json jeweller.furniture 'Consultation Desk' rect [-0.8, 5.3, 0.3, 5.9], height 0.75",
+                  role="Consultation desk, one module, fitted at the west end of the north wall run: drawer pedestal "
+                       "on the plinth, veneer end panel and modesty panel, 30 mm veneer top with the cases' brass "
+                       "edge and a felt viewing pad let into it; a chair is tucked under it (pivot plan centre, the "
+                       "room to -y)")
+    hx, hy, tp = L / 2, D / 2, 0.03
+    T = 0.018
+    pw = 0.4                                                                                 # pedestal width
+    # pedestal on the system plinth, three drawers to the room
+    m.box((-hx + 0.05, -hy + 0.05, 0), (-hx + pw - 0.05, hy - 0.05, 0.1), SP, skip=("-z",))
+    m.box((-hx, -hy + 0.03, 0.1), (-hx + pw, hy, H - tp), WV, bevel=0.0015)
+    dz = (H - tp - 0.1 - 0.004) / 3
+    for k in range(3):
+        z0, z1 = 0.102 + k * dz + 0.0015, 0.102 + (k + 1) * dz - 0.0015
+        m.box((-hx + 0.003, -hy + 0.012, z0), (-hx + pw - 0.003, -hy + 0.03, z1), WV, bevel=0.0015)
+        zc = (z0 + z1) / 2                                                                  # pull inside the top's line
+        m.box((-hx + pw / 2 - 0.05, -hy, zc - 0.006), (-hx + pw / 2 + 0.05, -hy + 0.012, zc + 0.006), BR, bevel=0.002)
+    # end panel at the east end, modesty panel against the wall
+    m.box((hx - T, -hy, 0), (hx, hy, H - tp), WV, bevel=0.0015)
+    m.box((-hx + pw, hy - T, 0.25), (hx - T, hy, H - tp), WV, bevel=0.0015)
+    # top: veneer board, the cases' brass edge on the room side, a felt viewing pad let in flush
+    px0, px1, py0, py1 = -0.2, 0.35, -hy + 0.08, hy - 0.12                                 # the pad's opening
+    m.box((-hx, -hy + 0.008, H - tp), (hx, py0, H), WV, bevel=0.002)
+    m.box((-hx, py1, H - tp), (hx, hy, H), WV, bevel=0.002)
+    m.box((-hx, py0, H - tp), (px0, py1, H), WV)
+    m.box((px1, py0, H - tp), (hx, py1, H), WV)
+    m.box((px0, py0, H - tp), (px1, py1, H - 0.003), WV)
+    m.box((px0, py0, H - 0.003), (px1, py1, H - 0.0005), FF)
+    m.box((-hx, -hy, H - tp), (hx, -hy + 0.008, H), BR, bevel=0.001)
     return m
 
 
 def counter_sales():
     m = geo.Model(PRE + "Counter_Sales", kind="hero", footprint=((-0.3, -1.1, 0), (0.3, 1.1, 0.95)),
                   builder="L1_block.json jeweller.furniture 'Sales Counter' rect [6.2, 2.0, 6.8, 4.2], height 0.95",
-                  role="Sales counter, customer side west: a 1.0 m glass showcase to the north (drawers and sliding "
-                       "doors to the staff), a 1.2 m solid veneer top to the south over two open staff bays (shelf, bin "
-                       "and step stool space, cash drawer)")
+                  role="Sales counter, customer side west, two 1.1 m modules: a glass showcase to the north (drawers "
+                       "and sliding doors to the staff), a solid veneer top to the south over two open staff bays "
+                       "(shelf, bin and step stool space, cash drawer)")
     m.push(rz(180))       # canonical customer +x -> west; canonical +y -> south
-    m.push(tr(0, -0.6))   # canonical y -1.1..-0.1: showcase (level north)
-    B01.cabinet(m, 1.0, 0.6, 0.60, "plinth", (2, 2, "drawer"), modules=1)
-    m.box((-0.3, -0.5, 0.60), (0.3, 0.5, 0.62), WV, bevel=0.002)
-    B01.vitrine(m, 1.0, 0.6, 0.62, 0.95, modules=1, staff="sliding")
-    led(m, 0.3 - 0.034, 0.3 - 0.024, -0.47, 0.47, 0.902, 0.905)
+    h = HALF
+    m.push(tr(0, -h))     # canonical y -1.1..0: showcase (level north)
+    B01.cabinet(m, MODULE, 0.6, CARCASS, "plinth", (2, 2, "drawer"), modules=1)
+    m.box((-0.3, -h, CARCASS), (0.3, h, DECK), WV, bevel=0.002)
+    B01.vitrine(m, MODULE, 0.6, DECK, COUNTER_H, modules=1, staff="sliding")
+    led(m, 0.3 - 0.034, 0.3 - 0.024, -h + 0.03, h - 0.03, 0.902, 0.905)
     m.pop()
-    m.push(tr(0, 0.5))    # canonical y -0.1..1.1: solid top over open bays (level south)
-    m.box((-0.25, -0.55, 0), (0.25, 0.55, 0.1), SP, skip=("-z",))
-    m.box((-0.3, -0.6, 0.92), (0.3, 0.6, 0.95), WV, bevel=0.003)
-    for y0, y1 in ((-0.6, -0.582), (0.582, 0.6)):
+    m.push(tr(0, h))      # canonical y 0..1.1: solid top over open bays (level south)
+    e = h - 0.018
+    m.box((-0.25, -h + 0.05, 0), (0.25, h - 0.05, 0.1), SP, skip=("-z",))
+    m.box((-0.3, -h, 0.92), (0.3, h, COUNTER_H), WV, bevel=0.003)
+    for y0, y1 in ((-h, -e), (e, h)):
         m.box((-0.3, y0, 0.1), (0.3, y1, 0.92), WV, bevel=0.0015)
-    m.box((0.282, -0.582, 0.1), (0.3, 0.582, 0.795), WV, bevel=0.0015)                      # customer face
-    m.box((0.282, -0.582, 0.795), (0.3, 0.582, 0.815), BR, bevel=0.0008)
-    m.box((0.282, -0.582, 0.815), (0.3, 0.582, 0.92), WV, bevel=0.0015)
-    m.box((0.264, -0.582, 0.1), (0.282, 0.582, 0.92), WV)                                   # backing
-    m.box((-0.3, -0.582, 0.1), (0.264, 0.582, 0.118), WV)                                   # bay floor
+    m.box((0.282, -e, 0.1), (0.3, e, 0.795), WV, bevel=0.0015)                              # customer face
+    m.box((0.282, -e, 0.795), (0.3, e, 0.815), BR, bevel=0.0008)
+    m.box((0.282, -e, 0.815), (0.3, e, 0.92), WV, bevel=0.0015)
+    m.box((0.264, -e, 0.1), (0.282, e, 0.92), WV)                                           # backing
+    m.box((-0.3, -e, 0.1), (0.264, e, 0.118), WV)                                           # bay floor
     m.box((-0.3, -0.009, 0.118), (0.264, 0.009, 0.92), WV, bevel=0.0015)                    # division
-    for a, b in ((-0.582, -0.009), (0.009, 0.582)):
+    for a, b in ((-e, -0.009), (0.009, e)):
         m.box((-0.29, a, 0.45), (0.264, b, 0.468), WV, bevel=0.0015)                        # shelves
     # cash drawer under the top in the bay at canonical y > 0 (level south end), front to the staff (canonical -x)
-    m.box((-0.293, 0.05, 0.80), (0.1, 0.5, 0.92), SP, bevel=0.001)
-    m.box((-0.297, 0.06, 0.805), (-0.293, 0.49, 0.915), SP)
-    m.cyl((-0.297, 0.44, 0.86), (-0.2995, 0.44, 0.86), 0.009, BR, segs=10)
+    m.box((-0.293, 0.05, 0.80), (0.1, 0.46, 0.92), SP, bevel=0.001)
+    m.box((-0.297, 0.06, 0.805), (-0.293, 0.45, 0.915), SP)
+    m.cyl((-0.297, 0.40, 0.86), (-0.2995, 0.40, 0.86), 0.009, BR, segs=10)
     m.pop()
     m.pop()
     return m
@@ -377,7 +438,7 @@ def till():
 
 def counter_set():
     """Everything on and in the sales counter except the till, in the counter's frame (pivot = the counter's pivot,
-    level orientation; customer side -x, staff +x; top at 0.95; solid top y -1.1..0.1, bays below it)."""
+    level orientation; customer side -x, staff +x; top at 0.95; solid top y -1.1..0.0 (one module), bays below it)."""
     m = geo.Model(PRE + "SalesCounter_Dressing", kind="hero",
                   role="Sales counter set: card terminal, repairs sign, felt pad with a service tray, loupe, ring "
                        "sizers and cloths, ledger and pen, cordless phone, watch-strap rack, gift bags, tissue and "
@@ -420,25 +481,26 @@ def counter_set():
             m.box((x, y0 + 0.012, top + 0.018), (x + 0.0015, y1 - 0.012, top + 0.0182), INK)
     m.cyl((0.12, -0.33, top + 0.02), (0.22, -0.31, top + 0.02), 0.004, PD, segs=6)
     # cordless phone and its base
-    m.box((0.14, -0.12, top), (0.27, 0.02, top + 0.03), PD, bevel=0.006)
-    m.push(tr(0.205, -0.03, top + 0.03) @ rx(-30))
+    m.box((0.14, -0.16, top), (0.27, -0.02, top + 0.03), PD, bevel=0.006)
+    m.push(tr(0.205, -0.07, top + 0.03) @ rx(-30))
     m.box((-0.025, -0.08, 0), (0.025, 0.08, 0.022), PD, bevel=0.006)
     m.box((-0.018, 0.02, 0.022), (0.018, 0.06, 0.023), GL)
     m.pop()
     # watch-strap rack: a turned stand with a ring of straps hanging from a disc
-    m.cyl((-0.2, 0.03, top), (-0.2, 0.03, top + 0.01), 0.055, WV, segs=14)
-    m.cyl((-0.2, 0.03, top + 0.01), (-0.2, 0.03, top + 0.34), 0.008, BR, segs=8)
-    m.cyl((-0.2, 0.03, top + 0.3), (-0.2, 0.03, top + 0.312), 0.07, BR, segs=16)
+    rx_, ry_ = -0.22, -0.85                                                                 # south end, by the till
+    m.cyl((rx_, ry_, top), (rx_, ry_, top + 0.01), 0.055, WV, segs=14)
+    m.cyl((rx_, ry_, top + 0.01), (rx_, ry_, top + 0.34), 0.008, BR, segs=8)
+    m.cyl((rx_, ry_, top + 0.3), (rx_, ry_, top + 0.312), 0.07, BR, segs=16)
     straps = ("Fabric_Felt", "Wood_Veneer", PD, "Fabric_Velvet")
     for k in range(12):
         a = 2 * math.pi * k / 12
-        cx, cy = -0.2 + 0.062 * math.cos(a), 0.03 + 0.062 * math.sin(a)
+        cx, cy = rx_ + 0.062 * math.cos(a), ry_ + 0.062 * math.sin(a)
         if cx < -0.29:
             continue
         m.push(tr(cx, cy, top + 0.3) @ rz(math.degrees(a)))
         m.box((-0.002, -0.009, -0.17), (0.002, 0.009, 0.0), straps[k % 4])
         m.pop()
-    # staff bays (level y -1.1..-0.5 and -0.5..0.1): shelves at 0.468
+    # staff bays (level y -1.1..-0.55 and -0.55..0.0): shelves at 0.468
     sh = 0.468
     for i in range(6):                                                                      # flat gift bags
         m.box((-0.2, -1.05, sh + i * 0.006), (0.1, -0.7, sh + i * 0.006 + 0.005), CREAM if i % 2 else LABEL)
@@ -614,7 +676,7 @@ def brolly_stand():
 
 
 def pendant():
-    m = geo.Model(PRE + "Pendant", kind="prop", role="Pendant over the consultation table: brass ceiling rose and rod, "
+    m = geo.Model(PRE + "Pendant", kind="prop", role="Pendant over the consultation desk: brass ceiling rose and rod, "
                   "opal glass dome; the dome's inner skin is the emitter (pivot on the ceiling)")
     m.cyl((0, 0, 0), (0, 0, -0.02), 0.05, BR, segs=16)
     m.cyl((0, 0, -0.02), (0, 0, -1.15), 0.006, BR, segs=8)
@@ -644,7 +706,7 @@ def o03_facing():
 
 
 def all_models():
-    return [case_island(), case_wall(), case_wall_upper(), case_watch(), counter_sales(), o12_display(), o03_facing(),
+    return [case_island(), case_wall(), case_wall_upper(), case_tall(), desk_consultation(), counter_sales(), o12_display(), o03_facing(),
             stock_bust(), stock_ring_tray(), stock_watch_tray(), stock_watch_pillow(), stock_earrings(), stock_ring_cones(), stock_bangles(),
             stock_pendants(), stock_ring_box(), stock_chain_pad(), stock_ticket(),
             till(), counter_set(), stool(), bin_(), clock(), mirror(), certificate(), sign_hanging(), door_mat(),

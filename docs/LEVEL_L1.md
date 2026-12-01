@@ -215,9 +215,10 @@ Outside rooms: Street (both streets, pavements and quay, Public), Yard (Public),
 | --- | --- | ---: | --- |
 | Display Island | 2.4, 2.5 to 4.6, 3.5 | 0.95 | Glass-topped; loop 1 runs round it |
 | Sales Counter | 6.2, 2.0 to 6.8, 4.2 | 0.95 | Till on the staff side; 1.4 m to the east wall, open at both ends; loop 2 runs round it |
-| Wall Case | 1.1, 5.35 to 3.5, 5.9 | 0.95 | North wall (the former west counter) |
-| Tower Case | 0.5, 5.3 to 1.1, 5.9 | 1.9 | North wall, where the party wall to B04 stood |
-| Consultation Table | -0.7, 5.0 to 0.5, 5.9 | 0.75 | In the former lock-up beside the canal display; no hiding spot (GDD 13.7) |
+| Consultation Desk | -0.8, 5.3 to 0.3, 5.9 | 0.75 | North wall run, west end beside the canal display: one module, one chair tucked under it; no hiding spot (GDD 13.7) |
+| Tower Case | 0.3, 5.3 to 0.85, 5.9 | 2.1 | North wall run: tall case, half a module |
+| Wall Case | 0.85, 5.3 to 3.05, 5.9 | 0.95 | North wall run: two modules, the wall cabinet over it (1.35 to 2.1 m) the same 2.2 m |
+| Watch Case | 3.05, 5.3 to 3.6, 5.9 | 2.1 | North wall run: tall case, half a module |
 | Window display, O03 | x 1.3 to 4.5, 0.8 m deep | bed 0.9, closed back to 2.9 | Unchanged |
 | Canal window display, O12 | z 3.6 to 5.5, 0.5 m deep | bed 0.6, open back | New: the showroom is seen through it from Canal Side |
 
@@ -227,6 +228,21 @@ Outside rooms: Street (both streets, pavements and quay, Public), Yard (Public),
 | Round the sales counter | (5.4, 1.3), (7.5, 1.3), (7.5, 5.05), (5.4, 5.05) | west 1.6, east 1.4 (counter to east wall), south 1.9, north 1.7 |
 
 Against the 29-11 list (counters, island, tower case, sales counter, consultation table): one counter fewer, and every piece but the island and the sales counter stands against a wall.
+
+One shopfitter's system (walk of 01-12; Jayme: the cases were of random sizes and lengths, and a loose table with two
+chairs stood by the canal door). Every case and counter is built from it (`Art/Blender/Batch41_L1_Showroom/sr_models.py`,
+tested by `L1ShowroomFitTests`):
+
+| Rule | Value |
+| --- | --- |
+| Module widths | 1.1 m and half a module, 0.55 m: island 2 x 1.1, sales counter 1.1 showcase + 1.1 solid top, wall case 2 x 1.1, tall cases 0.55, desk 1.1 |
+| Plinth | 0.1 m, set back 0.05 m, painted steel (Batch01's cabinet) |
+| Counter height | 0.95 m, deck 0.62 m |
+| Wall units | 0.6 m deep, one front line at z 5.3, the run end to end from the canal display (x -0.8) to x 3.6 |
+| Top line | 2.1 m (the door heads): tall cases and the wall cabinet |
+| Shelf lines | 0.95, 1.35, 1.72 m: the tall cases' glass shelves on the counter top, the wall cabinet's underside and its shelf |
+| Trim | aged brass (`Brass_Aged`) on every frame and edge, veneer carcasses |
+| Consultation | a fitted desk at the west end of the run, out of the walking lines of the front door and the canal door (a 1.2 m body walks from each to the island loop); the loose table and its two chairs are gone |
 
 ### 4.4 The side passage and the security depth
 
@@ -642,7 +658,7 @@ found): `PreparedPlayer` (193, 53), `GuidedBot` (135, 26), `CivilianTests` (96, 
 | `SM_Case_Window_West` (01) | nothing | the image has one shop window |
 | `SM_Grille_Roller_A` (01) | not the image's shutter | interior grille, 3.0 m; the image has an external lath shutter, 4.1 m: new model |
 | `SM_Case_Counter_A`, `SM_Case_Island_A`, `SM_Case_Tower_A`, `SM_Counter_Sales_A` (01) | Showroom, 4.8 x 5.8 m | fit, fewer of them; the fit-out plan is step 3's |
-| `SM_Table_Consultation_A`, `SM_Prop_Chair_Consultation_A` (01) | Showroom, north-west corner | fit; no longer a hiding spot |
+| `SM_Table_Consultation_A`, `SM_Prop_Chair_Consultation_A` (01) | Showroom, north-west corner | the table is replaced by Batch41's fitted `SM_L1_Showroom_Desk_Consultation` (walk of 01-12); one chair stays, tucked under the desk; no hiding spot |
 | `SM_Safe_A` and the nine loot models (05) | Strong room, stockroom, office, display | fit |
 | `SM_Sec_Camera_A` x3, `SM_Sec_AlarmPanel_A`, `SM_Sec_FuseBox_A`, `SM_Sec_GlassBreak_A` x1 (04) | As section 6 | fit |
 | `SM_Sec_Contact_Window_A` x2 (04) | Stair window, basement pane | fit |
