@@ -7,6 +7,7 @@ import math
 
 F = 3.2                 # first floor level
 C = F + 3.0             # ceiling
+DESK_X, DESK_Z = 1.975, 1.61     # the office desk's pivot (its front, the knee-hole, faces north)
 
 # reused models: (batch, fbx stem)
 REUSE = {
@@ -44,7 +45,9 @@ def instances(J):
         I.append(d)
 
     # ---------------- office
-    dx, dz = 1.975, 1.26
+    # Desk 1.15 m off the window wall (was 0.76 m): room in front of it for the visitor's chair (walk 01-12: the chairs
+    # stood at the desk's end and askew). The cash box, the code note and the knee-hole's mouth moved with it (JSON).
+    dx, dz = DESK_X, DESK_Z
     add("Office_Desk", "Office", dx, F, dz, 0, id=hide["Office Desk Knee-hole"]["name"],
         hiding=dict(stance="crouch", json_opening=hide["Office Desk Knee-hole"]["opening"]))
     add("Office_DeskKit", "Office", dx, F, dz, 0)
@@ -55,10 +58,14 @@ def instances(J):
         note="lies on the leather inlay (0.5 mm above the JSON's 0.74 m desk top); reads for a person north of the "
              "desk")
     add("Office_DeskLamp", "Office", dx + 0.70, F + 0.7405, dz - 0.22, 0)
-    add("Office_Chair_Manager", "Office", 1.2, F, 2.2, 200,
-        note="pushed back beside the pedestal at closing, so the knee-hole's mouth (JSON opening x 2.3) is free")
-    add("Office_Chair_Visitor", "Office", 0.62, F, 1.3, 90)
-    add("Office_Rug", "Office", 1.55, F, 1.8, 0)
+    # x: in the knee-hole's west part, so the mouth east of it (JSON opening x 2.5) keeps the NavMesh's 0.7 m body clear
+    # of the chair and the east wall. z: its seat front 6 cm off the desk's front and clear of the hook-up's grey-box
+    # desk box (8 cm deeper than the model), so the import gives the chair its own collider instead of taking that box.
+    add("Office_Chair_Manager", "Office", 1.76, F, dz + 0.83, 180,
+        note="behind the desk, at the monitor, pushed in to the desk's edge in the knee-hole's west part; the "
+             "knee-hole's mouth (JSON opening x 2.5) stays free east of it")
+    add("Office_Chair_Visitor", "Office", 1.9, F, dz - 0.86, 0, note="in front of the desk, facing the manager")
+    add("Office_Rug", "Office", 1.55, F, dz + 0.04, 0)
     add("Office_FilingCabinet", "Office", -0.385, F, 5.59, 180)
     add("Office_FilingCabinet", "Office", 0.085, F, 5.59, 180)
     add("Office_Bookcase", "Office", 1.35, F, 5.725, 180)
@@ -75,9 +82,9 @@ def instances(J):
     add("Radiator", "Office", x, F, z, yaw, note="under O05 on the canted wall")
     add("Pendant", "Office", 1.3, C, 2.4, 0, light_key="pendant")
     add("Pendant", "Office", -0.2, C, 4.2, 0, light_key="pendant")
-    add("Socket_Double", "Office", 2.9, F + 0.3, 1.29, 270, note="desk cables")
+    add("Socket_Double", "Office", 2.9, F + 0.3, dz + 0.03, 270, note="desk cables")
     add("Socket_Double", "Office", -1.2, F + 0.3, 4.3, 90)
-    add("Office_WasteBin", "Office", 2.74, F, 2.5, 0)
+    add("Office_WasteBin", "Office", 2.62, F, 0.5, 0, note="in the corner in front of the desk, clear of the knee-hole")
     add("Office_Plant", "Office", -0.9, F, 5.62, 0)
     add("Office_Frame_Photo", "Office", -0.15, F + 1.75, 5.9, 180, note="over the filing cabinets")
 
@@ -158,7 +165,7 @@ REUSED_LIGHTS = {
 # Routes the clearance check sweeps (level x, z polylines; the end points are where a person stands)
 ROUTES = [
     ("Office: door to the guard's office stop", [(3.0, 4.85), (1.3, 3.0)]),
-    ("Office: guard stop to the knee-hole's mouth", [(1.3, 3.0), (2.3, 2.45)]),
+    ("Office: guard stop to the knee-hole's mouth", [(1.3, 3.0), (2.5, 2.9)]),
     ("Office: door to the bookcase and filing cabinets", [(3.0, 4.85), (1.2, 4.85), (0.0, 4.6)]),
     ("Workshop: door to the jeweller's place", [(4.75, 3.6), (4.65, 1.5)]),
     ("Upper Hall: stair door, guard round, office door", [(8.4, 6.75), (6.0, 7.7), (4.5, 4.8), (3.0, 4.85)]),

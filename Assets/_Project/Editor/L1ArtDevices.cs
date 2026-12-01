@@ -106,6 +106,10 @@ namespace DryRun.EditorTools
                     // flush (Batch02, SM_Door_Frame_*): its owner moves it up there.
                     go.transform.localPosition = at.local + (at.model.StartsWith("SM_Door_Frame_", StringComparison.Ordinal) ? Vector3.up * FrameLift : Vector3.zero);
                     go.transform.localRotation = Quaternion.Euler(0f, at.localYaw, 0f);
+                    // A sign on a mirrored kit keeps its place and its face, but its lettering reads the right way round
+                    // (walk 01-12: SECURE AREA read backwards): the plate is symmetric, so flipping it back about its own
+                    // centre undoes only the mirror of its text.
+                    if (hand < 0f && at.model.StartsWith("SM_Door_Sign", StringComparison.Ordinal)) go.transform.localScale = new Vector3(-1f, 1f, 1f);
                     Dressed(go, swaps, problems, report);
                 }
 
@@ -129,8 +133,14 @@ namespace DryRun.EditorTools
                     {
                         if (devices.IndexOf(word, StringComparison.OrdinalIgnoreCase) < 0) continue;
                         bool both = devices.IndexOf("both faces", StringComparison.OrdinalIgnoreCase) >= 0 && word == "fire-door sign";
-                        int on = devices.IndexOf(" on the ", devices.IndexOf(word, StringComparison.OrdinalIgnoreCase), StringComparison.Ordinal);
-                        string faceRoom = on > 0 ? devices.Substring(on + 8).Split(' ')[0] : null;
+                        // "on the <room> face" of this sign's own clause (the devices are listed in clauses split by ';'):
+                        // the strong room's "break-glass on the strong room side" in a later clause put its SECURE AREA
+                        // sign on the strong room's face, where the player never sees it.
+                        int at0 = devices.IndexOf(word, StringComparison.OrdinalIgnoreCase);
+                        int end = devices.IndexOf(';', at0);
+                        string clause = end < 0 ? devices.Substring(at0) : devices.Substring(at0, end - at0);
+                        int on = clause.IndexOf(" on the ", StringComparison.Ordinal);
+                        string faceRoom = on > 0 ? clause.Substring(on + 8).Split(' ')[0] : null;
                         bool approachSide = faceRoom == null || into.IndexOf(faceRoom, StringComparison.OrdinalIgnoreCase) >= 0;   // the -z face
                         foreach (bool minusZ in both ? new[] { true, false } : new[] { approachSide })
                             Put(Template(model, i => (i.local.z < 0f) == minusZ) ?? Mirror(Template(model), minusZ), DoorBatch);

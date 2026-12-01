@@ -430,7 +430,53 @@ def build_b05(b, ops, rng):
     K.chimney(m, cx, cz, ridge - 0.6, CHIMNEY_TOP["B05"], width=ch["size"][0], depth=ch["size"][2],
               pots=ch["pots"])
     m.pop()
+    info["party_clip"] = clip_to_jeweller(m, piv, sw, se, eaves, ridge)
     return m, info
+
+
+# The jeweller's party lines with the cafe (LEVEL_L1 3, 4.1): its north wall on z 6.0 (B04 and B01, the cafe's south
+# footprint edge) and B03's west wall on x 3.6 up to z 9.4 (where the rear range ends; the cafe's back is beside it).
+JEWELLER_NORTH_Z, B03_WEST_X, B03_NORTH_Z = 6.0, 3.6, 9.4
+
+
+def clip_to_jeweller(m, piv, sw, se, eaves, ridge):
+    """The roof and the gable are drawn square to the front, which is 6.5 degrees off the party line z 6.0: at the back
+    the south gable, its verge and its eaves stood up to 0.5 m inside the jeweller, a gable of render with barge boards
+    through the office ceiling (walk 01-12). Everything south of the jeweller's north wall and east of B03's west wall
+    (below z 9.4) is cut away; the cut through the slates on z 6.0 is closed by the party wall's own upstand, a render
+    plate in the plane of the line with the roof's profile, so no section shows above the jeweller's eaves."""
+    import bmesh
+    bm = m.bm
+    oy = JEWELLER_NORTH_Z - piv[1]
+    ox = B03_WEST_X - piv[0]
+    oz = B03_NORTH_Z - piv[1]
+    n0 = len(bm.faces)
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-6, plane_co=(0.0, oy, 0.0), plane_no=(0.0, 1.0, 0.0), clear_inner=True)
+    for co, no in (((ox, 0.0, 0.0), (1.0, 0.0, 0.0)), ((0.0, oz, 0.0), (0.0, 1.0, 0.0))):
+        geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+        bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-6, plane_co=co, plane_no=no)
+    kill = [f for f in bm.faces if f.calc_center_median().x > ox + 1e-5 and f.calc_center_median().y < oz - 1e-5]
+    bmesh.ops.delete(bm, geom=kill, context="FACES")
+    loose = [v for v in bm.verts if not v.link_faces]
+    bmesh.ops.delete(bm, geom=loose, context="VERTS")
+    # the party wall's upstand under the slates on z 6.0, 60 mm thick on the cafe's side
+    x0, x1 = sw[0] - piv[0], se[0] - piv[0]
+    xr = 0.9 - piv[0]                                   # the ridge's south end (JSON B05 roof ridge)
+    prof = [(x0, eaves - 0.25), (x1, eaves - 0.25), (x1, eaves), (xr, ridge), (x0, eaves)]
+    lo = [m._vert((x, oy, z), True) for x, z in prof]
+    hi = [m._vert((x, oy + 0.06, z), True) for x, z in prof]
+    slot = m.slot(K.WALL_SLOT["render_white"])
+    cap = [bm.faces.new(lo), bm.faces.new(list(reversed(hi)))]
+    for i in range(len(prof)):
+        j = (i + 1) % len(prof)
+        cap.append(bm.faces.new((lo[j], lo[i], hi[i], hi[j])))
+    for f in cap:
+        f.material_index = slot
+    bmesh.ops.recalc_face_normals(bm, faces=cap)
+    bm.normal_update()
+    return {"faces_before": n0, "faces_after": len(bm.faces), "cut_z": JEWELLER_NORTH_Z,
+            "cut_x_below_z": [B03_WEST_X, B03_NORTH_Z]}
 
 # ---------------------------------------------------------------- terrace furniture (props, pivot on the base centre)
 

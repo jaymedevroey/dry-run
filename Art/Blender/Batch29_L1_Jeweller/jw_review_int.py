@@ -35,6 +35,7 @@ VIEWS = [
     ("strongroom_far_corner", (12.55, G0 + E, 9.15), (10.9, 1.2, 6.3)),
     ("office_from_door", (2.75, G1 + E, 4.85), (-1.2, 4.3, 2.4)),
     ("office_far_corner", (-0.95, G1 + E, 5.65), (2.8, 4.4, 0.3)),
+    ("office_east_wall", (0.2, G1 + E, 3.7), (2.9, 5.05, 4.3)),
     ("office_b04", (2.2, G1 + E, 1.0), (-1.2, 5.3, 5.0)),
     ("workshop_from_door", (4.75, G1 + E, 3.35), (4.2, 4.4, 0.1)),
     ("workshop_far_corner", (3.3, G1 + E, 0.35), (5.8, 4.3, 3.5)),
