@@ -196,6 +196,18 @@ def leaf_security():
         m.box((0.0, y0, 2.005), (0.12, y1, 2.066), SS, bevel=0.0005)
     m.box((0.0, -H, LZ0), (0.12, H, 0.014), SS)
     m.box((0.0, -H, 2.066), (0.12, H, LZ1), SS)
+    # Reinforcing frame and kick plate on both faces (walk 01-12: from the stairwell the strong room leaf read as a plain
+    # grey door): 60 mm painted steel flats 6 mm proud, a stile at each side, a mid rail and a head rail, clear of the
+    # ironmongery and the sign; a brushed stainless kick plate 270 mm high.
+    for s_ in (-1, 1):
+        def flat(x0, z0, x1, z1, slot=SPS, t=0.006):
+            y0, y1 = sorted((s_ * H, s_ * (H + t)))
+            m.box((x0, y0, z0), (x1, y1, z1), slot, bevel=0.0012, core=False)
+        flat(0.135, 0.30, 0.195, 1.95)
+        flat(0.85, 0.30, 0.91, 1.95)
+        flat(0.195, 1.89, 0.85, 1.95)
+        flat(0.195, 1.05, 0.85, 1.11)
+        flat(0.15, 0.03, LW - 0.05, 0.30, SS, t=0.0025)
     keep_out = [(0.0, 0.0, 0.13, 0.09), (0.0, 1.99, 0.13, 2.07), (0.93, 0.80, 1.07, 1.43), (0.70, 1.97, 1.0, 2.07),
                 (0.49, 1.99, 0.57, 2.07), (0.30, 1.50, 0.76, 1.70), (0.45, 1.42, 0.61, 1.58)]
     pts = []
