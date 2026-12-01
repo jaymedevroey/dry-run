@@ -10,7 +10,7 @@ using UnityEngine.TestTools;
 namespace DryRun.Tests
 {
     // M6 L1 look: the street's vehicles read as vehicles (lit, the right way up at every level of detail); the lighting
-    // follow-up: the day sky is the reference world's.
+    // follow-up: the day sky is the reference world's, the showroom takes the day sky through its panes.
     public class L1LookTests
     {
         const string ScenePath = "Assets/_Project/Scenes/L1.unity";
@@ -170,6 +170,32 @@ namespace DryRun.Tests
             Same("sky", RenderSettings.ambientSkyColor, "#7A8089");
             Same("equator", RenderSettings.ambientEquatorColor, "#B9B7B2");
             Same("ground", RenderSettings.ambientGroundColor, "#45464A");
+        }
+
+        // The showroom's panes let the day sky in: a baked rectangle light just inside each pane facing into the room, on
+        // the Interior layer only (it cannot reach the pavement), on by day and off at night (the Night scenario has none).
+        [UnityTest]
+        public IEnumerator Showroom_Takes_The_Day_Sky_Through_Its_Panes()
+        {
+            yield return Load(LevelPhase.Day);
+            Light[] sky = art.windowSky.Where(l => l != null).ToArray();
+            Assert.GreaterOrEqual(sky.Length, 2, "the shop window and the canal window at least");
+            Bounds room = Object.FindObjectsByType<RoomVolume>(FindObjectsInactive.Include).Where(v => v.roomName == "Showroom")
+                .Select(v => v.bounds).OrderByDescending(b => b.size.x * b.size.z).First();
+            foreach (Light l in sky)
+            {
+                Assert.AreEqual(LightType.Rectangle, l.type, l.name);
+                Assert.AreEqual(1u << 1, (uint)l.renderingLayerMask, $"{l.name}: Interior layer only");
+                Assert.IsTrue(l.enabled, $"{l.name} on by day");
+                Vector3 toRoom = room.center - l.transform.position;
+                toRoom.y = 0f;
+                Assert.Greater(Vector3.Dot(l.transform.forward, toRoom.normalized), 0.3f, $"{l.name} faces into the showroom");
+                Assert.Greater(l.areaSize.x * l.areaSize.y, 0.3f, $"{l.name} has its pane's size");
+            }
+            art.Apply(false);
+            Assert.IsTrue(sky.All(l => !l.enabled), "the window sky is off at night");
+            art.Apply(true);
+            Assert.IsTrue(sky.All(l => l.enabled), "and on again by day");
         }
     }
 }
