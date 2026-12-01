@@ -107,6 +107,23 @@ namespace DryRun.Tests
             view.targetTexture = frameTarget;
             string offList = Environment.GetEnvironmentVariable("DRYRUN_CAP_OFF") ?? "";
             RenderProbe.SwitchOff(view, new HashSet<string>(offList.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)));
+            // walk 2, the canal's night flashes: DRYRUN_PLANAR_SCALE sets the planar reflection's resolution (0.5 is the
+            // game's), DRYRUN_LAMPS_OFF=1 switches every point and spot light off (the lamps' light and their pools)
+            string scale = Environment.GetEnvironmentVariable("DRYRUN_PLANAR_SCALE");
+            if (!string.IsNullOrEmpty(scale))
+                foreach (L1PlanarReflection p in UnityEngine.Object.FindObjectsByType<L1PlanarReflection>(FindObjectsInactive.Include))
+                    p.resolutionScale = float.Parse(scale, CultureInfo.InvariantCulture);
+            if (Environment.GetEnvironmentVariable("DRYRUN_LAMPS_OFF") == "1")
+                foreach (Light l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include))
+                    if (l.type != LightType.Directional) l.enabled = false;
+            // DRYRUN_HIDE: renderers with a material whose name contains one of these (comma list) are switched off
+            string hide = Environment.GetEnvironmentVariable("DRYRUN_HIDE");
+            if (!string.IsNullOrEmpty(hide))
+            {
+                string[] keys = hide.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                foreach (Renderer r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include))
+                    if (r.sharedMaterials.Any(m => m != null && keys.Any(k => m.name.Contains(k)))) r.enabled = false;
+            }
             water = new HashSet<Renderer>();
             foreach (L1PlanarReflection p in UnityEngine.Object.FindObjectsByType<L1PlanarReflection>(FindObjectsInactive.Include))
                 foreach (Renderer r in p.water) if (r != null) water.Add(r);

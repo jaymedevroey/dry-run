@@ -269,7 +269,10 @@ def sash_window(m, o, y0=0.015, lower_into=None, slot=LIGHT, upper_glass=None):
 
 def blind(m, o, frac, y=0.086, pitch=0.026, slot=GLOW):
     """A venetian blind inside the window (behind the lower sash, in the wall's depth): head rail, slats over the top
-    `frac` of the opening (the glowing part when the room is lit), bottom rail, two ladder tapes."""
+    `frac` of the opening (the glowing part when the room is lit), bottom rail, two ladder tapes. Behind the slats the
+    room's light in the slats' own slot: a sheet 8 mm back, seen from the street only (no face to the room) (walk 2: the 5 mm gaps on the 26 mm pitch showed the dark
+    room plaster, a dark line every 2 pixels from the street, and the lit blinds and the sash bars in front of them
+    flashed; closed, overlapping slats flashed more, their down-facing edges striped the blind)."""
     x0, x1 = o.u + 0.07, o.u1 - 0.07
     top = o.head - 0.06
     low = top - frac * (o.head - o.sill - 0.08)
@@ -282,6 +285,7 @@ def blind(m, o, frac, y=0.086, pitch=0.026, slot=GLOW):
         z -= pitch
         k += 1
     m.box((x0, y + 0.001, z - 0.024), (x1, y + 0.010, z), LIGHT)
+    m.box((x0, y + 0.016, z), (x1, y + 0.018, top - 0.004), slot, skip=("+y",), core=False)
     for x in (x0 + 0.12, x1 - 0.13):
         m.box((x, y + 0.0002, z), (x + 0.012, y + 0.0012, top), "Fabric_Felt", core=False)
     return {"bottom": round(z - 0.024, 3)}

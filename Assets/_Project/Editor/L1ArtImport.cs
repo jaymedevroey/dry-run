@@ -454,6 +454,8 @@ namespace DryRun.EditorTools
                 case "Stainless_Brushed":
                 case "Plastic_Dark":
                 case "Cast_Iron_Black":
+                // walk 2: print lies on paper and labels (layer 1); at 0 the paper's slant offset buried it
+                case "Ink_Print":
                     return 2;
                 case "Paper_Label":
                 case "Plastic_White":
@@ -1042,7 +1044,10 @@ namespace DryRun.EditorTools
                 AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
             }
 
-            if (AssetImporter.GetAtPath(path) is TextureImporter ti && (!ti.alphaIsTransparency || !ti.mipmapEnabled || ti.anisoLevel != 8 || ti.wrapMode != TextureWrapMode.Repeat))
+            // mip bias 1.5: the grid's last levels with structure (a cell of two to four texels) still beat against the
+            // pixels from 30 m (walk 2: what stood behind a far panel shimmered through it); biased, a cell under about
+            // six pixels is already the even veil
+            if (AssetImporter.GetAtPath(path) is TextureImporter ti && (!ti.alphaIsTransparency || !ti.mipmapEnabled || ti.anisoLevel != 8 || ti.wrapMode != TextureWrapMode.Repeat || Mathf.Abs(ti.mipMapBias - 1.5f) > 0.01f))
             {
                 ti.textureType = TextureImporterType.Default;
                 ti.sRGBTexture = true;
@@ -1053,6 +1058,7 @@ namespace DryRun.EditorTools
                 ti.wrapMode = TextureWrapMode.Repeat;
                 ti.filterMode = FilterMode.Trilinear;
                 ti.anisoLevel = 8;
+                ti.mipMapBias = 1.5f;
                 ti.textureCompression = TextureImporterCompression.Uncompressed;
                 ti.SaveAndReimport();
             }

@@ -116,7 +116,7 @@ def case_island():
     m.push(rz(-90))       # canonical long axis y -> level x, customer +x -> south, staff -x -> north
     B01.cabinet(m, 2.2, 1.0, 0.60, "plinth", (2, 2, "drawer"), modules=2)
     m.box((-0.5, -1.1, 0.60), (0.5, 1.1, 0.62), WV, bevel=0.002)
-    B01.vitrine(m, 2.2, 1.0, 0.62, 0.95, modules=2, staff="sliding")
+    B01.vitrine(m, 2.2, 1.0, 0.62, 0.95, modules=2, staff="sliding", track="solid")
     hx = 0.5
     led(m, hx - 0.034, hx - 0.024, -1.1 + 0.03, 1.1 - 0.03, 0.902, 0.905)
     m.pop()
@@ -133,7 +133,7 @@ def case_wall():
     m.push(rz(90))        # canonical staff -x -> south (the room), customer +x -> the wall
     B01.cabinet(m, L, D, CARCASS, "plinth", (2, 1, "door"), modules=2)
     m.box((-D / 2, -L / 2, CARCASS), (D / 2, L / 2, DECK), WV, bevel=0.002)
-    B01.vitrine(m, L, D, DECK, COUNTER_H, modules=2, staff="sliding")
+    B01.vitrine(m, L, D, DECK, COUNTER_H, modules=2, staff="sliding", track="solid")
     hx = D / 2
     m.box((hx - 0.03, -L / 2 + 0.02, DECK + 0.012), (hx - 0.02, -0.012, COUNTER_H - 0.055), FF)
     m.box((hx - 0.03, 0.012, DECK + 0.012), (hx - 0.02, L / 2 - 0.02, COUNTER_H - 0.055), FF)
@@ -245,7 +245,7 @@ def counter_sales():
     m.push(tr(0, -h))     # canonical y -1.1..0: showcase (level north)
     B01.cabinet(m, MODULE, 0.6, CARCASS, "plinth", (2, 2, "drawer"), modules=1)
     m.box((-0.3, -h, CARCASS), (0.3, h, DECK), WV, bevel=0.002)
-    B01.vitrine(m, MODULE, 0.6, DECK, COUNTER_H, modules=1, staff="sliding")
+    B01.vitrine(m, MODULE, 0.6, DECK, COUNTER_H, modules=1, staff="sliding", track="solid")
     led(m, 0.3 - 0.034, 0.3 - 0.024, -h + 0.03, h - 0.03, 0.902, 0.905)
     m.pop()
     m.push(tr(0, h))      # canonical y 0..1.1: solid top over open bays (level south)
@@ -307,9 +307,21 @@ def stock_bust():
 
 
 def stock_ring_tray():
+    """A veneer tray, 8 mm base, with the velvet insert standing on it 5 mm in from its edge, 15 rings sunk into the
+    insert's slots. Walk 2: the velvet box (Batch29's ring_tray) stood in the veneer slab, the slab's top a 3 mm ledge
+    round a bevelled foot inside it, and the two flashed through each other behind the case glass (387 to 247 flashes
+    per stand)."""
     m = geo.Model(PRE + "Stock_RingTray", kind="prop", role="Velvet ring tray, 15 rings in slots (dressing, not loot)")
-    JD.ring_tray(m, 0.0, 0.0, 0.0)
-    m.box((-0.133, -0.078, 0.0), (0.133, 0.078, 0.006), WV)
+    w, d, base, top = 0.266, 0.156, 0.008, 0.036
+    m.box((-w / 2, -d / 2, 0.0), (w / 2, d / 2, base), WV, bevel=0.0015, skip=("-z",))
+    iw, idp = w - 0.01, d - 0.01
+    m.box((-iw / 2, -idp / 2, base), (iw / 2, idp / 2, top), VEL, bevel=0.004, skip=("-z",))
+    for i in range(5):
+        for k in range(3):
+            px = -iw / 2 + 0.035 + i * (iw - 0.07) / 4
+            py = -idp / 2 + 0.035 + k * (idp - 0.07) / 2
+            m.cyl((px, py, top - 0.004), (px, py, top + 0.008), 0.009, GOLD if (i + k) % 2 == 0 else SS,
+                  segs=8, caps=(False, True))
     return m
 
 
@@ -572,19 +584,28 @@ def mirror():
 
 
 def certificate():
+    """A moulded black frame round a cream mount set 1 mm back in its rebate (deeper, the rebate's side showed as a flickering sliver at a slant), the heading and the small print on the
+    mount. Walk 2: the frame was a slab behind a mount laid 2 mm on its face, the print 0.2 mm on the mount; with the
+    import's coplanar layers (the frame and print pulled forward at a slant, the paper less) the frame showed through
+    the mount and the print sank under it. Now no face lies behind another: the frame is a ring, the mount sits in it,
+    the print stands 1 mm proud of the mount. The frame's edges are square: a 2 mm chamfer on its sight edge caught the
+    window light as a line under a pixel and flashed (sr_westrun, 370 flashes)."""
     m = geo.Model(PRE + "Certificate", kind="prop", role="Framed certificate: black frame, cream mount, printed "
                   "heading as geometry, small print as ink bars (pivot on the wall at its foot centre)")
-    w, h = 0.3, 0.4
-    m.box((-w / 2, -0.02, 0), (w / 2, 0.0, h), PD, bevel=0.002)
-    m.box((-w / 2 + 0.02, -0.022, 0.02), (w / 2 - 0.02, -0.02, h - 0.02), LABEL)
-    m.push(tr(0, -0.022, 0.30) @ rx(90))
-    SH.label(m, "CERTIFICATE", 0.022, LABEL, INK, 0.22, 0.04, 0.0005, width=0.2)
+    w, h, f = 0.3, 0.4, 0.022
+    for a, b in (((-w / 2, 0.0), (w / 2, f)), ((-w / 2, h - f), (w / 2, h))):
+        m.box((a[0], -0.02, a[1]), (b[0], 0.0, b[1]), PD, skip=("+y",))
+    for x0, x1 in ((-w / 2, -w / 2 + f), (w / 2 - f, w / 2)):
+        m.box((x0, -0.02, f), (x1, 0.0, h - f), PD, skip=("+y",))
+    ym = -0.019                                                                             # the mount's face, 1 mm in
+    m.box((-w / 2 + f, ym, f), (w / 2 - f, 0.0, h - f), LABEL, skip=("+y",))
+    m.push(tr(0, ym, 0.30) @ rx(90))
+    SH.label(m, "CERTIFICATE", 0.022, LABEL, INK, 0.22, 0.04, 0.001, width=0.2)
     m.pop()
     for k in range(6):
         z = 0.24 - k * 0.022
-        m.box((-0.09, -0.0228, z), (0.09 - 0.02 * (k % 2), -0.0222, z + 0.005), INK)
-    m.cyl((0.07, -0.022, 0.08), (0.07, -0.024, 0.08), 0.022, "Plastic_Red", segs=14)       # seal
-    m.box((-w / 2 + 0.01, -0.023, 0.01), (w / 2 - 0.01, -0.022, 0.02), GL)
+        m.box((-0.09, ym - 0.001, z), (0.09 - 0.02 * (k % 2), ym, z + 0.005), INK, skip=("+y",))
+    m.cyl((0.07, ym, 0.08), (0.07, ym - 0.002, 0.08), 0.022, "Plastic_Red", segs=14, caps=(False, True))   # seal
     return m
 
 

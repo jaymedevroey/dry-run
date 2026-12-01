@@ -79,8 +79,10 @@ def dressing():
         _i(P + "WallClock", (7.15, 2.45, 5.9), 0, False, note="north wall over the staff door"),
         _i(P + "Mirror", (5.75, 1.15, 0.1), 180, False, note="south pier between the shop window and the side door"),
         _i(P + "Radiator", (5.75, 0, 0.1), 180, False, note="under the mirror; 0.1 m deep, outside the loop body"),
-        _i(P + "Certificate", (3.88, 1.72, 5.9), 0, False, printed_text=["CERTIFICATE", "Canal Street Guild of Goldsmiths, member"]),
-        _i(P + "Certificate", (4.32, 1.72, 5.9), 0, False, printed_text=["CERTIFICATE", "Diploma in Watch Repair, A. Hale"]),
+        # walk 2: the pair hung at x 3.88 and 4.32, the first half behind the watch case (x 3.6) seen from the room;
+        # now clear of it from the island and the wall run's eye, side by side on the free wall east of the run
+        _i(P + "Certificate", (4.25, 1.55, 5.9), 0, False, printed_text=["CERTIFICATE", "Canal Street Guild of Goldsmiths, member"]),
+        _i(P + "Certificate", (4.7, 1.55, 5.9), 0, False, printed_text=["CERTIFICATE", "Diploma in Watch Repair, A. Hale"]),
         _i(P + "Certificate", (-0.6, 1.3, 5.9), 0, False, printed_text=["CERTIFICATE", "Registered Valuer"]),
         _i(P + "Sign_Hanging", (6.5, 3.0, 3.1), 90, False, printed_text=["WATCH REPAIRS - VALUATIONS (both faces)"],
            note="bottom at 2.05 m, over the counter only"),

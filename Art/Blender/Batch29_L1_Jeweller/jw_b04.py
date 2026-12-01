@@ -139,9 +139,11 @@ def shopfront(m, win, door):
     m.box((c0, -0.26, top), (c1, 0.02, top + 0.10), DARK, bevel=0.006)
     m.box((c0 - 0.04, -0.32, top + 0.10), (c1, 0.02, top + 0.20), DARK, bevel=0.006)
     m.box((c0 - 0.04, -0.32, top + 0.20), (c1, 0.02, top + 0.212), "Lead_Sheet")
-    m.box((win.u + 0.04, -0.128, head + 0.05), (door.u1 - 0.035, -0.12, head + 0.062), BRASS)       # gilt lines
-    m.box((win.u + 0.04, -0.128, top - 0.062), (door.u1 - 0.035, -0.12, top - 0.05), BRASS)
-    li = lettering(m, SHOP_NAME, win.u + 0.14, door.u1 - 0.11, head + 0.12, top - 0.11, -0.12)
+    # gilt lines and letters stand 3 and 4 mm proud, as gilded signwriting on raised letters does (walk 2: at 12 mm
+    # their sharp extruded sides caught the wall lamp facet by facet and the fascia's name glittered at night)
+    m.box((win.u + 0.04, -0.123, head + 0.05), (door.u1 - 0.035, -0.12, head + 0.062), BRASS)       # gilt lines
+    m.box((win.u + 0.04, -0.123, top - 0.062), (door.u1 - 0.035, -0.12, top - 0.05), BRASS)
+    li = lettering(m, SHOP_NAME, win.u + 0.14, door.u1 - 0.11, head + 0.12, top - 0.11, -0.12, depth=0.004)
     # window frame in the masonry's depth: sill board, head, posts, mullions, transom, one clear sheet
     y0, y1 = FRAME_Y
     u, w, sill = win.u, win.width, win.sill

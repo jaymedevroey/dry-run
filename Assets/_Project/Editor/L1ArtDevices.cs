@@ -32,8 +32,6 @@ namespace DryRun.EditorTools
             "SM_Door_Sign_StaffOnly_A", "SM_Door_Sign_Workshop_A",
         };
 
-        public const float FrameLift = 0.004f;
-
         static readonly string[] DeviceModels = { "SM_Sec_Camera_A", "SM_Sec_GlassBreak_A", "SM_Sec_Contact_Window_A", "SM_Sec_BellBox_A", "SM_Sec_Contact_HeavyDuty_A" };
 
         // Added to ReferencedModels: the kits are copied like any reused model.
@@ -100,11 +98,10 @@ namespace DryRun.EditorTools
                     Transform parent = at.onPivot ? onPivot ??= Side(door.pivot) : onRoot ??= Side(holder);
                     GameObject go = KitModel(batch, at.model, parent, problems);
                     if (go == null) return;
-                    // M6 L1 render pass: the frames' flush threshold lay in the floor's plane and flashed through it with TAA's
-                    // jitter (Jayme: the stair door "flickers very brightly"; the flicker map: 30 % of its pixels); a frame
-                    // stands FrameLift proud of the floor, as a fitted threshold plate does. The kit's source still has it
-                    // flush (Batch02, SM_Door_Frame_*): its owner moves it up there.
-                    go.transform.localPosition = at.local + (at.model.StartsWith("SM_Door_Frame_", StringComparison.Ordinal) ? Vector3.up * FrameLift : Vector3.zero);
+                    // The frames stand on the floor as placed (walk 2: the 4 mm lift of the render pass is gone; the tie it
+                    // hid was Batch29's door strip at the plate's 4 mm, since moved to 2 mm under the kits' sills, see
+                    // jw_int.py; the stair door stays quiet without it, Flicker_Map stairdoor).
+                    go.transform.localPosition = at.local;
                     go.transform.localRotation = Quaternion.Euler(0f, at.localYaw, 0f);
                     // A sign on a mirrored kit keeps its place and its face, but its lettering reads the right way round
                     // (walk 01-12: SECURE AREA read backwards): the plate is symmetric, so flipping it back about its own

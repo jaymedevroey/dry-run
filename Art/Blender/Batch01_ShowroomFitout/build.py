@@ -121,11 +121,12 @@ def cabinet(m, L, W, zt, kick, fronts, modules=1, round1=False):
                 front(m, -hx, y0, y1, z0, z1, lock, round1)
 
 
-def vitrine(m, L, W, zb, zt, modules=1, staff="sliding", top="glass"):
+def vitrine(m, L, W, zb, zt, modules=1, staff="sliding", top="glass", track="lipped"):
     """Glass case on a deck at zb: stainless frame (rails, 20 mm posts, top lip ring), 9 mm laminated glass set
     5 mm into the rails and posts, felt deck, LED profile with its cable to a grommet in the deck. Staff side:
     sliding doors in a three-lip double track with finger pulls and a ratchet lock, or a hinged glass door on
-    patch fittings with a glass-door lock."""
+    patch fittings with a glass-door lock. track 'solid' (Batch41, walk 2): the track as one 30 x 20 mm bar with the
+    doors standing in it; its three 2 to 3 mm lips were a pixel wide from the aisle and glinted on and off in brass."""
     hx, hy = W / 2, L / 2
     P = 0.02
     sr = 0.03 if staff == "sliding" else P
@@ -135,7 +136,10 @@ def vitrine(m, L, W, zb, zt, modules=1, staff="sliding", top="glass"):
     spans = [(edges[k], edges[k + 1]) for k in range(0, len(edges), 2)]
 
     m.box((hx - P, -hy, zb), (hx, hy, zb + 0.025), SS, bevel=0.001)
-    if staff == "sliding":
+    if staff == "sliding" and track == "solid":
+        m.box((-hx, -hy, zb), (-hx + sr, hy, zb + 0.02), SS, bevel=0.001)
+        staff_top = zb + 0.02
+    elif staff == "sliding":
         m.box((-hx, -hy, zb), (-hx + sr, hy, zb + 0.008), SS)
         for a, b in ((0.0, 0.002), (0.0135, 0.0165), (0.028, 0.03)):
             m.box((-hx + a, -hy, zb + 0.008), (-hx + b, hy, zb + 0.02), SS)
